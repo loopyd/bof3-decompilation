@@ -17,6 +17,7 @@ import yaml
 
 from harness.build.compilation import compile_objects_parallel
 from harness.build.compiler import CONFIGURATION_PATH, sanitize_identifier
+from harness.common.git import read_git
 from harness.common.lease import acquire_writer
 from harness.common.lexicon import mask_c_text
 from harness.decomp.consumers import identifier_consumers
@@ -748,6 +749,17 @@ def _claim_owners(root: Path, manifests) -> dict[Path, set[str]]:
     return owners
 
 
+def _tracked_source_paths(root: Path) -> set[Path]:
+    """Reserve indexed sources and staged deletions during filename allocation."""
+    if not (root / ".git").exists():
+        return set()
+    indexed = read_git(root, ["ls-files", "--cached", "-z", "--", "src"])
+    deleted = read_git(
+        root, ["diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--", "src"]
+    )
+    return {root / name for name in (indexed + deleted).split("\0") if name}
+
+
 def _retarget_twin(plan: RenamePlan, root: Path) -> None:
     """A twin takes a numbered filename when another target owns the plain one.
 
@@ -757,7 +769,8 @@ def _retarget_twin(plan: RenamePlan, root: Path) -> None:
     if not plan.renames:
         return
     before, after = plan.renames[0]
-    if not after.exists():
+    tracked = _tracked_source_paths(root)
+    if not after.exists() and after not in tracked:
         return
     if after == plan.source:
         # Renaming a unit onto its own path is not a collision.
@@ -765,21 +778,24 @@ def _retarget_twin(plan: RenamePlan, root: Path) -> None:
     number = 2
     while True:
         candidate = after.with_name(f"{plan.new}{number}.c")
-        if not candidate.exists() and not _claim_owners(
-            root, load_manifests_for(plan)
-        ).get(candidate):
+        if (
+            not candidate.exists()
+            and candidate not in tracked
+            and not _claim_owners(root, load_manifests_for(plan)).get(candidate)
+        ):
             plan.renames[0] = (before, candidate)
             return
         number += 1
 
 
-def _retarget_group_filenames(plans: list[RenamePlan]) -> None:
+def _retarget_group_filenames(plans: list[RenamePlan], root: Path) -> None:
     """Give a twin its own filename when the family already uses the shared name.
 
     Two byte-identical units in one family share the spelling but cannot share one
     file, so the file takes the smallest free numbered form of that spelling while the
     symbol keeps the shared name.
     """
+    tracked = _tracked_source_paths(root)
     taken = {
         plan.source
         for plan in plans
@@ -789,11 +805,15 @@ def _retarget_group_filenames(plans: list[RenamePlan]) -> None:
         if not plan.renames or plan.old == plan.new:
             continue
         before, after = plan.renames[0]
-        if after.exists() or after in taken:
+        if after.exists() or after in tracked or after in taken:
             number = 2
             while True:
                 candidate = after.with_name(f"{plan.new}{number}.c")
-                if not candidate.exists() and candidate not in taken:
+                if (
+                    not candidate.exists()
+                    and candidate not in tracked
+                    and candidate not in taken
+                ):
                     after = candidate
                     break
                 number += 1
@@ -809,7 +829,7 @@ def _group_plans(root: Path, new: str, selections: list[tuple[str, str]]) -> lis
         for target, old in selections
     ]
     _record_group_bytes(plans, root)
-    _retarget_group_filenames(plans)
+    _retarget_group_filenames(plans, root)
     for plan in plans:
         for other in plans:
             if other is plan or not other.passed or not plan.passed:
