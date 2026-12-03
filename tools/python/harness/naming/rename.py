@@ -175,7 +175,9 @@ _ANY_DEFINITION = re.compile(
 )
 
 
-def _owned_source(root: Path, manifest, name: str, address: int | None = None) -> Path | None:
+def _owned_source(
+    root: Path, manifest, name: str, address: int | None = None
+) -> Path | None:
     """Return the claimed unit that owns this name.
 
     A file whose stem is the name owns it even when the unit carries no function
@@ -192,22 +194,36 @@ def _owned_source(root: Path, manifest, name: str, address: int | None = None) -
     base = _stem_base(name)
     matches = []
     for path in live:
-        if _stem_base(path.stem) != base:
+        if _stem_base(path.stem) != base and not re.fullmatch(
+            re.escape(name) + r"\d{1,3}", path.stem
+        ):
             continue
         # The file's own metadata address decides: two symbols of one target can
         # share a stem base and still be different units.
-        found = _SOURCE_ADDRESS.search(path.read_text(encoding="utf-8"))
-        if address is not None and (
-            found is None or int(found.group(1), 16) != address
-        ):
+        addresses = {
+            int(value, 16)
+            for value in _SOURCE_ADDRESS.findall(path.read_text(encoding="utf-8"))
+        }
+        if address is not None and address not in addresses:
             continue
         matches.append(path)
     if len(matches) == 1:
         return matches[0]
-    for path in sources:
-        if path.is_file() and _definition(name).search(path.read_text(encoding="utf-8")):
-            return path
-    return None
+    macro_definition = re.compile(
+        r"\bEMI_DEFINE_DISPATCHER\s*\(\s*[A-Za-z_][A-Za-z0-9_]*\s*,\s*"
+        + re.escape(name)
+        + r"\s*,"
+    )
+    definitions = []
+    for path in live:
+        source = path.read_text(encoding="utf-8")
+        addresses = {int(value, 16) for value in _SOURCE_ADDRESS.findall(source)}
+        if address is not None and address not in addresses:
+            continue
+        text = mask_c_text(source)
+        if _definition(name).search(text) or macro_definition.search(text):
+            definitions.append(path)
+    return definitions[0] if len(definitions) == 1 else None
 
 
 def _collect_files(plan: RenamePlan, root: Path, manifest) -> None:
