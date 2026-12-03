@@ -48,8 +48,8 @@
     }
   ],
   "index_schema": "bof3.reverse-index/v18",
-  "revision": "33c41eab8869fd2938fdf8c02e8bc4d6d3cb133c",
-  "published_at": "2026-11-27T05:03:15.482862+00:00",
+  "revision": "cfda8331f7ecb6c9fa1b560f3ccada5edc9f4266",
+  "published_at": "2026-12-03T02:54:27.816217+00:00",
   "counts": {
     "completed": 6961,
     "partial": 376,
