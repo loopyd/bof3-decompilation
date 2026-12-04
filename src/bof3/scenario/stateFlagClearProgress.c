@@ -50,7 +50,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void stateFlagProgressBytes(void) {
+void stateFlagClearProgress(void) {
   func_8015B580(D_8014686C, 0xB);
   func_8015C088();
   g_ScenarioProgress = 0;

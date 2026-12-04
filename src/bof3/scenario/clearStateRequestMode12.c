@@ -35,7 +35,7 @@ void func_8015C088(void);
  * differs in no word but the one stored immediate: a 76-byte compare of the two
  * payload spans under the target binary is unequal only at span offset 0x10,
  * where this span holds 0x24020012 and the sibling holds 0x24020011. The
- * neighbouring word 5 sibling stateClearSharedRequest16
+ * neighbouring word 5 sibling clearStateRequestMode10
  * (0x801FCC28, stores 0x10) also carried that shape. The name records that
  * proven behavior and the address anchor keeps it target-qualified.
  * @status exact

@@ -34,7 +34,7 @@ void func_8015C088(void);
  * offset 0x7A selects it with the value 4; no in-image `jal` targets the
  * address and that table word is its only image reference. Its 84 bytes
  * repeat the helper-and-clear shape of the sibling lifts in this target
- * stateClearSharedRequest16
+ * clearStateRequestMode10
  * (0x801FCC28), clearStateRequestMode11
  * (0x801FCC74) and clearStateRequestMode12
  * (0x801FCCC0), which run the same helper, clear the same four state bytes
