@@ -20,12 +20,12 @@ extern volatile BatlEndFlagRecord D_80145FB8[];
  * isBattlerInactiveOrFlag4000 in the battle/03 target): it reports nonzero
  * when the slot is inactive or carries the 0x4000 rejection flag. Outside
  * this overlay, so it is declared here for its address. */
-extern u8 func_801DB524(u8 arg0);
+extern u8 checkBattlerInactiveFlag4000(u8 arg0);
 
 /* @source 0x801EEDA8
  * @behavior Counts the party slots below the volatile count byte at
  *   0x801462F0 that pass both eligibility tests: the per-slot availability
- *   test func_801DB524 reports the slot available (zero), and bit 0x400 of the
+ *   test checkBattlerInactiveFlag4000 reports the slot available (zero), and bit 0x400 of the
  *   flags word at the start of that slot's 0x140-byte record in D_80145FB8 is
  *   clear. The count byte is re-read on every loop test, so the loop stops as
  *   soon as it shrinks below the running index, and the running count is
@@ -45,7 +45,7 @@ u8 countEligibleBattlers(void) {
   index = 0;
   if (localBattlerCount != 0) {
     do {
-      if (func_801DB524(index) == 0) {
+      if (checkBattlerInactiveFlag4000(index) == 0) {
         if ((D_80145FB8[index].flags_00 & 0x400) == 0) {
           count += 1;
         }

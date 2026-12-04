@@ -2,8 +2,8 @@
 
 typedef void (*BmagicMagic06403Handler)(void);
 
-void func_801EF8F4(void);
-void func_801F001C(void);
+void setupBattlerPieces(void);
+void stateAdvanceSharedRecord(void);
 
 /* @source 0x801EF89C
  * @behavior Dispatches one frame of the overlay work handler from the
@@ -18,7 +18,7 @@ void func_801F001C(void);
  * @residual none
  */
 void callWorkByte3Handler(void) {
-  BmagicMagic06403Handler handlers[2] = { func_801EF8F4, func_801F001C };
+  BmagicMagic06403Handler handlers[2] = { setupBattlerPieces, stateAdvanceSharedRecord };
 
   handlers[SPAD_PTR_SLOT(u8, 0x44u)[3]]();
 }

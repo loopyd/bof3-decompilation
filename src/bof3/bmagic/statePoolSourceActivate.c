@@ -16,7 +16,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * into. The original addresses the pool as a flat byte base plus a byte offset
  * scaled by 0x2C, so every field access below folds its own offset into the
  * relocation and each store re-materializes the base. The reserve helper
- * func_801F0000 indexes the same pool the same way, and the lifted sibling of
+ * claimFreeRecord indexes the same pool the same way, and the lifted sibling of
  * emi/bmagic/magic162/03 spells that shape as
  * reserveFirstFreeRecordBmagicMagic16203_801EFFFC. The trailing data block
  * carries no map row for it, so the reference binds through the target's
@@ -52,7 +52,7 @@ void func_8015DF18(u16 arg0);
  * first record whose flag byte has bit 0 clear, sets that bit and returns the
  * record index, or 0xFF once all 128 records are taken; the call below masks the
  * result to a byte before comparing it against 0xFF. */
-s32 func_801F0000(void);
+s32 claimFreeRecord(void);
 
 /* PsyQ C runtime. Only the low two bits of the result are used. */
 extern int rand(void);
@@ -60,7 +60,7 @@ extern int rand(void);
 /* @source 0x801EED38
  * @behavior Stage 0 of this overlay's entry-stage table: the nine-word pointer
  *           run at 0x801EEC04 carries 0x801EED38 as its first word, and the
- *           frame dispatcher func_801EEC28 calls that word through the work
+ *           frame dispatcher bootDriveActiveRecords calls that word through the work
  *           object's byte 0x1, so this body is the overlay's first step. It
  *           clears bytes 0x00, 0x01 and 0x02 of all 128 records of the
  *           0x2C-byte-stride pool at 0x801F01B4 with one `sb` per byte, stepping
@@ -73,7 +73,7 @@ extern int rand(void);
  *           increments work byte 0x1, the entry-stage index the dispatcher
  *           selects with, so the overlay moves to stage 1. While the count
  *           D_801F0198[work->4] is nonzero it activates that many pool records:
- *           each iteration reserves one record through func_801F0000, skips it
+ *           each iteration reserves one record through claimFreeRecord, skips it
  *           when the returned byte is 0xFF, and otherwise clears the record
  *           bytes at 0x01 and 0x02, publishes the work-object pointer into the
  *           record word at 0x28, stores the low two bits of rand() into byte
@@ -125,7 +125,7 @@ void statePoolSourceActivate(
   D_1F800044[0xA] = 0;
   D_1F800044[1]++;
   for (i = 0; i < D_801F0198[D_1F800044[4]]; i++) {
-    index = func_801F0000() & 0xFF;
+    index = claimFreeRecord() & 0xFF;
     if (index != 0xFF) {
       offset = index * 0x2C;
       slot_work = D_1F800044;

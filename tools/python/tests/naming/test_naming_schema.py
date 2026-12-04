@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from harness.naming import schema
 
 
@@ -26,7 +24,10 @@ def test_target_token_is_composed_from_the_overlay_id() -> None:
         "Magic00100",
         "BmagicMagic00100",
     )
-    assert schema.target_tokens("emi/battle/batl_end/00") == ("BatlEnd00", "BattleBatlEnd00")
+    assert schema.target_tokens("emi/battle/batl_end/00") == (
+        "BatlEnd00",
+        "BattleBatlEnd00",
+    )
     assert schema.target_token("emi/world02/area108/14") == "Area10814"
     assert schema.target_tokens("exe/slus_004_22") == ()
     assert schema.target_token("exe/logo") is None
@@ -43,16 +44,16 @@ def test_identifier_case_follows_the_owned_filename() -> None:
 
 
 def test_caps_are_reported() -> None:
-    too_many_tokens = report("stateAdvanceWorkByteTwoAndReparkOnRandom")
-    assert too_many_tokens.violations == ("tokens",)
+    too_many_tokens = report("advanceWorkByteAndReparkOnRandomValue")
+    assert too_many_tokens.violations == ("tokens", "size-word")
     exactly_four = report("stateAdvanceWorkByte2")
-    assert exactly_four.violations == ()
+    assert exactly_four.violations == ("size-word",)
     too_long = report("rendertranslucentgouraudquadbandstreamarraybuffer")
     assert too_long.violations == ("length",)
 
 
 def test_category_denylist_is_refused() -> None:
-    assert report("helperAdvanceWorkByte").violations == ("category",)
+    assert report("helperAdvanceWorkByte").violations == ("category", "size-word")
 
 
 def test_own_and_foreign_target_tokens_are_refused() -> None:
@@ -64,7 +65,10 @@ def test_own_and_foreign_target_tokens_are_refused() -> None:
 
 
 def test_address_suffix_is_refused() -> None:
-    assert report("stateAdvanceWorkByte_801EEFA4").violations == ("address",)
+    assert report("stateAdvanceWorkByte_801EEFA4").violations == (
+        "size-word",
+        "address",
+    )
 
 
 def test_raw_placeholder_is_judged_like_any_other_name() -> None:
@@ -73,15 +77,43 @@ def test_raw_placeholder_is_judged_like_any_other_name() -> None:
         "category",
         "address",
     )
-    assert report("D_801CE404", target="emi/plchar/plp467/00").violations == ("address",)
-    assert report("T_801CE404", target="emi/plchar/plp467/00").violations == ("address",)
+    assert report("D_801CE404", target="emi/plchar/plp467/00").violations == (
+        "address",
+    )
+    assert report("T_801CE404", target="emi/plchar/plp467/00").violations == (
+        "address",
+    )
+
+
+def test_spelled_positions_are_refused() -> None:
+    assert report("headerRunEntryTwo").violations == ("ordinal",)
+    assert report("overlayHandlerTwentyFive").violations == ("ordinal",)
+    assert report("handlersLastEntry").violations == ("ordinal",)
+    assert report("dispatchSecondLevelFrame").violations == ("ordinal",)
+    # A digit tail is a different claim: only that one can be licensed by shape.
+    assert report("stateAdvanceWorkByte2").violations == ("size-word",)
+
+
+def test_roman_numerals_are_refused() -> None:
+    assert report("phaseIV").violations == ("roman",)
+    assert report("channelXII").violations == ("roman",)
+    # One letter names a coordinate, index or size here, not a position.
+    assert report("countdownEntryXOffsets").violations == ()
+    assert report("renderVelocityV").violations == ()
+
+
+def test_position_spelling_names_the_claim() -> None:
+    assert schema.position_spelling("headerRunEntryTwo") == "ordinal"
+    assert schema.position_spelling("phaseIV") == "roman"
+    assert schema.position_spelling("renderDrawQuadBand") is None
+    assert schema.position_spelling("stateAdvanceWorkByte2") is None
 
 
 def test_data_role_word_is_required_only_for_proved_data() -> None:
-    assert report("dispatchWorkByte", kind="data").violations == ("role",)
+    assert report("dispatchWorkByte", kind="data").violations == ("size-word", "role")
     assert report("dispatchWorkTable", kind="data").passed
-    assert report("dispatchWorkByte", kind="function").passed
-    assert report("dispatchWorkByte").passed
+    assert report("dispatchWorkByte", kind="function").violations == ("size-word",)
+    assert report("dispatchWorkByte").violations == ("size-word",)
 
 
 def test_violation_order_is_stable() -> None:
@@ -90,6 +122,7 @@ def test_violation_order_is_stable() -> None:
         "length",
         "tokens",
         "category",
+        "size-word",
         "address",
         "own-token",
         "family-fragment",

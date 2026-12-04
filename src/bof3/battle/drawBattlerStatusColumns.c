@@ -61,7 +61,7 @@ void drawBattlerStatusColumns(s32 arg0, s32 arg1) {
   s32 y;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   drawQuadTemplateColor((s16)arg0, (s16)arg1, (localBattlerCount * 2 + 0x0a) & 0xfe, 1);
   drawQuadTemplateColor((s16)arg0, (s16)(arg1 + 0x18),
                 (localBattlerCount * 2 + 0x0b) & 0xff, 1);

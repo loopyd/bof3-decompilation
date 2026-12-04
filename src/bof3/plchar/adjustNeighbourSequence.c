@@ -24,7 +24,7 @@ u8 checkProjectedMapCodes(
  * own lift at 0x801D0444 came out exact, so this caller reads no result from
  * $v0.
  */
-void claimWorkByte2B(
+void claimLayerProbe(
     void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. Splat
@@ -75,7 +75,7 @@ void adjustNeighbourSequence(
       }
     }
   }
-  claimWorkByte2B();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xB] = 0;
   D_1F800044[0xA] = 0xB;

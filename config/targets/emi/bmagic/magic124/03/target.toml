@@ -8,20 +8,21 @@ splat = "config/targets/emi/bmagic/magic124/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/renderAroundJitteredFifteen.c",
+    "src/bof3/bmagic/renderJitteredTriangleFan.c",
     "src/bof3/bmagic/checkDownJitteredHeading.c",
-    "src/bof3/bmagic/callUpdateEveryFourth.c",
-    "src/bof3/bmagic/mathAdvanceByteAt16.c",
+    "src/bof3/bmagic/dispatchFrameReserveRecord.c",
+    "src/bof3/bmagic/stateSubstepRampAdvance5.c",
     "src/bof3/bmagic/resourceReserveFreeRecord9.c",
     "src/bof3/bmagic/stateTintTripletCountdown.c",
-    "src/bof3/bmagic/workByteAdvanceThreshold.c",
-    "src/bof3/bmagic/incrementWorkByteSubtract4.c",
-    "src/bof3/bmagic/forwardRaiseInvokeZero.c",
+    "src/bof3/bmagic/stateAdvancePairedCounters4.c",
+    "src/bof3/bmagic/stateAdvanceCountdownClear3.c",
+    "src/bof3/bmagic/forwardBattleIdleFlag14.c",
     "src/bof3/bmagic/renderQuadsScaledRadii.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/stateWorkBytes4.c",
-    "src/bof3/bmagic/noopStepEntry.c",
+    "src/bof3/support/bmagic_magic124_03_symbols.c",
+    "src/bof3/bmagic/stateClearWorkHead11.c",
+    "src/bof3/bmagic/noopHandler3.c",
     "src/bof3/bmagic/magic12403DispatchTables.c",
     "src/bof3/support/magic124_03_psyq.c",
 ]

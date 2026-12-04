@@ -12,6 +12,7 @@ sources = [
     "src/bof3/world/stateCounterWithinLimit.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area118_13_symbols.c",
     "src/bof3/support/area118_13_psyq.c",
     "src/bof3/world/stateCoordinateTablesHalf.c",
     "src/bof3/world/area11813DispatchTables.c",

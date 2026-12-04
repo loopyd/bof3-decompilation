@@ -33,7 +33,7 @@ void drawBattlerCountdownTile(u8 arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4,
   rows = D_801D0C64;
   size = arg3;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x100, 0x100), 0);
-  func_8014E5A0(1, 0xc);
+  appendRenderPrim(1, 0xc);
 
   packet = g_PrimCursor;
   SetPolyFT4((POLY_FT4*)packet);
@@ -58,5 +58,5 @@ void drawBattlerCountdownTile(u8 arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4,
   packet[0x25] = 0xf8;
   *(u16*)(packet + 0x16) = GetTPage(0, 0, 0x100, 0x100);
   *(u16*)(packet + 0xe) = (rows.entries[arg0] & 0x3f) | 0x7800;
-  func_8014E5A0(1, 0x28);
+  appendRenderPrim(1, 0x28);
 }

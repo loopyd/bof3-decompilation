@@ -55,7 +55,7 @@ extern void func_80166C48(u8* row, s32 mode);
  *
  * @source 0x801CF1FC
  * @behavior Work byte 3 == 2 step of the byte-3 dispatcher
- *           dispatchByte3Handler at 0x801CEE6C, which
+ *           dispatchWorkStep2 at 0x801CEE6C, which
  *           indexes the code-pointer run based at 0x801D09B0 with work record
  *           byte 3 scaled by four. The body address appears once in the payload
  *           bytes, as the run word 0x801CF1FC at 0x801D09B8, entry 2 of that run

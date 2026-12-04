@@ -8,8 +8,8 @@ typedef void (*BmagicMagic06903Handler)(void);
  * word inside this payload names 0x801EEC04, so the overlay loader is the only
  * caller of this body and both handler roles stay structural.
  */
-void func_801EEC5C(void);
-void callForwardRaiseFlag4(
+void setupActionSlotsBands(void);
+void forwardBattleIdleFlag(
     void);
 
 /* @source 0x801EEC04
@@ -33,8 +33,8 @@ void callForwardRaiseFlag4(
  */
 void callWorkLocalPair(void) {
   BmagicMagic06903Handler handlers[2] = {
-      func_801EEC5C,
-      callForwardRaiseFlag4};
+      setupActionSlotsBands,
+      forwardBattleIdleFlag};
 
   handlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

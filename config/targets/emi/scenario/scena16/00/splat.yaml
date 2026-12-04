@@ -59,8 +59,8 @@ segments:
     - '@behavior: Dispatches through the secondary SCENA16 state table: loads the signed front-end state byte D_80146874 with a signed byte load, scales it by four onto the overlay-local handler table secondaryStateTable (0x801F8558) and calls the selected handler with jalr and no arguments; reads no other memory and writes none.'
   - - 1408
     - c
-    - noopSecondaryState
-    - '@source: src/bof3/scenario/noopSecondaryState_scena16.c'
+    - noopHandler
+    - '@source: src/bof3/scenario/noopHandler20.c'
   - - 1416
     - c
     - finalizeSecondaryPath
@@ -88,32 +88,32 @@ segments:
     - '@behavior: Dispatches the record callback selected by byte 0x7A with the record and shared context word.'
   - - 6040
     - c
-    - returnZero
-    - '@source: src/bof3/scenario/returnZero_scena16.c'
+    - noopStub
+    - '@source: src/bof3/scenario/noopStub9.c'
   - - 6048
     - c
-    - returnZero2
-    - '@source: src/bof3/scenario/returnZero2_scena16.c'
+    - noopStub2
+    - '@source: src/bof3/scenario/noopStub22.c'
   - - 6056
     - c
-    - returnZero3
-    - '@source: src/bof3/scenario/returnZero3_scena16.c'
+    - noopStub3
+    - '@source: src/bof3/scenario/noopStub32.c'
   - - 6064
     - c
-    - clampPaletteChannels
-    - '@source: src/bof3/scenario/clampPaletteChannels.c'
+    - mathPaletteChannels
+    - '@source: src/bof3/scenario/mathPaletteChannels2.c'
   - - 6236
     - c
-    - copyPaletteBlock
-    - '@source: src/bof3/scenario/copyPaletteBlock_scena16.c'
+    - copyPaletteSerial
+    - '@source: src/bof3/scenario/copyPaletteSerial2.c'
   - - 6316
     - c
     - resetEffectBank
     - '@source: src/bof3/scenario/resetEffectBank_scena16.c'
   - - 6448
     - c
-    - noopRecordHandler
-    - '@source: src/bof3/scenario/noopRecordHandler_scena16.c'
+    - noopHandler2
+    - '@source: src/bof3/scenario/noopHandler214.c'
   - - 6456
     - rodata
     - T_801F8538

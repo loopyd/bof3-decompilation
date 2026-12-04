@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 /* @source 0x801E12DC
- * @behavior Scans the localBattlerCount active local work records for flag 0x2000 and returns as soon as one carries it; otherwise sets that flag on the current work record published at 0x80146250, allocates the queued-slot entry through func_801E590C for kind 0xB when work byte +0x79 is 4 and 0xC otherwise, publishes the scratch work pointer into that entry and increments scratch byte +0x04.
+ * @behavior Scans the localBattlerCount active local work records for flag 0x2000 and returns as soon as one carries it; otherwise sets that flag on the current work record published at 0x80146250, allocates the queued-slot entry through claimFreeActionSlot for kind 0xB when work byte +0x79 is 4 and 0xC otherwise, publishes the scratch work pointer into that entry and increments scratch byte +0x04.
  * @status exact
  * @match 100.00
  * @residual none
@@ -29,9 +29,9 @@ void claimFlag2000QueueSlot(void) {
   work = D_80146250;
   work->unk_124 |= 0x2000u;
   if (work->unk_79 == 4) {
-    slot = func_801E590C(0u, 0xBu) & 0xffu;
+    slot = claimFreeActionSlot(0u, 0xBu) & 0xffu;
   } else {
-    slot = func_801E590C(0u, 0xCu) & 0xffu;
+    slot = claimFreeActionSlot(0u, 0xCu) & 0xffu;
   }
   scratch = D_1F800044;
   D_801EC330[slot].ptr_74 = (u32)scratch;

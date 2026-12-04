@@ -8,5 +8,5 @@
  */
 void stateResetWorkShadow(void) {
   D_8014932C = 0;
-  clearWorkFlags();
+  stateClearWorkHead();
 }

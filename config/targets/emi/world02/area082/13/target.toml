@@ -31,7 +31,7 @@ support_sources = [
     "src/bof3/world/renderScreenGradientAdvance.c",
     "src/bof3/world/renderGradientAdvance.c",
     "src/bof3/world/area08213DispatchTables.c",
-    "src/bof3/world/stateWorkTableClear.c",
+    "src/bof3/world/stateClearWorkTable128.c",
     "src/bof3/world/decrementCountdownRearmIncrement.c",
     "src/bof3/world/mathPaletteChannelScale.c",
     "src/bof3/world/stateHalfword0WorkByte79.c",

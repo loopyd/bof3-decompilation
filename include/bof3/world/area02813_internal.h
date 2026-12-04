@@ -82,7 +82,7 @@ s32  func_801783C8(s32 arg0);
 void func_8017A904(void* arg0, s32 arg1);
 void func_8017AA30(void* arg0);
 void func_8017C2D8(void* arg0, s32 arg1, s32 arg2, s32 arg3, void* arg4);
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */

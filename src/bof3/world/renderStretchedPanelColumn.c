@@ -9,7 +9,7 @@
  * other mode, with CLUT 0x7887 and the three colour bytes 0x80. The source V
  * fields are the base 0x9A and the base plus four, so the four-texel band is
  * stretched over the requested height; the quad is submitted through
- * func_8014E5A0(1, 0x28).
+ * appendRenderPrim(1, 0x28).
  * @status exact
  * @match 100.00
  * @residual none
@@ -48,5 +48,5 @@ void renderStretchedPanelColumn(s16 x, s16 y, u8 height) {
   primitive->u3 = primitive->u1;
   primitive->v2 = primitive->v0 + 4;
   primitive->v3 = primitive->v2;
-  func_8014E5A0(1, 0x28);
+  appendRenderPrim(1, 0x28);
 }

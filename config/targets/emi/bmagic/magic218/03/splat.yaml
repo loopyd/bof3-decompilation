@@ -54,14 +54,14 @@ segments:
     - func_801EF0F0
   - - 1440
     - asm
-    - func_801EF1A0
+    - renderWorkObjectMatrix
   - - 1616
     - asm
     - func_801EF250
   - - 2828
     - c
-    - checkSpanDominance
-    - '@source: src/bof3/bmagic/checkSpanDominance.c'
+    - recordWithinPositionRadius
+    - '@source: src/bof3/bmagic/recordWithinPositionRadius2.c'
     - '@behavior: returns 1 when the squared vertical span read from the scratchpad halfword at 0x1F800000 is at least the sum of the squared shifted 0x34 and 0x38 differences between the record in $a0 and the work object published at 0x1F800044, and 0 otherwise; leaf, no frame, no stores.'
   - - 2928
     - textbin

@@ -14,7 +14,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * size-pair converter func_801AFFD8, and draws one semi-transparent four-vertex
  * primitive through g_PrimCursor whose colour bytes come from the channel mask
  * handed as arg2. */
-void func_801F38E0(void* point, s16 extent, s32 channels);
+void renderTranslucentSectorFan(void* point, s16 extent, s32 channels);
 
 /* Effect entry seeder at 0x801F4394, claimed by this target from
  * src/bof3/world/seedEffectEntryFrom.c.
@@ -29,7 +29,7 @@ void seedEffectEntryFrom(
 void func_8015DF18(u16 arg0);
 
 /* Clears the lead byte of the 0x18-byte-stride record table at 0x800E4800. */
-void stateWorkTableByte0(void);
+void stateClearTableHead(void);
 
 /* @source 0x801F3484
  * @behavior Overlay progress step handler, element 3 of the nine-word handler
@@ -56,7 +56,7 @@ void stateWorkTableByte0(void);
  * 0x801F4E04..0x801F4E28 names this address, and that run is the handler table
  * this target's exact area18813DispatchTables.c binds as
  * `void (*D_801F4E04[])(void)` and indexes with the work byte at +0x1 through
- * its exact dispatcher dispatchWorkByte1Run3,
+ * its exact dispatcher dispatchStateByte1Table42,
  * so the run names this function's position among the overlay's progress
  * handlers. The original bytes at 0x801F3484 are the head `lui 0x1F80` plus
  * lw 0x44, addiu $sp,$sp,-0x20 with sw $ra,0x18, $s1,0x14 and $s0,0x10, lw
@@ -118,12 +118,12 @@ void retreatExtentZReseed(
   *(u32*)(work + 0x6C) += 0xC0000;
   advance = *(u16*)(work + 0x2E) - 6;
   *(u16*)(work + 0x2E) = advance;
-  func_801F38E0(work + 0x64, (s16)advance, 6);
+  renderTranslucentSectorFan(work + 0x64, (s16)advance, 6);
   if (--D_1F800044[9] == 0) {
     D_1F800044[9] = 0x20;
     D_1F800044[6] = 0;
     D_1F800044[1]++;
-    stateWorkTableByte0();
+    stateClearTableHead();
     motion = D_1F800044;
     originX = *(s32*)(motion + 0x64);
     originY = *(s32*)(motion + 0x68);

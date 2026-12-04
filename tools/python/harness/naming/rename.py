@@ -20,7 +20,6 @@ from harness.build.compiler import CONFIGURATION_PATH, sanitize_identifier
 from harness.common.git import read_git
 from harness.common.lease import acquire_writer
 from harness.common.lexicon import mask_c_text
-from harness.decomp.consumers import identifier_consumers
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.domain.ids import normalize_target_id
 from harness.domain.layout import parse_splat_layout
@@ -34,6 +33,12 @@ from .schema import name_report, token_index
 
 CONFIG = Path("config") / "targets"
 _IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
+
+# One rename may touch many targets when the spelling is a shared address, so this
+# bound is a default a caller can widen rather than a hard ceiling.
+MAX_FOREIGN_FILES = 60
+MAX_FOREIGN_TARGETS = 12
+
 
 # One identifier census per repository keeps a wave from rescanning every claimed
 # source for each rename. A rename only rewrites the owning target, and a foreign
@@ -56,9 +61,7 @@ def _definition(name: str) -> re.Pattern[str]:
     owned the name.
     """
     return re.compile(
-        r"^[A-Za-z_][A-Za-z0-9_ \t\*]*\b"
-        + re.escape(name)
-        + r"\s*\([^;{]*\)\s*\{",
+        r"^[A-Za-z_][A-Za-z0-9_ \t\*]*\b" + re.escape(name) + r"\s*\([^;{]*\)\s*\{",
         re.MULTILINE | re.S,
     )
 
@@ -80,9 +83,15 @@ class RenamePlan:
     # legal only when every member's reviewed bytes are identical.
     group: frozenset[str] = frozenset()
     shared_with: list[dict] = field(default_factory=list)
+    # A shared-address spelling (a reference row every overlay repeats) legitimately
+    # touches far more surfaces than one overlay's own rename, so the caller can widen
+    # the bound instead of the guard being lowered for everyone.
+    max_files: int = MAX_FOREIGN_FILES
+    max_targets: int = MAX_FOREIGN_TARGETS
     # Owner -> sources outside this target that spell the old name. A rename writes
     # them too, so one spelling holds across every unit that calls it.
     foreign: dict[str, list[str]] = field(default_factory=dict)
+    refused_foreign: dict[str, dict] = field(default_factory=dict)
     # Owner -> address that owner spells but does not map. The link resolves the
     # spelling in that owner's own map, so the transaction adds the row.
     inserts: dict[str, int] = field(default_factory=dict)
@@ -103,6 +112,8 @@ def _resolve(
     *,
     group: frozenset[str] = frozenset(),
     allow_noop: bool = False,
+    max_files: int | None = None,
+    max_targets: int | None = None,
 ) -> RenamePlan:
     target = normalize_target_id(target).value
     manifests = load_target_manifests(root)
@@ -112,7 +123,15 @@ def _resolve(
         return plan
     manifest = manifests[target]
     plan = RenamePlan(
-        root, target, old, new, manifest=manifest, manifests=manifests, group=group
+        root,
+        target,
+        old,
+        new,
+        manifest=manifest,
+        manifests=manifests,
+        group=group,
+        max_files=MAX_FOREIGN_FILES if max_files is None else max_files,
+        max_targets=MAX_FOREIGN_TARGETS if max_targets is None else max_targets,
     )
 
     if old == new:
@@ -122,16 +141,20 @@ def _resolve(
         # A group anchor already carries the spelling; it owes no write, but its
         # bytes still take part in the equality check.
         return plan
-    report = name_report(new, target=target, tokens_by_target=token_index(manifests))
-    if not report.passed:
-        plan.refuse("schema", f"{new}: {','.join(report.violations)}")
-
     symbols = load_map(map_path(root, target))
     row = next((symbol for symbol in symbols if symbol.name == old), None)
     if row is None:
         plan.refuse("symbol", f"{old} is not a row in {map_path(root, target)}")
         return plan
     plan.address = row.address
+    report = name_report(new, target=target, tokens_by_target=token_index(manifests))
+    raw_recovery = (
+        not report.passed
+        and set(report.violations) <= {"address", "category"}
+        and _is_raw_recovery(root, manifest, old, new, row.address)
+    )
+    if not report.passed and not raw_recovery:
+        plan.refuse("schema", f"{new}: {','.join(report.violations)}")
     if any(
         symbol.name.casefold() == new.casefold() and symbol.address != row.address
         for symbol in symbols
@@ -163,6 +186,28 @@ def _resolve(
     return plan
 
 
+def _is_raw_recovery(root: Path, manifest, old: str, new: str, address: int) -> bool:
+    """Allow demotion only to the reviewed row's address- and kind-matched label."""
+    if re.fullmatch(r"(?:func|D|DAT)_[0-9a-f]{8}", old, re.IGNORECASE) or new not in {
+        f"func_{address:08X}",
+        f"D_{address:08X}",
+    }:
+        return False
+    try:
+        layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
+    except (OSError, ValueError, yaml.YAMLError):
+        return False
+    boundary = layout.find_containing_boundary(address)
+    if boundary is None or boundary.virtual_end is None:
+        return False
+    if boundary.is_function:
+        return address == boundary.virtual_start and new == f"func_{address:08X}"
+    return (
+        boundary.kind in {"textbin", "data", "rodata", "bss"}
+        and new == f"D_{address:08X}"
+    )
+
+
 def _unit_key(root: Path, path: Path) -> str:
     """The per-object compiler key for one unit, as the build sanitises it."""
     return sanitize_identifier(path.relative_to(root / "src").as_posix())
@@ -191,10 +236,10 @@ def _owned_source(
     # A unit may keep an address tail while its map row does not, but a base
     # match is only an owner when exactly one unit carries that base: two
     # neighbours differing only in their address tail are different units.
-    base = _stem_base(name)
+    base = _stem_name(name)
     matches = []
     for path in live:
-        if _stem_base(path.stem) != base and not re.fullmatch(
+        if _stem_name(path.stem) != base and not re.fullmatch(
             re.escape(name) + r"\d{1,3}", path.stem
         ):
             continue
@@ -248,9 +293,7 @@ def _collect_files(plan: RenamePlan, root: Path, manifest) -> None:
         if not grouped:
             # A grouped unit keeps its filename: the name follows its first
             # function, and one rename must not churn the unit others use.
-            plan.renames.append(
-                (plan.source, plan.source.with_name(plan.new + ".c"))
-            )
+            plan.renames.append((plan.source, plan.source.with_name(plan.new + ".c")))
 
     boundary_base = _boundary(_stem_base(plan.old))
 
@@ -293,7 +336,11 @@ def _collect_files(plan: RenamePlan, root: Path, manifest) -> None:
             )
 
 
-TAIL = re.compile(r"(?:Bmagic|Bboss|World\d\d|Plchar|Scenario|Scena|Emi|Batl|Commpo)\w*\d+$")
+TAIL = re.compile(
+    r"(?:Bmagic|Bboss|World\d\d|Plchar|Scenario|Scena|Emi|Batl|Commpo)\w*\d+$"
+)
+ORDINAL_TAIL = re.compile(r"\d{1,3}")
+
 
 def _carries_spelling(stem: str, old: str) -> bool:
     """True when a unit's file name carries the map spelling it renames.
@@ -307,12 +354,28 @@ def _carries_spelling(stem: str, old: str) -> bool:
         return True
     if not base.startswith(target):
         return False
-    return bool(TAIL.match(base[len(target):]))
+    rest = base[len(target) :]
+    # An ordinal tail is the collision form several units of one family use when
+    # one directory cannot hold the plain stem twice, so the unit still names the
+    # row it defines.
+    if ORDINAL_TAIL.fullmatch(rest):
+        return True
+    return bool(TAIL.match(rest))
 
 
 def _stem_base(stem: str) -> str:
     """A unit stem without its trailing address tail, when it has one."""
     return re.sub(r"_[0-9A-F]{8}$", "", stem)
+
+
+def _stem_name(stem: str) -> str:
+    """A unit stem without its address tail or the ordinal several twins carry.
+
+    One directory cannot hold the plain stem twice, so a family's later units take
+    a numbered form (`invokeHelper15`, `noopHandler83`) and still name their row.
+    The unit's metadata address, not the suffix, decides which row it defines.
+    """
+    return re.sub(r"\d{1,3}$", "", _stem_base(stem))
 
 
 def _census(root: Path, manifests):
@@ -331,16 +394,17 @@ def _census(root: Path, manifests):
     for owner, manifest in sorted(manifests.items()):
         owned[owner] = {symbol.name for symbol in load_map(map_path(root, owner))}
         names.update(owned[owner])
-        for source in (
-            manifest_source_paths(root, manifest)
-            + manifest_header_paths(root, manifest)
+        for source in manifest_source_paths(root, manifest) + manifest_header_paths(
+            root, manifest
         ):
             if source.suffix in {".c", ".h"} and source.is_file():
                 files.append((owner, source))
     rows: dict[str, list[tuple[str, str]]] = {}
     for owner, source in files:
         try:
-            tokens = set(_IDENTIFIER.findall(mask_c_text(source.read_text(encoding="utf-8"))))
+            tokens = set(
+                _IDENTIFIER.findall(mask_c_text(source.read_text(encoding="utf-8")))
+            )
         except (OSError, UnicodeError):
             continue
         for name in names & tokens:
@@ -434,9 +498,9 @@ def _record_cross_target_name(plan: RenamePlan, root: Path, target: str) -> None
     if plan.address is None:
         return
     ours = _plan_dirs(root, plan)
-    for owner, address, directories in _name_index(
-        root, load_manifests_for(plan)
-    ).get(plan.new.casefold(), ()):
+    for owner, address, directories in _name_index(root, load_manifests_for(plan)).get(
+        plan.new.casefold(), ()
+    ):
         if owner == target or address == plan.address or not (ours & directories):
             continue
         if owner in plan.group:
@@ -450,7 +514,9 @@ def _record_cross_target_name(plan: RenamePlan, root: Path, target: str) -> None
             {
                 "target": owner,
                 "address": f"0x{address:08X}",
-                "bytes": "identical" if ours_bytes is not None and ours_bytes == theirs else "different",
+                "bytes": "identical"
+                if ours_bytes is not None and ours_bytes == theirs
+                else "different",
             }
         )
 
@@ -507,15 +573,57 @@ def load_manifests_for(plan: RenamePlan):
     return plan.manifests
 
 
-MAX_FOREIGN_FILES = 60
-MAX_FOREIGN_TARGETS = 12
+def _foreign_owner_error(plan: RenamePlan, owner: str) -> str | None:
+    """Require payload evidence before propagating a foreign spelling."""
+    if plan.address is None:
+        return "the renamed row has no address"
+    manifests = load_manifests_for(plan)
+    supplier = plan.manifest
+    if supplier is None:
+        return "the renamed row has no owning manifest"
+    reference = _reviewed_bytes(plan.root, plan)
+    if reference is None:
+        return "the renamed target supplies no finite original range"
+    foreign = RenamePlan(
+        plan.root,
+        owner,
+        plan.old,
+        plan.new,
+        address=plan.address,
+        manifest=manifests[owner],
+    )
+    body = _reviewed_bytes(plan.root, foreign)
+    if body is not None:
+        return (
+            None
+            if body == reference
+            else "the foreign reviewed carve differs at this address"
+        )
+    if supplier.kind != "executable":
+        return "overlay residency is unproven outside the foreign payload"
+    # An executable address is safe only when no other payload can supply it.
+    for target, manifest in sorted(manifests.items()):
+        if target == plan.target:
+            continue
+        binary = plan.root / manifest.binary
+        try:
+            contains = (
+                manifest.load_address
+                <= plan.address
+                < manifest.load_address + binary.stat().st_size
+            )
+        except OSError:
+            return f"cannot exclude address ownership by {target}: missing payload"
+        if contains:
+            if target == owner:
+                return "the foreign payload covers but does not carve this address"
+            return f"another payload can supply this address: {target}"
+    return None
 
 
 def _check_consumers(plan: RenamePlan, root: Path, target: str, old: str) -> None:
     try:
-        mentions, owned = _census(
-            root, plan.manifests or load_target_manifests(root)
-        )
+        mentions, owned = _census(root, plan.manifests or load_target_manifests(root))
         findings = [
             (owner, source)
             for owner, source in mentions.get(old, ())
@@ -527,24 +635,90 @@ def _check_consumers(plan: RenamePlan, root: Path, target: str, old: str) -> Non
     for owner, source in findings:
         plan.foreign.setdefault(owner, []).append(source)
     if plan.address is not None:
-        for owner in plan.foreign:
+        for owner in list(plan.foreign):
+            error = _foreign_owner_error(plan, owner)
+            if error is not None:
+                plan.refuse("foreign-ownership", f"{owner}: {error}")
+                plan.refused_foreign[owner] = {
+                    "files": plan.foreign.pop(owner),
+                    "reason": error,
+                }
+                continue
             rows = load_map(map_path(root, owner))
+            if owner not in plan.group and any(
+                symbol.address == plan.address and symbol.name != plan.new
+                for symbol in rows
+            ):
+                reason = "maps the address under another spelling"
+                plan.refuse("foreign-conflict", f"{owner} {reason}")
+                plan.refused_foreign[owner] = {
+                    "files": plan.foreign.pop(owner),
+                    "reason": reason,
+                }
+                continue
+            if any(
+                symbol.name == plan.new and symbol.address != plan.address
+                for symbol in rows
+            ):
+                reason = f"maps {plan.new} at another address"
+                plan.refuse("foreign-conflict", f"{owner} {reason}")
+                plan.refused_foreign[owner] = {
+                    "files": plan.foreign.pop(owner),
+                    "reason": reason,
+                }
+                continue
+            manifest = load_manifests_for(plan)[owner]
+            try:
+                layout = parse_splat_layout(
+                    root / manifest.splat, manifest.load_address
+                )
+            except (OSError, ValueError, yaml.YAMLError) as error:
+                reason = f"cannot read the foreign layout: {error}"
+                plan.refuse("foreign-ownership", f"{owner}: {reason}")
+                plan.refused_foreign[owner] = {
+                    "files": plan.foreign.pop(owner),
+                    "reason": reason,
+                }
+                continue
+            if (
+                layout.find_boundary_at(plan.address) is not None
+                and owner not in plan.group
+            ):
+                reason = (
+                    "owns a Splat boundary; select it explicitly in the rename group"
+                )
+                plan.refuse("foreign-conflict", f"{owner} {reason}")
+                plan.refused_foreign[owner] = {
+                    "files": plan.foreign.pop(owner),
+                    "reason": reason,
+                }
+                continue
             if not any(symbol.address == plan.address for symbol in rows):
                 plan.inserts[owner] = plan.address
     files = sum(len(paths) for paths in plan.foreign.values())
-    if files > MAX_FOREIGN_FILES or len(plan.foreign) > MAX_FOREIGN_TARGETS:
+    if files > plan.max_files or len(plan.foreign) > plan.max_targets:
         plan.refuse(
             "fan-out",
             f"{files} files in {len(plan.foreign)} other targets spell {old}; the "
-            f"transaction holds at {MAX_FOREIGN_FILES} files and "
-            f"{MAX_FOREIGN_TARGETS} targets",
+            f"transaction holds at {plan.max_files} files and "
+            f"{plan.max_targets} targets",
         )
 
 
-def plan_report(root: Path, target: str, old: str, new: str) -> dict:
+def plan_report(
+    root: Path,
+    target: str,
+    old: str,
+    new: str,
+    *,
+    max_files: int | None = None,
+    max_targets: int | None = None,
+) -> dict:
     """Dry run: name every surface the rename would touch."""
     root = root.resolve()
-    plan = _resolve(root, target, old, new)
+    plan = _resolve(
+        root, target, old, new, max_files=max_files, max_targets=max_targets
+    )
     return _payload(root, plan, applied=False, proof=(), attempted=False)
 
 
@@ -612,10 +786,20 @@ def _foreign_proof(plan: RenamePlan) -> str | None:
     return None
 
 
-def apply_report(root: Path, target: str, old: str, new: str) -> dict:
+def apply_report(
+    root: Path,
+    target: str,
+    old: str,
+    new: str,
+    *,
+    max_files: int | None = None,
+    max_targets: int | None = None,
+) -> dict:
     """Apply the rename and prove its measurement did not change."""
     root = root.resolve()
-    plan = _resolve(root, target, old, new)
+    plan = _resolve(
+        root, target, old, new, max_files=max_files, max_targets=max_targets
+    )
     if not plan.passed:
         return _payload(root, plan, applied=False, proof=(), attempted=True)
     journal = _Journal(root)
@@ -636,7 +820,9 @@ def apply_report(root: Path, target: str, old: str, new: str) -> dict:
                 plan.manifest = plan.manifests.get(plan.target) or plan.manifest
                 after = _measure(plan, _source_after(plan))
                 if before != after:
-                    raise RuntimeError("proof: the renamed source no longer measures the same")
+                    raise RuntimeError(
+                        "proof: the renamed source no longer measures the same"
+                    )
             except (RuntimeError, ValueError, OSError) as error:
                 journal.rollback()
                 plan.refuse("measure", str(error).strip()[:200])
@@ -648,7 +834,9 @@ def apply_report(root: Path, target: str, old: str, new: str) -> dict:
     return _payload(root, plan, applied=True, proof=(before, after), attempted=True)
 
 
-def _batch_rows(rows: list[dict]) -> tuple[list[tuple[str, str, str]], list[dict], list[dict]]:
+def _batch_rows(
+    rows: list[dict],
+) -> tuple[list[tuple[str, str, str]], list[dict], list[dict]]:
     """Split batch rows into single renames and group renames, validating shape.
 
     Two rows of one target may not carry one new spelling: the second write would
@@ -668,7 +856,11 @@ def _batch_rows(rows: list[dict]) -> tuple[list[tuple[str, str, str]], list[dict
                 raise ValueError(f"row {index}: members must be a nonempty list")
             pairs = []
             for member in members:
-                if not isinstance(member, dict) or "target" not in member or "old" not in member:
+                if (
+                    not isinstance(member, dict)
+                    or "target" not in member
+                    or "old" not in member
+                ):
                     raise ValueError(f"row {index}: each member needs target and old")
                 pairs.append((str(member["target"]), str(member["old"])))
             if not new:
@@ -837,11 +1029,29 @@ def _retarget_group_filenames(plans: list[RenamePlan], root: Path) -> None:
         taken.add(after)
 
 
-def _group_plans(root: Path, new: str, selections: list[tuple[str, str]]) -> list[RenamePlan]:
+def _group_plans(
+    root: Path,
+    new: str,
+    selections: list[tuple[str, str]],
+    *,
+    max_files: int | None = None,
+    max_targets: int | None = None,
+) -> list[RenamePlan]:
     """Resolve every member of one shared spelling with the group in view."""
-    targets = frozenset(normalize_target_id(target).value for target, _old in selections)
+    targets = frozenset(
+        normalize_target_id(target).value for target, _old in selections
+    )
     plans = [
-        _resolve(root, target, old, new, group=targets, allow_noop=True)
+        _resolve(
+            root,
+            target,
+            old,
+            new,
+            group=targets,
+            allow_noop=True,
+            max_files=max_files,
+            max_targets=max_targets,
+        )
         for target, old in selections
     ]
     _record_group_bytes(plans, root)
@@ -855,10 +1065,19 @@ def _group_plans(root: Path, new: str, selections: list[tuple[str, str]]) -> lis
     return plans
 
 
-def plan_group(root: Path, new: str, selections: list[tuple[str, str]]) -> dict:
+def plan_group(
+    root: Path,
+    new: str,
+    selections: list[tuple[str, str]],
+    *,
+    max_files: int | None = None,
+    max_targets: int | None = None,
+) -> dict:
     """Dry run for one spelling shared by several targets."""
     root = root.resolve()
-    plans = _group_plans(root, new, selections)
+    plans = _group_plans(
+        root, new, selections, max_files=max_files, max_targets=max_targets
+    )
     return {
         "operation": "naming",
         "action": "rename-group",
@@ -875,14 +1094,24 @@ def plan_group(root: Path, new: str, selections: list[tuple[str, str]]) -> dict:
     }
 
 
-def apply_group(root: Path, new: str, selections: list[tuple[str, str]], *, jobs: int = 4) -> dict:
+def apply_group(
+    root: Path,
+    new: str,
+    selections: list[tuple[str, str]],
+    *,
+    jobs: int = 4,
+    max_files: int | None = None,
+    max_targets: int | None = None,
+) -> dict:
     """Apply one spelling to every member, or to none of them.
 
     Each member keeps its own write and proof; the group is atomic because a
     shared spelling half-applied leaves the family inconsistent.
     """
     root = root.resolve()
-    plans = _group_plans(root, new, selections)
+    plans = _group_plans(
+        root, new, selections, max_files=max_files, max_targets=max_targets
+    )
     payload = {
         "operation": "naming",
         "action": "rename-group",
@@ -920,7 +1149,9 @@ def apply_group(root: Path, new: str, selections: list[tuple[str, str]], *, jobs
                 except (RuntimeError, ValueError, OSError) as error:
                     journal.rollback()
                     plan.refuse("write", str(error).strip()[:200])
-                    payload["refusals"].append({"target": plan.target, **plan.refusals[-1]})
+                    payload["refusals"].append(
+                        {"target": plan.target, **plan.refusals[-1]}
+                    )
                     payload["members"] = [
                         _payload(root, item, applied=False, proof=(), attempted=True)
                         for item in plans
@@ -943,14 +1174,19 @@ def apply_group(root: Path, new: str, selections: list[tuple[str, str]], *, jobs
                     failure = (plan, f"measure: {str(error).strip()[:200]}")
                     break
                 if before != after:
-                    failure = (plan, "proof: the renamed row no longer measures the same")
+                    failure = (
+                        plan,
+                        "proof: the renamed row no longer measures the same",
+                    )
                     break
                 proofs.append((plan, before, after))
             if failure is not None:
                 journal.rollback()
                 failing, message = failure
                 failing.refuse(message.split(":")[0], message.split(": ", 1)[-1])
-                payload["refusals"].append({"target": failing.target, **failing.refusals[-1]})
+                payload["refusals"].append(
+                    {"target": failing.target, **failing.refusals[-1]}
+                )
                 payload["members"] = [
                     _payload(root, item, applied=False, proof=(), attempted=True)
                     for item in plans
@@ -960,20 +1196,27 @@ def apply_group(root: Path, new: str, selections: list[tuple[str, str]], *, jobs
             for plan, before, after in proofs:
                 _remember(root, plan)
                 payload["members"].append(
-                    _payload(root, plan, applied=True, proof=(before, after), attempted=True)
+                    _payload(
+                        root, plan, applied=True, proof=(before, after), attempted=True
+                    )
                 )
             payload["applied"] = True
             payload["passed"] = True
     except RuntimeError as error:
         journal.rollback()
-        payload["refusals"].append({"target": "", "code": "lease", "message": str(error)})
+        payload["refusals"].append(
+            {"target": "", "code": "lease", "message": str(error)}
+        )
         payload["members"] = [
-            _payload(root, item, applied=False, proof=(), attempted=True) for item in plans
+            _payload(root, item, applied=False, proof=(), attempted=True)
+            for item in plans
         ]
     return payload
 
 
-def apply_batch(root: Path, requests: list[tuple[str, str, str]], *, jobs: int = 4) -> list[dict]:
+def apply_batch(
+    root: Path, requests: list[tuple[str, str, str]], *, jobs: int = 4
+) -> list[dict]:
     """Apply several renames with shared manifest and parallel compilation work.
 
     Each row keeps its own write, proof and rollback. The batch only overlaps the
@@ -987,7 +1230,9 @@ def apply_batch(root: Path, requests: list[tuple[str, str, str]], *, jobs: int =
     payloads: list[dict] = []
     for plan in plans:
         if not plan.passed:
-            payloads.append(_payload(root, plan, applied=False, proof=(), attempted=True))
+            payloads.append(
+                _payload(root, plan, applied=False, proof=(), attempted=True)
+            )
     if not ready:
         return payloads
 
@@ -1084,21 +1329,31 @@ def apply_batch(root: Path, requests: list[tuple[str, str, str]], *, jobs: int =
                     journals[id(plan)].rollback()
                     plan.refuse("measure", str(error).strip()[:200])
                     payloads.append(
-                        _payload(root, plan, applied=False, proof=(before,), attempted=True)
+                        _payload(
+                            root, plan, applied=False, proof=(before,), attempted=True
+                        )
                     )
                     continue
                 if before != after:
                     journals[id(plan)].rollback()
-                    plan.refuse("proof", "the renamed source no longer measures the same")
+                    plan.refuse(
+                        "proof", "the renamed source no longer measures the same"
+                    )
                     payloads.append(
                         _payload(
-                            root, plan, applied=False, proof=(before, after), attempted=True
+                            root,
+                            plan,
+                            applied=False,
+                            proof=(before, after),
+                            attempted=True,
                         )
                     )
                     continue
                 _remember(root, plan)
                 payloads.append(
-                    _payload(root, plan, applied=True, proof=(before, after), attempted=True)
+                    _payload(
+                        root, plan, applied=True, proof=(before, after), attempted=True
+                    )
                 )
     except RuntimeError as error:
         for plan in ready:
@@ -1131,7 +1386,13 @@ def _measure(plan: RenamePlan, source: Path | None) -> dict:
     renames several symbols of one unit compiles that unit once.
     """
     if source is None or plan.address is None:
-        return {"selector": None, "data": True}
+        return {
+            "selector": f"{plan.target}@0x{plan.address:08X}"
+            if plan.address is not None
+            else None,
+            "state": "unavailable",
+            "reason": "no authored unit to compile; spelling-only validation is not a native measurement",
+        }
     stat = source.stat()
     key = (source.as_posix(), stat.st_mtime_ns, stat.st_size)
     spent = _MEASURED.get(key)
@@ -1215,6 +1476,10 @@ def _write(
     With a journal every write is captured first, so a caller can restore the tree
     exactly; without one the caller is responsible for reversing the write.
     """
+    if not plan.passed:
+        raise ValueError("cannot write a refused rename plan")
+    if plan.inserts and journal is None:
+        raise ValueError("foreign map insertion requires the rollback journal")
     _CENSUS.pop(plan.root, None)
     _MEASURED.clear()
     forward = source_name == plan.old
@@ -1278,7 +1543,7 @@ def _write(
             if not path.is_file():
                 continue
             text = path.read_text(encoding="utf-8")
-            rewritten = text.replace(source_name, target_name)
+            rewritten = pattern.sub(target_name, text)
             if rewritten == text:
                 continue
             # A unit that aliases the spelling for a shared template keeps its
@@ -1289,7 +1554,7 @@ def _write(
                 lines = None
             if lines is not None:
                 rewritten = "".join(
-                    line if alias.match(line) else line.replace(source_name, target_name)
+                    line if alias.match(line) else pattern.sub(target_name, line)
                     for line in lines
                 )
             if plan.address is not None:
@@ -1301,7 +1566,9 @@ def _write(
                     re.M,
                 )
                 rewritten = declaration.sub(
-                    lambda m: f"{m.group(1)} /* @source 0x{plan.address:08X} @kind data */",
+                    lambda m: (
+                        f"{m.group(1)} /* @source 0x{plan.address:08X} @kind data */"
+                    ),
                     rewritten,
                 )
             if journal is None:
@@ -1315,7 +1582,9 @@ def _write(
         if not forward or journal is None or not path.is_file():
             continue
         rows = [
-            line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+            line
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
         ]
         if any(line.startswith(f"{plan.new} =") for line in rows):
             continue
@@ -1345,8 +1614,23 @@ def _payload(
         "source": plan.source.relative_to(root).as_posix() if plan.source else None,
         "applied": applied,
         "edits": [
-            {"file": path.relative_to(root).as_posix()} for path in plan.files
+            {"file": path}
+            for path in sorted(
+                {path.relative_to(root).as_posix() for path in plan.files}
+                | {path for paths in plan.foreign.values() for path in paths}
+                | {
+                    map_path(root, owner).relative_to(root).as_posix()
+                    for owner in plan.inserts
+                }
+            )
         ],
+        "foreign": {
+            owner: sorted(paths) for owner, paths in sorted(plan.foreign.items())
+        },
+        "inserts": {
+            owner: f"0x{address:08X}" for owner, address in sorted(plan.inserts.items())
+        },
+        "refused_foreign": dict(sorted(plan.refused_foreign.items())),
         "renames": [
             {
                 "from": before.relative_to(root).as_posix(),

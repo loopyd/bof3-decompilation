@@ -11,7 +11,7 @@ extern u16 D_801F501C[][2];
 /* @source 0x801F502C @kind table */
 extern u8 D_801F502C[][2];
 
-extern void func_8014DD3C(u16 entry);
+extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
 extern void func_8014D6B8(u32 resource);
 extern void func_8014D290(void);
 
@@ -39,7 +39,7 @@ void stateFacingStepResource(
   u8* record;
   s16 stepped;
 
-  func_8014DD3C(0x46);
+  applyMainLookupRecord(0x46);
   D_1F800044[0x48] = 0;
   D_1F800044[0x24] = 0;
   D_1F800044[0x29] = 5;

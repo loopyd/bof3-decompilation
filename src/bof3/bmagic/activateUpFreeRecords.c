@@ -11,7 +11,7 @@ u8 *queryFreeRecord(void);
  * from the scratchpad work record at 0x1F800044 and rand(). Still an asm span of
  * this target (0x801EF020), so this lift only needs the call-site prototype: one
  * pointer argument in $a0 and no result used. */
-void func_801EF020(u8 *record);
+void setupSpawnedRecord(u8 *record);
 
 /* @source 0x801EF258
  * @behavior Spawn step of this overlay, called once per frame by 0x801EEDB0
@@ -35,7 +35,7 @@ void activateUpFreeRecords(void) {
     for (index = 0; index < 8; index++) {
         record = queryFreeRecord();
         if (record != 0) {
-            func_801EF020(record);
+            setupSpawnedRecord(record);
         }
     }
 }

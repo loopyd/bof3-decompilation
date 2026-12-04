@@ -99,7 +99,7 @@ void renderRotatingCircleStrips(
     prim->r2 = prim->g2 = 0x40;
     prim->b2 = 0x80;
     prim->r3 = prim->g3 = prim->b3 = 0x60;
-    func_8014E5A0(2, 0x34);
+    appendRenderPrim(2, 0x34);
     } while (0);
     } while (0);
     prim = (POLY_GT4*)g_PrimCursor;
@@ -131,7 +131,7 @@ void renderRotatingCircleStrips(
     prim->r2 = prim->g2 = prim->b2 = 0x60;
     prim->r3 = 0x80;
     prim->g3 = prim->b3 = 0x40;
-    func_8014E5A0(2, 0x34);
+    appendRenderPrim(2, 0x34);
     more = i < bound;
     } while (0);
     } while (more);

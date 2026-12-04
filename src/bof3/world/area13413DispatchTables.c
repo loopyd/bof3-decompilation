@@ -50,7 +50,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table57a4, D_801F57
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callEndStepTable, D_801F5804);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkByte1Table3, D_801F5804);
 
 /* @source 0x801F41D0
  * @behavior Overlay step dispatch: reads the work-record state byte at offset
@@ -63,8 +63,8 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callEndStepTable, D_801F5804);
  * the trailing asm blob of this overlay); three of those entries are the
  * already-exact same-target handlers
  * clearWorkFlagsNo,
- * callClearWorkFlags4 and
- * callClearWorkFlags6. The sibling at 0x801F3E0C is the same
+ * callWorkReset5 and
+ * callWorkReset7. The sibling at 0x801F3E0C is the same
  * dispatch through the first local handler table 0x801F5804, and the
  * already-exact sibling dispatchByte1Table57a4 is
  * the same dispatch through the table based at 0x801F57A4. Takes no arguments
@@ -86,11 +86,11 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStampStepTable, D_801F581C);
  * (the tail of the same .word pointer run the exact sibling
  * callStampStepTable documents). Three of
  * those entries are the already-exact same-target handlers
- * callClearWorkFlags4,
- * callClearWorkFlags5 and
- * callClearWorkFlags6. The exact same-target siblings
+ * callWorkReset5,
+ * callWorkReset6 and
+ * callWorkReset7. The exact same-target siblings
  * dispatchByte1Table57a4,
- * callEndStepTable and
+ * callWorkByte1Table3 and
  * callStampStepTable are the same dispatch
  * through the tables based at 0x801F57A4, 0x801F5804 and 0x801F581C. Takes no
  * arguments, keeps no register, carries no frame and returns nothing.

@@ -11,6 +11,7 @@ sources = [
     "src/bof3/world/setupModuleQueueCue4.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area181_13_symbols.c",
     "src/bof3/world/invokeHelperArg8.c",
     "src/bof3/world/selectStateMatchedArguments5.c",
     "src/bof3/world/copySharedXWork6.c",

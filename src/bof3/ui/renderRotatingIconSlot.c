@@ -94,7 +94,7 @@ extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
 /* Primitive-append helper of the main executable: the ordering-table slot and
  * the size of the primitive at g_PrimCursor.
  * @source 0x8014E5A0 */
-extern void func_8014E5A0(u32 ot_index, u32 primitive_size);
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind data */
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries. This payload only
@@ -143,7 +143,7 @@ extern void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2,
  *           y + 0x17) plus the rotated offsets, the red and green bytes of each
  *           vertex set to that vertex's rotated y shifted left by three and
  *           biased by -0x61, the blue bytes zero, and the 0x1C-byte packet appended at
- *           slot 1 through func_8014E5A0. It then fills one colour byte per slot
+ *           slot 1 through appendRenderPrim. It then fills one colour byte per slot
  *           from the low bits of the colour-enable argument: a set bit takes the
  *           flat colour 0x3F | (((D_80143E6C & 8) ? (D_80143E6C & 6) :
  *           (~D_80143E6C & 6)) << 5) and a clear bit the grey 0x70. In the same
@@ -235,7 +235,7 @@ void renderRotatingIconSlot(u16 x, u16 y, u8 index, u8 mask,
     marker->r1 = marker->g1 = (D_801D9EF8[1].y << 3) - 0x61;
     marker->b2 = 0;
     marker->r2 = marker->g2 = (D_801D9EF8[2].y << 3) - 0x61;
-    func_8014E5A0(1, 0x1C);
+    appendRenderPrim(1, 0x1C);
     bit = 1;
     colours = channels;
     for (i = 0; i < count; i++) {

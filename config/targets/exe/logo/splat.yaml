@@ -23,7 +23,7 @@ segments:
     start: 0x758
     vram: 0x801ce758
     subsegments:
-      - [0x758, c, func_801CE758, '@source: src/bof3/boot/func_801CE758.c']
+      - [0x758, c, noopHandler, '@source: src/bof3/boot/noopHandler.c']
   - name: pre_main
     type: code
     start: 0x760

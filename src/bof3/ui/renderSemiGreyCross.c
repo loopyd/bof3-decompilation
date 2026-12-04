@@ -14,7 +14,7 @@ extern void func_8017AA80(void *primitive);
  *           func_8017AA80, marks it semi-transparent, fills the four corner
  *           halfwords at 0x08 to 0x0E, writes 0x80 into the three colour bytes
  *           at 0x04 to 0x06 and appends the packet as a 0x10-byte primitive at
- *           ordering-table slot 1 through func_8014E5A0. The first packet is
+ *           ordering-table slot 1 through appendRenderPrim. The first packet is
  *           the vertical stroke from (x + 5, y) to (x + 5, y + 10) and the
  *           second, after a fresh read of g_PrimCursor, the horizontal stroke
  *           from (x, y + 5) to (x + 10, y + 5), so the two arms cross at the
@@ -43,7 +43,7 @@ void renderSemiGreyCross(s16 x, s16 y)
     primitive->x1 = stroke_x;
     primitive->y1 = y + 10;
     primitive->r0 = primitive->g0 = primitive->b0 = 0x80;
-    func_8014E5A0(1, 0x10);
+    appendRenderPrim(1, 0x10);
     primitive = (LINE_F2 *)g_PrimCursor;
     func_8017AA80(primitive);
     SetSemiTrans(primitive, 1);
@@ -52,5 +52,5 @@ void renderSemiGreyCross(s16 x, s16 y)
     primitive->x1 = x + 10;
     primitive->y1 = y + 5;
     primitive->r0 = primitive->g0 = primitive->b0 = 0x80;
-    func_8014E5A0(1, 0x10);
+    appendRenderPrim(1, 0x10);
 }

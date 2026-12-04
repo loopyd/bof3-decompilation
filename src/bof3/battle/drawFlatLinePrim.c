@@ -34,5 +34,5 @@ void drawFlatLinePrim(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u8 arg5,
   *(s16*)(primitive + 10) = y0;
   *(s16*)(primitive + 12) = x1;
   *(s16*)(primitive + 14) = y1;
-  func_8014E5A0(1u, 0x10u);
+  appendRenderPrim(1u, 0x10u);
 }

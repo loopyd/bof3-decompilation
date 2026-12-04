@@ -17,7 +17,7 @@ s32 GetGraphType(void);
 
 /* @source 0x801EFA84
  * @behavior Textured-quad draw of the MAGIC069 work object, reached by the jal
- *   at 0x801EF9CC inside func_801EF9C4, which then raises work byte 0xA by 4
+ *   at 0x801EF9CC inside renderGreyQuadRamp, which then raises work byte 0xA by 4
  *   once per call until it stands at 0x18 and advances work byte 2 at 0x14. It
  *   takes no arguments, reads no incoming register and returns nothing.
  *   It reads the shared graphic type twice and, when either answer is 1 or 2,

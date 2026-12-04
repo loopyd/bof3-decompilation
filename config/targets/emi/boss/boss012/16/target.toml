@@ -8,21 +8,21 @@ splat = "config/targets/emi/boss/boss012/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = [
-    "src/bof3/boss/renderFrameTwoBoss.c",
-    "src/bof3/boss/setByte3OnHelper.c",
+    "src/bof3/boss/renderCounterPairStep.c",
+    "src/bof3/boss/stateSetWorkStep.c",
 ]
 support_sources = [
     "src/bof3/boss/callIndexedTable1ecc.c",
-    "src/bof3/boss/callByte2Table1ea4.c",
-    "src/bof3/boss/noopHandler38.c",
-    "src/bof3/boss/zeroResult7.c",
-    "src/bof3/boss/noopHandler37.c",
-    "src/bof3/boss/noopHandler36.c",
-    "src/bof3/boss/noopHandler35.c",
+    "src/bof3/boss/callSecondaryHandler3.c",
+    "src/bof3/boss/noopHandler416.c",
+    "src/bof3/boss/noopStub5.c",
+    "src/bof3/boss/noopHandler32.c",
+    "src/bof3/boss/noopHandler24.c",
+    "src/bof3/boss/noopHandler16.c",
     "src/bof3/boss/publishBattleHooks6.c",
     "src/bof3/support/boss012_16_psyq.c",
     "src/bof3/boss/setupModeFlagProgress.c",
-    "src/bof3/boss/callStateByte1Table2.c",
-    "src/bof3/boss/callWorkByte3State.c",
+    "src/bof3/boss/callWorkStepTable3.c",
+    "src/bof3/boss/callTertiaryHandler.c",
 ]
 psyq_source = "src/bof3/support/boss012_16_psyq.c"

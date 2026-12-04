@@ -57,7 +57,7 @@ void runSceneDrawQuad(
     void) {
   u8* work;
   u8* readWork;
-  u8* resetWork;
+  u8* invokeHelper;
   u8 step;
   s32 wide;
   s32 spread;
@@ -65,8 +65,8 @@ void runSceneDrawQuad(
   work = D_1F800044;
   if ((*(u32*)*(u32*)(work + 0xC) & 0xFFFF00) == 0x30600) {
     work[9] = 0;
-    resetWork = D_1F800044;
-    resetWork[2] = 5;
+    invokeHelper = D_1F800044;
+    invokeHelper[2] = 5;
     stateRampReturnExpiry();
   } else {
     work[9] += 8;
@@ -76,8 +76,8 @@ void runSceneDrawQuad(
     spread = __builtin_abs(0x20 - (step >> 1)) + 0x20;
     if (step >= 0x80) {
       readWork[9] = 0;
-      resetWork = D_1F800044;
-      resetWork[2] = 2;
+      invokeHelper = D_1F800044;
+      invokeHelper[2] = 2;
     }
     renderPassTexturedSpread(
         wide, spread, 1, 0);

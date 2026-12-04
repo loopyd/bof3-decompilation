@@ -30,7 +30,7 @@ segments:
     - func_801F2C04
   - - 300
     - c
-    - invokeOverlayEntryShared
+    - invokeHelper
   - - 332
     - textbin
     - D_801F2D4C

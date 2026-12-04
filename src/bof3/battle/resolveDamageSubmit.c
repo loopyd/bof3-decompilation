@@ -6,7 +6,7 @@ void func_8009D198(void); /* @source 0x8009D198 */
 s32  func_80165F68(u8 arg0, u8 arg1); /* @source 0x80165F68 */
 void func_800AB834(void); /* @source 0x800AB834 */
 void func_800AB910(void); /* @source 0x800AB910 */
-void func_8009BBE8(void); /* @source 0x8009BBE8 */
+void dispatchLocalPanelSlots(void); /* @source 0x8009BBE8 */
 
 /* Subject cells the pass publishes for the selection handlers that run after
  * it: 0x8014639C holds the scratch work pointer, 0x801463A0 the subject
@@ -21,7 +21,7 @@ extern s16* volatile D_801463A0; /* @source 0x801463A0 @kind data */
 extern volatile u8 D_80146394; /* @source 0x80146394 @kind unknown */
 /* Damage-gate halfwords the status handlers accumulate into; this pass folds
  * 0x801463D8 into the enemy work flags at +0x82, clears it and hands the cell
- * to func_8009BBE8, and clears the companion 0x801463DA gate. */
+ * to dispatchLocalPanelSlots, and clears the companion 0x801463DA gate. */
 extern u16  D_801463D8; /* @source 0x801463D8 @kind unknown */
 extern u16  D_801463DA; /* @source 0x801463DA @kind unknown */
 /* In-payload destination of the 0x20-byte subject block copy. */
@@ -54,7 +54,7 @@ typedef struct Battle03EnemySubjectBlock {
  * mode 4 when the 0x801CA718 kind-keyed byte (+0x14 stride) has no 0x04 bit. It
  * replays the pending halves +0xF8/+0xFA through func_800AAC88/setupActionTargetSlot
  * gated by record byte +0xFC bits 1 and 2, ORs the accumulated 0x801463D8 gate
- * into record halfword +0x82, clears that gate cell and calls func_8009BBE8.
+ * into record halfword +0x82, clears that gate cell and calls dispatchLocalPanelSlots.
  * For a positive +0xF8 it clears scratch work byte +0x09 and, when the
  * 0x801462E8 halfword carries bit 0x80,
  * calls func_8019651C on the scratch work with 0x10/0x10/0x10/0, then raises
@@ -142,7 +142,7 @@ void resolveDamageSubmit(void) {
   gate = &D_801463D8;
   battleCurrentEnemyWork->unk_82 |= *gate;
   *gate = 0;
-  func_8009BBE8();
+  dispatchLocalPanelSlots();
   if ((s16)battleCurrentEnemyWork->unk_f8 > 0) {
     if (battleCurrentEnemyWork->unk_94 == 0u) {
       D_1F800044->unk_09 = 0;
@@ -151,7 +151,7 @@ void resolveDamageSubmit(void) {
       }
       battleCurrentEnemyWork->unk_82 = 0x4000u;
     } else if (BATTLE_GLOBAL_BYTE_62EA != 0u) {
-      submitEffectUnlessNeg1(battleCurrentEnemyWork->unk_e8[2]);
+      submitEffectUnlessUnset(battleCurrentEnemyWork->unk_e8[2]);
     }
   }
   if (((s16)battleCurrentEnemyWork->unk_f8 < 0) ||

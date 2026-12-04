@@ -5,7 +5,7 @@
  * remaining asm spans of this overlay still reference it, so this lift needs no
  * target-map row. The offsets read here (words 0x34, 0x38 and 0x3C) are the ones
  * the exact siblings
- * copyWordTripletSet
+ * copyRecordTripletSeed
  * and copyWorkWordTripletClearBytes9AThenAdvanceWorkByte2BmagicMagic10303_801F0344
  * copy from the same record cell; the layout is shared, the address is this
  * target's own. */

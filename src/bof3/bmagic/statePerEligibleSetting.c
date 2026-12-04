@@ -80,12 +80,12 @@ extern u8 D_80145ECC[]; /* @source 0x80145ECC @kind data */
  * claimed, or 0xFF when the pool holds no free entry. Splat binds both through
  * this target's generated undefined_funcs_auto.txt, and the sibling above
  * declares them with the same shapes. */
-extern u32 func_801DB524(u32 arg0); /* @source 0x801DB524 */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 checkBattlerInactiveFlag4000(u32 arg0); /* @source 0x801DB524 */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x801EED04
- * @behavior Stage 0 of this overlay. The frame dispatcher func_801EEC04 builds
- *           the two-word pointer run func_801EED04/func_801EEFB4 in its frame
+ * @behavior Stage 0 of this overlay. The frame dispatcher callByte1Publish builds
+ *           the two-word pointer run func_801EED04/stateRaiseFlagInvoke in its frame
  *           and calls the word selected by scratchpad work byte 1 scaled by
  *           four, so this body runs while that byte is 0 and no jal in the
  *           payload names it. It first clears bytes 0x00, 0x01 and 0x02 of all
@@ -153,8 +153,8 @@ void statePerEligibleSetting(void) {
     do {
       battler = index;
       selector = index + 3;
-      if ((u8)func_801DB524(selector & 0xFF) == 0) {
-        slotOffset = ((u8)func_801E590C(1u, 0x28u)) * 0x78u;
+      if ((u8)checkBattlerInactiveFlag4000(selector & 0xFF) == 0) {
+        slotOffset = ((u8)claimFreeActionSlot(1u, 0x28u)) * 0x78u;
         D_801EC333[slotOffset] = battler;
         *(u32 *)&D_801EC364[slotOffset] = *(u32 *)&D_801EB664[recordOffset];
         *(u32 *)&D_801EC368[slotOffset] = *(u32 *)&D_801EB668[recordOffset];
@@ -173,8 +173,8 @@ void statePerEligibleSetting(void) {
     step = 1;
     do {
       selector = index;
-      if ((u8)func_801DB524(selector & 0xFF) == 0) {
-        slotOffset = ((u8)func_801E590C(1u, 0x28u)) * 0x78u;
+      if ((u8)checkBattlerInactiveFlag4000(selector & 0xFF) == 0) {
+        slotOffset = ((u8)claimFreeActionSlot(1u, 0x28u)) * 0x78u;
         D_801EC333[slotOffset] = index;
         *(u32 *)&D_801EC364[slotOffset] = *(u32 *)&D_80145EC4[recordOffset];
         *(u32 *)&D_801EC368[slotOffset] = *(u32 *)&D_80145EC8[recordOffset];

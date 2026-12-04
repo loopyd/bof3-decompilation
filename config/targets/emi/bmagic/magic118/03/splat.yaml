@@ -30,29 +30,29 @@ segments:
   subsegments:
   - - 24
     - asm
-    - func_801EEC18
+    - dispatchWorkByte1Render
   - - 212
     - c
-    - copyEightSlotsBands
-    - '@source: src/bof3/bmagic/copyEightSlotsBands.c'
+    - setupActionSlotsBands
+    - '@source: src/bof3/bmagic/setupActionSlotsBands.c'
     - '@behavior: Copies the record triplet into work, queues eight slots with ordinal times four and the work pointer, copies two fifteen-halfword bands with bit 15 set, invokes the helper at 0x100 and advances work byte 1.'
   - - 544
     - asm
-    - func_801EEE20
+    - stateCounterRaiseAdvance
   - - 652
     - c
-    - incrementWorkWorkByte2
+    - incrementWorkByte
   - - 704
     - c
-    - decrementWorkIncrementZero
-    - '@source: src/bof3/bmagic/decrementWorkIncrementZero.c'
+    - stateCountdownStepAdvance
+    - '@source: src/bof3/bmagic/stateCountdownStepAdvance2.c'
     - '@behavior: Decrements the work object''s byte-9 countdown at byte width and, when it reaches zero, re-reads the scratchpad work pointer cell and increments work byte 1.'
   - - 780
     - asm
-    - func_801EEF0C
+    - forwardBattleIdleFlag
   - - 876
     - asm
-    - func_801EEF6C
+    - dispatchWorkByte1Band
   - - 1012
     - c
     - decrementCopyTripletReset
@@ -60,19 +60,19 @@ segments:
     - '@behavior: Decrements work byte 9 and, only when it reaches zero, copies the shared battle record words 0x34, 0x38 and 0x3C into the work object, stores 8 to work word 0x20, 2 to work byte 0xA and 0 to work word 0x14, re-reads the scratchpad cell and stores 0x10 to work byte 0xB and 0x20 to work byte 0x9, then increments work byte 1.'
   - - 1188
     - c
-    - workIntoTwoSixteen
-    - '@source: src/bof3/bmagic/workIntoTwoSixteen.c'
+    - mathAccumulateWorkStep
+    - '@source: src/bof3/bmagic/mathAccumulateWorkStep.c'
     - '@behavior: Adds work byte 0xA into work word 0x20 and stores the sum to word 0x20, decrements work byte 0x9 by two at byte width and adds the updated word 0x20 onto work word 0x14, then re-reads the scratchpad cell and, only when byte 0x9 equals 16, increments work byte 0x1.'
   - - 1288
     - asm
-    - func_801EF108
+    - decrementTintAccumulateStep
   - - 1428
     - asm
-    - func_801EF194
+    - renderRingTextureBand
   - - 2572
     - c
-    - projectInstallTransformRotation2
-    - '@source: src/bof3/bmagic/projectInstallTransformRotation2.c'
+    - renderWorkObjectMatrix
+    - '@source: src/bof3/bmagic/renderWorkObjectMatrix8.c'
     - '@behavior: Projects the work record position, builds a zero-angle rotation, composes the shared matrix and installs the transform.'
   - - 2748
     - c

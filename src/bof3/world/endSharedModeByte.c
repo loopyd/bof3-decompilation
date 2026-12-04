@@ -65,9 +65,9 @@ extern u8 D_801F5734[]; /* @source 0x801F5734 @kind table */
  *
  * Name and shape evidence: the dispatch-table row at 0x801F5804 published by
  * this overlay's already-exact dispatcher
- * callEndStepTable lists 0x801F3F78 as
+ * callWorkByte1Table3 lists 0x801F3F78 as
  * entry 2, between the exact siblings
- * endThirdExceedsLimit
+ * endWorkBaseLimit
  * (entry 1) and
  * endByte9ArmMode1
  * (entry 3), and the first 0x20 instructions of this body are identical to

@@ -11,7 +11,7 @@ extern u8* workRecordCursor1F800044;
 /* Shared main-executable lookup helper: this target's generated
  * undefined_funcs_auto row binds the address-anchored name, and the byte-equal
  * lift in emi/world03/area151/13 declares this narrow arity. */
-void func_8014DD3C(u16 entry);
+void applyMainLookupRecord(u16 entry);
 
 /* @source 0x801F2F24
  * @behavior Entry 0 of the five-entry work-byte-1 handler run based at
@@ -44,7 +44,7 @@ void func_8014DD3C(u16 entry);
 void prepareWorkRecordLookup1(
     void) {
   workRecordCursor1F800044[0x24] = 0x80;
-  func_8014DD3C(0x1D1);
+  applyMainLookupRecord(0x1D1);
   workRecordCursor1F800044[0x29] = 5;
   workRecordCursor1F800044[0x2A] = 0;
   workRecordCursor1F800044[0x5D] = 0;

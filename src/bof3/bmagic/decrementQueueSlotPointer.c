@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Scratchpad work-object pointer cell, shared by this overlay's dispatchers and
  * handlers and bound at 0x1F800044 by this target's map. Kept as the named cell
@@ -35,7 +35,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  *           stored is tested (andi 0xFF of the stored register, no second load
  *           of the cell) and the function returns while it is still nonzero.
  *           On expiry it queues a battle action-slot entry through
- *           func_801E590C(1, 0x44) - mode byte 1 in entry byte +0x06 and 0x44 in
+ *           claimFreeActionSlot(1, 0x44) - mode byte 1 in entry byte +0x06 and 0x44 in
  *           entry byte +0x05 - and scales the returned index by the 0x78-byte
  *           entry stride. Entry byte +0x01 becomes 3, and the work-object
  *           pointer is published as the entry's pointer word at +0x74; both
@@ -65,7 +65,7 @@ void decrementQueueSlotPointer(void) {
     countdown = work[9] - 1;
     work[9] = countdown;
     if (countdown == 0) {
-        slot = (u8)func_801E590C(1u, 0x44u);
+        slot = (u8)claimFreeActionSlot(1u, 0x44u);
         offset = slot * 0x78;
         queued_work = g_battle_work;
         D_801EC331[offset] = 3;

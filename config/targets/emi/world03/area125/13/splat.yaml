@@ -36,13 +36,13 @@ segments:
     - '@behavior: Entry 0 of the nine-word work-state handler run based at 0x801F36CC, selected by the exact dispatcher dispatchByte1Table36cc through the unsigned work byte at +0x1 of the work object published at the scratchpad pointer cell 0x1F800044. It calls the overlay work-table clear at 0x801F3384, loads that pointer cell once and advances the same work byte at +0x1 by one, so the next frame dispatches entry 1 at 0x801F2C80. The load sits after the call because the byte store through the loaded pointer may alias the cell. No arguments, no return, and a 0x18-byte frame that only holds the return address across the call.'
   - - 128
     - c
-    - spawnSixNineThirteen
-    - '@source: src/bof3/world/spawnSixNineThirteen.c'
+    - claimRingFixedSlots
+    - '@source: src/bof3/world/claimRingFixedSlots.c'
     - '@behavior: Entry 1 of the nine-word work-state handler run based at 0x801F36CC, selected by the exact dispatcher dispatchByte1Table36cc through the unsigned work byte at +0x1 of the work object published at the scratchpad pointer cell 0x1F800044. It claims and seeds three ring records through the overlay spawn at 0x801F31B0 with the ring slot indices 0x6, 0x9 and 0xD, then stores 0x3C into that object byte at +0x9 and advances the same work byte at +0x1 by one, so the next frame dispatches entry 2 at 0x801F2CD8. Entry 2 renders the record sweep, decrements the +0x9 byte each frame and advances the work byte to entry 3 only when that byte reaches zero, so the armed 0x3C is a 60-frame stage. Each half re-reads the pointer cell because the byte store through the loaded pointer may alias it. No arguments, no return, and a 0x18-byte frame that only holds the return address across the three calls.'
   - - 216
     - c
-    - runSweepCountdownZero
-    - '@source: src/bof3/world/runSweepCountdownZero.c'
+    - stateSweepCountdown
+    - '@source: src/bof3/world/stateSweepCountdown.c'
     - '@behavior: Entry 2 of this overlay nine-word state-handler run based at 0x801F36CC, which dispatchByte1Table36cc selects with the unsigned work byte at offset +0x1 of the work object published at the scratchpad pointer cell 0x1F800044 and calls with no arguments; entry 1 at 0x801F2C80 arms that object byte at +0x9 with 0x3C, so this body is the 60-frame stage that follows. It calls this overlay per-frame record sweep at 0x801F33B0, which walks the 0x28-byte-stride record table at 0x800E4800, advances the intensity ramp, position and angle of every active record, emits each one through 0x801F2FC4 and leaves 1 in its return register once at least one record was active; this body discards that result. It then loads the scratchpad pointer cell once, counts that object byte at +0x9 down by one as an unsigned-byte wrap add, so a byte already at zero stores 0xFF, and only when the stored byte is zero does it re-read the cell and advance the work byte at +0x1 by one, handing the next frame to entry 3 at 0x801F2D3C, which arms +0x9 with 0x96. The cell is re-read because the byte store through the loaded pointer may alias it. Takes no arguments and returns nothing, and the 0x18-byte frame only keeps the return address at 0x10.'
   - - 316
     - c
@@ -51,8 +51,8 @@ segments:
     - '@behavior: Entry 3 of the nine-word work-state handler run based at 0x801F36CC, selected by the exact dispatcher dispatchByte1Table36cc through the unsigned work byte at +0x1 of the work object published at the scratchpad pointer cell 0x1F800044. It stores 0x96 into that object byte at +0x9 and advances the same work byte at +0x1 by one, so the next frame dispatches entry 4 at 0x801F2D6C, which decrements the +0x9 byte each frame and calls 0x801F3268 with mode word 2 whenever it is a multiple of 0x0F. Each half re-reads the pointer cell because the byte store through the loaded pointer may alias it. No arguments, no return, no calls and no frame.'
   - - 364
     - c
-    - spawnEveryFifteenthSweep
-    - '@source: src/bof3/world/spawnEveryFifteenthSweep.c'
+    - stateSpawnRingCountdown
+    - '@source: src/bof3/world/stateSpawnRingCountdown.c'
     - '@behavior: Entry 4 of this overlay nine-word work-state handler run based at 0x801F36CC, selected by the exact dispatcher dispatchByte1Table36cc through the unsigned work byte at +0x1 of the work object published at the scratchpad pointer cell 0x1F800044. Entry 3 at 0x801F2D3C arms that object byte at +0x9 with 0x96, and this body is the ten-step stage that follows: on each frame it reads that countdown byte, divides it by 0x0F and keeps the remainder as an unsigned byte, and only when the remainder is zero does it call this overlay shuffled ring spawn at 0x801F3268 with the record count 2, which fills a stack list with the slot bytes 0 to 15, shuffles it with rand and claims that many ring records, so the armed 150 frames carry ten of those pairs at the countdown values 0x96, 0x87 and on down to 0x0F. It then runs this overlay per-frame record sweep at 0x801F33B0, which walks the 0x28-byte-stride record table at 0x800E4800, advances the intensity ramp, position and angle of every active record and emits each one through 0x801F2FC4, and it discards the sweep result. It then re-reads the cell, counts that byte at +0x9 down by one, and only when the stored byte is zero does it re-read the cell once more and advance the work byte at +0x1 by one, handing the next frame to entry 5 at 0x801F2E10. Each access re-reads the cell because the byte store through the loaded pointer may alias it. Takes no arguments, returns nothing, and the 0x18-byte frame only keeps the return address at 0x10.'
   - - 528
     - c
@@ -87,8 +87,8 @@ segments:
     - func_801F3268
   - - 1864
     - c
-    - queryFreeWorkRecord
-    - '@source: src/bof3/world/queryFreeWorkRecord.c'
+    - queryFreeWorkSlot
+    - '@source: src/bof3/world/queryFreeWorkSlot2.c'
     - '@behavior: Free-record scan of the shared 0x800E4800 work table: it walks the lead byte of the 0x10 records of 0x28-byte stride and returns the address of the first record whose lead byte reads zero, or zero when all 0x10 records are claimed. It reads only those lead bytes, writes nothing, makes no call and keeps no register, so its 0x3C bytes carry no frame; the back edge masks the unsigned byte counter to 0xFF, compares it below 0x10 and carries the pointer advance of 0x28 in its delay slot. The single in-image caller claimFreeRingDirection calls it at 0x801F31BC and stores 1 into the lead byte of the record it returns, so that byte is the record claim flag, and the adjacent stateWorkTableAt800 clears the same 0x10 records.'
   - - 1924
     - c

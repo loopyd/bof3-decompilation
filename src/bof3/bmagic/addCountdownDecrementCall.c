@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Scratchpad work-object pointer cell, shared by the battle and bmagic
  * overlays; this target's map binds it at 0x1F800044 as g_battle_work, the name
@@ -15,8 +15,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined_syms_auto.txt already binds the address
- * because the remaining assembly spans func_801EEC90, func_801EEF28,
- * func_801EF298, func_801F0290 and func_801F0684 load it, so the name needs no
+ * because the remaining assembly spans setupActionSlotPool, func_801EEF28,
+ * func_801EF298, func_801F0290 and stateCountdownGlobalStep2 load it, so the name needs no
  * map row, and every access here is byte-addressed, so the local declaration
  * keeps the byte view only. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
@@ -25,7 +25,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @behavior Per-frame handler selected by the scratchpad work object's
  *           dispatch byte 0x2: entry index 8 of the thirteen-word code-pointer
  *           run 0x801EEC04..0x801EEC34 in this target's tabledata segment, the
- *           table func_801EEE50 copies to its stack frame and indexes with
+ *           table dispatchStepTableRender copies to its stack frame and indexes with
  *           `lbu 0x2($v0)` before `jalr`. The word at 0x801EEC24 holds this
  *           address and is the only word in the payload that does, so the entry
  *           is reached through that table and has no jal caller. It reads the
@@ -64,6 +64,6 @@ void addCountdownDecrementCall(void) {
   g_battle_work[0x09] += 8;
   if (--g_battle_work[0x0A] == 0) {
     D_801EB4E0[0x0B] -= 1;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

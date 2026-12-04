@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void emitFourRingRadius(
+void renderWorkPositionRing(
     void* center, s32 radius);
 
 /* @source 0x8015DF18 @kind unknown
@@ -75,7 +75,7 @@ void stateRunHelperDispatch(
   WorkareaStepRecord* state;
 
   state = (WorkareaStepRecord*)D_1F800044;
-  emitFourRingRadius(&state->saved_0c,
+  renderWorkPositionRing(&state->saved_0c,
                                                                (s32)state->unk_1c);
   state->unk_1c += 0x1199u;
 

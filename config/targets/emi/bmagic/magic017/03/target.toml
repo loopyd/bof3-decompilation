@@ -8,21 +8,22 @@ splat = "config/targets/emi/bmagic/magic017/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/dispatchWorkByte1Head.c",
-    "src/bof3/bmagic/word0TintTripletZero.c",
+    "src/bof3/bmagic/dispatchWorkStep9.c",
+    "src/bof3/bmagic/stateTintCountdownAdvance.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic017_03_symbols.c",
     "src/bof3/bmagic/copyActingOrdinalStat.c",
     "src/bof3/bmagic/incrementPublishedVerticalRearm.c",
     "src/bof3/bmagic/callBattleHelpersGlobal.c",
-    "src/bof3/bmagic/callHelperByteZero.c",
-    "src/bof3/bmagic/invokeSharedHelper10.c",
-    "src/bof3/bmagic/dispatchWorkByte1Index.c",
+    "src/bof3/bmagic/stateHelperFlagAdvance.c",
+    "src/bof3/bmagic/callSharedRoutine8.c",
+    "src/bof3/bmagic/callWorkStepTable2.c",
     "src/bof3/support/magic017_03_psyq.c",
     "src/bof3/bmagic/addTintCountdownAdvance.c",
-    "src/bof3/bmagic/stateByte9To8Advance.c",
+    "src/bof3/bmagic/seedCountdownWhenReady.c",
     "src/bof3/bmagic/subtractColorTripletTriplet.c",
     "src/bof3/bmagic/decrementActingScriptColor.c",
-    "src/bof3/bmagic/word0TintTripletGlobal.c",
+    "src/bof3/bmagic/advanceWorkPositionTint.c",
 ]
 psyq_source = "src/bof3/support/magic017_03_psyq.c"

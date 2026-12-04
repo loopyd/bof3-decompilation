@@ -3,7 +3,7 @@
 extern u8 *D_1F800044;
 void setupVerticesCentreAngles(
     u8 *work);
-void renderTranslucentTrianglesFour(
+void renderTranslucentGouraudQuad(
     u8 *work);
 
 /* @source 0x801F7BB0
@@ -28,7 +28,7 @@ void tickCountdownReload8Advance(void) {
   helper_work = work + 0x0C;
   setupVerticesCentreAngles(
       helper_work);
-  renderTranslucentTrianglesFour(
+  renderTranslucentGouraudQuad(
       helper_work);
   halfword = *(u16 *)(work + 0x58);
   countdown_work = D_1F800044;

@@ -38,7 +38,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
 extern u8 D_801462EA; /* @source 0x801462EA @kind data */
 
 /* Byte 1 and word 0x74 of the 0x78-byte-stride queued action slot store based at
- * 0x801EC330 in main RAM. The slot allocator func_801E590C hands back the index
+ * 0x801EC330 in main RAM. The slot allocator claimFreeActionSlot hands back the index
  * of the entry it claimed, and this body reaches each field through its own flat
  * symbol - one shared scaled index registered against a base named per field -
  * exactly as the sibling lift
@@ -59,13 +59,13 @@ extern u8 D_80145988; /* @source 0x80145988 @kind data */
 
 /* Queued action slot allocator of the shared main executable at 0x801E590C,
  * outside this overlay image. Lifted from 0x801E590C in
- * src/bof3/battle/func_801E590C.c, which scans the first 0x30 entries of the
+ * src/bof3/battle/claimFreeActionSlot.c, which scans the first 0x30 entries of the
  * 0x801EC330 store for the first entry whose byte 0 has bit 0 clear, sets that
  * bit, stores its two arguments into slot bytes 6 and 5 and returns the entry
  * index, or 0xFF when every entry is taken. This body calls it with selector 1
  * and 0x32 twice and scales the zero-extended low byte of each answer by the
  * 0x78-byte stride. Bound by the generated function symbol row of this target. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Main-executable helper at 0x8015D71C, outside this overlay image, called with
  * 0x100 and with no part of an answer used. The bmagic siblings of other targets
@@ -75,7 +75,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED28
  * @behavior Init stage 0 of this overlay: entry 0 of the two-word handler table
- *           the frame dispatcher func_801EEC28 builds on its own frame and calls
+ *           the frame dispatcher dispatchPoolRecordSweep builds on its own frame and calls
  *           through work byte 0x1 scaled by four, so no jal in the payload names
  *           it. It clears bytes 0x00, 0x01 and 0x02 of all 48 records of the
  *           0x78-byte-stride pool at 0x801EFF3C, computing the stride from the
@@ -86,7 +86,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           the record words at the same offsets, with the record and the work
  *           object read back once for byte 0x08 and again for the word triplet.
  *           It claims one entry of the queued action slot store through the
- *           shared allocator func_801E590C, called with selector 1 and 0x32, and
+ *           shared allocator claimFreeActionSlot, called with selector 1 and 0x32, and
  *           takes the zero-extended low byte of the answer as the entry index;
  *           the index scaled by the 0x78-byte stride reaches slot byte 0x01,
  *           which is cleared, and slot word 0x74, which receives the work-object
@@ -141,13 +141,13 @@ void statePoolPoseHalf(
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);
   *(s32 *)(work + 0x3C) = *(s32 *)(record + 0x3C);
 
-  offset = (u8)func_801E590C(1u, 0x32u) * 0x78u;
+  offset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
   published = g_battle_work;
   D_801EC331[offset] = 0;
   *(u32 *)&D_801EC3A4[offset] = (u32)published;
 
   if ((D_801462EA != 0) && (D_801EB4E8[0xF0] == 0x29)) {
-    offset = (u8)func_801E590C(1u, 0x32u) * 0x78u;
+    offset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
     published = g_battle_work;
     D_801EC331[offset] = 1;
     *(u32 *)&D_801EC3A4[offset] = (u32)published;

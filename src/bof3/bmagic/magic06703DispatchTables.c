@@ -1,7 +1,12 @@
 #include "bof3/emi/dispatchers.h"
 
-extern void (*D_801F04B8[])(void);
-extern void (*D_801F04E8[])(void);
+/* Handler pointer runs of this overlay. callWorkStepTable indexes the
+ * dispatcher entries at 0x801F04B8 (entries 0..3 of the block); the two
+ * four-word sub-runs at 0x801F04C8 and 0x801F04D8 follow inside the same
+ * 48-byte row, and the two-word run at 0x801F04E8 is the disjoint row that
+ * ends the payload. */
+extern void (*stateStepHandlerTable[])(void); /* @source 0x801F04B8 @kind table */
+extern void (*stateStepPairTable[])(void); /* @source 0x801F04E8 @kind table */
 
 /* @source 0x801EF2D0
  * @behavior Overlay step dispatch: reads the state byte at +1 of
@@ -13,7 +18,7 @@ extern void (*D_801F04E8[])(void);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStateByte1Table04, D_801F04B8);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable, stateStepHandlerTable);
 
 /* @source 0x801F02A0
  * @behavior Overlay step dispatch: reads the state byte at +2 of
@@ -25,4 +30,4 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStateByte1Table04, D_801F04B
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callStateByte2Table04, D_801F04E8);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callStepPairTable, stateStepPairTable);

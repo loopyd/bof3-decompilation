@@ -27,13 +27,13 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - callStepActiveRecords
   - - 228
     - asm
-    - func_801EECE4
+    - setupPoolSlotsBand
   - - 624
     - asm
-    - func_801EEE70
+    - forwardBattleIdleFlag
   - - 720
     - c
     - callStateTable125
@@ -49,41 +49,41 @@ segments:
     - func_801EEF94
   - - 940
     - c
-    - copyWordTripletClear3
-    - '@source: src/bof3/bmagic/copyWordTripletClear3.c'
+    - copyTripletClear
+    - '@source: src/bof3/bmagic/copyTripletClear4.c'
     - '@behavior: Copies the record words 0x34, 0x38 and 0x3C into the scratchpad work object, clears work bytes 9 and 0xA, then advances work byte 2.'
   - - 1036
     - c
-    - mathAdvancePairAt16
-    - '@source: src/bof3/bmagic/mathAdvancePairAt16.c'
+    - stateRampPairAdvance
+    - '@source: src/bof3/bmagic/stateRampPairAdvance.c'
     - '@behavior: Adds two to scratchpad work byte 9 and 0x18 to byte 0xA, then advances work byte 2 when the resulting byte 9 is 0x10.'
   - - 1144
     - c
-    - incrementWorkGlobalByte
-    - '@source: src/bof3/bmagic/incrementWorkGlobalByte.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex3.c'
     - '@behavior: Increments byte 2 of the scratchpad work object at 0x1F800044 when byte 0xB of the shared record reached through 0x801EB4E0 is below two.'
   - - 1212
     - c
-    - decrementStepInvokeZero
-    - '@source: src/bof3/bmagic/decrementStepInvokeZero.c'
+    - stateCountdownGlobalStep
+    - '@source: src/bof3/bmagic/stateCountdownGlobalStep9.c'
     - '@behavior: Decrements work byte 9, then decrements shared record byte B and calls helper 801E5988 when zero.'
   - - 1304
     - asm
-    - func_801EF118
+    - renderWorkObjectMatrix
   - - 1480
     - asm
-    - func_801EF1C8
+    - renderGreyCentreFan
   - - 2104
     - c
-    - renderSixteenJitteredRadii
-    - '@source: src/bof3/bmagic/renderSixteenJitteredRadii.c'
+    - renderGouraudQuadRing
+    - '@source: src/bof3/bmagic/renderGouraudQuadRing.c'
     - '@behavior: Draws a sixteen-step translucent Gouraud ring with jittered work-byte-A radii and work-byte-9 tint.'
   - - 2980
     - asm
-    - func_801EF7A4
+    - renderInnerGouraudRing
   - - 3828
     - asm
-    - func_801EFAF4
+    - callByte2DrawBand
   - - 3956
     - c
     - decrementCopyTripletRearm
@@ -91,8 +91,8 @@ segments:
     - '@behavior: Decrements work byte 9; on zero invokes helper at 0x100, copies record triplet, clears B, rearms 9, clears A and advances byte 2.'
   - - 4136
     - c
-    - incrementCountersAdvanceStep
-    - '@source: src/bof3/bmagic/incrementCountersAdvanceStep.c'
+    - stateIncrementPairAdvance
+    - '@source: src/bof3/bmagic/stateIncrementPairAdvance3.c'
     - '@behavior: Increments work bytes 9 and 0xA, then increments byte 2 when the resulting byte 0xA is 0x10.'
   - - 4244
     - c
@@ -101,8 +101,8 @@ segments:
     - '@behavior: Adds two to work byte 9 and increments work byte 2 when the resulting byte is 0x96.'
   - - 4324
     - c
-    - incrementDecrementGlobalZero
-    - '@source: src/bof3/bmagic/incrementDecrementGlobalZero.c'
+    - stateBattleCountdownExpire
+    - '@source: src/bof3/bmagic/stateBattleCountdownExpire3.c'
     - '@behavior: Increments work byte 9 and decrements byte 0xA, then decrements shared record byte B and calls helper 801E5988 when byte 0xA is zero.'
   - - 4444
     - c
@@ -121,20 +121,20 @@ segments:
     - '@behavior: Decrements work byte 9, seeds and steps position on zero, sets heading toward the record at 0x801EB4E0 and advances byte 2.'
   - - 6012
     - asm
-    - func_801F037C
+    - stateHeadingRangeAdvance
   - - 6292
     - asm
-    - func_801F0494
+    - resourceClaimPoolBatch
   - - 6736
     - asm
-    - func_801F0650
+    - decrementCountdownInvokeHelper
   - - 6828
     - asm
-    - func_801F06AC
+    - renderFanTrianglesTinted
   - - 7452
     - c
-    - callRecordTable12
-    - '@source: src/bof3/bmagic/callRecordTable12.c'
+    - callWorkStepTable
+    - '@source: src/bof3/bmagic/callWorkStepTable10.c'
   - - 7520
     - c
     - callRecordHelpersSet
@@ -142,7 +142,7 @@ segments:
     - '@behavior: Dispatches record byte 2, then calls helpers when record bytes 0 and 2 are nonzero.'
   - - 7648
     - asm
-    - func_801F09E0
+    - decrementSeedRecordPose
   - - 7988
     - c
     - projectPositionPairAccumulate
@@ -163,11 +163,11 @@ segments:
     - renderRecordTextureQuad
   - - 9488
     - asm
-    - func_801F1110
+    - reserveFreePoolRecord
   - - 9580
     - c
-    - stateClearThroughThree
-    - '@source: src/bof3/bmagic/stateClearThroughThree.c'
+    - stateClearStepHead
+    - '@source: src/bof3/bmagic/stateClearStepHead.c'
   - - 9644
     - asm
     - renderProjectRecordPoint

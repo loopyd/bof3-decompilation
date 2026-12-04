@@ -40,14 +40,14 @@ segments:
     - func_801F2CD8
   - - 524
     - c
-    - invokeHelper
-    - '@source: src/bof3/world/invokeHelper10.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset18.c'
   - - 556
     - asm
     - func_801F2E2C
   - - 1228
     - asm
-    - func_801F30CC
+    - seedEffectEntryWide
   - - 1508
     - c
     - dispatchWorkByte1Run2
@@ -69,8 +69,8 @@ segments:
     - func_801F3374
   - - 2072
     - c
-    - setupWorkHeadReset1
-    - '@source: src/bof3/world/setupWorkHeadReset1.c'
+    - callWorkReset2
+    - '@source: src/bof3/world/callWorkReset23.c'
   - - 2104
     - asm
     - func_801F3438
@@ -94,8 +94,8 @@ segments:
     - '@behavior: Overlay step handler, entry 2 of the local state-byte-1 handler table D_801F460C at 0x801F460C. Reads the work record published at the scratchpad pointer cell 0x1F800044 and calls the fan helper at 0x801F36DC with the record signed halfwords +0x2E and +0x30 as the fan center and its byte +0x09 as the radius scale, then decrements byte +0x09 and, when it reaches zero, re-reads the cell and advances the record state byte +0x01 by one.'
   - - 2748
     - c
-    - setupWorkHeadReset2
-    - '@source: src/bof3/world/setupWorkHeadReset2.c'
+    - callWorkReset3
+    - '@source: src/bof3/world/callWorkReset33.c'
   - - 2780
     - asm
     - func_801F36DC
@@ -139,7 +139,7 @@ segments:
     - '@source: src/bof3/world/area17513_gate_status.c'
   - - 3676
     - c
-    - setStatus70IfGate
+    - stateStatus70Gate2
     - '@source: src/bof3/world/area17513_gate_status.c'
   - - 3716
     - c
@@ -157,7 +157,7 @@ segments:
     - '@source: src/bof3/world/area17513_gate_status.c'
   - - 3956
     - c
-    - setStatus7EIf
+    - stateStatus7eGate2
     - '@source: src/bof3/world/area17513_gate_status.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 0x7E into the shared status halfword D_801490A8 while the gate byte is nonzero, and 0xFFFF when the gate byte is zero.'
   - - 3996
@@ -178,12 +178,12 @@ segments:
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 0x8A into the shared status halfword D_801490A8 while the gate byte is nonzero, and 0xFFFF when the gate byte is zero.'
   - - 4212
     - c
-    - setStatus8IfGate
+    - stateStatus8aGate2
     - '@source: src/bof3/world/area17513_gate_status.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 0x8A into the shared status halfword D_801490A8 while the gate byte is nonzero, and 0xFFFF when the gate byte is zero.'
   - - 4252
     - c
-    - noopDispatchSlot
+    - noopHandler2
   - - 4260
     - c
     - stateStatusA0Gate
@@ -234,8 +234,8 @@ segments:
     - invokeHelperArg
   - - 5084
     - c
-    - copyXXRange
-    - '@source: src/bof3/world/copyXXRange.c'
+    - copySharedXWork
+    - '@source: src/bof3/world/copySharedXWork11.c'
     - '@behavior: Loads the shared X channel D_80149308 and, while it is at most 0x2E0000, stores it into the X field at offset 0x34 of the work record reached through the pointer slot at 0x1F800044.'
   - - 5132
     - c
@@ -269,7 +269,7 @@ segments:
     - func_801F446C
   - - 6360
     - asm
-    - func_801F44D8
+    - setupModuleQueueCue
   - - 6440
     - asm
     - func_801F4528

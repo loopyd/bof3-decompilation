@@ -11,9 +11,9 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind unknown */
  * (src/bof3/world/applyMainLookupRecord.c) scans the published main lookup
  * table and copies the record whose 16-bit key matches into the active work
  * record. This overlay reaches it through undefined_funcs_auto as
- * func_8014DD3C, so the address-anchored name stays here, and the body below
+ * applyMainLookupRecord, so the address-anchored name stays here, and the body below
  * discards the result. */
-void func_8014DD3C(u16 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C */
 
 /* @source 0x801F3BC4
  * @behavior Overlay state-1 handler: entry 0 of the handler table at
@@ -32,7 +32,7 @@ void func_8014DD3C(u16 entry); /* @source 0x8014DD3C */
  */
 void statePrepareRecordLookup2(void) {
   scratchpadWorkRecord[0x24] = 0x80;
-  func_8014DD3C(0x157);
+  applyMainLookupRecord(0x157);
   scratchpadWorkRecord[0x29] = 5;
   scratchpadWorkRecord[0x2A] = 0;
   scratchpadWorkRecord[0x5D] = 0;

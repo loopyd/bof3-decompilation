@@ -47,7 +47,7 @@ segments:
     - '@behavior: Entry 1 of this overlay byte-2 step run, the code pointer run based at 0x800C2184 that the dispatcher callWorkTable2184Boss indexes with work byte +2 of the scratch work record at 0x1F800044; this address is the run word 1 at 0x800C2188 and no jal in the payload encodes it, while run word 0 at 0x800C18E4 arms work byte +0x09 and advances that step index to reach this body. It loads the work record pointer from the scratchpad cell before the frame reservation, decrements that record unsigned byte +0x09 in place and tests the stored byte truncated to eight bits, so the guarded arm runs only when the countdown reaches zero; on zero it reads the current enemy work record pointer at 0x801EB4E8, takes that record word 0xE8 and submits the halfword at its offset 0 through the shared submitter 0x801E52F0. It then calls the shared readiness helper 0x801E30F8 and takes the one epilogue while the low byte of the answer is zero; when the helper reports it claims an action slot of the 0x78-byte pool, truncating the index func_801E590C(3, 2) returns to a byte and scaling it by the stride into one register shared by both stores, clears the slot byte at 0x801EC331 to 0, publishes the work record pointer it re-reads from the scratchpad cell in the slot word at 0x801EC3A4, and advances work byte +0x02 by one at byte width, handing the byte-2 dispatcher to entry 2 at 0x800C1A08, this overlay noop handler.'
   - - 520
     - c
-    - noopHandler140
+    - noopHandler
   - - 528
     - c
     - callWorkTable2190Boss
@@ -67,25 +67,25 @@ segments:
     - callIndexedHandler32
   - - 808
     - c
-    - noopHandler114
+    - noopHandler2
   - - 816
     - c
-    - noopHandler82
+    - noopHandler3
   - - 824
     - c
-    - noopHandler141
+    - noopHandler4
   - - 832
     - c
     - publishBattleHooks20
   - - 888
     - c
-    - zeroResult33
+    - noopStub
   - - 896
     - c
-    - setupFlagBitTwo
+    - setupBattleModeTuple
   - - 972
     - c
-    - invokeZeroArgOverlay
+    - callOwnerRecordHead
   - - 1004
     - c
     - callWorkTable21Boss
@@ -121,7 +121,7 @@ segments:
     - '@behavior: Entry 1 of this overlay three-word step run based at 0x800C21BC, whose words are 0x800C2024, 0x800C20C8 and 0x800C2120: the dispatcher dispatchWorkStepTail indexes that base with the work record byte 2, and the sibling stateApplyCopyDistance ends by advancing that byte to hand the run to this entry. It samples unsigned byte 0 of the shared battle record the main-RAM cell 0x801EB4E0 points at and, while bit 0 of that byte is clear, advances the work record step byte 2 by one through the scratchpad pointer cell 0x1F800044, moving the dispatcher to entry 2 at 0x800C2120; then it runs the shared main-executable per-frame update func_8014D978 with no arguments and returns the value that update leaves in v0.'
   - - 2336
     - c
-    - invokeHelperOverlay2
+    - callSharedRoutine
   - - 2368
     - textbin
     - boss028DataHandlerTable

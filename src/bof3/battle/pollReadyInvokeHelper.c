@@ -9,8 +9,8 @@
  * @residual none
  */
 void pollReadyInvokeHelper(void) {
-  func_801DEE4C();
+  checkLocalReadySequence();
   if (D_801EB4E0->unk_01 == 5) {
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

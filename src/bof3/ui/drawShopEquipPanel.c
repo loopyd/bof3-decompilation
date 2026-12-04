@@ -5,7 +5,7 @@
  * @behavior shop equipment panel reached from the panel state dispatcher
  *           dispatchEquipPanelState with the panel task root x and field-6 halfwords and
  *           the field-record index D_80181B10[D_80144F5A[task byte 0xA]]: it
- *           draws the panel backing through func_801DBF18 with the size pair
+ *           draws the panel backing through renderPanelBacking with the size pair
  *           9/10, the 16x16 icon through func_801644D8 at (x+7, y+5) with the
  *           constants 16, 16 and 0x80, and the EQUIP caption through
  *           func_8014F800 at (x+0x2E, y+7) with the mask 0xFF and the caption
@@ -38,7 +38,7 @@ void drawShopEquipPanel(s16 x, s16 y, u8 index) {
   u32 mask;
   u16 row;
 
-  func_801DBF18(x, y, 9, 10);
+  renderPanelBacking(x, y, 9, 10);
   record = &D_80144968[index * 164];
   func_8014F800((s16)(x + 0x2E), (s16)(y + 7), 0, 0xFF, (u32)D_801E583C);
   func_801644D8(0, (u16)(x + 7), (u16)(y + 5), 16, 16, 128);

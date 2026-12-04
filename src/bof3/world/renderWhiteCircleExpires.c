@@ -23,7 +23,7 @@ extern u16 workScreenY; /* @source 0x1F800036 @kind data */
  * edge. Both are still unlifted assembly inside this target, so only their
  * prototypes are declared. */
 void func_801AFF04(const void* arg0, void* arg1);
-void func_801F3D90(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4);
+void renderGouraudFanTriangles(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4);
 
 /* @source 0x801F384C
  * @behavior Overlay step handler, entry 2 of the local state-byte-1 handler
@@ -63,7 +63,7 @@ void renderWhiteCircleExpires(void) {
   *(u16*)(record + 0x2E) = *screen;
   screenY = workScreenY;
   *(u16*)(record + 0x30) = screenY;
-  func_801F3D90(*(s16*)(record + 0x2E), (s16)screenY, *(s16*)(record + 0x18),
+  renderGouraudFanTriangles(*(s16*)(record + 0x2E), (s16)screenY, *(s16*)(record + 0x18),
                 0xFF, 0xFF);
   if (--workRecordSlot[9] == 0) {
     tint = workRecordSlot;

@@ -30,31 +30,31 @@ segments:
   subsegments:
   - - 28
     - c
-    - dispatchWorkByte1Copy
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Copy.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep29.c'
     - '@behavior: Dispatches one frame of the overlay work handler: reads the scratchpad work pointer cell 0x1F800044, copies the six code pointers at 0x801EEC04 into its own 0x30-byte frame, indexes that copy with work byte 1 and invokes the selected entry with no arguments, returning whatever it leaves in the return register.'
   - - 148
     - asm
-    - func_801EEC94
+    - statePoolPointerHalfwords
   - - 616
     - asm
-    - func_801EEE68
+    - checkQueueCountAdvance
   - - 732
     - c
     - callDrawHelperIncrement
     - '@source: src/bof3/bmagic/callDrawHelperIncrement.c'
-    - '@behavior: Entry 2 of the six-word work-byte-1 handler run at 0x801EEC04, selected by dispatchWorkByte1Copy with work byte 1. Calls the draw helper at 0x801EF148, then on the per-frame phases where bit 0 of 0x80143E6C is set adds two to work byte 0xA while it is below 0x10, increments work byte 9 and increments work byte 1 when that count reaches 0x10, re-reading the scratchpad pointer cell at 0x1F800044 before each group.'
+    - '@behavior: Entry 2 of the six-word work-byte-1 handler run at 0x801EEC04, selected by dispatchWorkStep with work byte 1. Calls the draw helper at 0x801EF148, then on the per-frame phases where bit 0 of 0x80143E6C is set adds two to work byte 0xA while it is below 0x10, increments work byte 9 and increments work byte 1 when that count reaches 0x10, re-reading the scratchpad pointer cell at 0x1F800044 before each group.'
   - - 896
     - asm
-    - func_801EEF80
+    - stateFillScreenClaim
   - - 1128
     - asm
-    - func_801EF068
+    - stateFillScreenCountdown
   - - 1300
     - c
-    - raiseFlagInvoke
-    - '@source: src/bof3/bmagic/raiseFlagInvoke.c'
-    - '@behavior: The sixth and last word of the six-entry code pointer run at 0x801EEC04, which dispatchWorkByte1Copy copies into its own 0x30-byte frame and selects with scratchpad work byte 1; unconditionally raises bit 0x4 of the shared battle global halfword at 0x801462E8 and then invokes the shared helper at 0x801E5988 with no arguments, with the halfword store filling the call delay slot.'
+    - stateRaiseFlagCall
+    - '@source: src/bof3/bmagic/stateRaiseFlagCall12.c'
+    - '@behavior: The sixth and last word of the six-entry code pointer run at 0x801EEC04, which dispatchWorkStep copies into its own 0x30-byte frame and selects with scratchpad work byte 1; unconditionally raises bit 0x4 of the shared battle global halfword at 0x801462E8 and then invokes the shared helper at 0x801E5988 with no arguments, with the halfword store filling the call delay slot.'
   - - 1352
     - asm
     - fillScreenTranslucent
@@ -69,8 +69,8 @@ segments:
     - '@behavior: Publishes 0x800C3800 into 0x801459F0, dispatches through the table at 0x801F0478 using work byte 2, re-reads the work pointer and calls 0x8014D290 when work byte 0 has bit 0 set and byte 2 is at least 2, then publishes 0x800D3800 into 0x801459F0.'
   - - 2268
     - c
-    - decrementAdvanceZero
-    - '@source: src/bof3/bmagic/decrementAdvanceZero.c'
+    - decrementCountdownAdvanceStep
+    - '@source: src/bof3/bmagic/decrementCountdownAdvanceStep2.c'
     - '@behavior: Entry 3 of the fourteen-word byte-1 handler table at 0x801F046C: reads the scratchpad work pointer cell 0x1F800044 once, decrements work byte 9 modulo 256, and only when it reaches zero re-reads the cell and increments work byte 2 to advance the work-byte-2 dispatcher step.'
   - - 2344
     - c
@@ -89,7 +89,7 @@ segments:
     - '@behavior: Entry 6 of the fourteen-word byte-1 handler table at 0x801F046C: calls rand() and stores the low two bits of the answer plus 0x9F into work halfword 0x2E, reads work halfword 0x30 and subtracts four, stores the new value back, and only while the sign-extended halfword stays below 0xB2 reads the shared battle work pointer 0x801EB4E0, decrements its record byte 0xB and advances work byte 2.'
   - - 2880
     - asm
-    - func_801EF740
+    - stateRandomNearRelease
   - - 2996
     - asm
     - func_801EF7B4
@@ -101,8 +101,8 @@ segments:
     - func_801EF834
   - - 3140
     - c
-    - offsetChannelMotionWord
-    - '@source: src/bof3/bmagic/offsetChannelMotionWord.c'
+    - stateSeedChannelMotion
+    - '@source: src/bof3/bmagic/stateSeedChannelMotion.c'
     - '@behavior: Seeds work words 0xC and 0x10 with 0x60000, publishes the shared channel pair 0x80149308/0x8014930C plus those motions in work words 0x34 and 0x38, copies the shared battle record word 0x3C, sets work byte 9 to 0x10 and word 0x14 to 0x100, then advances work byte 2.'
   - - 3264
     - c
@@ -111,17 +111,17 @@ segments:
     - '@behavior: Entry 9 of the fourteen-word work-byte-1 handler table at 0x801F046C and entry 1 of the six-word work-byte-2 run at 0x801F048C; reads the scratchpad work pointer cell 0x1F800044 once, adds 0x40 to work word 0x14 and stores the sum back with the store in the branch delay slot, and only when that sum equals 0xC00 increments work byte 2.'
   - - 3320
     - c
-    - incrementGlobalBelowThree
-    - '@source: src/bof3/bmagic/incrementGlobalBelowThree.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex8.c'
     - '@behavior: Entry 2 of the six-word work-byte-2 handler run at 0x801F048C, which 0x801EF7B4 selects with scratchpad work byte 2; reads the shared battle work pointer 0x801EB4E0 once, and only while work record byte 0xB stays below three under an unsigned bound it reads the scratchpad work pointer cell 0x1F800044 once and increments work byte 2 by one.'
   - - 3388
     - c
-    - decrementGlobalInvoke
-    - '@source: src/bof3/bmagic/decrementGlobalInvoke.c'
+    - stateCountdownGlobalStep
+    - '@source: src/bof3/bmagic/stateCountdownGlobalStep7.c'
     - '@behavior: Entry 11 of the fourteen-word byte-1 handler table at 0x801F046C, index 3 of the six-word work-byte-2 run at 0x801F048C; reads the scratchpad work pointer cell 0x1F800044 once, decrements unsigned work byte 9 in place and tests the truncated stored byte, and only when it reaches zero reads the shared battle work pointer 0x801EB4E0, decrements record byte 0xB and invokes the shared helper 0x801E5988 with the store filling the call delay slot.'
   - - 3480
     - asm
-    - func_801EF998
+    - renderWorkObjectMatrix
   - - 3656
     - c
     - renderSixtyRadiusTimes
@@ -144,12 +144,12 @@ segments:
     - '@behavior: Entry 4 of the six-word work-byte-2 handler run at 0x801F048C, seeded from the shared channel pair 0x80149308/0x8014930C plus the offset pair in row 0xB of the table at 0x801F04A4, copies the shared battle record word 0x3C, sets work byte 9 to 0x60 and byte 0xA to 0x40, then advances work byte 2.'
   - - 5336
     - c
-    - workDecrementHelperZero
-    - '@source: src/bof3/bmagic/workDecrementHelperZero.c'
+    - stateAdvanceCountdownInvoke
+    - '@source: src/bof3/bmagic/stateAdvanceCountdownInvoke.c'
     - '@behavior: Entry 13 of the fourteen-word byte-1 handler table at 0x801F046C and the sixth and last word of the six-word work-byte-2 run at 0x801F048C, reached through the two-word dispatch base 0x801F049C as its index 1; reads the scratchpad work pointer cell 0x1F800044, adds 2 to work byte 9 at byte width, re-reads the cell, subtracts one from work byte 0xA and tests the truncated stored byte, then invokes the shared helper 0x801E5988 with no arguments only when that countdown reaches zero.'
   - - 5432
     - asm
-    - setWorkRotationMatrix
+    - renderWorkObjectMatrix2
   - - 5608
     - asm
     - drawProjectedTexturedQuad

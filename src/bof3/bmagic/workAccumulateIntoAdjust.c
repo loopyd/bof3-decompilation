@@ -3,7 +3,7 @@
 /* Record pointer published by the main executable, outside this overlay's
  * image. Splat binds the address through this target's generated
  * undefined_syms_auto.txt, where the remaining asm spans func_801EF1CC and
- * func_801F014C still reference it, so this lift needs no target-map row. The
+ * renderSetupViewMatrix still reference it, so this lift needs no target-map row. The
  * offsets read here are the ones the exact bmagic siblings copy from the record
  * they read through 0x8014638C, for example
  * copyWorkWordTripletSetBytes9To4AndAToB0ThenAdvanceWorkByte2BmagicMagic07903_801EFC74

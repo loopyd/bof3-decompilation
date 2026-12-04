@@ -18,7 +18,7 @@
  * tint bytes at 0x5D/0x5E/0x5F into the primitive's colour bytes at
  * 0x04/0x05/0x06 and the negated doubled countdown byte into the primitive's
  * bytes at 0x0C/0x0D/0x0E and 0x14/0x15/0x16, marks the primitive
- * semi-transparent, appends it through func_8014E5A0(object byte 0x29, 0x1C)
+ * semi-transparent, appends it through appendRenderPrim(object byte 0x29, 0x1C)
  * and advances the object's word at 0x6C by 0xAA. Takes no arguments and
  * returns nothing.
  * Clean-C shapes retained: the two shapes' tip values are computed into locals
@@ -106,7 +106,7 @@ void renderEntrySpinShapes(void) {
     prim->b2 = fade;
 
     SetSemiTrans(prim, 1);
-    func_8014E5A0(D_1F800044[0x29], 0x1C);
+    appendRenderPrim(D_1F800044[0x29], 0x1C);
     PopMatrix();
 
     *(s32*)(D_1F800044 + 0x6C) += 0xAA;

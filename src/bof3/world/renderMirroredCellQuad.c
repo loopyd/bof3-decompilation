@@ -7,7 +7,7 @@
  * arg0 less eight to arg0 plus eight and y from arg1 to arg1 plus eight, and its
  * texture cell is the sixteen-wide, eight-high slice at v 0x58..0x60 whose u
  * pair is (0x28,0x38) or, mirrored to (0x38,0x28), selected by the low byte of
- * the flag arg2. func_8014E5A0 then appends the 0x28-byte primitive under the
+ * the flag arg2. appendRenderPrim then appends the 0x28-byte primitive under the
  * caller ot index arg3.
  * @source 0x801D2C34
  * @status exact
@@ -56,5 +56,5 @@ void renderMirroredCellQuad(s16 arg0, s16 arg1,
   primitive->u3 = primitive->u1;
   primitive->v2 = primitive->v0 + 8;
   primitive->v3 = primitive->v2;
-  func_8014E5A0(arg3, 0x28);
+  appendRenderPrim(arg3, 0x28);
 }

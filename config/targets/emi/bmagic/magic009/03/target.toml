@@ -8,20 +8,21 @@ splat = "config/targets/emi/bmagic/magic009/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/mathIncrementByteNine.c",
-    "src/bof3/bmagic/dispatchWorkByte1Nine.c",
-    "src/bof3/bmagic/incrementCountdownGlobal.c",
-    "src/bof3/bmagic/dispatchWorkByte2Reset.c",
+    "src/bof3/bmagic/incrementPairReachLimit2.c",
+    "src/bof3/bmagic/dispatchWorkStep4.c",
+    "src/bof3/bmagic/stateBattleCountdownExpire.c",
+    "src/bof3/bmagic/dispatchWorkHandlerService2.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic009_03_symbols.c",
     "src/bof3/bmagic/decrementCopyMotionPair.c",
-    "src/bof3/bmagic/decrementGlobalByteZero.c",
-    "src/bof3/bmagic/decrementIncrementZero.c",
-    "src/bof3/bmagic/decrementBattleZeroReady.c",
+    "src/bof3/bmagic/stateCountdownGlobalAdvance.c",
+    "src/bof3/bmagic/stateCountdownStepAdvance.c",
+    "src/bof3/bmagic/stateCountdownBattleAdvance.c",
     "src/bof3/bmagic/callHandlerDrawSet.c",
     "src/bof3/bmagic/renderTexturedScaledTinted.c",
-    "src/bof3/bmagic/incrementByteWhenZero.c",
-    "src/bof3/bmagic/invokeSharedHelper7.c",
+    "src/bof3/bmagic/stateIncrementHandlerIndex.c",
+    "src/bof3/bmagic/callSharedRoutine6.c",
     "src/bof3/bmagic/magic00903DispatchTables.c",
     "src/bof3/bmagic/stateHelperAdvance.c",
     "src/bof3/support/magic009_03_psyq.c",

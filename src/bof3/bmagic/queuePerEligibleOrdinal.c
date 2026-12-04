@@ -42,8 +42,8 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * availability test reports a nonzero value for an inactive battler or one whose
  * 0x4000 flag is set, and the slot allocator at 0x801E590C returns the index of
  * the entry it claimed or 0xFF when the pool holds no free entry. */
-u32 func_801DB524(u32 arg0); /* @source 0x801DB524 */
-u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+u32 checkBattlerInactiveFlag4000(u32 arg0); /* @source 0x801DB524 */
+u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x801F0274
  * @behavior Claims one action slot for every battler that passes both scans of
@@ -59,7 +59,7 @@ u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
  *           scan keeps the same halfword and 0x20 tests at +0x9A and +0x80 and
  *           accepts a flag word at +0x128 carrying either 0x4000 or bit 0. For
  *           every accepted battler the body claims a pool entry through
- *           func_801E590C(1, 0x39), scales the returned index by the 0x78-byte
+ *           claimFreeActionSlot(1, 0x39), scales the returned index by the 0x78-byte
  *           slot stride and stamps four fields: byte +0x01 becomes 2, byte
  *           +0x04 receives the running count of stamped entries, byte +0x0B
  *           receives the battler selector and the pointer word at +0x74 receives
@@ -101,12 +101,12 @@ void queuePerEligibleOrdinal(
     sel = 3;
     do {
       offset = index * 0x118;
-      if (((u8)func_801DB524((u8)sel) == 0u) && (selection[0] != sel) &&
+      if (((u8)checkBattlerInactiveFlag4000((u8)sel) == 0u) && (selection[0] != sel) &&
           (selection[0x10] != sel) &&
           ((*(u16 *)&D_801EB6DA[offset] < 2u) ||
            ((*(u16 *)&D_801EB6B2[offset] & 0x20u) != 0u) ||
            ((*(u32 *)&D_801EB734[offset] & 0x4000u) != 0u))) {
-        slot = (u8)func_801E590C(1u, 0x39u);
+        slot = (u8)claimFreeActionSlot(1u, 0x39u);
         slotOffset = slot * 0x78u;
         record = D_801EB4E0;
         D_801EC331[slotOffset] = 2;
@@ -124,13 +124,13 @@ void queuePerEligibleOrdinal(
   index = 0;
   do {
     offset = index * 0x140;
-    if (((u8)func_801DB524((u8)index) == 0u) && (D_80146374[0] != index) &&
+    if (((u8)checkBattlerInactiveFlag4000((u8)index) == 0u) && (D_80146374[0] != index) &&
         (D_80146374[0x10] != index) &&
         ((*(u16 *)&D_80145F2A[offset] < 2u) ||
          ((*(u16 *)&D_80145F10[offset] & 0x20u) != 0u) ||
          ((*(u32 *)&D_80145FB8[offset] & 0x4000u) != 0u) ||
          ((*(u32 *)&D_80145FB8[offset] & 1u) != 0u))) {
-      slot = (u8)func_801E590C(1u, 0x39u);
+      slot = (u8)claimFreeActionSlot(1u, 0x39u);
       slotOffset = slot * 0x78u;
       record = D_801EB4E0;
       D_801EC331[slotOffset] = 2;

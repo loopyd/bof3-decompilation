@@ -4,7 +4,7 @@
  * @behavior shop UI sub-step handler at entry 5 of the sub-step table
  *           D_801E52F0, which the dispatcher dispatchUiPhaseTable1 selects with the UI
  *           sub-step byte D_80148652: emits the shop panel strip through
- *           drawShopPanelFrame with the fixed panel arguments (0x14, 0x12, 0x118,
+ *           renderPanelStrip with the fixed panel arguments (0x14, 0x12, 0x118,
  *           0x13) and the main-RAM CLUT-bank byte D_80144952 as the fifth
  *           argument. When the saved-state byte D_8014865C holds the -1
  *           sentinel it submits the texture row 0x1C at row 0x16 through
@@ -28,7 +28,7 @@ void redrawStripConditionallySubstep(void) {
   u32 prim;
   u32 advance;
 
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   if (D_8014865C != -1) {
     advance = D_801490A4 & 0x2;
   } else {

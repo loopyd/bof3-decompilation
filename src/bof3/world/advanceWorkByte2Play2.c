@@ -16,7 +16,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 void func_8015DF18(u16 cue);
 
 /* Local drawing routine of this overlay (still an `asm` span of this target). */
-void func_801F30D4(void);
+void renderRecordTexturedQuad(void);
 
 /* @source 0x801F2DB8
  * @behavior Overlay step gate over the scratchpad work record at
@@ -117,5 +117,5 @@ void advanceWorkByte2Play(
   record[2]++;
 
 draw:
-  func_801F30D4();
+  renderRecordTexturedQuad();
 }

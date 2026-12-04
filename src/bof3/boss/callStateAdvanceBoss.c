@@ -23,7 +23,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * publishEnemyBaseBoss. From this
  * base the reached entries are 0x800C2120, 0x800C2158, 0x800C21E4, 0x800C2234
  * and 0x800C2244, the five state bodies of this overlay. The Splat `textbin`
- * row T_800C35D4 places the words, so the run is only referenced here.
+ * row workStepHandlerTable places the words, so the run is only referenced here.
  */
 extern Boss05516Handler D_800C35D8[]; /* @source 0x800C35D8 @kind table */
 

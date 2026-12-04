@@ -10,7 +10,7 @@
 void bootMainLoop(void) {
   u8* work;
 
-  bootNoop();
+  noopHandler2();
   D_8018B300 = 0;
   initBootRuntime();
   runLogoExe();

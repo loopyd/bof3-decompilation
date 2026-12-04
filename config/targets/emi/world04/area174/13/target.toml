@@ -9,10 +9,10 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/cycleWorkByte8Down.c",
-    "src/bof3/world/requestScriptCommandSecond.c",
+    "src/bof3/world/stateScriptCommandStep.c",
     "src/bof3/world/advanceRecordCoordinateWindow8.c",
     "src/bof3/world/passPalettePaletteBlock.c",
-    "src/bof3/world/claimSeedOneSlot.c",
+    "src/bof3/world/claimRecordSeedSlot.c",
     "src/bof3/world/claimSlotPointerConsume.c",
     "src/bof3/world/allocatePaletteSlotPayload.c",
     "src/bof3/world/decrementHalfword0SharedByte5.c",
@@ -21,9 +21,9 @@ sources = [
     "src/bof3/world/claimSizeHeadingObject.c",
     "src/bof3/world/stateTableSetClear.c",
     "src/bof3/world/spawnWorkRecordTicks.c",
-    "src/bof3/world/spawnEighthTickRecord.c",
+    "src/bof3/world/spawnTickCadenceRecord.c",
     "src/bof3/world/stateTablesStampInside.c",
-    "src/bof3/world/audioStoreFirstSecond.c",
+    "src/bof3/world/audioPlayPairRecord.c",
     "src/bof3/world/stepNoActive.c",
     "src/bof3/world/callFrontEndPhase.c",
     "src/bof3/world/decrementEmiLoaderNot.c",
@@ -32,7 +32,7 @@ sources = [
 support_sources = [
     "src/bof3/world/callWorkLocalHandlers.c",
     "src/bof3/world/decrementScratchLevelTriple.c",
-    "src/bof3/world/zeroResult.c",
+    "src/bof3/world/noopStub.c",
     "src/bof3/world/area17413DispatchTables.c",
     "src/bof3/world/noopHandler8.c",
     "src/bof3/world/clearWorkTableByte3.c",

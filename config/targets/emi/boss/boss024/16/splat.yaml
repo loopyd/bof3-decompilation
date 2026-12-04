@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - callStateByte1Table523
-    - '@source: src/bof3/boss/callStateByte1Table523.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable9.c'
     - '@behavior: Overlay state dispatch: loads the scratchpad work pointer cell at 0x1F800044, takes the work record dispatch byte at offset 1 as the index and calls the handler pointer at that index of the local handler table based at 0x800C1B58, so the selected handler result stays in the return register'
   - - 72
     - c
@@ -42,17 +42,17 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: it masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1B88 handler table, so the selected handler result stays in the return register'
   - - 216
     - c
-    - noopHandler151
+    - noopHandler
   - - 224
     - c
-    - noopHandler69
+    - noopHandler2
   - - 232
     - c
-    - noopHandler152
+    - noopHandler3
   - - 240
     - c
-    - callStateByte1Table8
-    - '@source: src/bof3/boss/callStateByte1Table8.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/boss/callWorkStepTable25.c'
     - '@behavior: Overlay state dispatch: loads the scratchpad work pointer cell at 0x1F800044, takes the work record dispatch byte at offset 1 as the index and calls the handler pointer at that index of the local handler table based at 0x800C1B94, so the selected handler result stays in the return register'
   - - 308
     - c
@@ -66,19 +66,19 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: it masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1BC4 handler table, so the selected handler result stays in the return register'
   - - 464
     - c
-    - noopHandler72
+    - noopHandler4
   - - 472
     - c
-    - noopHandler88
+    - noopHandler5
   - - 480
     - c
-    - noopHandler126
+    - noopHandler6
   - - 488
     - c
     - publishBattleHooks25
   - - 544
     - c
-    - zeroResult31
+    - noopStub
   - - 552
     - asm
     - func_800C1A28
@@ -89,16 +89,16 @@ segments:
     - c
     - publishBattleHooks17
     - '@source: src/bof3/boss/publishBattleHooks17.c'
-    - '@behavior: Publishes a second overlay handler trio into the shared hook slots: func_800C1AF0 into 0x801463A4, noopHandler75 into 0x801463A8 and zeroResult32 into 0x801463AC.'
+    - '@behavior: Publishes a second overlay handler trio into the shared hook slots: func_800C1AF0 into 0x801463A4, noopHandler7 into 0x801463A8 and noopStub2 into 0x801463AC.'
   - - 744
     - c
-    - zeroResult32
+    - noopStub2
   - - 752
     - asm
     - func_800C1AF0
   - - 828
     - c
-    - noopHandler75
+    - noopHandler7
   - - 836
     - textbin
     - D_800C1B44

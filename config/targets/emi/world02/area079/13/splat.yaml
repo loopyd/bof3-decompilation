@@ -34,8 +34,8 @@ segments:
     - '@source: src/bof3/world/dispatchPhaseHandler.c'
   - - 616
     - c
-    - stateArmPhaseStep
-    - '@source: src/bof3/world/stateArmPhaseStep.c'
+    - armPhase64ConsumeCountdown
+    - '@source: src/bof3/world/armPhase64ConsumeCountdown2.c'
   - - 680
     - c
     - stateStepPhaseWords

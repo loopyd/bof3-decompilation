@@ -23,7 +23,7 @@ extern void (*D_801F0D8C[])(void); /* @source 0x801F0D8C @kind data */
  * signed halfword 0x3E, multiplies it with the shared matrix at 0x801492E8 and
  * installs the result through SetRotMatrix and SetTransMatrix. Leaf call: no
  * arguments, no result. */
-void func_801F0168(void);
+void renderWorkObjectMatrix2(void);
 
 /* This overlay's 0x2EC-byte drawing routine at 0x801F0218, still unlifted in its
  * own asm subsegment, which owns the symbol. It branches on GetGraphType, sets
@@ -35,7 +35,7 @@ void func_801F0218(void);
  * @behavior Per-frame work-handler step, entry 2 of the sixteen-word code
  *           pointer run at 0x801F0D54 whose word at 0x801F0D5C holds this
  *           function's address, so the byte-1 dispatcher
- *           dispatchStateByte1Table0 selects it
+ *           callWorkStepTable selects it
  *           while the work object's byte 1 is 2 and no jal in this payload
  *           targets this address. It reads the scratchpad work object through
  *           the pointer cell at 0x1F800044 before it creates its frame, takes
@@ -46,7 +46,7 @@ void func_801F0218(void);
  *           handler returns it re-reads the cell once for both gate bytes
  *           because the handler may have republished it, and when work byte 0
  *           and work byte 2 are both non-zero it runs the active arm: it calls
- *           this overlay's matrix-setup routine func_801F0168, which pushes the
+ *           this overlay's matrix-setup routine renderWorkObjectMatrix2, which pushes the
  *           GTE matrix stack and installs the object's transform, then this
  *           overlay's drawing routine func_801F0218, then pops the matrix stack
  *           with PopMatrix. The 0x18-byte frame only keeps $ra at 0x10, the
@@ -70,7 +70,7 @@ void callDrawTransformedPop(void) {
     D_801F0D8C[step_record[2]]();
     gate_record = g_battle_work;
     if (gate_record[0] != 0 && gate_record[2] != 0) {
-        func_801F0168();
+        renderWorkObjectMatrix2();
         func_801F0218();
         PopMatrix();
     }

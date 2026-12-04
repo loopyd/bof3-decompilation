@@ -52,7 +52,7 @@ s32 func_801783C8(s32 angle);
 /* @source 0x801EF414
  * @behavior Draw routine of the MAGIC121 work object, called once per frame
  *           from the nop delay slot of the jal at 0x801EF024 inside this
- *           overlay's per-frame function func_801EEEAC, and reached by no other
+ *           overlay's per-frame function stateFrameDispatchDraw, and reached by no other
  *           site. It publishes work halfwords 0x2E and 0x30 into the scratchpad
  *           centre pair, seeds a 0..3 jitter accumulator at zero and walks the
  *           centre once per step: work byte 0x0A plus one steps, each step

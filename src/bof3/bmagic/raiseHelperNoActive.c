@@ -2,12 +2,12 @@
 
 /* Record sweep of this overlay (0x801EF118): walks the 0x80 records of the
  * 0x3C-byte-stride pool at 0x801EF2A8, draws every record whose lead byte at
- * offset 0 is non-zero through func_801EEE7C and returns non-zero once it has
+ * offset 0 is non-zero through renderRecordGouraudQuad and returns non-zero once it has
  * handled at least one record, or zero when every lead byte reads 0. Still an
  * asm span of this target, so this lift only needs the call-site prototype. */
-s32 func_801EF118(void);
+s32 renderPoolRecordSweep(void);
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
@@ -38,10 +38,10 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual none
  */
 void raiseHelperNoActive(void) {
-  if ((func_801EF118() & 0xFF) == 0) {
+  if ((renderPoolRecordSweep() & 0xFF) == 0) {
     u16 *flags = (u16 *)&D_801462E8;
 
     *flags |= 4;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

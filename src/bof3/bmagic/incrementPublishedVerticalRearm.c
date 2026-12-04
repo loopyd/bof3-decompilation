@@ -5,7 +5,7 @@
  * load, which is how the original reaches it once per store group; the original
  * re-reads it after every call and after every store through the loaded pointer
  * because a store may alias the cell itself. The exact siblings of this run
- * stateByte9To8Advance
+ * seedCountdownWhenReady
  * and invokeHelperThenDecrementWorkByte9ThenInvokeBattleHelpersAndAdvance
  * WorkByte2OnZeroWhenGlobalWorkByteBIs1BmagicMagic01703_801EF5FC read the same
  * cell the same way. */
@@ -42,11 +42,11 @@ void func_8015D71C(s32 arg0);
 /* @source 0x801EF300
  * @behavior Step handler of this overlay's work-byte-2 handler run: the word at
  *           0x801EEC18 holds this function's address, index 2 of the ten words
- *           the run dispatcher func_801EF058 copies from 0x801EEC10 into its
+ *           the run dispatcher dispatchWorkStepsProject copies from 0x801EEC10 into its
  *           frame and indexes with scratchpad work-object byte 2, so the body
  *           runs while work byte 2 is 2. That dispatcher is itself the single
  *           entry of the run at 0x801EF990 which the work-byte-1 dispatcher
- *           dispatchWorkByte1Index selects, and no
+ *           callWorkStepTable selects, and no
  *           jal in this payload names this function (the only occurrence of
  *           0x801EF300 in the payload is the table word), so the table word is
  *           its only incoming path. Per call it increments the work object's

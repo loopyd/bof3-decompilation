@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Scratchpad work-object pointer cell 0x1F800044, bound by this target's map row
  * g_battle_work. Declared as the named cell this target's lifted sources use: the
@@ -39,6 +39,6 @@ void incrementDecrementDecrementGlobal(void)
   g_battle_work[0xA]++;
   if (--g_battle_work[0x9] == 0x4) {
     D_801EB4E0[0x0B] -= 1;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

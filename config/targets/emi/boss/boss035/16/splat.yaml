@@ -30,28 +30,28 @@ segments:
     - D_800C1804
   - - 28
     - c
-    - callStateByte1Table529
-    - '@source: src/bof3/boss/callStateByte1Table529.c'
+    - callWorkStepTable521
+    - '@source: src/bof3/boss/callWorkStepTable521.c'
     - '@behavior: Overlay step dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay handler run based at 0x800C1D2C with no arguments, leaving the selected handler result in the return register.'
   - - 96
     - asm
     - func_800C1860
   - - 196
     - c
-    - callIndexedHandler18
+    - callIndexedHandler14
   - - 252
     - c
-    - noopHandler85
+    - noopHandler
   - - 260
     - c
-    - noopHandler102
+    - noopHandler2
   - - 268
     - asm
     - func_800C190C
   - - 336
     - c
-    - callStateByte1Table522
-    - '@source: src/bof3/boss/callStateByte1Table522.c'
+    - callWorkStepTable522
+    - '@source: src/bof3/boss/callWorkStepTable522.c'
     - '@behavior: Overlay step dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record byte at offset 1, scales it by four and calls the matching entry of this overlay handler run based at 0x800C1D68 with no arguments, leaving the selected handler result in the return register.'
   - - 404
     - c
@@ -63,17 +63,17 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1D98 handler table, so the value the selected handler returns stays in the return register. The step setup 0x800C1994 publishes this function address into the slot at offset 0xE4 of the work record it reaches through the main-program cell 0x801EB4E8, so the main program calls it through that slot with the step index byte of that record. The table base 0x800C1D98 sits inside the reviewed textbin row at 0x800C1D04 and holds four overlay handlers followed by eleven main-program handlers.'
   - - 560
     - c
-    - setBattleTarget3
+    - stateBattleTargetSelect
   - - 580
     - c
-    - noopHandler112
+    - noopHandler3
   - - 588
     - c
-    - noopHandler132
+    - noopHandler4
   - - 596
     - c
-    - callStateByte1Table527
-    - '@source: src/bof3/boss/callStateByte1Table527.c'
+    - callWorkStepTable527
+    - '@source: src/bof3/boss/callWorkStepTable527.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay handler run based at 0x800C1DA4 with no arguments, leaving the selected handler result in the return register.'
   - - 664
     - asm
@@ -83,13 +83,13 @@ segments:
     - callIndexedHandler27
   - - 820
     - c
-    - noopHandler87
+    - noopHandler5
   - - 828
     - c
-    - noopHandler123
+    - noopHandler6
   - - 836
     - c
-    - noopHandler124
+    - noopHandler7
   - - 844
     - c
     - publishBattleHooks35
@@ -109,13 +109,13 @@ segments:
     - publishBattleHooks30
   - - 1192
     - c
-    - zeroResult24
+    - noopStub
   - - 1200
     - asm
     - func_800C1CB0
   - - 1276
     - c
-    - noopHandler76
+    - noopHandler8
   - - 1284
     - textbin
     - D_800C1D04

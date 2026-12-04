@@ -12,11 +12,12 @@ sources = [
     "src/bof3/world/stateQuadSceneTables.c",
     "src/bof3/world/returnUnlessMaskedScene.c",
     "src/bof3/world/runSceneDrawQuad.c",
-    "src/bof3/world/step1FourSweepExpiry.c",
+    "src/bof3/world/claimSweepArmCountdown.c",
     "src/bof3/world/step0ResetEffectRefill.c",
     "src/bof3/world/step3NoEffectHandled.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area120_13_symbols.c",
     "src/bof3/support/area120_13_psyq.c",
     "src/bof3/support/area12013_symbols.c",
     "src/bof3/world/area12013DispatchTables.c",

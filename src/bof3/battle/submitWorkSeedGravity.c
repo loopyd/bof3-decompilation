@@ -3,7 +3,7 @@
 /* @source 0x801E483C
  * @behavior Runs the front-end cue 0x204, then, while the battle gate byte
  * 0x801462EA is set, resubmits the current enemy work effect halfword +0x6 of
- * the record at +0xE8 through submitEffectUnlessNeg1. Submits the scratch work
+ * the record at +0xE8 through submitEffectUnlessUnset. Submits the scratch work
  * record through func_80196718 and its positional effect through
  * func_8019651C with the 0xFF/0xFF/0xFF offsets and mode 0, seeds the scratch
  * work acceleration +0x1C with -0x2000, clears its velocity +0x10 and advances
@@ -16,7 +16,7 @@ void submitWorkSeedGravity(void)
 {
     func_8015DF18(0x204);
     if (BATTLE_GLOBAL_BYTE_62EA != 0) {
-        submitEffectUnlessNeg1(battleCurrentEnemyWork->unk_e8[3]);
+        submitEffectUnlessUnset(battleCurrentEnemyWork->unk_e8[3]);
     }
     func_80196718(D_1F800044);
     func_8019651C(D_1F800044, 0xFF, 0xFF, 0xFF, 0);

@@ -16,7 +16,7 @@ extern Area03313WorkRecord* D_1F800044;
 
 /* The local seeder writes 0xA0 to work offset 0x2E and 0x50 to offset 0x30 and
  * takes no arguments. */
-void stateSeedWorkHalfwords(void);
+void stateSeedWorkDefaults(void);
 
 void func_8014D4E0(void);
 
@@ -39,7 +39,7 @@ void stateSeedHalfwordsByte9(
   Area03313WorkRecord* work;
   Area03313WorkRecord* state;
 
-  stateSeedWorkHalfwords();
+  stateSeedWorkDefaults();
   work = D_1F800044;
   work->unk_09--;
   work->unk_40 += 0x2000;

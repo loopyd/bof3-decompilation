@@ -52,7 +52,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * Shape evidence: the cell-reload points, the state-byte advance before the cue
  * call and the block-local scalar seeding follow this target's exact
  * claimFreeSeedPosition and
- * stateFirstStampCount,
+ * stateArmStampCountdown,
  * and the scenario overlay's exact
  * tickCountdownByte9SeedWorkWords34To3CAnd0CTo14AdvanceStateAndQueueCues202And203ScenarioScena0800_801F9AC0
  * is the same seed-words-then-advance-state-then-cue shape with its own

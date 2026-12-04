@@ -12,8 +12,8 @@ extern u8* stateWorkCursor;
  * (src/bof3/world/applyMainLookupRecord.c) scans the published main lookup
  * table and copies the record whose 16-bit key matches into the active work
  * record. The overlay reaches it through undefined_funcs_auto as
- * func_8014DD3C, so the address-anchored name stays here. */
-void func_8014DD3C(u16 entry); /* @source 0x8014DD3C */
+ * applyMainLookupRecord, so the address-anchored name stays here. */
+void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C */
 
 /* @source 0x801F3098
  * @behavior Prepares the scratch work record for the overlay's byte-1 state 1:
@@ -31,7 +31,7 @@ void func_8014DD3C(u16 entry); /* @source 0x8014DD3C */
  */
 void statePrepareRecordArm(void) {
   stateWorkCursor[0x24] = 0x80;
-  func_8014DD3C(0x53);
+  applyMainLookupRecord(0x53);
   stateWorkCursor[0x29] = 5;
   stateWorkCursor[0x2A] = 0;
   stateWorkCursor[0x5D] = 0;

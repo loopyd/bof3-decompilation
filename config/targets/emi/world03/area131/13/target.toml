@@ -8,22 +8,22 @@ splat = "config/targets/emi/world03/area131/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/advanceCounter4.c",
+    "src/bof3/world/advanceCounterBy8002.c",
     "src/bof3/world/retreatCounter2By22.c",
     "src/bof3/world/retreatCounter2By30.c",
-    "src/bof3/world/releaseOverlaySharedBytes.c",
+    "src/bof3/world/clearUiSelectionState.c",
 ]
 support_sources = [
-    "src/bof3/world/advanceCounter2By10.c",
+    "src/bof3/world/stateCounterAdvance0a2.c",
     "src/bof3/world/advanceCounter2By22.c",
     "src/bof3/world/advanceCounter2By30.c",
     "src/bof3/world/copyModeByte.c",
-    "src/bof3/world/retreatCounter2By10.c",
-    "src/bof3/world/retreatCounter3Clone.c",
+    "src/bof3/world/stateCounterRetreat0a2.c",
+    "src/bof3/world/retreatCounterBy8002.c",
     "src/bof3/support/emi_world03_area131_13_symbols.c",
-    "src/bof3/world/retreatCounter2Clone.c",
+    "src/bof3/world/retreatCounter26.c",
     "src/bof3/world/stateFrontendSelector22.c",
-    "src/bof3/world/advanceCounter2Clone.c",
+    "src/bof3/world/advanceCounter27.c",
     "src/bof3/support/area131_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area131_13_psyq.c"

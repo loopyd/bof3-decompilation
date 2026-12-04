@@ -14,13 +14,13 @@ extern u8 D_8014933B; /* @source 0x8014933B @kind data */
  * every other answer selects 0x95. SetDrawMode is armed with the shared
  * primitive cursor word at 0x8014598C as the DR_MODE pointer, 0 as dfe, 1 as
  * dtd, that texture page and a null fifth argument passed on the stack, and
- * func_8014E5A0 appends the 0x0C-byte draw mode packet to ordering table slot 7.
+ * appendRenderPrim appends the 0x0C-byte draw mode packet to ordering table slot 7.
  * The 0x24-byte POLY_G4 reloaded from the same cursor is stamped by SetPolyG4
  * with its semi-transparency bit cleared through SetSemiTrans with zero, then
  * the quad is written across the whole screen: x 0 on both left vertices and
  * 0x140 on both right ones, y 0 on the top pair and 0xF0 on the bottom pair, the
  * top pair coloured r 0, g 0xC8 and b 0xFF and the bottom pair r 0, g 0 and
- * b 0x20. func_8014E5A0 appends the finished quad to ordering table slot 7 as a
+ * b 0x20. appendRenderPrim appends the finished quad to ordering table slot 7 as a
  * 0x24-byte packet. It takes no arguments and returns nothing. Its 0x20-byte
  * frame holds the outgoing fifth argument of SetDrawMode at +0x10 and keeps $ra
  * with $s0 across the four calls.
@@ -29,7 +29,7 @@ extern u8 D_8014933B; /* @source 0x8014933B @kind data */
  * @residual none
  *
  * Shape evidence: the draw-mode arming, the SetPolyG4 and SetSemiTrans pair, the
- * coordinate-then-colour store grouping and the two func_8014E5A0 appends follow
+ * coordinate-then-colour store grouping and the two appendRenderPrim appends follow
  * the exact same-family sibling
  * drawBlueToWhiteGradientBandFromScreenTopSizedByOverlayStateWorld03Area12114_801F6390
  * (0x801F6390), whose graph-type block issues the same double probe with the same
@@ -53,7 +53,7 @@ void renderFullSkyNavy(
     tpage = 0x95;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
 
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
@@ -72,5 +72,5 @@ void renderFullSkyNavy(
   prim->r2 = prim->r3 = 0;
   prim->g2 = prim->g3 = 0;
   prim->b2 = prim->b3 = 0x20;
-  func_8014E5A0(7, 0x24);
+  appendRenderPrim(7, 0x24);
 }

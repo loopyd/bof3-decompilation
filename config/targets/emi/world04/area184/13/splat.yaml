@@ -48,7 +48,7 @@ segments:
     - '@behavior: Selects the shared state-entry byte 0x801448EB from the signed scenario-state byte 0x80146870 once the overlay request matches: it returns 0 unless the first two zero-extended u16 arguments read 0x3F and 0xE and the leading byte of the main-RAM game-mode record 0x80145E98 reads 1, and on a match it stores 0x1A when the scenario-state byte is at least 8 and 6 when it is below 8 before returning 1.'
   - - 2020
     - asm
-    - func_801F33E4
+    - requestContextOnceZone
   - - 2164
     - textbin
     - D_801F3474

@@ -6,7 +6,7 @@ extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
 extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
 extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
-extern u32 func_801E590C(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
+extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
 
 typedef struct Magic00303QueuedRecordHead {
     u32 words[29];
@@ -36,7 +36,7 @@ void queueActingHeadOrdinal(void) {
     u8 *counter;
 
     for (ordinal = 0; ordinal < 4; ordinal++) {
-        slot = func_801E590C(1, 1);
+        slot = claimFreeActionSlot(1, 1);
         selector = D_80146374;
         if (selector < 3) {
             Magic00303QueuedRecordHead *src =

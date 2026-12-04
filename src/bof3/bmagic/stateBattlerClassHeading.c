@@ -32,7 +32,7 @@ typedef struct BmagicMagic04403PairRow {
 
 /* Pair table in this overlay trailing read-only block. Splat binds the address
  * through the generated undefined_syms_auto.txt row that the remaining asm
- * spans func_801EF4E0, func_801EFA4C and func_801F02A0 still reference. */
+ * spans renderBandQuadTurn, func_801EFA4C and stateInsertPairSample still reference. */
 extern BmagicMagic04403PairRow D_801F0A38[]; /* @source 0x801F0A38 @kind data */
 
 /* Shared battle record pointer in main RAM, outside this overlay image; the

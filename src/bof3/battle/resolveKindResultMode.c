@@ -58,11 +58,11 @@ u8 resolveKindResultMode(void) {
 
   if (BATTLE_GLOBAL_BYTE_6374 < 3u) {
     if ((kind_flags & 0x20u) != 0u) {
-      return func_800A955C();
+      return pickRandomEnemyId();
     }
   } else if ((kind_flags & 0x20u) == 0u) {
-    return func_800A955C();
+    return pickRandomEnemyId();
   }
 
-  return func_800A94A8();
+  return pickRandomLocalId();
 }

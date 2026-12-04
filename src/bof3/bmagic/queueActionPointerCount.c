@@ -38,7 +38,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * bound through this target's generated undefined_funcs_auto.txt. It returns the
  * index of the claimed action slot, which both arms truncate to a byte before
  * scaling it by the 0x78-byte stride. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Battle selection helper of 0x800AED5C in executable RAM, outside this overlay
  * and bound through this target's generated undefined_funcs_auto.txt. It takes
@@ -103,14 +103,14 @@ void queueActionPointerCount(void) {
     return;
   }
   if ((u8)func_800AED5C(D_800B6BF0[work[4]], D_80146384) != 0) {
-    slot = (u8)func_801E590C(1, 0x48);
+    slot = (u8)claimFreeActionSlot(1, 0x48);
     record = g_battle_work;
     *(u32 *)&D_801EC3A4[slot * 0x78u] = (u32)record;
     D_801EC339[slot * 0x78u] = 1;
     D_801EC33A[slot * 0x78u] = 0;
     D_801EC334[slot * 0x78u] = record[4] + 4;
   } else {
-    slot = (u8)func_801E590C(1, 0x48);
+    slot = (u8)claimFreeActionSlot(1, 0x48);
     record = g_battle_work;
     D_801EC334[slot * 0x78u] = 8;
     D_801EC339[slot * 0x78u] = 1;

@@ -35,16 +35,16 @@ segments:
     - '@behavior: Copies the three code-pointer words at 0x801EEC04 into its frame and calls the entry selected by work byte 1, then publishes each occupied 0x78-stride record at 0x801EFE14 as the work object, runs the record step at 0x801EF534 and restores both pointer cells.'
   - - 304
     - asm
-    - func_801EED30
+    - seedClaimSlotRecord
   - - 824
     - c
-    - callHelperClearZero
-    - '@source: src/bof3/bmagic/callHelperClearZero.c'
+    - stateHelperFlagAdvance
+    - '@source: src/bof3/bmagic/stateHelperFlagAdvance2.c'
     - '@behavior: Work byte 1 state 1 of this overlay: entry 1 of the three-word code-pointer run at 0x801EEC04, dispatched on work byte 1. When the scratchpad work object''s byte 0xB is zero it calls the shared helper at 0x800AEF98 with 4 and 0, clears bit 0x40 of byte 0 of the shared battle work record at 0x801EB4E0 and increments work byte 1.'
   - - 936
     - c
-    - raiseFlag4CallStep
-    - '@source: src/bof3/bmagic/raiseFlag4CallStep.c'
+    - stateRaiseFlagCall
+    - '@source: src/bof3/bmagic/stateRaiseFlagCall8.c'
     - '@behavior: Raises bit 0x4 of the shared battle global halfword at 0x801462E8 and then invokes the helper at 0x801E5988 with no arguments; the halfword store fills the call delay slot.'
   - - 988
     - c
@@ -52,16 +52,16 @@ segments:
     - '@source: src/bof3/bmagic/magic02103DispatchTables.c'
   - - 1056
     - asm
-    - func_801EF020
+    - dispatchWorkStepsProject
   - - 1212
     - c
-    - seedHelperAdvance
-    - '@source: src/bof3/bmagic/seedHelperAdvance.c'
+    - stateSeedWorkReturn
+    - '@source: src/bof3/bmagic/stateSeedWorkReturn.c'
     - '@behavior: Calls the shared helper at 0x800AFF98 with no arguments, stores the returned byte in scratchpad work byte 9 through the pointer cell at 0x1F800044, then reloads that cell and increments work byte 2 at byte width, selecting the next entry of the six-word handler run at 0x801EEC10.'
   - - 1284
     - c
-    - callDownTwelvePaired
-    - '@source: src/bof3/bmagic/callDownTwelvePaired.c'
+    - setupPoolRecordPair
+    - '@source: src/bof3/bmagic/setupPoolRecordPair.c'
     - '@behavior: Calls helper and counts down work byte 9; on zero queues twelve pool records with paired step values and work pointers, then advances work byte 2.'
   - - 1544
     - c
@@ -75,18 +75,18 @@ segments:
     # @behavior Calls helper and adds four to work byte 9 below 12; otherwise advances work byte 2.
   - - 1740
     - c
-    - decrementZeroAdvance
-    - '@source: src/bof3/bmagic/decrementZeroAdvance.c'
+    - decrementRecordAdvance
+    - '@source: src/bof3/bmagic/decrementRecordAdvance.c'
     - '@behavior: Returns unchanged when scratchpad work byte B is nonzero; otherwise decrements the shared battle work record byte B and increments work byte 2.'
   - - 1832
     - c
-    - invokeSharedHelper13
+    - callSharedRoutine
   - - 1864
     - asm
     - fillScreenTranslucent
   - - 2356
     - c
-    - callWorkByte1Handler10
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic02103DispatchTables.c'
     - '@behavior: Overlay work-byte-1 dispatcher: takes the scratchpad work object reached through pointer slot 0x1F800044, reads its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler run based at 0x801EFE04 (four in-image code pointers, entry 0 = 0x801EF578 through entry 3 = 0x801EF7A0) with no arguments; reads no other state, writes none, and the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 2424
@@ -96,15 +96,15 @@ segments:
     - '@behavior: Dispatches work byte 2, then calls three helpers when work bytes 0 and 2 are nonzero.'
   - - 2560
     - asm
-    - func_801EF600
+    - stateRandomPositionOffset
   - - 2896
     - c
-    - addByteCountAdvance
-    - '@source: src/bof3/bmagic/addByteCountAdvance.c'
+    - workAdvanceAt10
+    - '@source: src/bof3/bmagic/workAdvanceAt103.c'
   - - 2976
     - c
-    - decrementTwoGlobalBytes
-    - '@source: src/bof3/bmagic/decrementTwoGlobalBytes.c'
+    - stateCountdownDecrementCall
+    - '@source: src/bof3/bmagic/stateCountdownDecrementCall.c'
     - '@behavior: Subtracts two from the scratchpad work object byte at offset 0xA and returns while the stored value, truncated to a byte, stays nonzero; at zero it decrements byte 0xB of the shared battle work record reached through 0x801EB4E0 and calls this overlay clear routine at 0x801EFDB0, with the 0x18-byte frame holding only $ra across that call.'
   - - 3068
     - asm
@@ -119,8 +119,8 @@ segments:
     - '@behavior: Reserves the first of 64 records with flags bit 0 clear in the 0x78-stride pool at 0x801EFE14, sets the bit and returns its byte index or 0xFF when full.'
   - - 4528
     - c
-    - clearWorkFive
-    - '@source: src/bof3/bmagic/clearWorkFive.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead3.c'
   - - 4608
     - rodata
     - dispatchHandlerTable801EFE00

@@ -30,39 +30,39 @@ segments:
   subsegments:
   - - 16
     - c
-    - callWorkByte1Handler27
-    - '@source: src/bof3/bmagic/callWorkByte1Handler27.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep34.c'
     - '@behavior: Dispatches one frame of the overlay work handler from the scratchpad work object: the work-object pointer cell at 0x1F800044 is read, its state byte at offset 1 selects an entry of the three-entry code pointer table at 0x801EEC04 (0x801EEC70, 0x801EEEC8, 0x801EEFB0), and that entry is invoked with no arguments. The three table words are copied into this function''s own 0x28-byte frame first, so the call target is read back from the copy; it reads no other state and writes none.'
   - - 112
     - asm
-    - func_801EEC70
+    - setupActionSlotsBands
   - - 712
     - asm
-    - func_801EEEC8
+    - claimSlotOrdinalPair
   - - 944
     - asm
-    - func_801EEFB0
+    - forwardBattleRaiseIs
   - - 1040
     - c
-    - dispatchStateByte1Table0
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic12003DispatchTables.c'
   - - 1108
     - c
-    - callGlobalByteNot
-    - '@source: src/bof3/bmagic/callGlobalByteNot.c'
+    - callWorkStepGuarded
+    - '@source: src/bof3/bmagic/callWorkStepGuarded.c'
     - '@behavior: Dispatches the work-byte-2 step handler chosen by the scratchpad record byte 2 from the local table at 0x801F0CB0 and, when shared battle work byte B is not 0xFF and the record byte 2 is nonzero after the call, invokes the target-local block at 0x801EF44C.'
   - - 1240
     - asm
-    - func_801EF0D8
+    - stateAdvancePositionAngle
   - - 1648
     - c
-    - workIncrementGlobalOne
-    - '@source: src/bof3/bmagic/workIncrementGlobalOne.c'
+    - stateStepFlagAdvance
+    - '@source: src/bof3/bmagic/stateStepFlagAdvance.c'
     - '@behavior: Adds 3 to work byte A, increments work byte 9 and, when that byte reaches 8, sets global work byte B to one and advances work byte 2.'
   - - 1772
     - c
-    - decrementByteIncrementRaise
-    - '@source: src/bof3/bmagic/decrementByteIncrementRaise.c'
+    - stateStepRaiseFlag
+    - '@source: src/bof3/bmagic/stateStepRaiseFlag.c'
     - '@behavior: Decrements work-object byte B, increments work byte 9 and, when that stored byte reaches 0x18, passes the shared battle target byte at 0x80146384 with the constant 0x10 to func_800A9610 and then advances work byte 2.'
   - - 1908
     - c
@@ -83,14 +83,14 @@ segments:
     - '@behavior: Sets draw mode, appends its packet, and dispatches the work-byte-2 handler between shared context publications.'
   - - 4564
     - asm
-    - func_801EFDD4
+    - stateSeedModeAdvance
   - - 5128
     - asm
-    - func_801F0008
+    - stateCheckReadyClear
   - - 5188
     - c
-    - callDecrementHelperZero
-    - '@source: src/bof3/bmagic/callDecrementHelperZero.c'
+    - stateUpdatePairCountdown
+    - '@source: src/bof3/bmagic/stateUpdatePairCountdown.c'
     - '@behavior: Invokes shared helpers 0x8014D978 and 0x8014D290, decrements work byte 9, and invokes shared helper 0x801E5988 on zero.'
   - - 5276
     - c
@@ -109,12 +109,12 @@ segments:
     - '@behavior: Invokes the target-local helper at 0x801F08AC, advances work-object byte 9 modulo 256 through the scratchpad pointer cell at 0x1F800044, and, when that stored byte reaches 0x10, re-reads the cell and increments work-object byte 2 modulo 256.'
   - - 5568
     - c
-    - callDecrementByteZero
-    - '@source: src/bof3/bmagic/callDecrementByteZero.c'
+    - statePublishCountdownAdvance
+    - '@source: src/bof3/bmagic/statePublishCountdownAdvance.c'
     - '@behavior: Invokes the target-local helper at 0x801F08AC, decrements work-object byte A modulo 256 through the scratchpad pointer cell at 0x1F800044, and, when that byte reaches zero, re-reads the cell and increments work-object byte 2 modulo 256.'
   - - 5668
     - c
-    - callInvokeHelperZero
+    - statePublishCountdownExpire
     # @source 0x801F0224
     # @behavior Invokes helper 0x801F08AC, decrements work byte 9, and invokes shared helper 0x801E5988 on zero.
   - - 5748
@@ -122,8 +122,8 @@ segments:
     - renderSlotGrid
   - - 6320
     - c
-    - renderUpSixGrey
-    - '@source: src/bof3/bmagic/renderUpSixGrey.c'
+    - renderGreyQuadFade
+    - '@source: src/bof3/bmagic/renderGreyQuadFade.c'
     - '@behavior: Draw up to six grey textured quads scaled by slot counter bytes.'
   - - 7052
     - c
@@ -135,11 +135,11 @@ segments:
     - statePublishWorkBytes
   - - 7540
     - asm
-    - func_801F0974
+    - renderAngleWedgeTriangle
   - - 8184
     - c
-    - projectInstallTransformRotation3
-    - '@source: src/bof3/bmagic/projectInstallTransformRotation3.c'
+    - renderWorkObjectMatrix
+    - '@source: src/bof3/bmagic/renderWorkObjectMatrix9.c'
     - '@behavior: Projects the work-record position, builds zero rotation, composes the shared matrix, and installs the transform.'
   - - 8360
     - textbin

@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
-extern u8 func_800AFF98(void); /* @source 0x800AFF98 */
+extern u8 lookupParticipantByte(void); /* @source 0x800AFF98 */
 
 /* @source 0x801EF3C8
  * @behavior Decrements scratchpad work byte 9 modulo 256. On zero, reads
@@ -37,7 +37,7 @@ void decrementMotionTripletRearm(void) {
     work[7] = second;
     work[17] = third;
     func_801DD350((u8 *)work);
-    value = func_800AFF98();
+    value = lookupParticipantByte();
     g_battle_work[9] = value;
     g_battle_work[2]++;
   }

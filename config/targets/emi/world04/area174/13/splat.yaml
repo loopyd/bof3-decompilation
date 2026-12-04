@@ -41,8 +41,8 @@ segments:
     - '@behavior: Entry 1 of this overlay work-byte-1 state machine: entry 1 of the eight-word handler run based at 0x801F4FAC, which this target exact dispatcher at 0x801F2C04 indexes with the work record state byte at +1, so only that table word names the span and no jal in the payload reaches it; entry 0 at 0x801F2C48 clears the substate counter and advances that state byte, so the next frame dispatches here. While the low three bits of the record substate counter byte +9 read zero it runs the claim scan at 0x801F2E88 over the 0x20 records of the 0x2C-byte-stride table at 0x800E4800 and passes a nonzero answer to the seeder at 0x801F3378; it then advances byte +9 by one, and while the record mode byte +6 reads nonzero it runs the record stepper at 0x801F2EC4. When the resident position word 0x80147A8C equals the fixed coordinate 0x3C8000 it advances the state byte +1 by one, so the next frame dispatches entry 2 at 0x801F2D68. Takes no arguments and returns nothing; its 0x18-byte frame only holds $ra at 0x10 across the three calls.'
   - - 360
     - c
-    - spawnEighthTickRecord
-    - '@source: src/bof3/world/spawnEighthTickRecord.c'
+    - spawnTickCadenceRecord
+    - '@source: src/bof3/world/spawnTickCadenceRecord.c'
     - '@behavior: Entry 2 of this overlay work-byte-1 state machine: entry 2 of the eight-word handler run based at 0x801F4FAC, which this target exact dispatcher at 0x801F2C04 indexes with the work record state byte at +1, so only that table word names the span and no jal in the payload reaches it; entry 0 at 0x801F2C48 clears the substate counter, and entry 1 at 0x801F2CA8 advances the state byte when the resident position reaches 0x3C8000, selecting this entry. While the low three bits of the record substate counter byte +9 read zero it runs the claim scan at 0x801F2E88 over the 0x20 records of the 0x2C-byte-stride table at 0x800E4800 and passes a nonzero answer to the seeder at 0x801F3378; it then advances byte +9 by one, and while the record mode byte +6 reads nonzero it runs the record stepper at 0x801F2EC4. When the resident position word 0x80147A8C equals the fixed coordinate 0x408000 it advances the state byte +1 by one, so the next frame dispatches entry 3 at 0x801F2E28. Takes no arguments and returns nothing; its 0x18-byte frame only holds $ra at 0x10 across the three calls.'
   - - 552
     - c
@@ -119,8 +119,8 @@ segments:
     - func_801F3D78
   - - 4712
     - c
-    - claimSeedOneSlot
-    - '@source: src/bof3/world/claimSeedOneSlot.c'
+    - claimRecordSeedSlot
+    - '@source: src/bof3/world/claimRecordSeedSlot.c'
     - '@behavior: Claims one free row through the shared allocator func_8019601C and, for an index other than 0xFF, seeds the 0x74-byte row it selects at 0x80143FC8 with occupancy 1 at byte 0x00, handler selector 0x9D at byte 0x05, 1 at byte 0x06, 0xA5 at halfword 0x30, the slot of the 0x98-byte work record published at 0x80146884 at byte 0x0B and 0x18 times that slot plus 0xC at halfword 0x2E.'
   - - 4940
     - c
@@ -134,8 +134,8 @@ segments:
     - '@behavior: Per-frame step of the scratch work record published through the pointer cell at 0x1F800044: subtracts 0x14 from the record halfword at 0x3E, raises each signed level byte 0x5D, 0x5E and 0x5F by 2 while it reads below -0x40, and then, once the signed halfword at 0x3E reads 0xA00, clears flag bit 0x20 of record byte 0 and stores 0 into work byte 0x5C and the level bytes 0x5F, 0x5E and 0x5D; in the other arm it consumes two units of the halfword at 0x7E of the record published through 0x80146884.'
   - - 5376
     - c
-    - requestScriptCommandSecond
-    - '@source: src/bof3/world/requestScriptCommandSecond.c'
+    - stateScriptCommandStep
+    - '@source: src/bof3/world/stateScriptCommandStep.c'
     - '@behavior: State handler of this overlay, reached only through the code pointer word 0x801F662C, entry 7 of the dispatch run based at 0x801F6610 inside the payload textbin blob; no jal in the payload names it. It indexes the world record table 0x8017F974 with the shared world/state id 0x80143F00, takes word 0x10 of that record as a table of pointers, picks the entry with byte 0x03 of the front record published through the pointer cell 0x80148210, and adds that record halfword 0x0A as a byte offset, so the result addresses one two-byte command of a per-state byte script. It requests the command first byte at offset 0x02 as a resource through the shared helper func_8014D6DC, passing work halfword 0x58 of the scratch work record published through 0x1F800044 lowered by two and masked to 0xFFFF as the mode, then re-reads that cell and copies the command second byte at offset 0x03 into work byte 0x2A. Finally it re-reads the pointer cell 0x80148210 and advances the front record halfword 0x0A by two. Takes no arguments and returns nothing.'
   - - 5544
     - asm
@@ -171,8 +171,8 @@ segments:
     - '@behavior: State handler of this overlay, reached only through the code pointer word at 0x801F664C of the pointer run inside the payload textbin blob; no jal in the payload names it. It indexes the world record table 0x8017F974 with the shared world/state id 0x80143F00, takes that record word at offset 0x10 as a table of pointers, picks the entry with byte 0x03 of the front record published through the pointer cell 0x80148210, and adds that record halfword 0x0A as a byte offset, so the result addresses one two-byte command of a per-state byte script. The command first byte at offset 0x02 selects one of the three pair tables of the pointer table 0x801F6748, and the first byte of the shared record base 0x80145E98 with bit 0x04 flipped is the step index into the eight two-byte records of that pair table: the resident helper 0x801F4A5C stores the index into work byte 0x08, requests the record first byte through func_8014D6B8 and copies the record second byte into work byte 0x2A. The handler then advances the front record halfword 0x0A by one and re-reads the pointer cell for that store, so the halfword it advances is the one the helper left behind. It never compares work byte 0x08 with the command byte, so it has no test and no branch. Takes no arguments and returns nothing.'
   - - 7772
     - c
-    - audioStoreFirstSecond
-    - '@source: src/bof3/world/audioStoreFirstSecond.c'
+    - audioPlayPairRecord
+    - '@source: src/bof3/world/audioPlayPairRecord.c'
     - '@behavior: Resident step player of this overlay, called by the three pair-table state handlers of this payload at 0x801F4810, 0x801F48EC and 0x801F49C8 and named by no pointer word. It takes the base of one of the three pair tables of 0x801F6748 and a step index, stores that index into work byte 0x08 of the work record published through the scratchpad pointer cell 0x1F800044, indexes the table by twice the index masked to a byte, requests the first byte of the selected two-byte record through the shared main-executable helper func_8014D6B8, then re-reads the scratchpad cell and copies the record second byte into work byte 0x2A. The step index therefore reaches the work record before the record byte is consumed, and both stored bytes come from the selected record. Takes two arguments and returns nothing; the 0x18-byte frame keeps $ra at 0x14 and $s0 at 0x10, the saved register holding the record address across the call.'
   - - 7860
     - c
@@ -215,7 +215,7 @@ segments:
     - noopHandler
   - - 9124
     - c
-    - zeroResult
+    - noopStub
   - - 9132
     - textbin
     - D_801F4FAC

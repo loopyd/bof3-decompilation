@@ -40,15 +40,15 @@ segments:
     - func_801F2E5C
   - - 920
     - c
-    - callWorkResetHelper
-    - '@source: src/bof3/world/callWorkResetHelper.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset13.c'
   - - 952
     - asm
     - func_801F2FB8
   - - 2204
     - c
-    - stateThreeRotatingQuad
-    - '@source: src/bof3/world/stateThreeRotatingQuad.c'
+    - stateSeedRotatingQuad
+    - '@source: src/bof3/world/stateSeedRotatingQuad.c'
   - - 2348
     - asm
     - func_801F352C
@@ -81,31 +81,31 @@ segments:
     - '@behavior: clears work-record byte 0x09, seeds the fixed-point position pair 0x570000/0x140000 at words 0x34/0x38 with halfword 0xFF00 at 0x3E and 0 at 0x32, clears byte 0x0B, then advances the byte-2 dispatch step.'
   - - 4204
     - c
-    - stateOverlayFourBlocks
-    - '@source: src/bof3/world/stateOverlayFourBlocks.c'
-    - '@behavior: once the shared scenario progress byte at 0x80146864 reads 0x0C, increments the work record''s byte-2 dispatch step, raises the shared overlay state byte 0x8014933B to 0x23 and seeds the front-end record row returned by func_8019601C with occupancy 1 at byte 0, handler selector 0x18 at byte 5, entry state 0x17 at byte 1 and 0x0A at byte 2, then every frame drives the four-way block drawer func_801F4E70 with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five and always runs func_801F49A0 twice and the four-block drawer renderFourBlocksXy.'
+    - stateSeedFrontendRecord
+    - '@source: src/bof3/world/stateSeedFrontendRecord.c'
+    - '@behavior: once the shared scenario progress byte at 0x80146864 reads 0x0C, increments the work record''s byte-2 dispatch step, raises the shared overlay state byte 0x8014933B to 0x23 and seeds the front-end record row returned by func_8019601C with occupancy 1 at byte 0, handler selector 0x18 at byte 5, entry state 0x17 at byte 1 and 0x0A at byte 2, then every frame drives the four-way block drawer func_801F4E70 with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five and always runs func_801F49A0 twice and the four-block drawer renderSplitBlockBackdrop.'
   - - 4456
     - asm
     - func_801F3D68
   - - 4624
     - c
-    - rampYFifthTick
-    - '@source: src/bof3/world/rampYFifthTick.c'
-    - '@behavior: advances the work record''s fixed-point y word at 0x38 by 0x1000 while the signed halfword at 0x3A stays below 0x19 and otherwise advances work byte 0x02, drives the four-way block drawer func_801F4E70 with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five, then runs func_801F49A0 twice and the four-block drawer renderFourBlocksXy.'
+    - stateRaiseWorkHeight
+    - '@source: src/bof3/world/stateRaiseWorkHeight.c'
+    - '@behavior: advances the work record''s fixed-point y word at 0x38 by 0x1000 while the signed halfword at 0x3A stays below 0x19 and otherwise advances work byte 0x02, drives the four-way block drawer func_801F4E70 with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five, then runs func_801F49A0 twice and the four-block drawer renderSplitBlockBackdrop.'
   - - 4788
     - c
-    - rampXyFifthTick
-    - '@source: src/bof3/world/rampXyFifthTick.c'
-    - '@behavior: advances the work record''s fixed-point y word at 0x38 by 0x800 and retreats its x word at 0x34 by 0x800 while the signed halfword at 0x3A stays below 0x1C and otherwise advances work byte 0x02, drives the four-way block drawer func_801F4E70 with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five, then runs func_801F49A0 twice and the four-block drawer renderFourBlocksXy.'
+    - stateSlideWorkDiagonal
+    - '@source: src/bof3/world/stateSlideWorkDiagonal.c'
+    - '@behavior: advances the work record''s fixed-point y word at 0x38 by 0x800 and retreats its x word at 0x34 by 0x800 while the signed halfword at 0x3A stays below 0x1C and otherwise advances work byte 0x02, drives the four-way block drawer func_801F4E70 with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five, then runs func_801F49A0 twice and the four-block drawer renderSplitBlockBackdrop.'
   - - 4960
     - c
-    - stateUntilXFifth
-    - '@source: src/bof3/world/stateUntilXFifth.c'
-    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and watches the signed halfword at 0x36, the upper half of the fixed-point x word at 0x34: while that halfword stays below 0x4F it advances work byte 0x02 by one on every frame whose shared counter 0x80143E6C satisfies ((counter / 5) & 3) == 3, and once the halfword has reached 0x4F it retreats the x word at 0x34 by 0x1000 per frame; it then drives the block drawer func_801F4E70 with (counter / 5) & 3 when the counter is a multiple of five and ends with func_801F49A0(0), func_801F49A0(1) and the four-block drawer renderFourBlocksXy.'
+    - stateLateralLimitGate
+    - '@source: src/bof3/world/stateLateralLimitGate.c'
+    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and watches the signed halfword at 0x36, the upper half of the fixed-point x word at 0x34: while that halfword stays below 0x4F it advances work byte 0x02 by one on every frame whose shared counter 0x80143E6C satisfies ((counter / 5) & 3) == 3, and once the halfword has reached 0x4F it retreats the x word at 0x34 by 0x1000 per frame; it then drives the block drawer func_801F4E70 with (counter / 5) & 3 when the counter is a multiple of five and ends with func_801F49A0(0), func_801F49A0(1) and the four-block drawer renderSplitBlockBackdrop.'
   - - 5168
     - c
-    - renderBandFifthTick
-    - '@source: src/bof3/world/renderBandFifthTick.c'
+    - renderBandCycleClose
+    - '@source: src/bof3/world/renderBandCycleClose.c'
     - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and treats its byte 0x09 as a five-tick band counter: while that byte''s remainder modulo five is zero it hands the block drawer func_801F4E70 the band index (byte 0x09 / 5) + 4, then advances byte 0x09 by one and runs the drawing pass func_801F49A0(1); once the advanced byte has reached band 3 (0x0F through 0x13) it clears the shared overlay state byte 0x8014933B, restarts byte 0x09 at 1 and increments the record''s work byte 0x02 so the next frame dispatches entry 7 of the work-byte-2 table at 0x801F5954.'
   - - 5384
     - asm
@@ -115,39 +115,39 @@ segments:
     - func_801F41EC
   - - 5856
     - c
-    - renderDescendingVariantLast
-    - '@source: src/bof3/world/renderDescendingVariantLast.c'
+    - renderDescendingBandReset
+    - '@source: src/bof3/world/renderDescendingBandReset.c'
     - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and treats its byte 0x09 as a five-tick band counter: once the band index (byte 0x09 / 5, truncated to a byte) reaches 4 it hands the sequence to the shared work-area reset helper func_80196070 and advances nothing, otherwise it hands the block drawer func_801F4E70 the descending variant 7 - band index on every tick whose byte 0x09 is a multiple of five, then advances byte 0x09 by one through a fresh cell read and runs the drawing pass func_801F49A0(1).'
   - - 6004
     - asm
     - func_801F4374
   - - 6124
     - c
-    - renderVariantFifthFifth
-    - '@source: src/bof3/world/renderVariantFifthFifth.c'
+    - renderFixedVariantRequest
+    - '@source: src/bof3/world/renderFixedVariantRequest.c'
     - '@behavior: overlay step handler, entry 11 of the work-byte-2 handler table at 0x801F5954 and entry 14 of the work-byte-1 handler table at 0x801F5948; while the shared scenario progress byte 0x80146864 reads 0x0F and (shared frame counter 0x80143E6C / 5) & 3 reads 3 it hands func_801F4E70 the variant 4, passes the pair 0x43 and 0x1A to the shared request helper func_8015507C, increments work byte 0x02 through one read of the scratchpad pointer cell 0x1F800044 and returns; otherwise, on every tick whose counter is a multiple of five, it hands func_801F4E70 the variant (counter / 5) & 3 and then runs the drawing pass func_801F49A0(2).'
   - - 6320
     - asm
     - func_801F44B0
   - - 6524
     - c
-    - renderBandFifthWrap
-    - '@source: src/bof3/world/renderBandFifthWrap.c'
+    - renderBandCycleWrap
+    - '@source: src/bof3/world/renderBandCycleWrap.c'
     - '@behavior: overlay step handler, entry 13 of the work-byte-2 handler table at 0x801F5954; while the shared state word 0x80143B90 reads 0x00050005 and the status halfword 0x801EB7CA has bit 0x4000 set it advances work byte 0x02, then rewinds byte 0x09 at 0x0F, hands func_801F4E70 the band index (byte 0x09 / 5) + 7 on every fifth tick and advances byte 0x09.'
   - - 6748
     - c
-    - checkDownFifthTick
-    - '@source: src/bof3/world/checkDownFifthTick.c'
+    - stateCountdownGateStep
+    - '@source: src/bof3/world/stateCountdownGateStep.c'
     - '@behavior: overlay step handler, entry 14 of the work-byte-2 handler table at 0x801F5954 and entry 17 of the work-byte-1 handler table at 0x801F5948; it rewinds the work record''s byte 0x09 to zero when that byte reads 0x0F, decrements the signed arm countdown halfword at 0x32 while it stays positive and otherwise advances byte 0x02 through the same pointer while the band index (byte 0x09 / 5) is still zero, hands func_801F4E70 the band index (byte 0x09 / 5) + 7 on every fifth tick, advances byte 0x09, and finally passes the shared request helper func_8015507C the selector 0x42 and the level (halfword 0x32 / 6) + 0x18 truncated to 16 bits.'
   - - 7052
     - c
-    - requestMinusBandFifth
-    - '@source: src/bof3/world/requestMinusBandFifth.c'
+    - requestBandTerminalReset
+    - '@source: src/bof3/world/requestBandTerminalReset.c'
     - '@behavior: overlay step handler, entry 15 of the work-byte-2 handler table at 0x801F5954 and entry 18 of the work-byte-1 handler table at 0x801F5948; it reads the work record through the scratchpad pointer cell 0x1F800044, forms the band index (byte 0x09 / 5) and, once that index stands at 4, hands the shared request helper func_80155218 the pair (0x43, 0x1A), calls the shared helper func_80196070 and returns without advancing byte 0x09; every lower band hands the block drawer func_801F4E70 the variant 7 minus the band index on each tick whose byte 0x09 is a multiple of five and then advances byte 0x09 through a fresh cell read.'
   - - 7212
     - c
-    - renderFourBlocksXy
-    - '@source: src/bof3/world/renderFourBlocksXy.c'
+    - renderSplitBlockBackdrop
+    - '@source: src/bof3/world/renderSplitBlockBackdrop.c'
     - '@behavior: draws the four-block backdrop that every closing drawing pass of this overlay runs; it reads the work record through the scratchpad pointer cell 0x1F800044 and turns the record''s fixed-point position words 0x34 and 0x38 into the two split sizes the blocks are cut with, the width being the low five bits of the integer x coordinate flipped about 0x10 and halved and the height the low five bits of the integer y coordinate; four blocks then partition a 0x10-wide by 0x20-high area at the split point, each handed to the LIBGPU draw-area mover SetDrawMove with the primitive published at g_PrimCursor and the fixed draw-area origins (0x270 - width, 0x120 - height), (0x260, 0x120 - height), (0x270 - width, 0x100) and (0x260, 0x100), and each 0x18-byte packet is queued through func_8014E5A0(6, 0x18).'
   - - 7584
     - asm

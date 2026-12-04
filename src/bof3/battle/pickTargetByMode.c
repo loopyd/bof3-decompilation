@@ -11,7 +11,7 @@ u8 pickTargetByMode(u8 arg0) {
   u8 value;
 
   if (BATTLE_GLOBAL_BYTE_62F3 == 1u) {
-    value = func_801E2E30();
+    value = pickWeightedLocalSlot();
   } else {
     value = pickRandomUnblockedId((u8)(arg0 + 3));
   }

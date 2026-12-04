@@ -61,7 +61,7 @@ s32 GetGraphType(void);
  *           payload `jal` words name this span, at 0x801F0D28 in
  *           callServiceSubMatrix,
  *           directly before its GTE matrix pop, and at 0x801F043C in
- *           func_801F0334. The 0x25C-byte span ends exactly at the four-word
+ *           dispatchStepDrawFan. The 0x25C-byte span ends exactly at the four-word
  *           handler table 0x801F1630. Takes no arguments and returns nothing.
  * @status exact
  * @match 100.00

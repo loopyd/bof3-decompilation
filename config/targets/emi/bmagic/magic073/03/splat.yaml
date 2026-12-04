@@ -44,34 +44,34 @@ segments:
     - '@source: src/bof3/bmagic/magic07303DispatchTables.c'
   - - 1012
     - asm
-    - func_801EEFF4
+    - dispatchWorkByte2Handler
   - - 1132
     - asm
-    - func_801EF06C
+    - stateSpawnBattlerRecords
   - - 1756
     - asm
-    - func_801EF2DC
+    - decrementSubmitSelectedStore
   - - 2004
     - c
-    - incrementCountersDecrementZero
-    - '@source: src/bof3/bmagic/incrementCountersDecrementZero.c'
+    - stateIncrementRecordCounters
+    - '@source: src/bof3/bmagic/stateIncrementRecordCounters.c'
     - '@behavior: Per-frame handler of this overlay handler run. It reads the scratchpad work-object pointer cell at 0x1F800044 once per counter group, and for each of the record three counter bytes it re-reads the work object unsigned byte 0xA, scales it by the 12-byte record stride into a byte offset and increments the selected 0x80145BD6 record bytes 0x0/0x1/0x2 at byte width. It then re-reads the cell and decrements work byte 9 at byte width, testing the stored value against zero, and only when that countdown reaches zero it re-reads the cell and increments work byte 2 to move the dispatcher on work byte 2 to its next step. Leaf with no saved registers and no calls. The original reserves a 0x10-byte frame that no statement of the body touches, reproduced by one declared local of that size flagged for review.'
   - - 2276
     - c
-    - stateIncrementByte
-    - '@source: src/bof3/bmagic/stateIncrementByte.c'
+    - stateSeedCountdownAdvance
+    - '@source: src/bof3/bmagic/stateSeedCountdownAdvance2.c'
   - - 2348
     - asm
-    - func_801EF52C
+    - stateDecrementRecordCounters
   - - 2744
     - c
-    - decrementGlobalIsZero
-    - '@source: src/bof3/bmagic/decrementGlobalIsZero.c'
-    - '@behavior: Handler of the scratchpad work object, the sixth and last of the six code pointers in the run at 0x801EEC04 that the byte-2 dispatcher func_801EEFF4 copies into its own 0x30-byte frame and indexes with the work object unsigned byte 2, so it runs with no arguments; the word at 0x801EEC18 names this address and no jal in the payload does. It loads the work-object pointer cell at 0x1F800044 once before the 0x18-byte frame is created and tests work byte 0x0B for zero. Only when that byte is zero it loads the shared battle work record pointer at 0x801EB4E0 and decrements that record byte 0x0B at byte width, the stored value never tested, then re-reads the 0x1F800044 cell because the record store may alias the cell object and passes work byte 0x04 to the main-executable helper at 0x800A9820, and finally invokes the shared helper at 0x801E5988 with no arguments. The frame keeps only $ra at 0x10 and the body returns through the jr $ra at 0x801EF71C. The roles of work byte 0x0B, work byte 0x04 and record byte 0x0B are not established, so they stay offset-anchored.'
+    - stateCountdownRecordDecrement
+    - '@source: src/bof3/bmagic/stateCountdownRecordDecrement.c'
+    - '@behavior: Handler of the scratchpad work object, the sixth and last of the six code pointers in the run at 0x801EEC04 that the byte-2 dispatcher dispatchWorkByte2Handler copies into its own 0x30-byte frame and indexes with the work object unsigned byte 2, so it runs with no arguments; the word at 0x801EEC18 names this address and no jal in the payload does. It loads the work-object pointer cell at 0x1F800044 once before the 0x18-byte frame is created and tests work byte 0x0B for zero. Only when that byte is zero it loads the shared battle work record pointer at 0x801EB4E0 and decrements that record byte 0x0B at byte width, the stored value never tested, then re-reads the 0x1F800044 cell because the record store may alias the cell object and passes work byte 0x04 to the main-executable helper at 0x800A9820, and finally invokes the shared helper at 0x801E5988 with no arguments. The frame keeps only $ra at 0x10 and the body returns through the jr $ra at 0x801EF71C. The roles of work byte 0x0B, work byte 0x04 and record byte 0x0B are not established, so they stay offset-anchored.'
   - - 2852
     - c
-    - callWorkByte1Handler4
-    - '@source: src/bof3/bmagic/callWorkByte1Handler4.c'
+    - callWorkStepTable
+    - '@source: src/bof3/bmagic/callWorkStepTable8.c'
   - - 2920
     - c
     - callInvokeDrawHelpers
@@ -88,8 +88,8 @@ segments:
     - '@source: src/bof3/bmagic/stateAccumulateSampleLimit.c'
   - - 3860
     - c
-    - stateSampleEveryFourth
-    - '@source: src/bof3/bmagic/stateSampleEveryFourth.c'
+    - stateSampleCountdownClear
+    - '@source: src/bof3/bmagic/stateSampleCountdownClear2.c'
     - '@behavior: Step handler of this overlay stage walk, third of the three code pointers at 0x801EEC1C that the dispatcher at 0x801EF768 copies into its frame and indexes with work record byte 2. It increments the record halfword at 0xC, publishes its low six bits shifted left 6 into the scratchpad halfword at 0x1F800006, passes the same shifted value to 0x801782FC and adds that result scaled by 0x18 and shifted right 12 into the record halfword at 0x8 stored at 0x20, then adds record halfword 0xA into record halfword 0x22. Only when the shared frame counter at 0x80143E6C has its low two bits clear does it decrement record byte 6, and it always decrements record byte 5, where a zero countdown decrements shared record byte 0xB at 0x801EB4E0 and calls the record-clearing helper at 0x801F0454.'
   - - 4088
     - c
@@ -112,8 +112,8 @@ segments:
     - '@behavior: Reserves the first of 0xA0 records in the pool at 0x801F0670 whose flags byte has bit 0 clear, sets that bit and returns its index. Records have stride 0x2C. The original re-materializes the pool address for the flags load and again for the store, tests the loaded byte with andi 0x1, and returns 0xFF once all 0xA0 records are occupied, the scan bound being the sltiu 0xA0 on the index masked to a byte. Its only in-image caller at 0x801EF1A8 masks the result to a byte, compares that against 0xFF and indexes the same pool with the same 0x2C stride. Leaf with no frame, no saved registers and no calls.'
   - - 6228
     - c
-    - stateClearRecordBytes4
-    - '@source: src/bof3/bmagic/stateClearRecordBytes4.c'
+    - stateClearRecordHead
+    - '@source: src/bof3/bmagic/stateClearRecordHead7.c'
   - - 6308
     - asm
     - func_801F04A4

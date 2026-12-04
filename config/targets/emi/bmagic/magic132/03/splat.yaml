@@ -30,31 +30,31 @@ segments:
   subsegments:
   - - 24
     - asm
-    - func_801EEC18
+    - dispatchWorkStep
   - - 136
     - asm
-    - func_801EEC88
+    - stateClaimSlotTables
   - - 464
     - c
-    - incrementByteCountersGlobal
-    - '@source: src/bof3/bmagic/incrementByteCountersGlobal.c'
+    - incrementRecordCountersStep
+    - '@source: src/bof3/bmagic/incrementRecordCountersStep2.c'
     - '@behavior: Increments work-byte-A-selected record counters and work byte 9; at 0x10 sets global work byte 0x29 to 2 and advances work byte 1.'
   - - 756
     - asm
-    - func_801EEEF4
+    - decrementByteCountersGlobal
   - - 1084
     - asm
-    - func_801EF03C
+    - decrementRaiseTargetZero2
   - - 1188
     - asm
-    - func_801EF0A4
+    - stateFinishRaiseFlag
   - - 1300
     - c
     - callStateTablefd58
     - '@source: src/bof3/bmagic/magic13203DispatchTables.c'
   - - 1368
     - asm
-    - func_801EF158
+    - callQuadPairPop
   - - 1536
     - c
     - decrementMotionOffsetChannel
@@ -62,26 +62,26 @@ segments:
     - '@behavior: Decrement work byte 9; on zero seed motion and channel words, rearm countdown and advance byte 2.'
   - - 1828
     - asm
-    - func_801EF324
+    - decrementMotionIntegrate
   - - 1928
     - c
-    - decrementByteAdvanceIncrement
-    - '@source: src/bof3/bmagic/decrementByteAdvanceIncrement.c'
+    - decrementRampAdvanceStep
+    - '@source: src/bof3/bmagic/decrementRampAdvanceStep.c'
   - - 2016
     - asm
-    - func_801EF3E0
+    - decrementByteShrinkPair
   - - 2124
     - asm
-    - func_801EF44C
+    - decrementPairSignalDone
   - - 2212
     - asm
-    - func_801EF4A4
+    - renderWorkObjectMatrix
   - - 2480
     - asm
-    - func_801EF5B0
+    - renderTexturedQuadRing
   - - 3348
     - asm
-    - func_801EF914
+    - renderGouraudQuadPair
   - - 4440
     - textbin
     - workByte1HandlerTable

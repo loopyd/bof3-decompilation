@@ -1,4 +1,5 @@
 fairyProgress = 0x801448EC;
+appendRenderPrim = 0x8014E5A0;
 dispatchSoundCue = 0x8015DF18;
 textStatFormat = 0x801D0C04;
 statePublishRequestMode = 0x801D0C68;

@@ -2,7 +2,7 @@
 
 /* @source 0x801D5390
  * @behavior shop panel phase step: emits the shop panel strip through this
- *           EMI's panel strip emitter drawShopPanelFrame with the fixed panel
+ *           EMI's panel strip emitter renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
  *           D_80144952 as the fifth argument, then draws the panel row derived
  *           from the frame timer phaseTimer through the row emitter
@@ -21,7 +21,7 @@ void advancePanelRowStep(void) {
   volatile u8* timer;
   u8 next;
 
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   /* The original materializes the timer address once and reuses that base for
    * the row-coordinate load, the advance load and the advance store (lui+addiu
    * / lbu / sb through one callee-saved register). */

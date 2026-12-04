@@ -10,7 +10,7 @@ typedef void (*Boss02416Handler)(void);
  * returns a zero result, which the void slot type drops. */
 void func_800C1A28(void);
 void invokeHelperArg1(void);
-s32  zeroResult31(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -27,7 +27,7 @@ extern Boss02416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * func_801DDF00) into 0x801463A4, the thin wrapper
  * invokeHelperArg1 (calls 0x800AC934 with argument 3) into
  * 0x801463A8, and the zero-result accessor
- * zeroResult31 into 0x801463AC; the accessor's s32 result is
+ * noopStub into 0x801463AC; the accessor's s32 result is
  * dropped by the void slot type. Same trio shape as the sibling installers of
  * this archive family, which write the same three slots in the same order. No
  * in-payload caller: neither this function's address nor the three slot
@@ -40,5 +40,5 @@ extern Boss02416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 void publishBattleHooks25(void) {
   D_801463A4 = func_800C1A28;
   D_801463A8 = invokeHelperArg1;
-  D_801463AC = (Boss02416Handler)zeroResult31;
+  D_801463AC = (Boss02416Handler)noopStub;
 }

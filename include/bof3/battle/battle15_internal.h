@@ -486,8 +486,8 @@ extern s16 D_80149322; /* @source 0x80149322 @kind unknown */
 
 /* PsyQ SDK primitive setup helpers called by this target.
  * SetSprt8 / SetSemiTrans are declared by <libgpu.h> (via bof3/psyq.h);
- * func_8014E5A0 is a game primitive-append helper (lifted in exe/slus_004.22). */
-void func_8014E5A0(u32 ot_index, u32 primitive_size);
+ * appendRenderPrim is a game primitive-append helper (lifted in exe/slus_004.22). */
+void appendRenderPrim(u32 ot_index, u32 primitive_size);
 /* Panel-slot primitive/text helpers owned by the main EXE (0x8014xxxx).
  * Argument widths come from drawBattlePanelSlots's live original bytes: the two
  * coordinate arguments are zero-extended to u16 for func_801AE3F0 and
@@ -524,12 +524,12 @@ u8   battle_try_commit_secondary_choice(u32 panel_kind, u32 zero_arg,
 void                           resetStateWhenUnlocked(void);
 void                           dispatchLocalHandlerPair(void);
 void                           setWorkByte9Advance(void);
-void                           func_800AE09C(void);
+void                           stateCountdownApplyPending(void);
 void                           dispatchWorkByte1Pair(void);
 void                           setupRecordStateAdvance(void);
 void                           raiseFlag4PendingBits(void);
 void                           pollReadyInvokeHelper(void);
-void                           stateUnlockedB(void);
+void                           resetStateWhenUnlocked2(void);
 void __attribute__((noinline)) runPanelTasks16To19(void);
 u8                             checkBattlerMaskPresent(u16 required_mask);
 u32                            appendSlotGroupBytes(u8 group, u8 slot);
@@ -548,7 +548,7 @@ s16  mathScaledDamageRoll(u8 selection_index, u8 battler_index, u16 base_value,
                    u8 element_flag);
 s32  passesBytePairGate(u8 battler_index, u8 value);
 s16  mathSumElementResistance(u8 battler_index, u16 element_mask);
-s32  queryElementModifierZero(u8 battler_index, u32 flags);
+s32  queryElementModifierNone(u8 battler_index, u32 flags);
 s16  queryElementModifierSentinel(s32 battler_index, s32 selection_mask);
 s32  mathNegatedScaleRoll(u32 unused, u8 selector);
 void func_800A31E0(u8 selection_kind, u16 input_mask);
@@ -588,18 +588,18 @@ void drawBattleLocalPanel(void);
 void drawBattlePanelSlots(s16 base_x, s16 base_y);
 void func_800B0F9C(void);
 void func_800B1728(void);
-void advancePanelXTo320(void);
-void statePanelXTo320(void);
+void advancePanelXClamp(void);
+void advancePanelXClamp2(void);
 void retreatPanelXNeg170(void);
 void advancePanelXTo17(void);
-void statePanelXTo3202(void);
+void advancePanelXClamp3(void);
 void func_800B25C0(void* panel);
 void func_800B2C90(void* panel);
 void func_800B3AE8(void* panel);
-void func_800B4220(s16 arg0, s16 arg1, u8 arg2);
+void renderOptionPanelRow(s16 arg0, s16 arg1, u8 arg2);
 void stateFlag2000StoreDoubled(void);
 u8   querySelectionApplyInput(s32 input_mask);
-s16  func_801DC044(u8 arg0, u8 arg1, u32 arg2);
+s16  resolveBattlerDamageAmount(u8 arg0, u8 arg1, u32 arg2);
 /* The cursor helper reads the two coordinates. Its original body overwrites
  * incoming $a2/$a3 before use; a caller's live substate is not an argument. */
 void func_801647C4(u16 arg0, u16 arg1, s32 arg2);
@@ -630,9 +630,9 @@ void func_8015DF18(u16 arg0);
 u32  func_801502D0(u32 arg0);
 void func_801DE8C0(u8 arg0, u8 arg1, u32 arg2);
 u8   queryAvailableBattlerSlot(s32 arg0);
-void func_801E5988(void);
-void func_801DEE4C(void);
-u32  func_801E590C(u32 arg0, u32 arg1);
+void clearQueuedSlotBytes(void);
+void checkLocalReadySequence(void);
+u32  claimFreeActionSlot(u32 arg0, u32 arg1);
 void submitSlotScriptEvent(s32 arg0);
 
 #define BATTLE_ACTIVE_SELECTION_SLOT_PTR D_801EB4D8

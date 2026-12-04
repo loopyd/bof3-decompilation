@@ -78,8 +78,8 @@ segments:
     - func_801F31D0
   - - 1768
     - c
-    - claimEveryFourthIdle
-    - '@source: src/bof3/world/claimEveryFourthIdle.c'
+    - claimFrameCadenceIdle
+    - '@source: src/bof3/world/claimFrameCadenceIdle.c'
     - '@behavior: Overlay progress step handler, entry 4 of the state byte 1 dispatch table at 0x801F5090: increments work record byte 0x06, calls the record claim 0x801F38E8 on every fourth frame, runs the tile draw pass 0x801F3FAC and the record pass 0x801F3984, and while the shared effect-busy halfword 0x80143C40 reads zero sets front-end mode 9, clears the shared byte 0x8014832E and advances work state byte 0x01.'
   - - 1908
     - c
@@ -111,8 +111,8 @@ segments:
     - func_801F36C0
   - - 3260
     - c
-    - clearWorkTableAt800
-    - '@source: src/bof3/world/clearWorkTableAt8002.c'
+    - stateClearTableHead
+    - '@source: src/bof3/world/stateClearTableHead2.c'
     - '@behavior: Clears the lead byte of each of the first 8 entries of the 0x18-byte-stride work table at 0x800E4800.'
   - - 3304
     - c

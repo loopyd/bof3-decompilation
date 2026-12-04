@@ -3,7 +3,7 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 s32 func_8017A138(s32 arg0, s32 arg1);
 void func_8017AA80(void* arg0);
 void func_801AFE18(void* arg0);
@@ -29,7 +29,7 @@ typedef struct ScenarioSce15ef000ScreenPoint {
  * @behavior Draws one translucent beam segment between two caller vertices. It
  * arms the primitive list the way this overlay's other emitters do, with
  * GetTPage(0, 1, 0x3C0, 0) as the texture page, SetDrawMode installing that page
- * on the packet published at g_PrimCursor with dfe 0 and dtd 1, func_8014E5A0
+ * on the packet published at g_PrimCursor with dfe 0 and dtd 1, appendRenderPrim
  * queuing the 0xC-byte DR_MODE under OT slot 3 and func_801AFE18 initialising
  * the 0x20-byte sort scratch at sp+0x30. It then emits the segment's core: a
  * 0x10-byte LINE_F2 at the cursor whose two corner pairs are the projections of
@@ -56,7 +56,7 @@ typedef struct ScenarioSce15ef000ScreenPoint {
  * r0/g0/b0 stores at cursor offsets +0x04/+0x05/+0x06 and the two 4-byte corner
  * writes at +0x08 and +0x0C, the packet the exact sibling drawFlatLinePrim of
  * the battle module builds through the same seed func_8017AA80. The caller
- * renderZigzagFiveSegments hands two 16-byte
+ * renderZigzagSegmentChain hands two 16-byte
  * VECTOR locals and one signed halfword, and the callee
  * renderAroundScaleAngle
  * fixes the meaning of the derived pair: it takes the origin pair as signed
@@ -111,7 +111,7 @@ void renderSegmentCoreFans(
 
   tpage = GetTPage(0, 1, 0x3C0, 0);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(3, 0xC);
+  appendRenderPrim(3, 0xC);
   func_801AFE18(scratch);
   prim = (LINE_F2*)g_PrimCursor;
   func_8017AA80(prim);
@@ -121,7 +121,7 @@ void renderSegmentCoreFans(
   prim->r0 = 0x40;
   prim->g0 = 0;
   prim->b0 = 0;
-  func_8014E5A0(3, 0x10);
+  appendRenderPrim(3, 0x10);
   heading = func_8017A138(prim->y1 - prim->y0, prim->x1 - prim->x0);
   screen[0].y = extent;
   screen[0].x = extent;

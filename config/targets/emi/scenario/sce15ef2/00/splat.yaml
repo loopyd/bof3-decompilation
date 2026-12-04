@@ -32,13 +32,13 @@ segments:
     - '@behavior: The overlay entry step, which the loader outside the payload enters. It loads the work-object pointer published at the scratchpad pointer cell 0x1F800044 before it creates its 0x18-byte frame, takes that object unsigned byte at offset +0x1 and scales it by four to call that entry of the fourteen-word in-image handler run at 0x801D1B1C (entries 0 through 13, 0x801D0C70 through 0x801D11A4) with no arguments, discarding any result and without bounding the index. It then reloads the same pointer cell into a second local, because the indirect call may republish that cell, and gates on the same work byte: while that byte is non-zero it hands renderOpaqueSectorConverted the work object record at +0x34, the signed halfword at +0xC and the literal 7. It takes no arguments, returns nothing and the frame only keeps $ra at 0x10 across the two calls.'
   - - 112
     - c
-    - stateWordArm
-    - '@source: src/bof3/scenario/stateWordArm.c'
+    - armCountdownClearExtent
+    - '@source: src/bof3/scenario/armCountdownClearExtent.c'
     - '@behavior: Entry 0 of the overlay handler run at 0x801D1B1C, which the overlay entry func_801D0C04 selects with the unsigned work byte at offset +0x1 of the scratchpad work object published at pointer slot 0x1F800044 and calls with no arguments: it re-arms that object countdown byte at +0x9 with 0x10, zeroes the work accumulator word at +0xC through the same loaded pointer, and then advances that same work byte at +0x1 by one through a reloaded pointer cell, so the next frame of that run dispatches entry 1. It takes no arguments, returns nothing and keeps no frame.'
   - - 160
     - c
-    - workWordTickCountdown
-    - '@source: src/bof3/scenario/workWordTickCountdown.c'
+    - tickCountdownGrowExtent
+    - '@source: src/bof3/scenario/tickCountdownGrowExtent.c'
     - '@behavior: Entry 1 of the overlay handler run at 0x801D1B1C, which the overlay entry func_801D0C04 selects with the unsigned work byte at offset +0x1 of the scratchpad work object published at pointer slot 0x1F800044 and calls with no arguments: it advances that object word at +0xC by 0x10 and ticks its countdown byte at +0x9 down by one through the one loaded pointer, the word store filling the guard branch delay slot; when the decremented byte reaches zero it re-arms that byte with 0x20 and advances the same work byte at +0x1 by one, so the next frame of that run dispatches entry 2. It takes no arguments, returns nothing and keeps no frame.'
   - - 256
     - c
@@ -47,8 +47,8 @@ segments:
     - '@behavior: Entry 2 of this overlay handler run at 0x801D1B1C, which the overlay entry func_801D0C04 selects with the unsigned work byte at offset +0x1 of the scratchpad work object published at pointer slot 0x1F800044 and calls with no arguments: it ticks that object countdown byte at +0x9 down by one and, when the decremented byte reaches zero, re-arms it with 0x10 and advances the same work byte at +0x1 by one, so the next frame dispatches entry 3. It takes no arguments, returns nothing and keeps no frame; all three scratchpad accesses are separate loads of the 0x1F800044 cell because the byte store through the loaded pointer may alias the cell.'
   - - 348
     - c
-    - subtract16WordTickExpired
-    - '@source: src/bof3/scenario/subtract16WordTickExpired.c'
+    - tickCountdownShrinkExtent
+    - '@source: src/bof3/scenario/tickCountdownShrinkExtent.c'
     - '@behavior: Entry 3 of this overlay handler run at 0x801D1B1C, which the overlay entry func_801D0C04 selects with the unsigned work byte at offset +0x1 of the scratchpad work object published at pointer slot 0x1F800044 and calls with no arguments: it subtracts 0x10 from that object word at +0xC and ticks its countdown byte at +0x9 down by one through the one loaded pointer, and when the decremented byte reaches zero it calls the resident reset helper func_80196070, which clears the work-area header bytes 0x00 through 0x04 so the run restarts at entry 0.'
   - - 420
     - c
@@ -87,8 +87,8 @@ segments:
     - '@behavior: Entry 8 of the overlay handler run at 0x801D1B1C, which the overlay entry func_801D0C04 selects with the unsigned work byte at offset +0x1 of the scratchpad work object published at pointer slot 0x1F800044 and calls with no arguments: it moves that object projected screen-pair halfwords at +0x2E and +0x30 by +0x15 and +9 through one loaded pointer, ticks its countdown byte at +0x9 down by one, and leaves the +0x30 store for the guard branch delay slot; when the decremented byte reaches zero it re-arms that byte with 0x5A and advances the same work byte at +0x1 by one, and both zero-branch accesses reload the pointer cell because the byte stores through the loaded pointer may alias it.'
   - - 1032
     - c
-    - armAdvanceByte
-    - '@source: src/bof3/scenario/armAdvanceByte.c'
+    - armCountdownProgressGate
+    - '@source: src/bof3/scenario/armCountdownProgressGate.c'
     - '@behavior: Entry 9 of the overlay''s fourteen-word code-pointer run at 0x801D1B1C, which the overlay entry func_801D0C04 selects with the unsigned work byte at offset +0x1 of the scratchpad work object published at pointer slot 0x1F800044 and calls with no arguments: only while the shared scenario progress byte g_ScenarioProgress at 0x80146864 reads 9 does it re-arm that object''s countdown byte at +0x9 with 0x1E and then advance the same work byte at +0x1 by one, so the next frame dispatches entry 10 (0x801D1050). Both accesses reload the pointer cell because the byte store through the loaded pointer may alias it. It takes no arguments, returns nothing and keeps no frame.'
   - - 1104
     - c

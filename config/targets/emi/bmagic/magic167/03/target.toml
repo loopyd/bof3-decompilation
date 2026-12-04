@@ -9,14 +9,15 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
-    "src/bof3/bmagic/renderSixteenFanTriangles.c",
+    "src/bof3/support/bmagic_magic167_03_symbols.c",
+    "src/bof3/bmagic/renderGradedFanTriangles.c",
     "src/bof3/bmagic/decrementSubmitCellStore.c",
     "src/bof3/bmagic/callInvokePairPop.c",
-    "src/bof3/bmagic/workByteIncrementIncrement.c",
-    "src/bof3/bmagic/workByteIncrementDecrement.c",
+    "src/bof3/bmagic/stateRampClimbStep3.c",
+    "src/bof3/bmagic/stateRampFallStep3.c",
     "src/bof3/support/magic167_03_psyq.c",
     "src/bof3/bmagic/magic16703DispatchTables.c",
-    "src/bof3/bmagic/stateByte1BelowTwo.c",
-    "src/bof3/bmagic/stateByte2BelowTwo.c",
+    "src/bof3/bmagic/stateIncrementHandlerIndex7.c",
+    "src/bof3/bmagic/stateIncrementStepIndex4.c",
 ]
 psyq_source = "src/bof3/support/magic167_03_psyq.c"

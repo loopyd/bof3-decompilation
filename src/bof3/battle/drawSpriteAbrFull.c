@@ -11,7 +11,7 @@ void drawSpriteAbrFull(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u8 arg5,
   Battle03SpritePrimitive* primitive;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   primitive = (Battle03SpritePrimitive*)g_PrimCursor;
   func_8017AA80(primitive);
   primitive->r0 = arg4;
@@ -22,5 +22,5 @@ void drawSpriteAbrFull(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u8 arg5,
   primitive->unk_0c = arg2;
   primitive->unk_0e = arg3;
   SetSemiTrans(primitive, 1);
-  func_8014E5A0(1, 0x10);
+  appendRenderPrim(1, 0x10);
 }

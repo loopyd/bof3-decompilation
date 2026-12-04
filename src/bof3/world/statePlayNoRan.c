@@ -4,7 +4,7 @@
 extern int func_801F34FC(void);
 
 /* @source 0x801F30CC @kind function */
-extern void stateSixTableRecords(void);
+extern void setupWorkRecordSeeds(void);
 
 /* @source 0x8015DF18 @kind function */
 extern void func_8015DF18(u16 cue_id);
@@ -49,7 +49,7 @@ extern void func_8015DF18(u16 cue_id);
  */
 void statePlayNoRan(void) {
   if ((func_801F34FC() & 0xFF) == 0) {
-    stateSixTableRecords();
+    setupWorkRecordSeeds();
     func_8015DF18(0x203);
     SPAD_PTR_SLOT(u8, 0x44)[1]++;
   }

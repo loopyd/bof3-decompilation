@@ -30,73 +30,73 @@ segments:
   subsegments:
   - - 72
     - c
-    - dispatchWorkByte1Six
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Six.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep10.c'
   - - 192
     - c
     - stateActingMirroredOrdinals
     - '@source: src/bof3/bmagic/stateActingMirroredOrdinals.c'
-    - '@behavior: Work byte 1 state 0 of this overlay, entry 0 of the six-word handler table at 0x801EEC04 that dispatchWorkByte1Six copies into its frame and indexes with scratchpad work byte 1. Copies the shared battle work record byte 8 and word triplet 0x34/0x38/0x3C into the work object, clears work bytes 0xB and 9, raises work byte 1 and dispatches event 0xC with value 2, then makes four passes that claim a queued slot through func_801E590C(1, 0x2E), copy the acting battler record head selected by 0x80146374 (party 0x80145E90 stride 0x140, enemy 0x801EB630 stride 0x118 indexed by selector minus 3) into the slot and stamp entry bytes 1/2/5/6/9/0xB and the work pointer at +0x74, fills one more slot the same way without ordinal bytes, publishes record bytes 0x27/0x28/0x24, raises record bit 0x40 and calls func_800AFC98(2, 0) only for a party selector.'
+    - '@behavior: Work byte 1 state 0 of this overlay, entry 0 of the six-word handler table at 0x801EEC04 that dispatchWorkStep copies into its frame and indexes with scratchpad work byte 1. Copies the shared battle work record byte 8 and word triplet 0x34/0x38/0x3C into the work object, clears work bytes 0xB and 9, raises work byte 1 and dispatches event 0xC with value 2, then makes four passes that claim a queued slot through func_801E590C(1, 0x2E), copy the acting battler record head selected by 0x80146374 (party 0x80145E90 stride 0x140, enemy 0x801EB630 stride 0x118 indexed by selector minus 3) into the slot and stamp entry bytes 1/2/5/6/9/0xB and the work pointer at +0x74, fills one more slot the same way without ordinal bytes, publishes record bytes 0x27/0x28/0x24, raises record bit 0x40 and calls func_800AFC98(2, 0) only for a party selector.'
   - - 1272
     - asm
-    - func_801EF0F8
+    - setupActionSlotPool
   - - 1588
     - c
-    - renderTileIsZero
-    - '@source: src/bof3/bmagic/renderTileIsZero.c'
+    - renderFadeTileCountdown
+    - '@source: src/bof3/bmagic/renderFadeTileCountdown.c'
   - - 1704
     - asm
-    - func_801EF2A8
+    - clearRecordFlagAdvance
   - - 1820
     - c
-    - raiseFlag4CallBattle
-    - '@source: src/bof3/bmagic/raiseFlag4CallBattle.c'
+    - stateRaiseFlagCall
+    - '@source: src/bof3/bmagic/stateRaiseFlagCall7.c'
   - - 1872
     - asm
-    - func_801EF350
+    - forwardBattleRaiseHelper
   - - 1944
     - c
-    - dispatchWorkByte1Stride
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Stride.c'
+    - callWorkStepTable
+    - '@source: src/bof3/bmagic/callWorkStepTable3.c'
   - - 2012
     - c
-    - callDispatchSharedEight
-    - '@source: src/bof3/bmagic/callDispatchSharedEight.c'
+    - callDispatchTripletSequence
+    - '@source: src/bof3/bmagic/callDispatchTripletSequence.c'
   - - 2200
     - c
     - copyRecordSeedTriplet
     - '@source: src/bof3/bmagic/copyRecordSeedTriplet.c'
-    - '@behavior: Work byte 2 state 0 of this overlay, entry 0 of the eight-word work byte 2 handler table at 0x801EEC1C that callDispatchSharedEight copies into its frame and indexes with the scratchpad work object byte 2. Copies the shared battle work record byte 0x27 into work byte 0x27, sets work byte 0x2B to 1, copies the record word triplet 0x34/0x38/0x3C into the work object, sets work byte 9 to 0x10 and advances work byte 2. Leaf, no frame, no arguments.'
+    - '@behavior: Work byte 2 state 0 of this overlay, entry 0 of the eight-word work byte 2 handler table at 0x801EEC1C that callDispatchTripletSequence copies into its frame and indexes with the scratchpad work object byte 2. Copies the shared battle work record byte 0x27 into work byte 0x27, sets work byte 0x2B to 1, copies the record word triplet 0x34/0x38/0x3C into the work object, sets work byte 9 to 0x10 and advances work byte 2. Leaf, no frame, no arguments.'
   - - 2328
     - asm
-    - func_801EF518
+    - stateRangeSeedCountdown
   - - 2468
     - c
     - callHelperDecrementStep
     - '@source: src/bof3/bmagic/callHelperDecrementStep.c'
   - - 2568
     - asm
-    - func_801EF608
+    - advanceOnHelperReady
   - - 2680
     - c
     - decrementSeedColorTriplet
     - '@source: src/bof3/bmagic/decrementSeedColorTriplet.c'
-    - '@behavior: Work byte 2 state 4 of this overlay, entry 4 of the eight-word handler table at 0x801EEC1C that callDispatchSharedEight copies into its frame and indexes with the scratchpad work object byte 2. This target''s entry 0 handler copyRecordSeedTriplet belongs to the same run. Decrements work byte 9 and, only on zero, raises bit 0x20 of work byte 0, sets mode byte 0x5C to 1, sets the work colour triplet at 0x5D/0x5E/0x5F to -0x40, which is 0xC0 at byte width, and advances work byte 2. Leaf, no frame, no arguments, no return value.'
+    - '@behavior: Work byte 2 state 4 of this overlay, entry 4 of the eight-word handler table at 0x801EEC1C that callDispatchTripletSequence copies into its frame and indexes with the scratchpad work object byte 2. This target''s entry 0 handler copyRecordSeedTriplet belongs to the same run. Decrements work byte 9 and, only on zero, raises bit 0x20 of work byte 0, sets mode byte 0x5C to 1, sets the work colour triplet at 0x5D/0x5E/0x5F to -0x40, which is 0xC0 at byte width, and advances work byte 2. Leaf, no frame, no arguments, no return value.'
   - - 2848
     - c
-    - mathSubtractTriplet80
-    - '@source: src/bof3/bmagic/mathSubtractTriplet80.c'
+    - decrementColorTripletChannel
+    - '@source: src/bof3/bmagic/decrementColorTripletChannel2.c'
   - - 3024
     - c
-    - mathAddTripletZero
-    - '@source: src/bof3/bmagic/mathAddTripletZero.c'
+    - mathAddColorTriplet
+    - '@source: src/bof3/bmagic/mathAddColorTriplet.c'
   - - 3188
     - c
-    - callHelper1
+    - callSharedRoutine
   - - 3220
     - c
-    - callDispatchSharedThree
-    - '@source: src/bof3/bmagic/callDispatchSharedThree.c'
+    - callWorkStepHandler
+    - '@source: src/bof3/bmagic/callWorkStepHandler.c'
   - - 3368
     - c
     - decrementSeedTintRefresh
@@ -107,10 +107,10 @@ segments:
     - '@source: src/bof3/bmagic/stateBattleRecordRecord.c'
   - - 3796
     - c
-    - callHelper2
+    - callSharedRoutine2
   - - 3828
     - asm
-    - func_801EFAF4
+    - dispatchCallbackPair
   - - 4000
     - c
     - decrementObjectRequestResource
@@ -121,7 +121,7 @@ segments:
     - '@source: src/bof3/bmagic/callForwardBattleGlobal.c'
   - - 4488
     - c
-    - renderFullscreenFifteenGraph
+    - renderFullscreenFadeTile
     - '@behavior: Full-screen fade tile of this overlay. Picks the draw-mode word by
       graph type, 0xA5 for types 1 and 2 and 0x35 otherwise, seeds SetDrawMode at
       g_PrimCursor with dfe 0 and dtd 1, appends the 0xC-byte draw-mode packet,
@@ -129,7 +129,7 @@ segments:
       work byte 9, appends the 0x10-byte tile, then re-arms the draw mode with
       0x25 for types 1 and 2 and 0x15 otherwise and appends a second 0xC-byte
       draw-mode packet.'
-    - '@source: src/bof3/bmagic/renderFullscreenFifteenGraph.c'
+    - '@source: src/bof3/bmagic/renderFullscreenFadeTile.c'
   - - 4792
     - textbin
     - outerHandlerTable

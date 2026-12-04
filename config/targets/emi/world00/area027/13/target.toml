@@ -30,6 +30,7 @@ sources = [
     "src/bof3/world/stateStartupSequenceSecond.c",
 ]
 support_sources = [
+    "src/bof3/support/world00_area027_13_symbols.c",
     "src/bof3/support/area02713_symbols.c",
     "src/bof3/support/area02713_psyq.c",
 ]

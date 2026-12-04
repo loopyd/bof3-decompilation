@@ -7,7 +7,7 @@
  *           0..0x7E re-seeds the byte cursor p at the bank start and walks j
  *           from 0 while j is below the signed pass limit 0x7F - i, deriving
  *           the next byte address q from the current cursor on every step and
- *           swapping the pair through swapBytes when both bytes are non-zero
+ *           swapping the pair through swapSkillNoteEntries when both bytes are non-zero
  *           and the cost byte at offset 0x0E of the 0x14-byte ability record
  *           selected by p (so abilityObjects[kind].cost, the byte at
  *           0x801CA71A) is below the cost of the record selected by q, then
@@ -35,7 +35,7 @@ void sortSkillNotesCost(u32 arg0) {
       q = p + 1;
       if (*p != 0 && *q != 0 &&
           abilityObjects[*p].cost < abilityObjects[*q].cost) {
-        swapBytes(p, q);
+        swapSkillNoteEntries(p, q);
       }
       p++;
     }

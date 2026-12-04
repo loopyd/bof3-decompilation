@@ -42,7 +42,7 @@ extern u8 D_80145E98[];
  * argument back into work byte 0x08.
  * @source 0x801F4A5C
  */
-extern void audioStoreFirstSecond(
+extern void audioPlayPairRecord(
     u8* table, u32 index);
 
 /* @source 0x801F49C8
@@ -85,7 +85,7 @@ void playPairTableStep(
   script = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
   cursor = script + offset;
-  audioStoreFirstSecond(
+  audioPlayPairRecord(
       D_801F6748[cursor[2]], D_80145E98[0] ^ 4);
   *(u16*)(D_80148210 + 0xA) += 1;
 }

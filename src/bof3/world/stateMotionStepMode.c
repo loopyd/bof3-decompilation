@@ -1,6 +1,6 @@
 #include "bof3/world/area03004_internal.h"
 
-extern u8 firstEndEntryFlags; /* @source 0x80143FC8 @kind bss */
+extern u8 entryTableHeadFlags; /* @source 0x80143FC8 @kind bss */
 
 extern s16 workOffsetReferenceState; /* @source 0x8014423C @kind unknown */
 extern s32 checkByteDistanceChance(u32 arg0, u32 arg1);
@@ -176,7 +176,7 @@ void stateMotionStepMode(void) {
       motionWork = D_1F800044;
       FIELD_REF(s32, motionWork, 0x10) = 0;
 
-      firstEndEntryFlags = (u8)(firstEndEntryFlags & 0xBF);
+      entryTableHeadFlags = (u8)(entryTableHeadFlags & 0xBF);
     }
 
     countWork = D_1F800044;

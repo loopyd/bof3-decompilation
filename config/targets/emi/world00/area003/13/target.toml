@@ -10,14 +10,14 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/stateModeGateElse42.c",
     "src/bof3/world/stateStatus44ModeGate2.c",
-    "src/bof3/world/queueUiBlockZero.c",
+    "src/bof3/world/queueUiBlock.c",
     "src/bof3/world/queueUiBlockSized.c",
 ]
 support_sources = [
     "src/bof3/support/area003_13_psyq.c",
     "src/bof3/world/stateStatus44ModeGate.c",
-    "src/bof3/world/stateHandlerIndex5Gate.c",
+    "src/bof3/world/setHandlerIndex5Gate4.c",
     "src/bof3/world/initFrontendStateSelector.c",
-    "src/bof3/world/stateHandlerIndex3Gate.c",
+    "src/bof3/world/setHandlerIndex3Gate3.c",
 ]
 psyq_source = "src/bof3/support/area003_13_psyq.c"

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Scratchpad work-object pointer cell, shared by this overlay's dispatchers and
  * handlers and bound at 0x1F800044 by this target's map. Kept as the named cell
@@ -59,6 +59,6 @@ void decrementTintGlobalIs(void) {
 
     object = D_801EB4E0;
     object[0xB]--;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

@@ -9,21 +9,21 @@ load_address = 0x800C1800
 
 sources = []
 support_sources = [
-    "src/bof3/boss/callIndexedTable1dd0.c",
+    "src/bof3/boss/callIndexedHandler13.c",
     "src/bof3/boss/setupBitEffectBank.c",
     "src/bof3/boss/publishStepDataClear.c",
-    "src/bof3/boss/callThreeWordRun.c",
+    "src/bof3/boss/callIndexedRecordClear.c",
     "src/bof3/boss/publishWorkStepSetup.c",
-    "src/bof3/boss/callByte1Table1ddc.c",
-    "src/bof3/boss/stateHalfwordFourBoss.c",
-    "src/bof3/boss/callArgZeroOne.c",
-    "src/bof3/boss/noopHandler26.c",
-    "src/bof3/boss/noopHandler25.c",
-    "src/bof3/boss/noopHandler24.c",
+    "src/bof3/boss/callWorkStepTable2.c",
+    "src/bof3/boss/stateClearRecordHalfword.c",
+    "src/bof3/boss/stateClearOwnerFlag.c",
+    "src/bof3/boss/noopHandler513.c",
+    "src/bof3/boss/noopHandler414.c",
+    "src/bof3/boss/noopHandler315.c",
     "src/bof3/boss/publishBattleHooks13.c",
-    "src/bof3/boss/noopHandler23.c",
     "src/bof3/boss/noopHandler22.c",
-    "src/bof3/boss/callStateByte1Table1.c",
+    "src/bof3/boss/noopHandler14.c",
+    "src/bof3/boss/callWorkStepTable.c",
     "src/bof3/support/boss007_16_psyq.c",
 ]
 psyq_source = "src/bof3/support/boss007_16_psyq.c"

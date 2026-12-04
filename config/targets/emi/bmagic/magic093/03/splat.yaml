@@ -27,12 +27,12 @@ segments:
   subsegments:
   - - 4
     - c
-    - callByte1Publish
-    - '@source: src/bof3/bmagic/callByte1Publish.c'
+    - callPoolRecordStep
+    - '@source: src/bof3/bmagic/callPoolRecordStep2.c'
     - '@behavior: Per-frame entry: dispatch work byte 1 through a local two-entry handler pair, then publish each occupied pool record as the work object and its word 0x74 into 0x801EB4E0 and run that record byte 1 step.'
   - - 260
     - asm
-    - func_801EED04
+    - stateSeedRecordSlots
   - - 1068
     - c
     - raiseFlagInvokeHelper
@@ -48,7 +48,7 @@ segments:
     - '@source: src/bof3/bmagic/magic09303DispatchTables.c'
   - - 1288
     - asm
-    - func_801EF108
+    - stateShadeBattlerPalette
   - - 1636
     - c
     - forwardSubmitSelectedGlobal
@@ -61,7 +61,7 @@ segments:
     - '@behavior: Decrement the shared battle work record byte 9 and invoke the shared helper, as one work byte 2 handler of this overlay.'
   - - 2008
     - c
-    - callStateByte1Table08
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic09303DispatchTables.c'
   - - 2076
     - asm
@@ -84,27 +84,27 @@ segments:
     # @behavior Project work position pair from byte-derived radius and angle; advance byte 2 at byte 9 = 16.
   - - 2832
     - c
-    - stateIncrementOnEight
-    - '@source: src/bof3/bmagic/stateIncrementOnEight.c'
+    - stateRecordGatedAdvance
+    - '@source: src/bof3/bmagic/stateRecordGatedAdvance.c'
     - '@behavior: Increment work byte 2 of the scratchpad work object when the shared battle work record byte B is eight.'
   - - 2896
     - c
-    - decrementGlobalBytesZero
-    - '@source: src/bof3/bmagic/decrementGlobalBytesZero.c'
+    - stateCountdownExpireWork
+    - '@source: src/bof3/bmagic/stateCountdownExpireWork.c'
     - '@behavior: Decrement work byte 9, then on zero decrement the shared battle work record byte B and clear the work object bytes.'
   - - 2988
     - c
-    - renderProjectTransform3
-    - '@source: src/bof3/bmagic/renderProjectTransform3.c'
+    - renderWorkObjectMatrix
+    - '@source: src/bof3/bmagic/renderWorkObjectMatrix7.c'
     - '@behavior: Project the work record position, compose the shared matrix under zero rotation and install the transform.'
   - - 3164
     - c
-    - renderSixteenFanRadius
-    - '@source: src/bof3/bmagic/renderSixteenFanRadius.c'
+    - renderSampledRadiusFan
+    - '@source: src/bof3/bmagic/renderSampledRadiusFan.c'
     - '@behavior: Draw sixteen translucent Gouraud fan triangles with radius from work byte B and tint from work byte 9.'
   - - 3816
     - asm
-    - func_801EFAE8
+    - renderRingBandQuads
   - - 4700
     - c
     - callHandlerInvokeHelpers
@@ -117,17 +117,17 @@ segments:
     - '@behavior: Count down work byte 9, randomize the position pair, invoke the helper by byte B and advance byte 2.'
   - - 5280
     - c
-    - workByte9Advance
-    - '@source: src/bof3/bmagic/workByte9Advance.c'
+    - stateSubstepRampAdvance
+    - '@source: src/bof3/bmagic/stateSubstepRampAdvance4.c'
   - - 5360
     - c
-    - workDecrementByte
-    - '@source: src/bof3/bmagic/workDecrementByte.c'
+    - stateCountdownSubstepAdvance
+    - '@source: src/bof3/bmagic/stateCountdownSubstepAdvance.c'
     - '@behavior: Add 2 to work byte 9, decrement work byte A and advance work byte 2 when the new byte A is 0x30.'
   - - 5468
     - c
-    - incrementDecrementBytesZero
-    - '@source: src/bof3/bmagic/incrementDecrementBytesZero.c'
+    - stateAdvanceCountdownClear
+    - '@source: src/bof3/bmagic/stateAdvanceCountdownClear.c'
     - '@behavior: Increments work byte 9 and decrements bytes A and B; at zero B decrements global record byte B and clears work bytes 0 through 4.'
   - - 5616
     - asm
@@ -138,11 +138,11 @@ segments:
     - '@source: src/bof3/bmagic/resourceReserveFreeRecord7.c'
   - - 6688
     - c
-    - stateClearWorkBytes4
-    - '@source: src/bof3/bmagic/stateClearWorkBytes4.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead9.c'
   - - 6768
     - asm
-    - func_801F0670
+    - averageBattlerPosition
   - - 7324
     - textbin
     - workByte1HandlerTable

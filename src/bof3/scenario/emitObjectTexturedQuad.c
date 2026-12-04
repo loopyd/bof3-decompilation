@@ -11,7 +11,7 @@
  * GetClut(160, 483) and its tpage from GetTPage(0, 1, 704, 256), copies the
  * object's three tint bytes at 0x5D/0x5E/0x5F into r0/g0/b0, clears the shade
  * texture, turns semi-transparency on, and appends the 0x28-byte primitive
- * through func_8014E5A0 with index 3 once the shared effect bank D_8014832E is
+ * through appendRenderPrim with index 3 once the shared effect bank D_8014832E is
  * armed. Takes no arguments and returns nothing; the address is a direct call
  * target of the lifted handlers stateSeedTrailQuad, stateFadeTrailColumn, stateFadeTrailRow
  * and stateTrailProjectStep.
@@ -65,6 +65,6 @@ void emitObjectTexturedQuad(void) {
   SetSemiTrans(prim, 1);
 
   if (D_8014832E != 0) {
-    func_8014E5A0(3, 0x28);
+    appendRenderPrim(3, 0x28);
   }
 }

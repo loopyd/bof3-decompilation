@@ -21,7 +21,7 @@ void retreatWorkPairQueue(void)
         if (work->unk_120 & 0x10) {
             func_800AAC88((s16)work->unk_11c, scratch->unk_05);
         } else {
-            slot = (u8)func_801E590C(0u, 1u);
+            slot = (u8)claimFreeActionSlot(0u, 1u);
             queued_work = D_1F800044;
             D_801EC330[slot].pad_07[0] = 3;
             FIELD_REF(u8, &D_801EC330[slot], 0x27) = 0;

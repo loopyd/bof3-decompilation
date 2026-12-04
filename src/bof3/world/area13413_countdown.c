@@ -50,7 +50,7 @@ WORLD_DEFINE_COUNTDOWN_TO_MODE(countdownScratchStateMode17, 0x11)
  * @match 100.00
  * @residual none
  */
-WORLD_DEFINE_COUNTDOWN_TO_MODE(countdownRowMode15, 0x0F)
+WORLD_DEFINE_COUNTDOWN_TO_MODE(countdownScratchStateMode152, 0x0F)
 
 /* @source 0x801F3C0C
  * @behavior Overlay state handler: reads the work pointer published at the
@@ -67,4 +67,4 @@ WORLD_DEFINE_COUNTDOWN_TO_MODE(countdownRowMode15, 0x0F)
  * @match 100.00
  * @residual none
  */
-WORLD_DEFINE_COUNTDOWN_TO_MODE(countdownRowMode17, 0x11)
+WORLD_DEFINE_COUNTDOWN_TO_MODE(countdownScratchStateMode172, 0x11)

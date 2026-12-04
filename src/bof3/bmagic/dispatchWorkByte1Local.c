@@ -2,8 +2,8 @@
 
 typedef void (*BmagicMagic00303Handler)(void);
 
-void func_801EF324(void);
-void func_801EF708(void);
+void dispatchStepTable(void);
+void dispatchCompactStepTable(void);
 
 /* @source 0x801EF2CC
  * @behavior Reads the scratchpad work pointer at 0x1F800044 and uses the
@@ -21,7 +21,7 @@ void func_801EF708(void);
  * @residual none
  */
 void dispatchWorkByte1Local(void) {
-  BmagicMagic00303Handler handlers[2] = { func_801EF324, func_801EF708 };
+  BmagicMagic00303Handler handlers[2] = { dispatchStepTable, dispatchCompactStepTable };
 
   handlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

@@ -1,7 +1,7 @@
 #include "bof3/world/area01613_internal.h"
 
 /* @source 0x801F42F8
- * @behavior Calls the shared `func_8014DD3C` helper with `0x46`, clears the
+ * @behavior Calls the shared `applyMainLookupRecord` helper with `0x46`, clears the
  * scratch bytes at `0x48` and `0x24` and writes `5` to offset `0x29`; copies the
  * signed pair selected by the scratch step index at offset `0x08` from the local
  * table `0x801F51B8` into the scratch words at `0x0C` and `0x10` and reloads the
@@ -24,7 +24,7 @@
 void seedWorkSequenceStep(void) {
   s16 stepped;
 
-  func_8014DD3C(0x46);
+  applyMainLookupRecord(0x46);
 
   D_1F800044->unk_48 = 0;
   FIELD_REF(u8, D_1F800044, 0x24u) = 0;

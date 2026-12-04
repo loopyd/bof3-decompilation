@@ -5,12 +5,12 @@
  * work record, so the argument here is a record id. This target's generated
  * undefined_funcs_auto row binds the address-anchored name, so the call keeps
  * it. */
-void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Entry 1 of this overlay's local two-entry handler pair; the byte-2 dispatcher
  * callLocalPairBoss2 seeds the pair and this body
  * calls it directly. */
-void copyTemplateHalfwordRefresh2(
+void copyTemplateRefresh2(
     void);
 
 /* Scratchpad work-record pointer cell: the battle code publishes the work
@@ -47,10 +47,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  */
 void stateMainLookupPair2(
     void) {
-  func_8014DD3C(0x30C);
+  applyMainLookupRecord(0x30C);
   g_battle_work[0x48] = 0;
   g_battle_work[0x24] = 0;
   FIELD_REF(s32, g_battle_work, 0x3C) = 0;
-  copyTemplateHalfwordRefresh2();
+  copyTemplateRefresh2();
   g_battle_work[2]++;
 }

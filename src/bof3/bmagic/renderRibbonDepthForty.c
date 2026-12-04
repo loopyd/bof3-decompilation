@@ -84,8 +84,8 @@ s32 func_801783C8(s32 arg0);
  * @behavior Ring emitter of this overlay's work-byte-2 handler group. Its only
  *           in-image references are the jal at 0x801EEE44 inside
  *           dispatchWorkByte2HandlerThenDrawByWorkByte4BmagicMagic07903 and the
- *           jal at 0x801EF110 inside func_801EF0A8; both call it between the
- *           matrix load func_801EF3A8 and PopMatrix, so it draws into the
+ *           jal at 0x801EF110 inside callDispatchCountdownStage; both call it between the
+ *           matrix load renderWorkObjectMatrix and PopMatrix, so it draws into the
  *           record's matrix.
  *           It opens the draw mode on the primitive cursor with tpage 0x25
  *           when GetGraphType returns 1 or 2 and 0x15 otherwise, links that

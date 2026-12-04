@@ -130,7 +130,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
 /* @source 0x801FA7DC
  * @behavior Overlay second-level state handler: it is the word stored at
  * 0x801FD1E0, entry 7 of the ten-word handler run at 0x801FD1C4 that
- * callSecondLevelState (0x801F886C) indexes with
+ * callStateByteHandler (0x801F886C) indexes with
  * the signed shared state byte D_80146874, so it runs while that byte reads 7;
  * that table word is the only image reference to this address, no jal or j in
  * the payload targets it, and the walker clears D_80146874 itself on its last

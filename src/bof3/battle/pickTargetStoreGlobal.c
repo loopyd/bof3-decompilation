@@ -21,7 +21,7 @@ void pickTargetStoreGlobal(u8 arg0) {
   goto store_target;
 
 pick_global:
-  target = func_801E2E30();
+  target = pickWeightedLocalSlot();
 
 store_target:
   D_80146384 = target;

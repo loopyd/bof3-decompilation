@@ -2,14 +2,14 @@
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801D19A8
  * @behavior Draws the full-screen red gradient band of this overlay. It first
  * arms the draw mode the same way the work-table step of this target does:
  * GetTPage(0, 1, 0x380, 0x100) yields the texture page, that page is handed to
  * SetDrawMode together with the primitive published at g_PrimCursor, and
- * func_8014E5A0 queues the 0x0C-byte DR_MODE packet. It then stamps the
+ * appendRenderPrim queues the 0x0C-byte DR_MODE packet. It then stamps the
  * 0x24-byte POLY_G4 at the primitive cursor cell 0x8014598C with SetPolyG4,
  * clears its semi-transparency bit through SetSemiTrans with zero and fills the
  * top quad of the band: both left and right x stay at the screen edges 0 and
@@ -17,7 +17,7 @@ void func_8014E5A0(u8 arg0, u8 arg1);
  * pair on the horizontal midline at y 0x78, with the top pair black and the
  * bottom pair carrying the argument in red and green and blue cleared, so the
  * half fades from black at the top edge to the shade on the midline.
- * func_8014E5A0 then appends that quad under OT slot 7 as a 0x24-byte packet,
+ * appendRenderPrim then appends that quad under OT slot 7 as a 0x24-byte packet,
  * the cursor cell is reloaded and the mirrored bottom quad is written: its top
  * pair sits on the midline at y 0x78 and carries the shade in red, its bottom
  * pair sits on the screen bottom at y 0xF0 over black, and it is appended the
@@ -51,7 +51,7 @@ void renderFullRedCentered(
 
   tpage = GetTPage(0, 1, 0x380, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
 
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
@@ -76,7 +76,7 @@ void renderFullRedCentered(
   prim->r3 = shade;
   prim->g3 = 0;
   prim->b3 = 0;
-  func_8014E5A0(7, 0x24);
+  appendRenderPrim(7, 0x24);
 
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
@@ -101,5 +101,5 @@ void renderFullRedCentered(
   prim->r3 = 0;
   prim->g3 = 0;
   prim->b3 = 0;
-  func_8014E5A0(7, 0x24);
+  appendRenderPrim(7, 0x24);
 }

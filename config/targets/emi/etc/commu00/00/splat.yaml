@@ -103,8 +103,8 @@ segments:
     - activateTaskRandomLabel
   - - 8300
     - c
-    - activateTaskStatusCC
-    - '@source: src/bof3/ui/activateTaskStatusCC.c'
+    - activateTaskKindLabel
+    - '@source: src/bof3/ui/activateTaskKindLabel.c'
     - '@behavior: Stores the indexed task slot label word from the record-kind slot level byte, or the fixed 0xCC label when the village-expansion state bytes select it.'
   - - 8508
     - c
@@ -156,13 +156,13 @@ segments:
     - '@behavior: Copies the selected record-kind byte into the task-indexed UI record.'
   - - 10008
     - c
-    - textFormatFourSlots
-    - '@source: src/bof3/ui/textFormatFourSlots.c'
+    - textFormatClockCounters
+    - '@source: src/bof3/ui/textFormatClockCounters.c'
     - '@behavior: Formats the container-local byte at 0x80144FC0, the byte at 0x80144FC1, and the shared counter words at 0x8014502C and 0x80145030 through the container-local decimal format string into the four 0x20-strided slots of the D_801490D8 text buffer, starts action 0x55 on the frontend task, and latches the shared phase byte to 2.'
   - - 10168
     - c
-    - textFormatThreeSlots
-    - '@source: src/bof3/ui/textFormatThreeSlots.c'
+    - textFormatCounterSlots
+    - '@source: src/bof3/ui/textFormatCounterSlots.c'
     - '@behavior: Formats the shared counter words at 0x80145034, 0x80145038 and 0x8014503C through the container-local decimal format string into the three 0x20-strided slots of the D_801490D8 text buffer, starts action 0x56 on the frontend task, and latches the shared phase byte to 2.'
   - - 10308
     - c

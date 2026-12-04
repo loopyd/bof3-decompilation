@@ -5,7 +5,7 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 /* Shared per-frame counter; only its low bit is read here. */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801D1414
  * @behavior Draws the red gradient band of one work-table entry. It takes the
@@ -16,7 +16,7 @@ void func_8014E5A0(u8 arg0, u8 arg1);
  * entry byte at +0x3 minus the low bit of the shared per-frame counter at
  * 0x80143E6C, both bottom vertices sit on the halfword, the top pair stays
  * black and the bottom pair carries red 0x80 with green and blue cleared, and
- * func_8014E5A0 then appends the quad under OT slot 7. It reloads the cursor
+ * appendRenderPrim then appends the quad under OT slot 7. It reloads the cursor
  * cell and repeats with the mirrored second quad, whose top pair carries red
  * 0x80 and whose bottom pair sits at the halfword plus that same entry byte
  * plus the counter bit over black, so the pair is one vertically symmetric
@@ -70,7 +70,7 @@ void renderRedCenteredHeight(
   prim->r3 = 0x80;
   prim->g3 = 0;
   prim->b3 = 0;
-  func_8014E5A0(7, 0x24);
+  appendRenderPrim(7, 0x24);
 
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
@@ -97,5 +97,5 @@ void renderRedCenteredHeight(
   prim->r3 = 0;
   prim->g3 = 0;
   prim->b3 = 0;
-  func_8014E5A0(7, 0x24);
+  appendRenderPrim(7, 0x24);
 }

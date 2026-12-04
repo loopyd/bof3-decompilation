@@ -35,7 +35,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
 /* This payload's byte-indexed handler dispatcher at 0x800C1978, the handler this
  * publisher installs at +0xE4: it masks its argument with 0xFF, scales it by
  * four and calls the entry of the 0x800C1C88 run. */
-void dispatchIndexTable1c88(u8 index);
+void callIndexedHandler(u8 index);
 
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup, for example 0x800C1848 of BIN/BOSS/BOSS040.EMI#16 and
@@ -48,7 +48,7 @@ void func_8014D978(void);
  * closes with the return at 0x800C18A4: publishes three words into the current
  * enemy work record loaded from the main-RAM pointer cell 0x801EB4E8 -- the data
  * row pointer 0x800C1C2C into +0xEC, the indexed dispatcher
- * dispatchIndexTable1c88 into +0xE4 and the in-row pointer
+ * callIndexedHandler into +0xE4 and the in-row pointer
  * 0x800C1C38 (0x800C1C2C + 0xC) into +0xE8 -- then raises bit 0x8 of the record
  * +0x104 flag word, stores 2 into the state byte at +1 of the work record the
  * main program publishes at the scratchpad pointer cell 0x1F800044 and calls
@@ -81,7 +81,7 @@ void publishWorkStepBit(
   u8 *state;
 
   work->data_row = &D_800C1C2C;
-  work->step_handler = dispatchIndexTable1c88;
+  work->step_handler = callIndexedHandler;
   work->step_data = &D_800C1C38;
   state = SPAD_PTR_SLOT(u8, 0x44u);
   work->flags |= 8u;

@@ -42,21 +42,21 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: it masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C19E0 handler table, so the selected handler''s result stays in the return register'
   - - 216
     - c
-    - noopHandler49
+    - noopHandler
   - - 224
     - c
-    - noopHandler109
+    - noopHandler2
   - - 232
     - c
-    - noopHandler51
+    - noopHandler3
   - - 240
     - c
     - publishBattleHooks9
     - '@source: src/bof3/boss/publishBattleHooks9.c'
-    - '@behavior: Publishes this overlay handler trio into the shared hook slots in slot order: the state switch initModeProgress4B into 0x801463A4, the helper wrapper invokeHelperArg into 0x801463A8, and the zero-result accessor zeroResult11 into 0x801463AC through the void slot type. The 0x38-byte body reserves no frame and keeps nothing across the three stores. No word of this payload names this function and no jal reaches it, so it is an overlay entry reached from outside the payload.'
+    - '@behavior: Publishes this overlay handler trio into the shared hook slots in slot order: the state switch initModeProgress4B into 0x801463A4, the helper wrapper invokeHelperArg into 0x801463A8, and the zero-result accessor noopStub into 0x801463AC through the void slot type. The 0x38-byte body reserves no frame and keeps nothing across the three stores. No word of this payload names this function and no jal reaches it, so it is an overlay entry reached from outside the payload.'
   - - 296
     - c
-    - zeroResult11
+    - noopStub
   - - 304
     - c
     - initModeProgress4B

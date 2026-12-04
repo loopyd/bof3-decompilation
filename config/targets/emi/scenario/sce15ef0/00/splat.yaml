@@ -81,8 +81,8 @@ segments:
     - '@source: src/bof3/scenario/renderBodyPointsWidths.c'
   - - 3348
     - c
-    - renderZigzagFiveSegments
-    - '@source: src/bof3/scenario/renderZigzagFiveSegments.c'
+    - renderZigzagSegmentChain
+    - '@source: src/bof3/scenario/renderZigzagSegmentChain.c'
   - - 3616
     - c
     - renderTranslucentSectorFan
@@ -96,5 +96,5 @@ segments:
     - angleStepHandlerTable
   - - 5032
     - textbin
-    - T_801D1FA8
+    - angleStepPadTable
 - - 5048

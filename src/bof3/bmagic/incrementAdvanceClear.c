@@ -35,7 +35,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           order, operand forms, the saved pointer local for the first block
  *           and the u8 local for the truncated stored value follow this target's
  *           exact sibling
- *           incrementByteClear
+ *           incrementCounterAdvanceClear
  *           (0x801EEE84), whose 0x60-byte span differs from this one in exactly
  *           two payload bytes - the byte-offset immediate of the lbu and of the
  *           matching sb in the first block (0xA there, 0x9 here) - so its body

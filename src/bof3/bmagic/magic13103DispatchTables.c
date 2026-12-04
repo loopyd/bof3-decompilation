@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-extern void (*twelveStepHandlerTable[])(void); /* @source 0x801F1BC4 @kind data */
+extern void (*workByte1HandlerTable[])(void); /* @source 0x801F1BC4 @kind data */
 
 /* @source 0x801EF668
  * @behavior Dispatches one frame of the overlay work handler from the
@@ -14,4 +14,4 @@ extern void (*twelveStepHandlerTable[])(void); /* @source 0x801F1BC4 @kind data 
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkByte1Handler30, twelveStepHandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable, workByte1HandlerTable);

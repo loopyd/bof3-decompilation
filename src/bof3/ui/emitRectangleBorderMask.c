@@ -19,7 +19,7 @@ extern s32 D_80143E6C;
  *           SetLineF3 and the closed four-corner border from (x + 4, y) to
  *           (x + w - 1, y) to (x + w - 1, y + h - 1) to (x, y + h - 1) with
  *           SetLineF4, both packets taken from g_PrimCursor and each queued
- *           through func_8014E5A0(1, size) as 0x18 and 0x1C bytes; its
+ *           through appendRenderPrim(1, size) as 0x18 and 0x1C bytes; its
  *           0x38-byte frame keeps $s0 to $s5 and $ra across those calls. The
  *           0x194 bytes equal under cmp the emi/etc/sisyou/00 span at
  *           0x801D1CC0 and the emi/etc/shop/00 span at 0x801D8E2C apart from
@@ -85,7 +85,7 @@ void emitRectangleBorderMask(u16 x, u16 y, u16 w, u16 h, u8 colorEnable, u8 mask
     line3->r0 = channels[2];
     line3->g0 = channels[1];
     line3->b0 = channels[0];
-    func_8014E5A0(1, 0x18);
+    appendRenderPrim(1, 0x18);
 
     line4 = (LINE_F4 *)g_PrimCursor;
     SetLineF4(line4);
@@ -101,5 +101,5 @@ void emitRectangleBorderMask(u16 x, u16 y, u16 w, u16 h, u8 colorEnable, u8 mask
     line4->r0 = channels[2];
     line4->g0 = channels[1];
     line4->b0 = channels[0];
-    func_8014E5A0(1, 0x1C);
+    appendRenderPrim(1, 0x1C);
 }

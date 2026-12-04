@@ -21,7 +21,7 @@ extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
  * 0x20-byte frame saves $ra and $s0 for the record pointer plus $s1 for the
  * -0x40000 constant both scatter arms add. No other memory is read or written.
  *
- * Name evidence: this target's querySharedWorkSlot
+ * Name evidence: this target's querySharedWorkSlot2
  * scans the 0x8 entries of the 0x1C-byte-stride record table at 0x800E4800 for
  * the first entry whose lead byte reads zero, and the only call site of this
  * address in the payload - jal 0x801F8B50 at 0x801F7A44 inside func_801F79EC -

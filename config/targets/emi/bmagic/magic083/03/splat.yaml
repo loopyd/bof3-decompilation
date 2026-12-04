@@ -35,15 +35,15 @@ segments:
     - stateClearPoolBytes
   - - 1152
     - asm
-    - raiseFlag4AtZero
+    - stateRaiseFlagInvoke
   - - 1228
     - c
-    - replaceIsNotFour
-    - '@source: src/bof3/bmagic/replaceIsNotFour.c'
+    - stateBattleKindReplace
+    - '@source: src/bof3/bmagic/stateBattleKindReplace.c'
     - '@behavior: Overwrites the shared battle kind halfword 0x136 with 0x53 while the shared battle state byte is not four, then returns zero.'
   - - 1288
     - c
-    - dispatchStateByte1Table0
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic08303DispatchTables.c'
   - - 1356
     - asm
@@ -56,32 +56,32 @@ segments:
     - func_801EF1CC
   - - 1500
     - asm
-    - func_801EF1DC
+    - stateCountdownSubmitRecord
   - - 1784
     - asm
-    - func_801EF2F8
+    - stateReservePoolRecords
   - - 2344
     - c
-    - stateIncrementOnZero
-    - '@source: src/bof3/bmagic/stateIncrementOnZero.c'
+    - stateGatedSubstepAdvance
+    - '@source: src/bof3/bmagic/stateGatedSubstepAdvance.c'
   - - 2396
     - asm
     - func_801EF55C
   - - 2884
     - c
-    - stateGlobalCountdownCall3
-    - '@source: src/bof3/bmagic/stateGlobalCountdownCall3.c'
+    - checkCountdownGlobalStep
+    - '@source: src/bof3/bmagic/checkCountdownGlobalStep3.c'
     - '@behavior: Decrements shared work byte 0xB and invokes the helper when scratchpad work byte 0xB is zero.'
   - - 2964
     - asm
-    - installWorkTransform
+    - renderWorkObjectMatrix
   - - 3140
     - asm
-    - func_801EF844
+    - renderFanTrianglesTinted
   - - 3876
     - c
-    - renderSteppingSixteenthTurn
-    - '@source: src/bof3/bmagic/renderSteppingSixteenthTurn.c'
+    - renderTranslucentQuadRing
+    - '@source: src/bof3/bmagic/renderTranslucentQuadRing.c'
     - '@behavior: Draws a translucent gouraud ring of sixteen quads that steps a 12-bit turn in sixteenths between radius 128 and 256, tinting the inner vertices by the palette row selected by work byte 4 and scaled by work byte 9 and the outer vertices with the constant one.'
   - - 4692
     - c
@@ -89,11 +89,11 @@ segments:
     - '@source: src/bof3/bmagic/magic08303DispatchTables.c'
   - - 4760
     - c
-    - dispatchStateByte2Table0
+    - callSubstepHandler
     - '@source: src/bof3/bmagic/magic08303DispatchTables.c'
   - - 4828
     - asm
-    - func_801EFEDC
+    - stateCountdownProjectPosition
   - - 5136
     - c
     - renderRandomizedIntegrateMotion
@@ -123,8 +123,8 @@ segments:
     - '@behavior: Reserves the first free record in the 24-entry pool, or returns 0xFF.'
   - - 8740
     - c
-    - stateClearWorkBytes3
-    - '@source: src/bof3/bmagic/stateClearWorkBytes3.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead8.c'
   - - 8820
     - textbin
     - D_801F0E74

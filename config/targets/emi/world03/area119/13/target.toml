@@ -21,7 +21,7 @@ support_sources = [
     "src/bof3/world/callQuarterDecrementReset.c",
     "src/bof3/world/stateWorkQueueAdvance.c",
     "src/bof3/world/callWorkIncrementAdvance.c",
-    "src/bof3/world/setTwo.c",
+    "src/bof3/world/stateClearCounter10.c",
     "src/bof3/world/area11913DispatchTables.c",
     "src/bof3/world/advanceCounter2By2.c",
     "src/bof3/world/retreatCounter2By2.c",

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F7484(void);
+void renderFullscreenColorTile2(void);
 void stateIndexedBaseService(
     void);
 
@@ -25,7 +25,7 @@ void stateIndexedBaseService(
  * 3 into the object dispatch byte 0x01, which hands the next frame to entry 3
  * of D_801FBEF0 (0x801F71DC, the step that re-clears the triplet, latches the
  * shared front-end phase byte and moves byte 0x01 to 1). Both arms rejoin at the
- * two overlay helper calls func_801F7484 and
+ * two overlay helper calls renderFullscreenColorTile2 and
  * stateIndexedBaseService,
  * made in that order with no arguments and with any result discarded, so the
  * pair runs on every call and their `jal` delay slots stay nops. The 0x18-byte
@@ -72,6 +72,6 @@ void stateTintRampStep(void) {
     work = PSX_REF(u8 *, SPAD_BASE + slot_offset);
     work[1] = 3;
   }
-  func_801F7484();
+  renderFullscreenColorTile2();
   stateIndexedBaseService();
 }

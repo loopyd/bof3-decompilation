@@ -32,7 +32,7 @@ segments:
     - '@behavior: Reads the shared battle substate byte D_801462E3, scales it by four and calls the handler pointer at that index of this overlay dispatch run D_801EF5F8, whose five entries are the substate handlers 0x801EEC40, 0x801EEC7C, 0x801EEEB8, 0x801EEF10 and 0x801EF0A8; the words after entry 4 are scalars, not code pointers.'
   - - 64
     - asm
-    - func_801EEC40
+    - stateRequestFrontendMode
   - - 124
     - asm
     - func_801EEC7C
@@ -43,16 +43,16 @@ segments:
     - '@behavior: Rebuilds the battle scene draw environment and its 0x80 sprite through the target''s two setup routines, then, while the shared scene gate D_80143C40 stays clear, publishes 0x2C to the battle halfword sharedBattleWord and advances the overlay dispatch substate byte D_801462E3.'
   - - 784
     - asm
-    - func_801EEF10
+    - stateGreyOutPalettes
   - - 1192
     - asm
-    - func_801EF0A8
+    - stateClearWorkBytes
   - - 1408
     - asm
-    - func_801EF180
+    - emitTintedPanelBorder
   - - 1816
     - asm
-    - func_801EF318
+    - renderFullscreenColorTile
   - - 1972
     - c
     - emitTintedPanelSprite

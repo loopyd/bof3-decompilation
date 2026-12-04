@@ -36,7 +36,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * stay structural.
  *
  * Naming evidence: entry 1 of the same run, the exact
- * claimEveryFourthPass,
+ * claimRecordCountdownPass,
  * consumes the two fields this body writes: it finds a free record straight
  * after the table reset, counts the byte at +0x09 down and advances the byte at
  * +0x02 to reach the next step, so +0x09 is the countdown, +0x02 the dispatch

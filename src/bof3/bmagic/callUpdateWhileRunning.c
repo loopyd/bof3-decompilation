@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*workByte1HandlerTable[])(void); /* @source 0x801EF988 @kind data */
 
 /* Shared battle work-record pointer in main RAM, outside this overlay's image.
- * The remaining asm span func_801EF710 still references the address, so Splat's
+ * The remaining asm span renderRingQuadSweep still references the address, so Splat's
  * generated undefined_syms_auto.txt binds it and no target-map row is needed.
  * Byte 0xB of that record is the work step the exact sibling
  * stateSetGlobalCall
@@ -41,7 +41,7 @@ void renderSpiralBandsProfile(
 
 /* This overlay's second draw step over the same shared helpers, emitting prims
  * through SetDrawMode and SetSemiTrans. Unlifted, so it keeps its raw name. */
-void func_801EF710(void);
+void renderRingQuadSweep(void);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -98,7 +98,7 @@ void callUpdateWhileRunning(
   if (record[0xB] != 0xFF) {
     renderProjectAngle();
     renderSpiralBandsProfile();
-    func_801EF710();
+    renderRingQuadSweep();
     PopMatrix();
   }
   if (GetGraphType() == 1) {

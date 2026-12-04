@@ -1,6 +1,6 @@
 #include "bof3/world/area02414_internal.h"
 
-/* @behavior overlay init step called by func_801F2C58: copies the 27-entry
+/* @behavior overlay init step called by initOverlayTables: copies the 27-entry
  * 0x28-byte quad source table into the local target array, averages each quad's
  * four corners into the matching 0x18-byte motion record, hands that average
  * and the record's velocity halfwords to func_80178804, trims each velocity to
@@ -11,7 +11,7 @@
  * @match 100.00
  * @residual none
  */
-void func_801F3314(void) {
+void averageQuadCorners(void) {
   World00Area024Quad*       target =
       (World00Area024Quad*)WORLD00_AREA024_TARGET_BASE;
   const World00Area024Quad* source =

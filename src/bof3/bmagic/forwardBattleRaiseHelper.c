@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * func_800A9820 consumes and that pickTargetStoreGlobal publishes. It lives
@@ -18,7 +18,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * load, passes the zero-extended value to the shared helper func_800A9820,
  * raises bit 0x4 of the shared battle global halfword at 0x801462E8 (unsigned
  * halfword load, ori, halfword store) and then invokes the shared helper
- * func_801E5988. It takes no arguments, returns nothing and writes no other
+ * clearQueuedSlotBytes. It takes no arguments, returns nothing and writes no other
  * state; the 0x18-byte frame only keeps $ra across the two calls. Both shared
  * words are reached through plain global accesses, which is what the original
  * shows: the byte load is materialised before the frame is created because the
@@ -37,5 +37,5 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
 void forwardBattleRaiseHelper(void) {
   func_800A9820(D_80146384);
   D_801462E8 |= 4;
-  func_801E5988();
+  clearQueuedSlotBytes();
 }

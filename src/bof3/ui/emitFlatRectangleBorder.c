@@ -18,8 +18,8 @@ extern s32 D_80143E6C;
  *           with SetLineF3 and the closed four-corner border from (x + 4, y) to
  *           (x + w - 1, y) to (x + w - 1, y + h - 1) to (x, y + h - 1) with
  *           SetLineF4, both packets taken from g_PrimCursor and each queued
- *           through func_8014E5A0(1, size) as 0x18 and 0x1C bytes. SetLineF3,
- *           SetLineF4 and func_8014E5A0 are calls of the main executable, so
+ *           through appendRenderPrim(1, size) as 0x18 and 0x1C bytes. SetLineF3,
+ *           SetLineF4 and appendRenderPrim are calls of the main executable, so
  *           this span carries no payload-local target. No jal and no word of
  *           this payload names it, so it is an overlay entry called from
  *           outside the payload, and its 0x38-byte frame keeps $s0 through $s5
@@ -90,7 +90,7 @@ void emitFlatRectangleBorder(u16 x, u16 y, u16 w, u16 h, u8 colorEnable,
     line3->r0 = channels[2];
     line3->g0 = channels[1];
     line3->b0 = channels[0];
-    func_8014E5A0(1, 0x18);
+    appendRenderPrim(1, 0x18);
 
     line4 = (LINE_F4 *)g_PrimCursor;
     SetLineF4(line4);
@@ -106,5 +106,5 @@ void emitFlatRectangleBorder(u16 x, u16 y, u16 w, u16 h, u8 colorEnable,
     line4->r0 = channels[2];
     line4->g0 = channels[1];
     line4->b0 = channels[0];
-    func_8014E5A0(1, 0x1C);
+    appendRenderPrim(1, 0x1C);
 }

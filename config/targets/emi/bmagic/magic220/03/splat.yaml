@@ -36,10 +36,10 @@ segments:
     - func_801EED18
   - - 688
     - asm
-    - func_801EEEB0
+    - decrementRaiseTargetZero2
   - - 792
     - asm
-    - func_801EEF18
+    - forwardBattleIdleFlag
   - - 888
     - c
     - callStateTable06
@@ -69,15 +69,15 @@ segments:
     - func_801EF6B8
   - - 3208
     - c
-    - stateByte2BelowThree
-    - '@source: src/bof3/bmagic/stateByte2BelowThree.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex9.c'
     - '@behavior: Reads the shared battle work pointer at 0x801EB4E0 and, only when that work record byte at offset 0xB is below three (unsigned bound), reads the scratchpad work-object pointer cell at 0x1F800044 once and increments its byte at offset 0x2 by one.'
   - - 3276
     - asm
     - func_801EF8CC
   - - 3384
     - asm
-    - func_801EF938
+    - renderProjectRecord
   - - 3568
     - asm
     - func_801EF9F0
@@ -92,37 +92,37 @@ segments:
     - '@source: src/bof3/bmagic/magic22003DispatchTables.c'
   - - 5028
     - c
-    - callWorkByte2Pair
-    - '@source: src/bof3/bmagic/callWorkByte2Pair.c'
+    - dispatchDrawPop
+    - '@source: src/bof3/bmagic/dispatchDrawPop3.c'
     - '@behavior: Dispatches work-byte-2 handler from 0x801F0704, reloads the work pointer, and when bytes 0 and 2 are set invokes 0x801F0284, 0x801F0334, then PopMatrix.'
   - - 5164
     - asm
     - func_801F002C
   - - 5388
     - c
-    - stepAngleTimesThree
-    - '@source: src/bof3/bmagic/stepAngleTimesThree.c'
+    - mathAngleAccumulateAdvance
+    - '@source: src/bof3/bmagic/mathAngleAccumulateAdvance.c'
     - '@behavior: Seeds scratch angle from work byte 0xB, steps words 0x34 and 0x38 by three times the angular samples, counts byte 9 down and advances byte 2 at zero.'
   - - 5576
     - c
-    - stepAngleTimesTwo
-    - '@source: src/bof3/bmagic/stepAngleTimesTwo.c'
+    - mathAngleAccumulateClear
+    - '@source: src/bof3/bmagic/mathAngleAccumulateClear.c'
     - '@behavior: Entry 12 of the handler table based at 0x801F06DC: seeds the scratchpad halfword at 0x1F800004 from work byte 0xB shifted left eight, adds twice the angular sample from 0x801782FC to work word 0x34 and twice that from 0x801783C8 to work word 0x38, decrements work byte 0xA by two and, at zero, decrements the shared battle work byte 0xB and clears work record bytes 0 through 4.'
   - - 5764
     - asm
-    - func_801F0284
+    - renderWorkObjectMatrix
   - - 5940
     - asm
     - func_801F0334
   - - 6696
     - c
-    - reserveFirstFreeRecord
-    - '@source: src/bof3/bmagic/reserveFirstFreeRecord10.c'
+    - resourceReserveFreeRecord
+    - '@source: src/bof3/bmagic/resourceReserveFreeRecord14.c'
     - '@behavior: Reserves the first free record among 64 records of stride 0x78, returning its index or 0xFF.'
   - - 6796
     - c
-    - clearWorkBytes
-    - '@source: src/bof3/bmagic/clearWorkBytes2.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead18.c'
   - - 6876
     - textbin
     - workByte1HandlerTable

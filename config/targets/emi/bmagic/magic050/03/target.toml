@@ -9,9 +9,10 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic050_03_symbols.c",
     "src/bof3/support/magic050_03_psyq.c",
     "src/bof3/bmagic/magic05003DispatchTables.c",
-    "src/bof3/bmagic/dispatchWorkByte1Triplet.c",
+    "src/bof3/bmagic/dispatchWorkStep16.c",
     "src/bof3/bmagic/callUpdatePasses.c",
     "src/bof3/bmagic/renderPrimitivesSwappingOrder.c",
 ]

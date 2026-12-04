@@ -19,8 +19,7 @@ from harness.domain.identity import (
 from harness.domain.layout import parse_splat_layout
 from harness.domain.symbols import MapSymbol
 from harness.match._asm_resolve import extract_original_bytes
-from harness.domain.claims import manifest_source_paths
-from harness.domain.manifests import load_target_manifests
+from harness.domain.manifests import TargetManifest, load_target_manifests
 from harness.domain.sources import (
     LiftMetadataError,
     SourceAddressCollision,
@@ -53,7 +52,10 @@ def _sdk_symbols(root: Path, manifest) -> list[MapSymbol]:
     )
 
 
-_ORDINAL = re.compile(r"^(?P<stem>.*?[a-z])(?P<number>\d{1,3})$")
+# A position claim takes two forms: a short digit run, or the single capital letter
+# this tree used for twins before the rule existed. Both are refusals until a
+# same-shape sibling licenses the family they belong to.
+_ORDINAL = re.compile(r"^(?P<stem>.*?[a-z])(?P<number>\d{1,3}|[A-Z])$")
 
 
 def ordinal_findings(root: Path, target: str, manifest, manifests) -> list[str]:
@@ -83,9 +85,7 @@ def ordinal_findings(root: Path, target: str, manifest, manifests) -> list[str]:
         if not (other_dirs & parent_dirs):
             continue
         try:
-            layouts[owner] = parse_splat_layout(
-                root / other.splat, other.load_address
-            )
+            layouts[owner] = parse_splat_layout(root / other.splat, other.load_address)
         except (OSError, ValueError):
             layouts[owner] = None
         for symbol in load_map(map_path(root, owner)):
@@ -93,7 +93,7 @@ def ordinal_findings(root: Path, target: str, manifest, manifests) -> list[str]:
     own = {
         symbol.name: symbol.address
         for symbol in rows
-        if _ORDINAL.match(symbol.name) and symbol.name[-1].isdigit()
+        if _ORDINAL.match(symbol.name)
     }
     if not own:
         return findings
@@ -118,16 +118,18 @@ def ordinal_findings(root: Path, target: str, manifest, manifests) -> list[str]:
         except (OSError, ValueError):
             continue
         licensed = False
-        sibling_seen = False
         for owner, other in family:
             if owner == target and other.address == address:
                 continue
             if not other.name.startswith(stem):
                 continue
-            sibling_seen = True
             other_manifest = manifests[owner]
             other_layout = layouts.get(owner)
-            boundary = None if other_layout is None else other_layout.find_boundary_at(other.address)
+            boundary = (
+                None
+                if other_layout is None
+                else other_layout.find_boundary_at(other.address)
+            )
             if boundary is None or boundary.virtual_end is None:
                 continue
             other_size = boundary.virtual_end - boundary.virtual_start
@@ -145,7 +147,7 @@ def ordinal_findings(root: Path, target: str, manifest, manifests) -> list[str]:
             if same_shape(body, sibling):
                 licensed = True
                 break
-        if sibling_seen and not licensed:
+        if not licensed:
             findings.append(
                 f"ordinal without shape licence: {target} 0x{address:08X} {name} "
                 "has no sibling of the same shape"
@@ -176,9 +178,13 @@ def duplicate_name_findings(maps: dict[str, list[MapSymbol]]) -> list[str]:
 
 
 def symbol_findings(
-    root: Path, selected_target: str | None = None, *, reviewed: bool = False
+    root: Path,
+    selected_target: str | None = None,
+    *,
+    reviewed: bool = False,
+    manifests: dict[str, TargetManifest] | None = None,
 ) -> list[str]:
-    manifests = load_target_manifests(root)
+    manifests = load_target_manifests(root) if manifests is None else manifests
     errors: list[str] = []
     for target in sorted(manifests) if selected_target is None else [selected_target]:
         manifest = manifests[target]
@@ -394,5 +400,11 @@ def symbol_findings(
                 for finding in composed_map_findings(layers)
                 if finding.verdict == "reject"
             )
-            errors.extend(ordinal_findings(root, target, manifest, manifests))
+    ordinal_scope = (
+        manifests
+        if selected_target is None
+        else {selected_target: manifests[selected_target]}
+    )
+    for target, manifest in ordinal_scope.items():
+        errors.extend(ordinal_findings(root, target, manifest, manifests))
     return errors

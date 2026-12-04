@@ -9,15 +9,16 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic107_03_symbols.c",
     "src/bof3/bmagic/renderAlongZDepth.c",
     "src/bof3/bmagic/renderSkippingMiddleSlices.c",
-    "src/bof3/bmagic/forwardBattleAtFF.c",
-    "src/bof3/bmagic/stateBytesClearAdvance.c",
+    "src/bof3/bmagic/forwardBattleRaiseIs3.c",
+    "src/bof3/bmagic/stateClearAdvance.c",
     "src/bof3/bmagic/incrementAdvanceAtC0.c",
     "src/bof3/bmagic/incrementPairResetGlobal.c",
     "src/bof3/support/magic107_03_psyq.c",
     "src/bof3/bmagic/projectTransformQuarterTurn.c",
-    "src/bof3/bmagic/renderAlongSixteenthFading.c",
+    "src/bof3/bmagic/renderFadingQuadSweep.c",
     "src/bof3/bmagic/renderSteppingSixtyFading.c",
     "src/bof3/bmagic/renderHemisphereCentredLeading.c",
 ]

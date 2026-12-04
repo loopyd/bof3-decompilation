@@ -173,7 +173,7 @@ WEAK_SYMBOL_AT(stepWorldPositionTarget, 0x801990d0);
 WEAK_SYMBOL_AT(func_801991B8, 0x801991b8);
 WEAK_SYMBOL_AT(commitPendingWorkRequest, 0x801c0f9c);
 WEAK_SYMBOL_AT(func_801C2538, 0x801c2538);
-WEAK_SYMBOL_AT(func_801C2710, 0x801c2710);
+WEAK_SYMBOL_AT(scaleEntityView, 0x801c2710);
 WEAK_SYMBOL_AT(func_801C3A18, 0x801c3a18);
 WEAK_SYMBOL_AT(func_801C3B78, 0x801c3b78);
 WEAK_SYMBOL_AT(func_801C476C, 0x801c476c);
@@ -209,7 +209,7 @@ WEAK_SYMBOL_AT(worldIdHandlerTable, 0x801c86f8);
 WEAK_SYMBOL_AT(D_801C8090, 0x801c8090);
 WEAK_SYMBOL_AT(D_801C80E0, 0x801c80e0);
 WEAK_SYMBOL_AT(D_801C80EC, 0x801c80ec);
-/* ---- Four-entry work-flag handler table dispatched by dispatchWorkByte2Ready ---- */
+/* ---- Four-entry work-flag handler table dispatched by dispatchWorkReady ---- */
 WEAK_SYMBOL_AT(D_801CD120, 0x801cd120);
 /* ---- Two-entry work-flag handler table dispatched by
  * callHandlerReadyUpdate ---- */

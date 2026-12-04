@@ -10,7 +10,7 @@ typedef void (*Boss02916Handler)(void);
  * drops. */
 void func_800C1930(void);
 void callOwnerRecordHead(void);
-s32 zeroResult18(void);
+s32 noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -23,7 +23,7 @@ extern Boss02916Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @behavior Publishes this overlay handler trio into the shared hook slots in
  * slot order: the state switch at 0x800C1930 into 0x801463A4, the
  * zero-argument wrapper callOwnerRecordHead into 0x801463A8,
- * and the zero-result accessor zeroResult18 into
+ * and the zero-result accessor noopStub into
  * 0x801463AC, the last one through the void slot type. The 0x38-byte body
  * reserves no frame and keeps nothing across the three stores. No word of this
  * payload names this function and no jal reaches it, so the main program
@@ -37,5 +37,5 @@ extern Boss02916Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 void publishBattleHooks34(void) {
   D_801463A4 = func_800C1930;
   D_801463A8 = callOwnerRecordHead;
-  D_801463AC = (Boss02916Handler)zeroResult18;
+  D_801463AC = (Boss02916Handler)noopStub;
 }

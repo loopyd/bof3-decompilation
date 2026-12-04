@@ -7,7 +7,7 @@ extern void func_801D2CF8(s16 x, s16 y, u8 tile);
 
 /* @source 0x801D4EA4
  * @behavior Draws the three card slots of one row through func_801D2CF8 at the
- *           same x, x + 0x20 and x + 0x40 left edges the sibling drawThreeCardRow
+ *           same x, x + 0x20 and x + 0x40 left edges the sibling drawCardSlotRow
  *           uses, each slot 0x20 by 0x28. Unlike that sibling the tile id of
  *           slot i is byte i of the five-byte record that starts three bytes
  *           into the 0x801DB080 run selected by hand, so a whole run of three

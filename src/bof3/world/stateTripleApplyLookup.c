@@ -50,7 +50,7 @@ extern Area198StepEntry D_801F43D8[];
  * body reads from the step-entry table is that record id.
  * @source 0x8014DD3C
  */
-extern void func_8014DD3C(u16 entry);
+extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
 
 /* Shared main-executable resource request: it takes the requested resource id
  * and answers nothing, so the byte at +0x02 of the step-entry table is that id.
@@ -139,7 +139,7 @@ void stateTripleApplyLookup(
   *(u32*)(work + 0x34) = D_801468BC[(u32)work[7]].word_34;
   *(u32*)(work + 0x38) = D_801468BC[(u32)work[7]].word_38;
   *(u32*)(work + 0x3C) = D_801468BC[(u32)work[7]].word_3C;
-  func_8014DD3C(D_801F43D8[(u32)D_1F800044[6]].entry_00);
+  applyMainLookupRecord(D_801F43D8[(u32)D_1F800044[6]].entry_00);
   D_1F800044[0x48] = 1;
   D_1F800044[0x24] = 0;
   D_1F800044[0x2A] = 0;

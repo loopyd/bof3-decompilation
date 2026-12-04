@@ -91,7 +91,7 @@ disposition before successor starts.
 6. **Types.** `$bof3-types`; prove widths, signedness, fields, layout and ownership.
    Reviewed representations only. Shared promotion keeps private-proof/common-state
    gates. Unknown does not justify no-op.
-7. **Macros.** `$bof3-macros`; pin instruction floor/top-N, require four uses minimum,
+7. **Macros.** `$bof3-macros`; pin instruction floor/top-N, require three uses minimum,
    size-first ranking and human value. Review evaluation count, side effects,
    precedence, conversions, aliasing, volatility and every consumer. Account
    extracted/rejected/deferred outcomes; never manufacture abstractions.

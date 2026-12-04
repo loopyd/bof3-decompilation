@@ -12,17 +12,17 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * siblings raiseBattleTargetFlag20ClearBytes9AThenAdvanceWorkByte1BmagicMagic09403_801EEF1C
  * (0x801EEF1C) and
  * forwardWorkByte3SubmitSelectedRecordAndAdvanceWorkByte2WhenGlobalByteBBelow8BmagicMagic09303_801EF264
- * (0x801EF264) read. The still-asm span func_801EF334 of this overlay reads the
+ * (0x801EF264) read. The still-asm span stateSubmitActorRecord of this overlay reads the
  * address too, so Splat's generated undefined_syms_auto.txt binds it and no
  * target-map row is needed. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Local battler record arrays selected by the work record's byte 3: the
  * 0x118-byte-stride entries at 0x801EB630 and the 0x140-byte-stride entries at
- * 0x80145E90, the two bases the still-asm span func_801EF334 and the exact
+ * 0x80145E90, the two bases the still-asm span stateSubmitActorRecord and the exact
  * sibling forwardWorkByte3SubmitSelectedRecordAndAdvanceWorkByte2WhenGlobalByteBBelow8BmagicMagic09303_801EF264
- * index with the same strides. The still-asm spans func_801EEC5C and
- * func_801EF334 reference both addresses, so Splat's generated
+ * index with the same strides. The still-asm spans stateClaimEligibleSlots and
+ * stateSubmitActorRecord reference both addresses, so Splat's generated
  * undefined_syms_auto.txt binds them and no target-map row is needed. */
 extern u8 D_801EB630[]; /* @source 0x801EB630 @kind table */
 extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
@@ -68,7 +68,7 @@ s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  *           nothing and reads or writes no other state.
  *
  *           Statement order, operand forms, offset spelling and declaration
- *           style follow the still-asm span func_801EF334 of this overlay, which
+ *           style follow the still-asm span stateSubmitActorRecord of this overlay, which
  *           selects the same two record tables through the same 0x80146384 bit
  *           0x40, forwards the same byte-3 index with the same +3 adjustment and
  *           keeps the same separate cell reload after each call, and the exact

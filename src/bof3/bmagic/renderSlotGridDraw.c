@@ -5,7 +5,7 @@
  * for every slot the predicate at func_801DB524 accepts, publishes the slot row
  * and index into work bytes 0xB and 0xA, writes the slot position triplet over
  * work words 0x34 / 0x38 / 0x3C from the record stride at 0x801EB664 plus the
- * corner offsets at 0x801F008C, and draws the slot through func_801EFFB0 and
+ * corner offsets at 0x801F008C, and draws the slot through installWorkTransform and
  * func_801EFCC8 under a PopMatrix. Its trailing loop raises each of the four
  * per-slot counters at 0x801F00B0 while three times the slot index stays below
  * work byte 9, and masks a counter with 0xF when work byte 2 is 1. The call sets

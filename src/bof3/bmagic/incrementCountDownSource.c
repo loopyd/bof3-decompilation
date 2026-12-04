@@ -6,7 +6,7 @@ extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
 extern s32 func_801783C8(s32 angle);
 extern s32 func_801782FC(s32 angle);
-extern void func_801E5988(void);
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind data */
 
 /* @source 0x801EF7D8
  * @behavior Increment work byte B and word 0x0C, publish the new word masked
@@ -51,6 +51,6 @@ void incrementCountDownSource(void) {
     FIELD_REF(u32, tail, 0x38) = position + step;
     if (countdown == 0) {
         D_801EB4E0[0xB]++;
-        func_801E5988();
+        clearQueuedSlotBytes();
     }
 }

@@ -68,7 +68,7 @@ void activateVariantTaskSlot(u8 source_index, u8 task_index) {
     activateTaskRandomLabel(task_index);
     break;
   case 4:
-    activateTaskStatusCC(task_index, record_index);
+    activateTaskKindLabel(task_index, record_index);
     break;
   case 5:
     activateTaskStatusC008(task_index, record_index);

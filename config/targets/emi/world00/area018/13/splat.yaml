@@ -37,7 +37,7 @@ segments:
     - '@behavior: reads the +0x79 byte of the work record published through the global pointer cell 0x80146250 and, when that byte is not 2, advances the halfword at offset 0x0A of the record published through the global pointer cell 0x80148210 by 9; mode 2 returns before the halfword is touched'
   - - 168
     - asm
-    - func_801F2CA8
+    - queueUiBlockCells
 - - 320
   - bin
   - tail

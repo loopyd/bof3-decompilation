@@ -13,7 +13,8 @@ sources = [
     "src/bof3/bmagic/callLocalHandler.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/invokeSharedHelper15.c",
+    "src/bof3/support/bmagic_magic052_03_symbols.c",
+    "src/bof3/bmagic/callSharedRoutine12.c",
     "src/bof3/support/magic052_03_psyq.c",
     "src/bof3/support/emi_bmagic_magic052_03_symbols.c",
 ]

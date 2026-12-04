@@ -18,7 +18,7 @@ extern u8 battleByte801463ca; /* @source 0x801463CA @kind unknown */
  */
 void selectLocalCleanupSubstate(void) {
   Battle03LocalWork* work;
-  Battle03LocalWork* resetWork;
+  Battle03LocalWork* invokeHelper;
   Battle03LocalWork* finalWork;
   u16* earlyFlags;
   u16* lateFlags;
@@ -60,9 +60,9 @@ void selectLocalCleanupSubstate(void) {
       D_80146250->pad_12c[index] = 0u;
       ++index;
     } while (index < 8u);
-    resetWork = D_80146250;
-    resetWork->unk_121 = 0u;
-    resetWork->unk_128 &= 0xfffb84ffu;
+    invokeHelper = D_80146250;
+    invokeHelper->unk_121 = 0u;
+    invokeHelper->unk_128 &= 0xfffb84ffu;
     D_80146250->unk_136 = 0u;
     D_80146250->unk_137 = 0u;
     D_80146250->unk_138 = 0u;

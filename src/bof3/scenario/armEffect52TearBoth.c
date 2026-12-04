@@ -30,7 +30,7 @@ void func_801C1630(void);
  * is materialised in the delay slot of its own call.
  *
  * Its 76 bytes differ from the exact sibling
- * armEffect42TearBoth at 0x801FD018
+ * stateArmEffect742Both at 0x801FD018
  * of this target, proved by comparing the two 76-byte payload spans with their
  * carried-constant immediate bytes masked, in exactly the three constants it
  * passes: a1 reads 5 here against 4 there, and the two func_801C187C arguments

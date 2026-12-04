@@ -9,18 +9,18 @@ load_address = 0x801f2c00
 
 
 sources = [
-    "src/bof3/world/projectCoordinatesIntoCursor.c",
+    "src/bof3/world/projectSharedCoordinatesInto.c",
     "src/bof3/world/area03213DispatchTables.c",
     "src/bof3/world/renderGrowWorkAdvance.c",
     "src/bof3/world/renderMaxRadiusDown.c",
     "src/bof3/world/renderFanRadiusExpires.c",
-    "src/bof3/world/resetWorkarea_801F2EE4.c",
+    "src/bof3/world/callWorkReset11.c",
     "src/bof3/world/renderGouraudFanTriangles.c",
     "src/bof3/world/stateArmEffectPair.c",
     "src/bof3/world/stateCountdownReleasePair.c",
     "src/bof3/world/submitWorkRecordPair.c",
     "src/bof3/world/publishWorkBaseGate.c",
-    "src/bof3/world/stateSeedGateProgress.c",
+    "src/bof3/world/setProgress5GateClear5.c",
     "src/bof3/world/dispatchByte4Table4900.c",
     "src/bof3/world/stateArmCursorPalette.c",
     "src/bof3/world/stateQueryLevelGate.c",
@@ -33,6 +33,7 @@ sources = [
     "src/bof3/world/spawnEntryHalfTurn.c",
 ]
 support_sources = [
+    "src/bof3/support/world00_area032_13_symbols.c",
     "src/bof3/support/area03213_symbols.c",
     "src/bof3/support/area03213_psyq.c",
 ]

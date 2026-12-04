@@ -9,13 +9,13 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateNoRecordActive.c",
-    "src/bof3/world/runSweepCountdownZero.c",
-    "src/bof3/world/spawnEveryFifteenthSweep.c",
+    "src/bof3/world/stateSweepCountdown.c",
+    "src/bof3/world/stateSpawnRingCountdown.c",
     "src/bof3/world/stateFlagsNoActive.c",
 ]
 support_sources = [
     "src/bof3/world/stateWorkTableAdvance.c",
-    "src/bof3/world/queryFreeWorkRecord.c",
+    "src/bof3/world/queryFreeWorkSlot2.c",
     "src/bof3/world/stateWeightedOthersDistance.c",
     "src/bof3/world/stateWorkHalfwords2Advance.c",
     "src/bof3/world/stateWorkTableAt800.c",
@@ -27,6 +27,6 @@ support_sources = [
     "src/bof3/support/area125_13_psyq.c",
     "src/bof3/world/renderSemiTransparentQuad.c",
     "src/bof3/world/armCountdownAdvanceState.c",
-    "src/bof3/world/spawnSixNineThirteen.c",
+    "src/bof3/world/claimRingFixedSlots.c",
 ]
 psyq_source = "src/bof3/support/area125_13_psyq.c"

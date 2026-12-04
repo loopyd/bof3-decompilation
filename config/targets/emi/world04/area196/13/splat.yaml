@@ -34,8 +34,8 @@ segments:
     - func_801F2C48
   - - 164
     - c
-    - incrementStepOneDraw
-    - '@source: src/bof3/world/incrementStepOneDraw.c'
+    - stateAdvanceStepDraw
+    - '@source: src/bof3/world/stateAdvanceStepDraw.c'
     - '@behavior: advances work byte +2 when state byte 0x8014933B reads 1, then always calls the overlay draw routine at 0x801F3030 with mode 0.'
   - - 240
     - asm
@@ -62,8 +62,8 @@ segments:
     - func_801F38C0
   - - 5008
     - c
-    - startActionFirstPresent
-    - '@source: src/bof3/world/startActionFirstPresent3.c'
+    - startCandidateActions01To04
+    - '@source: src/bof3/world/startCandidateActions01To04.c'
     - '@behavior: walks the four candidate bytes of the table at 0x801F42F4 and, for each candidate, scans the D_80146254 live 0x140-byte-stride local work records for one whose party byte at 0x80145F09 equals it; on the first match it starts that candidate action through func_80150224 with the paired halfword of the table at 0x801F42F8, publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns, and with no match it returns after both loops.'
   - - 5204
     - c
@@ -72,7 +72,7 @@ segments:
     - '@behavior: walks the four candidate bytes of the table at 0x801F4300 and, for each candidate, scans the D_80146254 live 0x140-byte-stride local work records for one whose party byte at 0x80145F09 equals it; on the first match it starts that candidate action through func_80150224 with the paired halfword of the table at 0x801F4304, publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns, and with no match it returns after both loops.'
   - - 5400
     - c
-    - setSharedByte01
+    - stateSharedMode1
   - - 5420
     - textbin
     - D_801F412C

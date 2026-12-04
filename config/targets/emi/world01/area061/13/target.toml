@@ -14,8 +14,8 @@ sources = [
     "src/bof3/world/setupFrontendMode4Slot1.c",
 ]
 support_sources = [
-    "src/bof3/world/stateGateThree5.c",
-    "src/bof3/world/stateGateFive5.c",
+    "src/bof3/world/setHandlerIndex3Gate9.c",
+    "src/bof3/world/setHandlerIndex5Gate10.c",
     "src/bof3/support/area061_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area061_13_psyq.c"

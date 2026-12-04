@@ -81,7 +81,7 @@ extern u8 D_800E48A6;
 
 /* @source 0x801F376C @kind function */
 extern void
-stateMidpointPointThird(u8 arg0,
+mathPointRowMidpoint(u8 arg0,
                                                                  u8 arg1,
                                                                  u8 arg2);
 
@@ -181,7 +181,7 @@ void statePointersTailDerive(
   D_800E480C = (u32)PSX_PTR(void, 0x800E48BCu);
   D_800E4810 = (u32)PSX_PTR(void, 0x800E48C8u);
   D_800E481A = 1;
-  stateMidpointPointThird(0, 5, 8);
+  mathPointRowMidpoint(0, 5, 8);
 
   D_800E481C = (u32)PSX_PTR(void, 0x800E48A8u);
   D_800E4820 = (u32)PSX_PTR(void, 0x800E48ACu);
@@ -189,7 +189,7 @@ void statePointersTailDerive(
   D_800E4828 = (u32)PSX_PTR(void, 0x800E48B4u);
   D_800E482C = (u32)PSX_PTR(void, 0x800E48CCu);
   D_800E4836 = 1;
-  stateMidpointPointThird(0, 3, 9);
+  mathPointRowMidpoint(0, 3, 9);
 
   D_800E4838 = (u32)PSX_PTR(void, 0x800E48B0u);
   D_800E483C = (u32)PSX_PTR(void, 0x800E48A8u);
@@ -197,14 +197,14 @@ void statePointersTailDerive(
   D_800E4844 = (u32)PSX_PTR(void, 0x800E48B8u);
   D_800E4848 = (u32)PSX_PTR(void, 0x800E48D0u);
   D_800E4852 = 7;
-  stateMidpointPointThird(2, 4, 10);
+  mathPointRowMidpoint(2, 4, 10);
 
   D_800E4854 = (u32)PSX_PTR(void, 0x800E48B0u);
   D_800E4858 = (u32)PSX_PTR(void, 0x800E48B4u);
   D_800E485C = (u32)PSX_PTR(void, 0x800E48C0u);
   D_800E4860 = (u32)PSX_PTR(void, 0x800E48C4u);
   D_800E4864 = (u32)PSX_PTR(void, 0x800E48D4u);
-  stateMidpointPointThird(2, 7, 11);
+  mathPointRowMidpoint(2, 7, 11);
   D_800E486E = 5;
 
   D_800E4870 = (u32)PSX_PTR(void, 0x800E48B8u);
@@ -213,13 +213,13 @@ void statePointersTailDerive(
   D_800E487C = (u32)PSX_PTR(void, 0x800E48C4u);
   D_800E4880 = (u32)PSX_PTR(void, 0x800E48D8u);
   D_800E488A = 5;
-  stateMidpointPointThird(4, 7, 12);
+  mathPointRowMidpoint(4, 7, 12);
 
   D_800E488C = (u32)PSX_PTR(void, 0x800E48B4u);
   D_800E4890 = (u32)PSX_PTR(void, 0x800E48ACu);
   D_800E4894 = (u32)PSX_PTR(void, 0x800E48C4u);
   D_800E4898 = (u32)PSX_PTR(void, 0x800E48BCu);
-  stateMidpointPointThird(3, 5, 13);
+  mathPointRowMidpoint(3, 5, 13);
   D_800E48A6 = 3;
   D_800E489C = (u32)PSX_PTR(void, 0x800E48DCu);
 }

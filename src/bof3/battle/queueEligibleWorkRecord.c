@@ -51,7 +51,7 @@ void queueEligibleWorkRecord(void) {
       }
       D_80145FB4[*cursor].flags_00 |= 0x2000u;
       if (((u8*)work_base)[*cursor * 0x140u + 0x79u] == 4u) {
-        slot = func_801E590C(0u, 0xBu) & 0xffu;
+        slot = claimFreeActionSlot(0u, 0xBu) & 0xffu;
         current = *cursor;
       } else {
         index = 0u;
@@ -59,7 +59,7 @@ void queueEligibleWorkRecord(void) {
           battleLocalStatusArray[index].flags_00 &= 0xFFFFFFFEu;
           index += 1u;
         } while (index < 3u);
-        slot = func_801E590C(0u, 0xCu) & 0xffu;
+        slot = claimFreeActionSlot(0u, 0xCu) & 0xffu;
         current = D_801462E5;
       }
       D_801EC330[slot].ptr_74 = (u32)(work_base + current * 0x140u);

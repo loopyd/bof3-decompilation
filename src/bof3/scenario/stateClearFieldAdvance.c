@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void stateWorkTableByte25(void);
+void stateClearWorkClaims(void);
 
 /* @source 0x801F7AC8
  * @behavior Entry 0 of this overlay's three-word work-object handler table at
@@ -10,7 +10,7 @@ void stateWorkTableByte25(void);
  * published at pointer slot 0x1F800044 (it reads that byte, shifts it left by
  * two and `jalr`s the selected word) and calls with no arguments: it clears the
  * whole 0x800E4800 record table's byte-0x25 field through
- * stateWorkTableByte25 (jal at 0x801F7AD0)
+ * stateClearWorkClaims (jal at 0x801F7AD0)
  * and then advances that work byte by one, so the next frame dispatches entry 1
  * (0x801F7B00). The work byte is reloaded after the call because the callee
  * clobbers the registers. It takes no arguments, returns nothing, reads no
@@ -31,7 +31,7 @@ void stateWorkTableByte25(void);
 void stateClearFieldAdvance(void) {
   u8* work;
 
-  stateWorkTableByte25();
+  stateClearWorkClaims();
   work = SPAD_PTR_SLOT(u8, 0x44u);
   work[1]++;
 }

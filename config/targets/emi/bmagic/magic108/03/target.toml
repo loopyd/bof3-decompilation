@@ -8,15 +8,16 @@ splat = "config/targets/emi/bmagic/magic108/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/callTwoMatrixPasses.c",
+    "src/bof3/bmagic/callStepPairPasses.c",
     "src/bof3/bmagic/dispatchLocalHandlers.c",
-    "src/bof3/bmagic/workByte9AdvanceAt80.c",
+    "src/bof3/bmagic/stateCounterLimitAdvance3.c",
     "src/bof3/bmagic/queueActionPointerTriplet.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic108_03_symbols.c",
     "src/bof3/support/magic108_03_psyq.c",
-    "src/bof3/bmagic/incrementAdvanceAt60.c",
-    "src/bof3/bmagic/incrementByteResetGlobal.c",
+    "src/bof3/bmagic/stateIncrementStepAdvance60.c",
+    "src/bof3/bmagic/stateLimitResetGlobal.c",
     "src/bof3/bmagic/incrementInvokeHelperFrames.c",
 ]
 psyq_source = "src/bof3/support/magic108_03_psyq.c"

@@ -1,32 +1,27 @@
 #include "bof3/bof3.h"
 
-typedef void (*Boss04216Handler)(void);
+typedef void (*Boss01816Handler)(void);
 
-/* Handler run this dispatcher selects from, based at 0x800C19D4: word 17 of the
- * pointer run this payload holds at 0x800C1990, 0x44 bytes into that run. Its
- * three words reach the end of this payload and are this overlay's inert
- * handlers 0x800C18E4, 0x800C18EC and 0x800C18F4, so this declaration binds only
- * the word the scaled index is added to and the run stays one row. */
-extern Boss04216Handler D_800C19D4[]; /* @source 0x800C19D4 @kind data */
+/*
+ * Handler table at 0x800C2D18, the table this dispatcher selects from:
+ * entry 0 = 0x800C1B50, entry 1 = 0x800C1B74 (inert handler), entry 2 =
+ * 0x800C1B7C (inert handler), entry 3 = 0x800C1BC8, then further
+ * main-program handlers.
+ */
+extern Boss01816Handler D_800C2D18[]; /* @source 0x800C2D18 @kind data */
 
-/* @source 0x800C18AC
- * @behavior Byte-indexed overlay dispatcher: masks the index argument with 0xFF,
- * scales it by four and calls the handler selected from the 0x800C19D4 handler
- * run, so the selected handler's result stays in the return register. The
- * original bounds nothing before the scaled table load, and the slots after the
- * index shift and after the table load stay nops. It reads no state and writes
- * none; the 0x18-byte frame only keeps $ra at 0x10 across the indirect call. No
- * jal and no payload word names 0x800C18AC: the only in-payload reference is the
- * address the step-setup publisher func_800C1848 stores into +0xE4 of the
- * current enemy work record it loads from 0x801EB4E8, so whoever calls that
- * stored slot supplies the index and this function's argument role stays
- * structural. The 0x38-byte span is byte-identical to the body already lifted
- * exact at 0x800C18AC in BIN/BOSS/BOSS037.EMI#16, handler run included, so that
- * sibling supplied the statement form.
+/* @source 0x800C1B18
+ * @behavior Byte-indexed overlay dispatcher: masks the index argument with
+ * 0xFF, scales it by four and calls the handler selected from the 0x800C2D18
+ * handler table, so the selected handler's result stays in the return
+ * register. No instruction in this payload references this function's
+ * address. Same C shape as the sibling dispatchers at 0x800C1C88 of
+ * boss008/16 and at 0x800C1C6C of this overlay; only the table address in
+ * the load word differs.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callIndexedHandler17(u8 index) {
-  D_800C19D4[index]();
+void callIndexedHandler(u8 index) {
+  D_800C2D18[index]();
 }

@@ -55,18 +55,18 @@ segments:
     - '@source: src/bof3/world/area18813DispatchTables.c'
   - - 1292
     - c
-    - clearWorkByte9Select
-    - '@source: src/bof3/world/clearWorkByte9Select.c'
+    - stateWorkSelectWork2
+    - '@source: src/bof3/world/stateWorkSelectWork2.c'
   - - 1352
     - asm
     - func_801F3148
   - - 1728
     - c
-    - dispatchWorkByte1Run3
+    - dispatchStateByte1Table42
     - '@source: src/bof3/world/area18813DispatchTables.c'
   - - 1796
     - asm
-    - func_801F3304
+    - stateWorkWords64Advance
   - - 1896
     - c
     - growExtentShapeExpiry
@@ -94,21 +94,21 @@ segments:
     - func_801F36C4
   - - 3020
     - c
-    - spawnFourthPassesShape
-    - '@source: src/bof3/world/spawnFourthPassesShape.c'
+    - claimFrameCueCountdown
+    - '@source: src/bof3/world/claimFrameCueCountdown.c'
   - - 3264
     - c
-    - invokeHelper
-    - '@source: src/bof3/world/invokeHelper11.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset19.c'
   - - 3296
     - asm
-    - func_801F38E0
+    - renderTranslucentSectorFan
   - - 3804
     - asm
-    - func_801F3ADC
+    - renderBeamBetweenPoints
   - - 4532
     - c
-    - stateWorkTableByte0
+    - stateClearTableHead
   - - 4576
     - c
     - claimFreeWorkRecord
@@ -165,7 +165,7 @@ segments:
     - retreatCounter2By2
   - - 7472
     - c
-    - setTwo
+    - stateClearCounter
   - - 7500
     - c
     - queueUiElementBlock

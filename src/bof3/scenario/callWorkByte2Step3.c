@@ -4,9 +4,9 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
 
 /* Overlay-local run of eight in-image code pointers based at 0x801FDD50,
  * selected by the work object's byte at offset 0x02: 0x801F7050, 0x801F70F8,
- * 0x801F71C0, 0x801F724C, 0x801F72E0, stateWorkByteIncrement,
- * stateWorkByteIncrement2 and
- * stateClearWorkHeader5. The overlay's final Splat asm block
+ * 0x801F71C0, 0x801F724C, 0x801F72E0, incrementWorkByte2,
+ * incrementWorkByte22 and
+ * callWorkReset. The overlay's final Splat asm block
  * (the code-shaped boundary func_801FDD14) labels the run D_801FDD50 and emits
  * the next run D_801FDD70 immediately after it, so the target map does not own
  * the address. */

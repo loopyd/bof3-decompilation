@@ -9,12 +9,13 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic173_03_symbols.c",
     "src/bof3/bmagic/callDispatchStepService.c",
     "src/bof3/support/magic173_03_psyq.c",
     "src/bof3/bmagic/magic17303DispatchTables.c",
     "src/bof3/bmagic/stateInsertRecordRow.c",
     "src/bof3/bmagic/stateHeaderTintResource.c",
-    "src/bof3/bmagic/mathByte9CountdownFour.c",
+    "src/bof3/bmagic/stateCountdownGlobalStep13.c",
     "src/bof3/bmagic/runReadinessHelperAdvance.c",
     "src/bof3/bmagic/runReadinessTwiceReady.c",
     "src/bof3/bmagic/forwardBattleIdleFlag3.c",

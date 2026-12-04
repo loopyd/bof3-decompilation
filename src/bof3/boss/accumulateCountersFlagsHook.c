@@ -36,7 +36,7 @@ extern u8 D_801FE4EF;  /* @source 0x801FE4EF @kind unknown */
 
 /* Action-slot allocator of the shared battle image at 0x801E590C, outside this
  * overlay and outside this payload, so it keeps its raw address name. */
-u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x800C2760
  * @behavior Overlay hook-mode dispatcher: the third member of the handler trio
@@ -57,7 +57,7 @@ u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
  *           bit 0x2 of 0x801EB730. Mode 2 raises bit 0x4 of the battle flag byte
  *           0x80146328 while 0x801463D0 reads 0x15. Mode 3 runs only while bit
  *           0x20 of 0x801462ED is clear and 0x801462E0 reads 1: it submits effect
- *           8 through the shared action-slot allocator func_801E590C and then
+ *           8 through the shared action-slot allocator claimFreeActionSlot and then
  *           raises that same 0x20 bit.
  *           Mode 0 reaches the one tail return with break at each exit rather
  *           than returning zero per site: a seed that returned zero at every
@@ -121,7 +121,7 @@ u32 accumulateCountersFlagsHook(u8 mode) {
     if (D_801462E0 != 1) {
       return 0;
     }
-    func_801E590C(0, 8);
+    claimFreeActionSlot(0, 8);
     *phase_flags |= 0x20;
     break;
   case 4:

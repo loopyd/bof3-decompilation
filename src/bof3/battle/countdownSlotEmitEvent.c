@@ -7,7 +7,7 @@ void func_8014D6B8(u8 request); /* @source 0x8014D6B8 */
  * still nonzero. On expiry it re-arms the published local work record
  * D_80146250 -- flag 0x4000 of halfword +0x80 is cleared, bit 0x4 of word
  * +0x124 is cleared, halfword +0x88 becomes 1 and byte +0x8C is halved -- then
- * allocates a queued slot store through func_801E590C(0, 1) and marks that
+ * allocates a queued slot store through claimFreeActionSlot(0, 1) and marks that
  * entry with byte +0x07 = 1, byte +0x27 = 6 and the scratch work pointer in
  * +0x74. It requests resource scratch byte +0x08 plus 4 through func_8014D6B8
  * and func_8015D71C(0x206), and while the dispatched-handler gate byte
@@ -36,7 +36,7 @@ void countdownSlotEmitEvent(void) {
   work->unk_88 = 1;
   work->unk_8c >>= 1;
 
-  slot = (u8)func_801E590C(0u, 1u);
+  slot = (u8)claimFreeActionSlot(0u, 1u);
   queued_work = D_1F800044;
   D_801EC330[slot].pad_07[0] = 1;
   FIELD_REF(u8, &D_801EC330[slot], 0x27) = 6;

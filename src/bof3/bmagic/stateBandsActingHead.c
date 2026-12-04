@@ -55,7 +55,7 @@ extern u8 D_80145988; /* @source 0x80145988 @kind data */
 /* Slot allocator of the shared main executable at 0x801E590C. This body claims
  * with class 1 and mode 0x13 three times, keeps the zero-extended low byte of
  * each answer as the slot index and never tests a no-free-entry code. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C @kind function */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C @kind function */
 
 /* The 0x74-byte record head this body copies out of an enemy record: 29 words,
  * which the original moves as seven 16-byte chunks plus one trailing word. */
@@ -72,7 +72,7 @@ typedef struct BmagicMagic06703QueuedRecordHead {
  *           byte 0xB, sets work byte 9 to 0x18 and increments work byte 1 at
  *           byte width, which advances that dispatcher to entry 1. It then
  *           claims two action slots through the shared allocator
- *           func_801E590C(1, 0x13), takes the zero-extended low byte of each
+ *           claimFreeActionSlot(1, 0x13), takes the zero-extended low byte of each
  *           answer as the index of the 0x78-byte-stride slot store at
  *           0x801EC330 without testing a failure code, publishes the scratchpad
  *           work-object pointer read from the cell at 0x1F800044 into slot word
@@ -151,7 +151,7 @@ void stateBandsActingHead(
   g_battle_work[9] = 0x18;
   g_battle_work[1]++;
 
-  slot = (u8)func_801E590C(1u, 0x13u);
+  slot = (u8)claimFreeActionSlot(1u, 0x13u);
   offset = slot * 0x78u;
   published = g_battle_work;
   D_801EC331[offset] = 0;
@@ -160,7 +160,7 @@ void stateBandsActingHead(
   D_801EC338[offset] = rec[8];
   g_battle_work[0xB]++;
 
-  slot = (u8)func_801E590C(1u, 0x13u);
+  slot = (u8)claimFreeActionSlot(1u, 0x13u);
   offset = slot * 0x78u;
   publishedSecond = g_battle_work;
   D_801EC331[offset] = 1;
@@ -198,7 +198,7 @@ void stateBandsActingHead(
       BmagicMagic06703QueuedRecordHead *src2;
       BmagicMagic06703QueuedRecordHead *dst2;
       s32 acting;
-      slot = (u8)func_801E590C(1u, 0x13u);
+      slot = (u8)claimFreeActionSlot(1u, 0x13u);
       acting = D_80146374;
       acting -= 3;
       src2 = (BmagicMagic06703QueuedRecordHead *)(D_801EB630 + acting * 0x118);

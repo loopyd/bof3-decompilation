@@ -27,52 +27,52 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - dispatchWorkByte1Pair
   - - 92
     - asm
-    - func_801EEC5C
+    - stateActivateEffectSlot
   - - 520
     - c
-    - forwardRaiseInvokeIs
-    - '@source: src/bof3/bmagic/forwardRaiseInvokeIs.c'
+    - forwardBattleRaiseIs
+    - '@source: src/bof3/bmagic/forwardBattleRaiseIs4.c'
   - - 616
     - c
-    - dispatchStateByte1Table0
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic12103DispatchTables.c'
   - - 684
     - asm
-    - func_801EEEAC
+    - stateFrameDispatchDraw
   - - 1084
     - asm
-    - func_801EF03C
+    - stateAdvancePositionAngle
   - - 1560
     - asm
-    - func_801EF218
+    - stateRampStepCount
   - - 1640
     - asm
-    - func_801EF268
+    - stateRampWidthAdvance
   - - 1748
     - c
-    - workByte4AdvanceAt10
-    - '@source: src/bof3/bmagic/workByte4AdvanceAt10.c'
+    - stateSubstepRampAdvance
+    - '@source: src/bof3/bmagic/stateSubstepRampAdvance2.c'
   - - 1828
     - c
-    - incrementWordAdvance
-    - '@source: src/bof3/bmagic/incrementWordAdvance.c'
+    - stateSubstepCounterAdvance
+    - '@source: src/bof3/bmagic/stateSubstepCounterAdvance.c'
   - - 1884
     - asm
-    - func_801EF35C
+    - stateFadeShadeCountdown
   - - 1960
     - c
-    - decrementWorkByteB
-    - '@source: src/bof3/bmagic/decrementWorkByteB.c'
+    - stateCountdownRearmGlobal
+    - '@source: src/bof3/bmagic/stateCountdownRearmGlobal.c'
   - - 2068
     - c
     - renderDriftingSizedCounted
     - '@source: src/bof3/bmagic/renderDriftingSizedCounted.c'
   - - 5528
     - asm
-    - func_801F0198
+    - renderDashesPerpendicularMirrored
   - - 6888
     - c
     - renderDashesPerpendicularDrifting

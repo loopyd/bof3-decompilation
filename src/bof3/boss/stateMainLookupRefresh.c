@@ -38,7 +38,7 @@ extern u8* g_battle_work; /* @source 0x1F800044 @kind data */
  * work record, so the argument here is a record id. This target's generated
  * undefined_funcs_auto.txt row binds the address-anchored name, so the call
  * keeps it. */
-extern void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+extern void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Shared main-executable resource request helper; the sibling battle, world and
  * plchar lifts declare the same prototype and pass a resource id. */

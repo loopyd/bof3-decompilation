@@ -1,6 +1,6 @@
 #include "bof3/world/area02414_internal.h"
 
-/* @behavior called from the overlay frame entry func_801F2D5C: draws the 16-entry
+/* @behavior called from the overlay frame entry runOverlayFrame: draws the 16-entry
  * spin table and advances each entry's size/fade
  * halfwords using the scratch byte at `0x1f80004d`.
  * @source 0x801F3D5C
@@ -15,14 +15,14 @@ void drawSpin(void) {
 
   SetDrawMode((DR_MODE*)WORLD00_AREA024_PRIMITIVE_PTR, 0, 0,
               GetTPage(0, 1, 0x380, 0x100), 0);
-  func_8014E5A0(1u, 0x0cu);
+  appendRenderPrim(1u, 0x0cu);
   func_801AFE18(scratch);
 
   work = (World00Area024SpinWork*)WORLD00_AREA024_SPIN_WORK_BASE;
   i = 0u;
 
   do {
-    func_801F3944(work);
+    emitFlatTriangle(work);
     work->field_24 = (s16)(work->field_24 + 0x10);
 
     if (((volatile u8*)WORLD00_AREA024_SCRATCH_PTR)[9] < 4u) {

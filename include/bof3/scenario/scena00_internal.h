@@ -5,7 +5,7 @@
 
 typedef void (*Scena00RecordCallback)(void* record, u32 arg1);
 
-/* Scenario record passed to callRecordCallbackByte7; only the callback
+/* Scenario record passed to callRecordCallback; only the callback
  * selector byte at 0x7A is proven. */
 typedef struct Scena00RecordDispatch {
   u8 pad_00[0x7A];
@@ -438,7 +438,7 @@ s32 GetGraphType(void);
 /* @source 0x8014E5A0 - engine primitive-append helper (lifted in
  * exe/slus_004.22); takes the primitive size class and the allocation class.
  */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x8017AA80 - engine primitive stamper this overlay's cursor-trail
  * emitter calls immediately before it writes the primitive's colour and vertex
@@ -527,19 +527,19 @@ void emitObjectTexturedQuad(void);
  * proven.
  * @source 0x801F9644
  */
-void statePathTwoSetup(void);
+void stateSeedRouteRecord(void);
 /* Second route-stage companion the handler at 0x801F92DC runs unconditionally
- * after statePathTwoSetup; only the caller-observed no-argument image is proven.
+ * after stateSeedRouteRecord; only the caller-observed no-argument image is proven.
  * @source 0x801F9868
  */
-void statePathThreeStep(void);
+void stateRouteCaseAdvance(void);
 /* Following overlay-local beam entry this code span's wrapper at 0x801F8D70
  * runs; the wrapper sets up no argument register image, so the no-argument
  * prototype is proven by that call site.
  * @source 0x801F8D90
  */
 void renderLinkedCursorBeam(void);
-s32  returnZero(void);
+s32  noopStub(void);
 void resetEffectBank(void);
 
 #endif

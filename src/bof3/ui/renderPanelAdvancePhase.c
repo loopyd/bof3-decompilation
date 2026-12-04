@@ -48,7 +48,7 @@ extern void renderMasterListPanel(s32 x, s32 y);
  * D_801D8F00 value table and refills the six D_801D8EE8 limits from the shared
  * work counters, so nothing is returned or read back here.
  * @source 0x801D259C @kind unknown */
-extern void stateSixRampLimits(void);
+extern void setupSlotRampLimits(void);
 
 /* @source 0x801D211C
  * @behavior Second handler of the BATE overlay sub-step table D_801D8770,
@@ -62,7 +62,7 @@ extern void stateSixRampLimits(void);
  *           halfword D_80143C40 once and, while that gate is set, returns with
  *           the redraw as its whole effect. Once the gate is clear it resets
  *           this overlay's slot-ramp state through
- *           stateSixRampLimits, clears the
+ *           setupSlotRampLimits, clears the
  *           shared cursor-kind byte D_80148658 and the shared UI sub-step byte
  *           D_80148652, and advances the shared UI phase byte D_80148651 by
  *           one, which sends the next dispatch to the following phase. Nothing
@@ -80,7 +80,7 @@ void renderPanelAdvancePhase(void) {
   if (D_80143C40 != 0) {
     return;
   }
-  stateSixRampLimits();
+  setupSlotRampLimits();
   phase = D_80148651;
   D_80148658 = 0;
   D_80148652 = 0;

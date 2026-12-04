@@ -7,7 +7,7 @@
  *           the retreat-direction member of the pair that surrounds it: its
  *           0x28 bytes are identical to advanceCounter2By2
  *           except that the `addiu` at 0x801F2E7C is -0x02 instead of +0x02, and
- *           it equals the target's retreatCounter2By10
+ *           it equals the target's stateCounterRetreat0a
  *           word for word except that immediate, so the read-first order, the
  *           two cells and the declaration style come from those same-target
  *           siblings while the step size comes from this span's own bytes. The

@@ -372,7 +372,7 @@ void func_801F00D4(void);
 void removeRandomActiveRecord(void);
 u8   countActiveRecords(void);
 void accumulateKindWeightTotals(void);
-void activateTaskStatusCC(u8 task_index, u8 record_kind_index);
+void activateTaskKindLabel(u8 task_index, u8 record_kind_index);
 void activateTaskStatusC008(u8 task_index, u8 record_kind_index);
 void activateTaskStatusCA(u8 task_index, u8 record_kind_index);
 void activateTaskStatusC003(u8 task_index);

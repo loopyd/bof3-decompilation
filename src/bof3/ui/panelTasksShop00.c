@@ -26,7 +26,7 @@ PANEL_ADVANCE_FIELD6(advancePanelField6To16, 0x10)
  * @match 100.00
  * @residual none
  */
-PANEL_RETREAT_FIELD6(retreatField6Neg20B, 0x10, -0x14)
+PANEL_RETREAT_FIELD6(retreatPanelField6Neg202, 0x10, -0x14)
 
 /* @source 0x801E2A70
  * @behavior advances the panel task at offset 6 by 0x10, clamps to max 0x26, and
@@ -53,7 +53,7 @@ PANEL_RETREAT_FIELD6_FLOOR(retreatField6Neg20C, 0x10, -0x14)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_FIELD6_ONCE(statePanelField6To38, 0x26)
+PANEL_ADVANCE_FIELD6_ONCE(advancePanelField6To382, 0x26)
 
 /* @source 0x801E2B94
  * @behavior passes the panel position and field six to the common UI helper.
@@ -96,7 +96,7 @@ PANEL_RETREAT_FIELD6(retreatPanelField6To62, 0x10, 0x3E)
  * @match 100.00
  * @residual none
  */
-PANEL_RETREAT_X(retreatPanelNeg150B, -0x96)
+PANEL_RETREAT_X(retreatPanelXNeg1502, -0x96)
 
 /* @source 0x801E2E70
  * @behavior advances the panel task x position by 0x20, clamps to max 0xF, and
@@ -113,7 +113,7 @@ PANEL_ADVANCE_X(advancePanelXTo15, 0xF)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_X(advancePanelXTo320, 320)
+PANEL_ADVANCE_X(advancePanelXClamp, 320)
 
 /* @source 0x801E3204
  * @behavior subtracts 0x20 from the panel task x position, clamps to max 0x84, and
@@ -139,7 +139,7 @@ PANEL_RETREAT_X_CLAMP(retreatPanelXTo70, 0x46)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_X(statePanelXTo320, 320)
+PANEL_ADVANCE_X(advancePanelXClamp2, 320)
 
 /* @source 0x801E37B4
  * @behavior subtracts 0x20 from the panel task x position, clamps to max 0x4B, and
@@ -156,7 +156,7 @@ PANEL_RETREAT_X_CLAMP(retreatPanelXTo75, 0x4B)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_X(advancePanel320C, 320)
+PANEL_ADVANCE_X(advancePanelXClamp3, 320)
 
 /* @source 0x801E3C38
  * @behavior subtracts 0x20 from the panel task x position, clamps to max 0x96, and
@@ -190,7 +190,7 @@ PANEL_RETREAT_X(retreatPanelXNeg170, -0xAA)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_X(advancePanel320D, 320)
+PANEL_ADVANCE_X(advancePanelXClamp4, 320)
 
 /* @source 0x801E3D8C
  * @behavior subtracts 0x20 from the panel task x position, clamps to max 0x96, and
@@ -199,7 +199,7 @@ PANEL_ADVANCE_X(advancePanel320D, 320)
  * @match 100.00
  * @residual none
  */
-PANEL_RETREAT_X_CLAMP(retreatPanel150B, 0x96)
+PANEL_RETREAT_X_CLAMP(retreatPanelXTo1502, 0x96)
 
 /* @source 0x801E3DCC
  * @behavior subtracts 0x20 from the panel task x position, clamps to max 0x11, and
@@ -226,7 +226,7 @@ PANEL_ADVANCE_X(advancePanelXTo150, 0x96)
  * @match 100.00
  * @residual none
  */
-PANEL_RETREAT_X(retreatPanelNeg150C, -0x96)
+PANEL_RETREAT_X(retreatPanelXNeg1503, -0x96)
 
 /* @source 0x801E3EF4
  * @behavior Adds 32 to 16-bit panel x; signed results above 17 clamp to 17 and clear state.
@@ -234,7 +234,7 @@ PANEL_RETREAT_X(retreatPanelNeg150C, -0x96)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_X(statePanelXTo17, 17)
+PANEL_ADVANCE_X(advancePanelXTo172, 17)
 
 /* @source 0x801E4278
  * @behavior subtracts 0x20 from the panel task x position, clamps to min -120, and
@@ -261,7 +261,7 @@ PANEL_ADVANCE_X(advancePanelXTo100, 0x64)
  * @match 100.00
  * @residual none
  */
-PANEL_RETREAT_X_CLAMP(retreatXTo17B, 0x11)
+PANEL_RETREAT_X_CLAMP(retreatPanelXTo172, 0x11)
 
 /* @source 0x801E438C
  * @behavior Adds 32 to 16-bit panel x; signed results above 320 clamp to 320 and clear state.
@@ -269,7 +269,7 @@ PANEL_RETREAT_X_CLAMP(retreatXTo17B, 0x11)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_X(advancePanel320E, 320)
+PANEL_ADVANCE_X(advancePanelXClamp5, 320)
 
 /* @source 0x801E43CC
  * @behavior subtracts 0x20 from the panel task x position, clamps to max 0x8C, and
@@ -303,7 +303,7 @@ PANEL_RETREAT_FIELD6(retreatPanelField6To128, 0x10, 0x80)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_X(advancePanel320F, 320)
+PANEL_ADVANCE_X(advancePanelXClamp6, 320)
 
 /* @source 0x801E4580
  * @behavior subtracts 0x20 from the panel task x position, clamps to max 0xD2, and

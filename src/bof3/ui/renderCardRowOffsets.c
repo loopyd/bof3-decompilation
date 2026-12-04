@@ -7,7 +7,7 @@ extern void func_801D2CF8(s16 x, s16 y, u8 tile);
 
 /* @source 0x801D2794
  * @behavior Draws cardRow slots through func_801D2CF8, the card-tile blitter
- *           the sibling drawThreeCardRow uses, at the left edges 0x10, 0x30,
+ *           the sibling drawCardSlotRow uses, at the left edges 0x10, 0x30,
  *           0x50 and so on, each tile 0x20 by 0x28. Slot i carries byte i of
  *           the card-id run at 0x801DB080 while i is below faceUpCount and the
  *           0xFF back id from that slot on. Its row coordinate is 0x6C except

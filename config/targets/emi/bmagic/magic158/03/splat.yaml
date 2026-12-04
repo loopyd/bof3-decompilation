@@ -33,7 +33,7 @@ segments:
     - func_801EED04
   - - 656
     - asm
-    - func_801EEE90
+    - forwardBattleIdleFlag
   - - 752
     - c
     - callStateTablef784
@@ -60,8 +60,8 @@ segments:
     - '@source: src/bof3/bmagic/renderFlatWedgesRadii.c'
   - - 2824
     - c
-    - reserveFirstFreeRecord
-    - '@source: src/bof3/bmagic/reserveFirstFreeRecord3.c'
+    - reserveFreeRecord
+    - '@source: src/bof3/bmagic/reserveFreeRecord.c'
   - - 2924
     - textbin
     - D_801EF76C

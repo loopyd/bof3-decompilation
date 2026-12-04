@@ -30,8 +30,8 @@ segments:
   subsegments:
   - - 24
     - c
-    - callWorkByte1Handler20
-    - '@source: src/bof3/bmagic/callWorkByte1Handler20.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep7.c'
     - '@behavior: Dispatches one frame of the overlay work handler: reads the work object pointer at scratchpad cell 0x1F800044, copies the five code pointers at 0x801EEC04 into a local array, and invokes the entry selected by the work record byte at offset 1. Takes no arguments and returns nothing.'
   - - 136
     - c
@@ -40,11 +40,11 @@ segments:
     - '@behavior: Entry 0 of the five code pointers at 0x801EEC04, which the dispatcher at 0x801EEC18 invokes with work byte 1 as the index, so no jal word in this payload names it. Copies record byte 8 and words 0x34, 0x38 and 0x3C of the record published by cell 0x801EB4E0 into the work object, claims one queued action slot through the allocator 0x801E590C with the arguments 1 and 0x1C, clears that slot byte 1 and publishes the scratchpad work pointer 0x1F800044 into the slot word 0x74, then sets work byte 0xB to 1 and increments work byte 1, selecting entry 1 of the same run for the next dispatch. Takes no arguments, returns nothing, and its 0x18-byte frame keeps only the return address at 0x10.'
   - - 336
     - asm
-    - func_801EED50
+    - stateGradeRingEmit
   - - 2124
     - c
-    - decrementByteResetZero
-    - '@source: src/bof3/bmagic/decrementByteResetZero.c'
+    - decrementWorkReloadAdvance
+    - '@source: src/bof3/bmagic/decrementWorkReloadAdvance.c'
   - - 2216
     - c
     - renderTilePrimitivesPad
@@ -52,7 +52,7 @@ segments:
     - '@behavior: Frame step of this overlay''s leading handler run and entry 3 of the five code pointers at 0x801EEC04 that the dispatcher at 0x801EEC18 indexes with work byte 1, so no jal word names it. Calls the overlay drawing helper at 0x801EF55C with no arguments, then reads the shared pad-state halfword at 0x80145AA8 and, only while it is nonzero, stores the literal 4 into work byte 1 through one read of the scratchpad work pointer cell 0x1F800044, selecting entry 4 (0x801EF4EC) of the same run on the next dispatch. Takes no arguments, returns nothing, and its 0x18-byte frame keeps only the return address at 0x10.'
   - - 2284
     - asm
-    - func_801EF4EC
+    - stateRampTilesRelease
   - - 2396
     - asm
     - renderTilePrimitives
@@ -66,15 +66,15 @@ segments:
     - '@source: src/bof3/bmagic/magic06803DispatchTables.c'
   - - 3012
     - c
-    - copyWordTripletHelpers
-    - '@source: src/bof3/bmagic/copyWordTripletHelpers.c'
+    - copyRecordArmCounters
+    - '@source: src/bof3/bmagic/copyRecordArmCounters.c'
   - - 3204
     - asm
-    - func_801EF884
+    - renderTintQuadCountdown
   - - 3336
     - c
-    - decrementResetInvokeZero
-    - '@source: src/bof3/bmagic/decrementResetInvokeZero.c'
+    - stateCountdownSelectInvoke
+    - '@source: src/bof3/bmagic/stateCountdownSelectInvoke.c'
     - '@behavior: Step handler published by entry 3 of this overlay''s byte-1 handler run at 0x801EFCC8 and entry 2 of its byte-2 run at 0x801EFCCC, so no jal in this payload names it. Decrements work byte 0x9 at byte width and tests the stored value; when that countdown reaches zero it stores 0xF back into byte 0x9 and decrements work byte 0xA the same way, then calls the main-executable helper 0x8015D71C with 0x100 and decrements work byte 2 while byte 0xA stays nonzero, or calls that helper with 0x101, stores 0xC into work byte 0xB and increments work byte 2 when it also reaches zero. Takes no arguments, returns nothing, and its 0x18-byte frame only keeps the return address at 0x10.'
   - - 3536
     - c
@@ -82,11 +82,11 @@ segments:
     - '@source: src/bof3/bmagic/decrementAfterHelpersGlobal.c'
   - - 3656
     - asm
-    - func_801EFA48
+    - renderTintTexturedQuad
   - - 4072
     - c
-    - renderProjectTransform
-    - '@source: src/bof3/bmagic/renderProjectTransform.c'
+    - renderWorkObjectMatrix
+    - '@source: src/bof3/bmagic/renderWorkObjectMatrix4.c'
     - '@behavior: Reads the work record pointer at scratchpad cell 0x1F800044 once, zeroes a halfword triplet in ascending element order, and fills a position triplet from work words 0x34 and 0x38 shifted right nine and biased by minus 0x4000 plus half the negated signed halfword 0x3E of the same record. RotTrans projects that triplet into the translation field of a 0x20-byte scratch matrix with a flag word beside it, RotMatrix turns the zeroed triplet into the matrix rotation, MulMatrix2 composes the shared matrix at 0x801492E8 under it, and SetRotMatrix with SetTransMatrix publish it. Takes no arguments, returns nothing, and the 0x50-byte frame keeps $ra at 0x4C and $s0 at 0x48. No jal word in this payload names it.'
   - - 4248
     - textbin

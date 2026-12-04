@@ -47,9 +47,9 @@ s32 GetGraphType(void);
 /* @source 0x801EF580
  * @behavior Translucent radial fan of this overlay's work-byte-2 handler group.
  *           Its only in-image caller is the draw branch of
- *           callByte2ProjectDraw2,
+ *           callProjectDrawPop,
  *           which has just installed the work record transform with
- *           renderProjectTransform2
+ *           renderWorkObjectMatrix
  *           and pops the GTE matrix stack after the call, so the fan is drawn
  *           under that matrix. It reads no incoming register, takes no
  *           arguments and returns nothing.

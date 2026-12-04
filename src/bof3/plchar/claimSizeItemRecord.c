@@ -51,7 +51,7 @@ u8 func_8019601C(void);
  * in-image call sites are the three claims of this body, which pass 0 or 1 in
  * the first argument register.
  */
-void claimStoreDistanceRecord(
+void claimRecordDistance(
     u8 state, s16 x, s16 y);
 
 /* Local name helper of the shared EXE image, outside this payload: it answers
@@ -169,7 +169,7 @@ u8 claimSizeItemRecord(
   if (code == 0xF2) {
     index = func_8019601C();
     if (index != 0xFF) {
-      claimStoreDistanceRecord(
+      claimRecordDistance(
           0, col, row);
       roll = rand() & 0xF;
       if (roll >= 0xD) {
@@ -183,7 +183,7 @@ u8 claimSizeItemRecord(
           }
         }
         func_801B5E58(size);
-        claimStoreDistanceRecord(
+        claimRecordDistance(
             1, x, y);
       }
       D_1F800044[0xB] = 1;
@@ -191,7 +191,7 @@ u8 claimSizeItemRecord(
     func_801553B8(x, y);
     return 1;
   } else if (code == 0xF8) {
-    claimStoreDistanceRecord(
+    claimRecordDistance(
         0, col, row);
     name = func_80165D48(0, 0x56);
     for (i = 0; i < 12; i++) {

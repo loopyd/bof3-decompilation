@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
@@ -17,7 +17,7 @@ extern u8 D_801EC2E4; /* @source 0x801EC2E4 @kind unknown */
  * load before the 0x18-byte frame is created and, only when that byte is zero,
  * raises bit 0x4 of the shared battle global halfword at 0x801462E8 with an
  * unsigned halfword read-modify-write and then invokes the shared helper
- * func_801E5988. The halfword address stays in one register across the
+ * clearQueuedSlotBytes. The halfword address stays in one register across the
  * read-modify-write, so it is written through a local pointer, and the frame
  * only keeps $ra across the helper call. It takes no arguments, returns
  * nothing and writes no other state. Its address is the third word (index 2)
@@ -33,6 +33,6 @@ void stateRaiseFlagGate(void) {
     volatile u16 *flags = &D_801462E8;
 
     *flags |= 4;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

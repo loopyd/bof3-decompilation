@@ -30,14 +30,14 @@ segments:
   subsegments:
   - - 68
     - asm
-    - func_801EEC44
+    - callStepDrawEndpoints
   - - 416
     - asm
     - func_801EEDA0
   - - 644
     - c
-    - incrementByteClear
-    - '@source: src/bof3/bmagic/incrementByteClear.c'
+    - incrementCounterAdvanceClear
+    - '@source: src/bof3/bmagic/incrementCounterAdvanceClear.c'
     - '@behavior: Increment work byte A at byte width, and once it reaches 0x21 advance state byte 1 and clear the byte-9 countdown.'
   - - 740
     - c
@@ -46,22 +46,22 @@ segments:
     - '@behavior: Increment work byte 9 at byte width, and once it reaches 0x21 advance state byte 1 and clear that byte-9 countdown.'
   - - 836
     - asm
-    - func_801EEF44
+    - stateCountdownSeedSlot
   - - 1020
     - c
-    - decrementZeroOtherwise
-    - '@source: src/bof3/bmagic/decrementZeroOtherwise.c'
+    - stateCountdownRedrawTile
+    - '@source: src/bof3/bmagic/stateCountdownRedrawTile.c'
     - '@behavior: Decrement work byte 9, advance state byte 1 on zero, otherwise call helper at 0x801F0FBC.'
   - - 1120
     - c
-    - decrementByteSetZero
-    - '@source: src/bof3/bmagic/decrementByteSetZero.c'
+    - stateCountdownAdvanceReload
+    - '@source: src/bof3/bmagic/stateCountdownAdvanceReload.c'
   - - 1212
     - asm
-    - func_801EF0BC
+    - stateCountdownRaiseFlag
   - - 1320
     - c
-    - renderEightScaledEndpoint
+    - renderEdgeTriangleRing
     # @source 0x801EF128
     # @behavior Draw eight scaled-endpoint triangles, submit packets and restore the matrix.
   - - 1664
@@ -80,10 +80,10 @@ segments:
     - '@source: src/bof3/bmagic/magic11403DispatchTables.c'
   - - 3068
     - asm
-    - func_801EF7FC
+    - stateSeedQuadMotion
   - - 3264
     - asm
-    - func_801EF8C0
+    - statePublishQuadSlots
   - - 3712
     - c
     - renderGouraudQuadOffsets
@@ -106,15 +106,15 @@ segments:
     - '@behavior: Subtract 5 from work word 20, call 0x800A9610 at word 14 equal to 0x30, then add 2 and set byte B and advance byte 2 at 0xC0.'
   - - 5040
     - c
-    - decrementWorkZero
-    - '@source: src/bof3/bmagic/decrementWorkZero.c'
+    - stateCountdownOffsetInvoke
+    - '@source: src/bof3/bmagic/stateCountdownOffsetInvoke.c'
     - '@behavior: Decrement work byte 9, subtract 5 from work word 0x20 and add 2 to work word 0x14, then call 0x801E5988 if the decremented byte is zero.'
   - - 5124
     - asm
     - renderTexturedQuadPacket
   - - 6356
     - asm
-    - func_801F04D4
+    - renderTexturedQuadTrail
   - - 7484
     - asm
     - renderGouraudQuadPacket

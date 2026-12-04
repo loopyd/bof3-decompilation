@@ -30,29 +30,29 @@ segments:
   subsegments:
   - - 24
     - c
-    - callWorkByte1Handler25
-    - '@source: src/bof3/bmagic/callWorkByte1Handler25.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep8.c'
   - - 136
     - c
-    - statePoseNineSlots
-    - '@source: src/bof3/bmagic/statePoseNineSlots.c'
+    - setupPoseActionSlots
+    - '@source: src/bof3/bmagic/setupPoseActionSlots.c'
     - '@behavior: Seed work pose, submit record, queue nine action slots and advance work byte 1.'
   - - 624
     - asm
-    - func_801EEE70
+    - stateCounterRecordDecrement
   - - 920
     - c
-    - stateIncrementByteNonzero
-    - '@source: src/bof3/bmagic/stateIncrementByteNonzero.c'
+    - stateFlagCountdownAdvance
+    - '@source: src/bof3/bmagic/stateFlagCountdownAdvance.c'
     - '@behavior: On work byte 0xB non-zero, store 8 into work byte 9 and advance work byte 1.'
   - - 988
     - c
-    - incrementCountersDecrementZero2
-    - '@source: src/bof3/bmagic/incrementCountersDecrementZero2.c'
+    - stateCounterRecordAdvance
+    - '@source: src/bof3/bmagic/stateCounterRecordAdvance5.c'
     - '@behavior: Increment the counter triple of the 12-byte record work byte 0xA selects, count down work byte 9 and advance work byte 1 when it reaches zero.'
   - - 1260
     - asm
-    - func_801EF0EC
+    - stateRaiseFlagCall
   - - 1388
     - c
     - callStateTable0994
@@ -72,26 +72,26 @@ segments:
     - '@behavior: Seed random work byte B, clear bytes 9 and A, copy record triplet, and advance work byte 2.'
   - - 1908
     - asm
-    - func_801EF374
+    - stateRecordIndexStride
   - - 2020
     - c
-    - incrementByteDecrementZero
-    - '@source: src/bof3/bmagic/incrementByteDecrementZero.c'
+    - stateCountdownExpireAdvance
+    - '@source: src/bof3/bmagic/stateCountdownExpireAdvance.c'
   - - 2124
     - asm
-    - func_801EF44C
+    - stateRecordIndexCountdown
   - - 2244
     - asm
-    - func_801EF4C4
+    - callFanPopActive
   - - 2388
     - asm
-    - func_801EF554
+    - reseedScratchRotationPhase
   - - 2644
     - asm
-    - func_801EF654
+    - statePhaseRampCountdown
   - - 2756
     - asm
-    - func_801EF6C4
+    - incrementProjectCountDown2
   - - 3032
     - c
     - incrementCountDownSource
@@ -99,7 +99,7 @@ segments:
     - '@behavior: Project the work position pair at radius 40, count down byte A, then advance source byte B and call 0x801E5988 when zero.'
   - - 3312
     - asm
-    - func_801EF8F0
+    - renderJitteredQuadRibbon
   - - 5128
     - c
     - callHandlerPopActive
@@ -107,10 +107,10 @@ segments:
     - '@behavior: Dispatch work byte 2, call the shared helper, then call 0x801EF1B0, 0x801F043C, 0x801F070C and PopMatrix when active.'
   - - 5264
     - asm
-    - func_801F0090
+    - reseedScratchRotationOffset
   - - 5548
     - asm
-    - func_801F01AC
+    - stateRampCountdownAdvance
   - - 5632
     - c
     - incrementProjectCountDown
@@ -123,10 +123,10 @@ segments:
     - '@behavior: Increment work byte B and word 0x0C, project position words 0x34 and 0x38 at radius 24, subtract two from byte A, then advance source byte B and call 0x801E5988 when byte A re-reads zero.'
   - - 6204
     - asm
-    - func_801F043C
+    - renderGouraudBandOver
   - - 6924
     - asm
-    - func_801F070C
+    - renderFanTintedJittered
   - - 7572
     - textbin
     - workByte1HandlerTable

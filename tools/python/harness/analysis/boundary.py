@@ -217,10 +217,18 @@ def collect_boundaries(
                             for i in range(0, min(len(chunk) - len(chunk) % 4, 64), 4)
                         ],
                     }
+                explicit_candidate = (
+                    addresses is not None
+                    and symbol.address in addresses
+                    and identity is not None
+                    and not any(d["kind"] == "prototype" for d in decls)
+                )
                 if (
-                    conflict
-                    and boundary.kind == "asm"
-                    and reasons == ["reviewed_range"]
+                    boundary.kind == "asm"
+                    and (
+                        (conflict and reasons == ["reviewed_range"])
+                        or explicit_candidate
+                    )
                     and not row["source_claims"]
                     and not any(d["diagnostic"] for d in decls)
                 ):
@@ -238,7 +246,7 @@ def collect_boundaries(
                 elif probe:
                     row["probe"] = {
                         "status": "unsupported",
-                        "reason": "requires an unclaimed asm range with no competing prototype/mapped entry",
+                        "reason": "requires an explicitly selected finite unclaimed asm range without a competing prototype, or a declaration-conflict candidate",
                     }
             elif probe:
                 row["probe"] = {

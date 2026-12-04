@@ -20,7 +20,7 @@ void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2) {
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
 
   primitive = (SPRT*)g_PrimCursor;
   SetSprt(primitive);
@@ -36,5 +36,5 @@ void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2) {
   primitive->u0 = D_801F513C[index + 2];
   primitive->v0 = D_801F513C[index + 3];
 
-  func_8014E5A0(1, 0x14);
+  appendRenderPrim(1, 0x14);
 }

@@ -19,6 +19,7 @@ sources = [
     "src/bof3/world/queueFrontEndMode.c",
 ]
 support_sources = [
+    "src/bof3/support/world02_area085_13_symbols.c",
     "src/bof3/world/stateWorkByte6Clear.c",
     "src/bof3/world/area08513DispatchTables.c",
     "src/bof3/world/callHelperWithWork.c",

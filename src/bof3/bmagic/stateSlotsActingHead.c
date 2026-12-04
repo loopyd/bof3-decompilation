@@ -53,7 +53,7 @@ extern u8 D_80145988; /* @source 0x80145988 @kind data */
 /* Action-slot allocator of the shared main executable at 0x801E590C. This body
  * claims with class 1 and mode 0x4B and uses the zero-extended low byte of the
  * answer as the slot index; it never tests a no-free-entry code. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* The 0x74-byte work head this body copies out of an enemy record: 29 words,
  * which the original moves as seven 16-byte chunks plus one trailing word. */
@@ -69,7 +69,7 @@ typedef struct BmagicMagic13703QueuedRecordHead {
  *           payload names this body. It clears work byte 0xB, sets work byte 9
  *           to 0x18 and increments work byte 1 at byte width, which advances
  *           that dispatcher to entry 1. It then claims two action slots through
- *           the shared allocator func_801E590C(1, 0x4B), takes the
+ *           the shared allocator claimFreeActionSlot(1, 0x4B), takes the
  *           zero-extended low byte of each answer as the index of the
  *           0x78-byte-stride slot store at 0x801EC330 without testing a failure
  *           code, publishes the scratchpad work-object pointer read from the
@@ -145,7 +145,7 @@ void stateSlotsActingHead(
   g_battle_work[9] = 0x18;
   g_battle_work[1]++;
 
-  slot = (u8)func_801E590C(1u, 0x4Bu);
+  slot = (u8)claimFreeActionSlot(1u, 0x4Bu);
   offset = slot * 0x78u;
   published = g_battle_work;
   D_801EC331[offset] = 0;
@@ -154,7 +154,7 @@ void stateSlotsActingHead(
   D_801EC338[offset] = rec[8];
   g_battle_work[0xB]++;
 
-  slot = (u8)func_801E590C(1u, 0x4Bu);
+  slot = (u8)claimFreeActionSlot(1u, 0x4Bu);
   offset = slot * 0x78u;
   publishedSecond = g_battle_work;
   D_801EC331[offset] = 1;
@@ -171,7 +171,7 @@ void stateSlotsActingHead(
     enemy = D_80146374;
     enemy -= 3;
     if (D_801EB720[enemy * 0x118] == 0x29) {
-      slot = (u8)func_801E590C(1u, 0x4Bu);
+      slot = (u8)claimFreeActionSlot(1u, 0x4Bu);
       enemy = D_80146374;
       enemy -= 3;
       *(BmagicMagic13703QueuedRecordHead *)(D_801EC330 + slot * 0x78u) =

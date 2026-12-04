@@ -45,13 +45,13 @@ segments:
     - func_801F7A9C
   - - 4144
     - c
-    - noopInertHandler
+    - noopHandler
   - - 4152
     - asm
     - func_801F7C38
   - - 5224
     - c
-    - noopInertHandler2
+    - noopHandler2
   - - 5232
     - c
     - runSelectorContextsRelease
@@ -293,7 +293,7 @@ segments:
       chain.'
   - - 17640
     - c
-    - noopInertHandler3
+    - noopHandler3
   - - 17648
     - c
     - runCueBankRelease
@@ -319,7 +319,7 @@ segments:
       shared helper func_801A78F8. Slots 2, 3 and 4 fall to the epilogue.'
   - - 18168
     - c
-    - noopInertHandler4
+    - noopHandler4
   - - 18176
     - c
     - stateFlagQueueReturn
@@ -449,7 +449,7 @@ segments:
     - callRecordCallbackTable
   - - 25796
     - c
-    - noopInertHandler5
+    - noopHandler5
   - - 25804
     - c
     - stateSharedRequestPrimary
@@ -458,7 +458,7 @@ segments:
     - requestState11Sub2
   - - 25948
     - c
-    - noopInertHandler6
+    - noopHandler6
   - - 25956
     - c
     - waitToggleRequestPrimary
@@ -473,7 +473,7 @@ segments:
     - stateSetByte102
   - - 26236
     - c
-    - stateSetByte101Twice
+    - stateSetByte1012
   - - 26256
     - c
     - stateFlag
@@ -503,7 +503,7 @@ segments:
     - stateClearProgress
   - - 26852
     - c
-    - noopInertHandler7
+    - noopHandler7
   - - 26860
     - c
     - stateBytesRequestPrimary
@@ -530,7 +530,7 @@ segments:
     - requestPrimarySubstate5
   - - 27380
     - c
-    - zeroResultAccessor
+    - noopStub
   - - 27388
     - c
     - stateSkillAfterAbility
@@ -539,10 +539,10 @@ segments:
     - func_801FD780
   - - 30072
     - c
-    - callHelperArg4Constant
+    - callHelperArg4Solo
   - - 30104
     - c
-    - callHelperArgPair
+    - callHelperArg4Pair
   - - 30144
     - c
     - stateIndexedBitsTwice

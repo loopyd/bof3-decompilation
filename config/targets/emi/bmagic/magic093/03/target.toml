@@ -8,26 +8,27 @@ splat = "config/targets/emi/bmagic/magic093/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/callByte1Publish.c",
-    "src/bof3/bmagic/workDecrementByte.c",
-    "src/bof3/bmagic/decrementGlobalBytesZero.c",
+    "src/bof3/bmagic/callPoolRecordStep2.c",
+    "src/bof3/bmagic/stateCountdownSubstepAdvance.c",
+    "src/bof3/bmagic/stateCountdownExpireWork.c",
     "src/bof3/bmagic/stateCountdownGlobalCall.c",
     "src/bof3/bmagic/raiseFlagInvokeHelper.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/renderSixteenFanRadius.c",
-    "src/bof3/bmagic/renderProjectTransform3.c",
+    "src/bof3/support/bmagic_magic093_03_symbols.c",
+    "src/bof3/bmagic/renderSampledRadiusFan.c",
+    "src/bof3/bmagic/renderWorkObjectMatrix7.c",
     "src/bof3/bmagic/forwardSubmitSelectedGlobal.c",
     "src/bof3/bmagic/checkDownRandomizePosition.c",
     "src/bof3/bmagic/stateRandomRadiusProject.c",
     "src/bof3/bmagic/projectPositionPairAngle.c",
     "src/bof3/bmagic/callHandlerInvokeHelpers.c",
-    "src/bof3/bmagic/incrementDecrementBytesZero.c",
+    "src/bof3/bmagic/stateAdvanceCountdownClear.c",
     "src/bof3/bmagic/resourceReserveFreeRecord7.c",
-    "src/bof3/bmagic/stateClearWorkBytes4.c",
+    "src/bof3/bmagic/stateClearWorkHead9.c",
     "src/bof3/support/magic093_03_psyq.c",
     "src/bof3/bmagic/magic09303DispatchTables.c",
-    "src/bof3/bmagic/workByte9Advance.c",
-    "src/bof3/bmagic/stateIncrementOnEight.c",
+    "src/bof3/bmagic/stateSubstepRampAdvance4.c",
+    "src/bof3/bmagic/stateRecordGatedAdvance.c",
 ]
 psyq_source = "src/bof3/support/magic093_03_psyq.c"

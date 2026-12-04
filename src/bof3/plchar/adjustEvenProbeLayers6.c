@@ -48,7 +48,7 @@ extern s32 D_80181BC0;
  * a plain `jal` with nothing set up in the argument registers, so it takes no
  * arguments, and it masks the answer to a byte before the branch.
  */
-u8 checkProjectedAgainstCode2(
+u8 checkProjectedMapCode(
     void);
 
 /* Screen-space position routine of the shared EXE image, outside this payload:
@@ -147,10 +147,10 @@ void adjustEvenProbeLayers6(
 
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (checkProjectedAgainstCode2() ==
+    if (checkProjectedMapCode() ==
         0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (checkProjectedAgainstCode2() ==
+      if (checkProjectedMapCode() ==
           0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }

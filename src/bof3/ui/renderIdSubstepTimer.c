@@ -9,7 +9,7 @@
  *           presses the pad or when the action 8/10 phase timer runs out.
  *           Actions 1, 3, 4, 6, 7 and 0x0B, and every action outside 1
  *           through 0x0B, publish the icon handle through the shared tail:
- *           the shop panel strip through drawShopPanelFrame with the fixed panel
+ *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank
  *           byte D_80144952, then the texture row 0x1C at row 0x16 through
  *           func_8014F800 with func_801502D0(handle + 0x85) as the fifth
@@ -96,7 +96,7 @@ void renderIdSubstepTimer(void) {
     iconHandle = 6;
     break;
   case 5:
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     nextSubstep = 8;
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x97));
     drawShopValuePanel(0x62, 0x4C, D_801E60F8, D_8018E260, 1);
@@ -115,7 +115,7 @@ void renderIdSubstepTimer(void) {
     iconHandle = 8;
     break;
   case 8:
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     nextSubstep = 0xB;
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x8F));
     func_801D67B0(0x20, 0x30, 0);
@@ -123,7 +123,7 @@ void renderIdSubstepTimer(void) {
     D_801E6110 = 1;
     break;
   case 9:
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     nextSubstep = 8;
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x95));
     drawShopValuePanel(0x62, 0x4C, D_801E60F8, D_8018E260, 1);
@@ -136,7 +136,7 @@ void renderIdSubstepTimer(void) {
     D_801E60AD = 0xFF;
     break;
   case 10:
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     nextSubstep = 0xB;
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x96));
     func_801D67B0(0x20, 0x30, 0);
@@ -144,7 +144,7 @@ void renderIdSubstepTimer(void) {
     D_801E6110 = 1;
     break;
   case 11:
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     nextSubstep = 8;
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x8B));
     func_801D67B0(0x20, 0x30, 0);
@@ -154,7 +154,7 @@ void renderIdSubstepTimer(void) {
     break;
   }
   if (iconHandle != 0) {
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(iconHandle + 0x85));
   }
   if (D_80145AA8 == 0) {

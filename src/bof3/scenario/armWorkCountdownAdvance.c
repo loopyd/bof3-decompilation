@@ -5,7 +5,7 @@
  * it with `lbu` and re-arms the work object only while it is not yet 2. */
 extern u8 D_80143BB0;
 
-void func_801F7484(void);
+void renderFullscreenColorTile2(void);
 void stateIndexedBaseService(
     void);
 
@@ -21,7 +21,7 @@ void stateIndexedBaseService(
  * $v1,0x1F80` / `lw $v1,0x44($v1)`), store the countdown 0x1E into the object's
  * byte 0x09 (`addiu $v0,$zero,0x1E` / `sb $v0,0x9($v1)`), read that same cell a
  * second time the same way and store 2 into the object's byte 0x01.
- * Both arms rejoin at the two overlay helper calls func_801F7484 and
+ * Both arms rejoin at the two overlay helper calls renderFullscreenColorTile2 and
  * stateIndexedBaseService,
  * made in that order with no arguments and with any result
  * discarded, so the pair runs on every call; their jal delay slots stay nops.
@@ -43,6 +43,6 @@ void armWorkCountdownAdvance(void) {
     work[9] = 0x1E;
     PSX_REF(u8 *, SPAD_BASE + slot_offset)[1] = 2;
   }
-  func_801F7484();
+  renderFullscreenColorTile2();
   stateIndexedBaseService();
 }

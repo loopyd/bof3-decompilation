@@ -40,13 +40,13 @@ segments:
     - '@behavior: Entry 0 of the per-frame handler table at 0x801FCF24; claims two 0x98-byte work records through func_8015CA48 identifiers stored at cursor bytes 3 and 4 of the scratchpad work object at 0x1F800044, releases the first record when the second identifier is 0xFF, activates both through func_801A65A0 with the shared 16-byte entry at 0x801FCF30 while publishing each identifier as the halfword at 0x1F800000 and requesting resource 0x61 with mode 0xC, spreads the two records apart by adding 0x1000 to the first 0x34 word and subtracting 0x1000 from its 0x38 word while giving the second record the mirrored steps, sets their 0x20 flag bit, clears their 0x5C byte, submits both through func_8019651C with the 0xF mask and mode 1, and finally sets cursor byte 9 to 4 and cursor byte 1 to 1.'
   - - 1632
     - c
-    - tickCountdownTwoBytes
-    - '@source: src/bof3/scenario/tickCountdownTwoBytes.c'
+    - tickCountdownRecordClear
+    - '@source: src/bof3/scenario/tickCountdownRecordClear.c'
     - '@behavior: Ticks work byte 9 with flag bit 0x40 set; at zero clears that bit and two selected record lead bytes, then sets work byte 1 to 2.'
   - - 1844
     - c
-    - submitSelectedRecords
-    - '@source: src/bof3/scenario/submitSelectedRecords.c'
+    - submitWorkRecordPair
+    - '@source: src/bof3/scenario/submitWorkRecordPair.c'
     - '@behavior: Submits the 0x98-byte work records at 0x80146888 selected by work bytes 3 and 4 through func_80196718, then clears the scratchpad work-area header through func_80196070.'
   - - 1980
     - c
@@ -70,8 +70,8 @@ segments:
     - '@behavior: Ticks work byte 9 while setting selected record bit 0x40; at zero clears that bit and two selected record lead bytes, then sets work byte 1 to 2.'
   - - 3604
     - c
-    - submitTwoSelectedRecords
-    - '@source: src/bof3/scenario/submitTwoSelectedRecords.c'
+    - submitWorkRecordPair2
+    - '@source: src/bof3/scenario/submitWorkRecordPair2.c'
     - '@behavior: Entry 2 of the work-byte-1 handler table at 0x801FCF50; submits the 0x98-byte record at 0x80146888 selected by work byte 3 and then the record selected by work byte 4 through func_80196718, reloading the scratchpad work pointer from 0x1F800044 for each index, then clears the scratchpad work-area header through func_80196070.'
   - - 3740
     - c
@@ -98,8 +98,8 @@ segments:
     - '@behavior: Calls two local helpers with work plus 0x0C, decrements work byte 9, and reloads 128 and advances work byte 1 at zero.'
   - - 4320
     - c
-    - tickCountdownHalfwords
-    - '@source: src/bof3/scenario/tickCountdownHalfwords.c'
+    - tickCountdownSubtractAngles
+    - '@source: src/bof3/scenario/tickCountdownSubtractAngles.c'
     - '@behavior: Calls two local helpers, subtracts 8 and 64 from captured work halfwords 0x5A and 0x5C, and ticks byte 9; at zero advances work byte 1.'
   - - 4480
     - c
@@ -114,8 +114,8 @@ segments:
     - queueAdvanceWork
   - - 4716
     - c
-    - claimFiveEndRecords
-    - '@source: src/bof3/scenario/claimFiveEndRecords.c'
+    - claimWorkRecordSlots
+    - '@source: src/bof3/scenario/claimWorkRecordSlots.c'
     - '@behavior: Claims five front-end records into the five record-pointer slots at offset 0x0C of the work object published at scratchpad cell 0x1F800044, one record index per iteration from func_8019601C with 0xFF skipping the slot, seeds each claimed row of the 0x74-byte front-end record table at 0x80143FC8 and then advances work byte 0x01.'
   - - 4996
     - c
@@ -129,8 +129,8 @@ segments:
     - '@behavior: Publishes the four 16-byte corner vertex records the following emitter fans two translucent Gouraud triangles over: it arms one scratch rotation matrix from work halfwords 0x5A and 0x5C, walks the corner offsets (0, 0), (x, y), (x, 0) and (x, -y) built from the cosine and sine samples of work halfword 0x58 scaled by work halfword 0x5E and shifted up by 4, transforms each through that matrix and adds it to the work position triple at 0x0C/0x10/0x14, storing the x and y sums as plain words and the transformed z shifted up by 8.'
   - - 5488
     - c
-    - renderTranslucentTrianglesFour
-    - '@source: src/bof3/scenario/renderTranslucentTrianglesFour.c'
+    - renderTranslucentGouraudQuad
+    - '@source: src/bof3/scenario/renderTranslucentGouraudQuad.c'
     - '@behavior: Arms the overlay emitter with GetTPage(0, 1, 0x3C0, 0), SetDrawMode on the g_PrimCursor packet with dfe 0 and dtd 1, a 0xC-byte DR_MODE queued under OT slot 1 through func_8014E5A0 and the 0x20-byte sort scratch filled by func_801AFE18, then draws the work object Gouraud quad as two 0x1C-byte POLY_G3 triangles through 0x801F8200 over the records indexed 0, 1, 2 and 0, 3, 2 with vertex colours 0x40, 0, 0x80.'
   - - 5632
     - c
@@ -165,8 +165,8 @@ segments:
     - '@behavior: Seeds the effect-rectangle record at work plus 0x0C (intensity 0x600, width and height 0x100, random halfwords 0x0E and 0x10, white colour bytes) then advances work byte 1.'
   - - 6460
     - c
-    - renderShrinkHalfwords
-    - '@source: src/bof3/scenario/renderShrinkHalfwords.c'
+    - renderShrinkRectAdvance
+    - '@source: src/bof3/scenario/renderShrinkRectAdvance.c'
     - '@behavior: Draws work then shrinks halfwords 0x12 and 0x14 and advances byte 1 when halfword 0x14 is negative.'
   - - 6620
     - c
@@ -204,8 +204,8 @@ segments:
     - func_801F88FC
   - - 8196
     - c
-    - renderThirtyCenterRim
-    - '@source: src/bof3/scenario/renderThirtyCenterRim.c'
+    - renderGouraudFanTriangles
+    - '@source: src/bof3/scenario/renderGouraudFanTriangles.c'
     - '@behavior: Emits 32 semi-transparent Gouraud triangles as one closed radial fan around the caller screen pair, arming the emitter with GetTPage(0, 1, 0x3C0, 0) and SetDrawMode, stamping each 0x1C-byte POLY_G3 with func_8017A97C and SetSemiTrans and linking it under OT slot 1, with the center vertex in the fourth argument colour and the two radius samples, 0x80 apart over a 0x1000 turn, in the fifth.'
   - - 8616
     - c
@@ -221,7 +221,7 @@ segments:
     - dispatchPrimaryStateHandler
   - - 10032
     - c
-    - noopPrimarySlot
+    - noopHandler
   - - 10040
     - asm
     - func_801F9338
@@ -259,13 +259,13 @@ segments:
     - '@behavior: Spawns the overlay object into a free work slot, placed at the position of the shared work record the argument selects. It asks the shared slot allocator func_8015CA48 for a free slot index and returns 0 when that index is 0xFF. Otherwise it resolves the 0x98-byte slot of 0x80146888 that the index scales, publishes that slot pointer both at the scratchpad cursor 0x1F800044 and at the shared copy 0x80146884, resets the slot through func_801A4AA8, requests entry 0x67 through func_8014DD3C and sets slot flag byte 0. The low byte of the argument then selects a 0x140-byte record of the shared work-record array, and only the two leading words of that record are consumed: the 0x34 word, biased by 0x8000, becomes slot word 0x34 and the 0x38 word becomes slot word 0x38, both mirrored into the slot words 0x80 and 0x84 while 0x88 is cleared. Slot halfword 0x3E receives the distance the shared helper func_8015477C computes from those two coordinates, slot byte 1 is set to state 4, bytes 2, 6 and 8 are cleared, slot halfword 0x8E is cleared, slot bytes 0x77 and 0x78 are set to 2 and slot halfwords 0x7C and 0x8C are cleared. It then hands a one-byte descriptor holding 0x88 to func_801A4990, raises flag bit 0x20 of the slot flag byte, clears the three signed tint channels 0x5D, 0x5E and 0x5F, sets the slot flags_5C byte to 1, calls func_801A4914 and returns 1.'
   - - 22452
     - c
-    - signedTableTwoHalfwords
-    - '@source: src/bof3/scenario/signedTableTwoHalfwords.c'
+    - stateAdvanceCameraPulse
+    - '@source: src/bof3/scenario/stateAdvanceCameraPulse.c'
     - '@behavior: Adds sixteen times a signed table step indexed by D_80146876 & 3 to halfwords at 0x80145ECE and 0x8014600E, rereading the table between wrapping stores.'
   - - 22544
     - c
-    - alternatingSignedTwoHalfwords
-    - '@source: src/bof3/scenario/alternatingSignedTwoHalfwords.c'
+    - stateAdvanceCameraToggle
+    - '@source: src/bof3/scenario/stateAdvanceCameraToggle.c'
     - '@behavior: Adds sixteen times a signed table step indexed by D_80146876 & 1 to halfwords at 0x80145ECE and 0x8014600E, rereading the table between wrapping stores.'
   - - 22636
     - c
@@ -289,8 +289,8 @@ segments:
     - stateFlagSetBit13
   - - 22948
     - c
-    - requestSubArmNibble
-    - '@source: src/bof3/scenario/requestSubArmNibble.c'
+    - requestFlagSubstateCountdown
+    - '@source: src/bof3/scenario/requestFlagSubstateCountdown.c'
   - - 23036
     - c
     - queueEndWaitTransition
@@ -298,11 +298,11 @@ segments:
     - '@behavior: Record-callback slot 5 at 0x801FD00C: marks shared selector id 1 through 0x80166180, queues front-end mode 0x2F through 0x80150224, latches the shared phase byte 0x80143BB0 to 2, hands the selection index byte 0x80145029 to 0x80161D20 and queues effect group 2 through 0x801636A0, then polls the main-EXE frontend-transition predicate 0x80163EA0, running 0x801992B8 and yielding one scheduler count through 0x8014B87C per zero pass, and finally hands 0x80145029 to 0x80161D74.'
   - - 23176
     - c
-    - noopCallbackSlot
+    - noopHandler2
   - - 23184
     - c
-    - stateStartSceneSix
-    - '@source: src/bof3/scenario/stateStartSceneSix.c'
+    - requestPrimarySequence
+    - '@source: src/bof3/scenario/requestPrimarySequence.c'
     - '@behavior: Slot 7 of the overlay nine-pointer handler table at 0x801FD00C selected by record byte 0x7A in the record dispatcher func_801FC46C; runs the shared front-end startup helper func_8015C088, then requests primary scene state 6 with a cleared sub-state (D_80146874 = 6, D_80146875 = 0) and returns 0.'
   - - 23236
     - c
@@ -312,7 +312,7 @@ segments:
     - c
     - dispatchRouteHandler
     - '@source: src/bof3/scenario/dispatchRouteHandler.c'
-    - '@behavior: Route dispatcher of this overlay: reads the shared unsigned route word D_80143F00 and, for routes 0x25/0x29/0x32/0x33/0x45/0x63, runs the matching overlay route handler (requestPrimaryQueueEnd, requestRoute29State3, requestRoute32FrontEnd, requestPrimaryPackedMatch, requestPrimaryFrontEnd, requestRoute63FrontEnd) with both incoming packed record words forwarded unchanged and returns that handler result sign-extended from its low byte (sll/sra 24); any other route value returns 0. The 0x18-byte frame only keeps $ra across the selected call, and the address is word 17 of the overlay 32-word code-pointer run at 0x801FCF84.'
+    - '@behavior: Route dispatcher of this overlay: reads the shared unsigned route word D_80143F00 and, for routes 0x25/0x29/0x32/0x33/0x45/0x63, runs the matching overlay route handler (requestPrimaryQueueEnd, requestPrimaryPackedState, requestRoute32FrontEnd, requestPrimaryPackedMatch, requestPrimaryFrontEnd, requestRoute63FrontEnd) with both incoming packed record words forwarded unchanged and returns that handler result sign-extended from its low byte (sll/sra 24); any other route value returns 0. The 0x18-byte frame only keeps $ra across the selected call, and the address is word 17 of the overlay 32-word code-pointer run at 0x801FCF84.'
   - - 23532
     - c
     - requestPrimaryPackedMatch
@@ -320,8 +320,8 @@ segments:
     - '@behavior: Route 0x33 handler of this overlay, reached from the route dispatcher at 0x801FC704 through jal 0x801FC7AC with both packed record words forwarded unchanged: it queries the shared scenario bank D_8014686C through func_8015B5D4(D_8014686C, 1) and returns 0 when that reports nonzero, then queries index 0; a nonzero answer is confirmed by a second index-0 query and the body then requires the first word high half in 3..4 and the second word equal to 0x40000 to request primary state 1, while a zero answer requires the first word high half in 2..4 and the second word equal to 0x60000 to request primary state 2. The request is the single store of the picked constant 1 or 2 into the shared handler-index byte D_80146874, which the overlay primary-state table is indexed by; every path returns 0.'
   - - 23724
     - c
-    - requestRoute29State3
-    - '@source: src/bof3/scenario/requestRoute29State3.c'
+    - requestPrimaryPackedState
+    - '@source: src/bof3/scenario/requestPrimaryPackedState.c'
     - '@behavior: Route 0x29 handler of this overlay, reached from the route dispatcher at 0x801FC704 through the jal at 0x801FC78C with both packed record words forwarded unchanged: it queries the shared scenario bank D_8014686C through func_8015B5D4(D_8014686C, 7) and returns 0 when that reports nonzero, then requires the second word high half in 7..8 and the first word equal to 0x5C0000; on that match it sets flag 7 of the same bank through func_8015B580(D_8014686C, 7), requests primary scene state 3 with sub-state 0xA (D_80146874 = 3, D_80146875 = 0xA) and returns 1 rather than queueing a front-end mode. No image word of this target holds 0x801FC8AC, so the dispatcher jal is its only reference.'
   - - 23876
     - c
@@ -363,8 +363,8 @@ segments:
     - '@behavior: Word 19 of the overlay 32-word code-pointer run at 0x801FCF84 forwards its two unsigned halfword coordinates with the single five-byte lookup record at 0x801FD030 (route key 0x63, coordinates 0x23 and 0x4F, flags 0x01, span count 1) and the length 1 to the resident helper func_801A7AD8, which matches that record against the shared route word D_80143F00 and the coordinate pair; a negative signed-byte answer returns -1 without touching any other state, otherwise it calls the indexed no-argument handler of the run at 0x801FD038 (0x801FCE18, 0x801FCE6C, 0x801FCEDC, 0x801FCEFC, of which only entry 0 is reachable with a single record) and answers the constant 1, discarding the handler result. It performs no stores of its own and its 0x18-byte frame only keeps $ra across the two calls.'
   - - 25112
     - c
-    - audioLatchPhaseTwo
-    - '@source: src/bof3/scenario/audioLatchPhaseTwo.c'
+    - stateLatchActionPhase
+    - '@source: src/bof3/scenario/stateLatchActionPhase.c'
     - '@behavior: Word 0 of the overlay four-word no-argument handler run at 0x801FD038 ({0x801FCE18, 0x801FCE6C, 0x801FCEDC, 0x801FCEFC}), which dispatchRoute63Lookup (0x801FCDB4) indexes with the signed-byte answer of the resident route lookup func_801A7AD8 and calls after its gate, discarding the handler answer; that pointer word is its only in-image reference and no jal or j word of the payload targets it, so it takes no arguments. It starts front-end action 0x19 through the shared action helper func_80150224, latches the shared front-end phase byte D_80143BB0 to 2, runs the shared front-end startup helper func_8015C088, then requests primary scene state 7 by storing 7 in the shared state byte D_80146874, clears the shared sub-state byte D_80146875 and arms the shared countdown D_80146876 with 0x1E (30), in the original store order 0x1E, then 7, then 0. It answers nothing: the body ends on jr $ra with no value setup, and the value 7 that remains in $v0 afterwards is the constant of that final store. The 84 bytes use a 0x18-byte frame that keeps only $ra across the two calls, every shared store re-materialises the 0x8014 page in $at on its own, and the zero store writes $zero directly, so all four stored values are literals.'
   - - 25196
     - c
@@ -373,7 +373,7 @@ segments:
     - '@behavior: Word 1 of the overlay four-word no-argument handler run at 0x801FD038 ({0x801FCE18, 0x801FCE6C, 0x801FCEDC, 0x801FCEFC}), which dispatchRoute63Lookup (0x801FCDB4) indexes with the signed-byte answer of the resident route lookup func_801A7AD8 and calls after its gate, discarding the handler answer; that pointer word is its only in-image reference and no jal or j word of the payload targets it, so it takes no arguments. It re-arms the overlay effect group for the ids 0, 1 and 2 through func_80166E88(0, 1, 2, 0), writes 0xFF into the six consecutive shared bytes D_80144F5A through D_80144F5F (both three-byte entries of the per-mode record run those cells begin), clears the shared live work-record count byte D_80146254 and finally runs the per-id effect teardown func_801C187C for id 0. It reads no memory of its own, consumes no result and returns nothing: the body ends on jr $ra with no value setup. The 112 bytes use a 0x18-byte frame that keeps only $ra at 0x10 across the two calls, the single 0xFF is materialised once in $v0 and reused by all six stores, every shared store re-materialises the 0x8014 page in $at on its own, the zero store writes $zero directly, and each zeroed call argument sits in its own jal delay slot, so all stored values are literals. The statement order comes from the sibling armEffectGroupInvalidateModeRecordEntriesClearCountAndResetEffectSlots0And1ScenarioScena0400_801FA0B4 (0x801FA0B4 of emi/scenario/scena04/00, recorded exact), whose body differs only in its second arm id (5 here 2) and in a second teardown call this span does not carry.'
   - - 25308
     - c
-    - callConstantArgOne
+    - tearEffectId
   - - 25340
     - c
     - callConstantArgPair

@@ -9,7 +9,7 @@ typedef void (*Boss03816Handler)(void);
 void stateFlagProgressSwitch(
     void);
 void noopHandler7(void);
-s32 zeroResult(void);
+s32 noopStub(void);
 
 /* Scratchpad work-record pointer cell: the battle code publishes a work record
  * here and every access reaches that record through this cell. Declared as a
@@ -101,7 +101,7 @@ void publishHooksCenterChannel(
   D_801463A4 =
       stateFlagProgressSwitch;
   D_801463A8 = noopHandler7;
-  D_801463AC = (Boss03816Handler)zeroResult;
+  D_801463AC = (Boss03816Handler)noopStub;
   D_80146384 = 0x40;
   D_1F800044 = &D_801EBDD8;
   func_800AFD9C();

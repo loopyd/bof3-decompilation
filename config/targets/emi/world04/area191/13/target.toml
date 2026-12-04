@@ -24,7 +24,7 @@ support_sources = [
     "src/bof3/world/stateStatusGateElse68.c",
     "src/bof3/world/stateStatusGateElse6.c",
     "src/bof3/world/queryTable4260ByteOffset.c",
-    "src/bof3/world/stateHandOffFourth.c",
+    "src/bof3/world/stateRaiseHandOff.c",
     "src/bof3/world/stateLowerHandOff.c",
     "src/bof3/world/stateFieldFillRecords.c",
     "src/bof3/world/runStartupAnimIncrement.c",

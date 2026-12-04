@@ -6,7 +6,7 @@
  * read, and again before each of the four record accesses, because every call
  * in between may republish the cell. Declaration style follows the exact
  * same-target sibling
- * dispatchByte2DrawSpokes. */
+ * callHandlerDrawSpokes. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Scratchpad phase halfword 0x1F80000E. The original forms its address as one
@@ -67,7 +67,7 @@ void func_800AF764(void);
  * 0x34 and 0x38 this body projects into, links the sprite primitive and emits
  * its four rotated vertices from the scratchpad centre and phase cells.
  * Unlifted, so it keeps its raw name; it takes no arguments here. */
-void func_801F01A4(void);
+void renderTintedTextureQuad(void);
 
 /* @source 0x801EFE8C
  * @behavior Step handler for the second state of the overlay work object
@@ -133,6 +133,6 @@ void callProjectPairActive(
         *(s32 *)(D_801EB4E0 + 0x38) + ((sample * D_1F800000) >> 3);
     *(s32 *)(g_battle_work + 0x38) += (func_801783C8(angle) << 7) >> 3;
     func_800AF764();
-    func_801F01A4();
+    renderTintedTextureQuad();
   }
 }

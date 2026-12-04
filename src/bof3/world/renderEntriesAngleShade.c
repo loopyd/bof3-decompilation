@@ -3,10 +3,10 @@
 
 /* Resident helpers this overlay calls, declared the way its sibling
  * renderStaggeredArcFans.c
- * declares them: func_8014E5A0 links the current primitive cursor into the cell
+ * declares them: appendRenderPrim links the current primitive cursor into the cell
  * list and advances it by the passed size, and func_801AFE18 fills the
  * 0x20-byte projection scratch handed as arg0. */
-void func_8014E5A0(u32 ot_index, u32 primitive_size);
+void appendRenderPrim(u32 ot_index, u32 primitive_size);
 void func_801AFE18(void* arg0);
 
 /* Effect entry draw pass at 0x801F47C8, claimed by the source of that address
@@ -33,7 +33,7 @@ extern u8* workRecordCursor1F800044;
  *           byte +0x01. It arms the shared draw mode on the primitive cursor
  *           g_PrimCursor for the texture page GetTPage(0, 1, 0x380, 0x100) with
  *           both dither fields clear, appends the 0xC-byte draw-mode packet
- *           through func_8014E5A0 under ordering-table slot 1, pushes the
+ *           through appendRenderPrim under ordering-table slot 1, pushes the
  *           shared matrix and fills the 0x20-byte projection scratch at +0x18
  *           of its frame through func_801AFE18. It then walks the 32 entries of
  *           the 0x2C-byte-stride effect table at 0x800E5504, the table the
@@ -62,7 +62,7 @@ void renderEntriesAngleShade(
   s32 frame;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x380, 0x100), 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   PushMatrix();
   func_801AFE18(scratch);
 

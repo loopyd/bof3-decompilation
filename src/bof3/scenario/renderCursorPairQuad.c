@@ -9,7 +9,7 @@
  * first vertex pair of the primitive at offset 0x08, repeats the same
  * conversion with the first cursor into the second vertex pair at offset 0x0C,
  * copies the three tint bytes into the primitive colour bytes at offsets
- * 0x04/0x05/0x06, and appends the primitive through func_8014E5A0 with the
+ * 0x04/0x05/0x06, and appends the primitive through appendRenderPrim with the
  * primitive index byte at 0x29 of the scratchpad work object published at
  * 0x1F800044 and size 0x10. Takes the two cursors and the tint by value and
  * returns nothing.
@@ -40,5 +40,5 @@ void renderCursorPairQuad(Scena00Cursor first, Scena00Cursor second, Scena00Tint
   prim[5] = tint.g;
   prim[6] = tint.b;
 
-  func_8014E5A0(((u8*)D_1F800044)[0x29], 0x10);
+  appendRenderPrim(((u8*)D_1F800044)[0x29], 0x10);
 }

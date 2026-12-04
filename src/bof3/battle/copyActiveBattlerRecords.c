@@ -41,7 +41,7 @@ void copyActiveBattlerRecords(void) {
         const volatile u32* src;
         const volatile u32* end;
 
-        slot = func_801E590C(0u, 7u);
+        slot = claimFreeActionSlot(0u, 7u);
         dst = (volatile u32*)&D_801EC330[slot];
         src = (const volatile u32*)((const volatile u8*)D_80145E90 + work_offset);
         end = (const volatile u32*)((const volatile u8*)src + 0x70u);
@@ -79,7 +79,7 @@ void copyActiveBattlerRecords(void) {
         const volatile u32* end;
 
         work_offset = ((u32)index - 3u) * 0x118u;
-        slot = func_801E590C(0u, 7u);
+        slot = claimFreeActionSlot(0u, 7u);
         dst = (volatile u32*)&D_801EC330[slot];
         src = (const volatile u32*)((const volatile u8*)D_801EB630 + work_offset);
         end = (const volatile u32*)((const volatile u8*)src + 0x70u);

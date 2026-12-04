@@ -32,7 +32,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * the level it is passed into that primitive's three colour bytes. The level
  * parameter is a byte in the callee's own use and the original truncates the
  * computed difference with andi 0xFF at this call site, so it is declared u8. */
-extern void func_801F0EEC(u32 index, u32 abr, u8 level);
+extern void renderSpritePiece(u32 index, u32 abr, u8 level);
 
 /* @source 0x801EF2A4
  * @behavior Entry of the payload code-pointer run based at 0x801EEC04, whose
@@ -44,7 +44,7 @@ extern void func_801F0EEC(u32 index, u32 abr, u8 level);
  *           scratchpad work-object pointer cell 0x1F800044 in a saved register,
  *           and stores the address of the 0x140-byte-stride record at that
  *           index of the D_80145E90 table into the cell. With that record
- *           published it calls the sprite-piece drawer func_801F0EEC four
+ *           published it calls the sprite-piece drawer renderSpritePiece four
  *           times, once per piece: pieces 1 and 2 take 0x80 minus the saved
  *           object's byte 9 while pieces 0 and 3 take that byte unchanged, and
  *           the constant 0x80 is materialised once into a saved register for
@@ -63,7 +63,7 @@ extern void func_801F0EEC(u32 index, u32 abr, u8 level);
  *           work byte 9 and of the piece index are not established here, so the
  *           name reports the literal levels this body writes.
  *
- *           Shape evidence: this target's func_801EF3C8 (asm row) publishes the
+ *           Shape evidence: this target's stateRampPieceLevel (asm row) publishes the
  *           same selected record and re-levels the same four pieces with the
  *           identical call order, constants and 0x80-minus-byte-9 spelling, and
  *           it was the donor for that block's statement order. The tail from the
@@ -83,10 +83,10 @@ void publishLevelPiecesStream(
   index = D_80146374;
   saved = g_battle_work;
   g_battle_work = &D_80145E90[index * 0x140];
-  func_801F0EEC(1, 2, 0x80 - saved[9]);
-  func_801F0EEC(0, 1, 0x80 - saved[9]);
-  func_801F0EEC(3, 2, saved[9]);
-  func_801F0EEC(2, 1, saved[9]);
+  renderSpritePiece(1, 2, 0x80 - saved[9]);
+  renderSpritePiece(0, 1, 0x80 - saved[9]);
+  renderSpritePiece(3, 2, saved[9]);
+  renderSpritePiece(2, 1, saved[9]);
   record = D_801EB4E0;
   state = *(u16 *)(record + 0x2C);
   g_battle_work = saved;

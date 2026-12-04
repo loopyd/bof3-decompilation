@@ -37,19 +37,19 @@ segments:
     - '@behavior: Reads the shared 16-bit channel at 0x8014932C, publishes mode 2 at the shared status byte 0x80149333 and writes the channel back retreated by 0xA00; the adjacent 0x801F2C04 twin adds it.'
   - - 84
     - c
-    - callWindowReset1
+    - callResetSelector1
   - - 116
     - c
-    - callWindowReset2
+    - callResetSelector2
   - - 148
     - c
-    - callWindowReset3
+    - callResetSelector3
   - - 180
     - c
     - callWindowReset4
   - - 212
     - asm
-    - func_801F2CD4
+    - queueUiBlockCells
   - - 364
     - c
     - audioStopSelectionEffect

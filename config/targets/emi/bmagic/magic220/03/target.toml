@@ -11,15 +11,16 @@ sources = [
     "src/bof3/bmagic/renderTintingInnerEdge.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/stepAngleTimesThree.c",
-    "src/bof3/bmagic/callWorkByte2Pair.c",
+    "src/bof3/support/bmagic_magic220_03_symbols.c",
+    "src/bof3/bmagic/mathAngleAccumulateAdvance.c",
+    "src/bof3/bmagic/dispatchDrawPop3.c",
     "src/bof3/support/magic220_03_psyq.c",
-    "src/bof3/bmagic/reserveFirstFreeRecord10.c",
+    "src/bof3/bmagic/resourceReserveFreeRecord14.c",
     "src/bof3/bmagic/magic22003DispatchTables.c",
-    "src/bof3/bmagic/clearWorkBytes2.c",
-    "src/bof3/bmagic/stateByte2BelowThree.c",
+    "src/bof3/bmagic/stateClearWorkHead18.c",
+    "src/bof3/bmagic/stateIncrementStepIndex9.c",
     "src/bof3/bmagic/copyFrameParityDelta.c",
-    "src/bof3/bmagic/stepAngleTimesTwo.c",
+    "src/bof3/bmagic/mathAngleAccumulateClear.c",
 ]
 psyq_source = "src/bof3/support/magic220_03_psyq.c"
 

@@ -9,7 +9,13 @@ from ..domain.symbols import load_target_symbols
 
 
 def insert_symbols(
-    connection: sqlite3.Connection, root: Path, target: str, manifest, *, symbols=None
+    connection: sqlite3.Connection,
+    root: Path,
+    target: str,
+    manifest,
+    *,
+    layout,
+    symbols=None,
 ) -> None:
     globals_ = {
         row[0]
@@ -19,6 +25,12 @@ def insert_symbols(
             (target,),
         )
     }
+    data_spans = [
+        (boundary.virtual_start, boundary.virtual_end)
+        for boundary in layout.boundaries
+        if boundary.kind in {"textbin", "data", "rodata", "bss"}
+        and boundary.virtual_end is not None
+    ]
     mapped = (
         load_target_symbols(root, target, psyq_space=manifest.psyq_space)
         if symbols is None
@@ -50,6 +62,7 @@ def insert_symbols(
             if declared_global
             or symbol.canonical_name.startswith("D_")
             or symbol.symbol_type in {"jtbl", "jtbl_label", "label"}
+            or any(start <= symbol.address < end for start, end in data_spans)
             else "function"
         )
         connection.execute(

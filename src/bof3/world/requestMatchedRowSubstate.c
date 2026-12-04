@@ -10,7 +10,7 @@
  * @source 0x801F5CC0 @kind table */
 extern u8 tableStateGateRows[];
 /* @source 0x801F5CC1 @kind table */
-extern u8 stateGateSecondKey[];
+extern u8 stateGatePairKey[];
 /* @source 0x801F5CC2 @kind table */
 extern u8 stateGateMatchFlag[];
 /* @source 0x801F5CC3 @kind table */
@@ -106,7 +106,7 @@ s32 requestMatchedRowSubstate(
     if (arg0 != tableStateGateRows[offset]) {
       continue;
     }
-    if (arg1 != stateGateSecondKey[offset]) {
+    if (arg1 != stateGatePairKey[offset]) {
       continue;
     }
     if ((stateGateMatchFlag[offset] & 0xF) != *(volatile u8*)&D_80145E98) {

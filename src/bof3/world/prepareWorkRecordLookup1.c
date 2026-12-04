@@ -8,7 +8,7 @@
  */
 extern u8* scratchpadWorkRecord;
 
-void func_8014DD3C(u16 entry);
+void applyMainLookupRecord(u16 entry);
 
 /* @source 0x801F2FD0
  * @behavior Entry 0 of the five-entry work-byte-1 handler run based at
@@ -43,7 +43,7 @@ void func_8014DD3C(u16 entry);
 void prepareWorkRecordLookup1(
     void) {
   scratchpadWorkRecord[0x24] = 0x80;
-  func_8014DD3C(0x1D1);
+  applyMainLookupRecord(0x1D1);
   scratchpadWorkRecord[0x29] = 5;
   scratchpadWorkRecord[0x2A] = 0;
   scratchpadWorkRecord[0x5D] = 0;

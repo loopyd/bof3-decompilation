@@ -23,7 +23,7 @@ extern u16 D_80146258;
  * row D_8011818C places: word 7 at 0x801181A8, the base
  * callRunRecordPass indexes
  * from the work object byte at offset 1 once that byte reads 7, the state the
- * state-6 handler lowerMirrorEveryFourth advances to. It runs the overlay
+ * state-6 handler claimDescendSpawn advances to. It runs the overlay
  * record pass stateRunRecordPass, which walks the sixteen records of 0x28-byte stride
  * in the 0x800E4800 work table, advancing and rendering each claimed one, and
  * leaves 1 in its return register once it advanced at least one claimed record

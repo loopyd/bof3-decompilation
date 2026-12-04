@@ -40,7 +40,7 @@ segments:
     - func_800C1890
   - - 320
     - asm
-    - func_800C1940
+    - stateHelperReadyBoss
   - - 380
     - c
     - callIndexedTable2cdc
@@ -48,44 +48,44 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C2CDC handler table of this overlay, so the selected handler''s result stays in the return register.'
   - - 436
     - c
-    - stateBossFiveFour
-    - '@source: src/bof3/boss/stateBossFiveFour.c'
+    - stateBossAdvance
+    - '@source: src/bof3/boss/stateBossAdvance.c'
     - '@behavior: Overlay handler: when the record state byte at 0x80145FA8 equals 4, publishes 5 into the shared boss state byte at 0x80146384; otherwise it returns without touching any state.'
   - - 472
     - c
-    - noopHandler110
+    - noopHandler
   - - 480
     - c
-    - noopHandler111
+    - noopHandler2
   - - 488
     - c
-    - callByte1Table2ce8
-    - '@source: src/bof3/boss/callByte1Table2ce8.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable6.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay''s handler table based at 0x800C2CE8 with no arguments, so the selected handler''s result stays in the return register.'
   - - 556
     - asm
     - func_800C1A2C
   - - 732
     - asm
-    - func_800C1ADC
+    - stateHelperReadyBoss2
   - - 792
     - c
-    - callIndexedTable2d18
+    - callIndexedHandler
   - - 848
     - c
-    - setBossStateFive
-    - '@source: src/bof3/boss/setBossStateFive.c'
+    - stateBossAdvance2
+    - '@source: src/bof3/boss/stateBossAdvance2.c'
     - '@behavior: Overlay handler: when the record state byte at 0x80145FA8 equals 4, publishes 5 into the shared boss state byte at 0x80146384; otherwise it returns without touching any state. Entry 0 of this overlay''s 0x800C2D18 handler table.'
   - - 884
     - c
-    - noopHandler97
+    - noopHandler3
   - - 892
     - c
-    - noopHandler95
+    - noopHandler4
   - - 900
     - c
-    - callByte1Table2d24
-    - '@source: src/bof3/boss/callByte1Table2d24.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/boss/callWorkStepTable23.c'
   - - 968
     - asm
     - func_800C1BC8
@@ -94,13 +94,13 @@ segments:
     - callIndexedHandler11
   - - 1188
     - c
-    - setBossStateFive2
+    - stateBossAdvance3
   - - 1224
     - c
-    - noopHandler52
+    - noopHandler5
   - - 1232
     - c
-    - noopHandler53
+    - noopHandler6
   - - 1240
     - asm
     - func_800C1CD8
@@ -109,24 +109,24 @@ segments:
     - func_800C1DC4
   - - 1764
     - c
-    - callStateByte2Table74
-    - '@source: src/bof3/boss/callStateByte2Table74.c'
+    - callSecondaryHandler
+    - '@source: src/bof3/boss/callSecondaryHandler5.c'
   - - 1832
     - asm
     - func_800C1F28
   - - 2040
     - c
-    - callStateByte2Table5
-    - '@source: src/bof3/boss/callStateByte2Table5.c'
+    - callSecondaryHandlerTail
+    - '@source: src/bof3/boss/callSecondaryHandlerTail.c'
   - - 2108
     - c
     - stateCursorFrameParity
   - - 2148
     - c
-    - noopHandler54
+    - noopHandler7
   - - 2156
     - c
-    - noopHandler55
+    - noopHandler8
   - - 2164
     - c
     - callIndexedHandler12
@@ -138,7 +138,7 @@ segments:
     - func_800C20BC
   - - 2316
     - c
-    - noopHandler145
+    - noopHandler9
   - - 2324
     - c
     - publishBattleHooks10
@@ -177,8 +177,8 @@ segments:
     - func_800C292C
   - - 4524
     - c
-    - renderTwoCellBlock
-    - '@source: src/bof3/boss/renderTwoCellBlock.c'
+    - stateMapBlockStamp
+    - '@source: src/bof3/boss/stateMapBlockStamp.c'
     - '@behavior: Writes the dword fill value selected by the second argument into a two-by-two block of the dword cell array at 0x80104030, addressed with the resident map row stride byte at 0x80104000, at the block column and row held by the two-byte origin record of 0x800C2DC4 selected by the first argument.'
   - - 4672
     - c

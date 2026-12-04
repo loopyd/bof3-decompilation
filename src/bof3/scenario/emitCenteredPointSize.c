@@ -69,7 +69,7 @@ typedef struct ScenarioScena0800QuadRecord {
  * GetClut(0xA0, 0x1E3) and the texture page GetTPage(0, 1, 0x2C0, 0x100); the
  * texels cover the 0x20 by 0x20 cell at (0xE0, 0x30). The record colour byte
  * is sampled before green and blue are cleared, then published as red. It
- * closes by queueing the primitive through func_8014E5A0 with OT index 1 and
+ * closes by queueing the primitive through appendRenderPrim with OT index 1 and
  * size 0x28. Takes the record pointer as its only argument, returns nothing, and
  * keeps a 0x40-byte frame for $ra and $s0..$s2 over the 0x20-byte scratch at
  * 0x10..0x2F. The record's remaining fields and the two resident helpers' wider
@@ -115,5 +115,5 @@ void emitCenteredPointSize(void* arg0) {
   prim->b0 = 0;
   prim->r0 = color;
 
-  func_8014E5A0(1, 0x28);
+  appendRenderPrim(1, 0x28);
 }

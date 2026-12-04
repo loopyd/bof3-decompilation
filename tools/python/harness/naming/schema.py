@@ -23,7 +23,9 @@ DENIED_CATEGORIES = frozenset({"func", "helper", "sub", "temp", "misc", "unknown
 # the family or index spelling of an overlay, never a word a description needs.
 # A family word carrying its index (`World04`, `Battle15`) is the target token cut
 # short, even though the bare word (`World`, `Battle`) is a word a description needs.
-FAMILY_INDEX_RE = re.compile(r"^(?:World|Battle|Boss|Magic|Area|Scena|Plchar|Plp|Bmagic|Commu)\d{2,}$")
+FAMILY_INDEX_RE = re.compile(
+    r"^(?:World|Battle|Boss|Magic|Area|Scena|Plchar|Plp|Bmagic|Commu)\d{2,}$"
+)
 ARTIFACT_ROOTS = (
     "Bmagic",
     "Scena",
@@ -36,6 +38,65 @@ ARTIFACT_ROOTS = (
     "Area",
 )
 DATA_ROLE_WORDS = frozenset({"table", "strings", "state"})
+SIZE_WORDS = frozenset(
+    {"quadword", "qword", "halfword", "word", "byte", "nybble", "nibble"}
+)
+
+# A position is not a name. Spelling it out is as much an ordinal claim as a
+# trailing digit or a trailing capital letter, and a Roman numeral is the same
+# claim in another alphabet, so all are refused outright; only the short forms
+# (a digit run or one capital letter) can be licensed by a same-shape sibling,
+# which `map_checks.ordinal_findings` decides from the bodies themselves.
+NUMBER_WORDS = frozenset(
+    {
+        "zero",
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "eleven",
+        "twelve",
+        "thirteen",
+        "fourteen",
+        "fifteen",
+        "sixteen",
+        "seventeen",
+        "eighteen",
+        "nineteen",
+        "twenty",
+        "first",
+        "second",
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth",
+        "thirteenth",
+        "fourteenth",
+        "fifteenth",
+        "sixteenth",
+        "seventeenth",
+        "eighteenth",
+        "nineteenth",
+        "twentieth",
+        "last",
+    }
+)
+# A single letter is a coordinate, index or size in this corpus (X, I, V, D),
+# so only a multi-letter numeral is read as a spelled position.
+ROMAN_TOKEN_RE = re.compile(r"^[IVXLCDM]{2,}$")
+ROMAN_VALUE_RE = re.compile(r"^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$")
 
 # Recorded order of violation codes; the report keeps it stable.
 VIOLATION_CODES = (
@@ -43,6 +104,9 @@ VIOLATION_CODES = (
     "length",
     "tokens",
     "category",
+    "size-word",
+    "ordinal",
+    "roman",
     "address",
     "own-token",
     "foreign-token",
@@ -63,6 +127,19 @@ def is_raw_name(name: str) -> bool:
 def name_tokens(name: str) -> tuple[str, ...]:
     """Split one camelCase name into ordered tokens; digits stay in their token."""
     return tuple(TOKEN_RE.findall(name))
+
+
+def size_words(name: str) -> tuple[str, ...]:
+    """Return banned width tokens, including plural and numbered spellings."""
+    found = []
+    tokens = re.findall(
+        r"[A-Z]+(?=[A-Z][a-z]|[^A-Za-z]|$)|[A-Z]?[a-z]+[0-9]*|[0-9]+", name
+    )
+    for token in tokens:
+        word = token.casefold().rstrip("0123456789")
+        if word in SIZE_WORDS or (word.endswith("s") and word[:-1] in SIZE_WORDS):
+            found.append(token)
+    return tuple(found)
 
 
 def _camel(text: str) -> str:
@@ -144,6 +221,16 @@ def name_report(
         found.add("tokens")
     if tokens and tokens[0].casefold() in DENIED_CATEGORIES:
         found.add("category")
+    if size_words(name):
+        found.add("size-word")
+    if not is_raw_name(name):
+        if any(token.casefold() in NUMBER_WORDS for token in tokens):
+            found.add("ordinal")
+        if any(
+            ROMAN_TOKEN_RE.match(token) and ROMAN_VALUE_RE.match(token)
+            for token in tokens
+        ):
+            found.add("roman")
     if ADDRESS_SUFFIX_RE.search(name):
         found.add("address")
     if any(token.startswith(ARTIFACT_ROOTS) for token in tokens) or any(
@@ -161,6 +248,22 @@ def name_report(
         length=len(name),
         violations=tuple(code for code in VIOLATION_CODES if code in found),
     )
+
+
+def position_spelling(name: str) -> str | None:
+    """Return the position claim a spelling carries, if any.
+
+    Only the ordinal and Roman rules apply: a filename has its own grammar, but a
+    name that spells a position is refused wherever it appears.
+    """
+    tokens = name_tokens(ADDRESS_SUFFIX_RE.sub("", name))
+    if any(token.casefold() in NUMBER_WORDS for token in tokens):
+        return "ordinal"
+    if any(
+        ROMAN_TOKEN_RE.match(token) and ROMAN_VALUE_RE.match(token) for token in tokens
+    ):
+        return "roman"
+    return None
 
 
 def describe(report: NameReport) -> str:

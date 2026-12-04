@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - callStateByte1Table525
-    - '@source: src/bof3/boss/callStateByte1Table525.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable8.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 before it creates its frame, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of the code-pointer run based at 0x800C1A70 with no arguments. The original does not bound the index before the scaled table load, and the slots after the index byte, after the table load and in the branch delay slot stay nops. It writes no state and leaves the handler return register untouched; the 0x18-byte frame only keeps the return address at 0x10 across the indirect call. No word and no jal in this payload holds 0x800C1804, so the caller that reaches this shim sits outside the payload: it is the first code span of this overlay, directly behind the four header bytes and ahead of the installer func_800C1848.'
   - - 72
     - asm
@@ -40,13 +40,13 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1AA0 table, which holds this overlay''s three inert handlers. The installer at 0x800C1848 publishes its address into the slot at offset 0xE4 of the record it reaches through D_801EB4E8.'
   - - 364
     - c
-    - noopHandler149
+    - noopHandler
   - - 372
     - c
-    - noopHandler66
+    - noopHandler2
   - - 380
     - c
-    - noopHandler150
+    - noopHandler3
   - - 388
     - c
     - publishBattleHooks19
@@ -54,7 +54,7 @@ segments:
     - '@behavior: Publishes this overlay handler trio into the shared battle hook slots in ascending slot order: the state step at 0x800C19C4 into 0x801463A4, the owner record clear wrapper at 0x800C1A10 into 0x801463A8, and the zero-result accessor at 0x800C19BC into 0x801463AC. The body takes no arguments and returns no value.'
   - - 444
     - c
-    - zeroResult13
+    - noopStub
   - - 452
     - asm
     - func_800C19C4

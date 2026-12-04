@@ -57,7 +57,7 @@ segments:
     - func_801F7678
   - - 3620
     - asm
-    - func_801F7A24
+    - renderRecordFlashSprite
   - - 3768
     - c
     - stateClearWorkTable128
@@ -90,7 +90,7 @@ segments:
     - dispatchProgressHandler
   - - 7900
     - c
-    - noopOverlayHandler
+    - noopHandler
   - - 7908
     - asm
     - func_801F8AE4
@@ -102,7 +102,7 @@ segments:
     - func_801F8F34
   - - 11372
     - c
-    - noopOverlayHandler2
+    - noopHandler2
   - - 11380
     - asm
     - func_801F9874
@@ -111,7 +111,7 @@ segments:
     - func_801F9AA0
   - - 13892
     - c
-    - noopOverlayHandler3
+    - noopHandler3
   - - 13900
     - asm
     - func_801FA24C
@@ -138,7 +138,7 @@ segments:
     - func_801FC6B4
   - - 23696
     - c
-    - noopOverlayHandler4
+    - noopHandler4
   - - 23704
     - asm
     - func_801FC898
@@ -147,7 +147,7 @@ segments:
     - func_801FCC24
   - - 24820
     - c
-    - noopOverlayHandler5
+    - noopHandler5
   - - 24828
     - asm
     - func_801FCCFC
@@ -168,13 +168,13 @@ segments:
     - callSelectedRecordCallback
   - - 26756
     - c
-    - noopOverlayHandler6
+    - noopHandler6
   - - 26764
     - asm
     - func_801FD48C
   - - 26864
     - c
-    - stateTwoBytesPrimary
+    - stateClearWindowMode
   - - 26932
     - c
     - requestState23Sub5
@@ -222,7 +222,7 @@ segments:
     - requestPrimarySubstate0
   - - 28260
     - c
-    - returnZeroResult
+    - noopStub
   - - 28268
     - asm
     - func_801FDA6C

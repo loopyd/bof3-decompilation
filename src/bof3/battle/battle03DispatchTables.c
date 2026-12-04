@@ -57,7 +57,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchDefaultClassTable, D_801
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchPresentationState1, D_801EB3B0);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchFrontScriptTable, D_801EB3B0);
 
 /* @source 0x801E32AC
  * @behavior dispatches through D_801EB3E4 using byte 2 of the object addressed
@@ -105,17 +105,17 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2TableB460, D_801EB4
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2TableB478, D_801EB478);
 
 /* @source 0x801E1990
- * @behavior Dispatches the handler selected by scratchpad slot 0x44 byte 2, then calls stateScratchGlobalBit4.
+ * @behavior Dispatches the handler selected by scratchpad slot 0x44 byte 2, then calls stateResetLocalGated.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2ThenReset, D_801EB258, stateScratchGlobalBit4);
+EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2ThenReset, D_801EB258, stateResetLocalGated);
 
 /* @source 0x801E4D8C
- * @behavior Dispatches a handler selected by scratchpad work byte +0x02, then calls stateEnemyScratchBit4.
+ * @behavior Dispatches a handler selected by scratchpad work byte +0x02, then calls stateResetEnemyGated.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2ThenReset2, D_801EB46C, stateEnemyScratchBit4);
+EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2ThenReset2, D_801EB46C, stateResetEnemyGated);

@@ -5,7 +5,7 @@
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 void func_80196070(void);
-void renderZigzagFiveSegments(s16 level);
+void renderZigzagSegmentChain(s16 level);
 
 /* @source 0x801D11B4
  * @behavior Entry 7, the last of the overlay's step-handler run at 0x801D1F88,
@@ -15,7 +15,7 @@ void renderZigzagFiveSegments(s16 level);
  * no arguments and returns nothing. It first takes the work object's halfword at
  * +0x2E towards zero by 0x4, storing the decremented value back at the same
  * offset, and hands that value to this overlay's five-segment zigzag drawer
- * renderZigzagFiveSegments (0x801D1914),
+ * renderZigzagSegmentChain (0x801D1914),
  * which forwards it as the third argument of every segment call, so this step
  * fades the zigzag the earlier steps draw at the fixed level 0x40. It then ticks
  * the work object's countdown byte at +0x9 down by one and, when that byte
@@ -51,7 +51,7 @@ void decayAngleZigzagFlags(void) {
 
   level = *(u16*)(D_1F800044 + 0x2E) - 4;
   *(u16*)(D_1F800044 + 0x2E) = level;
-  renderZigzagFiveSegments(level);
+  renderZigzagSegmentChain(level);
   if (--D_1F800044[9] == 0) {
     func_80196070();
   }

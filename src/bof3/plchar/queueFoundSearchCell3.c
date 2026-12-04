@@ -82,7 +82,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
 /* Map-code claim handler of this same payload, the row at 0x801CEE44: it
  * sign-extends its two signed halves, probes the map cell code through the
  * shared func_80166CB0 and claims a front-end row for the codes it accepts
- * through claimStoreDistanceRow5,
+ * through claimRecordDistanceMarked,
  * comparing the probe against 0xF4 first. It answers one for the accepted codes
  * and zero otherwise, and this body tests only the low byte of that answer, so
  * the declared return is that byte. Both cell offsets are signed sixteen-bit

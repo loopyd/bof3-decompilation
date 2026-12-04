@@ -8,21 +8,21 @@ splat = "config/targets/emi/boss/boss030/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = [
-    "src/bof3/boss/dispatchByte1Table1adc.c",
-    "src/bof3/boss/dispatchByte1Table1b18.c",
+    "src/bof3/boss/callWorkStepTable11.c",
+    "src/bof3/boss/callWorkStepTable26.c",
     "src/bof3/boss/publishWorkStepData2.c",
 ]
 support_sources = [
     "src/bof3/boss/dispatchIndexTable.c",
     "src/bof3/boss/publishWorkStepData.c",
-    "src/bof3/boss/stateZeroResult.c",
-    "src/bof3/boss/stateOwnerHeadsBoss.c",
-    "src/bof3/boss/noopHandler157.c",
-    "src/bof3/boss/noopHandler156.c",
-    "src/bof3/boss/noopHandler155.c",
-    "src/bof3/boss/noopHandler154.c",
-    "src/bof3/boss/noopHandler153.c",
-    "src/bof3/boss/noopHandler133.c",
+    "src/bof3/boss/noopStub15.c",
+    "src/bof3/boss/stateOwnerRecordHeads2.c",
+    "src/bof3/boss/noopHandler63.c",
+    "src/bof3/boss/noopHandler58.c",
+    "src/bof3/boss/noopHandler419.c",
+    "src/bof3/boss/noopHandler322.c",
+    "src/bof3/boss/noopHandler222.c",
+    "src/bof3/boss/noopHandler55.c",
     "src/bof3/boss/dispatchIndexTable2.c",
     "src/bof3/support/boss030_16_psyq.c",
     "src/bof3/boss/publishHooksOwnerHeads.c",

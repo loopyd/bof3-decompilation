@@ -3,6 +3,7 @@
 /* SLUS addresses called by this independently loaded overlay. */
 WEAK_SYMBOL_AT(game_stop_selection_fx, 0x8015d404);
 WEAK_SYMBOL_AT(game_queue_frontend_cue, 0x8015df18);
+WEAK_SYMBOL_AT(yieldCallbackSlotScheduler, 0x8014b87c);
 
 /* Main-RAM globals owned by the loaded image. */
 WEAK_SYMBOL_AT(D_80145EC4, 0x80145ec4);

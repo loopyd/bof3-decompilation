@@ -9,14 +9,15 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
-    "src/bof3/bmagic/incrementByteCountersCounter.c",
-    "src/bof3/bmagic/callForwardRaiseFlag4.c",
+    "src/bof3/support/bmagic_magic069_03_symbols.c",
+    "src/bof3/bmagic/incrementRecordCounters.c",
+    "src/bof3/bmagic/forwardBattleIdleFlag11.c",
     "src/bof3/support/magic069_03_psyq.c",
-    "src/bof3/bmagic/stateCountdownGlobalZero.c",
+    "src/bof3/bmagic/stateCountdownAccumulateCall.c",
     "src/bof3/bmagic/magic06903DispatchTables.c",
-    "src/bof3/bmagic/decrementSeedHalfwordsWord.c",
-    "src/bof3/bmagic/decrementSubtractHalfwordsWord.c",
-    "src/bof3/bmagic/decrementTwoGlobalEight.c",
+    "src/bof3/bmagic/stateSeedMotionRaise.c",
+    "src/bof3/bmagic/stateSeedMotionLower.c",
+    "src/bof3/bmagic/decrementGlobalRecordCall2.c",
     "src/bof3/bmagic/renderGreyCrossLines.c",
     "src/bof3/bmagic/oscillateUsingDirectionIs.c",
     "src/bof3/bmagic/stateBattlerClassDelta.c",

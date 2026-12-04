@@ -17,7 +17,7 @@ extern struct GameWorkArea* D_80146884;
  * the answer as a plain flag.
  * @source 0x801A1AE4
  */
-extern s32 func_801A1AE4(struct GameWorkArea* work);
+extern s32 checkRouteMovement(struct GameWorkArea* work); /* @source 0x801A1AE4 @kind data */
 
 /* Map code probe of the shared main executable, outside this payload: it
  * answers the one-byte code of the map cell at the supplied signed column and
@@ -42,7 +42,7 @@ extern u8 func_80166CB0(s16 col, s16 row);
  * @residual none
  */
 s32 checkMoveProbeCode(s32 col, s32 row) {
-    if (func_801A1AE4(D_80146884) != 0) {
+    if (checkRouteMovement(D_80146884) != 0) {
         if ((func_80166CB0(col, row) & 0xFF) != 0x89) {
             return 1;
         }

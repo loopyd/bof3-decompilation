@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte1Table1adc
-    - '@source: src/bof3/boss/dispatchByte1Table1adc.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable11.c'
     - '@behavior: First code span of the overlay and the state dispatch on work-record byte 1: it loads the work-record pointer from the scratchpad cell 0x1F800044 before creating its 0x18-byte frame, takes that record''s unsigned byte at offset 1, scales it by four and calls the matching entry of the twelve-word code-pointer run based at 0x800C1ADC, whose entry 0 is the installer 0x800C1848 and whose entries 1 through 11 are shared main-executable handlers. The original does not bound the index before the scaled load, writes no state and leaves the handler return register untouched; no word and no jal of this payload names 0x800C1804, so the overlay entry is its caller.'
   - - 72
     - c
@@ -42,17 +42,17 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1B0C handler table, so the selected handler result stays in the return register. The original does not bound the index before the scaled table load, and the 0x18-byte frame only keeps $ra at 0x10 across the indirect call. The step setup at 0x800C1848 publishes this address into +0xE4 of the enemy work record loaded from 0x801EB4E8, so the state machine enters it through that stored pointer word; no jal immediate in this payload reaches it.'
   - - 216
     - c
-    - noopHandler133
+    - noopHandler
   - - 224
     - c
-    - noopHandler153
+    - noopHandler2
   - - 232
     - c
-    - noopHandler154
+    - noopHandler3
   - - 240
     - c
-    - dispatchByte1Table1b18
-    - '@source: src/bof3/boss/dispatchByte1Table1b18.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/boss/callWorkStepTable26.c'
     - '@behavior: Second entry dispatcher of this overlay and the state dispatch on work-record byte 1: it loads the work-record pointer from the scratchpad cell 0x1F800044 before creating its 0x18-byte frame, takes that record''s unsigned byte at offset 1, scales it by four and calls the matching entry of the twelve-word code-pointer run based at 0x800C1B18, whose entry 0 is the publisher 0x800C1934 and whose entries 1 through 11 are shared main-executable handlers. The original does not bound the index before the scaled load, writes no state and leaves the handler return register untouched; no word and no jal of this payload names 0x800C18F0, so the overlay entry is its caller.'
   - - 308
     - c
@@ -66,13 +66,13 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1B48 handler table, so the selected handler result stays in the return register. The original does not bound the index before the scaled table load, and the 0x18-byte frame only keeps $ra at 0x10 across the indirect call. The step setup at 0x800C1934 stores this address into +0xE4 of the enemy work record loaded from 0x801EB4E8, so the state machine enters it through that stored pointer word; no jal immediate in this payload reaches it.'
   - - 452
     - c
-    - noopHandler155
+    - noopHandler4
   - - 460
     - c
-    - noopHandler156
+    - noopHandler5
   - - 468
     - c
-    - noopHandler157
+    - noopHandler6
   - - 476
     - c
     - publishHooksOwnerHeads
@@ -80,14 +80,14 @@ segments:
     - '@behavior: Publishes this overlay handler trio into the shared hook slots: the state switch at 0x800C1A1C into 0x801463A4, the owner record head clearing hook 0x800C1A84 into 0x801463A8 and the zero-result accessor 0x800C1A14 into 0x801463AC, so the main program reaches the trio through those three slot words; no jal immediate and no pointer word of this payload names this span.'
   - - 532
     - c
-    - stateZeroResult
+    - noopStub
   - - 540
     - asm
     - func_800C1A1C
   - - 644
     - c
-    - stateOwnerHeadsBoss
-    - '@source: src/bof3/boss/stateOwnerHeadsBoss.c'
+    - stateOwnerRecordHeads
+    - '@source: src/bof3/boss/stateOwnerRecordHeads2.c'
     - '@behavior: Second shared battle hook of this overlay: clears the head of the owner records for ids 0, 1 and 2 by calling the main-program helper at 0x800AC934 once per id in ascending order, then returns.'
   - - 692
     - textbin

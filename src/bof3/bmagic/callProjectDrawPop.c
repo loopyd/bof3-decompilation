@@ -19,7 +19,7 @@ extern void (*D_801F0754[])(void); /* @source 0x801F0754 @kind data */
  * RotTrans and installs the resulting transform with RotMatrix, MulMatrix2,
  * SetRotMatrix and SetTransMatrix. Lifted from its own span; this row used to
  * be an asm row in this target. */
-extern void projectInstallTransformRotation(
+extern void renderWorkObjectMatrix(
     void); /* @source 0x801EF410 @kind function */
 
 /* Draws the work record's effect as an eight-band fan of textured Gouraud
@@ -71,7 +71,7 @@ void callProjectDrawPop(
     void) {
   D_801F0754[g_battle_work[2]]();
   if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
-    projectInstallTransformRotation();
+    renderWorkObjectMatrix();
     renderBandsThirtyQuads();
     PopMatrix();
   }

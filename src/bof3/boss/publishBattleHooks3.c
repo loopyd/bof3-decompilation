@@ -10,7 +10,7 @@ typedef void (*Boss00216Handler)(void);
  * result, which the void slot type drops. */
 void initModeFlagBit(void);
 void noopHandler9(void);
-s32 zeroResult2(void);
+s32 noopStub2(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -25,7 +25,7 @@ extern Boss00216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * D_80146328 bit 0x2, writes scenario progress 0x5 or forwards to the
  * complementary routine) into 0x801463A4, the empty handler
  * noopHandler9 into 0x801463A8, and the zero-result
- * accessor zeroResult2 into 0x801463AC through the void
+ * accessor noopStub2 into 0x801463AC through the void
  * slot type. Same shape as the sibling installer at 0x800C1E3C of this
  * overlay, which fills the trio with the progress/argument/accessor variants.
  * No payload word names this function and no jal reaches it, so the main
@@ -38,5 +38,5 @@ extern Boss00216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 void publishBattleHooks3(void) {
   D_801463A4 = initModeFlagBit;
   D_801463A8 = noopHandler9;
-  D_801463AC = (Boss00216Handler)zeroResult2;
+  D_801463AC = (Boss00216Handler)noopStub2;
 }

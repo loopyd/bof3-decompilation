@@ -20,7 +20,7 @@ extern u8 D_801EFEF4[]; /* @source 0x801EFEF4 @kind data */
  *           0x801F0FD4. The original re-materializes the pool address for the
  *           flags load and again for the store, and returns 0xFF once every
  *           record is occupied. Its two callers, at 0x801EF134 and 0x801EF24C
- *           in func_801EF080, mask the result to a byte and index the same pool
+ *           in setupRadiusPoolRecords, mask the result to a byte and index the same pool
  *           with it to fill record bytes 0x1, 0x9 and 0xB; the sweep at
  *           0x801EEC90 walks the same 36 records and treats that bit 0 as the
  *           in-use flag, and the reset at 0x801EED40 clears bytes 0 through 2

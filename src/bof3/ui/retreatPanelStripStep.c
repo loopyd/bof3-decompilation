@@ -3,7 +3,7 @@
 /* @source 0x801D3AE4
  * @behavior shop phase step, the countdown twin of the count-up step
  *           func_801D60B0: emits the shop panel strip through this EMI's panel
- *           strip emitter drawShopPanelFrame with the panel x constant 0x14, the
+ *           strip emitter renderPanelStrip with the panel x constant 0x14, the
  *           phase-relative second argument (0x12 - phaseTimer * 20) masked with
  *           0xFFFE, the height constant 0x118, the constant 0x13 and the
  *           main-RAM CLUT-bank byte D_80144952 as the fifth argument. It then
@@ -25,7 +25,7 @@ void retreatPanelStripStep(void) {
    * the strip-coordinate load, the countdown load and the countdown store
    * (lui+addiu / lbu / sb through one callee-saved register). */
   timer = &phaseTimer;
-  drawShopPanelFrame(0x14, (0x12 - *timer * 20) & 0xFFFE, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, (0x12 - *timer * 20) & 0xFFFE, 0x118, 0x13, D_80144952);
   value = *timer - 1;
   *timer = value;
   if (value == 0) {

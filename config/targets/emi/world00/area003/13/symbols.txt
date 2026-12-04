@@ -1,8 +1,8 @@
 stateModeGateElse42 = 0x801F2C04;
-stateHandlerIndex3Gate = 0x801F2C48;
-stateHandlerIndex5Gate = 0x801F2C78;
+setHandlerIndex3Gate = 0x801F2C48;
+setHandlerIndex5Gate = 0x801F2C78;
 stateStatus44ModeGate = 0x801F2CA8;
 stateStatus44ModeGate2 = 0x801F2CEC;
-queueUiBlockZero = 0x801F2D30;
+queueUiBlock = 0x801F2D30;
 queueUiBlockSized = 0x801F2D88;
 initFrontendStateSelector = 0x801F2DE0;

@@ -137,12 +137,12 @@ extern void func_8014ECAC(u16 arg0);
 /* Shared sound-cue dispatch at 0x801C1E3C: the gate arm at sub-state 0x2C runs
  * it once or twice per masked work byte before the second helper.
  * @source 0x801C1E3C @kind function */
-extern void func_801C1E3C(u8 index);
+extern void runSceneHandler(u8 index); /* @source 0x801C1E3C @kind data */
 
 /* Shared sound-cue dispatch at 0x801C1DF0: the gate arm at sub-state 0x2C runs
  * it once per masked work byte with the id 6 or 7.
  * @source 0x801C1DF0 @kind function */
-extern void func_801C1DF0(u8 index);
+extern void dispatchSceneHandler(u8 index); /* @source 0x801C1DF0 @kind data */
 
 /* Shared overlay release helper at 0x8015C058: every arm that leaves the walker
  * by releasing the front end runs it before clearing the state bytes.
@@ -152,7 +152,7 @@ extern void func_8015C058(void);
 /* @source 0x801F9680
  * @behavior Overlay second-level state handler: it is the word at 0x801FD1D8,
  * entry 5 of the ten-word handler run at 0x801FD1C4 that
- * callSecondLevelState (0x801F886C) indexes with
+ * callStateByteHandler (0x801F886C) indexes with
  * the signed shared state byte D_80146874, so it runs while that byte reads 5.
  * That table word is the only image reference to this address: no jal or j of
  * the payload targets it. It switches on the shared sub-state byte D_80146875
@@ -235,8 +235,8 @@ extern void func_8015C058(void);
  * byte and the byte 0x8014832E, and selects one sound-cue pair from the masked
  * work byte through the twelve-word absolute jump table jtbl_801F6E7C_main at
  * 0x801F6E7C, bounded by sltiu against 0xC over the ids 7 through 0x12: ids 7,
- * 0xA and 0xF run func_801C1E3C (0x801C1E3C) twice, ids 8, 9, 0xD, 0xE, 0x11
- * and 0x12 once, and every selected id then runs func_801C1DF0 (0x801C1DF0)
+ * 0xA and 0xF run runSceneHandler (0x801C1E3C) twice, ids 8, 9, 0xD, 0xE, 0x11
+ * and 0x12 once, and every selected id then runs dispatchSceneHandler (0x801C1DF0)
  * with 6, except ids 8, 0xD and 0x11, which run it with 7. Sub-state 0x2D
  * clears the progress byte, the bytes 0x80146865, 0x80146866, 0x80146867 and
  * the sub-state byte and stores 6 in the state byte, which hands the window to
@@ -257,7 +257,7 @@ extern void func_8015C058(void);
  * address in a saved register across a call, and the record-seeding statement
  * order, and statePendingWorldSetup
  * (0x801F7F78) supplies the masked-work-byte switch over the ids 7 through 0x12
- * whose arms call func_801C1E3C and func_801C1DF0.
+ * whose arms call runSceneHandler and dispatchSceneHandler.
  * @status exact
  * @match 100.00
  * @residual none
@@ -539,43 +539,43 @@ stepSeedingRequestingOff(
     D_80146258 = fade ^ 0xE;
     switch (request) {
     case 7:
-      func_801C1E3C(1);
-      func_801C1E3C(0);
-      func_801C1DF0(6);
+      runSceneHandler(1);
+      runSceneHandler(0);
+      dispatchSceneHandler(6);
       break;
     case 8:
-      func_801C1E3C(1);
-      func_801C1DF0(7);
+      runSceneHandler(1);
+      dispatchSceneHandler(7);
       break;
     case 9:
-      func_801C1E3C(1);
-      func_801C1DF0(6);
+      runSceneHandler(1);
+      dispatchSceneHandler(6);
       break;
     case 0xA:
-      func_801C1E3C(1);
-      func_801C1E3C(4);
-      func_801C1DF0(6);
+      runSceneHandler(1);
+      runSceneHandler(4);
+      dispatchSceneHandler(6);
       break;
     case 0xD:
-      func_801C1E3C(0);
-      func_801C1DF0(7);
+      runSceneHandler(0);
+      dispatchSceneHandler(7);
       break;
     case 0xE:
-      func_801C1E3C(0);
-      func_801C1DF0(6);
+      runSceneHandler(0);
+      dispatchSceneHandler(6);
       break;
     case 0xF:
-      func_801C1E3C(0);
-      func_801C1E3C(4);
-      func_801C1DF0(6);
+      runSceneHandler(0);
+      runSceneHandler(4);
+      dispatchSceneHandler(6);
       break;
     case 0x11:
-      func_801C1E3C(4);
-      func_801C1DF0(7);
+      runSceneHandler(4);
+      dispatchSceneHandler(7);
       break;
     case 0x12:
-      func_801C1E3C(4);
-      func_801C1DF0(6);
+      runSceneHandler(4);
+      dispatchSceneHandler(6);
       break;
     }
     break;

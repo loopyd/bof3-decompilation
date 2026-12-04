@@ -21,7 +21,7 @@ extern u8 D_801490D8[]; /* @source 0x801490D8 @kind data */
 
 /* Overlay step countdown byte this payload's step handler decrements and fires
  * on; publishHooksSeedCountdown seeds it and
- * stateOneBitBit,
+ * stateStepCountdownFire,
  * entry 0 of the handler run at 0x800C26D4, decrements it. */
 extern u8 D_800C26E0; /* @source 0x800C26E0 @kind data */
 

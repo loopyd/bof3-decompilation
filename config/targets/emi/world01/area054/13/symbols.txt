@@ -1,2 +1,2 @@
-setupStateEntryTen = 0x801F2C04;
+setupFrontendStateRow = 0x801F2C04;
 D_801F2C44 = 0x801F2C44;

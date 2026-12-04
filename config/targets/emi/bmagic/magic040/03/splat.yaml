@@ -30,26 +30,26 @@ segments:
   subsegments:
   - - 32
     - c
-    - dispatchWorkByte1Base
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Base.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep12.c'
     - '@behavior: Dispatch work byte 1 through the three-entry code pointer run at 0x801EEC04, copied into a local frame first.'
   - - 128
     - asm
-    - func_801EEC80
+    - setupActionSlotsBands
   - - 508
     - asm
-    - func_801EEDFC
+    - queueSelectedActionSlot
   - - 764
     - asm
-    - func_801EEEFC
+    - stateRaiseFlagInvoke
   - - 840
     - c
-    - dispatchWorkByte1Offset
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Offset.c'
+    - callWorkStepTable
+    - '@source: src/bof3/bmagic/callWorkStepTable4.c'
   - - 908
     - c
-    - callFourEntryActive
-    - '@source: src/bof3/bmagic/callFourEntryActive.c'
+    - callWorkStepHandler
+    - '@source: src/bof3/bmagic/callWorkStepHandler2.c'
     - '@behavior: Dispatch work byte 2 through four copied handlers, then invoke 0x801EF7FC and 0x801EF600 twice when active.'
   - - 1140
     - c
@@ -58,34 +58,34 @@ segments:
     - '@behavior: Copy record byte 8 and word triplet, invoke 0x801EF430, clear work bytes 9 and 0xA, then advance byte 2.'
   - - 1300
     - c
-    - mathIncrementAdvanceByte
-    - '@source: src/bof3/bmagic/mathIncrementAdvanceByte.c'
+    - stateAdvancePairedCounters
+    - '@source: src/bof3/bmagic/stateAdvancePairedCounters2.c'
     - '@behavior: Increment work-object bytes 0x09 and 0x0A through the scratchpad pointer cell, then advance work byte 2 only when the stored byte 0x0A value is 0x10.'
   - - 1408
     - c
-    - incrementReachTwenty
-    - '@source: src/bof3/bmagic/incrementReachTwenty.c'
+    - stateCounterLimitAdvance
+    - '@source: src/bof3/bmagic/stateCounterLimitAdvance.c'
   - - 1488
     - asm
-    - func_801EF1D0
+    - stateBattleCountdownExpire
   - - 1608
     - asm
-    - func_801EF248
+    - callWorkStepDraw
   - - 1752
     - asm
-    - func_801EF2D8
+    - stateSeedWorkCountdown
   - - 1928
     - asm
-    - func_801EF388
+    - stateCountdownReleaseSlot
   - - 2096
     - asm
-    - func_801EF430
+    - stateApplyPositionOffset
   - - 2560
     - asm
-    - func_801EF600
+    - renderRotatedSpokes
   - - 3068
     - asm
-    - func_801EF7FC
+    - renderGouraudDiscFan
   - - 3644
     - c
     - renderGreyCircleLines

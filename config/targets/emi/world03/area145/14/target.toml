@@ -9,22 +9,23 @@ load_address = 0x801F2C00
 
 sources = []
 support_sources = [
+    "src/bof3/support/world03_area145_14_symbols.c",
     "src/bof3/world/renderBeamRotatedBody.c",
     "src/bof3/world/stateMotionReleaseConsume.c",
     "src/bof3/world/stateStatusProgress8Gate.c",
     "src/bof3/world/stateScratchFrontEnd.c",
     "src/bof3/world/area14514DispatchTables.c",
-    "src/bof3/world/invokeHelper7.c",
+    "src/bof3/world/callWorkReset16.c",
     "src/bof3/world/renderVectorPairAdvance.c",
     "src/bof3/world/drawWorkCursorQuad3.c",
     "src/bof3/world/requestFrontSelectorContext3.c",
     "src/bof3/world/noopHandler4.c",
-    "src/bof3/world/invokeHelperByteArg2.c",
-    "src/bof3/world/callSharedByteArg.c",
+    "src/bof3/world/callHelperWithByte4.c",
+    "src/bof3/world/callHelperByteArg33.c",
     "src/bof3/world/setupFrontEndState.c",
     "src/bof3/world/renderExtentReturnNext.c",
     "src/bof3/world/renderAnchorDelegateWalk.c",
-    "src/bof3/world/stateCursorTripleAdvance.c",
+    "src/bof3/world/stateSeedCursorTriple2.c",
     "src/bof3/support/area145_14_psyq.c",
     "src/bof3/world/statePublishedSharedIs.c",
     "src/bof3/world/claimEndPointPair.c",
@@ -34,8 +35,8 @@ support_sources = [
     "src/bof3/world/drawRecordAnchorStage.c",
     "src/bof3/world/requestMatchedRowSubstate.c",
     "src/bof3/world/renderFullSkyNavy.c",
-    "src/bof3/world/renderSixteenQuadsAround.c",
+    "src/bof3/world/renderCursorQuadRing.c",
     "src/bof3/world/callStateByte4Table5.c",
-    "src/bof3/world/renderPointPairsFour.c",
+    "src/bof3/world/renderSpanRowWalk.c",
 ]
 psyq_source = "src/bof3/support/area145_14_psyq.c"

@@ -18,7 +18,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * func_801E5988. */
 void queueActionPointerTriplet(
     void);
-void func_801EED1C(void);
+void forwardBattleRaiseIs(void);
 
 /* @source 0x801EEC04
  * @behavior Two-entry step dispatcher of this overlay. It publishes the
@@ -49,7 +49,7 @@ void func_801EED1C(void);
 void dispatchLocalHandlers(void) {
   void (*handlers[2])(void) = {
       queueActionPointerTriplet,
-      func_801EED1C};
+      forwardBattleRaiseIs};
 
   handlers[g_battle_work[1]]();
 }

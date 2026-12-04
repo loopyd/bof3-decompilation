@@ -11,7 +11,7 @@ sources = [
     "src/bof3/world/stateProgress1eGate.c",
     "src/bof3/world/stateProgress3cGate.c",
     "src/bof3/world/stateProgress0bGate.c",
-    "src/bof3/world/queueWorldMarkerZero.c",
+    "src/bof3/world/queueUiBlock3.c",
 ]
 support_sources = [
     "src/bof3/support/area022_13_psyq.c",

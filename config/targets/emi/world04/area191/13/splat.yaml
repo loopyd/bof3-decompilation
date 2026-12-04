@@ -102,8 +102,8 @@ segments:
     - '@behavior: Arming entry of the four-word work-byte-4 handler table at 0x801F41DC, selected by work byte 4 value 0: re-reads the scratchpad pointer cell 0x1F800044 for each of six store groups and stores 2 into the record byte at 0x48, 0x10000 into the words at 0x40 and 0x44, 0xFF into the countdown byte at 0x0A, 1 into the word at 0x70, 0x50/0x3C/0 into the colour bytes at 0x5D/0x5E/0x5F, and 1 into the record byte at 0x04 to hand the record to the raise step 0x801F3278; it then subtracts two from the halfword at 0x0A of the shared record 0x80148210.'
   - - 1656
     - c
-    - stateHandOffFourth
-    - '@source: src/bof3/world/stateHandOffFourth.c'
+    - stateRaiseHandOff
+    - '@source: src/bof3/world/stateRaiseHandOff.c'
     - '@behavior: Per-frame rise step of the scratch work record published through the pointer cell 0x1F800044: adds the step word at 0x0C to the accumulator word at 0x34, adds 0x2000 to each of the words at 0x40 and 0x44 and decrements the countdown byte at 0x0A; a countdown multiple of four selects handler byte 4 value 2, and a zero countdown selects 0, otherwise the shared halfword at 0x0A of the record at 0x80148210 loses two.'
   - - 1824
     - c

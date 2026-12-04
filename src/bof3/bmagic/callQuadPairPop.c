@@ -16,7 +16,7 @@ extern void (*workByte2HandlerTable[])(void); /* @source 0x801F250C @kind data *
 
 /* Installs the work record's transform: pushes the GTE matrix stack, builds the
  * record's translation and rotation and sets both GTE matrices. */
-void renderProjectObject(
+void renderWorkObjectMatrix2(
     void);
 
 /* Draws the first quad ring of the active work record: sixty-four
@@ -24,7 +24,7 @@ void renderProjectObject(
  * plus 0x40 through SetPolyG4, SetSemiTrans and RotTransPers4, tinted by work
  * byte 0x09 times fifteen on the outer edge. It is lifted beside this caller,
  * so the declaration carries its evidenced name. */
-void renderWideOuterFifteen(
+void renderInnerQuadRing(
     void);
 
 /* Draws the outer band of the active work record: sixty-four semi-transparent
@@ -32,7 +32,7 @@ void renderWideOuterFifteen(
  * through SetPolyG4, SetSemiTrans and RotTransPers4, tinted by work byte 0x09
  * times fifteen on the inner edge so it meets the first drawer tint to tint and
  * fades to 1 at the outer edge. */
-void renderWideInnerFifteen(
+void renderOuterQuadRing(
     void);
 
 /* @source 0x801F1C3C
@@ -73,9 +73,9 @@ void callQuadPairPop(
   workByte2HandlerTable[step_record[2]]();
   draw_record = g_battle_work;
   if (draw_record[0] != 0 && draw_record[2] != 0) {
-    renderProjectObject();
-    renderWideOuterFifteen();
-    renderWideInnerFifteen();
+    renderWorkObjectMatrix2();
+    renderInnerQuadRing();
+    renderOuterQuadRing();
     PopMatrix();
   }
 }

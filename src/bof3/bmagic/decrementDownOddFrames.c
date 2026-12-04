@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EFAB0
  * @behavior Decrements the scratchpad work object's signed word at 0x14 when
@@ -28,7 +28,7 @@ void decrementDownOddFrames(void) {
         work = g_battle_work;
         if (--work[9] == 0) {
             D_801EB4E0[0xB]--;
-            func_801E5988();
+            clearQueuedSlotBytes();
         }
     }
 }

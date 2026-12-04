@@ -28,7 +28,7 @@ void renderEffectRecords(void);
  * then its stepped trail, shading both with the intensity byte it is handed. */
 void renderSliverSteppedLags(
     u8* from, u8* to, u8 intensity);
-void swapWords(u32* arg0, u32* arg1);
+void swapWorkElements(u32* arg0, u32* arg1);
 
 /* @source 0x801D12A0
  * @behavior Entry 7 of the overlay's step-handler code-pointer run at
@@ -96,18 +96,18 @@ void exchangeHeadDrawQuad(void) {
   if ((frame & 3) == 0) {
     claimFreeSeedPosition();
     point = D_1F800044;
-    swapWords((u32*)(point + 0x34), (u32*)(point + 0x18));
+    swapWorkElements((u32*)(point + 0x34), (u32*)(point + 0x18));
     point = D_1F800044;
-    swapWords((u32*)(point + 0x38), (u32*)(point + 0x1C));
+    swapWorkElements((u32*)(point + 0x38), (u32*)(point + 0x1C));
     point = D_1F800044;
-    swapWords((u32*)(point + 0x3C), (u32*)(point + 0x20));
+    swapWorkElements((u32*)(point + 0x3C), (u32*)(point + 0x20));
     claimFreeSeedPosition();
     point = D_1F800044;
-    swapWords((u32*)(point + 0x34), (u32*)(point + 0x18));
+    swapWorkElements((u32*)(point + 0x34), (u32*)(point + 0x18));
     point = D_1F800044;
-    swapWords((u32*)(point + 0x38), (u32*)(point + 0x1C));
+    swapWorkElements((u32*)(point + 0x38), (u32*)(point + 0x1C));
     point = D_1F800044;
-    swapWords((u32*)(point + 0x3C), (u32*)(point + 0x20));
+    swapWorkElements((u32*)(point + 0x3C), (u32*)(point + 0x20));
   }
   stepClaimedLifeExpired();
   renderEffectRecords();

@@ -13,9 +13,9 @@ sources = [
     "src/bof3/world/drawMarkerSpriteLayers.c",
     "src/bof3/world/emitSemiTransSprite3.c",
     "src/bof3/world/stateFacingPairResource.c",
-    "src/bof3/world/setIfGateClear.c",
+    "src/bof3/world/stateStatusResetGate8.c",
     "src/bof3/world/renderPulsingScrollingFocus.c",
-    "src/bof3/world/setState3UnlessGated3.c",
+    "src/bof3/world/stateArmGatedDraw8.c",
     "src/bof3/world/advanceDrawHalfword2E.c",
     "src/bof3/world/retreatResetIsDraw.c",
     "src/bof3/world/advanceGatedDrawHalfword302.c",
@@ -23,11 +23,12 @@ sources = [
     "src/bof3/world/prepareWorkRecordLookup1.c",
 ]
 support_sources = [
-    "src/bof3/world/setWorkHalfword2E2.c",
+    "src/bof3/support/world03_area151_13_symbols.c",
+    "src/bof3/world/stateArmGatedRecord9.c",
     "src/bof3/world/area15113_work_state.c",
     "src/bof3/world/area15113DispatchTables.c",
-    "src/bof3/world/invokeTwoHelpers22.c",
-    "src/bof3/world/invokeTwoHelpers3.c",
+    "src/bof3/world/callSharedRoutinePair9.c",
+    "src/bof3/world/dispatchAdvanceStates3.c",
     "src/bof3/world/setWorkState2To32.c",
     "src/bof3/support/area151_13_psyq.c",
 ]

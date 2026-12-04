@@ -12,7 +12,7 @@ void copyCurrentBattlerQueued(void) {
   Battle03LocalWork* work;
   u32 index;
 
-  index = func_801E590C(0u, 6u) & 0xffu;
+  index = claimFreeActionSlot(0u, 6u) & 0xffu;
   scratch = *(Battle03LocalWork* volatile*)&D_1F800044;
   D_801EC330[index].flag_09 = 0u;
   work = *(Battle03LocalWork* volatile*)&D_1F800044;

@@ -9,9 +9,10 @@ load_address = 0x801D0C00
 
 sources = []
 support_sources = [
+    "src/bof3/support/scenario_sce15ef2_00_symbols.c",
     "src/bof3/scenario/callDrawRecordActive.c",
-    "src/bof3/scenario/armAdvanceByte.c",
-    "src/bof3/scenario/stateWordArm.c",
+    "src/bof3/scenario/armCountdownProgressGate.c",
+    "src/bof3/scenario/armCountdownClearExtent.c",
     "src/bof3/scenario/claimExpiryReloadRandom.c",
     "src/bof3/support/sce15ef2_00_psyq.c",
     "src/bof3/scenario/callStepRunHandler.c",
@@ -20,7 +21,7 @@ support_sources = [
     "src/bof3/scenario/stateArmCountdown.c",
     "src/bof3/scenario/callCountdownStepHandler.c",
     "src/bof3/scenario/stateClearWorkTable16.c",
-    "src/bof3/scenario/workWordTickCountdown.c",
+    "src/bof3/scenario/tickCountdownGrowExtent.c",
     "src/bof3/scenario/tickMoveScreenPair.c",
     "src/bof3/scenario/claimFreeTableEntry.c",
     "src/bof3/scenario/armClearCountdownTable.c",
@@ -33,7 +34,7 @@ support_sources = [
     "src/bof3/scenario/renderRedCenteredHeight.c",
     "src/bof3/scenario/renderFullRedCentered.c",
     "src/bof3/scenario/renderThirtyBottomCenter.c",
-    "src/bof3/scenario/subtract16WordTickExpired.c",
+    "src/bof3/scenario/tickCountdownShrinkExtent.c",
     "src/bof3/scenario/renderOpaqueSectorConverted.c",
 ]
 psyq_source = "src/bof3/support/sce15ef2_00_psyq.c"

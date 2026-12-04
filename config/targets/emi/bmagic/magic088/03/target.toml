@@ -9,16 +9,17 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic088_03_symbols.c",
     "src/bof3/support/magic088_03_psyq.c",
-    "src/bof3/bmagic/renderTrianglesTwelveRim.c",
+    "src/bof3/bmagic/renderGreyDiscFan.c",
     "src/bof3/bmagic/renderRingsSixtyUnit.c",
     "src/bof3/bmagic/magic08803DispatchTables.c",
-    "src/bof3/bmagic/decrementTwoHelperZero.c",
-    "src/bof3/bmagic/decrementOneSubmitStore.c",
-    "src/bof3/bmagic/incrementEvenWordsOdd.c",
-    "src/bof3/bmagic/stateIncrementByteOne.c",
-    "src/bof3/bmagic/stateIncrementBelowTwo.c",
-    "src/bof3/bmagic/stateIncrementAtTen.c",
+    "src/bof3/bmagic/stateCountdownStepInvoke.c",
+    "src/bof3/bmagic/stateCountdownSubmitEffect.c",
+    "src/bof3/bmagic/stateAdvanceBandPhases.c",
+    "src/bof3/bmagic/stateIncrementHandlerIndex6.c",
+    "src/bof3/bmagic/stateIncrementStepIndex2.c",
+    "src/bof3/bmagic/stateIncrementStepAdvance6.c",
     "src/bof3/bmagic/queueActionPointerCount.c",
     "src/bof3/bmagic/resolveKindCodeIs.c",
 ]

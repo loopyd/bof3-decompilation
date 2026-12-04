@@ -8,14 +8,15 @@ splat = "config/targets/emi/bmagic/magic038/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/raiseFlag4ZeroCall.c",
-    "src/bof3/bmagic/stateGlobalCountdownCall.c",
+    "src/bof3/bmagic/stateRaiseFlagInvoke4.c",
+    "src/bof3/bmagic/checkCountdownGlobalStep.c",
     "src/bof3/bmagic/stepProjectionCountersReaches.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic038_03_symbols.c",
     "src/bof3/support/magic038_03_psyq.c",
     "src/bof3/bmagic/magic03803DispatchTables.c",
-    "src/bof3/bmagic/decrementGlobalStep.c",
+    "src/bof3/bmagic/decrementGlobalStateFlush3.c",
     "src/bof3/bmagic/callArgsSetStep.c",
 ]
 psyq_source = "src/bof3/support/magic038_03_psyq.c"

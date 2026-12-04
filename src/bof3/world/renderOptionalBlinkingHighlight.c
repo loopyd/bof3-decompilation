@@ -6,7 +6,7 @@
  * 0x0C; when the trailing flag is set and bit 3 of the shared frame counter
  * D_80143E6C is clear it then selects draw mode 6/2, stamps a semi-transparent
  * TILE at the primitive cursor with the caller colour 0xFF, the caller origin, the
- * width width and height 8, and commits it through func_8014E5A0.
+ * width width and height 8, and commits it through appendRenderPrim.
  * @source 0x801D3244
  * @status exact
  * @match 100.00
@@ -36,7 +36,7 @@ void renderOptionalBlinkingHighlight(s16 x, s16 y, u8 width, s8 uOffset, u8 draw
       tile->r0 = 0xFF;
       tile->g0 = 0;
       tile->b0 = 0;
-      func_8014E5A0(drawMode, 0x10);
+      appendRenderPrim(drawMode, 0x10);
     }
   }
 }

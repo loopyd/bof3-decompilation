@@ -31,7 +31,7 @@ void func_8017AA30(void* arg0);
 /* Primitive submit helper of the shared main executable at 0x8014E5A0: it takes
  * the OT slot and the primitive size as its two byte arguments, and the 0x801D34F0
  * lift above declared the same pair. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801D2934
  * @behavior Entry 4 of the ten-word overlay step-handler code-pointer run at
@@ -50,7 +50,7 @@ void func_8014E5A0(u8 arg0, u8 arg1);
  *           through func_8017AA30, stores the record position into cursor
  *           halfwords 8 and 10, expands the packed colour halfword +0x2 into
  *           cursor bytes 4, 5 and 6 with the masks 0x1F, 0x3E0 and 0x7C00 and
- *           submits it under OT slot 2 through func_8014E5A0. Every record,
+ *           submits it under OT slot 2 through appendRenderPrim. Every record,
  *           drawn or not, has its blink flag complemented, so a record is drawn
  *           on alternate passes. The body then ticks work countdown byte +0x9
  *           down by one and, when it reaches zero, advances work byte +0x1 by
@@ -114,7 +114,7 @@ void renderBlinkingBeforeLife(void) {
       prim[4] = (record[2] & 0x1F) << 3;
       prim[5] = (*(u16*)(record + 2) & 0x3E0) >> 2;
       prim[6] = (*(u16*)(record + 2) & 0x7C00) >> 7;
-      func_8014E5A0(2, 0xC);
+      appendRenderPrim(2, 0xC);
     }
     record[0] = record[0] ^ 1;
   }

@@ -78,7 +78,7 @@ typedef struct World00Area024Motion {
 } World00Area024Motion;
 
 /* One 8-byte screen-projected point of the projection workspace used by the
- * sprite-work drawer func_801F2DF8: the shared projection helper func_801AFF04
+ * sprite-work drawer projectSpriteEffect: the shared projection helper func_801AFF04
  * writes the x/y halfword pair at +0x00/+0x02, and the drawer reads that pair
  * plus the half-size pair handed to func_801AFFD8 back at +0x08/+0x0a. The
  * eight-byte stride and the four-entry workspace are proven by that function:
@@ -154,30 +154,30 @@ void func_80179DF8(s32 arg0, MATRIX* arg1);
 void func_80179F98(s32 arg0, MATRIX* arg1);
 
 /* @source 0x8015DF18 @kind unknown — shared frontend cue dispatcher called by
- * the overlay step func_801F2CB0 with cue ids 0x206/0x20E/0x203. */
+ * the overlay step stepSpinWorkCue with cue ids 0x206/0x20E/0x203. */
 void func_8015DF18(u16 arg0);
 
-void func_801F2DF8(const void* arg0);
-void func_801F2FD4(void* arg0);
-void func_801F3080(void);
-void func_801F3314(void);
+void projectSpriteEffect(const void* arg0);
+void initWorkEntry(void* arg0);
+void seedWorkCursor(void);
+void averageQuadCorners(void);
 /* @source 0x80178804 @kind unknown — shared rotation helper called by the
  * motion initializer with the averaged quad position and the derived velocity
  * halfwords. */
 void func_80178804(VECTOR* arg0, SVECTOR* arg1);
 /* @source 0x80178818 @kind unknown — shared helper called in place on one work
- * entry's vector by the per-entry initializer func_801F2FD4. */
+ * entry's vector by the per-entry initializer initWorkEntry. */
 void func_80178818(void* arg0, void* arg1);
 s32  dispatchWorkStates(void);
 void advanceWorkDoubleVelocity(void);
 void stateAdvanceUntilExpired(void);
-void func_801F362C(void);
-void func_801F3708(void* arg0, void* arg1, s16* arg2);
-void func_801F3944(World00Area024SpinWork* arg0);
-void func_801F3BE4(void* arg0);
+void integrateMotionTable(void);
+void seedRotationMatrix(void* arg0, void* arg1, s16* arg2);
+void emitFlatTriangle(World00Area024SpinWork* arg0);
+void initSpinWorkEntry(void* arg0);
 void initSpinWork(void);
 void drawSpin(void);
-s32  func_801F3E48(u8 arg0);
+s32  drawSpinLine(u8 arg0);
 s16  func_801F4158(const u16* arg0, const u16* arg1, const u16* arg2);
 
 #define WORLD00_AREA024_PRIMITIVE_PTR  PSX_REF(volatile u8*, 0x8014598cu)
@@ -196,7 +196,7 @@ s16  func_801F4158(const u16* arg0, const u16* arg1, const u16* arg2);
 /* Base of the 27-entry motion table: each 0x18-byte record holds three
  * position halfwords at +0x00, +0x02 and +0x04, three matching velocity
  * halfwords at +0x08, +0x0a and +0x0c, and the three rotation halfwords at
- * +0x10, +0x12 and +0x14 that func_801F3708 refills. */
+ * +0x10, +0x12 and +0x14 that seedRotationMatrix refills. */
 #define WORLD00_AREA024_MOTION_BASE    PSX_PTR(u16, 0x800e4940u)
 #define WORLD00_AREA024_SCRATCH_PTR                                            \
   PSX_REF(volatile World00Area024Scratch*, 0x1f800044u)

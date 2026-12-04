@@ -15,12 +15,12 @@ sources = [
     "src/bof3/world/setFSet90Clear.c",
     "src/bof3/world/stateMirrorSideInto.c",
     "src/bof3/world/stateFrontEndSeed.c",
-    "src/bof3/world/stateResetFlagMode.c",
+    "src/bof3/world/stateSharedFlagOverlay2.c",
     "src/bof3/world/stateAdvanceWorkCall31.c",
     "src/bof3/world/stateCameraOutsideOverlay.c",
     "src/bof3/world/stateBy3SharedClear.c",
     "src/bof3/world/stateStatusSeedGate.c",
-    "src/bof3/world/setGateByteZero.c",
+    "src/bof3/world/stateStatusSeedGate2.c",
 ]
 support_sources = [
     "src/bof3/world/stateBy3FrontUngated2.c",

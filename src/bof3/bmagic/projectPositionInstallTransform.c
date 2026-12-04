@@ -37,7 +37,7 @@ extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
  *           callers pair it with PopMatrix: the emitter dispatch in
  *           callServiceSubMatrix
  *           calls it at 0x801F0D20 next to the sibling emitter 0x801F1250, and
- *           func_801F0334 calls it at 0x801F0434.
+ *           dispatchStepDrawFan calls it at 0x801F0434.
  * @status exact
  * @match 100.00
  * @residual none

@@ -49,7 +49,7 @@ extern s32 D_80181BC0;
  * testProjectedWorkPositionAgainstWorkRecordsOrMapCodeF2PlcharPlp27a00_801CF724
  * occupies in that payload, which is why the two bodies differ only by the
  * placement shift. */
-u8 func_801D07CC(void);
+u8 checkProjectedMapCode(void);
 
 /* Screen-space position routine of the shared EXE image, outside this payload:
  * it takes the two coordinate words and answers the signed halfword sample the
@@ -143,9 +143,9 @@ void adjustEvenSampleRoute(
 
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (func_801D07CC() == 0) {
+    if (checkProjectedMapCode() == 0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (func_801D07CC() == 0) {
+      if (checkProjectedMapCode() == 0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }
     }

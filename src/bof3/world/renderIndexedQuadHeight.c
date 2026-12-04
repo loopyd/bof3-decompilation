@@ -10,7 +10,7 @@
  * requested origin plus the 0x801E2190 halfword width and the requested
  * height, and the eight UV fields are the 0x801E218C / 0x801E218E halfwords
  * plus the 0x801E2190 / 0x801E2192 deltas. The quad is then submitted through
- * func_8014E5A0(1, 0x28).
+ * appendRenderPrim(1, 0x28).
  * @status exact
  * @match 100.00
  * @residual none
@@ -54,5 +54,5 @@ void renderIndexedQuadHeight(s16 x, s16 y, u8 height, u8 recordIndex)
   primitive->r0 = 0x80;
   primitive->g0 = 0x80;
   primitive->b0 = 0x80;
-  func_8014E5A0(1, 0x28);
+  appendRenderPrim(1, 0x28);
 }

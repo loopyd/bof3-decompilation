@@ -9,8 +9,8 @@ load_address = 0x80117000
 
 sources = [
     "src/bof3/world/mathRedBlueHalf.c",
-    "src/bof3/world/claimEveryFourthFrame.c",
-    "src/bof3/world/lowerMirrorEveryFourth.c",
+    "src/bof3/world/claimFixedSpawn.c",
+    "src/bof3/world/claimDescendSpawn.c",
     "src/bof3/world/stateResetClearFlag.c",
     "src/bof3/world/stateFramesComplementShade.c",
 ]

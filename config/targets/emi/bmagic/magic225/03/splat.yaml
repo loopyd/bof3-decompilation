@@ -42,7 +42,7 @@ segments:
     - func_801EEF8C
   - - 1656
     - asm
-    - func_801EF278
+    - forwardBattleIdleFlag
   - - 1752
     - c
     - callStateTable0388
@@ -60,11 +60,11 @@ segments:
     - func_801EF578
   - - 2520
     - asm
-    - func_801EF5D8
+    - stateIncrementStepAdvance
   - - 2600
     - c
-    - stateByteOneGlobal
-    - '@source: src/bof3/bmagic/stateByteOneGlobal.c'
+    - stateArmStepAdvance
+    - '@source: src/bof3/bmagic/stateArmStepAdvance.c'
     - '@behavior: Work byte 1 step 7: when byte 0xB of the record published by the shared battle pointer at 0x801EB4E0 reads below two, stores 1 into byte 0xB of the record published by the scratchpad pointer cell at 0x1F800044 and advances that record byte 0x2.'
   - - 2684
     - asm
@@ -77,12 +77,12 @@ segments:
     - func_801EFCA0
   - - 4620
     - c
-    - callStateByte1Table03
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic22503DispatchTables.c'
   - - 4688
     - c
-    - callStateByte2Table03
-    - '@source: src/bof3/bmagic/callStateByte2Table03.c'
+    - callDispatchIndexService
+    - '@source: src/bof3/bmagic/callDispatchIndexService4.c'
     - '@behavior: Publishes the dispatch context, calls the table at 0x801F03B0 indexed by work byte 2, invokes the shared service when work bytes 0 and 2 are nonzero, and restores the context.'
   - - 4840
     - c
@@ -99,13 +99,13 @@ segments:
     - '@behavior: Grows work words 0x40 and 0x44, steps position words 0x34 and 0x38 from angle word 0x14, and counts down byte 9 before clearing work bytes at zero.'
   - - 5844
     - c
-    - reserveFirstFreeRecord
-    - '@source: src/bof3/bmagic/reserveFirstFreeRecord12.c'
+    - resourceClaimFreeRecord
+    - '@source: src/bof3/bmagic/resourceClaimFreeRecord5.c'
     - '@behavior: Reserves the first of 32 stride-0x78 records with flags bit 0 clear, sets that bit and returns its byte index or 0xFF when full.'
   - - 5944
     - c
-    - clearWorkBytes
-    - '@source: src/bof3/bmagic/clearWorkBytes3.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead19.c'
   - - 6024
     - textbin
     - workByte1HandlerTable

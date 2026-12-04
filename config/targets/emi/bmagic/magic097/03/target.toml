@@ -9,12 +9,13 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic097_03_symbols.c",
     "src/bof3/support/magic097_03_psyq.c",
-    "src/bof3/bmagic/raiseInvokeHelperZero2.c",
+    "src/bof3/bmagic/stateRaiseFlagInvoke7.c",
     "src/bof3/bmagic/magic09703DispatchTables.c",
-    "src/bof3/bmagic/incrementTwoGlobalZero2.c",
+    "src/bof3/bmagic/stateRampCountdownGlobal2.c",
     "src/bof3/bmagic/callDrawRecordPop.c",
     "src/bof3/bmagic/renderFanTintedJittered.c",
-    "src/bof3/bmagic/renderSeventeenSliceRibbon.c",
+    "src/bof3/bmagic/renderJitteredQuadRibbon.c",
 ]
 psyq_source = "src/bof3/support/magic097_03_psyq.c"

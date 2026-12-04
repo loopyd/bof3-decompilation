@@ -9,10 +9,10 @@ load_address = 0x801F2C00
 
 sources = []
 support_sources = [
-    "src/bof3/world/stateSelectHandler3Gate.c",
-    "src/bof3/world/stateSelectHandler5Gate.c",
+    "src/bof3/world/setHandlerIndex3Gate11.c",
+    "src/bof3/world/setHandlerIndex5Gate12.c",
     "src/bof3/world/copyHalvedPaletteRow.c",
-    "src/bof3/world/stateFirstKindUnseeded.c",
+    "src/bof3/world/stateKindUnseededClear.c",
     "src/bof3/world/renderWedgesFadingBlack.c",
     "src/bof3/world/dispatchWorkByte4Table3.c",
     "src/bof3/world/stateStatus7ModeGate.c",

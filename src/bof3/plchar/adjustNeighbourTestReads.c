@@ -9,7 +9,7 @@
 extern u8* D_1F800044;
 
 /* Step test of this payload, lifted as
- * checkAgainstMapCodes4;
+ * checkProjectedMapCodes;
  * it takes no arguments, reads the work-object pointer cell itself, takes the
  * direction-vector entries of the word tables at 0x80181B94/0x80181B98 indexed
  * by work byte 8, offsets the record position held at work +0x34/+0x38 by them
@@ -17,11 +17,11 @@ extern u8* D_1F800044;
  * that answer as an unsigned byte and passes no argument, so the $a0 left over
  * from the pointer load above is dead at the first call.
  */
-u8 checkAgainstMapCodes4(
+u8 checkProjectedMapCodes(
     void);
 
 /* Layer-position refresh of this payload, lifted as
- * claimLayerPositionsLayer;
+ * claimLayerProbe;
  * its bytes claim work byte 0x2B, draw the work reference positions and clear
  * the claim again when a probe reads above 64, and they are byte-identical to
  * the span at 0x801CF564 of plp467 that the exact lift of the same tail
@@ -29,7 +29,7 @@ u8 checkAgainstMapCodes4(
  * nothing set up in the argument registers, so it takes no arguments, and this
  * caller reads no result from $v0.
  */
-void claimLayerPositionsLayer(
+void claimLayerProbe(
     void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. Splat
@@ -84,16 +84,16 @@ void adjustNeighbourTestReads(
     void) {
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (checkAgainstMapCodes4() ==
+    if (checkProjectedMapCodes() ==
         0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (checkAgainstMapCodes4() ==
+      if (checkProjectedMapCodes() ==
           0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }
     }
   }
-  claimLayerPositionsLayer();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xB] = 0;
   D_1F800044[0xA] = 0xB;

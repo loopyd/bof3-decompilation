@@ -30,24 +30,24 @@ segments:
   subsegments:
   - - 20
     - asm
-    - func_801EEC14
+    - dispatchWorkByte1Stamp
   - - 128
     - asm
-    - func_801EEC80
+    - stateSeedDistanceTables
   - - 1560
     - c
     - stateFramesSignedRamp
     - '@source: src/bof3/bmagic/stateFramesSignedRamp.c'
-    - '@behavior: Step handler 1 of this overlay''s four-word step run at 0x801EEC04 (0x801EEC80, 0x801EF218, 0x801EF2B8, 0x801EFD7C), which func_801EEC14 dispatches on unsigned work byte 0x01. It advances the scratchpad work object''s byte 0x09 through one pointer-cell read of 0x1F800044, and when the truncated count reaches 0x10 it clears byte 0x09 and increments work byte 0x01 so the dispatcher moves to handler 2. It then publishes mode 2 in D_80149333 and stores into D_8014932A the halved work byte 0x09 scaled by a sign taken from bit 0 of D_80143E6C. Leaf with no frame; takes no arguments and returns nothing.'
+    - '@behavior: Step handler 1 of this overlay''s four-word step run at 0x801EEC04 (0x801EEC80, 0x801EF218, 0x801EF2B8, 0x801EFD7C), which dispatchWorkByte1Stamp dispatches on unsigned work byte 0x01. It advances the scratchpad work object''s byte 0x09 through one pointer-cell read of 0x1F800044, and when the truncated count reaches 0x10 it clears byte 0x09 and increments work byte 0x01 so the dispatcher moves to handler 2. It then publishes mode 2 in D_80149333 and stores into D_8014932A the halved work byte 0x09 scaled by a sign taken from bit 0 of D_80143E6C. Leaf with no frame; takes no arguments and returns nothing.'
   - - 1720
     - asm
-    - func_801EF2B8
+    - stateAccumulateGridHeights
   - - 4476
     - asm
-    - func_801EFD7C
+    - stateRestorePrimCommands
   - - 4860
     - asm
-    - func_801EFEFC
+    - renderSampledCellQuads
   - - 5484
     - c
     - renderCornerSampledHeights
@@ -55,10 +55,10 @@ segments:
     - '@behavior: Draws this overlay''s packed grid quads: one translucent Gouraud quad per eight-word record of four grid corners and four packed colours, with every corner height sampled from the signed byte grid and the texture page taken from the first colour''s top byte. Bracket the run with a draw-mode set and a draw-mode restore; see the source metadata for the full description.'
   - - 6280
     - asm
-    - func_801F0488
+    - renderRotatedCellQuads
   - - 7032
     - asm
-    - func_801F0778
+    - renderPerspectiveCellQuad
   - - 7900
     - c
     - sampleNegatedMirroredAxes

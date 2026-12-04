@@ -28,9 +28,9 @@ segments:
     - T_801D0C00
   - - 16
     - c
-    - callWorkByte1Handler
-    - '@source: src/bof3/scenario/callWorkByte1Handler.c'
-    - '@behavior: Dispatches the scratchpad work byte at offset 1 through the three-entry local handler table published at 0x801D0C04 (stateEndRecordsQueue, stateWorkFlagsWork, dispatchByte2Handlers).'
+    - callStageHandlers
+    - '@source: src/bof3/scenario/callStageHandlers.c'
+    - '@behavior: Dispatches the scratchpad work byte at offset 1 through the three-entry local handler table published at 0x801D0C04 (stateEndRecordsQueue, stateWorkFlagsWork, callRenderModeHandlers).'
   - - 112
     - c
     - stateEndRecordsQueue
@@ -43,8 +43,8 @@ segments:
     - '@behavior: Clears the shared scratchpad work-area header when byte 11 of the scratchpad-resident state object equals 9.'
   - - 668
     - c
-    - dispatchByte2Handlers
-    - '@source: src/bof3/scenario/dispatchByte2Handlers.c'
+    - callRenderModeHandlers
+    - '@source: src/bof3/scenario/callRenderModeHandlers.c'
     - '@behavior: Dispatches byte 2 of the scratchpad-resident state object through its handler table.'
   - - 736
     - c

@@ -46,7 +46,7 @@ segments:
     - stateCounterAdvance
   - - 356
     - c
-    - stateStatusSelectTwo
+    - stateClearCounter
 - - 384
   - bin
   - tail

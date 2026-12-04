@@ -7,13 +7,13 @@
  * than written as a bare scratchpad constant. The exact siblings of this target
  * decrementWorkByteBIncrementByte9RaiseFlag10At18ThenAdvanceWorkByte2Bmagic
  * Magic12203_801EF1C4 and
- * incrementWorkAdvanceWork3 declare it
+ * incrementWorkAdvanceWork4 declare it
  * the same way. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle record pointer in main RAM, outside this overlay image. This
  * target's generated undefined_syms_auto.txt binds the address because the
- * remaining asm spans func_801EEEA0 and func_801EF158 still load it. Byte 8 and
+ * remaining asm spans dispatchStepDrawTrail and stateGrowTrailAdvance still load it. Byte 8 and
  * words 0x34, 0x38 and 0x3C read here are the fields the exact bmagic sibling
  * seedWorkMotionFromBattlerClassThenSetHeadingToward8014638CPublishHalfwordPair
  * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC copies out of the same record, so
@@ -26,7 +26,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC makes on the same cell and the
  * one this body makes before choosing between the two step-pair paths. The
  * address keeps its generated undefined_syms_auto.txt row because the remaining
- * asm spans func_801EEEA0 and func_801EF158 still load it. */
+ * asm spans dispatchStepDrawTrail and stateGrowTrailAdvance still load it. */
 extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
 
 /* Two no-argument overlay helpers the original calls back to back with nothing

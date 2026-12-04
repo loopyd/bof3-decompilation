@@ -124,11 +124,11 @@ void stateWindowFadeIntro(void) {
       count = (u16)(*timer + 1u);
       *timer = count;
       if (count == 0x20u) {
-        copyPaletteBlock();
+        copyPaletteSerial();
         *timer = 0x7fu;
         D_80146875 = (u8)(D_80146875 + 1u);
       } else {
-        clampPaletteChannels((u32)((u8)count));
+        mathPaletteChannels((u32)((u8)count));
       }
       break;
     }
@@ -153,10 +153,10 @@ void stateWindowFadeIntro(void) {
       *timer = (u16)(*timer - 1u);
       if (*timer != 0u) {
         SCENA16_DRAW_TEXT_OFFSET(0x48, 0x50, D_80010006);
-        clampPaletteChannels((u32)((u8)*timer));
+        mathPaletteChannels((u32)((u8)*timer));
         break;
       }
-      copyPaletteBlock();
+      copyPaletteSerial();
       *timer = 0x1eu;
       D_80146875 = (u8)(D_80146875 + 1u);
       break;

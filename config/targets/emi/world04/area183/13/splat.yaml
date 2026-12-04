@@ -48,7 +48,7 @@ segments:
     - '@behavior: Returns 0 unless the two zero-extended u16 arguments read 0x3F and 0x0E and the leading byte of the main-RAM game-mode record 0x80145E98 reads 1; on that match it stores 6 into the shared state-entry byte 0x801448EB while the signed scenario-state byte 0x80146870 is below 8 and 0x1A once it reads at least 8, then returns 1.'
   - - 2020
     - asm
-    - func_801F33E4
+    - requestContextOnceZone
   - - 2164
     - textbin
     - D_801F3474

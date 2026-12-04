@@ -15,7 +15,7 @@ sources = [
     "src/bof3/world/stepActiveFlagsNone.c",
 ]
 support_sources = [
-    "src/bof3/world/claimFourRecordsAround.c",
+    "src/bof3/world/claimRecordPhases.c",
     "src/bof3/world/claimFixedStoreDistance.c",
     "src/bof3/world/stateModeWorkPosition.c",
     "src/bof3/world/stateWorkPositionAdvance.c",

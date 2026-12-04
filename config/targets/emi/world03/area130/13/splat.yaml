@@ -42,8 +42,8 @@ segments:
     - func_801F2CDC
   - - 528
     - c
-    - invokeHelper
-    - '@source: src/bof3/world/invokeHelper5.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset14.c'
   - - 560
     - c
     - renderTriangleOffsetsBlue
@@ -51,7 +51,7 @@ segments:
     - '@behavior: Overlay effect entry draw pass that the overlay draw pass 0x801F2CDC calls once for each of the 0x20 entries of the 0x2C-byte-stride effect table at 0x800E4800 on the frame it adds 0x10 to the spin angle of the entry it has just drawn: it stamps the shared primitive cursor 0x8014598C through 0x8017A97C, flags it semi-transparent, projects the entry position words 0 4 and 8 into the first vertex of a POLY_G3 at cursor offset 8 through 0x801AFF04, rotates the signed-halfword extent pairs at 0x10 and 0x18 by the spin angle at 0x24 into the vertices at cursor offsets 0x10 and 0x18 with the extents scaled by the halfword at 0x28 and translated by the entry position, then clamps the shade halfword 0x2A into the red and green bytes at cursor offsets 4 and 5, writes half of it into the blue byte at 6, clears the colour bytes of the second and third vertices and appends the 0x1C-byte primitive through 0x8014E5A0 for ordering-table index 1.'
   - - 1232
     - asm
-    - func_801F30D0
+    - seedEffectEntryWide
   - - 1512
     - c
     - dispatchStateByte1Table3
@@ -91,8 +91,8 @@ segments:
     - func_801F36BC
   - - 2876
     - c
-    - callTwoZeroArgs
-    - '@source: src/bof3/world/callTwoZeroArgs.c'
+    - audioStopSelectionEffect
+    - '@source: src/bof3/world/audioStopSelectionEffect3.c'
     - '@behavior: Calls 0x8015D404 with both arguments zero, then returns.'
   - - 2912
     - c
@@ -147,8 +147,8 @@ segments:
     - invokeHelperArg
   - - 4252
     - c
-    - setupFrontendClearSecond
-    - '@source: src/bof3/world/setupFrontendClearSecond.c'
+    - stateFrontEndSelector
+    - '@source: src/bof3/world/stateFrontEndSelector.c'
     - '@behavior: Overlay step handler the loader reaches from outside this payload: it runs the shared front-end startup helper func_8015C088 with no arguments, writes 0x3F into the shared front-end state selector D_801448EB that dispatchIndexedStateHandler indexes the handler table D_801C84BC with, and clears the shared byte D_801448ED, leaving 0x801448EC untouched. It returns nothing; the 0x18-byte frame keeps only $ra.'
   - - 4304
     - c

@@ -32,8 +32,8 @@ segments:
     - '@behavior: finds the first unused record slot in the entry table at recordTable by scanning for a zero flags_00 byte; returns the slot index (0‑19) or 0xFF when every slot is occupied. The mode parameter is unused in this revision — the search always starts from index 0.'
   - - 2160
     - c
-    - clearWorkFlags
-    - '@source: src/bof3/ui/clearWorkFlags.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/ui/stateClearWorkHead.c'
     - '@behavior: clears scratchpad work area bytes at offsets 0x00–0x04.'
   - - 2240
     - c
@@ -82,8 +82,8 @@ segments:
     - '@behavior: Finds value in four 16-byte palette maps and stores its row and column in scratchpad bytes zero and one.'
   - - 5020
     - c
-    - func_80196B9C
-    - '@source: src/bof3/ui/func_80196B9C.c'
+    - markPaletteHighBits
+    - '@source: src/bof3/ui/markPaletteHighBits.c'
     - '@behavior: Marks the current palette range''s source colors as high-bit colors.'
   - - 5260
     - asm
@@ -279,7 +279,7 @@ segments:
     - c
     - runFrameServices
     - '@source: src/bof3/ui/runFrameServices.c'
-    - '@behavior: Runs func_801527E4, func_8015A758, func_801BDAB8, stateActiveGameRecords, func_8019A0E4 and func_8014BA54 in order, then calls func_80158C80 and dispatchShopUiState. Takes no arguments and returns no value.'
+    - '@behavior: Runs func_801527E4, func_8015A758, func_801BDAB8, stateActiveGameRecords, publishActiveWorkRecord and func_8014BA54 in order, then calls func_80158C80 and dispatchShopUiState. Takes no arguments and returns no value.'
   - - 15344
     - c
     - finalizeFrame
@@ -300,8 +300,8 @@ segments:
     - '@behavior: Dispatches the handler table (0x801C7BEC) indexed by the panel task byte (task+0x02) through a tail-style jalr call.'
   - - 15772
     - c
-    - func_8019959C
-    - '@source: src/bof3/ui/func_8019959C.c'
+    - noopHandler
+    - '@source: src/bof3/ui/noopHandler.c'
   - - 15780
     - c
     - callPanelStateHandler
@@ -328,7 +328,7 @@ segments:
     - '@behavior: panel state dispatcher: calls the handler selected by the panel task root state byte (D_801C7C0C[D_80148648->state]) with no arguments (framed jalr), then runs the panel task update func_801D7AD0 over the same task root.'
   - - 16124
     - c
-    - advancePanelXTo320
+    - advancePanelXClamp
     - '@source: src/bof3/ui/panelTasksGame00.c'
     - '@behavior: Adds 32 to 16-bit panel x; signed results above 320 clamp to 320 and clear state.'
   - - 16188
@@ -371,8 +371,8 @@ segments:
     - func_801999F8
   - - 18660
     - c
-    - func_8019A0E4
-    - '@source: src/bof3/ui/func_8019A0E4.c'
+    - publishActiveWorkRecord
+    - '@source: src/bof3/ui/publishActiveWorkRecord.c'
     - '@behavior: For every one of the 20 entry records whose flags_00 byte is nonzero, publishes the record address as the active work area through the scratchpad pointer cell at 0x1F800044, then dispatches the handler table at 0x801C7C70 indexed by the record byte at offset 0x05.'
   - - 18836
     - c
@@ -423,7 +423,7 @@ segments:
     - func_8019A3FC
   - - 19772
     - c
-    - callByte6Table0a4
+    - dispatchWorkKindTick
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C80A4) indexed by the work-area byte (work+0x06) through a framed jalr call.'
   - - 19840
@@ -472,7 +472,7 @@ segments:
     - c
     - stateFlagsCountdownExpires
     - '@source: src/bof3/ui/stateFlagsCountdownExpires.c'
-    - '@behavior: Decrements the scratch work-area countdown byte at 0x09 while it is nonzero; once the countdown has already reached zero it clears bit 0x1C of the shared main-RAM flag bank at 0x80144F28 through the shared bit-clear service func_8015B5A8 and then clears the work-area flags through clearWorkFlags.'
+    - '@behavior: Decrements the scratch work-area countdown byte at 0x09 while it is nonzero; once the countdown has already reached zero it clears bit 0x1C of the shared main-RAM flag bank at 0x80144F28 through the shared bit-clear service func_8015B5A8 and then clears the work-area flags through stateClearWorkHead.'
   - - 21424
     - asm
     - func_8019ABB0
@@ -494,7 +494,7 @@ segments:
     - '@behavior: copies the work-area word at offset 0x0C into the u16 shadow at D_8014932C, then runs the work-coordinate save helper.'
   - - 21924
     - c
-    - callByte1Table0f8
+    - dispatchWorkMotionStage
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C80F8) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 21992
@@ -508,8 +508,8 @@ segments:
     - func_8019B024
   - - 22764
     - c
-    - resetWork
-    - '@source: src/bof3/ui/resetWork.c'
+    - callWorkReset
+    - '@source: src/bof3/ui/callWorkReset.c'
     - '@behavior: calls the shared work-area reset helper.'
   - - 22796
     - c
@@ -593,7 +593,7 @@ segments:
     - c
     - stateWorkFlagsReady
     - '@source: src/bof3/ui/stateWorkFlagsReady.c'
-    - '@behavior: runs the shared readiness helper func_8014DAEC and, when it reports ready (non-zero byte), clears the scratchpad work-area flags through clearWorkFlags; while the helper is not ready the shared main-executable service func_8014D290 runs instead.'
+    - '@behavior: runs the shared readiness helper func_8014DAEC and, when it reports ready (non-zero byte), clears the scratchpad work-area flags through stateClearWorkHead; while the helper is not ready the shared main-executable service func_8014D290 runs instead.'
   - - 29012
     - asm
     - func_8019C954
@@ -684,13 +684,13 @@ segments:
     - func_8019E36C
   - - 35876
     - c
-    - callFlags2Table1a0
+    - dispatchWorkActionStage
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C81A0) indexed by the work-area byte (work+0x02) through a framed jalr call.'
   - - 35944
     - c
-    - stateStepWorkFlags02
-    - '@source: src/bof3/ui/stateStepWorkFlags02.c'
+    - stateStepWorkFlags
+    - '@source: src/bof3/ui/stateStepWorkFlags.c'
     - '@behavior: clears work byte 9, sets byte 0xA to 5, then increments work flags byte 2'
   - - 36008
     - asm
@@ -725,8 +725,8 @@ segments:
     - func_8019EA60
   - - 37588
     - c
-    - resetWork2
-    - '@source: src/bof3/ui/resetWork2.c'
+    - callWorkReset2
+    - '@source: src/bof3/ui/callWorkReset2.c'
     - '@behavior: calls the shared work-area reset helper.'
   - - 37620
     - c
@@ -818,8 +818,8 @@ segments:
     - '@behavior: searches the eleven u16 context-seed entries of D_801C8384 for the current context seed D_80143F10 and stores the pending request kind in D_80143F1D: 11 (0xB) on a hit, otherwise 1 after the table is exhausted.'
   - - 43848
     - c
-    - queryWorldRecordByte5
-    - '@source: src/bof3/ui/queryWorldRecordByte5.c'
+    - queryWorldBoxKind
+    - '@source: src/bof3/ui/queryWorldBoxKind.c'
     - '@behavior: returns byte 5 of the eight-byte bounding-box record that contains the point (x, y) in the box list of the pending world id D_80143F00, i.e. the byte behind the findIndexedBoundsRecord pointer for that point.'
   - - 43904
     - asm
@@ -863,8 +863,8 @@ segments:
     - func_801A18C8
   - - 49700
     - c
-    - setWorkAnimBit4
-    - '@source: src/bof3/ui/setWorkAnimBit4.c'
+    - setWorkAnimFlag
+    - '@source: src/bof3/ui/setWorkAnimFlag.c'
     - '@behavior: sets bit 4 of arg0+0x74 unless the scratch work byte at 0x06 is 8.'
   - - 49752
     - c
@@ -873,8 +873,8 @@ segments:
     - '@behavior: projects the work record 16.16 coordinates along the movement offset pair selected by its route index and reports whether the projected position lies inside the record axis ranges: 0 when the X range at 0x8C is smaller than the absolute X delta, otherwise whether the Y range at 0x8E is not smaller than the absolute Y delta.'
   - - 49892
     - c
-    - func_801A1AE4
-    - '@source: src/bof3/ui/func_801A1AE4.c'
+    - checkRouteMovement
+    - '@source: src/bof3/ui/checkRouteMovement.c'
     - '@behavior: checks movement to a position determined by the route index, using two offset tables.'
   - - 50112
     - c
@@ -906,8 +906,8 @@ segments:
     - func_801A7878
   - - 73976
     - c
-    - stateField01Bit7
-    - '@source: src/bof3/ui/stateField01Bit7.c'
+    - stateRequestSceneAdvance
+    - '@source: src/bof3/ui/stateRequestSceneAdvance.c'
     - '@behavior: sets bit 7 in scenarioState.field_01'
   - - 74004
     - asm
@@ -920,8 +920,8 @@ segments:
     - func_801A7A34
   - - 74456
     - c
-    - func_801A7AD8
-    - '@source: src/bof3/ui/func_801A7AD8.c'
+    - findPendingWorldRecord
+    - '@source: src/bof3/ui/findPendingWorldRecord.c'
     - '@behavior: searches the five-byte lookup records for the pending world id and returns the sign-extended index of the record whose category gate and coordinate position match.'
   - - 74736
     - c
@@ -940,8 +940,8 @@ segments:
     - '@behavior: dispatches through the indexed handler table at D_801C84BC using the s8 state selector at D_801448EB.'
   - - 74984
     - c
-    - func_801A7CE8
-    - '@source: src/bof3/ui/func_801A7CE8.c'
+    - noopHandler2
+    - '@source: src/bof3/ui/noopHandler2.c'
   - - 74992
     - asm
     - func_801A7CF0
@@ -1129,8 +1129,8 @@ segments:
     - func_801AD4DC
   - - 97948
     - c
-    - clearWorkAnimBit
-    - '@source: src/bof3/ui/clearWorkAnimBit.c'
+    - clearWorkAnimBit02
+    - '@source: src/bof3/ui/clearWorkAnimBit02.c'
     - '@behavior: clears bit 0 of the byte at offset 0x74 in the current work area.'
   - - 97980
     - c
@@ -1145,8 +1145,8 @@ segments:
     - func_801AD90C
   - - 98756
     - c
-    - setWorkMode5
-    - '@source: src/bof3/ui/setWorkMode5.c'
+    - stateSelectWorkHandler
+    - '@source: src/bof3/ui/stateSelectWorkHandler.c'
     - '@behavior: stores mode 5 when the scenario ID is not 2.'
   - - 98800
     - asm
@@ -1162,8 +1162,8 @@ segments:
     - func_801ADCF4
   - - 99796
     - c
-    - func_801ADDD4
-    - '@source: src/bof3/ui/func_801ADDD4.c'
+    - applyLevelGrowth
+    - '@source: src/bof3/ui/applyLevelGrowth.c'
     - '@behavior: applies each newly reached level''s packed growth row to the mutable character record, clamps the six base stats to 0..999, registers both ability bytes, then recalculates the character.'
   - - 105072
     - c
@@ -1182,8 +1182,8 @@ segments:
     - '@behavior: iterates a packed sprite-record table (3 bytes per entry: x-offset, y-offset, sprite_id, terminated by sprite_id == 0xff), applies signed offsets shifted by 3 to the base coordinates, and draws each sprite via drawSprite.'
   - - 105904
     - c
-    - func_801AF5B0
-    - '@source: src/bof3/ui/func_801AF5B0.c'
+    - checkAbilitySelectable
+    - '@source: src/bof3/ui/checkAbilitySelectable.c'
     - '@behavior: checks whether an ability kind is currently selectable for a character/category, applying learned-level, flag, and story-state gates.'
   - - 106496
     - asm
@@ -1211,8 +1211,8 @@ segments:
     - '@behavior: Steps the scratch work sequence through func_8014DAEC and clears D_80146250[0x12B] when its low return byte is nonzero. A nonzero result can mean sequence end or a control redirect. The scratch work pointer and D_80146250 need not identify the same record.'
   - - 120208
     - c
-    - dispatchWorkByte2Ready
-    - '@source: src/bof3/ui/dispatchWorkByte2Ready.c'
+    - dispatchWorkReady
+    - '@source: src/bof3/ui/dispatchWorkReady.c'
     - '@behavior: Dispatches the handler table (0x801CD120) indexed by the work-area flags byte (work+0x02) through a framed jalr call, then runs the shared ready helper func_8014D978.'
   - - 120284
     - asm
@@ -1233,9 +1233,9 @@ segments:
     - '@behavior: Dispatches the handler table (0x801CD130) indexed by the work-area byte (work+0x02) through a framed jalr call.'
   - - 121508
     - c
-    - publishWorkStateTwo
-    - '@source: src/bof3/ui/publishWorkStateTwo.c'
-    - '@behavior: runs the shared work-area select service selectWorkSequenceRoute7, then publishes state 2 into the work-area flags byte at offset 0x02.'
+    - publishReadyAfterSelect
+    - '@source: src/bof3/ui/publishReadyAfterSelect.c'
+    - '@behavior: runs the shared work-area select service selectWorkSequence, then publishes state 2 into the work-area flags byte at offset 0x02.'
   - - 121552
     - c
     - dispatchWorkByte3Handler1
@@ -1251,13 +1251,13 @@ segments:
     - '@behavior: runs the shared work-area service func_801C4E14 and, when it reports success, publishes handler index 2 into the work-area byte at offset 0x03, the handler index of the D_801CD140/D_801CD154 dispatch tables.'
   - - 121796
     - c
-    - publishHandlerIndexThree
-    - '@source: src/bof3/ui/publishHandlerIndexThree.c'
+    - stateHandlerIndexTurn
+    - '@source: src/bof3/ui/stateHandlerIndexTurn.c'
     - '@behavior: runs the shared work-area service func_801C4EC4 and, when it reports success, publishes handler index 3 into the work-area byte at offset 0x03, the handler index of the D_801CD140/D_801CD154 dispatch tables.'
   - - 121856
     - c
-    - publishHandlerIndexFour
-    - '@source: src/bof3/ui/publishHandlerIndexFour.c'
+    - stateHandlerIndexCue
+    - '@source: src/bof3/ui/stateHandlerIndexCue.c'
     - '@behavior: runs the shared work-area service func_801C4F88 and, when it reports success, publishes handler index 4 into the work-area byte at offset 0x03, the handler index of the D_801CD140/D_801CD154 dispatch tables.'
   - - 121916
     - c
@@ -1274,13 +1274,13 @@ segments:
     - '@behavior: Dispatches the handler table (0x801CD154) indexed by the work-area byte (work+0x03) through a framed jalr call.'
   - - 122244
     - c
-    - advanceWorkIndexOne
-    - '@source: src/bof3/ui/advanceWorkIndexOne.c'
+    - stateClearPaletteStage
+    - '@source: src/bof3/ui/stateClearPaletteStage.c'
     - '@behavior: runs the shared work-area scratchpad service func_801C51B0, then advances the work-area byte at offset 0x03 (the handler index of the D_801CD140/D_801CD154 dispatch tables) to 1.'
   - - 122288
     - c
-    - publishHandlerIndexTwo
-    - '@source: src/bof3/ui/publishHandlerIndexTwo.c'
+    - stateHandlerIndexArrival
+    - '@source: src/bof3/ui/stateHandlerIndexArrival.c'
     - '@behavior: runs the shared work-area service func_801C520C and, when it reports success, publishes handler index 2 into the work-area byte at offset 0x03, the handler index of the D_801CD140/D_801CD154 dispatch tables.'
   - - 122348
     - asm
@@ -1385,16 +1385,16 @@ segments:
     - func_801B5E58
   - - 132796
     - c
-    - enterPanelModeTen
-    - '@source: src/bof3/ui/enterPanelModeTen.c'
+    - enterPanelTransition
+    - '@source: src/bof3/ui/enterPanelTransition.c'
     - '@behavior: requires selection record byte 0x79 to be outside {2, 4, 9, 10}, the two work gate words at 0x80145AA8 / 0x80145AC0 to share a set bit and front flag bit 0 at 0x80143F02 to be clear; then sets work area byte 0x01 to 10, clears work area byte 0x02 and sets selection record byte 0x12B to 8, returning 1; every failed gate returns 0.'
   - - 132968
     - asm
     - func_801B5F68
   - - 133188
     - c
-    - countdownPanelModeTen
-    - '@source: src/bof3/ui/countdownPanelModeTen.c'
+    - countPanelTransition
+    - '@source: src/bof3/ui/countPanelTransition.c'
     - '@behavior: requires selection record byte 0x79 to be 2 and work-area route bit 0 to be set, then increments work byte 0x0B once per call; on the call that reaches 16 it sets work byte 0x01 to 10, clears work byte 0x02 and sets selection record byte 0x12B to 8, returning 1 only on that transition.'
   - - 133340
     - asm
@@ -1438,18 +1438,18 @@ segments:
     - func_801B6F1C
   - - 137180
     - c
-    - clearFlagIndexZero
-    - '@source: src/bof3/ui/clearFlagIndexZero.c'
+    - clearFlagIndex
+    - '@source: src/bof3/ui/clearFlagIndex.c'
     - '@behavior: Unless state byte D_80143BB0 is 2, clears bit 0x20 in the record byte at D_80146250+0x118 and clears work-area byte 0x03.'
   - - 137252
     - c
     - stateIndexTintCompletes
     - '@source: src/bof3/ui/stateIndexTintCompletes.c'
-    - '@behavior: runs the shared tint step func_801C29A0 with the 4-unit delta and, when that step reports the three signed tint channels have reached the -0x80 floor (non-zero byte result), clears bit 0x02 of the record byte at D_80146250 + 0x118 and publishes handler index 1 into the work-area handler index byte at 0x03.'
+    - '@behavior: runs the shared tint step offsetTintChannels with the 4-unit delta and, when that step reports the three signed tint channels have reached the -0x80 floor (non-zero byte result), clears bit 0x02 of the record byte at D_80146250 + 0x118 and publishes handler index 1 into the work-area handler index byte at 0x03.'
   - - 137340
     - c
-    - publishFadeIndexOne
-    - '@source: src/bof3/ui/publishFadeIndexOne.c'
+    - stateTintRaiseCompletes
+    - '@source: src/bof3/ui/stateTintRaiseCompletes.c'
     - '@behavior: runs the shared tint-fade ramp func_801C27E0 with the 4-unit delta and, when that step reports the fade complete (non-zero byte result), clears bit 0x04 of the record byte at D_80146250 + 0x118 and publishes handler index 1 into the work-area handler index byte at 0x03.'
   - - 137428
     - asm
@@ -1523,8 +1523,8 @@ segments:
     - '@behavior: runs the shared work-area readiness service func_801C520C and, when it reports success, advances the work-state handler index byte at g_game_work + 0x04 by one.'
   - - 140376
     - c
-    - advanceSecondGateIndex
-    - '@source: src/bof3/ui/advanceSecondGateIndex.c'
+    - advanceWorkOnMotion
+    - '@source: src/bof3/ui/advanceWorkOnMotion.c'
     - '@behavior: runs the shared work-area readiness service func_801C539C and, when it reports success, advances the work-state handler index byte at g_game_work + 0x04 by one.'
   - - 140448
     - asm
@@ -1541,23 +1541,23 @@ segments:
     - '@behavior: Entry 0 of the work-state table D_801CD330: runs the shared work-area reset service func_801C4D58, raises bit 3 of the world-flags halfword D_8014625A and advances the scratchpad work area handler index (g_game_work + 0x04) to state 1.'
   - - 140676
     - c
-    - publishWorkIndexTwo
-    - '@source: src/bof3/ui/publishWorkIndexTwo.c'
+    - advanceWorkOnCountdown
+    - '@source: src/bof3/ui/advanceWorkOnCountdown.c'
     - '@behavior: runs the shared work-area service func_801C4E14 and, when it reports success, publishes handler index 2 into the work-area byte at offset 0x04, the handler index of the D_801CD330 work-state dispatch table.'
   - - 140736
     - c
-    - publishWorkIndexThree
-    - '@source: src/bof3/ui/publishWorkIndexThree.c'
+    - advanceWorkOnRamp
+    - '@source: src/bof3/ui/advanceWorkOnRamp.c'
     - '@behavior: runs the shared work-area service func_801C4EC4 and, when it reports success, publishes handler index 3 into the work-area byte at offset 0x04, the handler index of the D_801CD330 work-state dispatch table.'
   - - 140796
     - c
-    - publishWorkIndexFour
-    - '@source: src/bof3/ui/publishWorkIndexFour.c'
+    - advanceWorkOnReady
+    - '@source: src/bof3/ui/advanceWorkOnReady.c'
     - '@behavior: runs the shared work-area service func_801C4F88 and, when it reports success, publishes handler index 4 into the work-area byte at offset 0x04, the handler index of the D_801CD330 work-state dispatch table.'
   - - 140856
     - c
-    - publishWorkIndexFive
-    - '@source: src/bof3/ui/publishWorkIndexFive.c'
+    - advanceWorkOnGeometry
+    - '@source: src/bof3/ui/advanceWorkOnGeometry.c'
     - '@behavior: Runs the shared work-area service func_801C4FE0 and, when it reports success, publishes handler index 5 into the work-area byte at offset 0x04, the handler index of the D_801CD330 work-state dispatch table (entry 4).'
   - - 140916
     - asm
@@ -1685,13 +1685,13 @@ segments:
     - '@behavior: Queries func_80154F78 with the two incoming coordinates and the scratch work route index. Returns 1 only when the scratch flag at D_1F800000[0] is nonzero and the signed 16-bit sample difference returned by that helper exceeds 64. Returns 0 otherwise. The sampled quantity has no proven terrain or height meaning.'
   - - 155568
     - c
-    - decodeNibbleKindCode
-    - '@source: src/bof3/ui/decodeNibbleKindCode.c'
+    - decodeScratchpadKindCode
+    - '@source: src/bof3/ui/decodeScratchpadKindCode.c'
     - '@behavior: Maps the low nibble of the scratchpad byte at arg0 to a small code: 5 for 2, 2 for 1 or 15, and 4 for every other value.'
   - - 155676
     - c
-    - compareTypeNibbleBytes
-    - '@source: src/bof3/ui/compareTypeNibbleBytes.c'
+    - compareScratchpadTypePair
+    - '@source: src/bof3/ui/compareScratchpadTypePair.c'
     - '@status: partial'
     - '@match: 40.00'
     - '@residual: Type-mask, constant and report register allocation differ at unchanged 80-byte size.'
@@ -1717,8 +1717,8 @@ segments:
     - '@behavior: scans 3 bytes in a mode-indexed table at D_80144F5A for 0xFF; returns index of first match (0-2), or 3 if none.'
   - - 164804
     - c
-    - publishSharedFrontendWord
-    - '@source: src/bof3/ui/publishSharedFrontendWord.c'
+    - publishFrontendRoute
+    - '@source: src/bof3/ui/publishFrontendRoute.c'
     - '@behavior: when world flag byte D_80143F02 bit 0 is set, walks the first D_80146254 records of the 0x140-byte-stride table whose leading byte lives at D_80145FCC and tests bit 5 of the flags word of the 164-byte game input record in D_80144974 selected by that leading byte; with bit 0 clear only the first record is tested. When any tested record carries the flag, publishes D_80145AA4 into D_8014625C with bits 12-13 and 14-15 swapped, otherwise copies D_80145AA4 unchanged.'
   - - 165112
     - asm
@@ -1849,8 +1849,8 @@ segments:
     - func_801C16B8
   - - 180288
     - c
-    - clearStateGridBytes
-    - '@source: src/bof3/ui/clearStateGridBytes.c'
+    - clearStateGrid
+    - '@source: src/bof3/ui/clearStateGrid.c'
     - '@behavior: clears all nine bytes in the three-by-three state table'
   - - 180348
     - asm
@@ -1860,13 +1860,13 @@ segments:
     - func_801C1ABC
   - - 181744
     - c
-    - func_801C1DF0
-    - '@source: src/bof3/ui/func_801C1DF0.c'
+    - dispatchSceneHandler
+    - '@source: src/bof3/ui/dispatchSceneHandler.c'
     - '@behavior: dispatches the indexed handler for the active scenario'
   - - 181820
     - c
-    - func_801C1E3C
-    - '@source: src/bof3/ui/func_801C1E3C.c'
+    - runSceneHandler
+    - '@source: src/bof3/ui/runSceneHandler.c'
     - '@behavior: Dispatches the indexed handler for the current scenario.'
   - - 181896
     - c
@@ -1897,8 +1897,8 @@ segments:
     - func_801C2538
   - - 184080
     - c
-    - func_801C2710
-    - '@source: src/bof3/ui/func_801C2710.c'
+    - scaleEntityView
+    - '@source: src/bof3/ui/scaleEntityView.c'
     - '@behavior: Picks the base view scale from work state byte 0x08, rescales it by the per-entity factor D_80181BD4[work byte 0x11C], then commits the work position advanced by step byte 0x09 and copies the facing word at 0x14 into the shared transform block at 0x80149308/0x8014930C/0x8014932E/0x80149330.'
   - - 184288
     - asm
@@ -1910,8 +1910,8 @@ segments:
     - '@behavior: Adds the signed delta to every non-zero signed channel byte of the active work record at offsets 0x5D, 0x5E and 0x5F, clamps each updated channel to at most -0x40, then reports whether the three channel bytes are all -0x40 by comparing the upper three bytes of the word at 0x5C with 0xC0C0C0.'
   - - 184736
     - c
-    - func_801C29A0
-    - '@source: src/bof3/ui/func_801C29A0_game00.c'
+    - offsetTintChannels
+    - '@source: src/bof3/ui/offsetTintChannels.c'
     - '@behavior: Adds the signed delta to each of the three signed tint channel bytes at offsets 0x5D, 0x5E and 0x5F of the active work record published at the scratchpad cursor, leaves a channel already at the -0x80 floor untouched, clamps each updated channel to at least -0x80, then reports whether all three channel bytes are -0x80 by comparing the upper three bytes of the word at 0x5C with 0x80808000.'
   - - 185004
     - asm
@@ -1941,8 +1941,8 @@ segments:
     - func_801C329C
   - - 187800
     - c
-    - func_801C3598
-    - '@source: src/bof3/ui/func_801C3598.c'
+    - stepHoldDelay
+    - '@source: src/bof3/ui/stepHoldDelay.c'
     - '@behavior: While the input record indexed by work byte 0x13C has flag bit 5 set in its D_80144974 flags word, decrements the hold-delay byte at work+0x119 and, when that byte reaches zero, clears the same record flags bit 5.'
   - - 187980
     - asm
@@ -2002,8 +2002,8 @@ segments:
     - func_801C4C48
   - - 193820
     - c
-    - selectWorkSequenceRoute7
-    - '@source: src/bof3/ui/selectWorkSequenceRoute7.c'
+    - selectWorkSequence
+    - '@source: src/bof3/ui/selectWorkSequence.c'
     - '@status: exact'
     - '@match: 100.00'
     - '@residual: none'
@@ -2045,8 +2045,8 @@ segments:
     - func_801C5620
   - - 196504
     - c
-    - stateWorkWordsTo14
-    - '@source: src/bof3/ui/stateWorkWordsTo14.c'
+    - stateClearWorkMotion
+    - '@source: src/bof3/ui/stateClearWorkMotion.c'
     - '@behavior: clears three consecutive words at offsets 0x0c through 0x14 in the work record referenced by scratchpad pointer slot 17.'
   - - 196532
     - asm
@@ -2058,8 +2058,8 @@ segments:
     - '@behavior: dispatches the current scenario sub-state through the local state-handler table at 0x801CD568.'
   - - 196656
     - c
-    - func_801C5830
-    - '@source: src/bof3/ui/func_801C5830.c'
+    - noopHandler3
+    - '@source: src/bof3/ui/noopHandler3.c'
   - - 196664
     - c
     - dispatchMainStateHandler

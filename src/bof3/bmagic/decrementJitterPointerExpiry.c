@@ -41,7 +41,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
 /* Shared main-executable slot allocator at 0x801E590C: it returns the index of
  * the slot it claimed, whose low byte this body scales by 0x78 without
  * comparing it against the 0xFF pool-full answer. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* PsyQ C runtime. The body calls it three times: the result of the first call
  * is discarded, only the low four bits of the second and the low five bits of
@@ -53,7 +53,7 @@ extern int rand(void);
  *           0x1F800044. Decrements the work object's byte 0xA and, while the
  *           prior value was nonzero, returns having written nothing else. On a
  *           zero prior value it claims one 0x78-byte action slot of the pool at
- *           0x801EC330 through func_801E590C(1, 0x50), truncating the returned
+ *           0x801EC330 through claimFreeActionSlot(1, 0x50), truncating the returned
  *           index to a byte and ignoring the pool-full answer; clears the slot's
  *           bytes at 0x801EC331 and 0x801EC332; and publishes a freshly
  *           reloaded work pointer in the slot word at 0x801EC3A4. It then seeds
@@ -90,7 +90,7 @@ void decrementJitterPointerExpiry(
   u32 slot;
 
   if (g_battle_work->unk_0A-- == 0) {
-    slot = (u8)func_801E590C(1, 0x50) * 0x78;
+    slot = (u8)claimFreeActionSlot(1, 0x50) * 0x78;
     *(u8 **)&D_801EC3A4[slot] = (u8 *)g_battle_work;
     D_801EC331[slot] = 0;
     D_801EC332[slot] = 0;

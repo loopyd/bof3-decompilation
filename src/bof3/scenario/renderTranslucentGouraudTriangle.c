@@ -31,7 +31,7 @@ void func_8017A97C(void* arg0); /* @source 0x8017A97C */
  * +0x14/+0x15/+0x16 around the projected pairs at +0x08, +0x10 and +0x18,
  * func_8017A97C stamping the primitive and func_8014E5A0(1, 0x1C) linking it -
  * which is the POLY_G3 layout its only in-payload caller, the exact
- * renderTranslucentTrianglesFour,
+ * renderTranslucentGouraudQuad,
  * describes from the same offsets. That caller passes its own `work` argument
  * through unchanged and indexes records 0, 1, 2 and 0, 3, 2 of the four
  * 16-byte vertices the work object carries from offset 0x18, so the 0x0C this

@@ -9,6 +9,7 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/battle_batl_end_00_symbols.c",
     "src/bof3/battle/stateAccumulatedAmountSubstate.c",
     "src/bof3/battle/stateRunLoaderReady.c",
     "src/bof3/battle/advanceTaskState.c",

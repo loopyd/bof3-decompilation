@@ -4,7 +4,7 @@ extern s8 D_80146874;
 
 /* Overlay-local primary-state handler table at 0x801FCFE0, indexed by the
  * signed shared main-RAM state byte D_80146874: its nine code-pointer words run
- * from the inert entry noopPrimarySlot (0x801F9330,
+ * from the inert entry noopHandler (0x801F9330,
  * word 0) through func_801FB8A4 (0x801FB8A4, word 8). It begins immediately
  * after the three-word run at 0x801FCFD4 ({0x801F8DE4, 0x801F8E00,
  * 0x801F92F4}, the run the exact scenario-state dispatcher indexes with
@@ -20,7 +20,7 @@ extern void (*D_801FCFE0[])(void);
  * scales it by four and dispatches through the overlay-local handler table at
  * 0x801FCFE0, so that byte selects which of the overlay's primary-state entries
  * runs this frame (slots 0 and 6 are the exact handlers
- * noopPrimarySlot and stateStartSceneSix, the latter being
+ * noopHandler and requestPrimarySequence, the latter being
  * reached through the record dispatcher to request state 6). It reads no state
  * other than that byte and writes none, takes no arguments and returns nothing
  * of its own, and its 0x18-byte frame exists only to hold $ra across the

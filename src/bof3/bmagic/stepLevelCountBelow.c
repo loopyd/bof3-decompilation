@@ -53,8 +53,8 @@ extern void func_800AF4A0(u8 *record, s32 value, s32 extra); /* @source 0x800AF4
  * address through this target's generated undefined-funcs map, so no map row
  * and no target-local name substitution are needed. Its role is not
  * established, so the raw address name stays. The same-target lift
- * invokeSharedHelper9 calls it as a thin wrapper. */
-void func_801E5988(void);
+ * callSharedRoutine2 calls it as a thin wrapper. */
+void clearQueuedSlotBytes(void);
 
 /* @source 0x801F0864
  * @behavior Per-frame step of the overlay work object, the word the tabledata
@@ -137,7 +137,7 @@ void stepLevelCountBelow(void) {
     if (*(s32 *)(work + 0x3C) < *(s32 *)(D_8014638C + 0x3C)) {
       if (work[0xB] != 0) {
         D_801EB4E0[0xB]--;
-        func_801E5988();
+        clearQueuedSlotBytes();
       } else {
         work[0x5D] = 0;
         D_1F800044[0x5E] = 0;

@@ -28,18 +28,18 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * word to a byte before scaling it and never tests that failure code, so the
  * declaration keeps the raw argument order. The exact battle03 lift of this
  * address measures the same contract. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x800C1900
  * @behavior Entry 0 of this overlay's byte-2 step run, the code pointer run the
  *           payload places at 0x800C1DF4 and the dispatcher
- *           callStateByte2Table8 indexes with work
+ *           callSecondaryHandler indexes with work
  *           byte +2 of the scratch work record at 0x1F800044. It loads the
  *           current enemy work record pointer from the main-RAM cell
  *           0x801EB4E8, takes that record's unsigned byte +0xE0, scales it by
  *           the 0x88-byte class-row stride and stores the class-row byte at
  *           0x800E40CE into scratch work byte +0x09. It then claims an action
- *           slot of the 0x78-byte pool through func_801E590C(3, 7), truncates
+ *           slot of the 0x78-byte pool through claimFreeActionSlot(3, 7), truncates
  *           the returned index to a byte, scales it by the stride and publishes
  *           the work record pointer it re-reads from the scratchpad cell into
  *           the claimed slot word at 0x801EC3A4, and finally advances scratch
@@ -67,7 +67,7 @@ void armClassSlotPointer(
   classIndex = work[0xE0];
   state = D_1F800044;
   state[9] = PSX_REF(u8, 0x800E40CEu + classIndex * 0x88u);
-  slot = (u8)func_801E590C(3, 7) * 0x78;
+  slot = (u8)claimFreeActionSlot(3, 7) * 0x78;
   published = D_1F800044;
   *(u8 **)&D_801EC3A4[slot] = published;
   published[2]++;

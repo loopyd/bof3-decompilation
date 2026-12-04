@@ -30,36 +30,36 @@ segments:
   subsegments:
   - - 16
     - asm
-    - func_801EEC10
+    - runEachOccupiedStep
   - - 280
     - asm
-    - func_801EED18
+    - stateClearPoolSpawn
   - - 696
     - asm
-    - func_801EEEB8
+    - decrementRaiseTargetZero2
   - - 800
     - asm
-    - func_801EEF20
+    - forwardBattleIdleFlag
   - - 896
     - c
-    - dispatchStateByte1Table05
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic12903DispatchTables.c'
   - - 964
     - asm
-    - func_801EEFC4
+    - callByte2DrawRibbon
   - - 1112
     - asm
-    - func_801EF058
+    - decrementSeedPoseMotion
   - - 1932
     - c
-    - workByteAdvanceDeadline
-    - '@source: src/bof3/bmagic/workByteAdvanceDeadline.c'
+    - stateSubstepRampAdvance
+    - '@source: src/bof3/bmagic/stateSubstepRampAdvance6.c'
   - - 2012
     - asm
-    - func_801EF3DC
+    - resourceClaimRecordCountdown
   - - 2288
     - asm
-    - func_801EF4F0
+    - stateTintRampRelease
   - - 2380
     - c
     - renderLayerRibbonAlong
@@ -67,12 +67,12 @@ segments:
     - '@behavior: Draws four translucent Gouraud ribbon layers per work-byte-A segment along work velocity with sampled widths and phase offsets.'
   - - 4928
     - c
-    - callWorkByte1Handler31
+    - callWorkStepTable2
     - '@source: src/bof3/bmagic/magic12903DispatchTables.c'
   - - 4996
     - c
-    - callByte2DrawFan
-    - '@source: src/bof3/bmagic/callByte2DrawFan.c'
+    - callWorkDrawFan
+    - '@source: src/bof3/bmagic/callWorkDrawFan.c'
     - '@behavior: Dispatches work byte 2, then draws the fan between graph-type draw modes when work bytes 0 and 2 are nonzero.'
   - - 5332
     - c
@@ -81,11 +81,11 @@ segments:
     - '@behavior: Decrements work byte 9, then seeds randomized position and tint and advances state on zero.'
   - - 5692
     - asm
-    - func_801F023C
+    - stateIntegrateMotionAdvance
   - - 5788
     - c
-    - decrementIntegrateGlobalZero
-    - '@source: src/bof3/bmagic/decrementIntegrateGlobalZero.c'
+    - stateIntegrateMotionClear
+    - '@source: src/bof3/bmagic/stateIntegrateMotionClear.c'
     - '@behavior: Decrements work byte 0xA, integrates words 0x14 and 0x3C, and at zero decrements global work byte 0xB and clears work bytes 0 through 4.'
   - - 5900
     - c
@@ -99,8 +99,8 @@ segments:
     - '@behavior: Reserves the first free record among 64 records with stride 0x78, returning its index or 0xFF.'
   - - 6500
     - c
-    - stateWorkBytes5
-    - '@source: src/bof3/bmagic/stateWorkBytes5.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead13.c'
   - - 6580
     - textbin
     - workByte1HandlerTable

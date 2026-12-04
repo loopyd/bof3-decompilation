@@ -9,21 +9,22 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/stateWorkAdvance.c",
-    "src/bof3/bmagic/mathIncrementByteA.c",
+    "src/bof3/bmagic/stateAdvancePairedCounters.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic059_03_symbols.c",
     "src/bof3/bmagic/mathIncrementGlobalClear.c",
-    "src/bof3/bmagic/stateClearWorkBytes.c",
+    "src/bof3/bmagic/stateClearWorkHead6.c",
     "src/bof3/bmagic/copyTripletStepClear.c",
     "src/bof3/support/magic059_03_psyq.c",
     "src/bof3/bmagic/magic05903DispatchTables.c",
     "src/bof3/bmagic/incrementReachA0.c",
-    "src/bof3/bmagic/incrementPairReachTwenty.c",
-    "src/bof3/bmagic/mathIncrementByteAdvance.c",
-    "src/bof3/bmagic/incrementGlobalInvokeZero.c",
+    "src/bof3/bmagic/incrementPairReachLimit.c",
+    "src/bof3/bmagic/incrementReachA02.c",
+    "src/bof3/bmagic/stateBattleCountdownExpire2.c",
     "src/bof3/bmagic/resourceReserveFreeRecord2.c",
-    "src/bof3/bmagic/dispatchByte2DrawSpokes.c",
+    "src/bof3/bmagic/callHandlerDrawSpokes.c",
     "src/bof3/bmagic/callProjectPairActive.c",
-    "src/bof3/bmagic/copyHalfwordInstallTransform.c",
+    "src/bof3/bmagic/copyPositionInstallTransform.c",
 ]
 psyq_source = "src/bof3/support/magic059_03_psyq.c"

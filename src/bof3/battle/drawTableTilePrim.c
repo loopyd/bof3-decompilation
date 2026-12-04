@@ -47,5 +47,5 @@ void drawTableTilePrim(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
   tile->b0 = (*(u16 *)(PSX_PTR(u8, 0x80033A08u) + palette_offset) >> 7) & 0xf8;
 
   SetSemiTrans(tile, (u8)arg3);
-  func_8014E5A0(1, 0x10);
+  appendRenderPrim(1, 0x10);
 }

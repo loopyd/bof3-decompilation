@@ -113,7 +113,9 @@ spelling recorded: regenerate it after a rename and expect stale rows to stay.
 
 Run relevant existing unit checks, Ruff and scoped `git diff --check`. `justfile`
 owns exact gate membership: `just check` runs shared gates without pytest units,
-`just check-unit UNIT` adds one unit, `just check-all` adds all units. Report each
+`just check-source` runs only the Python, map and validation stages for
+source/map/naming iteration, `just check-unit UNIT` adds one unit, `just
+check-all` adds all units. `check` remains the delivery gate. Report each
 stage's real status, skips and unreached gates; suite PASS is not recipe PASS.
 Frontmatter, chain shape, module ceiling and naming-collision contract checks
 remain binding. Production behavior changes remain outside test-optimization scope.

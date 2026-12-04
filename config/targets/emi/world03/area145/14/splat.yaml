@@ -37,8 +37,8 @@ segments:
     - func_801F2CD4
   - - 324
     - c
-    - renderPointPairsFour
-    - '@source: src/bof3/world/renderPointPairsFour.c'
+    - renderSpanRowWalk
+    - '@source: src/bof3/world/renderSpanRowWalk.c'
     - '@behavior: Overlay state handler 1 of the local work-byte-1 dispatch table based at 0x801F5434, drawing four stages and then dispatching. It walks the four four-byte rows that follow that table''s two entry words, each row holding the two coordinate pairs (x0, y0, x1, y1) of one stage, and for each row stores both pairs into the work record published at the scratchpad pointer cell 0x1F800044: words +0x0C and +0x10 take the row''s first pair and words +0x18 and +0x1C its second, each coordinate widened to 16.16 and offset by half a unit through the low bit 0x8000. It then calls the payload drawing helper at 0x801F2F30 with the addresses of those two pairs, which projects both and draws between them. After the fourth row it re-reads the pointer cell, takes the record sub-state byte at +0x02 and calls that entry of the local handler table based at 0x801F544C. The loop counter is an unsigned byte, so it is masked by 0xFF both when scaled by four for the row index and when compared with the row count.'
   - - 556
     - c
@@ -59,8 +59,8 @@ segments:
     - '@behavior: Overlay per-frame step handler passing the work-object fields at +0x0C and +0x18 to the drawing helper at 0x801F332C and then incrementing the work byte at +0x01, the dispatch byte of this overlay''s handler table at 0x801F5454.'
   - - 784
     - c
-    - invokeHelper
-    - '@source: src/bof3/world/invokeHelper7.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset16.c'
   - - 816
     - asm
     - renderDepthJitteredSpan
@@ -84,16 +84,16 @@ segments:
     - '@source: src/bof3/world/area14514DispatchTables.c'
   - - 3296
     - c
-    - stateCursorTripleAdvance
-    - '@source: src/bof3/world/stateCursorTripleAdvance.c'
+    - stateSeedCursorTriple
+    - '@source: src/bof3/world/stateSeedCursorTriple2.c'
   - - 3384
     - c
     - drawWorkCursorQuad
     - '@source: src/bof3/world/drawWorkCursorQuad3.c'
   - - 3456
     - c
-    - renderSixteenQuadsAround
-    - '@source: src/bof3/world/renderSixteenQuadsAround.c'
+    - renderCursorQuadRing
+    - '@source: src/bof3/world/renderCursorQuadRing.c'
     - '@behavior: Draws the overlay cursor band, a closed translucent gouraud ring of sixteen quads around the three-word work-cursor position handed as arg0: it offsets that position in x and y by the cosine and sine of a 0x100-stepped 12-bit phase scaled by 0x200 and shifted right four, projects each step at the position depth word and at that depth plus 0x08000000, fills one semi-transparent POLY_G4 per step from the previous and current projected pairs, and ramps the shared grey level from 0x20 biased by the low bit of D_80143E6C down by four over quads 4 to 0x0B and up by four outside that window.'
   - - 4240
     - c
@@ -123,7 +123,7 @@ segments:
     - '@behavior: Requests the shared front selector context through func_8019FA28 with the fixed tuple of selection seed 0x70, context pair 0xC8000/0x580000 and kind 0x81; the overlay code-pointer run at 0x801F5C20 holds this address at the word 0x801F5C2C.'
   - - 5128
     - asm
-    - func_801F4008
+    - stateClearByteSubmit
   - - 5180
     - asm
     - func_801F403C
@@ -147,10 +147,10 @@ segments:
     - '@behavior: Queries the shared byte-result selector func_80166140 with the constant 0xB and, when the byte-extended result is nonzero, advances the halfword at offset 0x0A of the work record published through the main-RAM pointer cell 0x80148210 by 3.'
   - - 5964
     - c
-    - invokeHelperByteArg
+    - callHelperWithByte
   - - 6004
     - c
-    - callSharedByteArg
+    - callHelperByteArg3
   - - 6044
     - c
     - setupFrontEndState

@@ -16,19 +16,20 @@ sources = [
     "src/bof3/plchar/callWorkTablefbbc.c",
 ]
 support_sources = [
+    "src/bof3/support/plchar_plp015_00_symbols.c",
     "src/bof3/plchar/routeSampleProbeSequence.c",
-    "src/bof3/plchar/claimQueueMatchesTen.c",
-    "src/bof3/plchar/markAnimationProjectedExpires2.c",
+    "src/bof3/plchar/claimFrontRecordRow.c",
+    "src/bof3/plchar/markAnimationBitExpires8.c",
     "src/bof3/plchar/callWorkHalfword2Tablefbd4.c",
     "src/bof3/plchar/callWorkTablefbc8.c",
     "src/bof3/plchar/claimRecordDistance.c",
-    "src/bof3/plchar/pickNearerSignChosen2.c",
-    "src/bof3/plchar/selectArrivalSeamPair.c",
+    "src/bof3/plchar/pickNearerRouteRearm2.c",
+    "src/bof3/plchar/selectRouteArrivalStep2.c",
     "src/bof3/plchar/selectArrivalCentralPair.c",
     "src/bof3/plchar/selectRouteSelectedUnseeded.c",
-    "src/bof3/plchar/stepClearReportsDone2.c",
-    "src/bof3/plchar/adjustLayerOffsetsHalved.c",
-    "src/bof3/plchar/claimMapCodeCue.c",
+    "src/bof3/plchar/stepClearReportsDone11.c",
+    "src/bof3/plchar/stateLayerProbeStep.c",
+    "src/bof3/plchar/claimMapCellRecord2.c",
     "src/bof3/support/plp015_00_psyq.c",
 ]
 psyq_source = "src/bof3/support/plp015_00_psyq.c"

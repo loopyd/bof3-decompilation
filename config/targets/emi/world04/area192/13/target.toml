@@ -8,19 +8,19 @@ splat = "config/targets/emi/world04/area192/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/setSubstate14GateClear.c",
+    "src/bof3/world/stateStatusPrimaryGate2.c",
 ]
 support_sources = [
-    "src/bof3/world/activateSixCodeBank.c",
+    "src/bof3/world/stateActivateRecordBank.c",
     "src/bof3/world/invokeHelper13.c",
     "src/bof3/world/lookupRowTableByte.c",
     "src/bof3/world/queryTable3890ByteOffset.c",
-    "src/bof3/world/resetFieldRecordPair.c",
-    "src/bof3/world/runStartupClearWork.c",
+    "src/bof3/world/stateFieldFillRecords2.c",
+    "src/bof3/world/runStartupAnimIncrement2.c",
     "src/bof3/world/stateStatusOr20Gate.c",
     "src/bof3/world/setFromGateRow3.c",
     "src/bof3/world/stateStatusGateElse682.c",
-    "src/bof3/world/setGateElse6C.c",
+    "src/bof3/world/stateStatusGateElse62.c",
     "src/bof3/world/stampFrontBytesReset.c",
     "src/bof3/support/area192_13_psyq.c",
 ]

@@ -39,7 +39,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * and uses the zero-extended low byte of the answer as the index it scales by
  * the 0x78-byte stride, the same two-step use the sibling lifts of this module
  * record for this allocator. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Main-executable helper at 0x8015D71C, outside this overlay image and bound
  * through this target's generated undefined_funcs_auto.txt. The bmagic siblings
@@ -57,7 +57,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           stores: work byte 0x9 set to 0xA, work byte 0xA cleared to zero and
  *           work byte 0x1 incremented, the state-byte advance the dispatcher at
  *           0x801EF190 reads. A `do` loop of eight iterations then claims one
- *           action slot per iteration through func_801E590C(1, 0x3D), clears
+ *           action slot per iteration through claimFreeActionSlot(1, 0x3D), clears
  *           slot byte 0x01 at the index scaled by the 0x78-byte stride, stamps
  *           slot byte 0x09 with the iteration ordinal times eight plus one,
  *           publishes the work-object pointer read from the scratchpad cell
@@ -109,7 +109,7 @@ void stateObjectStampOrdinal(void) {
 
   i = 0;
   do {
-    offset = (u8)func_801E590C(1, 0x3D) * 0x78u;
+    offset = (u8)claimFreeActionSlot(1, 0x3D) * 0x78u;
     slotWork = g_battle_work;
     D_801EC331[offset] = 0;
     D_801EC339[offset] = i * 8 + 1;
@@ -119,7 +119,7 @@ void stateObjectStampOrdinal(void) {
     i++;
   } while (i < 8);
 
-  offset = (u8)func_801E590C(1, 0x3D) * 0x78u;
+  offset = (u8)claimFreeActionSlot(1, 0x3D) * 0x78u;
   countWork = g_battle_work;
   D_801EC331[offset] = 1;
   slotWork = g_battle_work;

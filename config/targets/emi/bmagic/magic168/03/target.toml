@@ -8,14 +8,15 @@ splat = "config/targets/emi/bmagic/magic168/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/stateClearRecordSlot.c",
-    "src/bof3/bmagic/incrementWorkByteRecord2.c",
-    "src/bof3/bmagic/stateSetByte9Rearm.c",
-    "src/bof3/bmagic/reserveFirstFreeRecord6.c",
+    "src/bof3/bmagic/stateClearRecordHead2.c",
+    "src/bof3/bmagic/stateCounterRecordAdvance7.c",
+    "src/bof3/bmagic/stateFlagCountdownAdvance8.c",
+    "src/bof3/bmagic/reserveFreeRecord4.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic168_03_symbols.c",
     "src/bof3/support/magic168_03_psyq.c",
-    "src/bof3/bmagic/callRecordByte1Step.c",
-    "src/bof3/bmagic/callRecordByte2Step.c",
+    "src/bof3/bmagic/callWorkStepTable12.c",
+    "src/bof3/bmagic/callRecordDrawStep2.c",
 ]
 psyq_source = "src/bof3/support/magic168_03_psyq.c"

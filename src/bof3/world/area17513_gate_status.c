@@ -32,7 +32,7 @@ WORLD_DEFINE_GATE_STATUS(stateStatus70Gate, D_801490C7, D_801490A8, 0x70, 0xFFFF
  * @match 100.00
  * @residual none
  */
-WORLD_DEFINE_GATE_STATUS(setStatus70IfGate, D_801490C7, D_801490A8, 0x70, 0xFFFF)
+WORLD_DEFINE_GATE_STATUS(stateStatus70Gate2, D_801490C7, D_801490A8, 0x70, 0xFFFF)
 
 /* @source 0x801F3B4C
  * @behavior Loads the shared gate byte D_801490C7 and stores 0x7E into the
@@ -52,7 +52,7 @@ WORLD_DEFINE_GATE_STATUS(stateStatus7eGate, D_801490C7, D_801490A8, 0x7E, 0xFFFF
  * @match 100.00
  * @residual none
  */
-WORLD_DEFINE_GATE_STATUS(setStatus7EIf, D_801490C7, D_801490A8, 0x7E, 0xFFFF)
+WORLD_DEFINE_GATE_STATUS(stateStatus7eGate2, D_801490C7, D_801490A8, 0x7E, 0xFFFF)
 
 /* @source 0x801F3C4C
  * @behavior Loads the shared gate byte D_801490C7 and stores 0x8A into the
@@ -72,7 +72,7 @@ WORLD_DEFINE_GATE_STATUS(stateStatus8aGate, D_801490C7, D_801490A8, 0x8A, 0xFFFF
  * @match 100.00
  * @residual none
  */
-WORLD_DEFINE_GATE_STATUS(setStatus8IfGate, D_801490C7, D_801490A8, 0x8A, 0xFFFF)
+WORLD_DEFINE_GATE_STATUS(stateStatus8aGate2, D_801490C7, D_801490A8, 0x8A, 0xFFFF)
 
 /* @source 0x801F3CA4
  * @behavior Loads the shared gate byte D_801490C7 and stores 0xA0 into the

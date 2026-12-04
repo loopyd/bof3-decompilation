@@ -1,11 +1,11 @@
 D_8014932A = 0x8014932A;
-callResetSelectorZero = 0x801F2C04;
+callResetSelectorInitial = 0x801F2C04;
 callResetSelector1 = 0x801F2C24;
 callResetSelector2 = 0x801F2C44;
 callResetSelector3 = 0x801F2C64;
 func_801F2C84 = 0x801F2C84;
-callSelectionEffectZero = 0x801F2EFC;
+audioStopSelectionEffect = 0x801F2EFC;
 stateCounterRetreat0a = 0x801F2F20;
 stateCounterAdvance0a = 0x801F2F48;
-stateCounterClearActive = 0x801F2F70;
+stateClearCounter = 0x801F2F70;
 D_801F2F8C = 0x801F2F8C;

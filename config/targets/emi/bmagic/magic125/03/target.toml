@@ -11,14 +11,15 @@ sources = [
     "src/bof3/bmagic/renderTrianglesTintedTimes.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/subtractSixtyFourRecords.c",
+    "src/bof3/support/bmagic_magic125_03_symbols.c",
+    "src/bof3/bmagic/resourceClaimRecordBatch.c",
     "src/bof3/bmagic/forwardBattleIdleFlag4.c",
     "src/bof3/bmagic/decrementDownOddFrames.c",
     "src/bof3/bmagic/callInvokePopSet.c",
     "src/bof3/bmagic/resourceReserveFreeRecord10.c",
     "src/bof3/bmagic/decrementTripletTintFields.c",
-    "src/bof3/bmagic/stateWorkBytes3.c",
-    "src/bof3/bmagic/decrementByteSubtractZero.c",
+    "src/bof3/bmagic/stateClearWorkHead12.c",
+    "src/bof3/bmagic/stateCountdownOffsetPosition.c",
     "src/bof3/support/magic125_03_psyq.c",
     "src/bof3/bmagic/magic12503DispatchTables.c",
 ]

@@ -48,7 +48,7 @@ extern s32 D_80181BC0;
  * set up in the argument registers, so it takes no arguments, and it masks the
  * answer to a byte before the branch.
  */
-u8 checkAgainstMapCode3(
+u8 checkProjectedMapCode(
     void);
 
 /* Screen-space position routine of the shared EXE image, outside this payload:
@@ -66,7 +66,7 @@ s32 func_80154F78(s32 arg0, s32 arg1, u8 arg2);
 
 /* Work-sequence selector of the shared EXE image, outside this payload: it takes
  * a zero-extended byte sequence id and answers a word this body ignores. The
- * exact siblings selectArrivalFiveReached8
+ * exact siblings selectRouteArrivalStep
  * and statePickNearerState
  * of this target declare the same prototype. */
 u32 func_8014D8D4(u8 arg0);
@@ -141,10 +141,10 @@ void adjustEvenProbeLayers5(
 
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (checkAgainstMapCode3() ==
+    if (checkProjectedMapCode() ==
         0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (checkAgainstMapCode3() ==
+      if (checkProjectedMapCode() ==
           0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }

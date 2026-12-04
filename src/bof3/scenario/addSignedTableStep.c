@@ -10,7 +10,7 @@ extern u8 D_80149333;
 /* Four bytes: 0, 1, 0, -1 when interpreted as signed frame steps.
  * @source 0x801FA220 @kind table
  */
-extern s8 fourEntryStepTable[];
+extern s8 signedStepCycleTable[];
 
 /* @source 0x801F9CFC
  * @behavior Overlay handler: takes bits 1 and 2 of the shared frame counter
@@ -33,7 +33,7 @@ extern s8 fourEntryStepTable[];
 void addSignedTableStep(void) {
   s32 step;
 
-  step = fourEntryStepTable[((u32)D_80143E6C >> 1) & 3];
+  step = signedStepCycleTable[((u32)D_80143E6C >> 1) & 3];
   D_80149333 = 2;
   D_80149318 = D_80149318 + step * 4;
 }

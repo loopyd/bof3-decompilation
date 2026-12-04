@@ -16,8 +16,8 @@ void initModeTuple520(void); /* @source 0x801DDF00 */
  * instead, which seeds the same tuple with 5, 2 and 0. It takes no arguments
  * and returns nothing. The installer func_800C1D78 of this overlay materializes
  * this function's address and stores it into the shared battle hook slot
- * 0x801463A4, beside noopHandler128 into 0x801463A8 and
- * zeroResult30 into 0x801463AC; no jal in this payload
+ * 0x801463A4, beside noopHandler4 into 0x801463A8 and
+ * noopStub into 0x801463AC; no jal in this payload
  * reaches it, so the main program calls it through that slot, and the installer
  * publishBattleHooks18 later replaces the same three slots
  * with the 0x800C1E4C mode-transition handler, which stores 5 into the same

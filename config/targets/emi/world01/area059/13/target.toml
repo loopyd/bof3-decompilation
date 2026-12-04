@@ -12,14 +12,14 @@ sources = [
     "src/bof3/world/stateStatusModeGate2.c",
     "src/bof3/world/stateStatusModeGate3.c",
     "src/bof3/world/passDistanceQuadEmitter.c",
-    "src/bof3/world/stateCursorDistance.c",
-    "src/bof3/world/requestFrontContext.c",
-    "src/bof3/world/stateSubmitRecord.c",
+    "src/bof3/world/stateStoreCursorDistance2.c",
+    "src/bof3/world/requestFrontSelectorSeed2.c",
+    "src/bof3/world/stateClearByteSubmit2.c",
 ]
 support_sources = [
     "src/bof3/support/area059_13_psyq.c",
     "src/bof3/world/area05913DispatchTables.c",
-    "src/bof3/world/stateGateFive4.c",
-    "src/bof3/world/stateGateThree4.c",
+    "src/bof3/world/setHandlerIndex5Gate9.c",
+    "src/bof3/world/setHandlerIndex3Gate8.c",
 ]
 psyq_source = "src/bof3/support/area059_13_psyq.c"

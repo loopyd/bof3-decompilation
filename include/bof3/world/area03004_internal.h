@@ -47,7 +47,7 @@ extern u32 D_8014930C;    /* @source 0x8014930C @kind unknown */
 extern s16 D_8014930E;    /* @source 0x8014930E @kind unknown */
 extern u8  D_80143FC9;    /* @source 0x80143FC9 @kind unknown */
 /* Shared front-end entry table at 0x80143FC8: 20 records of 0x74 bytes each
- * (the recordTable whose whole 0-4 byte head clearRecord zeroes). stateHeadFieldsTwo
+ * (the recordTable whose whole 0-4 byte head clearRecord zeroes). stateResetEntryTable
  * walks the head bytes 1-4 of the leading slots through this 0x74-byte view, so
  * the table base sits one byte before the D_80143FC9 scalar view above. */
 typedef struct Area030EntryRecord {
@@ -438,7 +438,7 @@ extern u8 D_801E2748[];    /* @source 0x801E2748 @kind unknown */
  * (sb at 0x801DE8E4) and cleared again by func_801DEBC4 (sb at 0x801DEBEC).
  * Role not established; kept address-anchored. */
 extern u8  D_801E3200;     /* @source 0x801E3200 @kind unknown */
-/* Latch used by selectPadMatchingLatch after the hasLeastTwentyMatching matching-slot test.
+/* Latch used by selectPadMatchingLatch after the checkMatchingSlotCount matching-slot test.
  * A passing test sets it only when zero; a failed test clears it. */
 extern u8  D_801E3204;      /* @source 0x801E3204 @kind unknown */
 extern u8  D_801E3208;      /* @source 0x801E3208 @kind unknown */
@@ -555,7 +555,7 @@ u8   func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * caller's argument selects the gate path and it returns nonzero on the taken
  * path (a local-mode-2 request plus scratch bytes 2/3). Only the argument matters to
  * the AREA030 call site, which discards the gate result. */
-u32  enterEightInputMask(u16 mask);
+u32  enterPadMaskGate(u16 mask);
 void queueUnprojectedActiveWork(void);
 /* Target-local AREA030 selection helpers at 0x801DB04C and 0x801DB0AC: the
  * pad-mode dispatch step 0x801DB140 calls each with no arguments and discards
@@ -666,7 +666,7 @@ s32 func_8014E640(u32 arg0);
 void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                    u32 arg5);
 /* Target-local prototype for the co-resident front-end entry probe at
- * 0x801BDD58 (direct `jal` at 0x801E0738 in checkEntrySelectOne): it takes the
+ * 0x801BDD58 (direct `jal` at 0x801E0738 in checkEntrySelect): it takes the
  * record x at +0x34, y at +0x38 and signed counter at +0x3E, a byte range and
  * the entry-table pointer 0x80143FC8 in its fifth stack argument, and reports
  * a byte-valued match. Body not lifted in this target. */
@@ -678,7 +678,7 @@ s32  calculateScaledValueAmount(s32 slotIndex, s32 slotAmount);
  * slide steps call it with the sliding 0x44 +/- 0x50 * count origin on the
  * fixed 0x4E row. */
 void renderInsetPanel(s16 x, s16 y);
-s32  hasLeastTwentyMatching(void);
+s32  checkMatchingSlotCount(void);
 void stateWorkScrollWords(void); /* per-record scroll updater on the 0x1F800044 cursor */
 /* Same-binary shared work-area selector at 0x80199440 (executable space, direct
  * `jal` at 0x801E0BD8): publishes one of the three shared work-area bases into
@@ -692,7 +692,7 @@ void func_80199440(void);
  * game00 view declares them void(void). Bodies not lifted in this target. */
 void func_801527E4(void);
 void func_801BDAB8(void);
-void func_8019A0E4(void);
+void publishActiveWorkRecord(void);
 void func_8014BA54(void);
 /* Target-local 0x1E-record dispatcher at 0x801DE4AC: publishes every active
  * shared work record at the scratchpad cursor 0x1F800044 and dispatches its
@@ -712,7 +712,7 @@ void publishPanelTemplateSelect(void);
 void callStateByte3Table1(void);
 void dispatchByte2Table21e0(void);
 void callStateByte3Table2210(void);
-void stateCounterIsFour(void);
+void stateAdvancePhaseRestart(void);
 void callStateByte3Table221(void);
 void callStateByte3Table2000(void);
 void callStateByte3Table2014(void);
@@ -744,7 +744,7 @@ void dispatchCompanion(void);
 void dispatchByte2Table2340(void);
 void callHandlerSelectorByte(void);
 void callStateByte4Table22(void);
-void stateThreeFourText(void); /* AREA030 handler-table entry 0 at 0x801E22F0 */
+void renderEntrySelectMessage(void); /* AREA030 handler-table entry 0 at 0x801E22F0 */
 /* Same-binary grouped-entry quantity updater at 0x801650B4 (executable space): the AREA030
  * panel step passes (0, active record byte 6 + 0x38, 1, 0) and branches on the
  * byte-valued result. Body not lifted in this target. */
@@ -775,7 +775,7 @@ void dispatchByte3Table22b0(void);
 void dispatchByte3Table22bc(void);
 void dispatchByte3Table22c8(void);
 void initializeBytesGateClear(void);
-void stateHeadFieldsTwo(void);
+void stateResetEntryTable(void);
 void stateChannelPairDispatch(void);
 void incrementSharedCounterStep(void);
 void statePadConfirmCancel(void);
@@ -790,7 +790,7 @@ void renderSlidingAmountSummary(s32 entryId, s32 amount, s32 slideCount);
 void renderExtraIconEnabled(void);
 /* Test the original shared gates and record predicate. Success leaves the
  * handler unchanged; failure writes 1 to work handler byte 1. */
-u8 checkEntrySelectOne(void);
+u8 checkEntrySelect(void);
 /* Target-local AREA030 step derivation at 0x801E03F8: rebuilds the record step
  * words from the route index byte 0x08. */
 void deriveReflectStepsReindex(void);

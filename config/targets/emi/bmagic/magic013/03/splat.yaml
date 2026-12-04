@@ -35,19 +35,19 @@ segments:
     - '@behavior: Per-frame entry of this overlay: copies the four code-pointer words at 0x801EEC04 - the overlay header handler run 0x801EED28, 0x801EEE68, 0x801EEEA0 and 0x801EEF84 - into its 0x38-byte frame and calls the copy entry selected by the unsigned byte 0x01 of the work object published at 0x1F800044, then walks the 64 records of the 0x78-stride pool at 0x801F03E4 and, for each record whose flags byte has bit 0 set, saves the scratchpad work cell and 0x801EB4E0, publishes the record as the work object plus its word 0x74 into 0x801EB4E0, runs that record byte-1 step through the dispatcher at 0x801EFDB4 and restores both cells. Takes no arguments, returns nothing and the frame only keeps $ra and $s0 to $s3 across the two calls.'
   - - 296
     - asm
-    - func_801EED28
+    - setupResetRecordFlags
   - - 616
     - c
-    - incrementByteUnderTwo
-    - '@source: src/bof3/bmagic/incrementByteUnderTwo.c'
+    - stateIncrementHandlerIndex
+    - '@source: src/bof3/bmagic/stateIncrementHandlerIndex5.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once, tests the work object''s unsigned byte at offset 0xB with sltiu against 2 and, only below that bound, increments the work byte at offset 0x1 by one through the same base; takes no arguments, returns nothing and keeps no frame.'
   - - 672
     - asm
-    - func_801EEEA0
+    - stateSpawnSelectedSlot
   - - 900
     - c
-    - raiseFlag4WhenZero
-    - '@source: src/bof3/bmagic/raiseFlag4WhenZero.c'
+    - stateRaiseFlagInvoke
+    - '@source: src/bof3/bmagic/stateRaiseFlagInvoke3.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once, before the 0x18-byte frame is created, and, only when the work object''s byte at offset 0xB is zero, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and then invokes the shared helper at 0x801E5988 with no arguments. The halfword store lands in the call''s delay slot, nothing is returned and the frame only keeps $ra.'
   - - 976
     - c
@@ -55,28 +55,22 @@ segments:
     - '@source: src/bof3/bmagic/magic01303DispatchTables.c'
   - - 1044
     - asm
-    - func_801EF014
-  - - 1108
-    - textbin
-    - T_801EF054
-  - - 1172
-    - asm
-    - func_801EF094
+    - dispatchSubstepRender
   - - 1188
     - asm
-    - func_801EF0A4
+    - stateSeedRecordPosition
   - - 1440
     - c
-    - addByteReachTen
+    - stateSubstepRampAdvance
   - - 1520
     - asm
-    - func_801EF1F0
+    - stateCountdownSpawnRecords
   - - 1900
     - asm
-    - func_801EF36C
+    - stateReflectMotionRepeat
   - - 2180
     - asm
-    - func_801EF484
+    - stateWaitChildrenRelease
   - - 2288
     - c
     - projectInstallTransformAxis
@@ -84,18 +78,18 @@ segments:
     - '@behavior: Overlay transform installer that pushes the GTE matrix stack, reads the scratchpad work-object pointer cell 0x1F800044 and selects one of four rotation arms with unsigned work byte 0x8 - arm 0 zeroes rotation element 0 and sets element 1 to 0x1000 minus the angle, arm 1 zeroes element 1 and sets element 0 to the angle, arm 2 zeroes element 0 and sets element 1 to the angle, and arm 3 zeroes element 1 and sets element 0 to 0x1000 minus the angle, where the angle is work byte 0x9 shifted left by six. All arms fall through to a shared third rotation element of zero and a second read of the cell, then build the position triplet from work words 0x34 and 0x38 shifted right by nine and biased by minus 0x4000 and from half the negation of the signed halfword 0x3E plus 0x20. RotTrans projects that triplet into the translation field of the 0x20-byte scratch matrix with a flag word beside it, RotMatrix turns the selected rotation triplet into the same matrix, MulMatrix2 composes the shared matrix at 0x801492E8 under it, and SetRotMatrix and SetTransMatrix publish it. Takes no arguments, returns nothing, and the 0x50-byte frame keeps $ra at 0x4C and $s0 at 0x48 across the matrix calls.'
   - - 2632
     - asm
-    - func_801EF648
+    - projectInstallMirroredTransform
   - - 2972
     - asm
-    - func_801EF79C
+    - renderRadialMirroredQuads
   - - 3752
     - c
-    - renderSixteenAlternatingZ
-    - '@source: src/bof3/bmagic/renderSixteenAlternatingZ.c'
+    - renderRadialTranslucentQuads
+    - '@source: src/bof3/bmagic/renderRadialTranslucentQuads.c'
     - '@behavior: Draws sixteen semi-transparent Gouraud quads using work-byte-8-selected phase, work-byte-4 grey level, 128-unit radial steps and an 80-unit z edge offset; projects and links size-36 packets at work words 0x34 and 0x38.'
   - - 4532
     - c
-    - callWorkByte1Handler13
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic01303DispatchTables.c'
     - '@behavior: Overlay work-byte-1 dispatcher: reads the scratchpad work object through pointer slot 0x1F800044, takes its unsigned byte at offset 1, scales it by four and calls that entry of the overlay-local three-entry code-pointer run at 0x801F03D8 (entries 0x801EFDF8, 0x801EFE80 and 0x801EFF88) with no arguments; reads no other state, writes none, and the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 4600
@@ -110,7 +104,7 @@ segments:
     - '@behavior: Overlay work-handler step at entry 1 of the three-entry code-pointer run at 0x801F03D8 that the byte-1 dispatcher at 0x801EFDB4 indexes with the work object byte 0x1, and the word the byte-2 dispatcher reaches as index 0 of its base 0x801F03DC; no word in this payload addresses it, so it takes no arguments and returns nothing. It reads the work-object pointer cell at 0x1F800044, decrements the record byte 0x9 at byte width and returns through the branch delay slot while the masked result is non-zero. When that countdown reaches zero it stores work byte 0xB scaled by 0x80 into the scratchpad angle cell at 0x1F800004, reads the battle record pointer at 0x8014638C into a saved register across three calls, and adds the first rotator func_801782FC result shifted left by eight and right by nine into work word 0x34 over one fresh cell read and the same shifted form of the second rotator func_801783C8 result into work word 0x38 over a second fresh read, which also copies the record word 0x3C into work word 0x3C. The cell is then read once more, held across the next store and kept for the closing increment: work word 0x14 takes (rand() & 7) plus 0x80, work byte 0x9 is reset to 0x10, work word 0x20 takes -0xC and work byte 0x2 is incremented by one, the handler index the byte-2 dispatcher uses. The 0x20-byte frame keeps $ra, $s1 and $s0.'
   - - 5000
     - asm
-    - func_801EFF88
+    - stateDriftFallRelease
   - - 5288
     - c
     - projectInstallTransformAngle
@@ -118,11 +112,11 @@ segments:
     - '@behavior: Pushes the GTE matrix stack and reads the scratchpad work-object pointer cell 0x1F800044 once. Fills a halfword triplet whose first two elements are zero and whose third is work byte 0x9 shifted left by six, then a second triplet from work words 0x34 and 0x38 shifted right by nine and biased by minus 0x4000 and half the negated signed halfword 0x3E. RotTrans projects that second triplet into the translation field of a 0x20-byte scratch matrix with a flag word beside it, RotMatrix turns the zero-and-angle triplet into that matrix, MulMatrix2 composes the shared matrix at 0x801492E8 under it, and SetRotMatrix and SetTransMatrix publish it. Takes no arguments, returns nothing, and the 0x50-byte frame keeps $ra at 0x4C and $s0 at 0x48 across the matrix calls.'
   - - 5476
     - asm
-    - func_801F0164
+    - renderFlatTriangleTint
   - - 5976
     - c
-    - reserveFirstFreeFlag
-    - '@source: src/bof3/bmagic/reserveFirstFreeFlag.c'
+    - resourceClaimFreeRecord
+    - '@source: src/bof3/bmagic/resourceClaimFreeRecord.c'
     - '@behavior: Reserves the first of the 64 records in the pool at 0x801F03E4 whose flags byte has bit 0 clear by setting that bit and returning the index, or returns 0xFF once every record is occupied. Records have stride 0x78 and the pool runs to the end of the payload. The caller loop at 0x801EF248 masks the result to a byte and compares it with 0xFF before indexing the same pool, the sweep at 0x801EEC88 treats bit 0 as the in-use flag and the reset at 0x801EED50 clears bytes 0 through 2 of every record. Takes no arguments and reads and writes no state beyond the flags byte.'
   - - 6076
     - rodata

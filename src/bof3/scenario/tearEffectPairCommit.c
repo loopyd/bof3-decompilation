@@ -11,7 +11,7 @@ void func_801C1630(void);
  * the three calls, two jal operands 0x0C0706AF (0x801C1ABC) each followed in
  * the delay slot by the immediate 0x24040005 (5) and then 0x24040001 (1), and a
  * third jal operand 0x0C07058C (0x801C1630) followed by a nop. The call
- * sequence is the exact sibling tearEffectCommitOne
+ * sequence is the exact sibling callConstantArgPair
  * (0x801FD508) with one extra leading call to 0x801C1ABC, so the name records
  * the proven shape and that family: invoke the helper at 0x801C1ABC with a
  * constant argument twice and then the helper at 0x801C1630. The name follows

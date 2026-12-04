@@ -41,7 +41,7 @@ typedef struct
  *           0xC from argument 2 and the halfword at 0xE from argument 3, and
  *           appends it at slot 1 as a 0x10-byte primitive. Both GetTPage and
  *           SetDrawMode are PsyQ calls of the main executable; the two appends
- *           are func_8014E5A0. No jal and no word of this payload names this
+ *           are appendRenderPrim. No jal and no word of this payload names this
  *           span, so it is an overlay entry called from outside the payload,
  *           and its 0x40-byte frame keeps $s0 through $s7 and $ra only across
  *           those four calls. One payload cmp proved its 0xF4 bytes equal
@@ -60,7 +60,7 @@ void renderSemiSpritePair(s16 arg0, s16 arg1, s16 arg2, s16 arg3,
     AbrSpritePrim *primitive;
 
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, GetTPage(0, arg7, 0x3C0, 0), 0);
-    func_8014E5A0(1, 0xC);
+    appendRenderPrim(1, 0xC);
     primitive = (AbrSpritePrim *)g_PrimCursor;
     func_8017AA80(primitive);
     SetSemiTrans(primitive, 1);
@@ -71,5 +71,5 @@ void renderSemiSpritePair(s16 arg0, s16 arg1, s16 arg2, s16 arg3,
     primitive->y0 = arg1;
     primitive->unk_0c = arg2;
     primitive->unk_0e = arg3;
-    func_8014E5A0(1, 0x10);
+    appendRenderPrim(1, 0x10);
 }

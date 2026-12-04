@@ -147,7 +147,7 @@ void slideTowardSlotTarget(void) {
   prim->r0 = 0x80;
   prim->g0 = 0x80;
   prim->b0 = 0x80;
-  func_8014E5A0(2, 0x10);
+  appendRenderPrim(2, 0x10);
 
   do {
     do {
@@ -192,7 +192,7 @@ void slideTowardSlotTarget(void) {
     prim->r0 = 0x80;
     prim->g0 = 0;
     prim->b0 = 0;
-    func_8014E5A0(2, 0x10);
+    appendRenderPrim(2, 0x10);
 
     target = (s8)(~(*(u32*)(D_80146898 + D_801E3208 * 0x98)) >> 31);
     clamped = (s16)clamped < 0x90

@@ -21,7 +21,7 @@ extern u8 D_801F68B8[]; /* @source 0x801F68B8 @kind data */
  * answer is not 1 the probe is repeated and an answer of 2 keeps 0x225 while any
  * other answer selects 0x95. SetDrawMode is then armed with the primitive
  * cursor word at 0x8014598C as the DR_MODE pointer, 0 as dfe, 1 as dtd, that
- * page, and a fifth argument of zero passed on the stack; func_8014E5A0 appends
+ * page, and a fifth argument of zero passed on the stack; appendRenderPrim appends
  * the 0x0C-byte draw mode packet to ordering table slot 7.
  * The 0x24-byte POLY_G4 published at the cursor is stamped with SetPolyG4 and
  * has its semi-transparency bit cleared through SetSemiTrans with zero, then
@@ -33,7 +33,7 @@ extern u8 D_801F68B8[]; /* @source 0x801F68B8 @kind data */
  * register. Vertex colours are r 0x48, g 0x38 and b 0xFF on the top pair
  * and 0xFF on all three channels of the bottom pair, written as chained byte
  * assignments: red, green and blue for the top pair, then blue, green and red
- * for the bottom pair. func_8014E5A0 appends the finished quad to ordering table
+ * for the bottom pair. appendRenderPrim appends the finished quad to ordering table
  * slot 7 as a 0x24-byte packet.
  * It takes no arguments and returns nothing. Its 0x20-byte frame holds the
  * outgoing fifth argument of SetDrawMode at +0x10 and keeps $ra with $s0 across
@@ -43,7 +43,7 @@ extern u8 D_801F68B8[]; /* @source 0x801F68B8 @kind data */
  * @residual none
  *
  * Shape evidence: the draw-mode arming, the SetPolyG4 and SetSemiTrans pair, the
- * coordinate-then-colour store grouping and the two func_8014E5A0 appends are
+ * coordinate-then-colour store grouping and the two appendRenderPrim appends are
  * the same statement order as the exact single-quad sibling
  * drawFullScreenRedGradientBandCenteredOnScreenCenterScenarioSce15ef200_801D19A8
  * (0x801D19A8) of the scenario overlay, and the graph-type-conditional texture
@@ -72,7 +72,7 @@ void renderWhiteTopSized(
     tpage = 0x95;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
 
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
@@ -92,5 +92,5 @@ void renderWhiteTopSized(
   prim->b2 = prim->b3 = 0xFF;
   prim->g2 = prim->g3 = 0xFF;
   prim->r2 = prim->r3 = 0xFF;
-  func_8014E5A0(7, 0x24);
+  appendRenderPrim(7, 0x24);
 }

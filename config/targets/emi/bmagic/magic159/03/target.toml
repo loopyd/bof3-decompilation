@@ -9,6 +9,7 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic159_03_symbols.c",
     "src/bof3/support/magic159_03_psyq.c",
     "src/bof3/bmagic/magic15903DispatchTables.c",
     "src/bof3/bmagic/callShiftMotionActive.c",

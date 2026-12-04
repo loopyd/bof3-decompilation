@@ -62,10 +62,10 @@ typedef struct Boss033QueuedSlot {
 extern Boss033QueuedSlot D_801EC330[]; /* @source 0x801EC330 @kind unknown */
 
 /* Shared slot-store allocator of the battle executable, declared here with the
- * prototype the battle lift func_801E590C uses; the boss module passes the pair
+ * prototype the battle lift claimFreeActionSlot uses; the boss module passes the pair
  * (3, mode) and its sibling at 0x800C2340 passes (3, 5). Only the low byte of
  * the result is used, and 0xFF reports that no entry was allocated. */
-extern u32 func_801E590C(u32 arg0, u32 arg1);
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C @kind data */
 
 /* Record helper of the main executable, not lifted, so its effect stays
  * unestablished. The original passes a record base and the constant size 0x50 at
@@ -96,7 +96,7 @@ extern u8 func_8014DAEC(void);
  *           func_800C1E70 indexes with work byte 2 scaled by four; run word 3 at
  *           0x800C27C0 holds this address and no jal in this payload names it.
  *           It first allocates a queued slot-store entry through
- *           func_801E590C(3, 6), keeps only the allocated index byte and writes
+ *           claimFreeActionSlot(3, 6), keeps only the allocated index byte and writes
  *           nothing when that byte is 0xFF. Otherwise it copies the 0x74-byte
  *           head of the scratch work object published at the pointer cell
  *           0x1F800044 into the entry selected by that index at the 0x78-byte
@@ -137,7 +137,7 @@ void copyHeadRangeCovers(
   u8 flags;
   u8 index;
 
-  index = (u8)func_801E590C(3u, 6u);
+  index = (u8)claimFreeActionSlot(3u, 6u);
   if (index != 0xFFu) {
     head = (Boss033WorkHead *)D_1F800044;
     record = &D_801EC330[index];

@@ -2,7 +2,7 @@
 
 /* Current AREA108 work-record cursor. The overlay seeds this cell with the
  * 0x800E4800 work-table base and walks it by the 0x28-byte record stride
- * (stateSixteenWorkRecords and func_801F3034 do that
+ * (stateSeedWorkRecords and func_801F3034 do that
  * for the 16-record table), so the cell always points at the record the
  * per-frame handlers update. It is the payload's last word and is zero on disc;
  * the address is bound by this target's generated undefined_syms_auto.txt, so no

@@ -1,6 +1,6 @@
 #include "bof3/world/area02414_internal.h"
 
-/* @behavior called from the overlay init entry func_801F2C58: seeds the local
+/* @behavior called from the overlay init entry initOverlayTables: seeds the local
  * 16-entry spin-work table at `0x800e5000` by calling
  * the per-entry initializer on each `0x2c`-byte slot.
  * @source 0x801F3D0C
@@ -16,7 +16,7 @@ void initSpinWork(void) {
   i = 0u;
 
   do {
-    func_801F3BE4(work);
+    initSpinWorkEntry(work);
     work += 0x2cu;
     i += 1u;
   } while (i < 0x10u);

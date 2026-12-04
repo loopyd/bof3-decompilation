@@ -15,7 +15,7 @@ extern u8* D_1F800044;
  * 0x801D0444 of PLP016 and 0x801D0868 of PLP026, the helper PLP026 describes as
  * refreshing the layers — and its own row here is a `c` lift of its own.
  */
-void claimItBeyondReference(
+void claimLayerProbe(
     void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
@@ -53,7 +53,7 @@ u32 func_8014D8D4(u8 arg0);
  */
 void refreshLayersSelectSequence4(
     void) {
-  claimItBeyondReference();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xA] = 0xB;
   D_1F800044[3] = 1;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_1F800044;
-void renderThirtyCenterRim(
+void renderGouraudFanTriangles(
     s16 x, s16 y, s16 radius, u8 center, u8 edge);
 void func_8015DF18(u16 arg0);
 
@@ -26,7 +26,7 @@ void renderTickQueue(void) {
   u8 countdown;
 
   draw_work = D_1F800044;
-  renderThirtyCenterRim(
+  renderGouraudFanTriangles(
       FIELD_REF(s16, draw_work, 0x2E),
       FIELD_REF(s16, draw_work, 0x30),
       (draw_work[9] & 1) | 0x3C, 0x80, 0);

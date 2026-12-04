@@ -131,7 +131,7 @@ void func_801C2438(void);
 /* Cursor level-state query: the argument is the signed level delta applied to
  * the 0x5D/0x5E/0x5F triple of the scratch cursor record at 0x1F800044; the
  * result is the 0/1 range flag compared by the caller at 0x801F378C. */
-s32 func_801C29A0(s32 arg0);
+s32 offsetTintChannels(s32 arg0);
 void func_8014D6B8(u32 flag);
 s32 func_801782FC(s32 arg0);
 s32 func_801783C8(s32 arg0);

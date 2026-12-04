@@ -81,7 +81,7 @@ extern u8 *func_80166AE4(u8 arg0, u8 arg1, u32 arg2);
  * two leading argument positions, and it reads the answer through its low byte
  * alone, so the widths here are the call-site widths.
  * @source 0x801AF5B0 */
-extern s32 func_801AF5B0(u8 arg0, u8 arg1);
+extern s32 checkAbilitySelectable(u8 arg0, u8 arg1); /* @source 0x801AF5B0 @kind data */
 
 /* Ability-kind icon query of the main executable; only its low byte reaches the
  * row emitter.
@@ -126,7 +126,7 @@ extern int strlen(const char *arg0);
  *   func_80166AE4 returns for the task bytes at +0x0A and +0x0B, and walks its
  *   first ten entries. A zero entry emits nothing; every other entry is one
  *   ability kind, and its row is emitted at x+7 and 13 pixels below the panel
- *   origin per walk step: the selectable-entry test func_801AF5B0(+0x08 byte,
+ *   origin per walk step: the selectable-entry test checkAbilitySelectable(+0x08 byte,
  *   D_80148656) is read through its low byte, giving the shade 7 when that byte
  *   is zero and 0 otherwise, overridden to 2 on the row the +0x0D byte names.
  *   The row then carries the icon func_801660DC returns for the kind, the
@@ -196,7 +196,7 @@ void renderAbilityListPanel(ShisuAbilityListPanelTask *task) {
   i = 0;
   do {
     if (*p != 0) {
-      dim = (u8)func_801AF5B0(task->unk_08, D_80148656) < 1;
+      dim = (u8)checkAbilitySelectable(task->unk_08, D_80148656) < 1;
       shade = -dim & 7;
       if (i == task->unk_0D) {
         shade = 2;

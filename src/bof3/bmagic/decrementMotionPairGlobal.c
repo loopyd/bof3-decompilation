@@ -19,7 +19,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * decrementWorkMotionWord44By1000ThenDecrementGlobalWorkByteBAndInvokeHelper
  * WhenTintChannel5FIsMinus80BmagicMagic15403_801EF454 calls the same address
  * through the same prototype. */
-extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF3E4
  * @behavior Per-frame step of the bmagic work object and word 4 (index 4) of
@@ -68,6 +68,6 @@ void decrementMotionPairGlobal(
   *(s32 *)(work + 0x44) = word44;
   if (counter == 0) {
     D_801EB4E0[0xB]--;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

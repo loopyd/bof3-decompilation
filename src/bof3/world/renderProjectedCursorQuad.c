@@ -12,7 +12,7 @@ void renderProjectedQuadPrim(s32 *point); /* @source 0x801F3D70 @kind function *
  * 0x801F4F68 that this target's dispatcher
  * dispatchWorkByte1Handler4 indexes with the work
  * record's state byte at +1, whose entry 0 is
- * stateScaledDistanceAdvance.
+ * stateStoreCursorDistance.
  * It loads the work-object pointer published at the scratchpad cell 0x1F800044
  * and copies that object's three cursor words at +0x34, +0x38 and +0x3C into a
  * local twelve-byte point, then passes the address of that point to this

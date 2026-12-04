@@ -4,7 +4,7 @@
  * @behavior When the shared byte at `0x8014496D` is `9`, or bit `0` of the
  * shared byte at `0x80146871` is set, calls the shared `0x80196070` helper and
  * returns; otherwise calls the shared `0x8019A194` helper, requests resource
- * `0x205` through the shared `func_8014DD3C` helper, clears the scratch bytes at
+ * `0x205` through the shared `applyMainLookupRecord` helper, clears the scratch bytes at
  * offsets `0x48`, `0x24`, `0x2A` and `0x5D`..`0x5F`, then stamps `0xA0` into the
  * map byte at the column and row held by the four-byte record at `0x801F4DA0`
  * selected by the scratch byte at offset `0x0B` (`0x8014931C + row *
@@ -24,7 +24,7 @@ void stampMapCellCode(void) {
   }
 
   queryWorldSlotIndex();
-  func_8014DD3C(0x205);
+  applyMainLookupRecord(0x205);
   D_1F800044->unk_48 = 0;
   FIELD_REF(u8, D_1F800044, 0x24u) = 0;
   FIELD_REF(u8, D_1F800044, 0x2Au) = 0;

@@ -4,8 +4,8 @@
  * @behavior shop UI sub-step handler at entry 4 of the sub-step table
  *           D_801E52D8, which the dispatcher func_801D3AA8 selects with the UI
  *           sub-step byte D_80148652: draws the three-row selector panel through
- *           renderThreeRowSelector at the fixed origin (0x6E, 0x4C), emits
- *           the shop panel strip through drawShopPanelFrame with the fixed panel
+ *           renderRowSelectorPanel at the fixed origin (0x6E, 0x4C), emits
+ *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
  *           D_80144952 as the fifth argument, draws the money panel through
  *           drawShopMoneyPanel at (0x62, 0x28) with the constant 0 and the
@@ -34,8 +34,8 @@
  * the same shape as appendDimTileOrRedrawPanelStrip.
  */
 void renderShopPanelsSubstep(void) {
-  renderThreeRowSelector(0x6E, 0x4C);
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderRowSelectorPanel(0x6E, 0x4C);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   if (D_8014865C != -1) {
     drawShopMoneyPanel(0x62, 0x28, 0, D_80144F50);
   }

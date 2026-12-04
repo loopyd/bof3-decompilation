@@ -12,7 +12,7 @@ extern void func_8014F800(s16 x, s16 y, s32 arg2, s32 arg3,
 
 /* Primitive append helper: appends the primitive the shared cursor holds to the
  * given ordering-table slot with the given byte size. */
-extern void func_8014E5A0(u32 ot_index,
+extern void appendRenderPrim(u32 ot_index,
                           u32 primitive_size); /* @source 0x8014E5A0 */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
@@ -105,7 +105,7 @@ void renderSlotChannelBox(s16 x, s16 y, u8 slot, s32 selected) {
     prim->r0 = 0;
     prim->g0 = 0;
     prim->b0 = 0;
-    func_8014E5A0(1, 0x10);
+    appendRenderPrim(1, 0x10);
     sel = selected;
     if (sel == 0) {
         renderChannelGradientBar(

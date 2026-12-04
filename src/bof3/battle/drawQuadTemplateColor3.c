@@ -36,5 +36,5 @@ void drawQuadTemplateColor(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
   palette_offset = (((*paletteBank) * 2) + (arg3 & 0xff)) * 32;
   primitive->b0 = (*(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset) >> 7) & 0xf8;
   SetSemiTrans(primitive, arg3 & 0xff);
-  func_8014E5A0(1, 0x18);
+  appendRenderPrim(1, 0x18);
 }

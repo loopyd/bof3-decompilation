@@ -57,7 +57,7 @@ void renderStatusMarkerFrame(s16 originX, s16 originY) {
   linePair->b0 = 0;
   linePair->x2 = leftStamp;
   linePair->x3 = rightStamp;
-  func_8014E5A0(4, 24);
+  appendRenderPrim(4, 24);
 
   if (D_80143FC9 == 4u) {
     markerOffset = D_80144006;

@@ -9,10 +9,10 @@
  * role is recovered only as far as selecting the func_801502D0 handle. */
 /* @source 0x801E2808
  * @behavior panel handler at entry 0 of the handler table D_801E5D68, which
- *           callPanelByteTable dispatches with panel task byte 2: calls the handler
+ *           dispatchPanelTaskHandler dispatches with panel task byte 2: calls the handler
  *           panelField6HandlerTable[panelTaskRoot->state] selected by the panel
  *           task root state byte with no arguments (framed jalr), then draws
- *           the shop panel strip through drawShopPanelFrame with the same task
+ *           the shop panel strip through renderPanelStrip with the same task
  *           root's x and field-6 halfwords, the constants 0x118 and 0x13 and
  *           the main-RAM CLUT-bank byte D_80144952. When the signed halfword at
  *           task offset 0x10 is nonzero it submits a texture through
@@ -34,7 +34,7 @@ void renderStripSubmitTexture(void) {
   s16 textureId;
 
   panelField6HandlerTable[panelTaskRoot->state]();
-  drawShopPanelFrame(panelTaskRoot->x, panelTaskRoot->field_06, 0x118, 0x13, D_80144952);
+  renderPanelStrip(panelTaskRoot->x, panelTaskRoot->field_06, 0x118, 0x13, D_80144952);
   if (*((s16*)((u8*)((u8*)panelTaskRoot) + 0x10)) != 0) {
     func_8014F800((s16)(panelTaskRoot->x + 7), (s16)(panelTaskRoot->field_06 + 3), 0,
                   0xFF,

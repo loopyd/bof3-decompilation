@@ -16,7 +16,7 @@ extern u8* D_1F800044;
  * handlers of PLP016 (0x801D0444) and PLP056 (0x801D066C) call, and its own row
  * here is still `asm`.
  */
-void func_801CFB40(void);
+void claimLayerProbe(void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * sibling step handlers at 0x801D0060 (PLP016), 0x801D0288 (PLP056) and
@@ -52,7 +52,7 @@ u32 func_8014D8D4(u8 arg0);
  */
 void refreshLayersSelectSequence2(
     void) {
-  func_801CFB40();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xA] = 0xB;
   D_1F800044[3] = 1;

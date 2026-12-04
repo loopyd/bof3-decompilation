@@ -6,7 +6,7 @@
  * table. */
 extern void SetPolyG4(POLY_G4* prim); /* @source 0x8017A9CC */
 /* @source 0x8014E5A0 */
-extern void func_8014E5A0(u32 ot_index, u32 primitive_size);
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind data */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
@@ -39,7 +39,7 @@ extern Commu0107ChannelPalette textStatFormat; /* @source 0x801D0C04 @kind data 
  * second spans (x, y + 2) to (x + width, y + 4) with its top edge at the full
  * colour and its bottom edge at a quarter of it, so the pair is one bar whose
  * bright core sits at y + 2. Each quad repeats the first vertex pair's x on
- * the second pair, and func_8014E5A0 appends it under ordering-table slot 1.
+ * the second pair, and appendRenderPrim appends it under ordering-table slot 1.
  * It returns nothing and writes no global state beyond the primitive. Its x, y and
  * channel arguments are the 16-bit and byte quantities its callers sign-extend or
  * mask before the call.
@@ -100,7 +100,7 @@ void renderChannelGradientBar(s16 x, s16 y, s32 width,
     prim->r1 = prim->r0;
     prim->g1 = prim->g0;
     prim->b1 = prim->b0;
-    func_8014E5A0(1, 0x24);
+    appendRenderPrim(1, 0x24);
 
     prim = (POLY_G4*)g_PrimCursor;
     SetPolyG4(prim);
@@ -124,5 +124,5 @@ void renderChannelGradientBar(s16 x, s16 y, s32 width,
     prim->r3 = prim->r2;
     prim->g3 = prim->g2;
     prim->b3 = prim->b2;
-    func_8014E5A0(1, 0x24);
+    appendRenderPrim(1, 0x24);
 }

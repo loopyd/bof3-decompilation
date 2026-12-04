@@ -30,16 +30,16 @@ segments:
   subsegments:
   - - 24
     - asm
-    - func_801EEC18
+    - runEachActiveStep
   - - 304
     - asm
-    - func_801EED30
+    - resourceReserveActionSlots
   - - 752
     - asm
-    - func_801EEEF0
+    - mathByte9EffectSubmit
   - - 920
     - asm
-    - func_801EEF98
+    - stateIncrementRecordCounters
   - - 1204
     - c
     - decrementCountersQueueAction
@@ -47,17 +47,17 @@ segments:
     - '@behavior: Subtracts two from three selected record counters; on countdown zero queues an action or resets the countdown and steps work byte 1.'
   - - 1792
     - asm
-    - func_801EF300
+    - forwardBattleIdleFlag
   - - 1888
     - c
     - callStateTablefc88
     - '@source: src/bof3/bmagic/magic04303DispatchTables.c'
   - - 1956
     - asm
-    - func_801EF3A4
+    - dispatchProjectDrawPop
   - - 2092
     - asm
-    - func_801EF42C
+    - stateSeedMotionHeading
   - - 2396
     - c
     - workMotionPairIncrement
@@ -75,10 +75,10 @@ segments:
     - '@behavior: Adds work words 0xC and 0x10 into work words 0x34 and 0x38, increments work byte 9, subtracts two from work byte 0xA and returns while that byte is nonzero; when it reached zero it decrements byte 0xB of the shared battle work record and clears work bytes 0 through 4.'
   - - 2860
     - asm
-    - func_801EF72C
+    - projectWorkTableAngle
   - - 3064
     - asm
-    - func_801EF7F8
+    - renderGouraudQuadBand
   - - 4132
     - c
     - reserveClearFlagSlot

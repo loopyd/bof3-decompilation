@@ -10,7 +10,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
 /* @source 0x80155560 */
 extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
 /* @source 0x8014E5A0 */
-extern void func_8014E5A0(u8 arg0, u8 arg1);
+extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind data */
 
 /* The scratchpad vector deck the four corners are built in and handed to
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014. */
@@ -56,7 +56,7 @@ extern u8 D_801F58B8[];
  *           RotTransPers4 projects the four deck vectors into the primitive's
  *           four vertex pairs, func_80155560 fills the packet's texture state
  *           from 0x25510000 | (0x127 - packet) with the route byte shifted to
- *           bit 21 and kind 1, and func_8014E5A0 appends the finished 0x28-byte
+ *           bit 21 and kind 1, and appendRenderPrim appends the finished 0x28-byte
  *           packet to slot 6. The draw mode is armed with the shared cursor as
  *           its DR_MODE, dfe 0, dtd 0, the texture depth chosen by GetGraphType
  *           (0x225 for graph types 1 and 2, 0x95 otherwise) and a fifth
@@ -73,7 +73,7 @@ extern u8 D_801F58B8[];
  * OR grouping differs. Geometry, projection and packet appends agree.
  *
  * Shape evidence: the deck, the four RotTransPers4 vertex pairs, the
- * func_80155560 texture state and the func_8014E5A0 append are the same
+ * func_80155560 texture state and the appendRenderPrim append are the same
  * statement order as the exact record-cell quad
  * drawRecordCellTexturedQuadWorld03Area11813_801F4634 (0x801F4634) of
  * emi/world03/area118/13, and the GetGraphType double probe over the 0x225 and
@@ -118,7 +118,7 @@ void renderAxisSplitScaled(
     tpage = 0x95;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_8014E5A0(6, 0xC);
+  appendRenderPrim(6, 0xC);
   v = D_1F800014;
   vy = (s16*)v + 1;
   for (i = 0; i < 2; i++) {
@@ -173,6 +173,6 @@ void renderAxisSplitScaled(
     func_80155560((FIELD_REF(u8, D_1F800044, 0x08) << 21) |
                       (0x25510000 | (0x127 - i)),
                   (void*)prim, 1);
-    func_8014E5A0(6, 0x28);
+    appendRenderPrim(6, 0x28);
   }
 }

@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
-void func_801F7A24(u8* record);
+void renderRecordFlashSprite(u8* record);
 
 /* @source 0x801F7C54
  * @behavior Walks 128 work records at 0x800E4800 with stride 0x14. For
  * each record whose lead byte is nonzero, subtracts the signed halfword at
- * offset 2 scaled by 256 from its word at offset 12, then calls func_801F7A24
+ * offset 2 scaled by 256 from its word at offset 12, then calls renderRecordFlashSprite
  * with the record. Clears the lead byte when the updated signed word is below
  * word 0x3C of the current scratchpad work object. Returns 1 if any record was
  * active, including records that remain active, and 0 otherwise.
@@ -26,7 +26,7 @@ s32 stateTableReportActive(void) {
   do {
     if (*record != 0) {
       *value -= FIELD_REF(s16, value, -10) * 256;
-      func_801F7A24(record);
+      renderRecordFlashSprite(record);
       if (*value < FIELD_REF(s32, SPAD_PTR_SLOT(u8, 0x44), 0x3C)) {
         *record = 0;
       }

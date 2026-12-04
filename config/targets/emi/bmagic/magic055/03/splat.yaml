@@ -30,35 +30,35 @@ segments:
   subsegments:
   - - 16
     - asm
-    - func_801EEC10
+    - dispatchByte1DrawObject
   - - 204
     - asm
-    - func_801EECCC
+    - publishPoseClaimSlots
   - - 572
     - c
     - incrementPairAdvance
     - '@source: src/bof3/bmagic/incrementPairAdvance.c'
   - - 680
     - asm
-    - func_801EEEA8
+    - stateCountersSubmitBattle
   - - 884
     - asm
-    - func_801EEF74
+    - dispatchWorkByte1Render
   - - 1020
     - asm
-    - func_801EEFFC
+    - stateCopyPositionRearm
   - - 1180
     - c
-    - incrementTwoDecrementTwo
-    - '@source: src/bof3/bmagic/incrementTwoDecrementTwo.c'
+    - stateCounterRampStep
+    - '@source: src/bof3/bmagic/stateCounterRampStep.c'
     - '@behavior: Increments scratchpad work byte 0x0B by one, adds two to work byte 0x0A and subtracts two from work byte 0x09, re-reading the work pointer cell at 0x1F800044 before each group, then increments work byte 0x01 only when the eight-bit value the byte 0x09 store just took equals 0x10. Leaf with no frame; nothing is returned.'
   - - 1316
     - asm
-    - func_801EF124
+    - advanceCountdownInvokeHelper
   - - 1464
     - c
-    - decrementTwoIncrementGlobal
-    - '@source: src/bof3/bmagic/decrementTwoIncrementGlobal.c'
+    - advanceCounterFlagBattle
+    - '@source: src/bof3/bmagic/advanceCounterFlagBattle.c'
     - '@behavior: Decrement work byte 9, add two to byte B, increment byte A and at 0x10 set global work byte B to 0xFF and invoke helper 0x801E5988.'
   - - 1600
     - c
@@ -67,15 +67,15 @@ segments:
     - '@behavior: Draw 32 projected translucent textured ring quads from work bytes 9, A and B.'
   - - 2816
     - asm
-    - func_801EF700
+    - renderWorkObjectMatrix
   - - 2992
     - c
-    - renderFanTwiceTen
-    - '@source: src/bof3/bmagic/renderFanTwiceTen.c'
+    - renderGouraudFanRing
+    - '@source: src/bof3/bmagic/renderGouraudFanRing.c'
     - '@behavior: Draw eight translucent Gouraud fan triangles with radius twice work byte 9 plus 32 and centre red ten times work byte 9.'
   - - 3556
     - asm
-    - func_801EF9E4
+    - renderFixedQuadRing
   - - 4196
     - textbin
     - workHandlerAddresses

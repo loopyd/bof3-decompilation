@@ -14,7 +14,12 @@ OLD = "raiseFlag4AndInvokeHelperX_80100000"
 
 
 def _target(
-    root: Path, target: str, sources: list[str], rows: tuple[str, ...] = (OLD, "otherExisting")
+    root: Path,
+    target: str,
+    sources: list[str],
+    rows: tuple[str, ...] = (OLD, "otherExisting"),
+    *,
+    load_address: int = 0x80100000,
 ) -> None:
     directory = root / "config" / "targets" / target
     directory.mkdir(parents=True)
@@ -29,7 +34,7 @@ def _target(
             source_dir = "src/bof3/battle"
             binary = "out/binaries/{target}.bin"
             splat = "config/targets/{target}/splat.yaml"
-            load_address = 0x80010000
+            load_address = 0x{load_address:08X}
             sources = [
             {claims}]
             """
@@ -37,11 +42,18 @@ def _target(
         encoding="utf-8",
     )
     (directory / "symbols.txt").write_text(
-        "".join(f"{name} = 0x{0x80100000 + 4 * index:08X};\n" for index, name in enumerate(rows)),
+        "".join(
+            f"{name} = 0x{load_address + 4 * index:08X};\n"
+            for index, name in enumerate(rows)
+        ),
         encoding="utf-8",
     )
+    binary = root / f"out/binaries/{target}.bin"
+    binary.parent.mkdir(parents=True, exist_ok=True)
+    binary.write_bytes(bytes(8))
     (directory / "splat.yaml").write_text(
-        f"- [0x80100000, c, {OLD}]\n    - '@source: src/bof3/battle/{OLD}.c'\n",
+        f"segments:\n  - type: code\n    start: 0\n    vram: 0x{load_address:08X}\n"
+        f"    subsegments:\n      - [0, c, {rows[0]}]\n  - [8]\n",
         encoding="utf-8",
     )
 
@@ -115,7 +127,12 @@ def test_shared_map_claim_refuses_the_rename(tmp_path: Path) -> None:
 
 def test_cross_target_name_is_recorded_and_allowed(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    _target(root, "exe/other", ["src/bof3/battle/other.c"], rows=("otherRow", "stateRaiseFlag4"))
+    _target(
+        root,
+        "exe/other",
+        ["src/bof3/battle/other.c"],
+        rows=("otherRow", "stateRaiseFlag4"),
+    )
     other = root / "src" / "bof3" / "battle" / "other.c"
     other.write_text("void stateRaiseFlag4(void) {}\n", encoding="utf-8")
     payload = _plan(root, "stateRaiseFlag4")
@@ -136,15 +153,21 @@ def test_batch_plan_names_every_row(tmp_path: Path) -> None:
         root,
         [
             {"target": "exe/game", "old": OLD, "new": "stateRaiseFlag4"},
-            {"new": "sharedRow", "members": [
-                {"target": "exe/game", "old": OLD},
-                {"target": "exe/other", "old": "otherRow"},
-            ]},
+            {
+                "new": "sharedRow",
+                "members": [
+                    {"target": "exe/game", "old": OLD},
+                    {"target": "exe/other", "old": "otherRow"},
+                ],
+            },
         ],
     )
     assert payload["action"] == "batch"
     assert payload["applied"] is False
-    assert {record["scope"]["new"] for record in payload["records"]} == {"stateRaiseFlag4", "sharedRow"}
+    assert {record["scope"]["new"] for record in payload["records"]} == {
+        "stateRaiseFlag4",
+        "sharedRow",
+    }
     assert payload["passed"] is True, payload["refusals"]
 
 
@@ -164,14 +187,22 @@ def test_group_rename_dry_run_names_every_member(tmp_path: Path) -> None:
     )
     assert payload["action"] == "rename-group"
     assert payload["passed"] is True, payload["refusals"]
-    assert {m["scope"]["target"] for m in payload["members"]} == {"exe/game", "exe/other"}
+    assert {m["scope"]["target"] for m in payload["members"]} == {
+        "exe/game",
+        "exe/other",
+    }
     assert (root / "src" / "bof3" / "battle" / f"{OLD}.c").is_file()
 
 
 def test_group_rename_records_an_outside_owner(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     _target(root, "exe/other", ["src/bof3/battle/other.c"], rows=("otherRow",))
-    _target(root, "exe/third", ["src/bof3/battle/third.c"], rows=("outsideRow", "stateRaiseFlag4"))
+    _target(
+        root,
+        "exe/third",
+        ["src/bof3/battle/third.c"],
+        rows=("outsideRow", "stateRaiseFlag4"),
+    )
     for name in ("other.c", "third.c"):
         (root / "src" / "bof3" / "battle" / name).write_text(
             "void held(void) {}\n", encoding="utf-8"
@@ -188,7 +219,13 @@ def test_group_rename_records_an_outside_owner(tmp_path: Path) -> None:
 
 def test_foreign_consumer_is_part_of_the_transaction(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    _target(root, "exe/other", ["src/bof3/battle/other.c"], rows=("otherTargetRow",))
+    _target(
+        root,
+        "exe/other",
+        ["src/bof3/battle/other.c"],
+        rows=("otherTargetRow",),
+        load_address=0x80200000,
+    )
     other = root / "src" / "bof3" / "battle" / "other.c"
     other.write_text(
         f"extern void {OLD}(void);\nvoid otherConsumer(void) {{ {OLD}(); }}\n",
@@ -202,7 +239,13 @@ def test_foreign_consumer_is_part_of_the_transaction(tmp_path: Path) -> None:
 
 def test_a_failed_write_restores_every_captured_byte(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    _target(root, "exe/other", ["src/bof3/battle/other.c"], rows=("otherTargetRow",))
+    _target(
+        root,
+        "exe/other",
+        ["src/bof3/battle/other.c"],
+        rows=("otherTargetRow",),
+        load_address=0x80200000,
+    )
     other = root / "src" / "bof3" / "battle" / "other.c"
     other.write_text(
         f"extern void {OLD}(void);\nvoid otherConsumer(void) {{ {OLD}(); }}\n",
@@ -233,7 +276,7 @@ def _data_target(root: Path, target: str, address: int = 0x80100010) -> Path:
             splat = "config/targets/{target}/splat.yaml"
             load_address = 0x80010000
             sources = [
-                "src/bof3/battle/keep{target.replace('/', '_')}.c",
+                "src/bof3/battle/keep{target.replace("/", "_")}.c",
             ]
             """
         ),
@@ -241,7 +284,9 @@ def _data_target(root: Path, target: str, address: int = 0x80100010) -> Path:
     )
     kept = root / "src" / "bof3" / "battle" / f"keep{target.replace('/', '_')}.c"
     kept.parent.mkdir(parents=True, exist_ok=True)
-    kept.write_text(f"void keep{target.replace('/', '_')}(void) {{}}\n", encoding="utf-8")
+    kept.write_text(
+        f"void keep{target.replace('/', '_')}(void) {{}}\n", encoding="utf-8"
+    )
     (directory / "symbols.txt").write_text(
         f"D_{address:08X} = 0x{address:08X};\n", encoding="utf-8"
     )

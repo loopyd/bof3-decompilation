@@ -23,7 +23,7 @@ void drawDecimalGlyphRun(s16 arg0, s16 arg1, u8 arg2, u16 arg3) {
     sprintf((char*)D_80145AD4, D_801D0C74, (u16)arg3);
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0xc);
+  appendRenderPrim(1, 0xc);
 
   do {
     temp = D_80145AD4[index];
@@ -44,7 +44,7 @@ void drawDecimalGlyphRun(s16 arg0, s16 arg1, u8 arg2, u16 arg3) {
       *(u16*)(packet + 0x12) = 5;
       packet[0xc] = (digit * 6) - 0x50;
       SetSprt((SPRT*)packet);
-      func_8014E5A0(1, 0x14);
+      appendRenderPrim(1, 0x14);
     }
 
     arg0 += 5;

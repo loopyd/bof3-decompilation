@@ -26,7 +26,7 @@ void renderEffectRecords(void);
 void renderSliverSteppedLags(
     u8* from, u8* to, u8 intensity);
 void stateCornerRotationScale(u8* record);
-void swapWords(u32* arg0, u32* arg1);
+void swapWorkElements(u32* arg0, u32* arg1);
 
 /* @source 0x801D106C
  * @behavior Entry 6 of the overlay's step-handler code-pointer run at
@@ -76,7 +76,7 @@ void swapWords(u32* arg0, u32* arg1);
  * origin/step integration with three re-read fields and the re-arm tail are the
  * statement order of the exact sibling func_801D0F10 written with this body's
  * own offsets and constants; the three-way word exchange is the exact lift
- * swapWords' caller shape; the table walk is the do/while pointer-and-unsigned
+ * swapWorkElements' caller shape; the table walk is the do/while pointer-and-unsigned
  * byte counter shape of the exact lifts func_801D0DD8 and
  * stateRecordActiveFlags, including the
  * `andi ...,0xFF` a `u8` counter's bound test emits.
@@ -134,11 +134,11 @@ void drawIntegrateHeadDecay(void) {
   D_1F800044[3] -= 4;
   if (--D_1F800044[9] == 0) {
     point = D_1F800044;
-    swapWords((u32*)(point + 0x34), (u32*)(point + 0x18));
+    swapWorkElements((u32*)(point + 0x34), (u32*)(point + 0x18));
     point = D_1F800044;
-    swapWords((u32*)(point + 0x38), (u32*)(point + 0x1C));
+    swapWorkElements((u32*)(point + 0x38), (u32*)(point + 0x1C));
     point = D_1F800044;
-    swapWords((u32*)(point + 0x3C), (u32*)(point + 0x20));
+    swapWorkElements((u32*)(point + 0x3C), (u32*)(point + 0x20));
     record = D_801D3DE8;
     count = 0x10;
     do {
@@ -147,11 +147,11 @@ void drawIntegrateHeadDecay(void) {
       record += 0x2Cu;
     } while (count < 0x20u);
     point = D_1F800044;
-    swapWords((u32*)(point + 0x34), (u32*)(point + 0x18));
+    swapWorkElements((u32*)(point + 0x34), (u32*)(point + 0x18));
     point = D_1F800044;
-    swapWords((u32*)(point + 0x38), (u32*)(point + 0x1C));
+    swapWorkElements((u32*)(point + 0x38), (u32*)(point + 0x1C));
     point = D_1F800044;
-    swapWords((u32*)(point + 0x3C), (u32*)(point + 0x20));
+    swapWorkElements((u32*)(point + 0x3C), (u32*)(point + 0x20));
     D_1F800044[9] = 0x80;
     D_1F800044[1] += 1;
   }

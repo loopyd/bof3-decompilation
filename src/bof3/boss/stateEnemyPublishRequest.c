@@ -50,7 +50,7 @@ extern void func_8014D6B8(u32 flag);
 
 /* Shared main-executable helper 0x801E5988, declared per caller like the bmagic
  * lifts that tail-call it; this caller passes no arguments and uses no result. */
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* @source 0x800C24DC
  * @behavior Work-step handler at index 6 of this overlay's code-pointer run
@@ -65,7 +65,7 @@ void func_801E5988(void);
  *           pointer cell 0x1F800044, publishes the shared battle work record
  *           pointer held at 0x801EB4E0 there, requests resource 0 through the
  *           main-executable wrapper func_8014D6B8, restores the previously
- *           published work object and runs the shared helper func_801E5988,
+ *           published work object and runs the shared helper clearQueuedSlotBytes,
  *           which takes no arguments. It advances no work byte, so this step
  *           stays selected. Takes no arguments and returns nothing; the
  *           0x18-byte frame only keeps $ra and the saved work object across the
@@ -87,5 +87,5 @@ void stateEnemyPublishRequest(
   D_1F800044 = record;
   func_8014D6B8(0);
   D_1F800044 = saved;
-  func_801E5988();
+  clearQueuedSlotBytes();
 }

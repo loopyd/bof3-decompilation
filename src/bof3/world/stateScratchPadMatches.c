@@ -10,8 +10,8 @@ extern u16 D_80145AA4;
  * halfword - the original has no mask instruction - and the first constant is
  * materialized before the first branch while the second and third fill the
  * following branch delay slots. The stored byte is the state byte the exact
- * siblings resetScratchStateMode1 (mode 1),
- * countdownRowMode15 (mode 0x0F) and
+ * siblings stateRearmRecordMode12 (mode 1),
+ * countdownScratchStateMode152 (mode 0x0F) and
  * countdownScratchStateMode17 (mode 0x11) arm
  * through the same cell, so this handler arms mode 1 of that family when the
  * pad word matches. It takes no arguments, makes no call, keeps no register

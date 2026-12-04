@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - callResetSelectorZero
+    - callResetSelectorInitial
   - - 36
     - c
     - callResetSelector1
@@ -42,7 +42,7 @@ segments:
     - func_801F2C84
   - - 764
     - c
-    - callSelectionEffectZero
+    - audioStopSelectionEffect
   - - 800
     - c
     - stateCounterRetreat0a
@@ -51,7 +51,7 @@ segments:
     - stateCounterAdvance0a
   - - 880
     - c
-    - stateCounterClearActive
+    - stateClearCounter
   - - 908
     - textbin
     - D_801F2F8C

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 20
     - asm
-    - func_801EEC14
+    - dispatchWorkByte1Stamp
   - - 128
     - c
     - submitStoreEffectClear
@@ -50,5 +50,5 @@ segments:
     - c
     - forwardBattleRaiseHelper
     - '@source: src/bof3/bmagic/forwardBattleRaiseHelper.c'
-    - '@behavior: Loads the shared battle byte at 0x80146384 unsigned, passes it to the shared helper func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes the shared helper func_801E5988; it takes no arguments, returns nothing and keeps $ra in a 0x18-byte frame.'
+    - '@behavior: Loads the shared battle byte at 0x80146384 unsigned, passes it to the shared helper func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes the shared helper clearQueuedSlotBytes; it takes no arguments, returns nothing and keeps $ra in a 0x18-byte frame.'
 - - 928

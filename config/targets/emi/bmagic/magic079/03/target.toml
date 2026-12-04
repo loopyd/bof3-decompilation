@@ -9,20 +9,21 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic079_03_symbols.c",
     "src/bof3/bmagic/renderRibbonDepthForty.c",
     "src/bof3/support/magic079_03_psyq.c",
     "src/bof3/bmagic/magic07903DispatchTables.c",
-    "src/bof3/bmagic/copyWordTripletSet.c",
+    "src/bof3/bmagic/copyRecordTripletSeed.c",
     "src/bof3/bmagic/copyRecordTripletSet.c",
-    "src/bof3/bmagic/mathIncrementByte9At16.c",
-    "src/bof3/bmagic/mathIncrementSecondStep.c",
+    "src/bof3/bmagic/stateIncrementStepAdvance3.c",
+    "src/bof3/bmagic/stateIncrementStepAdvance22.c",
     "src/bof3/bmagic/decrementIncrementGlobalMatches.c",
-    "src/bof3/bmagic/incrementByteGlobalMatches.c",
-    "src/bof3/bmagic/decrementDistanceResetZero.c",
-    "src/bof3/bmagic/stateCopyWordTriplet.c",
-    "src/bof3/bmagic/decrementIncrementByteGlobal.c",
-    "src/bof3/bmagic/incrementDecrementHelperZero.c",
+    "src/bof3/bmagic/incrementGlobalMatches.c",
+    "src/bof3/bmagic/stateCountdownDistanceDecay.c",
+    "src/bof3/bmagic/stateCountdownReloadTriplet.c",
+    "src/bof3/bmagic/stateRampGlobalDecrement.c",
+    "src/bof3/bmagic/stateCountdownExpireInvoke.c",
     "src/bof3/bmagic/incrementDecrementDecrementGlobal.c",
-    "src/bof3/bmagic/renderShadeLowNibble.c",
+    "src/bof3/bmagic/renderShadeRampFan.c",
 ]
 psyq_source = "src/bof3/support/magic079_03_psyq.c"

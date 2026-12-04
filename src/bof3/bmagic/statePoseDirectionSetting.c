@@ -64,19 +64,19 @@ extern u8 D_80145988; /* @source 0x80145988 @kind data */
  * sibling
  * decrementWorkByte9ThenCopyRecordTripletAdd800000ToWord3CSetDirectionToward8014638CClearByte9AndAdvanceWorkByte2BmagicMagic17203_801EF590
  * declares with the same two signed-word arguments and stores into work word
- * 0x0C. func_801E590C is the action-slot allocator the exact sibling
+ * 0x0C. claimFreeActionSlot is the action-slot allocator the exact sibling
  * claimRecordClearByte1StoreWorkPointerPublishSavedPointerSetWorkByteBToOneAndAdvanceHandlerIndexBmagicMagic08103_801EEEDC
  * calls with two selectors and whose zero-extended low byte indexes the pool, and
  * func_8015D71C is the helper that body of the same family invokes with 0x100. */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED1C
  * @behavior Entry stage 0 of the MAGIC105 slot 3 overlay: word 0 of the
- *           two-entry handler table func_801EEC14 builds in its own frame and
+ *           two-entry handler table dispatchActiveRecordRender builds in its own frame and
  *           calls through work-object byte 0x1 scaled by four, so no jal in the
  *           payload names it. It clears bytes 0x00, 0x01 and 0x02 of all 64
  *           records of the 0x78-byte-stride pool at 0x801F00A0 with one sb per
@@ -93,7 +93,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           publishes the func_8017A138 direction of them in work word 0x0C,
  *           clearing work byte 0x0B after the direction store. It then claims
  *           seven action-slot records through the shared allocator
- *           func_801E590C(1, 0x33): each zero-extended low byte of the answer is
+ *           claimFreeActionSlot(1, 0x33): each zero-extended low byte of the answer is
  *           scaled by 0x78 and receives a cleared byte 1, the loop counter in
  *           byte 4 and the work-object pointer in word 0x74, and the body
  *           advances work byte 0x0B once per claim. It copies the sixteen
@@ -163,7 +163,7 @@ void statePoseDirectionSetting(
     *(s32 *)(tail + 0xC) = direction;
     tail[0xB] = 0;
     for (index = 0; index < 7; index++) {
-        offset = (u8)func_801E590C(1, 0x33) * 0x78;
+        offset = (u8)claimFreeActionSlot(1, 0x33) * 0x78;
         slot = g_battle_work;
         D_801EC331[offset] = 0;
         D_801EC334[offset] = index;

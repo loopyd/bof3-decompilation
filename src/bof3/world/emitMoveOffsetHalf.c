@@ -7,7 +7,7 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 /* Game primitive-append helper at 0x8014E5A0, outside this overlay, taking the
  * ordering-table index and the primitive size in bytes. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801F3850
  * @behavior Emits one draw-area move packet for a single 0x10 by 0x20 cell.
@@ -19,7 +19,7 @@ void func_8014E5A0(u8 arg0, u8 arg1);
  *           which is loaded once and only for that byte. The rect is handed to
  *           the LIBGPU draw-area mover SetDrawMove with the primitive published
  *           at g_PrimCursor and the fixed destination origin (0x198, 0x120), and
- *           the resulting 0x18-byte packet is queued through func_8014E5A0(2,
+ *           the resulting 0x18-byte packet is queued through appendRenderPrim(2,
  *           0x18). Takes no arguments, returns nothing, and the frame keeps only
  *           $ra at +0x18. The role of the work byte at 0xA (an overlay-local
  *           counter elsewhere in this binary) and the meaning of the copied cell
@@ -36,5 +36,5 @@ void emitMoveOffsetHalf(void) {
   rect.w = 0x10;
   rect.h = 0x20;
   SetDrawMove((DR_MOVE*)g_PrimCursor, &rect, 0x198, 0x120);
-  func_8014E5A0(2, 0x18);
+  appendRenderPrim(2, 0x18);
 }

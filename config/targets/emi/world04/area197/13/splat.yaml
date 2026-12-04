@@ -39,8 +39,8 @@ segments:
     - func_801F2DA4
   - - 596
     - c
-    - invokeHelper
-    - '@source: src/bof3/world/invokeHelper14.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset20.c'
   - - 628
     - asm
     - func_801F2E74
@@ -96,8 +96,8 @@ segments:
     - func_801F3AA4
   - - 3944
     - c
-    - startActionFirstPresent
-    - '@source: src/bof3/world/startActionFirstPresent4.c'
+    - startActions10To13
+    - '@source: src/bof3/world/startActions10To13.c'
     - '@behavior: Handler slot of the overlay front-end party scan: it walks the four candidate party bytes of the local table at 0x801F4A44 and scans the live 0x140-byte work records for a row whose party byte +0x79 equals the candidate, then starts the paired halfword action of the local table at 0x801F4A48 through func_80150224, publishes phase 2 in the shared phase byte D_80143BB0 and returns.'
   - - 4140
     - asm
@@ -133,8 +133,8 @@ segments:
     - '@behavior: Front-end record seeder: it claims one row through the shared allocator func_8019601C and, for a free index other than 0xFF, seeds the 0x74-byte row at 0x80143FC8 with occupancy 1, handler selector 0x92, the halfword -0x1E at row 0x30, 6 at row byte 0x29, zero at row halfword 0x2E and the slot index of the work record published at 0x80146884 in row byte 0x0B, then returns.'
   - - 5412
     - c
-    - advanceHalfword0By3Work
-    - '@source: src/bof3/world/advanceHalfword0By3Work.c'
+    - stateBy3WorkIs7
+    - '@source: src/bof3/world/stateBy3WorkIs72.c'
     - '@behavior: Overlay handler published in the local handler pointer run at 0x801F49BC. It reads the +0x79 byte of the work record published through the shared pointer cell 0x80146250 and, when that byte equals 7, advances the halfword at offset 0x0A of the record published through the shared pointer cell 0x80148210 by 3; every other value returns before that halfword is touched. Takes no arguments, returns nothing, calls nothing and reserves no frame.'
   - - 5476
     - c

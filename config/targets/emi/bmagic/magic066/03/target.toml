@@ -10,12 +10,13 @@ load_address = 0x801EEC00
 sources = [
     "src/bof3/bmagic/workInvokeHelper.c",
     "src/bof3/bmagic/stateSlotCountersIncrement.c",
-    "src/bof3/bmagic/decrementByteIncrement.c",
+    "src/bof3/bmagic/stateRampPairDecrement.c",
     "src/bof3/bmagic/renderSlotGridDraw.c",
     "src/bof3/bmagic/callPopWhileRunning.c",
     "src/bof3/bmagic/renderUpGreyPer.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic066_03_symbols.c",
     "src/bof3/support/emi_bmagic_magic066_03_symbols.c",
     "src/bof3/support/magic066_03_psyq.c",
     "src/bof3/bmagic/magic06603DispatchTables.c",

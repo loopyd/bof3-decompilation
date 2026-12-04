@@ -2,7 +2,7 @@
 
 /* @source 0x801DECDC
  * @behavior AREA030 handler 3 of the work-record table at 0x801E2314. While countdown
- * byte 9 is clear, asks checkEntrySelectOne
+ * byte 9 is clear, asks checkEntrySelect
  * for the entry gate. A clear answer sets work byte 1 to 1. Otherwise, samples
  * rand() and maps the shared reference position minus work coordinates
  * 0x34/0x38 onto the eight route octants in byte 8; zero deltas leave that
@@ -73,7 +73,7 @@ void steerTowardReferenceTransition(
   u32 roll;
 
   if (D_1F800044[9] == 0) {
-    if (checkEntrySelectOne() == 0) {
+    if (checkEntrySelect() == 0) {
       SPAD_PTR_SLOT(u8, 0x44u)[1] = 1;
     } else {
       roll = rand();

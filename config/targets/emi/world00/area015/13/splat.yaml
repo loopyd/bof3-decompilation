@@ -40,13 +40,13 @@ segments:
     - stateStoreByte1F
   - - 268
     - c
-    - stateRetreatCounter20
+    - retreatCounter2
   - - 308
     - c
-    - stateCounterAdvance14
+    - advanceCounter2
   - - 348
     - c
-    - stateCounterResetTwo
+    - stateClearCounter
   - - 376
     - c
     - callWorkByte4Table0

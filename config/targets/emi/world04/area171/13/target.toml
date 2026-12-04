@@ -15,10 +15,11 @@ sources = [
     "src/bof3/world/syncBoundsMirrorChange.c",
     "src/bof3/world/stateSizeBumpStart.c",
     "src/bof3/world/stateUnlessFrontSide.c",
-    "src/bof3/world/stateFullSteppingEighth.c",
+    "src/bof3/world/renderScreenTintFrame.c",
     "src/bof3/world/stateSubstateStartFrontend.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area171_13_symbols.c",
     "src/bof3/support/area171_13_psyq.c",
     "src/bof3/world/area17113DispatchTables.c",
     "src/bof3/world/findWorkPositionBounds3.c",

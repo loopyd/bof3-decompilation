@@ -30,8 +30,8 @@ segments:
   subsegments:
   - - 100
     - c
-    - dispatchWorkByte1Slot
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Slot.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep.c'
   - - 196
     - c
     - stateSelectedBattlerRaise
@@ -44,8 +44,8 @@ segments:
     - '@behavior: Work byte 1 state 1 of this overlay: entry 1 of the three-entry code pointer run at 0x801EEC04, selected by the dispatcher at 0x801EEC64 on unsigned work byte 1. Only when work-object byte 0xB is zero it calls the shared battle buffer-copy helper at 0x800AFC54, clears bit 0x40 of byte 0 of the shared battle work record at 0x801EB4E0 with the 0xBF mask, and advances work byte 1. Takes no arguments and returns nothing.'
   - - 932
     - c
-    - stateRaiseFlagStep
-    - '@source: src/bof3/bmagic/stateRaiseFlagStep.c'
+    - stateRaiseFlagCall
+    - '@source: src/bof3/bmagic/stateRaiseFlagCall.c'
     - '@behavior: Overlay work handler, entry 2 of the leading 24-word code pointer run at 0x801EEC04. Raises bit 0x4 of the shared battle global halfword at 0x801462E8 with an unsigned halfword read-modify-write, then invokes the shared helper at 0x801E5988 unconditionally; the halfword store fills the call delay slot and the 0x18-byte frame only keeps $ra. No arguments, no return value, no other state.'
   - - 984
     - c
@@ -53,7 +53,7 @@ segments:
     - '@source: src/bof3/bmagic/magic00100DispatchTables.c'
   - - 1052
     - asm
-    - func_801EF01C
+    - dispatchWorkStepsProject
   - - 1256
     - c
     - callActingEnemyScript
@@ -61,8 +61,8 @@ segments:
     - '@behavior: Overlay work handler, word 3 of the leading 24-word code pointer run at 0x801EEC04. Runs the shared enemy script helper 0x801E257C with the acting battler byte 0x80146374 as the enemy work index and 0xA as the script byte selector, copies byte 0x27 of the shared battle work record read through 0x801EB4E0 into byte 0x27 of the scratchpad work object read through the pointer cell 0x1F800044, clears work bytes 9 and 0xA, then advances work byte 2. The 0x18-byte frame only keeps $ra across the helper call.'
   - - 1380
     - c
-    - callHelpersWordsReady
-    - '@source: src/bof3/bmagic/callHelpersWordsReady.c'
+    - callReadySeedAdvance
+    - '@source: src/bof3/bmagic/callReadySeedAdvance.c'
     - '@behavior: When the readiness helper succeeds, invoke battle helpers, seed work words 0x14 and 0x20, and advance work byte 2.'
   - - 1484
     - c
@@ -71,19 +71,19 @@ segments:
     - '@behavior: Per-frame field integrator for the scratchpad work object at 0x1F800044. Adds work word 0x20 into word 0x14 and word 0x14 into halfword 0x3E; while the new word 0x14 is nonzero it returns, and when it has reached zero it copies record words 0x34 and 0x38 from 0x8014638C, sets work byte 9 to 0x1F, subtracts the 0x801EB4E0 minus 0x8014638C word 0x3C difference from work word 0x3C, and advances work byte 2.'
   - - 1664
     - c
-    - integrateIntoHelpersZero
-    - '@source: src/bof3/bmagic/integrateIntoHelpersZero.c'
+    - stateIntegrateMotionPublish
+    - '@source: src/bof3/bmagic/stateIntegrateMotionPublish.c'
     - '@behavior: Integrate work words 0x14 and 0x20 into halfword 0x3E, decrement byte 9, then invoke three helpers and advance byte 2 when the countdown reaches zero.'
   - - 1828
     - asm
-    - func_801EF324
+    - stateSequencePublishAdvance
   - - 1916
     - asm
-    - func_801EF37C
+    - setupMotionRampAdvance
   - - 2056
     - c
-    - workAccumulateIntoZero
-    - '@source: src/bof3/bmagic/workAccumulateIntoZero.c'
+    - stateIntegrateMotionAdvance
+    - '@source: src/bof3/bmagic/stateIntegrateMotionAdvance.c'
     - '@behavior: Handler registered as word 9 of the code pointer run at 0x801EEC04. Decrements work-object byte 0xA, adds work word 0x20 into word 0x14 and accumulates the new word into halfword 0x3E, then re-reads the scratchpad cell and advances work byte 2 when the decremented byte has reached zero. Leaf with no frame, no arguments and no return value.'
   - - 2152
     - c
@@ -92,7 +92,7 @@ segments:
     - '@behavior: Calls helper 0x8014DAEC three times; when the third returned byte is nonzero, invokes helpers with 0x203 and the battle byte plus 0xC, decrements work byte 9, then reloads the scratchpad work pointer and subtracts 3 from work byte 2 while the countdown is nonzero or advances it otherwise.'
   - - 2328
     - asm
-    - func_801EF518
+    - stateApplyMaskAdvance
   - - 2508
     - c
     - subtractFadeCopyTriplet
@@ -105,23 +105,23 @@ segments:
     - '@behavior: Adds 0x10 to work-object colour bytes 0x5D, 0x5E and 0x5F through scratchpad cell 0x1F800044; when signed channel 0x5D reads -0x40, decrements byte 0xB of the record read through 0x801EB4E0 and invokes helper 0x801E5988. No arguments or return value.'
   - - 2860
     - c
-    - dispatchWorkByte1Fade
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Fade.c'
+    - dispatchWorkStep2
+    - '@source: src/bof3/bmagic/dispatchWorkStep2.c'
     - '@behavior: Overlay step dispatcher: reads the scratchpad work-object pointer cell at 0x1F800044 once, copies the three-word code pointer table at 0x801EEC3C (0x801EF78C, 0x801EFA14, 0x801EFA84) into its own 0x28-byte frame, and invokes the copied entry selected by the work object unsigned byte at offset 1 with no arguments; reads no other state, writes none, and the frame only holds the copied table and $ra.'
   - - 2956
     - asm
-    - func_801EF78C
+    - setupWorkSlotSnapshot
   - - 3604
     - asm
-    - func_801EFA14
+    - clearRecordFlagAdvance2
   - - 3716
     - c
-    - raiseFlag4InvokeHelper
-    - '@source: src/bof3/bmagic/raiseFlag4InvokeHelper.c'
+    - stateRaiseFlagCall2
+    - '@source: src/bof3/bmagic/stateRaiseFlagCall2.c'
     - '@behavior: Overlay work handler, word index 16 of the leading 24-word code pointer run at 0x801EEC04 and the third word of the three-word table at 0x801EEC3C that the dispatcher at 0x801EF72C copies and indexes by work-object byte 1. Raises bit 0x4 of the shared battle global halfword at 0x801462E8 with an unsigned halfword read-modify-write, then invokes helper 0x801E5988 with no arguments; the halfword store fills the call delay slot and the 0x18-byte frame only keeps $ra.'
   - - 3768
     - c
-    - callWorkByte1Handler12
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic00100DispatchTables.c'
     - '@behavior: Overlay work-byte-1 dispatcher: reads the scratchpad work object through pointer slot 0x1F800044, takes its unsigned byte at offset 1, scales it by four and calls that entry of the overlay-local handler run based at 0x801F04B8 (its only in-image code pointer is 0x801EFAFC at index 0) with no arguments; reads no other state, writes none, and the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 3836
@@ -131,8 +131,8 @@ segments:
     - '@behavior: Copies the seven-entry handler table at 0x801EEC48 and calls its work-byte-2 entry; when work bytes 0 and 2 are nonzero, invokes helper 0x8014D290, then when the reloaded byte 2 is below 5 invokes helpers 0x801F014C and 0x801F0238 followed by PopMatrix. No arguments or return value.'
   - - 4076
     - c
-    - stateWordsCopyClear
-    - '@source: src/bof3/bmagic/stateWordsCopyClear.c'
+    - stateCopySeedAdvance
+    - '@source: src/bof3/bmagic/stateCopySeedAdvance.c'
     - '@behavior: Overlay step handler seed: copies byte 0x27 of the shared battle work record at 0x801EB4E0 into byte 0x27 of the scratchpad work object read through cell 0x1F800044, then sets work word 0x14 = 0x100, word 0x20 = -0x10, byte 9 = 0 and byte 0xA = 0x10, and finally advances work byte 2 with a byte-width read-modify-write whose store lands in the return delay slot; leaf with no frame, reads no other state.'
   - - 4180
     - c
@@ -146,10 +146,10 @@ segments:
     - '@behavior: Integrates work word 0x14 into halfword 0x3E, grows byte 0xA to 8 and decrements byte 9. On zero, invokes helpers, seeds motion words, sets heading toward the 0x801EB4E0 record, forwards the battle byte, rearms byte 9 and advances handler byte 2.'
   - - 4664
     - asm
-    - func_801EFE38
+    - integrateAngleGrowAdvance
   - - 4904
     - asm
-    - func_801EFF28
+    - stateStartTintFade
   - - 5068
     - c
     - subtractFadeCountdownTriplet
@@ -157,13 +157,13 @@ segments:
     - '@behavior: Colour fade step of the overlay work object, registered as word 22 (0x801EEC5C) of this overlay leading 24-word code pointer run at 0x801EEC04. It reads the scratchpad work-object pointer cell at 0x1F800044 and, while the object signed tint channel at 0x5D has not reached its -0x80 floor, subtracts 0x10 from the colour channels at 0x5D, 0x5E and 0x5F, then decrements the work object unsigned countdown byte 0xA by 2 while that byte is nonzero. When the signed channel then reads exactly -0x80 it copies words 0x34, 0x38 and 0x3C of the shared battle work record read through 0x801EB4E0 into the work object and advances work byte 2, the handler index. Leaf with no arguments and no return value.'
   - - 5288
     - asm
-    - func_801F00A8
+    - addTintDecrementCall2
   - - 5452
     - asm
-    - func_801F014C
+    - renderSetupViewMatrix
   - - 5688
     - asm
-    - func_801F0238
+    - renderTranslucentDiscFan
   - - 6324
     - rodata
     - pairStepHandlerTable

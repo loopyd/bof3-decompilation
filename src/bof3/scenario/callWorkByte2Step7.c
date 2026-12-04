@@ -4,7 +4,7 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
 
 /* Overlay-local three-entry run of in-image code pointers based at 0x801FDDB4,
  * selected by the work object's byte at offset 0x02: 0x801F7A30, 0x801F7AB0 and
- * stateClearCallbackFlags (the exact sibling
+ * stateNoCallbackRan2 (the exact sibling
  * whose own metadata records itself as entry 2 of this work-state handler table
  * and names the dispatcher below as the function indexing it). The separate
  * label D_801FDDC0 closes the run. The address sits inside the overlay's final
@@ -25,7 +25,7 @@ extern ScenarioScena0700WorkSubStateHandler workByte2HandlerTable[]; /* @source 
  * only to keep $ra across the indirect call, whose delay slot stays a nop, and
  * the pointer-cell load precedes frame creation. That run is three words long
  * (0x801F7A30, 0x801F7AB0 and the exact
- * stateClearCallbackFlags) and is closed by
+ * stateNoCallbackRan2) and is closed by
  * the separate label D_801FDDC0 at 0x801FDDC0. 0x801F79EC is
  * entry 6 (the word at 0x801FDD2C) of the ten-word work-object byte-1 handler
  * run based at 0x801FDD14 and that word is the only image reference to the

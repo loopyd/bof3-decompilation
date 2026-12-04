@@ -132,7 +132,7 @@ segments:
     - requestFrontSelectorContext
   - - 4160
     - c
-    - clearWorkByte48Submit
+    - stateClearByteSubmit
     # @source 0x801F3C40
     # @behavior Clears work byte 0x48 and submits the reloaded work record.
   - - 4212
@@ -160,7 +160,7 @@ segments:
     - '@source: src/bof3/world/area14313DispatchTables.c'
   - - 4936
     - asm
-    - func_801F3F48
+    - stateStoreCursorDistance
   - - 5012
     - c
     - drawWorkCursorQuad

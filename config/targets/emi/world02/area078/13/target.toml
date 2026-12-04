@@ -14,8 +14,8 @@ sources = [
 ]
 support_sources = [
     "src/bof3/world/stateStatusProgress2Gate.c",
-    "src/bof3/world/noopOverlayHandler17.c",
-    "src/bof3/world/noopOverlayHandler16.c",
+    "src/bof3/world/noopHandler27.c",
+    "src/bof3/world/noopHandler18.c",
     "src/bof3/world/stateProgress2bGate.c",
     "src/bof3/support/area078_13_psyq.c",
 ]

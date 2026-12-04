@@ -26,7 +26,7 @@ extern u8 D_801F6510;
  *           and stays structural.
  *
  *           Latch evidence: the exact reset handler
- *           stateOneShotLatches
+ *           stateClearWorkLatches
  *           zeroes 0x801F6510 and 0x801F6514 and reads both as one-shot flags that
  *           this address and func_801F4FEC set to 1 on their first pass, which is
  *           the naming evidence for the latch role here.

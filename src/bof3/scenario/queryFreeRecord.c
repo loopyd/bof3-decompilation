@@ -18,7 +18,7 @@
  * 0x801F7C54 in
  * claimUpSavedDirection),
  * and this overlay's clear handler
- * stateWorkTableByte25 (0x801F7FCC) zeroes
+ * stateClearWorkClaims (0x801F7FCC) zeroes
  * byte 0x25 for all 0x80 entries, which is what frees them again. All three
  * callers jal this address (0x801F7934, 0x801F7B18 and 0x801F7BEC) and all three
  * test the returned pointer for zero before filling the record. Its 0x3C bytes

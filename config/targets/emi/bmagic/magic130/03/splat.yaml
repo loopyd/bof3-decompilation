@@ -30,10 +30,10 @@ segments:
   subsegments:
   - - 16
     - asm
-    - func_801EEC10
+    - dispatchWorkByteStep
   - - 112
     - asm
-    - func_801EEC70
+    - stateSlotsHalfwordsSetting
   - - 524
     - c
     - decrementRaiseTargetZero2
@@ -41,7 +41,7 @@ segments:
     - '@behavior: Decrement work byte 9; on zero raise battle target flag 0x10 and advance work byte 1.'
   - - 628
     - asm
-    - func_801EEE74
+    - forwardBattleIdleFlag
   - - 724
     - c
     - callStateTablefa44
@@ -53,42 +53,42 @@ segments:
     - '@behavior: Publish dispatch context, dispatch work byte 2, conditionally invoke the shared service, and restore context.'
   - - 948
     - asm
-    - func_801EEFB4
+    - stateWorkFieldsSeed
   - - 1292
     - asm
-    - func_801EF10C
+    - stateTintRampAdvance
   - - 1428
     - c
-    - decrementWorkAdvanceZero2
-    - '@source: src/bof3/bmagic/decrementWorkAdvanceZero2.c'
+    - decrementCountdownAdvanceStep
+    - '@source: src/bof3/bmagic/decrementCountdownAdvanceStep4.c'
   - - 1504
     - asm
-    - func_801EF1E0
+    - stateTintRampRelease
   - - 1668
     - asm
-    - func_801EF284
+    - dispatchByte2DrawRing
   - - 1876
     - c
-    - stateHalfwordsSlotStride
-    - '@source: src/bof3/bmagic/stateHalfwordsSlotStride.c'
+    - stateSeedRingPose
+    - '@source: src/bof3/bmagic/stateSeedRingPose.c'
   - - 2012
     - asm
-    - func_801EF3DC
+    - workByteAdvanceDeadline
   - - 2092
     - c
-    - decrementWorkAdvanceZero3
-    - '@source: src/bof3/bmagic/decrementWorkAdvanceZero3.c'
+    - decrementCountdownAdvanceStep2
+    - '@source: src/bof3/bmagic/decrementCountdownAdvanceStep22.c'
     - '@behavior: Decrement work byte 9 and advance work byte 2 when it reaches zero.'
   - - 2168
     - asm
-    - func_801EF478
+    - decrementGlobalInvoke
   - - 2260
     - asm
-    - func_801EF4D4
+    - renderFanTrianglesTinted
   - - 2864
     - c
-    - renderEightTranslucentGouraud
-    - '@source: src/bof3/bmagic/renderEightTranslucentGouraud.c'
+    - renderGouraudQuadRing
+    - '@source: src/bof3/bmagic/renderGouraudQuadRing2.c'
     - '@behavior: Emit eight translucent Gouraud ring quads centred on work halfwords 0x2E and 0x30.'
   - - 3652
     - textbin

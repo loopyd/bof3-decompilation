@@ -43,10 +43,10 @@ segments:
     - renderCardRowOffsets
   - - 7280
     - c
-    - dealNineUniqueIds
+    - dealUniqueCardIds
   - - 7432
     - c
-    - renderThreeCardStates
+    - renderCardStateLabels
   - - 7876
     - asm
     - func_801D2AC4
@@ -88,13 +88,13 @@ segments:
     - renderCardRaisedCard
   - - 17288
     - c
-    - drawThreeCardRow
+    - drawCardSlotRow
   - - 17460
     - c
     - dispatchStepHandler
   - - 17520
     - c
-    - callStepByte1Table
+    - dispatchSubstepHandler
   - - 17580
     - c
     - stateFrontLocalStep
@@ -113,8 +113,8 @@ segments:
     - '@behavior: writes 0x2A into the first byte of the shared text run at 0x80145AD4 and copies the text that the halfword offset selected by the name id at 0x801DB0AD from the table on the fixed 0x80010200 main-RAM address points at in the 0x80010000 pool, one byte per pass while also copying the byte after a 0x12 or 0x13, repeats that walk for the id at 0x801DB0AE unless it reads 0xFF, writes 0x2B and 0xFF into the run, appends the five bytes of the name table row that byte 5 of the commu task at 0x801F2948 selects, terminates the run and submits it through func_8014F800 at (0x32, 0x1E) with colour 0 and mask 0xFF before submitting the text the signed byte at 0x801DB0B4 selects from the table at 0x800101C6 at (0x32, 0x42)'
   - - 20828
     - c
-    - callStepByte0Table
-    - '@source: src/bof3/ui/callStepByte0Table.c'
+    - dispatchActionStep
+    - '@source: src/bof3/ui/dispatchActionStep.c'
     - '@behavior: reads the unsigned byte at 0x801F294C, scales it by four and calls the handler the five-entry run at 0x801DADEC selects, discarding any result, without bounding the index and without reading or writing any other state'
   - - 20888
     - c
@@ -123,15 +123,15 @@ segments:
     - '@behavior: returns while the shared frontend mode byte at 0x80143BB0 reads 2, and otherwise starts action 0xEE through the main-executable action starter func_80150224, latches that mode byte to 2 and advances byte 0 of the step group at 0x801F294C by one so the byte-0 dispatcher runs the next handler of the five-entry run at 0x801DADEC; the step cell is read once, after the call and before the mode store, and no other cell is read or written'
   - - 20980
     - c
-    - dispatchStepByte1Table00
-    - '@source: src/bof3/ui/dispatchStepByte1Table00.c'
+    - dispatchActionSubstep
+    - '@source: src/bof3/ui/dispatchActionSubstep.c'
     - '@behavior: reads the unsigned byte at 0x801F294D, scales it by four and calls the handler the run at 0x801DAE00 selects, discarding any result, without bounding the index and without reading or writing any other state'
   - - 21040
     - asm
     - func_801D5E30
   - - 29284
     - c
-    - renderActiveRecordBar
+    - countActiveRecords
   - - 29344
     - c
     - findActiveRecordSlot
@@ -142,7 +142,7 @@ segments:
     - c
     - renderActiveSlotBar
     - '@source: src/bof3/ui/renderActiveSlotBar.c'
-    - '@behavior: draws the 0xAC by 0x1A active-record slot bar at (x, y) through func_801AE3F0 with shade 0x80 and the main-RAM clut-bank byte D_80144952, frames it through drawWindowFrame at the same origin, then draws the eight-wide sixteen-high slot tile piece 1 of the six-byte sprite rect table at 0x801DAE88 at (x + 7, y + 9) once per active record renderActiveRecordBar counts'
+    - '@behavior: draws the 0xAC by 0x1A active-record slot bar at (x, y) through func_801AE3F0 with shade 0x80 and the main-RAM clut-bank byte D_80144952, frames it through drawWindowFrame at the same origin, then draws the eight-wide sixteen-high slot tile piece 1 of the six-byte sprite rect table at 0x801DAE88 at (x + 7, y + 9) once per active record countActiveRecords counts'
   - - 29996
     - c
     - renderStripSubmitImage
@@ -199,7 +199,7 @@ segments:
     - func_801D97C8
   - - 36552
     - asm
-    - func_801D9AC8
+    - emitPanelIconPrim
   - - 36736
     - asm
     - func_801D9B80

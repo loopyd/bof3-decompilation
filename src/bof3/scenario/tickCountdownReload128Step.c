@@ -3,7 +3,7 @@
 extern u8 *D_1F800044;
 void setupVerticesCentreAngles(
     u8 *work);
-void renderTranslucentTrianglesFour(
+void renderTranslucentGouraudQuad(
     u8 *work);
 
 /* @source 0x801F7C50
@@ -22,7 +22,7 @@ void tickCountdownReload128Step(void) {
   work = D_1F800044 + 0x0C;
   setupVerticesCentreAngles(
       work);
-  renderTranslucentTrianglesFour(
+  renderTranslucentGouraudQuad(
       work);
   if (--D_1F800044[9] == 0) {
     D_1F800044[9] = 128;

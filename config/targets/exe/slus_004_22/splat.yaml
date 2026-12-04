@@ -30,7 +30,7 @@ segments:
     start: 0xb4204
     vram: 0x8014aa04
     subsegments:
-      - [0xb4204, c, bootNoop, '@source: src/bof3/boot/bootNoop.c']
+      - [0xb4204, c, noopHandler2, '@source: src/bof3/boot/noopHandler2.c']
   - [0xb420c, bin, pre_boot_loop]
   - name: boot
     type: code

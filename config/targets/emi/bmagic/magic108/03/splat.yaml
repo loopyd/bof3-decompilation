@@ -35,45 +35,45 @@ segments:
     - '@source: src/bof3/bmagic/queueActionPointerTriplet.c'
   - - 284
     - asm
-    - func_801EED1C
+    - forwardBattleRaiseIs
   - - 380
     - c
-    - callTwoMatrixPasses
-    - '@source: src/bof3/bmagic/callTwoMatrixPasses.c'
+    - callStepPairPasses
+    - '@source: src/bof3/bmagic/callStepPairPasses.c'
   - - 524
     - asm
-    - func_801EEE0C
+    - stateIntegrateRecordAdvance
   - - 840
     - asm
-    - func_801EEF48
+    - checkPointRangeAdvance
   - - 1056
     - c
     - incrementInvokeHelperFrames
     - '@source: src/bof3/bmagic/incrementInvokeHelperFrames.c'
   - - 1168
     - c
-    - workByte9AdvanceAt80
-    - '@source: src/bof3/bmagic/workByte9AdvanceAt80.c'
+    - stateCounterLimitAdvance
+    - '@source: src/bof3/bmagic/stateCounterLimitAdvance3.c'
   - - 1248
     - c
-    - incrementAdvanceAt60
-    - '@source: src/bof3/bmagic/incrementAdvanceAt60.c'
+    - stateIncrementStepAdvance60
+    - '@source: src/bof3/bmagic/stateIncrementStepAdvance60.c'
   - - 1328
     - c
-    - incrementByteResetGlobal
-    - '@source: src/bof3/bmagic/incrementByteResetGlobal.c'
+    - stateLimitResetGlobal
+    - '@source: src/bof3/bmagic/stateLimitResetGlobal.c'
   - - 1408
     - asm
-    - func_801EF180
+    - projectAxisPhaseTransform
   - - 1748
     - asm
-    - func_801EF2D4
+    - renderTintedLineSweep
   - - 2496
     - asm
-    - func_801EF5C0
+    - projectQuarterPhaseTransform
   - - 2752
     - asm
-    - func_801EF6C0
+    - renderTintedGouraudQuads
   - - 4252
     - textbin
     - workByte1HandlerTable

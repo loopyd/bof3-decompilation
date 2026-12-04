@@ -4,7 +4,7 @@ typedef void (*Boss05516Handler)(void);
 
 void stateMainLookupPair2(
     void);
-void copyTemplateHalfwordRefresh2(
+void copyTemplateRefresh2(
     void);
 
 /* @source 0x800C2888
@@ -28,7 +28,7 @@ void copyTemplateHalfwordRefresh2(
 void callLocalPairBoss2(void) {
   Boss05516Handler handlers[2] = {
       stateMainLookupPair2,
-      copyTemplateHalfwordRefresh2};
+      copyTemplateRefresh2};
 
   handlers[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

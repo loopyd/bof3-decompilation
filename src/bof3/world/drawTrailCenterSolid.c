@@ -66,5 +66,5 @@ void drawTrailCenterSolid(void) {
   prim->g0 = tint;
   prim->b0 = tint;
 
-  func_8014E5A0(3, 0x0C);
+  appendRenderPrim(3, 0x0C);
 }

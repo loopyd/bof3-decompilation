@@ -8,15 +8,15 @@ splat = "config/targets/emi/world00/area023/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/stateEntryTupleFive.c",
+    "src/bof3/world/setProgress5GateClear4.c",
     "src/bof3/world/renderQueueUiBlock48.c",
     "src/bof3/world/queueElementXSize.c",
 ]
 support_sources = [
-    "src/bof3/world/stateEntryTupleZero.c",
+    "src/bof3/world/setEntryGateClear4.c",
     "src/bof3/world/stateCounterRetreat12.c",
     "src/bof3/world/stateCounterAdvance12.c",
-    "src/bof3/world/stateCounterResetActive.c",
+    "src/bof3/world/stateClearCounter5.c",
     "src/bof3/support/area023_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area023_13_psyq.c"

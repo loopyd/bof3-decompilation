@@ -8,27 +8,28 @@ splat = "config/targets/emi/plchar/plp578/00/splat.yaml"
 load_address = 0x801CE400
 
 sources = [
-    "src/bof3/plchar/callWorkTablefab8.c",
-    "src/bof3/plchar/claimFrontEndPlus2.c",
+    "src/bof3/plchar/dispatchWorkStep12.c",
+    "src/bof3/plchar/claimFrontRecordRow7.c",
     "src/bof3/plchar/callWorkTablefadc.c",
-    "src/bof3/plchar/callWorkTablefae8.c",
-    "src/bof3/plchar/callWorkTablefac4.c",
-    "src/bof3/plchar/callWorkHalfword2Tablefafc.c",
-    "src/bof3/plchar/stateUnoccupiedRecordClear2.c",
-    "src/bof3/plchar/claimStoreDistanceRow12.c",
+    "src/bof3/plchar/dispatchWorkStep37.c",
+    "src/bof3/plchar/dispatchWorkStep27.c",
+    "src/bof3/plchar/dispatchWorkSlot5.c",
+    "src/bof3/plchar/clearFreeRowState5.c",
+    "src/bof3/plchar/claimRecordDistance11.c",
     "src/bof3/plchar/pickNearerSignChosen11.c",
     "src/bof3/plchar/selectArrivalRouteStep3.c",
     "src/bof3/plchar/markAnimationBitExpires3.c",
-    "src/bof3/plchar/selectArrivalSequenceUnoccupied5.c",
+    "src/bof3/plchar/selectArrivalSequenceUnoccupied42.c",
     "src/bof3/plchar/stepClearReportsDone6.c",
-    "src/bof3/plchar/checkProjectedAgainstCode.c",
+    "src/bof3/plchar/checkProjectedMapCode10.c",
     "src/bof3/plchar/adjustEvenProbeLayers4.c",
     "src/bof3/plchar/claimSizeItemName6.c",
     "src/bof3/plchar/callWorkTablefad0.c",
     "src/bof3/plchar/callWorkTablefaf4.c",
-    "src/bof3/plchar/callWorkHalfword2Tablefb08.c",
+    "src/bof3/plchar/dispatchWorkSlot25.c",
 ]
 support_sources = [
+    "src/bof3/support/plchar_plp578_00_symbols.c",
     "src/bof3/support/plp578_00_psyq.c",
 ]
 psyq_source = "src/bof3/support/plp578_00_psyq.c"

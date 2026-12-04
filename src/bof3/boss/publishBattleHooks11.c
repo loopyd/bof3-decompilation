@@ -8,8 +8,8 @@ typedef void (*BossBoss05116Handler)(void);
  * func_801DDF00. The second is an inert handler returning immediately. The
  * third returns a zero result, which the void slot type drops. */
 void func_800C1A54(void);
-void noopHandler86(void);
-s32  zeroResult(void);
+void noopHandler6(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4 is the battle hook the shared battle step
  * submitBattlerRecordsAndStartPhaseStream loads and calls as
@@ -24,8 +24,8 @@ extern BossBoss05116Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * func_800C1A54 (state switch: tests the 0x2 bit of D_80146328 and, while it is
  * set, stores 0xF into D_80146875 and calls func_801DDED8, and otherwise calls
  * func_801DDF00) into 0x801463A4, the inert handler
- * noopHandler86 into 0x801463A8, and the zero-result
- * accessor zeroResult into 0x801463AC; the accessor's s32
+ * noopHandler6 into 0x801463A8, and the zero-result
+ * accessor noopStub into 0x801463AC; the accessor's s32
  * result is dropped by the void slot type. It reads and writes no other state
  * and returns nothing. No in-payload caller: no jal immediate and no pointer
  * word of this payload names 0x800C1A14, so the main program reaches it through
@@ -38,6 +38,6 @@ extern BossBoss05116Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishBattleHooks11(void) {
   D_801463A4 = func_800C1A54;
-  D_801463A8 = noopHandler86;
-  D_801463AC = (BossBoss05116Handler)zeroResult;
+  D_801463A8 = noopHandler6;
+  D_801463AC = (BossBoss05116Handler)noopStub;
 }

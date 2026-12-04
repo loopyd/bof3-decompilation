@@ -10,7 +10,7 @@ extern void projectStoreScreenPair(void);
 
 /* Draws the eight-step effect of the active work record. */
 extern void
-    renderPlusFourteenPlus(
+    renderShadedTriangleFan(
         void);
 
 /* @source 0x801F1138
@@ -35,6 +35,6 @@ void callRecordDrawActive(void) {
     gate_record = workRecord801F24E0;
     if (gate_record[0] != 0 && gate_record[2] != 0) {
         projectStoreScreenPair();
-        renderPlusFourteenPlus();
+        renderShadedTriangleFan();
     }
 }

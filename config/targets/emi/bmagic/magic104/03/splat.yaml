@@ -30,26 +30,26 @@ segments:
   subsegments:
   - - 20
     - c
-    - callWorkByte1Handler26
-    - '@source: src/bof3/bmagic/callWorkByte1Handler26.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep28.c'
     - '@behavior: Per-frame step dispatcher of the overlay: reads the scratchpad work-object pointer cell at 0x1F800044 once, copies the four-word step run at 0x801EEC04 into the 0x10 record of its 0x28-byte frame and calls the word selected by unchecked work byte 0x1. Takes no arguments and returns nothing.'
   - - 128
     - asm
-    - func_801EEC80
+    - stateSeedActionSlots
   - - 636
     - c
-    - stateBarrierSevenSet
-    - '@source: src/bof3/bmagic/stateBarrierSevenSet.c'
+    - stateThresholdAdvance
+    - '@source: src/bof3/bmagic/stateThresholdAdvance.c'
     - '@behavior: Stage handler at index 1 of the four-word code pointer run at 0x801EEC04 that the overlay entry at 0x801EEC14 dispatches with work byte 0x1. Reads the scratchpad work-object pointer cell at 0x1F800044 once and tests work byte 0xB against seven by equality; only on that path it stores 8 into work byte 0x9 and then re-reads the cell to increment work byte 0x1 by one, moving the stage index from 1 to 2. Takes no arguments and returns nothing.'
   - - 704
     - asm
-    - func_801EEEC0
+    - stateCountdownSeedSlots
   - - 1084
     - asm
-    - func_801EF03C
+    - stateGateRaiseFlag
   - - 1180
     - c
-    - dispatchStateByte1Table08
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic10403DispatchTables.c'
   - - 1248
     - asm
@@ -67,21 +67,21 @@ segments:
     - '@behavior: Decrements work byte 0xA modulo 256; on zero calls helper 0x8015D71C with 0x101 for odd work byte 0xB or 0x100 otherwise, clears bytes 9 and 0xA, and advances byte 2 through separately reloaded work pointers. Takes no arguments and returns nothing.'
   - - 1564
     - c
-    - incrementClearByteAdvance
-    - '@source: src/bof3/bmagic/incrementClearByteAdvance.c'
+    - incrementRampClearTint
+    - '@source: src/bof3/bmagic/incrementRampClearTint.c'
     - '@behavior: Increments work byte 0x9 modulo 256; when the stored value equals 8, reloads the work pointer to clear byte 0xA, then reloads it again to increment dispatch byte 0x2. Takes no arguments and returns nothing.'
   - - 1660
     - asm
-    - func_801EF27C
+    - stateCountWrapAdvance
   - - 1784
     - c
-    - incrementBytesCopyGlobal
-    - '@source: src/bof3/bmagic/incrementBytesCopyGlobal.c'
+    - incrementTintRampPublish
+    - '@source: src/bof3/bmagic/incrementTintRampPublish.c'
     - '@behavior: Increments work bytes 0xA and 0x9 through separately loaded work pointers; when the stored byte 0x9 equals 0x18, copies work byte 0xB to byte 0xB of the record published at 0x801EB4E0 and invokes the helper at 0x801E5988. Takes no arguments and returns nothing.'
   - - 1904
     - c
-    - renderSixteenBandsColors
-    - '@source: src/bof3/bmagic/renderSixteenBandsColors.c'
+    - renderShadedQuadRing
+    - '@source: src/bof3/bmagic/renderShadedQuadRing.c'
     - '@behavior: Draw bands of sixteen semi-transparent Gouraud quads with work-byte-9 radius, sampled band angles and state-dependent colors; project scratchpad vectors and append at work words 0x34/0x38.'
   - - 3668
     - asm
@@ -98,11 +98,11 @@ segments:
     - '@behavior: Draw thirty-two translucent Gouraud ring quads using sampled work-byte-9 radii, phase steps of 0x100 and first-edge fade after work byte 9 exceeds eight; append at slot 5.'
   - - 5644
     - asm
-    - func_801F020C
+    - dispatchByte2DrawMode
   - - 5876
     - c
-    - stateByteZeroDecrement
-    - '@source: src/bof3/bmagic/stateByteZeroDecrement.c'
+    - stateCountdownRearmAdvance
+    - '@source: src/bof3/bmagic/stateCountdownRearmAdvance.c'
     - '@behavior: Tests work byte 0xA before changing it; if zero sets byte 0x9 to 8, adds 0x200 to halfword 0x3E, and advances byte 0x2 through a reloaded work pointer; otherwise decrements byte 0xA.'
   - - 5964
     - c

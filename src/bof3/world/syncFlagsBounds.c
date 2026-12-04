@@ -17,7 +17,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
 u32 func_8014D8D4(u8 arg0);
 u8 func_8014D978(void);
 void func_801C2538(void);
-void func_801C2710(void);
+void scaleEntityView(void);
 void func_801B0DFC(void);
 void stateSharedSetFlag3(void);
 u8 queryPositionBounds(u8 index);
@@ -44,7 +44,7 @@ u8 queryPositionBounds(u8 index);
  *           that kind flipped when the flag bank 0x80144F28 holds the paired
  *           D_801F5C0D byte, before the kind is handed to func_8014D8D4. An
  *           already active record runs the shared step func_801C2538 and, for
- *           index 0 only, func_801C2710 while its countdown reads zero,
+ *           index 0 only, scaleEntityView while its countdown reads zero,
  *           otherwise it refreshes byte 8 the same way and, when the kind
  *           changed, mirrors the motion words +0x0C, +0x10 and +0x14 and
  *           reflects the countdown as 8 minus itself. Every active path then
@@ -114,7 +114,7 @@ void syncFlagsBounds(void) {
     if (D_1F800044[9] == 0) {
       func_801C2538();
       if (index == 0) {
-        func_801C2710();
+        scaleEntityView();
       }
     } else {
       kind = D_801F5C0C[bounds * 6];

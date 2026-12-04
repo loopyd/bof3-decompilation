@@ -7,7 +7,7 @@
  * g_PrimCursor whose colour bytes come from the channel mask handed as arg2 -
  * bit 2 selects the red byte 0x80, bit 1 the green byte 0x80 and bit 0 the blue
  * byte 0x80. */
-void func_801F38E0(void* point, s16 extent, s32 channels);
+void renderTranslucentSectorFan(void* point, s16 extent, s32 channels);
 
 /* Shared EXE-side cue dispatcher; the constant argument seeds a caller's
  * channel refresh, so the call-site width is the narrow constant form. */
@@ -44,7 +44,7 @@ void growExtentShapeExpiry(
   work = slots[0x11];
   extent = *(u16*)(work + 0x2E) + 0x20;
   *(u16*)(work + 0x2E) = extent;
-  func_801F38E0(work + 0x64, (s16)extent, 6);
+  renderTranslucentSectorFan(work + 0x64, (s16)extent, 6);
   if (--slots[0x11][9] == 0) {
     slots[0x11][9] = 0x80;
     slots[0x11][1]++;

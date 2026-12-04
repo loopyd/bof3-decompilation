@@ -34,7 +34,7 @@ segments:
     - func_801F2C48
   - - 260
     - asm
-    - func_801F2D04
+    - stepIdleSelectQueue
   - - 388
     - c
     - renderLevelMarkerReset
@@ -61,7 +61,7 @@ segments:
     - '@source: src/bof3/world/selectLsbsOffsetCompare.c'
   - - 1928
     - asm
-    - func_801F3388
+    - stepIdleSelectQueue2
   - - 2056
     - asm
     - func_801F3408

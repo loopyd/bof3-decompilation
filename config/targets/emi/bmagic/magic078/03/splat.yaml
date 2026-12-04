@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - callDrawModeDispatch
   - - 252
     - c
     - queueLinkedSlotsTriplets
@@ -40,21 +40,21 @@ segments:
     - '@behavior: Entry index 1 of the two-entry work-byte-1 handler run that the per-frame driver at 0x801EEC04 builds on its stack and stores this span into at 0x1C, so there is no jal immediate. It loads the scratchpad work-object pointer cell at 0x1F800044 once before its 0x18-byte frame exists, compares the work object unsigned byte 0xB against 0xFF, and only on that equality forwards the shared battle byte at 0x80146384 to helper 0x800A9820, raises bit 4 of the shared halfword at 0x801462E8 and invokes helper 0x801E5988.'
   - - 740
     - c
-    - callWorkByte1Handler5
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic07803DispatchTables.c'
     - '@behavior: Overlay per-frame handler dispatcher: reads the scratchpad work-object pointer cell at 0x1F800044, takes the object byte at offset 0x01 as an index, scales it by four and invokes the selected entry of the nine-word in-image code pointer run based at 0x801F0878 (0x801EEF28, 0x801EFF84, 0x801EF08C, 0x801EF0E0, 0x801EF12C, 0x801EF1CC, 0x801EF228, 0x801EF278, 0x801EF2CC) with no arguments. It reads no other state and writes none; the pointer cell is loaded before the 0x18-byte frame is created and that frame only keeps $ra across the indirect call.'
   - - 808
     - asm
-    - func_801EEF28
+    - renderPhasedRecordStage
   - - 1164
     - c
-    - stateByteIncrement
-    - '@source: src/bof3/bmagic/stateByteIncrement.c'
+    - stateSeedCountdownAdvance
+    - '@source: src/bof3/bmagic/stateSeedCountdownAdvance4.c'
     - '@behavior: Entry 3 of the nine-word work-byte-1 handler pointer run this overlay keeps at 0x801F0878: loads the scratchpad work object once through the cell at 0x1F800044 and reads its unsigned byte 9; on the value 12 it writes 15 to byte 0xA, re-materializes the cell and increments byte 2, otherwise it stores byte 9 plus one back to byte 9. Takes no arguments, returns nothing and keeps no frame.'
   - - 1248
     - c
-    - stateCountdownByteAdvance2
-    - '@source: src/bof3/bmagic/stateCountdownByteAdvance2.c'
+    - stateCountdownAdvance
+    - '@source: src/bof3/bmagic/stateCountdownAdvance3.c'
     - '@behavior: Entry 3 of the nine-word work-byte-1 handler pointer run based at 0x801F0878: decrements the scratchpad work-object byte at offset 0xA as a byte-width read-modify-write and, only when it reaches zero, re-materializes the pointer cell at 0x1F800044 and increments the object byte at offset 0x2. Takes no arguments, returns nothing and keeps no frame.'
   - - 1324
     - c
@@ -63,18 +63,18 @@ segments:
     - '@behavior: Computes helper 0x8017A138 of record-minus-work words 0x38 and 0x34 using record pointer 0x8014638C; compares signed work word 0xC divided by 64 with the masked helper heading divided by 64, then writes 15 to byte 0xA and reloads the pointer cell to increment byte 2 on equality. Takes no arguments and returns nothing.'
   - - 1484
     - c
-    - decrementByteGlobalZero
-    - '@source: src/bof3/bmagic/decrementByteGlobalZero.c'
+    - stateCountdownExpireFlag
+    - '@source: src/bof3/bmagic/stateCountdownExpireFlag.c'
     - '@behavior: Entry 6 of this overlay nine-word work-byte-1 handler pointer run based at 0x801F0878: decrements the scratchpad work-object byte at offset 0xA as a byte-width read-modify-write through the pointer cell at 0x1F800044 and, only when the stored value reaches zero, stores one into byte 0xB of the shared battle work record read through 0x801EB4E0 and then re-materializes the cell to increment the work-object byte at offset 0x2. Takes no arguments, returns nothing and keeps no frame.'
   - - 1576
     - c
-    - stateByteIncrementGlobal
-    - '@source: src/bof3/bmagic/stateByteIncrementGlobal.c'
+    - stateCountdownClearGlobal
+    - '@source: src/bof3/bmagic/stateCountdownClearGlobal.c'
     - '@behavior: Reads the shared battle work pointer at 0x801EB4E0 once and tests that record''s byte at offset 0xB against two; only when it equals 2 it clears the scratchpad work-object byte at offset 0xA and rewrites the work-object byte at offset 0x2 with a fresh pointer-cell load. Takes no arguments, returns nothing and keeps no frame.'
   - - 1656
     - c
-    - workByteAdvanceLeast81
-    - '@source: src/bof3/bmagic/workByteAdvanceLeast81.c'
+    - stateSubstepRampAdvance
+    - '@source: src/bof3/bmagic/stateSubstepRampAdvance3.c'
     - '@behavior: Entry 7 of this overlay nine-word work-byte-1 handler pointer run based at 0x801F0878: adds eight to the scratchpad work-object byte at offset 0xA as a byte-width read-modify-write through the pointer cell at 0x1F800044, re-materializes the cell and re-reads that byte, takes an unsigned bound of 0x81 and, when the byte is at least that bound, increments the work-object byte at offset 0x2 through the same loaded pointer. Takes no arguments, returns nothing and keeps no frame.'
   - - 1740
     - c
@@ -83,7 +83,7 @@ segments:
     - '@behavior: Entry 9 of this overlay nine-word work-byte-1 handler pointer run based at 0x801F0878: loads the scratchpad work-object pointer cell at 0x1F800044 once, decrements that object byte at offset 0x9 as a byte-width read-modify-write and tests the stored byte against zero; only when it reaches zero it loads the shared battle work-record pointer at 0x801EB4E0, stores 0xFF into that record byte at offset 0xB and invokes the shared helper at 0x801E5988, with that store filling the call delay slot. Takes no arguments, returns nothing and does not advance the work object byte at offset 0x2 itself.'
   - - 1816
     - asm
-    - func_801EF318
+    - renderWorkObjectMesh
   - - 4628
     - c
     - initializeSemitransparentBlueLine
@@ -91,7 +91,7 @@ segments:
     - '@behavior: Initializes a semitransparent LINE_F4 with RGB (0x40, 0x40, 0xC0), projects four by-value SVECTORs into its coordinate pairs with RotAverage4 and writes the returned average depth through argument two.'
   - - 4792
     - asm
-    - func_801EFEB8
+    - renderPhasedWorkMatrix
   - - 4996
     - asm
     - func_801EFF84
@@ -103,8 +103,8 @@ segments:
     - func_801F0024
   - - 5280
     - c
-    - stateClearByteIncrement
-    - '@source: src/bof3/bmagic/stateClearByteIncrement.c'
+    - func_801F00A0
+    - '@source: src/bof3/bmagic/func_801F00A0.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once, loads the record pointer held in that object''s word 0x4C and tests that record''s byte 0xB against 1; only on equality it clears the work object''s byte 0xA through the loaded pointer, reloads the pointer cell and increments the work object''s byte 0x2. Takes no arguments and returns nothing.'
   - - 5356
     - c
@@ -113,29 +113,29 @@ segments:
     - '@behavior: Tests work byte 9 against 8; invokes helper 0x8015D71C with 0x101 and increments work byte 2 on equality, otherwise increments byte 9. Reloads the scratchpad work pointer after the call. Takes no arguments and returns nothing.'
   - - 5452
     - c
-    - stateByteRangeHit
-    - '@source: src/bof3/bmagic/stateByteRangeHit.c'
+    - stateRangeRearmAdvance
+    - '@source: src/bof3/bmagic/stateRangeRearmAdvance.c'
     - '@behavior: Invokes helper 0x800AF2B4 with the shared record and 0x30, adds 16 to work halfword 0x3E, then tests range 0x1C000 and on a hit sets work byte 0xA to 30 and advances byte 2.'
   - - 5584
     - c
-    - decrementInvokeHelperZero
-    - '@source: src/bof3/bmagic/decrementInvokeHelperZero.c'
+    - stateCountdownInvokeHelper
+    - '@source: src/bof3/bmagic/stateCountdownInvokeHelper.c'
     - '@behavior: Decrements work-object byte 0xA through the scratchpad cell at 0x1F800044 and, only when it reaches zero, invokes helper 0x8015D71C with 0x102, reloads the cell and increments work byte 2.'
   - - 5680
     - asm
     - func_801F0230
   - - 5812
     - c
-    - incrementByteInvokeHelper
-    - '@source: src/bof3/bmagic/incrementByteInvokeHelper.c'
+    - stateRampQueueClear
+    - '@source: src/bof3/bmagic/stateRampQueueClear.c'
     - '@behavior: Advances the scratchpad work object byte at offset 0x0A: the pointer cell at 0x1F800044 is read once, the byte is loaded with lbu, incremented by one and stored back with sb, and when the new byte value equals 8 the shared helper at 0x801E5988 is called with no arguments. It reads no other state; the 0x18-byte frame only keeps $ra across that call. 0x801F02B4 is also the sixth word (index 5) of the in-image code pointer run based at 0x801F08C4.'
   - - 5884
     - asm
     - func_801F02FC
   - - 7112
     - c
-    - stateProjectTransformZero
-    - '@source: src/bof3/bmagic/stateProjectTransformZero.c'
+    - renderWorkObjectMatrix
+    - '@source: src/bof3/bmagic/renderWorkObjectMatrix5.c'
     - '@behavior: Pushes the matrix stack, projects work-record position words 0x34 and 0x38 and signed halfword 0x3E, builds a zero-angle rotation, composes matrix 0x801492E8, and installs the rotation and translation. Takes no arguments and returns nothing.'
   - - 7288
     - textbin

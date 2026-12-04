@@ -8,8 +8,8 @@ typedef void (*Boss04016Handler)(void);
  * otherwise calls func_801DDF00. The second is an inert handler of this
  * overlay. The third returns a zero result, which the void slot type drops. */
 void func_800C1AC8(void);
-void noopHandler43(void);
-s32  zeroResult12(void);
+void noopHandler8(void);
+s32  noopStub2(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -23,13 +23,13 @@ extern Boss04016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * hook slots: func_800C1AC8 (mode-transition handler: tests the 0x2 bit of
  * D_80146328 and, while it is set, stores 0x26 into D_80146875 and calls
  * func_801DDED8, and otherwise calls func_801DDF00) into 0x801463A4, the inert
- * handler noopHandler43 into 0x801463A8, and the
- * zero-result accessor zeroResult12 into 0x801463AC; the
+ * handler noopHandler8 into 0x801463A8, and the
+ * zero-result accessor noopStub2 into 0x801463AC; the
  * accessor's s32 result is dropped by the void slot type. Same trio shape as
  * the sibling installers of this archive family, which write the same three
  * slots in the same order, and as the earlier installer of this overlay at
  * 0x800C19F4, which replaces the same three slots with func_800C1A34,
- * noopHandler7 and zeroResult. No
+ * noopHandler7 and noopStub. No
  * in-payload caller: this function's address appears in no other word of this
  * payload and no jal reaches it, so the main program reaches it through its
  * overlay entry point.
@@ -39,6 +39,6 @@ extern Boss04016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishLateHooks(void) {
   D_801463A4 = func_800C1AC8;
-  D_801463A8 = noopHandler43;
-  D_801463AC = (Boss04016Handler)zeroResult12;
+  D_801463A8 = noopHandler8;
+  D_801463AC = (Boss04016Handler)noopStub2;
 }

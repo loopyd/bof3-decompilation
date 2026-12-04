@@ -7,7 +7,7 @@ typedef void (*Boss01316Handler)(void);
 /* Overlay handlers this installer publishes. The first two take no arguments
  * and return nothing; the third ends with a zero result, which the void slot
  * type drops. */
-void setupHalfwordSumApply(void);
+void setupBattleSumApply(void);
 void func_800C243C(void);
 s32  func_800C2138(void);
 
@@ -26,7 +26,7 @@ extern void (*tableJumpTargets[])(void); /* @source 0x800C1804 @kind table */
 
 /* Step countdown byte of this payload's own data run: the last word before the
  * run end at 0x800C26E4, zero in the payload. The dispatched handler
- * stateOneBitBit
+ * stateStepCountdownFire
  * tests it, stores one less, and takes its fire path when it is zero; the
  * published hook func_800C2138 tests it as a guard before its work
  * and clears it. */
@@ -34,7 +34,7 @@ extern u8 D_800C26E0; /* @source 0x800C26E0 @kind data */
 
 /* @source 0x800C20D8
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * setupHalfwordSumApply
+ * setupBattleSumApply
  * (0x800C2348) into 0x801463A4, func_800C243C into 0x801463A8 and
  * func_800C2138 into 0x801463AC, then seeds the overlay step countdown byte at
  * 0x800C26E0 with 8 plus the low two bits of rand() (andi 0x2, addiu 8), so the
@@ -48,14 +48,14 @@ extern u8 D_800C26E0; /* @source 0x800C26E0 @kind data */
  * holds 0x800C20D8 and no jal reaches it, so the main program reaches it
  * through its overlay entry point, and the countdown it seeds is the field the
  * dispatched handler
- * stateOneBitBit
+ * stateStepCountdownFire
  * decrements.
  * @status exact
  * @match 100.00
  * @residual none
  */
 void publishHooksSeedCountdown(void) {
-  D_801463A4 = setupHalfwordSumApply;
+  D_801463A4 = setupBattleSumApply;
   D_801463A8 = func_800C243C;
   D_801463AC = (Boss01316Handler)func_800C2138;
   D_800C26E0 = (rand() & 2) + 8;

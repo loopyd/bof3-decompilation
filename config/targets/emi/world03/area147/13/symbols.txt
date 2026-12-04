@@ -4,5 +4,5 @@ func_801F2DF4 = 0x801F2DF4;
 advanceDrawHalfword32Mode = 0x801F2F34;
 func_801F2FB0 = 0x801F2FB0;
 func_801F30AC = 0x801F30AC;
-drawTwoPassTextured = 0x801F313C;
+drawLayeredTexturedQuad = 0x801F313C;
 D_801F358C = 0x801F358C;

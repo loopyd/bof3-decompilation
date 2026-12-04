@@ -6,7 +6,7 @@ extern u32 D_8014686C;
 
 /* Overlay-local per-record callback table at 0x801FE42C, indexed by the
  * record's unsigned byte field at offset 0x7A: its fourteen code-pointer words
- * run from the inert noopRecordCallback (0x801FCE10, word
+ * run from the inert noopHandler2 (0x801FCE10, word
  * 0) through func_801FD234 (0x801FD234, word 13, the last pointer word), and
  * the first non-pointer word, 0x181E3232, sits immediately after them at
  * 0x801FE464. Among the other words are the reviewed

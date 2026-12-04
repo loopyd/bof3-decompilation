@@ -3,7 +3,7 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 s32 func_801782FC(s32 arg0);
 s32 func_801783C8(s32 arg0);
 void func_8017A97C(void* arg0);
@@ -13,7 +13,7 @@ void func_8017A97C(void* arg0);
  * draw mode exactly as the work-table step and the full-screen band of this
  * target do - GetTPage(0, 1, 0x380, 0x100) yields the texture page,
  * SetDrawMode installs that page on the primitive published at g_PrimCursor,
- * and func_8014E5A0 queues the 0x0C-byte DR_MODE packet - then stamps a fan of
+ * and appendRenderPrim queues the 0x0C-byte DR_MODE packet - then stamps a fan of
  * thirty-two Gouraud triangles into that same primitive cursor and appends each
  * one under OT slot 7 as a 0x1C-byte packet, the POLY_G3 size. Every triangle
  * keeps its first vertex on the screen bottom centre (0xA0, 0xF0) and carries
@@ -44,7 +44,7 @@ void func_8017A97C(void* arg0);
  * emitRadialTranslucentQuads (0x801D240C) of the scenario module: cursor reload,
  * func_8017A97C, SetSemiTrans with one, the coordinate stores at +0x8, +0xA,
  * +0x10, +0x12, +0x18 and +0x1A, the three colour triples at +0x04, +0x0C and
- * +0x14 and the append through func_8014E5A0 - with 0x1C in place of that
+ * +0x14 and the append through appendRenderPrim - with 0x1C in place of that
  * body's 28. The single caller
  * callDrawScreenPair loads
  * the first two arguments with `lh` from the work object at +0x2E and +0x30 and
@@ -72,7 +72,7 @@ void renderThirtyBottomCenter(
 
   tpage = GetTPage(0, 1, 0x380, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
   parity = (D_80143E6C & 1) << 2;
   phase = 0x800;
   next[0] = ((half_width * func_801783C8(phase)) >> 12) + 0xA0 + parity;
@@ -101,7 +101,7 @@ void renderThirtyBottomCenter(
     prim->r2 = 0;
     prim->g2 = 0;
     prim->b2 = 0;
-    func_8014E5A0(7, 0x1C);
+    appendRenderPrim(7, 0x1C);
     i++;
   } while (i < 0x20);
 }

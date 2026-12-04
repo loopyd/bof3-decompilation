@@ -17,8 +17,8 @@ void initModeTuple520(void); /* @source 0x801DDF00 */
  * arguments and returns nothing. The installer
  * publishBattleHooks18 materializes this function's address
  * and stores it into the shared battle hook slot 0x801463A4, beside
- * noopHandler into 0x801463A8 and
- * zeroResult15 into 0x801463AC; no jal in this payload
+ * noopHandler5 into 0x801463A8 and
+ * noopStub2 into 0x801463AC; no jal in this payload
  * reaches it, so the main program calls it through that slot, and it replaces
  * the same first slot with the earlier mode-transition handler
  * initModeSubstate8 that

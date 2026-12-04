@@ -27,44 +27,44 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte1Table1c40
-    - '@source: src/bof3/boss/dispatchByte1Table1c40.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable13.c'
     - '@behavior: Overlay state dispatcher of this payload, the first code word after its four-byte entry header: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 1, scales it by four and calls that entry of the code pointer run based at 0x800C1C40 with no arguments, leaving the selected handler result in the return register; slots 0 and 6 of that run are this payload''s own functions 0x800C1848 and 0x800C18AC, and the run from 0x800C1C2C is the neighboring reviewed textbin row. No word or jal site in the payload names this entry, so the overlay loader calls it.'
   - - 72
     - c
     - publishWorkStepBit
     - '@source: src/bof3/boss/publishWorkStepBit.c'
-    - '@behavior: Step setup of this overlay''s work state machine: publishes three words into the current enemy work record loaded from 0x801EB4E8 -- the data row pointer 0x800C1C2C into +0xEC, the indexed dispatcher dispatchIndexTable1c88 into +0xE4 and the in-row pointer 0x800C1C38 (0x800C1C2C + 0xC) into +0xE8 -- then raises bit 0x8 of the record +0x104 flag word, stores 2 into the state byte at +1 of the work record the main program publishes at the scratchpad pointer cell 0x1F800044 and calls func_8014D978. No jal names 0x800C1848: its only in-image reference is the word 0x800C1848 stored at 0x800C1C40, entry 0 of the run this payload''s 0x800C1804 state dispatcher indexes with that same state byte, so writing 2 moves the next dispatch to that run''s entry 2, the shared handler 0x801E35D8, instead of re-entering this installer.'
+    - '@behavior: Step setup of this overlay''s work state machine: publishes three words into the current enemy work record loaded from 0x801EB4E8 -- the data row pointer 0x800C1C2C into +0xEC, the indexed dispatcher callIndexedHandler into +0xE4 and the in-row pointer 0x800C1C38 (0x800C1C2C + 0xC) into +0xE8 -- then raises bit 0x8 of the record +0x104 flag word, stores 2 into the state byte at +1 of the work record the main program publishes at the scratchpad pointer cell 0x1F800044 and calls func_8014D978. No jal names 0x800C1848: its only in-image reference is the word 0x800C1848 stored at 0x800C1C40, entry 0 of the run this payload''s 0x800C1804 state dispatcher indexes with that same state byte, so writing 2 moves the next dispatch to that run''s entry 2, the shared handler 0x801E35D8, instead of re-entering this installer.'
   - - 172
     - c
-    - dispatchByte2Table1c70
-    - '@source: src/bof3/boss/dispatchByte2Table1c70.c'
+    - callSecondaryHandler
+    - '@source: src/bof3/boss/callSecondaryHandler8.c'
     - '@behavior: Second-level overlay dispatch on the work record byte at offset 2: reads the work-record pointer from the scratchpad cell 0x1F800044, scales that byte by four and calls the handler selected from the pointer run based at 0x800C1C70, whose entries there are 0x801E3BAC, 0x801E3BD0, 0x801E3BAC, 0x801E4490, 0x800C18F0, 0x801E4928, 0x800C19B0, 0x800C19B8 and 0x800C19C0, returning the selected handler result in the return register; slot 6 of the byte-1 run at 0x800C1C40, the word 0x800C1C58, names this span.'
   - - 240
     - asm
     - func_800C18F0
   - - 376
     - c
-    - dispatchIndexTable1c88
-    - '@source: src/bof3/boss/dispatchIndexTable1c88.c'
+    - callIndexedHandler
+    - '@source: src/bof3/boss/callIndexedHandler38.c'
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1C88 handler table, returning the selected handler result in the return register.'
   - - 432
     - c
-    - noopHandler161
+    - noopHandler
   - - 440
     - c
-    - noopHandler162
+    - noopHandler2
   - - 448
     - c
-    - noopHandler163
+    - noopHandler3
   - - 456
     - c
     - publishHooksOwnerRecord
     - '@source: src/bof3/boss/publishHooksOwnerRecord.c'
-    - '@behavior: Publishes this overlay''s handler trio into the shared hook slots: the unlifted handler installBattleHooks into 0x801463A4, the battle setup hook publishOwnerRecordResource into 0x801463A8, and the zero-result accessor zeroResult36 into 0x801463AC.'
+    - '@behavior: Publishes this overlay''s handler trio into the shared hook slots: the unlifted handler installBattleHooks into 0x801463A4, the battle setup hook publishOwnerRecordResource into 0x801463A8, and the zero-result accessor noopStub into 0x801463AC.'
   - - 512
     - c
-    - zeroResult36
+    - noopStub
   - - 520
     - asm
     - installBattleHooks

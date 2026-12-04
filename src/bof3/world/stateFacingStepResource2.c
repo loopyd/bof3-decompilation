@@ -11,7 +11,7 @@ extern u16 D_801F57EC[][2];
 /* @source 0x801F57FC @kind table */
 extern u8 D_801F57FC[][2];
 
-void func_8014DD3C(u16 entry);
+void applyMainLookupRecord(u16 entry);
 void func_8014D6B8(u32 resource);
 void func_8014D290(void);
 
@@ -60,7 +60,7 @@ void stateFacingStepResource2(
   u8* record;
   s16 stepped;
 
-  func_8014DD3C(0x46);
+  applyMainLookupRecord(0x46);
   scratchpadWorkRecord[0x48] = 0;
   scratchpadWorkRecord[0x24] = 0;
   scratchpadWorkRecord[0x29] = 5;

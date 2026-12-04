@@ -9,11 +9,12 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic122_03_symbols.c",
     "src/bof3/support/magic122_03_psyq.c",
     "src/bof3/bmagic/magic12203DispatchTables.c",
-    "src/bof3/bmagic/incrementWorkAdvanceWork3.c",
-    "src/bof3/bmagic/decrementByteIncrementRaise2.c",
-    "src/bof3/bmagic/forwardBattleRaiseLast.c",
+    "src/bof3/bmagic/incrementWorkAdvanceWork42.c",
+    "src/bof3/bmagic/stateStepRaiseFlag2.c",
+    "src/bof3/bmagic/forwardBattleRaiseIs5.c",
     "src/bof3/bmagic/decrementRefreshHeadingRearm.c",
 ]
 psyq_source = "src/bof3/support/magic122_03_psyq.c"

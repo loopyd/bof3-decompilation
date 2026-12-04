@@ -9,13 +9,14 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
-    "src/bof3/bmagic/renderEightTranslucentGouraud.c",
+    "src/bof3/support/bmagic_magic130_03_symbols.c",
+    "src/bof3/bmagic/renderGouraudQuadRing2.c",
     "src/bof3/bmagic/callDispatchIndexService.c",
     "src/bof3/bmagic/decrementRaiseTargetZero2.c",
-    "src/bof3/bmagic/decrementWorkAdvanceZero3.c",
+    "src/bof3/bmagic/decrementCountdownAdvanceStep22.c",
     "src/bof3/support/magic130_03_psyq.c",
     "src/bof3/bmagic/magic13003DispatchTables.c",
-    "src/bof3/bmagic/stateHalfwordsSlotStride.c",
-    "src/bof3/bmagic/decrementWorkAdvanceZero2.c",
+    "src/bof3/bmagic/stateSeedRingPose.c",
+    "src/bof3/bmagic/decrementCountdownAdvanceStep4.c",
 ]
 psyq_source = "src/bof3/support/magic130_03_psyq.c"

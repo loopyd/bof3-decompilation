@@ -2,7 +2,7 @@
 #include "bof3/core/slus_variables.h"
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801F8108
  * @behavior Issues the two DR_MOVE packets that position this overlay's cursor
@@ -15,7 +15,7 @@ void func_8014E5A0(u8 arg0, u8 arg1);
  * the LIBGPU draw-area mover SetDrawMove with the primitive published at
  * g_PrimCursor and the fixed draw-area origins (0x340, 0x100) and
  * (0x340, 0x180), and each 0x18-byte packet is queued through
- * func_8014E5A0(2, 0x18). The primitive pointer and the buffer index byte are
+ * appendRenderPrim(2, 0x18). The primitive pointer and the buffer index byte are
  * re-read for each packet, so the two call groups share no loaded value.
  * Takes the projected cursor as two words and returns nothing; the 0x30-byte
  * frame keeps $ra plus $s0-$s3, and the cursor arguments and the 0x40/0x80
@@ -41,7 +41,7 @@ void emitMovesCursorCell(s32 cursorX, s32 cursorY) {
   offset = D_80143D44 * 0xF0 - 0x40;
   rect.y = cursorY + offset;
   SetDrawMove((DR_MOVE*)g_PrimCursor, &rect, 0x340, 0x100);
-  func_8014E5A0(2, 0x18);
+  appendRenderPrim(2, 0x18);
 
   rect.x = cursorX;
   rect.w = 0x40;
@@ -49,5 +49,5 @@ void emitMovesCursorCell(s32 cursorX, s32 cursorY) {
   offset = D_80143D44 * 0xF0 - 0x40;
   rect.y = cursorY + offset;
   SetDrawMove((DR_MOVE*)g_PrimCursor, &rect, 0x340, 0x180);
-  func_8014E5A0(2, 0x18);
+  appendRenderPrim(2, 0x18);
 }

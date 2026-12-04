@@ -12,4 +12,4 @@ extern void (*workByte1HandlerTable[])(void); /* @source 0x801F02CC @kind table 
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStateByte1Table02, workByte1HandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable, workByte1HandlerTable);

@@ -7,7 +7,7 @@
  * and MulMatrix2 over the shared matrix at 0x801492E8, and installs the result
  * with SetRotMatrix and SetTransMatrix. It takes no arguments and returns
  * nothing; the PopMatrix that closes its PushMatrix is this function's. */
-extern void applyRecordTransform(void); /* @source 0x801EF784 */
+extern void renderWorkObjectMatrix(void); /* @source 0x801EF784 */
 
 /* This overlay's work-record draw step at 0x801EF158 (0x62C bytes, still an asm
  * span of this target). It picks its draw-mode tpage from GetGraphType, seeds
@@ -86,7 +86,7 @@ void callPopWhileRunning(
   D_801F006C[g_battle_work[2]]();
   record = D_801EB4E0;
   if (record[0xB] != 0xFF) {
-    applyRecordTransform();
+    renderWorkObjectMatrix();
     renderRecordStep();
     PopMatrix();
   }

@@ -8,10 +8,10 @@ splat = "config/targets/emi/scenario/sce10eff/00/splat.yaml"
 load_address = 0x801d0c00
 
 sources = [
-    "src/bof3/scenario/callWorkByte1Handler.c",
+    "src/bof3/scenario/callStageHandlers.c",
     "src/bof3/scenario/stateEndRecordsQueue.c",
     "src/bof3/scenario/stateWorkFlagsWork.c",
-    "src/bof3/scenario/dispatchByte2Handlers.c",
+    "src/bof3/scenario/callRenderModeHandlers.c",
     "src/bof3/scenario/reseedScratchRotationDistance.c",
     "src/bof3/scenario/advanceScratchProgressUntil18.c",
     "src/bof3/scenario/tickScratchProgressAdvance.c",

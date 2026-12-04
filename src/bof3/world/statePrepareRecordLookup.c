@@ -11,9 +11,9 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind unknown */
 /* Shared main-executable lookup helper. Its lifted body at 0x8014DD3C scans
  * the published main lookup table and copies the record whose 16-bit key
  * matches into the active work record. The overlay reaches it through
- * undefined_funcs_auto as func_8014DD3C, so the address-anchored name stays
+ * undefined_funcs_auto as applyMainLookupRecord, so the address-anchored name stays
  * here, and the body below discards its result. */
-void func_8014DD3C(u16 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C */
 
 /* @source 0x801F3094
  * @behavior Overlay state-1 handler: entry 0 of the handler table at
@@ -31,7 +31,7 @@ void func_8014DD3C(u16 entry); /* @source 0x8014DD3C */
  */
 void statePrepareRecordLookup(void) {
   scratchpadWorkRecord[0x24] = 0x80;
-  func_8014DD3C(0x156);
+  applyMainLookupRecord(0x156);
   scratchpadWorkRecord[0x29] = 5;
   scratchpadWorkRecord[0x2A] = 0;
   scratchpadWorkRecord[0x5D] = 0;

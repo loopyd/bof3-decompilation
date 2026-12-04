@@ -36,7 +36,7 @@ extern void func_801DA4B4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4,
  *   pair closes the right and bottom edges, so the four lines plus the
  *   quadrangle cover the border of the filled window. The three calls that
  *   reach it come from
- *   the panel handlers func_801EFE5C, renderCountedListPanel
+ *   the panel handlers renderBattlerParameterPanel, renderCountedListPanel
  *   and renderBattlerExpList, which all pass a panel
  *   origin, the window width 0x118 and a byte height. The 0x48-byte frame
  *   keeps $ra, $fp and $s0-$s7 and holds the three stacked colour arguments of

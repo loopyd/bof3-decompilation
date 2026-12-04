@@ -33,11 +33,11 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern void (*workByte1StateTable[])(void); /* @source 0x801F0AD8 @kind table */
 
 /* This target's byte-1 step dispatcher at 0x801EFA9C, exact through
- * src/bof3/bmagic/dispatchWorkByte1Scaled.c: it reads
+ * src/bof3/bmagic/dispatchRecordStep.c: it reads
  * the work object published at 0x1F800044 and calls the handler its byte 1
  * selects from the table at 0x801F0B00, so publishing a record there makes it
  * run that record's step. */
-void dispatchWorkByte1Scaled(void);
+void dispatchRecordStep(void);
 
 /* @source 0x801EEC28
  * @behavior Per-frame entry of this overlay. It reads the scratchpad work-object
@@ -80,7 +80,7 @@ void callEachOccupiedIts(
       recordWork = *(u8 **)&effectRecordTable[offset + 0x74];
       g_battle_work = record;
       D_801EB4E0 = recordWork;
-      dispatchWorkByte1Scaled();
+      dispatchRecordStep();
       D_801EB4E0 = savedRecord;
       g_battle_work = savedWork;
     }

@@ -12,8 +12,8 @@ void func_801C1630(void);
  * that is terminated by a null word at 0x801FE554, so the overlay invokes it
  * indirectly and no in-image jal targets it. The 40 bytes are byte-identical to
  * the exact siblings
- * callHelperArgHelper (0x801FE12C, argument 4)
- * and callHelperArg2Tail (0x801FE184,
+ * callHelperArg4Pair (0x801FE12C, argument 4)
+ * and callHelperArg2Helper (0x801FE184,
  * argument 2), which differ only in the constant argument.
  * @status exact
  * @match 100.00

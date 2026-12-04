@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - callByte1Table1aac
-    - '@source: src/bof3/boss/callByte1Table1aac.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable5.c'
     - '@behavior: Overlay state dispatch: reads work-record byte 1 through the scratchpad pointer cell 0x1F800044 and calls the handler at that index of the overlay handler run based at 0x800C1AAC with no arguments.'
   - - 72
     - c
@@ -37,42 +37,42 @@ segments:
     - '@behavior: Step-0 setup of this overlay''s work state machine, the word 0x800C1848 that is entry 0 of the handler run the entry dispatcher at 0x800C1804 indexes: publishes three words into the current enemy work record loaded from the shared main-executable pointer cell 0x801EB4E8 - the data row pointer 0x800C1A70 into +0xEC, the byte dispatcher 0x800C1964 into +0xE4 and the in-row data pointer 0x800C1A94 into +0xE8 - then stores 2 into the state byte at +1 of the work record at the scratchpad pointer cell 0x1F800044 and calls the shared helper 0x8014D978, so the next dispatch selects 0x801E35D8 instead of this installer. No jal and no other payload word names this entry.'
   - - 160
     - c
-    - callByte2Table1adc
-    - '@source: src/bof3/boss/callByte2Table1adc.c'
+    - callSecondaryHandler
+    - '@source: src/bof3/boss/callSecondaryHandler4.c'
     - '@behavior: Overlay state dispatch on work-record byte 2: reads work-record byte 0x02 through the scratchpad pointer cell 0x1F800044 and calls the entry at that index of the overlay handler run based at 0x800C1ADC with no arguments.'
   - - 228
     - asm
-    - func_800C18E4
+    - accumulateEnemyRearm
   - - 356
     - c
     - callIndexedHandler10
   - - 412
     - c
-    - noopHandler99
+    - noopHandler
   - - 420
     - c
-    - noopHandler90
+    - noopHandler2
   - - 428
     - c
-    - noopHandler108
+    - noopHandler3
   - - 436
     - c
-    - noopHandler94
+    - noopHandler4
   - - 444
     - c
-    - noopHandler105
+    - noopHandler5
   - - 452
     - c
     - publishBattleHooksMode14
   - - 508
     - c
-    - zeroResult23
+    - noopStub
   - - 516
     - asm
     - func_800C1A04
   - - 592
     - c
-    - callZeroArgHook
+    - callOwnerRecordFlag
   - - 624
     - textbin
     - D_800C1A70

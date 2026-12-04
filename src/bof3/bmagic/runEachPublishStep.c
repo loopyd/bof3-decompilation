@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * same pool reservePoolSlot claims from. Byte 0
  * bit 0 is the in-use flag this sweep tests, and the word at 0x74 holds the work
  * pointer stored when the record was claimed, as
- * callDownTwelvePaired
+ * setupPoolRecordPair
  * writes it. The flags read re-materialises this base, so the array keeps the
  * pool name. */
 extern u8 recordFlagPool[]; /* @source 0x801EFE14 @kind data */
@@ -54,7 +54,7 @@ extern BmagicMagic02103DispatchTable D_801EEC04; /* @source 0x801EEC04 @kind dat
  * at 0x1F800044 and calls the handler its unsigned byte 1 selects from the
  * four-entry run at 0x801EFE04, so publishing a record there makes it run that
  * record's step. */
-extern void callWorkByte1Handler10(void); /* @source 0x801EF534 @kind function */
+extern void callWorkStepTable(void); /* @source 0x801EF534 @kind function */
 
 /* @source 0x801EEC28
  * @behavior Per-frame entry of this overlay. It copies the three code-pointer
@@ -102,7 +102,7 @@ void runEachPublishStep(void) {
             recordWork = *(u8 **)&recordFlagPool[offset + 0x74];
             g_battle_work = record;
             D_801EB4E0 = recordWork;
-            callWorkByte1Handler10();
+            callWorkStepTable();
             D_801EB4E0 = savedRecord;
             g_battle_work = savedWork;
         }

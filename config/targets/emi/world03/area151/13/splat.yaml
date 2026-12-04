@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - setIfGateClear
-    - '@source: src/bof3/world/setIfGateClear.c'
+    - stateStatusResetGate
+    - '@source: src/bof3/world/stateStatusResetGate8.c'
     - '@behavior: Reads the shared gate byte 0x801490C7 and, when that byte is zero, writes 2 to the shared mode byte 0x801448EC and then stores 0xFFFF into the shared status halfword 0x801490A8. The status store is present on both arms, so the halfword is written on every path.'
   - - 56
     - asm
@@ -56,7 +56,7 @@ segments:
     - '@source: src/bof3/world/decrementRetreatExpiry.c'
   - - 1904
     - c
-    - setWorkHalfwords
+    - stateSeedWorkDefaults
     - '@source: src/bof3/world/area15113_work_state.c'
   - - 1932
     - c
@@ -68,15 +68,15 @@ segments:
     - '@source: src/bof3/world/area15113_work_state.c'
   - - 2064
     - c
-    - invokeTwoHelpers
+    - dispatchAdvanceStates
   - - 2104
     - c
     - dispatchByte2Table5448
     - '@source: src/bof3/world/area15113DispatchTables.c'
   - - 2172
     - c
-    - setWorkHalfword2E
-    - '@source: src/bof3/world/setWorkHalfword2E2.c'
+    - stateArmGatedRecord
+    - '@source: src/bof3/world/stateArmGatedRecord9.c'
   - - 2252
     - c
     - advanceDrawHalfword2E
@@ -97,8 +97,8 @@ segments:
     - '@source: src/bof3/world/area15113DispatchTables.c'
   - - 2624
     - c
-    - setState3UnlessGated
-    - '@source: src/bof3/world/setState3UnlessGated3.c'
+    - stateArmGatedDraw
+    - '@source: src/bof3/world/stateArmGatedDraw8.c'
     - '@behavior: Entry 0 of the four-entry work-byte-3 handler table based at 0x801F5458. Returns when the shared mode byte 0x801454F2 and work-record byte 0x0B are both nonzero, when byte 0x80143BB0 is 2, or when bit 0x100 of halfword 0x80146258 is set. Otherwise it writes 0xF0 to work-record halfword 0x30 through a second read of the scratchpad pointer cell 0x1F800044 and increments work byte 0x03.'
   - - 2752
     - c
@@ -126,7 +126,7 @@ segments:
     - '@behavior: returns immediately unless the shared byte 0x8014832E has any of the bits 0x1B set; then picks tpage 0x22C when the graph type reads 1 or 2 and 0x9C otherwise, opens that drawing mode on the primitive cursor, reserves twelve bytes through the resident append helper at 0x8014E5A0 and draws the first sprite layer at the two signed arguments; unless the map code probed at the shared coordinates 0x8014930A and 0x8014930E reads 0xA0, 0xA1 or 0xAE or bit 0x1000 of the shared halfword 0x8014625A is set, it also draws a second layer 0x30 to the right with the incremented record index, while those three cases take the plain index; the same split repeats for a third layer 0x10 below over eight entries against the shared mask 0x80145AC0, all layers walking the four-byte table at 0x801F54C0 with the shared mask word 0x80145AB4 for the first pair and indexing its byte at offset 0x02; a fourth layer 0x30 right and 0x18 below follows through the local emitter at 0x801F3948 when the map probe still reads zero or bit 0x1000 of 0x8014625A, the masked byte 0x80145024 equal to 0x0C or bit 0x4000 of 0x80146258 is set, and the local panel at 0x801F3E3C is always appended from 0x18 right and 0x18 below.'
   - - 4668
     - asm
-    - func_801F3E3C
+    - renderAnchorQuadPanel
   - - 5172
     - asm
     - func_801F4034
@@ -154,7 +154,7 @@ segments:
     - func_801F457C
   - - 6828
     - c
-    - invokeTwoHelpers2
+    - callSharedRoutinePair
   - - 6868
     - c
     - renderPulsingScrollingFocus

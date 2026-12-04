@@ -21,7 +21,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * given kind/mode pair and returns the index of the entry it took, or 0xFF when
  * the pool holds no free entry. This body masks the answer to a byte and never
  * tests it, so the 0xFF arm is not part of this span. */
-u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x801EED68
  * @behavior Work-byte-1 handler of this overlay, index 1 of the five-entry code
@@ -35,7 +35,7 @@ u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
  *           materialised into a register ahead of the branch while the first
  *           argument of the later call fills the branch delay slot. On that
  *           equality it claims an action slot through the shared allocator
- *           func_801E590C(1, 0x12), masks the returned index to a byte and
+ *           claimFreeActionSlot(1, 0x12), masks the returned index to a byte and
  *           scales it by the 0x78-byte slot stride: it stores 2 into the entry
  *           byte at pool offset +0x1, re-reads the pointer cell into the entry
  *           word at +0x74, then re-reads the cell twice more to store 0x10 into
@@ -57,7 +57,7 @@ void queueSlotPublishPointer(void) {
 
   work = g_battle_work;
   if (work[0xB] == 2) {
-    slot = (u8)func_801E590C(1u, 0x12u);
+    slot = (u8)claimFreeActionSlot(1u, 0x12u);
     offset = slot * 0x78;
     slotWork = g_battle_work;
     D_801EC331[offset] = 2;

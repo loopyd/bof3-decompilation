@@ -57,7 +57,7 @@ extern void func_800AEF98(s32 event, s32 value); /* @source 0x800AEF98 @kind fun
  * that bit, stores the two identity bytes at +0x06 and +0x05 and returns the
  * entry index, or 0xFF when every entry is already active. This body uses the
  * low byte of the returned word without testing that failure code. */
-extern u32 func_801E590C(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
+extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
 
 /* Selector-taking helper of the main executable at 0x8015D71C, outside this
  * overlay's image. The bmagic lifts pass it a constant selector (0x100 in
@@ -127,7 +127,7 @@ void stateActingHeadStamp(
   work2[9] = 0;
   g_battle_work[1] += 1;
   func_800AEF98(0xC, 2);
-  slot = func_801E590C(1, 0x1F);
+  slot = claimFreeActionSlot(1, 0x1F);
   selector = D_80146374;
   if (selector < 3) {
     BmagicMagic00800QueuedRecordHead *src =

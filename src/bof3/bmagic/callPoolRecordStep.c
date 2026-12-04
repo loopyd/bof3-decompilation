@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Record pool of this overlay at 0x801F050C: 48 records of stride 0x78, the
- * pool reserveFirstFreeRecord claims from and the
+ * pool resourceClaimFreeRecord claims from and the
  * asm row resetRecordPoolFlags clears at the same stride. Byte 0 of each record is the
  * in-use flag this sweep tests and the word at 0x74 of each record holds the
  * work pointer stored there when the record was claimed. The flags read
@@ -34,14 +34,14 @@ extern u8 D_801F050C[]; /* @source 0x801F050C @kind data */
  * the overlay loader is its only caller and both handler roles stay structural;
  * both entries take no arguments and return nothing. */
 extern void resetRecordPoolFlags(void); /* @source 0x801EED04 @kind function */
-extern void armGateWhileIdle(void); /* @source 0x801EEE50 @kind function */
+extern void stateRaiseFlagInvoke(void); /* @source 0x801EEE50 @kind function */
 
 /* This target's byte-1 step dispatcher at 0x801EF510, defined in
  * src/bof3/bmagic/magic14403DispatchTables.c: it calls the handler that the
  * unsigned byte 0x01 of the work object published at 0x1F800044 selects from the
  * local table based at 0x801F04E4, so publishing a record there makes it run
  * that record's step. */
-extern void callStateByte1Handlers(void); /* @source 0x801EF510 @kind function */
+extern void callWorkStepTable(void); /* @source 0x801EF510 @kind function */
 
 /* @source 0x801EEC04
  * @behavior Per-frame entry of this overlay. It seeds a two-word local handler
@@ -65,7 +65,7 @@ extern void callStateByte1Handlers(void); /* @source 0x801EF510 @kind function *
  */
 void callPoolRecordStep(
     void) {
-  void (*handlers[2])(void) = {resetRecordPoolFlags, armGateWhileIdle};
+  void (*handlers[2])(void) = {resetRecordPoolFlags, stateRaiseFlagInvoke};
   u8 *record;
   u8 *saved_work;
   u8 *saved_pointer;
@@ -83,7 +83,7 @@ void callPoolRecordStep(
       record_work = *(u8 **)&D_801F050C[offset + 0x74];
       g_battle_work = record;
       D_801EB4E0 = record_work;
-      callStateByte1Handlers();
+      callWorkStepTable();
       D_801EB4E0 = saved_pointer;
       g_battle_work = saved_work;
     }

@@ -34,7 +34,7 @@ segments:
     - '@source: src/bof3/world/area10013DispatchTables.c'
   - - 116
     - c
-    - stateNoopSlot
+    - noopHandler
   - - 124
     - c
     - dispatchWorkByte1Handler2
@@ -77,8 +77,8 @@ segments:
     - func_801F34FC
   - - 2516
     - c
-    - stateClearSubmitRecord
-    - '@source: src/bof3/world/stateClearSubmitRecord.c'
+    - stateClearByteSubmit
+    - '@source: src/bof3/world/stateClearByteSubmit3.c'
     - '@behavior: clears byte 0x48 of the work record published through the shared-scratchpad pointer cell 0x1F800044, reloads that cell and hands the record to the shared record-submit helper func_80196718; takes no arguments and returns nothing.'
   - - 2568
     - c
@@ -87,10 +87,10 @@ segments:
     - '@behavior: sets bit 0x45 of the shared main-RAM flag bank 0x80144F28 through the shared set-bit helper func_8015B580; takes no arguments and returns nothing.'
   - - 2608
     - c
-    - stateAdvanceStatusCounter
+    - stateCounterAdvance4
   - - 2648
     - c
-    - stateRetreatStatusCounter
+    - stateCounterRetreat4
   - - 2688
     - c
     - stateClearCounter
@@ -134,8 +134,8 @@ segments:
     - '@source: src/bof3/world/area10013DispatchTables.c'
   - - 4316
     - c
-    - stateScaledDistanceAdvance
-    - '@source: src/bof3/world/stateScaledDistanceAdvance.c'
+    - stateStoreCursorDistance
+    - '@source: src/bof3/world/stateStoreCursorDistance3.c'
   - - 4392
     - c
     - renderProjectedCursorQuad

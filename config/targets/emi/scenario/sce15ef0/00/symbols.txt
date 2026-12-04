@@ -1,3 +1,4 @@
+appendRenderPrim = 0x8014E5A0;
 callAngleBandHandler = 0x801D0C04;
 stateOriginTripleAngle = 0x801D0C48;
 raiseAngleBandsPrimitives = 0x801D0CEC;
@@ -11,8 +12,8 @@ renderFlatGreyFill = 0x801D1220;
 renderSegmentCoreFans = 0x801D1370;
 renderAroundScaleAngle = 0x801D1540;
 renderBodyPointsWidths = 0x801D1690;
-renderZigzagFiveSegments = 0x801D1914;
+renderZigzagSegmentChain = 0x801D1914;
 renderTranslucentSectorFan = 0x801D1A20;
 renderSliversSteppedSegments = 0x801D1C1C;
 angleStepHandlerTable = 0x801D1F88;
-T_801D1FA8 = 0x801D1FA8;
+angleStepPadTable = 0x801D1FA8;

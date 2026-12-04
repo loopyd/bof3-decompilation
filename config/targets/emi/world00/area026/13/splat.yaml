@@ -43,13 +43,13 @@ segments:
     - '@behavior: services the scratchpad work cursor: hands its +0xC block and its +0x1C word to the local record dispatcher, advances the +0x1C word by 0x1199, and when the +0x9 timer counts down to zero posts cue 0x20D and advances the +0x1 mode byte.'
   - - 284
     - c
-    - resetWorkareaSelectMode2
-    - '@source: src/bof3/world/resetWorkareaSelectMode2_801F2D1C.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset9.c'
     - '@behavior: mode-2 handler of the entry mode dispatch table (workByte1HandlerTable):'
   - - 316
     - c
-    - resetWorkareaSelectMode3
-    - '@source: src/bof3/world/resetWorkareaSelectMode3.c'
+    - callWorkReset2
+    - '@source: src/bof3/world/callWorkReset2.c'
     - '@behavior: mode-3 handler of the entry mode dispatch table (workByte1HandlerTable):'
   - - 348
     - c
@@ -118,13 +118,13 @@ segments:
     - '@behavior: runs the scenario reward gate for the (4, 3) ability id, queues frontend cue 0x106 and then sets bit 0x33 in the active scenario flags.'
   - - 1584
     - c
-    - retreatCounter
-    - '@source: src/bof3/world/retreatCounter.c'
+    - retreatCounter2
+    - '@source: src/bof3/world/retreatCounter23.c'
     - '@behavior: marks the local counter active and retreats it by 20.'
   - - 1624
     - c
-    - advanceCounter
-    - '@source: src/bof3/world/advanceCounter.c'
+    - advanceCounter2
+    - '@source: src/bof3/world/advanceCounter23.c'
     - '@behavior: marks the local counter active and advances it by 20.'
   - - 1664
     - c

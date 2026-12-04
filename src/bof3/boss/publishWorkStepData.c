@@ -34,8 +34,8 @@ void func_8014D978(void);
  * 0x800C1ACC (0x800C1AB4 + 0x18, inside that same row) into +0xE8 -- then
  * stores 2 into the state byte at +1 of the work record the main program
  * publishes at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.
- * The state byte is the value dispatchByte1Table1adc
- * and dispatchByte1Table1b18 index their 0x800C1ADC
+ * The state byte is the value callWorkStepTable
+ * and callWorkStepTable2 index their 0x800C1ADC
  * and 0x800C1B18 tables by, so writing 2
  * selects the next handler instead of re-entering this one: the word
  * 0x800C1848 at 0x800C1ADC is entry 0 of that state table and this function's

@@ -36,13 +36,13 @@ segments:
     - func_801EED18
   - - 828
     - asm
-    - func_801EEF3C
+    - decrementRaiseTargetZero2
   - - 932
     - asm
-    - func_801EEFA4
+    - forwardBattleIdleFlag
   - - 1028
     - c
-    - dispatchStateByte1Table0
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic22603DispatchTables.c'
   - - 1096
     - asm
@@ -58,8 +58,8 @@ segments:
     - func_801EF540
   - - 2544
     - c
-    - decrementWorkByte9Set
-    - '@source: src/bof3/bmagic/decrementWorkByte9Set.c'
+    - decrementClearTintTriplet
+    - '@source: src/bof3/bmagic/decrementClearTintTriplet2.c'
     - '@behavior: Decrement work byte 9; on zero set flag 0x20 and mode 1, clear the tint triplet, and advance work byte 2.'
   - - 2712
     - c
@@ -68,16 +68,16 @@ segments:
     - '@behavior: Decrement nonzero work byte A by 2, subtract 8 from the tint triplet, and on channel 0x80 decrement global work byte B and invoke the helper.'
   - - 2908
     - asm
-    - func_801EF75C
+    - renderProjectRecord
   - - 3092
     - asm
-    - func_801EF814
+    - renderScaledQuadRing
   - - 3684
     - asm
-    - func_801EFA64
+    - renderTintRingQuads
   - - 4484
     - c
-    - dispatchByte1Table0Tail
+    - callWorkStepTable2
     - '@source: src/bof3/bmagic/magic22603DispatchTables.c'
   - - 4552
     - c
@@ -112,7 +112,7 @@ segments:
     - func_801F068C
   - - 6948
     - asm
-    - func_801F0724
+    - renderWorkObjectMatrix
   - - 7124
     - c
     - renderThirtyGouraudRadii
@@ -123,8 +123,8 @@ segments:
     - func_801F0B8C
   - - 8176
     - c
-    - clearWorkBytes
-    - '@source: src/bof3/bmagic/clearWorkBytes4.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead20.c'
   - - 8256
     - textbin
     - D_801F0C40

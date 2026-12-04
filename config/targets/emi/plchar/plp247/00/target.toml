@@ -13,19 +13,20 @@ sources = [
     "src/bof3/plchar/callWorkTablefb10.c",
 ]
 support_sources = [
+    "src/bof3/support/plchar_plp247_00_symbols.c",
     "src/bof3/plchar/adjustEvenSampleProbe2.c",
-    "src/bof3/plchar/claimStoreDistanceRecord.c",
+    "src/bof3/plchar/claimRecordDistance3.c",
     "src/bof3/plchar/claimSizeItemRecord.c",
     "src/bof3/plchar/clearOrPickNearer.c",
     "src/bof3/plchar/callWorkTablefb1.c",
     "src/bof3/plchar/callWorkTablefb28.c",
     "src/bof3/plchar/callWorkTablefb34.c",
     "src/bof3/plchar/callWorkHalfword2Tablefb40.c",
-    "src/bof3/plchar/queryClear2.c",
+    "src/bof3/plchar/queryClearRow2.c",
     "src/bof3/plchar/markAnimationBitExpires2.c",
-    "src/bof3/plchar/selectArrivalFiveThree.c",
+    "src/bof3/plchar/stateRouteWalkAdvance3.c",
     "src/bof3/plchar/stepClearReportsB.c",
-    "src/bof3/plchar/checkAgainstMapCode2.c",
+    "src/bof3/plchar/checkProjectedMapCode3.c",
     "src/bof3/support/plp247_00_psyq.c",
 ]
 psyq_source = "src/bof3/support/plp247_00_psyq.c"

@@ -192,8 +192,8 @@ segments:
     - '@behavior: Decrements work halfword +0x2E by 30. When the narrowed signed result is below -69, resets the halfword to 160 and clears handler byte 1; otherwise calls the bounded work-pointer queue appender.'
   - - 10700
     - c
-    - callByteOneFlags
-    - '@source: src/bof3/world/callByteOneFlags.c'
+    - callWorkRecordHandler
+    - '@source: src/bof3/world/callWorkRecordHandler.c'
   - - 10832
     - c
     - stateWorkAdvanceHandler
@@ -272,8 +272,8 @@ segments:
     - '@behavior: increments work byte 9, draws sliding panels and updates state byte 1 at step four.'
   - - 15492
     - c
-    - selectFirstAvailableEntry
-    - '@source: src/bof3/world/selectFirstAvailableEntry.c'
+    - selectNextAvailableEntry
+    - '@source: src/bof3/world/selectNextAvailableEntry.c'
     - '@behavior: selects the first nonzero entry amount or marks none available, draws fixed panels and advances state.'
   - - 15748
     - c
@@ -318,8 +318,8 @@ segments:
     - '@source: src/bof3/world/dispatchByte3Table1fd4.c'
   - - 19376
     - c
-    - initializeTwoEntryRecords
-    - '@source: src/bof3/world/initializeTwoEntryRecords.c'
+    - initializePanelEntrySlots
+    - '@source: src/bof3/world/initializePanelEntrySlots.c'
     - '@behavior: AREA030 panel-step initializer (handler index 0 of the work-byte-3 table at 0x801E1FD4): twice it claims the front-end entry record that the shared allocator findFreeRecord reports, skipping the claim when that index is the 0xFF sentinel; each claimed record gets byte 0 = 1, byte 5 = 0x1A, byte 1 = 0x10 and byte 3 = 2 for the first claim and 4 for the second. It then applies main lookup record 0x47 through applyMainLookupRecord, stores 0x80 in work-record byte 0x24 and 1 in byte 0x29, clears bytes 0x2A/0x48, stores the halfwords 0x5E at 0x2E and 0xC2 at 0x30, clears bytes 9, 0xA and 0x5D..0x5F, and finally increments dispatch byte 3 of the record published at the scratchpad cursor 0x1F800044.'
   - - 19800
     - c
@@ -531,8 +531,8 @@ segments:
     - '@behavior: When shared halfword 0x80143C40 is zero, clears byte 0x8014419E and increments shared byte 0x80144199 and work byte 3.'
   - - 37020
     - c
-    - stateCounterIsFour
-    - '@source: src/bof3/world/stateCounterIsFour.c'
+    - stateAdvancePhaseRestart
+    - '@source: src/bof3/world/stateAdvancePhaseRestart.c'
     - '@behavior: Advances the shared counters and clears work byte 3 in mode 4.'
   - - 37108
     - c
@@ -556,8 +556,8 @@ segments:
     - '@behavior: Dispatches shared pad-state mask D_80145AA8 & 0xD4. The 0x04 and 0x80 arms select work modes 0x0A and 9; the 0x10 arm advances work step 3. The 0x40 arm selects mode 9 when either shared byte D_80145026 or D_80145028 is zero. Otherwise it tests the matching-slot count: a passing test with D_801E3204 zero sets that byte to 1 and selects work step 7. A failed test clears D_801E3204. The other count-test paths select work mode 2 and clear work step 3.'
   - - 37864
     - c
-    - stateCountdownModeOne
-    - '@source: src/bof3/world/stateCountdownModeOne.c'
+    - stateStartPanelSlide
+    - '@source: src/bof3/world/stateStartPanelSlide.c'
     - '@behavior: AREA030 handler: while the shared mode byte at 0x80144125 is still 0 and the shared state byte at 0x8014403D holds 1, it stores 4 in byte 9 of the work record published at the scratchpad cursor 0x1F800044, dispatches sound cue 0x102 through func_8015DF18 and advances the record dispatch byte 3; the dim tile is appended through appendDimTile last and unconditionally.'
   - - 37976
     - c
@@ -576,8 +576,8 @@ segments:
     - '@behavior: increments byte 9 of the slideWork record published at the scratchpad cursor 0x1F800044 and redraws the AREA030 panel at the origin 0x6C - 0x50 * that slideCount through renderCompactPanel; once the slideCount reaches 5 it restarts it at zero and, while the record byte 6 is clear, advances the shared halfword counter D_80143B92, otherwise advances the shared step byte D_8014403D and clears the record dispatch byte 3; then the dim tile is appended through appendDimTile, and while that restarted slideCount is nonzero the inset panel rectangle 0x12 - 8 * slideCount and the encoded-text run at y argument 0x15 - 8 * slideCount are submitted through renderFilledInsetBorder and drawEncodedTextAt using the halfword offset-table entry 0x40 on the 0x80010000 main-RAM base.'
   - - 38900
     - c
-    - decrementPanelSlideZero
-    - '@source: src/bof3/world/decrementPanelSlideZero.c'
+    - decrementPanelSlideBase
+    - '@source: src/bof3/world/decrementPanelSlideBase.c'
     - '@behavior: decrements byte 9 of the work record published at the scratchpad cursor 0x1F800044, redraws the AREA030 panel at the origin 0x44 + 0x50 * remaining count through renderInsetPanel, then once that count reaches zero arms byte 6 of the record and advances its dispatch byte 3; the dim tile is appended through appendDimTile last.'
   - - 39064
     - c
@@ -586,8 +586,8 @@ segments:
     - '@behavior: draws the AREA030 panel combination for the shared 0x44/0x4E origin through renderInsetPanel; when the shared pad state word D_80145AA8 shares a bit with the pressed-button masks D_80145AC2 / D_80145AC4 it advances byte 3 of the work record published at the scratchpad cursor 0x1F800044; then appends the dim tile through appendDimTile.'
   - - 39176
     - c
-    - incrementSlideFourCount
-    - '@source: src/bof3/world/incrementSlideFourCount.c'
+    - incrementPanelSlideLimit
+    - '@source: src/bof3/world/incrementPanelSlideLimit.c'
     - '@behavior: increments byte 9 of the work record published at the scratchpad cursor 0x1F800044, redraws the AREA030 panel at the origin 0x44 - 0x50 * that count through renderInsetPanel, and once that count reaches 4 dispatches sound cue 0x102 through func_8015DF18, arms byte 6 of the record and stores 4 in its dispatch byte 3; the dim tile is appended through appendDimTile last.'
   - - 39348
     - c
@@ -606,8 +606,8 @@ segments:
     - '@behavior: AREA030 work-record pad decision step, the index-1 handler of the record step table at 0x801E2248: when the shared pad state D_80145AA8 shares a bit with the mask D_80145AC2 it clears the shared word D_801440C8, plays sound cue 0x200 through func_8015DF18, disables the selected-record cue bytes D_801E31FC and D_801E31F8 with 0xFF, requests resource 2 through func_8014D8D4, then restarts the work record published at the scratchpad cursor 0x1F800044 with the position word 0x410000 at offset 0x38, a cleared slide count byte 9 and step byte 3 set to 2; otherwise, when the pad state shares a bit with the second mask D_80145AC4 and the shared mode byte modeByte is clear, it clears the shared counter D_801440B1, stores 1 in the record state byte 2 and returns the record to step 0. The shared helper func_8014D978 runs last on every path.'
   - - 39700
     - c
-    - stepThreeIsSix
-    - '@source: src/bof3/world/stepThreeIsSix.c'
+    - stateAdvanceEntryState
+    - '@source: src/bof3/world/stateAdvanceEntryState.c'
     - '@behavior: AREA030 work-record step handler: calls the shared helper func_8014D978; then, when the halfword at offset 0x58 of the work record published at the scratchpad cursor 0x1F800044 equals 6, increments the shared byte counter D_80143FC9, clears record bytes 0x0B and 0x07 and stores 3 in record byte 0x03.'
   - - 39820
     - c
@@ -671,8 +671,8 @@ segments:
     - '@behavior: AREA030 work-record dispatch step, handler 2 of the local table 0x801E2268 selected by scratch work-record byte 3: saves the selected-record value byte 0x801E31F8 into 0x801E31FC. While the shared counter 0x80144000 reads at most 0x3E7FFF it walks the two pad halfwords: pad bits 0xC000 of 0x80145AA4 select record value 2 with the fresh countdown 8 in scratch byte 9 and the byte at 0x801E320C + 5 published into 0x8014421C, otherwise the existing countdown is decremented and serviced by func_8014D978 or, once it reads zero, record value 0 with request 7 is restored; pad bits 0x3000 clear the record value and the signed record cell at 0x801468A4 while sliding the byte at 0x801E320C + 6 in with request 0 and stepping 0x80144216 back; pad bit 0x40 selects record value 1 with the byte at 0x801E320C + 4 and request 7. Both 0x40 arms step the signed record cell down by the byte at 0x801E320C + 3 plus 2 and run selectRecordValueSlot, the second one through stateValueFrameMask. Local paths issue zero, one or two increments or one decrement of the progress byte. Above that counter limit it resets the shared selection counter 0x80144199 to 1, the state bytes 0x8014419E and 0x8014403D to 4, the mode byte 0x80144125 to 7, clears 0x80143FC9 and 0x8014420D, sets handler 6 on the active record, plays cue 0x203, restarts the frontend effect, queues cue (0x2A, 100, 8), selects 0xA, advances scratch byte 3 to 3 and returns; every other path ends with audioCueChangedValue.'
   - - 43348
     - c
-    - stateIndexedCountFour
-    - '@source: src/bof3/world/stateIndexedCountFour.c'
+    - stateRaiseEntryQuantity
+    - '@source: src/bof3/world/stateRaiseEntryQuantity.c'
     - '@behavior: When the shared count is 4, compare the indexed byte with the selected record''s unsigned halfword at 0x90. If the byte is smaller, copy the halfword''s low byte and set D_801E3214. Request cue 0x102, seed countdown 8 and advance a fresh work byte 3. Always step the pair sequence.'
   - - 43552
     - c
@@ -711,8 +711,8 @@ segments:
     - '@behavior: Decrement work byte 9 and draw the fixed icon row and configured sprite at y 91. For work byte 0xB = 1 or 2, draw sprite 0x0C with run 67 or 66 at x 8, y = 30 * count + 148. At zero, mode 1 clears byte 6 and selects step 12; mode 2 advances byte 3. Always step the pair sequence and append the dim tile.'
   - - 45788
     - c
-    - renderFourteenPadMask
-    - '@source: src/bof3/world/renderFourteenPadMask.c'
+    - renderPanelPadGate
+    - '@source: src/bof3/world/renderPanelPadGate.c'
     - '@behavior: Draw the entry panel row, configured sprite 2 at 128, 91, and sprite 0x0C followed by indexed run 66 at 8, 148. A nonzero 0x50 input mask selects handler byte 3 = 14. Always step the pair sequence and append the dim tile.'
   - - 46024
     - c
@@ -746,9 +746,9 @@ segments:
     - '@behavior: AREA030 mode-3 handler: when the shared selection gate byte D_80144199_BYTE holds 3, requests state 3 from stateRequestedSelectedModes and advances byte 3 of the scratch work-record cursor at 0x1F800044, then always calls the shared helper func_8014D978.'
   - - 47464
     - c
-    - enterEightPadMask
-    - '@source: src/bof3/world/enterEightPadMask.c'
-    - '@behavior: AREA030 pad-mask wrapper: calls the target-local gate enterEightInputMask with the shared pad mask 0x50, discards the gate result, then calls the shared helper func_8014D978 without arguments.'
+    - enterPadMaskHandler
+    - '@source: src/bof3/world/enterPadMaskHandler.c'
+    - '@behavior: AREA030 pad-mask wrapper: calls the target-local gate enterPadMaskGate with the shared pad mask 0x50, discards the gate result, then calls the shared helper func_8014D978 without arguments.'
   - - 47504
     - c
     - dispatchByte3Table22b0
@@ -778,7 +778,7 @@ segments:
     - c
     - stateChannelPairDispatch
     - '@source: src/bof3/world/stateChannelPairDispatch.c'
-    - '@behavior: AREA030 work-record dispatch step, handler 0 of the local handler table at 0x801E22C8 selected by byte 3 of the scratch work record published at 0x1F800044: while the shared gate halfword D_80143C40 is clear it arms the callback scheduler through func_8014B87C(1), commits the shared fixed-point channel pair D_80149308 = 0xF0000/D_8014930C = 0x3C0000, resets the overlay through func_80153DE8, clears the shared front-end entry table through stateHeadFieldsTwo and requests front-end mode 3 through func_8014ECAC; it then requests resource 0xA with the second argument 2 (func_8014D6DC) while byte 0x79 of the record at D_80146250 is clear and selects active-work sequence 0xB through selectActiveWorkSequence otherwise, and finally stores 1 in that dispatch byte, the step the sibling handler initializeBytesGateClear continues from.'
+    - '@behavior: AREA030 work-record dispatch step, handler 0 of the local handler table at 0x801E22C8 selected by byte 3 of the scratch work record published at 0x1F800044: while the shared gate halfword D_80143C40 is clear it arms the callback scheduler through func_8014B87C(1), commits the shared fixed-point channel pair D_80149308 = 0xF0000/D_8014930C = 0x3C0000, resets the overlay through func_80153DE8, clears the shared front-end entry table through stateResetEntryTable and requests front-end mode 3 through func_8014ECAC; it then requests resource 0xA with the second argument 2 (func_8014D6DC) while byte 0x79 of the record at D_80146250 is clear and selects active-work sequence 0xB through selectActiveWorkSequence otherwise, and finally stores 1 in that dispatch byte, the step the sibling handler initializeBytesGateClear continues from.'
   - - 48108
     - c
     - initializeBytesGateClear
@@ -791,8 +791,8 @@ segments:
     - '@behavior: Appends the dim tile, then dispatches the scratch work-record mode.'
   - - 48264
     - c
-    - stateSixModeZero
-    - '@source: src/bof3/world/stateSixModeZero.c'
+    - stateStartSelectionFx
+    - '@source: src/bof3/world/stateStartSelectionFx.c'
     - '@behavior: While modeByte is zero, call func_8015D4F8(0, 0, 0x14, 0x10), request cue 0x102, increment D_80144281, clear work byte 6 and advance work handler byte 3.'
   - - 48388
     - c
@@ -816,8 +816,8 @@ segments:
     - '@behavior: dispatches the byte at offset 4 of the scratch work-record cursor (0x1F800044) through the local handler table at 0x801E22F0.'
   - - 49396
     - c
-    - stateThreeFourText
-    - '@source: src/bof3/world/stateThreeFourText.c'
+    - renderEntrySelectMessage
+    - '@source: src/bof3/world/renderEntrySelectMessage.c'
     - '@behavior: When shared state is 3 or 4, clear bit 7 of the panel flags, call func_801647C4(28, maskedFlags * 16 + 88, 0), and advance a fresh work byte 4. Then select the unsigned text offset at 0x800100A2 or 0x800100A4 using a fresh flag-bit-0 read and draw the byte stream at 0x80010000 plus that offset.'
   - - 49592
     - c
@@ -876,8 +876,8 @@ segments:
     - '@behavior: When shared halfword 0x80143C40 is zero, clears bytes 0x800F724C through 0x800F724F and 0x8014832E, writes halfword 3 at 0x80143B92 and advances work step byte 3.'
   - - 53432
     - c
-    - requestLocalOneSeed
-    - '@source: src/bof3/world/requestLocalOneSeed.c'
+    - requestFrontendEffectBank
+    - '@source: src/bof3/world/requestFrontendEffectBank.c'
     - '@behavior: calls the shared mode helper func_8014ECAC with mode 1, stores 0x1F in the shared byte D_8014832E, then increments byte 3 of the scratch work record published at the scratchpad cursor 0x1F800044.'
   - - 53496
     - c
@@ -909,8 +909,8 @@ segments:
     - '@behavior: Use the first pad flag to set the scratch marker and reload work byte 0xA to 8. Otherwise, while the second flag and countdown are nonzero, decrement the countdown and set the marker, including the decrement from 1 to 0. Clear the marker on the other paths.'
   - - 54140
     - c
-    - enterEightInputMask
-    - '@source: src/bof3/world/enterEightInputMask.c'
+    - enterPadMaskGate
+    - '@source: src/bof3/world/enterPadMaskGate.c'
     - '@behavior: AREA030 pad-mask gate: returns 0 when the shared pad state word D_80145AA8 shares no bit with the caller mask; otherwise requests frontend mode 2 through func_8014ECAC, stores 8 in byte 2 and clears byte 3 of the scratch work record published at the scratchpad cursor 0x1F800044, and returns 1.'
   - - 54228
     - c
@@ -940,7 +940,7 @@ segments:
     - c
     - runRouteIndexRandomly
     - '@source: src/bof3/world/runRouteIndexRandomly.c'
-    - '@behavior: AREA030 work-record handler 1 of the 0x801E2314 table. While the record step countdown byte 0x09 is non-zero it only integrates that step through stateTripleWhileActive and runs func_8014D978, and the same pair closes every other path except the entry request below. Otherwise it first consults the shared entry gate checkEntrySelectOne and, when that reports a match, sets the work-record handler byte 0x01 to 3 and leaves through that pair. With the gate clear it rolls rand() once and reuses the single roll. While the entry latch D_801E3200 is clear, the record signed counter 0x3E is zero, the roll low two bits are clear, the phase byte D_80145E92 is not 4 and record byte 0x06 is not 0x16, it arms the latch, loads the entry halfword 0x12 of the D_801E2AB8 scale record selected by record byte 0x06 through applyMainLookupRecord, queues cue 0x206 unless record flag 0x80 is set, clears record flag bit 5 and record bytes 0x2A/0x48, selects active-work sequence 0 through selectActiveWorkSequence(0), advances handler byte 0x01 and returns without the integration pair. Otherwise it steps the route index byte 0x08 to the neighbouring route by one modulo 8 (down when roll bit 8 is clear, up when it is set) whenever roll bit 4 is set, re-derives the step words through deriveReflectStepsReindex, mirrors the step-mode row trailing byte into record byte 0x2A and selects that row leading byte through func_8014D8D4. It then sets the countdown step word 0x14 from the sampled map height of the record x at 0x34 and y at 0x38 advanced by the step words 0x0C/0x10 shifted 4: the sampled height less the counter divided by 16 while the counter sits below that sampled height, else zero, and then, while roll bit 0x10 is set, 2 when roll bit 0x20 is also set and the counter plus 0x20 has reached the negated scale byte 0x1A times 256, or -2 when roll bit 0x20 is clear and the counter less 0x20 holds at or above both the sampled height and the negated scale byte plus one times 256. Roll bit 0x40 clears the step words 0x0C, 0x10 and 0x14, and the countdown byte 0x09 restarts at 0x10 before the integrating pair. The scratchpad cursor at 0x1F800044 is reloaded for every group of record accesses.'
+    - '@behavior: AREA030 work-record handler 1 of the 0x801E2314 table. While the record step countdown byte 0x09 is non-zero it only integrates that step through stateTripleWhileActive and runs func_8014D978, and the same pair closes every other path except the entry request below. Otherwise it first consults the shared entry gate checkEntrySelect and, when that reports a match, sets the work-record handler byte 0x01 to 3 and leaves through that pair. With the gate clear it rolls rand() once and reuses the single roll. While the entry latch D_801E3200 is clear, the record signed counter 0x3E is zero, the roll low two bits are clear, the phase byte D_80145E92 is not 4 and record byte 0x06 is not 0x16, it arms the latch, loads the entry halfword 0x12 of the D_801E2AB8 scale record selected by record byte 0x06 through applyMainLookupRecord, queues cue 0x206 unless record flag 0x80 is set, clears record flag bit 5 and record bytes 0x2A/0x48, selects active-work sequence 0 through selectActiveWorkSequence(0), advances handler byte 0x01 and returns without the integration pair. Otherwise it steps the route index byte 0x08 to the neighbouring route by one modulo 8 (down when roll bit 8 is clear, up when it is set) whenever roll bit 4 is set, re-derives the step words through deriveReflectStepsReindex, mirrors the step-mode row trailing byte into record byte 0x2A and selects that row leading byte through func_8014D8D4. It then sets the countdown step word 0x14 from the sampled map height of the record x at 0x34 and y at 0x38 advanced by the step words 0x0C/0x10 shifted 4: the sampled height less the counter divided by 16 while the counter sits below that sampled height, else zero, and then, while roll bit 0x10 is set, 2 when roll bit 0x20 is also set and the counter plus 0x20 has reached the negated scale byte 0x1A times 256, or -2 when roll bit 0x20 is clear and the counter less 0x20 holds at or above both the sampled height and the negated scale byte plus one times 256. Roll bit 0x40 clears the step words 0x0C, 0x10 and 0x14, and the countdown byte 0x09 restarts at 0x10 before the integrating pair. The scratchpad cursor at 0x1F800044 is reloaded for every group of record accesses.'
   - - 57284
     - c
     - restoreSlotEntryRestart
@@ -950,7 +950,7 @@ segments:
     - c
     - steerTowardReferenceTransition
     - '@source: src/bof3/world/steerTowardReferenceTransition.c'
-    - '@behavior: AREA030 handler 3 of the work-record table at 0x801E2314. While countdown byte 9 is clear, asks checkEntrySelectOne for the entry gate. A clear answer sets work byte 1 to 1. Otherwise, samples rand() and maps the shared reference position minus work coordinates 0x34/0x38 onto the eight route octants in byte 8; zero deltas leave that byte unchanged. Selects a direction byte from scale row D_801E2AB8[work[6]] at +0x14, indexed by D_801E3210[0x0E] & 15. Subtracts that direction byte from the unsigned shared byte D_80143FCF, classifies the signed low byte and clamps that class to -1..3, keeping the full raw difference on the in-range arm. For switch class 0, flips route bit 2 and nudges by 1 when roll bit 0 is set, with bit 1 choosing up or down. Class 1 nudges by roll & 3 when roll & 0xE0 is nonzero; class 2 uses the same nudge when roll & 0xC0 is zero. Class 3 nudges by 1 under the class 2 gate. Classes 1..3 choose up with roll bit 3 and down otherwise. Class 4 leaves the route unchanged. Each nudge wraps to eight routes. Recomputes steps through deriveReflectStepsReindex and derives work word 0x14 from the map height sampled at the advanced coordinates and the signed counter at 0x3E. Mirrors the route''s step-mode byte into work byte 0x2A and requests its leading byte through func_8014D8D4. After checkReferenceUnderGates succeeds, a fresh random nibble below scale byte 0x1C or mode flag bit 7 permits entry when the direction byte is not 9. That path saves work byte 5 to D_801E3208, arms phase bytes D_80145E92/D_80145E93/D_80143FC9 as 4/0/5, clears shared motion words D_80143FD4/D_80143FD8/D_80143FDC and work byte 9, words 0x0C/0x10/0x14 and bytes 0x0A/0x0B, increments work byte 1, selects route 1, requests that route and returns through func_8014D978. Other active paths set countdown byte 9 to 0x10; signed class 3 doubles the motion words and sets countdown 8 when a fresh rand() & 3 is zero. All paths except the accepted entry run stateTripleWhileActive and func_8014D978.'
+    - '@behavior: AREA030 handler 3 of the work-record table at 0x801E2314. While countdown byte 9 is clear, asks checkEntrySelect for the entry gate. A clear answer sets work byte 1 to 1. Otherwise, samples rand() and maps the shared reference position minus work coordinates 0x34/0x38 onto the eight route octants in byte 8; zero deltas leave that byte unchanged. Selects a direction byte from scale row D_801E2AB8[work[6]] at +0x14, indexed by D_801E3210[0x0E] & 15. Subtracts that direction byte from the unsigned shared byte D_80143FCF, classifies the signed low byte and clamps that class to -1..3, keeping the full raw difference on the in-range arm. For switch class 0, flips route bit 2 and nudges by 1 when roll bit 0 is set, with bit 1 choosing up or down. Class 1 nudges by roll & 3 when roll & 0xE0 is nonzero; class 2 uses the same nudge when roll & 0xC0 is zero. Class 3 nudges by 1 under the class 2 gate. Classes 1..3 choose up with roll bit 3 and down otherwise. Class 4 leaves the route unchanged. Each nudge wraps to eight routes. Recomputes steps through deriveReflectStepsReindex and derives work word 0x14 from the map height sampled at the advanced coordinates and the signed counter at 0x3E. Mirrors the route''s step-mode byte into work byte 0x2A and requests its leading byte through func_8014D8D4. After checkReferenceUnderGates succeeds, a fresh random nibble below scale byte 0x1C or mode flag bit 7 permits entry when the direction byte is not 9. That path saves work byte 5 to D_801E3208, arms phase bytes D_80145E92/D_80145E93/D_80143FC9 as 4/0/5, clears shared motion words D_80143FD4/D_80143FD8/D_80143FDC and work byte 9, words 0x0C/0x10/0x14 and bytes 0x0A/0x0B, increments work byte 1, selects route 1, requests that route and returns through func_8014D978. Other active paths set countdown byte 9 to 0x10; signed class 3 doubles the motion words and sets countdown 8 when a fresh rand() & 3 is zero. All paths except the accepted entry run stateTripleWhileActive and func_8014D978.'
   - - 59188
     - c
     - stateMotionStepMode
@@ -968,8 +968,8 @@ segments:
     - '@behavior: Forms masked-coordinate differences from work words +0x34 and +0x38 using unsigned logical right shifts by three, stores the steps at +0x0C and +0x10, seeds byte 9 with 8 and advances work mode byte 2.'
   - - 62532
     - c
-    - stepSelectOneExpiry
-    - '@source: src/bof3/world/stepSelectOneExpiry.c'
+    - stateIntegrateMotionExpiry
+    - '@source: src/bof3/world/stateIntegrateMotionExpiry.c'
     - '@behavior: Add work motion words 0x0C and 0x10 to position words 0x34 and 0x38, then decrement byte 9. At zero, mask only the low halfwords of those positions with 0x8000, set handler byte 1, and clear both motion words and mode byte 2. Always step the pair sequence.'
   - - 62688
     - c
@@ -978,8 +978,8 @@ segments:
     - '@behavior: dispatches the byte at offset 2 of the scratch work-record cursor (0x1F800044) through the local handler table at 0x801E2348.'
   - - 62756
     - c
-    - stateSelectSequenceZero
-    - '@source: src/bof3/world/stateSelectSequenceZero.c'
+    - stateStartEntryPhase
+    - '@source: src/bof3/world/stateStartEntryPhase.c'
     - '@behavior: AREA030 work-record entry-phase start (handler 0 of the 0x801E2348 table dispatched through scratch work-record byte 2): it clears the 32-bit record word at 0x3C and queues cue 0x206 through func_8015DF18, then loads the entry halfword at 0x12 of the D_801E2AB8 scale record selected by record byte 0x06 through applyMainLookupRecord; next it clears bit 5 of record byte 0 and zeroes record byte 0x2A, zeroes record byte 0x48 and selects active-work sequence 0 through selectActiveWorkSequence, and finally advances the phase byte 0x02 that selects the next handler of the same table.'
   - - 62940
     - c
@@ -1013,8 +1013,8 @@ segments:
     - '@behavior: Load the route pair selected by work byte 8 into step words 0x0C and 0x10, doubling routes 2 and 6. Reverse outward step signs at the x and derived y limits. Scan eight shared pairs with the original small-magnitude doubling and publish the first matching index or 8. This changes step signs, not the position words.'
   - - 64128
     - c
-    - checkEntrySelectOne
-    - '@source: src/bof3/world/checkEntrySelectOne.c'
+    - checkEntrySelect
+    - '@source: src/bof3/world/checkEntrySelect.c'
     - '@behavior: Under the three shared gates, return success when work byte 6 is 0x16 and the shared low nibble matches the mode, or when matchesProjectedWorkBounds accepts the original x, y, signed-counter and byte-range arguments. On every failure path, set work handler byte 1 to 1 and return zero.'
   - - 64368
     - c
@@ -1033,8 +1033,8 @@ segments:
     - '@behavior: walks the 0x1E shared 0x98-byte work records at 0x80146888; for every active record it publishes that record as the scratchpad cursor at 0x1F800044 and runs the per-record scroll updater stateWorkScrollWords.'
   - - 65072
     - c
-    - stateHeadFieldsTwo
-    - '@source: src/bof3/world/stateHeadFieldsTwo.c'
+    - stateResetEntryTable
+    - '@source: src/bof3/world/stateResetEntryTable.c'
     - '@behavior: resets the shared 20-slot 0x74-byte front-end entry table at 0x80143FC8: it zeroes head bytes 1-4 of the leading seven record slots, clears the remaining slots 7-19 through clearRecord and stores 2 in the shared state byte D_8014403D.'
   - - 65212
     - c
@@ -1113,8 +1113,8 @@ segments:
     - '@behavior: draws the AREA030 panel combination at the requested origin: submits the 0xB3 by 0x42 inset panel rectangle through drawFramedTexturedPanel with the shared CLUT-bank byte D_80144952 as the trailing argument, selects graphics mode 9/1, draws the 0x25 sprite at x, fifteen 0x26 sprites spaced eight pixels from x + 0x20, the 0x27 and 0x28 sprites at x + 0x98 and x + 0xB0, the two renderIndexedQuadHeight text rows of width 0x28 at (x, y + 0x18) and (x + 0xB0, y + 0x18), the 0x30 sprite at x on the y + 0x40 row, twenty-one 0x31 sprites spaced eight pixels from x + 8 on that row and the 0x32 sprite at x + 0xB0 on that row, and finally the two main-RAM offset-table textures (the 0x80010000 base plus the selected halfword) at (x + 0x3E, y + 6) and (x + 6, y + 0x19) with colour 0 and flag 0xFF through drawEncodedTextAt.'
   - - 69648
     - c
-    - hasLeastTwentyMatching
-    - '@source: src/bof3/world/hasLeastTwentyMatching.c'
+    - checkMatchingSlotCount
+    - '@source: src/bof3/world/checkMatchingSlotCount.c'
     - '@behavior: Scans 128 slots for each candidate value 0x38 through 0x4D, counting slots whose byte at 0x8014504C matches that value and whose companion byte at 0x8014524C is 0x63. Reports whether at least 22 slots match; duplicate values in separate slots count separately.'
   - - 69756
     - c

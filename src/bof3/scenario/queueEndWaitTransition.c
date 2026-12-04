@@ -14,6 +14,7 @@ void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
 void func_801992B8(void);
 void func_80161D74(s32 arg0);
+void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind function */
 
 /* @source 0x801FC5FC
  * @behavior Handler slot 5 of the overlay record-callback run at 0x801FD00C,

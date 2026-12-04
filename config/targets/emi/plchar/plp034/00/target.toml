@@ -14,6 +14,7 @@ sources = [
     "src/bof3/plchar/callWorkTable0318.c",
 ]
 support_sources = [
+    "src/bof3/support/plchar_plp034_00_symbols.c",
     "src/bof3/plchar/pickNearerSignRoute.c",
     "src/bof3/plchar/callWorkTable0340.c",
     "src/bof3/plchar/queryClearRow.c",
@@ -21,15 +22,15 @@ support_sources = [
     "src/bof3/plchar/callWorkHalfword2Table0358.c",
     "src/bof3/plchar/callWorkTable0320.c",
     "src/bof3/plchar/callWorkTable0334.c",
-    "src/bof3/plchar/dropEndSelectionBack2.c",
+    "src/bof3/plchar/stateDropSelectionBack3.c",
     "src/bof3/plchar/clearUnseededRow.c",
     "src/bof3/plchar/queueCueSelectSequence.c",
     "src/bof3/support/plp034_00_psyq.c",
-    "src/bof3/plchar/requestResourceHelperAdvance.c",
-    "src/bof3/plchar/claimStoreDistanceFront.c",
+    "src/bof3/plchar/requestResourceHelperReady2.c",
+    "src/bof3/plchar/claimRecordDistanceMarked3.c",
     "src/bof3/plchar/probeNeighbourCueSign.c",
     "src/bof3/plchar/selectArrivalSequenceAscending.c",
     "src/bof3/plchar/tickFoundSearchMark.c",
-    "src/bof3/plchar/checkAgainstMapProjected.c",
+    "src/bof3/plchar/checkProjectedMapCodes3.c",
 ]
 psyq_source = "src/bof3/support/plp034_00_psyq.c"

@@ -39,14 +39,14 @@ segments:
     - decrementWorkCountdownRamp
   - - 976
     - c
-    - callTwoHelpers
+    - renderTileSweepRecords
   - - 1016
     - asm
-    - func_801F6FF8
+    - renderFullscreenColorTile
   - - 1244
     - c
-    - stateActiveRecordsSix
-    - '@source: src/bof3/scenario/stateActiveRecordsSix.c'
+    - stateActiveRecordsMatch
+    - '@source: src/bof3/scenario/stateActiveRecordsMatch.c'
     - '@behavior: Saves the scratchpad pointer cell 0x1F800044, walks the 30 shared 0x98-byte work records based at 0x80146888 with a byte-masked counter bounded by 0x1E, publishes each record through that cell, and for a record whose byte 0 has bit 0 set and whose byte 6 reads 6 stores 5 into the record byte 0x29 and calls the shared service func_8014D290 with no argument set, then restores the cell.'
   - - 1432
     - c
@@ -62,16 +62,16 @@ segments:
     - c
     - stateTintRampStep
     - '@source: src/bof3/scenario/stateTintRampStep.c'
-    - '@behavior: Work-object step handler of this overlay, the word at 0x801FBF04: entry 5 of the twelve-word work-object handler run D_801FBEF0 that the frame dispatcher func_801F6EA4 indexes with byte 1 of the scratchpad work object at pointer slot 0x1F800044, and entry 2 of the run the second byte-1 dispatcher func_801F7198 indexes from the same base run at 0x801FBEFC, so no jal of the payload names it. It reads the work pointer cell, decrements the object countdown byte 0x09, and then branches: while that byte stays non-zero it ramps the object tint triplet at 0x5D, 0x5E and 0x5F up by 2 each, re-reading the pointer cell before the 0x5E and 0x5F channels so each keeps its own load and leaving the 0x5F store in the j delay slot; when the byte reads zero it stores 0x1E back into that same byte and stores 3 into the object dispatch byte 0x01, handing the next frame to entry 3 of D_801FBEF0 at 0x801F71DC. Both arms then call func_801F7484 and stateIndexedBaseService, in that order and with no arguments. It takes no arguments, returns nothing and its 0x18-byte frame keeps only $ra.'
+    - '@behavior: Work-object step handler of this overlay, the word at 0x801FBF04: entry 5 of the twelve-word work-object handler run D_801FBEF0 that the frame dispatcher func_801F6EA4 indexes with byte 1 of the scratchpad work object at pointer slot 0x1F800044, and entry 2 of the run the second byte-1 dispatcher func_801F7198 indexes from the same base run at 0x801FBEFC, so no jal of the payload names it. It reads the work pointer cell, decrements the object countdown byte 0x09, and then branches: while that byte stays non-zero it ramps the object tint triplet at 0x5D, 0x5E and 0x5F up by 2 each, re-reading the pointer cell before the 0x5E and 0x5F channels so each keeps its own load and leaving the 0x5F store in the j delay slot; when the byte reads zero it stores 0x1E back into that same byte and stores 3 into the object dispatch byte 0x01, handing the next frame to entry 3 of D_801FBEF0 at 0x801F71DC. Both arms then call renderFullscreenColorTile2 and stateIndexedBaseService, in that order and with no arguments. It takes no arguments, returns nothing and its 0x18-byte frame keeps only $ra.'
   - - 1884
     - asm
     - func_801F735C
   - - 2116
     - c
-    - resetInvokeTwoHelpers
+    - stateProgressResetStep
   - - 2180
     - asm
-    - func_801F7484
+    - renderFullscreenColorTile2
   - - 2408
     - c
     - stateIndexedBaseService
@@ -113,7 +113,7 @@ segments:
     - callPrimaryStateHandler3
   - - 6320
     - c
-    - noopPrimaryStateFirst
+    - noopHandler
   - - 6328
     - c
     - claimSelectorContextBank
@@ -239,7 +239,7 @@ segments:
     - stateTearEffect2
   - - 21224
     - c
-    - noopRecordCallback9
+    - noopHandler2
   - - 21232
     - textbin
     - D_801FBEF0

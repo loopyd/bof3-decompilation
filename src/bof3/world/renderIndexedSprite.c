@@ -50,7 +50,7 @@ void renderIndexedSprite(
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_8014E5A0(1, 0xc);
+  appendRenderPrim(1, 0xc);
 
   prim = (SPRT*)g_PrimCursor;
   SetSprt(prim);
@@ -65,5 +65,5 @@ void renderIndexedSprite(
   prim->h = D_801F52B0[index + 1];
   prim->u0 = D_801F52B0[index + 2];
   prim->v0 = D_801F52B0[index + 3];
-  func_8014E5A0(1, 0x14);
+  appendRenderPrim(1, 0x14);
 }

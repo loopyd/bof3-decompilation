@@ -30,11 +30,11 @@ segments:
   subsegments:
   - - 36
     - asm
-    - func_801EEC24
+    - dispatchWorkByte1Render
   - - 224
     - c
-    - forwardRaisePoseHalfwords
-    - '@source: src/bof3/bmagic/forwardRaisePoseHalfwords.c'
+    - forwardBattlePoseGate
+    - '@source: src/bof3/bmagic/forwardBattlePoseGate.c'
     - '@behavior: Forwards the battle byte and raises flag 4 when both classification bytes are on the same side of 3; otherwise copies the pose and sixteen halfwords, clears work bytes B and 9 and advances byte 1.'
   - - 548
     - c
@@ -49,35 +49,35 @@ segments:
     - func_801EF0F0
   - - 1528
     - c
-    - callSixSlotsPose
-    - '@source: src/bof3/bmagic/callSixSlotsPose.c'
+    - stateClaimPoseSlots
+    - '@source: src/bof3/bmagic/stateClaimPoseSlots.c'
     - '@behavior: Calls helpers 0x8015D104 and 0x8015D228, then when work byte B is 5 queues six slots with paired ordinals, copies the work pose, clears byte B and advances work byte 1.'
   - - 1884
     - c
-    - stateByteIncrementByte
-    - '@source: src/bof3/bmagic/stateByteIncrementByte.c'
+    - stateGuardPublishAdvance
+    - '@source: src/bof3/bmagic/stateGuardPublishAdvance.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 and, only when the work object byte at offset 0xB equals 6, stores 0x84 into that byte and then re-reads the cell and increments the work object byte at offset 0x1 by one.'
   - - 1952
     - c
-    - incrementState80Byte
-    - '@source: src/bof3/bmagic/incrementState80Byte.c'
+    - incrementWorkStep
+    - '@source: src/bof3/bmagic/incrementWorkStep3.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and, only when the work object byte at offset 0xB equals 0x80, increments the byte at offset 0x1 by one.'
   - - 2004
     - asm
-    - func_801EF3D4
+    - stateCountdownRaiseFlag
   - - 2112
     - asm
-    - renderComposeWorkMatrix
+    - renderWorkObjectMatrix
   - - 2288
     - asm
-    - func_801EF4F0
+    - renderFadeGouraudRing
   - - 2908
     - c
-    - dispatchStateByte1Table0
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic11303DispatchTables.c'
   - - 2976
     - asm
-    - func_801EF7A0
+    - callDispatchFlatLines
   - - 3140
     - asm
     - func_801EF844
@@ -98,19 +98,19 @@ segments:
     - '@behavior: Draws projected ring lines for steps below work byte 9, with state-dependent tint and semi-transparency, enclosed by draw-mode packets at ordering-table slot 5.'
   - - 4136
     - asm
-    - func_801EFC28
+    - callDispatchStarEdges
   - - 4256
     - asm
     - func_801EFCA0
   - - 4352
     - c
-    - incrementGlobalAt84B
-    - '@source: src/bof3/bmagic/incrementGlobalAt84B.c'
+    - incrementGlobalAt842
+    - '@source: src/bof3/bmagic/incrementGlobalAt842.c'
     - '@behavior: Reads the shared battle work pointer at 0x801EB4E0 and, only when that work record byte at offset 0xB equals 0x84, reads the scratchpad work-object pointer cell at 0x1F800044 once and increments its byte at offset 0x2 by one.'
   - - 4416
     - c
-    - incrementGlobalOnTwelve
-    - '@source: src/bof3/bmagic/incrementGlobalOnTwelve.c'
+    - incrementDecrementGlobalHelper2
+    - '@source: src/bof3/bmagic/incrementDecrementGlobalHelper2.c'
     - '@behavior: Increments scratchpad work byte 0xA modulo 256 and, when the stored byte equals 12, decrements shared battle work byte 0xB and calls the helper at 0x801E5988.'
   - - 4512
     - c
@@ -129,8 +129,8 @@ segments:
     - '@behavior: Increments work byte 9 modulo 256 and, at 0x31, stores 5 into shared battle work byte 0xB, reloads the scratchpad work pointer and increments byte 2.'
   - - 5656
     - c
-    - callGlobalByte
-    - '@source: src/bof3/bmagic/callGlobalByte.c'
+    - callCueSubstepAdvance
+    - '@source: src/bof3/bmagic/callCueSubstepAdvance.c'
     - '@behavior: If shared battle work byte 0xB equals 0x84, dispatches sound cue 0x103, then reads the scratchpad work pointer and increments byte 2.'
   - - 5740
     - asm
@@ -145,8 +145,8 @@ segments:
     - '@behavior: Sets draw mode, dispatches the handler indexed by work byte 2, and restores draw mode.'
   - - 7272
     - c
-    - decrementCountAdvanceZero
-    - '@source: src/bof3/bmagic/decrementCountAdvanceZero.c'
+    - decrementCountdownAdvanceStep
+    - '@source: src/bof3/bmagic/decrementCountdownAdvanceStep3.c'
     - '@behavior: Decrements work byte 9 and, when the stored byte becomes zero, reloads the scratchpad work pointer and increments byte 2.'
   - - 7348
     - c

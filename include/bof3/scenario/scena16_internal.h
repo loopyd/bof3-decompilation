@@ -128,7 +128,7 @@ u8   func_8019601C(void);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
-void func_801C1DF0(u32 arg0);
+void dispatchSceneHandler(u32 arg0);
 void func_801C601C(u32 arg0);
 void func_801C187C(s32 arg0);
 
@@ -142,16 +142,16 @@ void runSecondaryState2Controller(void);
 void stateWindowFadeIntro(void);
 void stateWindowFadeHold(void);
 void dispatchSecondaryState(void);
-void noopSecondaryState(void);
+void noopHandler(void);
 void finalizeSecondaryPath(void);
 void dispatchRecordCallback(void* record);
-s32  returnZero(void);
-void clampPaletteChannels(u32 intensity);
-s32  returnZero2(s32 x, s32 y);
-s32  returnZero3(s32 x, s32 y);
-void copyPaletteBlock(void);
+s32  noopStub(void);
+void mathPaletteChannels(u32 intensity);
+s32  noopStub2(s32 x, s32 y);
+s32  noopStub3(s32 x, s32 y);
+void copyPaletteSerial(void);
 void resetEffectBank(void);
-void noopRecordHandler(void);
+void noopHandler2(void);
 
 #define SCENA16_PALETTE_SRC        PSX_PTR(const volatile u16, 0x80033800u)
 #define SCENA16_PALETTE_DST        PSX_PTR(volatile u16, 0x80037800u)

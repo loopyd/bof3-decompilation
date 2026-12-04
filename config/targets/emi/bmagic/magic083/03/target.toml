@@ -10,15 +10,16 @@ load_address = 0x801EEC00
 sources = [
     "src/bof3/bmagic/callLocalEachReserved.c",
     "src/bof3/bmagic/renderRandomizedRateFinish.c",
-    "src/bof3/bmagic/replaceIsNotFour.c",
+    "src/bof3/bmagic/stateBattleKindReplace.c",
     "src/bof3/bmagic/renderRandomizedIntegrateMotion.c",
-    "src/bof3/bmagic/stateClearWorkBytes3.c",
-    "src/bof3/bmagic/stateGlobalCountdownCall3.c",
-    "src/bof3/bmagic/stateIncrementOnZero.c",
+    "src/bof3/bmagic/stateClearWorkHead8.c",
+    "src/bof3/bmagic/checkCountdownGlobalStep3.c",
+    "src/bof3/bmagic/stateGatedSubstepAdvance.c",
     "src/bof3/bmagic/resourceReserveFreeRecord5.c",
-    "src/bof3/bmagic/renderSteppingSixteenthTurn.c",
+    "src/bof3/bmagic/renderTranslucentQuadRing.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic083_03_symbols.c",
     "src/bof3/support/magic083_03_psyq.c",
     "src/bof3/bmagic/magic08303DispatchTables.c",
 ]

@@ -63,5 +63,5 @@ void renderLinePointsShade(
   line->r0 = shade;
   line->g0 = shade;
   line->b0 = 0;
-  func_8014E5A0(2, 0x10);
+  appendRenderPrim(2, 0x10);
 }

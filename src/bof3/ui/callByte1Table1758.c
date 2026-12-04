@@ -2,7 +2,7 @@
 
 /* This overlay's handler run starts at 0x801D1750 and holds nine in-image code
  * pointers, entries 0x801D0C5C through 0x801D1628, followed by the state byte at
- * 0x801D1774. The target's `textbin` row T_801D1750 places the whole run, so it is
+ * 0x801D1774. The target's `textbin` row frontendHandlerTable places the whole run, so it is
  * only referenced here. This dispatcher indexes it from 0x801D1758, its third
  * entry, so the reachable entries are 0x801D0C98 through 0x801D1628. */
 extern u8 D_801F294D; /* @source 0x801F294D @kind data */

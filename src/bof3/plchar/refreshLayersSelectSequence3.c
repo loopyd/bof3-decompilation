@@ -15,7 +15,7 @@ extern u8* D_1F800044;
  * through a plain `jal` with nothing set up in the argument registers, so it
  * takes no arguments, and this caller reads no result from $v0.
  */
-void func_801CF564(void);
+void claimLayerProbe(void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. Splat
  * binds the address through this target's generated undefined_funcs_auto.txt.
@@ -58,7 +58,7 @@ u32 func_8014D8D4(u8 arg0);
  */
 void refreshLayersSelectSequence3(
     void) {
-  func_801CF564();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xA] = 0xB;
   D_1F800044[3] = 1;

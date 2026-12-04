@@ -9,6 +9,7 @@ load_address = 0x801F2C00
 
 sources = []
 support_sources = [
+    "src/bof3/support/world00_area018_13_symbols.c",
     "src/bof3/support/area018_13_psyq.c",
     "src/bof3/world/stateBy9WorkNot2.c",
     "src/bof3/world/stateWorldRecordUnless.c",

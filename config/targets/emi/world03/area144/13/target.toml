@@ -8,10 +8,10 @@ splat = "config/targets/emi/world03/area144/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/stateMidpointPointThird.c",
+    "src/bof3/world/mathPointRowMidpoint.c",
     "src/bof3/world/stateStatusProgress23Gate.c",
     "src/bof3/world/stateHalfword0By3Shared.c",
-    "src/bof3/world/stateSixTableRecords.c",
+    "src/bof3/world/setupWorkRecordSeeds.c",
     "src/bof3/world/latchIntoBuildCue.c",
     "src/bof3/world/stateNoCallbackRan.c",
     "src/bof3/world/statePointersTailDerive.c",
@@ -21,12 +21,12 @@ sources = [
 support_sources = [
     "src/bof3/world/copyWorkIncrementWork.c",
     "src/bof3/world/claimStoreIndexLower.c",
-    "src/bof3/world/incrementWorkByte4.c",
+    "src/bof3/world/stateAdvanceDispatch42.c",
     "src/bof3/world/advanceHalfword0By3Shared.c",
     "src/bof3/world/area14413DispatchTables.c",
-    "src/bof3/world/incrementWorkByte3.c",
-    "src/bof3/world/incrementWorkByte23.c",
-    "src/bof3/world/incrementWorkByte1.c",
+    "src/bof3/world/stateAdvanceDispatch32.c",
+    "src/bof3/world/stateAdvanceDispatch22.c",
+    "src/bof3/world/stateAdvanceDispatch.c",
     "src/bof3/world/publishViewViewRecompute.c",
     "src/bof3/world/stateStatusUnlessGate.c",
     "src/bof3/support/area144_13_psyq.c",

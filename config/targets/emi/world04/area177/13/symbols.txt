@@ -1,6 +1,6 @@
-setupModuleQueueFront = 0x801F32D8;
+setupModuleQueueCue = 0x801F32D8;
 invokeHelperArg = 0x801F3328;
 copySharedXWork = 0x801F3348;
 selectStateMatchedArguments = 0x801F3378;
-func_801F33E4 = 0x801F33E4;
+requestContextOnceZone = 0x801F33E4;
 D_801F3474 = 0x801F3474;

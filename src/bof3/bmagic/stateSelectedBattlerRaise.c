@@ -12,7 +12,7 @@ extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
 extern u8 D_801EC336[]; /* @source 0x801EC336 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
-extern u32 func_801E590C(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
+extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
 extern u32 func_800AFB48(u8 *record); /* @source 0x800AFB48 @kind function */
 extern void func_800AF8F0(u8 *work); /* @source 0x800AF8F0 @kind function */
 
@@ -55,7 +55,7 @@ void stateSelectedBattlerRaise(void) {
   word3C = *(u32 *)&D_801EB4E0[0x3C];
   work[0xB] = 1;
   *(u32 *)&work[0x3C] = word3C;
-  slot = func_801E590C(1, 0x49);
+  slot = claimFreeActionSlot(1, 0x49);
   selector = D_80146374;
   if (selector < 3) {
     Magic00100QueuedRecordHead *src =

@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*callHandlerTable801[])(void); /* @source 0x801F1BF4 @kind data */
 
 /* Entry drawing routine of this overlay. */
-extern void func_801F030C(void);
+extern void renderScreenTintQuad(void);
 
 /* @source 0x801F0100
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 and
@@ -17,7 +17,7 @@ extern void func_801F030C(void);
  * of the five-entry handler table at 0x801F1BF4, which it calls with no
  * arguments. When the handler returns it reads the pointer cell again in a
  * second load; if the work-object byte at offset 0x0 and the byte at offset 0x2
- * are both non-zero it calls the overlay's drawing routine func_801F030C.
+ * are both non-zero it calls the overlay's drawing routine renderScreenTintQuad.
  * Reads no other state, stores nothing and returns nothing.
  * @status exact
  * @match 100.00
@@ -31,6 +31,6 @@ void callHandlerDrawActive(void) {
     callHandlerTable801[step_work[2]]();
     gate_work = g_battle_work;
     if (gate_work[0] != 0 && gate_work[2] != 0) {
-        func_801F030C();
+        renderScreenTintQuad();
     }
 }

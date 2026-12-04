@@ -7,7 +7,7 @@ typedef void (*Boss02513Handler)(void);
  * mode in $a0 and returns zero, so it is stored through the void slot type. */
 void refreshActivePartyBits(
     void);
-void setupFlaggedOwnersOne(void);
+void setupOwnerRecordBands(void);
 u32 raiseFlagsStartHook(u8 mode);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
@@ -26,7 +26,7 @@ extern Boss02513Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * 0x1F800044, starts the 0x800F0800 region through func_8014D5F0 and then
  * stamps the battle step byte 0x80146875 from the bits of D_801462ED) into
  * 0x801463A4, the setup routine
- * setupFlaggedOwnersOne (starts
+ * setupOwnerRecordBands (starts
  * the 0x801EB630 and 0x801EB748 owner records through func_800AC870 when bit
  * 0x1 or bit 0x2 of D_801462ED asks for one and closes each with
  * func_800AC844) into 0x801463A8, and the hook-mode dispatcher
@@ -46,6 +46,6 @@ extern Boss02513Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 void publishBattleHooks28(void) {
   D_801463A4 =
       refreshActivePartyBits;
-  D_801463A8 = setupFlaggedOwnersOne;
+  D_801463A8 = setupOwnerRecordBands;
   D_801463AC = (Boss02513Handler)raiseFlagsStartHook;
 }

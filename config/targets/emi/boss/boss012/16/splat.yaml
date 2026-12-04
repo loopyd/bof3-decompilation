@@ -27,33 +27,33 @@ segments:
   subsegments:
   - - 4
     - c
-    - callStateByte1Table2
-    - '@source: src/bof3/boss/callStateByte1Table2.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable3.c'
     - '@behavior: Overlay step dispatch on work-record byte 1: reads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 1, scales it by four and calls the entry of the handler run based at 0x800C1E74, so the handler''s result stays in the return register.'
   - - 72
     - asm
     - func_800C1848
   - - 180
     - c
-    - callByte2Table1ea4
-    - '@source: src/bof3/boss/callByte2Table1ea4.c'
+    - callSecondaryHandler
+    - '@source: src/bof3/boss/callSecondaryHandler3.c'
   - - 248
     - c
-    - callWorkByte3State
-    - '@source: src/bof3/boss/callWorkByte3State.c'
+    - callTertiaryHandler
+    - '@source: src/bof3/boss/callTertiaryHandler.c'
     - '@behavior: Overlay state dispatch on work-record byte 3: reads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 3, scales it by four and calls the entry of the handler run based at 0x800C1EBC, so the handler''s result stays in the return register.'
   - - 316
     - c
-    - setByte3OnHelper
-    - '@source: src/bof3/boss/setByte3OnHelper.c'
+    - stateSetWorkStep
+    - '@source: src/bof3/boss/stateSetWorkStep.c'
     - '@behavior: Entry 0 of the byte-3 handler run based at 0x800C1EBC: calls the shared main-program helper func_8014D978 with no arguments, keeps the low byte of its returned word and, while that byte is nonzero, writes 1 into the work-record byte at offset 3 read through the scratchpad pointer cell 0x1F800044. It writes nothing when that byte is zero, and the handler table types this entry as a void function of no arguments. The 0x18-byte frame only keeps the return address at 0x10 across the call.'
   - - 376
     - asm
     - func_800C1978
   - - 548
     - c
-    - renderFrameTwoBoss
-    - '@source: src/bof3/boss/renderFrameTwoBoss.c'
+    - renderCounterPairStep
+    - '@source: src/bof3/boss/renderCounterPairStep.c'
     - '@behavior: Overlay frame step, entry 2 of the byte-3 handler run based at 0x800C1EBC: reads the work-record pointer published at the scratchpad pointer cell 0x1F800044 and renders that record''s unsigned halfword at 0x20 twice, then advances the record''s word at 0x20 by two and writes 3 into that record''s byte at offset 3 when the advanced word equals 0x56.'
   - - 656
     - asm
@@ -65,25 +65,25 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1ECC handler table of this overlay, so the selected handler''s result stays in the return register.'
   - - 848
     - c
-    - noopHandler35
+    - noopHandler
   - - 856
     - c
-    - noopHandler36
+    - noopHandler2
   - - 864
     - c
-    - noopHandler37
+    - noopHandler3
   - - 872
     - c
     - publishBattleHooks6
   - - 928
     - c
-    - zeroResult7
+    - noopStub
   - - 936
     - c
     - setupModeFlagProgress
   - - 1024
     - c
-    - noopHandler38
+    - noopHandler4
   - - 1032
     - asm
     - func_800C1C08

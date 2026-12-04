@@ -14,7 +14,7 @@ extern u8* D_1F800044;
  * caller was lifted, so this caller takes its result as an unsigned byte, and
  * the name below is the one that callee's own lift establishes.
  */
-u8 checkAgainstMapCodes(
+u8 checkProjectedMapCodes(
     void);
 
 /* Layer refresh of this payload. The original calls it through a plain `jal`
@@ -23,7 +23,7 @@ u8 checkAgainstMapCodes(
  * all 89 instructions, to the refresh the two sibling step handlers of this
  * payload call.
  */
-void claimItBeyondReference(
+void claimLayerProbe(
     void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
@@ -68,16 +68,16 @@ void adjustNeighbourTestReads4(
     void) {
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (checkAgainstMapCodes() ==
+    if (checkProjectedMapCodes() ==
         0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (checkAgainstMapCodes() ==
+      if (checkProjectedMapCodes() ==
           0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }
     }
   }
-  claimItBeyondReference();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xB] = 0;
   D_1F800044[0xA] = 0xB;

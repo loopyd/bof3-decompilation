@@ -63,23 +63,23 @@ extern u8 D_801F0B88[];
  * position given by the second argument (x) and the third (y), taking the codes
  * from an 8-by-12 cell bank.
  * renderAsciiCellsPen stops
- * after eight cells, func_801EF590 after twelve, and
+ * after eight cells, renderAsciiCellsPen1 after twelve, and
  * renderStringPixelPen
  * draws the first glyph bank's eight-pixel cells.
  * renderTextRulePlaceholder takes the
  * two bytes of one value halfword as (low byte, high byte) and the row y.
- * func_801EFB00 is the decimal drawer of the same bank: it walks the five digit
+ * renderDecimalCellsPen is the decimal drawer of the same bank: it walks the five digit
  * places 10000 down to 1 of its first argument, which it keeps word-wide (the
  * andi 0xFFFF inside it is its own), suppressing leading zero digits and
  * advancing the pen by 0xC per place. */
 void renderAsciiCellsPen(
     u8 *text, s32 x, s32 y);
-void func_801EF590(u8 *text, s32 x, s32 y);
+void renderAsciiCellsPen1(u8 *text, s32 x, s32 y);
 void renderStringPixelPen(
     u8 *text, s32 x, s32 y);
 void renderTextRulePlaceholder(
     u8 code, u8 kind, s32 y);
-void func_801EFB00(u16 value, s32 x, s32 y);
+void renderDecimalCellsPen(u16 value, s32 x, s32 y);
 
 /* @source 0x801EF2DC
  * @behavior Result panel of the non-party battle target, the arm the exact
@@ -89,7 +89,7 @@ void func_801EFB00(u16 value, s32 x, s32 y);
  *           table at 0x801EB6A4 into one offset local and draws that row: its
  *           up-to-eight-cell name at the pen (0x70, 0x30) first, on both arms.
  *           With the row byte at +0xB set it then draws the row's two numbers
- *           through func_801EFB00 at (0x70, 0x64) and (0x70, 0x78) with the
+ *           through renderDecimalCellsPen at (0x70, 0x64) and (0x70, 0x78) with the
  *           "EXP" label between them at (0xB0, 0x64), the numbers coming from
  *           the halfwords at row offsets 0x12 and 0x10; with that byte clear it
  *           draws the one-glyph 0x5C placeholder cell D_801F0B88 in their place
@@ -123,17 +123,17 @@ void renderTargetNumbersRows(
   if (D_801EB6AF[index * 0x118] != 0) {
     renderAsciiCellsPen(
         &D_801EB6A4[index * 0x118], 0x70, 0x30);
-    func_801EFB00(*(u16 *)(D_801EB6B6 + index * 0x118), 0x70, 0x64);
-    func_801EF590(D_801F0B6C, 0xB0, 0x64);
-    func_801EFB00(*(u16 *)(D_801EB6B4 + index * 0x118), 0x70, 0x78);
+    renderDecimalCellsPen(*(u16 *)(D_801EB6B6 + index * 0x118), 0x70, 0x64);
+    renderAsciiCellsPen1(D_801F0B6C, 0xB0, 0x64);
+    renderDecimalCellsPen(*(u16 *)(D_801EB6B4 + index * 0x118), 0x70, 0x78);
   } else {
     renderAsciiCellsPen(
         &D_801EB6A4[index * 0x118], 0x70, 0x30);
-    func_801EF590(D_801F0B88, 0x9C, 0x64);
-    func_801EF590(D_801F0B6C, 0xB0, 0x64);
-    func_801EF590(D_801F0B88, 0x9C, 0x78);
+    renderAsciiCellsPen1(D_801F0B88, 0x9C, 0x64);
+    renderAsciiCellsPen1(D_801F0B6C, 0xB0, 0x64);
+    renderAsciiCellsPen1(D_801F0B88, 0x9C, 0x78);
   }
-  func_801EF590(D_801F0B70, 0xB0, 0x78);
+  renderAsciiCellsPen1(D_801F0B70, 0xB0, 0x78);
   renderStringPixelPen(
       D_801F0B74, 0x5A, 0x8A);
   value = *(u16 *)(D_801EB6C8 + index * 0x118);

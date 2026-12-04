@@ -27,10 +27,10 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - dispatchWorkByte1Pair
   - - 260
     - asm
-    - func_801EED04
+    - stateResetClaimSlots
   - - 608
     - c
     - forwardBattleIdleFlag
@@ -42,23 +42,23 @@ segments:
     - '@source: src/bof3/bmagic/magic12503DispatchTables.c'
   - - 772
     - asm
-    - func_801EEF04
+    - dispatchByte2DrawObject
   - - 1016
     - asm
-    - func_801EEFF8
+    - stateSeedLaunchMotion
   - - 1272
     - c
-    - decrementByteSubtractZero
-    - '@source: src/bof3/bmagic/decrementByteSubtractZero.c'
+    - stateCountdownOffsetPosition
+    - '@source: src/bof3/bmagic/stateCountdownOffsetPosition.c'
   - - 1352
     - asm
-    - func_801EF148
+    - decrementCountdownBattleRecord
   - - 1448
     - asm
     - renderWorkObjectMatrix
   - - 1624
     - asm
-    - func_801EF258
+    - renderTintCentreFan
   - - 2312
     - asm
     - renderWorkObjectVolume
@@ -74,8 +74,8 @@ segments:
     - '@behavior: Decrement byte 9; on zero copy the record triplet, seed tint and work fields, and advance byte 2.'
   - - 3424
     - c
-    - subtractSixtyFourRecords
-    - '@source: src/bof3/bmagic/subtractSixtyFourRecords.c'
+    - resourceClaimRecordBatch
+    - '@source: src/bof3/bmagic/resourceClaimRecordBatch.c'
     - '@behavior: Subtract work word 0x20 from 0x14; below 0x30 seed 64 records and advance work byte 2.'
   - - 3760
     - c
@@ -84,17 +84,17 @@ segments:
     - '@behavior: Decrement signed word 0x14 above 8; on odd frames count down byte 9, then decrement record byte 0xB and invoke 0x801E5988 on zero.'
   - - 3912
     - c
-    - callStateByte1Table05
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic12503DispatchTables.c'
   - - 3980
     - asm
-    - func_801EFB8C
+    - callDrawFanRing
   - - 4324
     - asm
-    - func_801EFCE4
+    - stateSeedSpiralMotion
   - - 4748
     - asm
-    - func_801EFE8C
+    - stateStepSpiralMotion
   - - 5064
     - c
     - renderTrianglesTintedTimes
@@ -102,7 +102,7 @@ segments:
     - '@behavior: Publish work byte 0xA as the radius and the signed work bytes 0x5D through 0x5F shifted left four as the rim tint, then emit eight translucent Gouraud triangles around work halfwords 0x2E and 0x30 from the phase-zero rim point at 0x1F800014 with centre colour 0xF0.'
   - - 5644
     - asm
-    - func_801F020C
+    - renderCentreQuadRing
   - - 6436
     - c
     - resourceReserveFreeRecord10
@@ -110,8 +110,8 @@ segments:
     - '@behavior: Reserves the first of 64 stride-0x78 records with bit 0 clear, sets the bit and returns its index or 0xFF.'
   - - 6536
     - c
-    - stateWorkBytes3
-    - '@source: src/bof3/bmagic/stateWorkBytes3.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead12.c'
   - - 6616
     - textbin
     - workByte1HandlerTable

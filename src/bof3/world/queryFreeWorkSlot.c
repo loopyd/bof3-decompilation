@@ -5,7 +5,7 @@
  * 16 records of 0x28-byte stride whose lead byte is the record's claim flag and
  * whose byte 1 selects the record's per-frame handler): it returns the address of
  * the first record whose lead byte reads zero, or zero when all 16 records are
- * claimed. Both callers, claimEveryFourthFrame and lowerMirrorEveryFourth, store the result in the
+ * claimed. Both callers, claimFixedSpawn and claimDescendSpawn, store the result in the
  * shared record cursor workRecordCursor, skip the rest of their frame when it is zero,
  * and otherwise pass it to func_80117864, which initialises that record and sets
  * its lead byte to 1. It reads only each record's lead byte, writes nothing,

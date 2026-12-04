@@ -30,55 +30,55 @@ segments:
   subsegments:
   - - 28
     - c
-    - callWorkByte1Handler16
-    - '@source: src/bof3/bmagic/callWorkByte1Handler16.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep19.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044, copies the six words of the code pointer table at 0x801EEC04 (0x801EEC94, 0x801EEEC0, 0x801EEF68, 0x801EF078, 0x801EF0C0, 0x801EF2A0) into its own 0x30-byte frame, and invokes the copy selected by the work byte at offset 0x1 of the work object with no arguments. It reads no other state and writes none.'
   - - 148
     - asm
-    - func_801EEC94
+    - setupEffectWork
   - - 704
     - asm
-    - func_801EEEC0
+    - mathByte9EffectSubmit
   - - 872
     - c
-    - stateCountersAdvanceByte1
-    - '@source: src/bof3/bmagic/stateCountersAdvanceByte1.c'
+    - stateCounterRecordAdvance
+    - '@source: src/bof3/bmagic/stateCounterRecordAdvance.c'
     - '@behavior: Handler at entry 2, zero-based, of the six-entry code pointer table at 0x801EEC04 that this overlay''s work-byte-1 dispatcher at 0x801EEC1C indexes. It reads the scratchpad work-object pointer cell at 0x1F800044 once per counter group and, for each of the record''s three counter bytes, re-reads the work object''s unsigned byte 0xA, scales it by the 12-byte record stride into a byte offset and increments the selected 0x80145BD6 record''s bytes 0x0, 0x1 and 0x2 with a byte-width read-modify-write. It then re-reads the cell, and the work object''s unsigned byte 9 with it, decrements that byte in the same byte-width form and tests the stored value against zero; only on zero it re-reads the cell and increments the object''s byte 1, advancing the handler index the dispatcher selects on. Leaf, 0x10-byte unused frame, no arguments and no return value.'
   - - 1144
     - c
-    - stateByte9Below2
-    - '@source: src/bof3/bmagic/stateByte9Below2.c'
+    - stateFlagCountdownAdvance
+    - '@source: src/bof3/bmagic/stateFlagCountdownAdvance2.c'
   - - 1216
     - asm
-    - func_801EF0C0
+    - stateCounterRecordExpire
   - - 1696
     - asm
-    - func_801EF2A0
+    - stateRaiseClearSlot
   - - 1776
     - asm
-    - func_801EF2F0
+    - mathClampRecordDelta
   - - 2068
     - asm
-    - func_801EF414
+    - renderWorkObjectMatrix
   - - 2244
     - c
-    - dispatchStateByte1Table0
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic06203DispatchTables.c'
   - - 2312
     - asm
-    - func_801EF508
+    - renderWorkObjectFrame
   - - 2440
     - c
-    - stateIncrementByteAdvance
-    - '@source: src/bof3/bmagic/stateIncrementByteAdvance.c'
+    - stateIncrementStepAdvance
+    - '@source: src/bof3/bmagic/stateIncrementStepAdvance.c'
     - '@behavior: Reads the scratchpad battle work pointer cell at 0x1F800044 once and increments the work object''s byte 9 with a byte-width add, then tests the truncated stored byte against 0x10 for equality; only on equality it re-reads the cell and increments byte 2, advancing the byte-0x2 step index the overlay''s 0x801EFBBC dispatcher selects on. Leaf, no frame, no arguments and no return value.'
   - - 2520
     - c
-    - stateIncrementBelowThree
-    - '@source: src/bof3/bmagic/stateIncrementBelowThree.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex6.c'
   - - 2588
     - asm
-    - func_801EF61C
+    - stateCountdownGlobalStep
   - - 2680
     - asm
     - func_801EF678
@@ -87,15 +87,15 @@ segments:
     - func_801EF934
   - - 4028
     - c
-    - dispatchStateByte2Table0
+    - callSubstepHandler
     - '@source: src/bof3/bmagic/magic06203DispatchTables.c'
   - - 4096
     - c
-    - mathByteDecrementZero
-    - '@source: src/bof3/bmagic/mathByteDecrementZero.c'
+    - stateCountdownAdvance
+    - '@source: src/bof3/bmagic/stateCountdownAdvance2.c'
   - - 4172
     - asm
-    - func_801EFC4C
+    - stateCountdownProjectPosition
   - - 4480
     - asm
     - func_801EFD80
@@ -104,16 +104,16 @@ segments:
     - func_801EFE74
   - - 4968
     - asm
-    - func_801EFF68
+    - stateRampWorkStage
   - - 5356
     - asm
-    - func_801F00EC
+    - stateProjectOrbitPosition
   - - 5740
     - asm
-    - func_801F026C
+    - renderFansOppositeDepths
   - - 7440
     - asm
-    - func_801F0910
+    - renderArgumentGreyCentre
   - - 8100
     - asm
     - func_801F0BA4

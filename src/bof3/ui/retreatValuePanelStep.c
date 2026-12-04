@@ -5,7 +5,7 @@
  *           sibling phase step func_801D4CF0: when the frame timer phaseTimer
  *           reads 4 it plays the main-exe sound cue 0x102 through the cue
  *           dispatcher func_8015DF18, emits the shop panel strip through this
- *           EMI's panel strip emitter drawShopPanelFrame with the fixed panel
+ *           EMI's panel strip emitter renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
  *           D_80144952 as the fifth argument, draws the sliding shop value
  *           panel through the value-panel emitter drawShopValuePanel at
@@ -33,7 +33,7 @@ void retreatValuePanelStep(void) {
   if (*timer == 4) {
     func_8015DF18(0x102);
   }
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   drawShopValuePanel(0x62 - *timer * 48, 0x4C, D_801E60F8, D_8018E260, 1);
   next = *timer - 1;
   *timer = next;

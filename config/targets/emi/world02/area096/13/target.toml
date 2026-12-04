@@ -12,8 +12,9 @@ sources = [
     "src/bof3/world/stateFixedPendingBump.c",
 ]
 support_sources = [
+    "src/bof3/support/world02_area096_13_symbols.c",
     "src/bof3/support/area096_13_psyq.c",
     "src/bof3/world/area09613DispatchTables.c",
-    "src/bof3/world/stateWorkWhen7Else7.c",
+    "src/bof3/world/stateToggleWorkByte82.c",
 ]
 psyq_source = "src/bof3/support/area096_13_psyq.c"

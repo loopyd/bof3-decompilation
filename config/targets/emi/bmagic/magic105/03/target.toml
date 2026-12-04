@@ -8,16 +8,17 @@ splat = "config/targets/emi/bmagic/magic105/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/stateSampleWordsBelow.c",
+    "src/bof3/bmagic/stateAccumulatePhasePosition.c",
     "src/bof3/bmagic/statePoseDirectionSetting.c",
     "src/bof3/bmagic/renderCountedClutPage.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic105_03_symbols.c",
     "src/bof3/bmagic/dispatchHelperPopActive.c",
     "src/bof3/support/magic105_03_psyq.c",
     "src/bof3/bmagic/reserveFreeRecordIndex.c",
     "src/bof3/bmagic/magic10503DispatchTables.c",
     "src/bof3/bmagic/copyTripletOffsetPair.c",
-    "src/bof3/bmagic/incrementWorkByteAdvance.c",
+    "src/bof3/bmagic/stateCounterLimitAdvance2.c",
 ]
 psyq_source = "src/bof3/support/magic105_03_psyq.c"

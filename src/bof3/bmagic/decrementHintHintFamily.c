@@ -31,7 +31,7 @@ extern void func_8016728C(u8 index, u8 family); /* @source 0x8016728C */
 /* @source 0x801EF1C0
  * @behavior Entry index 4 (the word at 0x801EEC14) of the eight-entry code
  *           pointer run at 0x801EEC04 that the overlay frame dispatcher
- *           func_801EEC24 copies to its stack and calls through the work
+ *           runEachActiveStep copies to its stack and calls through the work
  *           object's byte 1, so it runs as that stage handler. It reads the
  *           scratchpad work-object pointer cell at 0x1F800044 once and
  *           decrements work byte 9 at byte width (lbu / addiu -1 / sb); the

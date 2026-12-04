@@ -27,7 +27,7 @@ void renderObjectTintSprite(s32 semi_transparent) {
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, page, 0);
-  func_8014E5A0(D_1F800044[0x29], 0xC);
+  appendRenderPrim(D_1F800044[0x29], 0xC);
 
   sprt = (SPRT*)g_PrimCursor;
   SetSprt(sprt);
@@ -43,5 +43,5 @@ void renderObjectTintSprite(s32 semi_transparent) {
   sprt->b0 = D_1F800044[0x5F];
   SetShadeTex(sprt, 0);
   SetSemiTrans(sprt, semi_transparent & 0xFF);
-  func_8014E5A0(D_1F800044[0x29], 0x14);
+  appendRenderPrim(D_1F800044[0x29], 0x14);
 }

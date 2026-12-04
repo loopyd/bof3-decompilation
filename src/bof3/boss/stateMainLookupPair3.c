@@ -3,13 +3,13 @@
 /* Shared main-executable lookup helper. The sibling lift 0x800C28E0 passes the
  * same record id through this address-anchored prototype, and this target's
  * generated undefined_funcs_auto row binds the name, so the call keeps it. */
-void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Entry 1 of this overlay's local two-entry handler pair; the byte-2 dispatcher
  * callLocalPairBoss3 seeds the pair with
  * 0x800C2A40 then this address, and this body calls it directly. It has its own
  * source file in this family. */
-void copyTemplateHalfwordRefresh3(
+void copyTemplateRefresh3(
     void);
 
 /* Scratchpad work-record pointer cell: the battle code publishes the work
@@ -52,10 +52,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  */
 void stateMainLookupPair3(
     void) {
-  func_8014DD3C(0x30C);
+  applyMainLookupRecord(0x30C);
   g_battle_work[0x48] = 0;
   g_battle_work[0x24] = 0;
   FIELD_REF(s32, g_battle_work, 0x3C) = 0;
-  copyTemplateHalfwordRefresh3();
+  copyTemplateRefresh3();
   g_battle_work[2]++;
 }

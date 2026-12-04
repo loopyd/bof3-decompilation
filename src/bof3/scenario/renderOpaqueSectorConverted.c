@@ -8,7 +8,7 @@ extern s32 D_80143E6C;
 
 /* Primitive submit helper of the shared main executable: it takes the ordering
  * table slot and the primitive size as its two byte arguments. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the >> 12 products below. This body takes the 0x801783C8
@@ -48,7 +48,7 @@ typedef struct ScenarioSce15ef200ScreenPoint {
  * the primitive list the way this overlay's other emitters do, GetTPage(0, 1,
  * 0x2C0, 0x100) for the texture page, SetDrawMode installing that page on the
  * packet published at g_PrimCursor with dfe 0, dtd 1 and a zero fifth argument,
- * func_8014E5A0 queuing the 0xC-byte DR_MODE under OT slot 7, and func_801AFE18
+ * appendRenderPrim queuing the 0xC-byte DR_MODE under OT slot 7, and func_801AFE18
  * initialising the 0x20-byte sort scratch at sp+0x38. It then projects the
  * caller's three-word origin point through func_801AFF04 into the first screen
  * entry, copies the caller's signed halfword into both halves of the third
@@ -76,7 +76,7 @@ typedef struct ScenarioSce15ef200ScreenPoint {
  * red for bit 2, green for bit 1 and blue for bit 0, and its other two triplets
  * stay black, so the fan is lit only at the shared centre. Each packet is
  * appended under OT slot 7 with the 0x1C-byte POLY_G3 size through
- * func_8014E5A0.
+ * appendRenderPrim.
  *
  * Name evidence: the only in-image reference to 0x801D1218 is the `jal` at
  * 0x801D0C58 in the overlay entry func_801D0C04, which selects the run of work
@@ -91,7 +91,7 @@ typedef struct ScenarioSce15ef200ScreenPoint {
  * the sce15ef1 lift,
  * renderSectorConvertedExtent,
  * is exact. One `cmp` of the two 0x1FC-byte payload spans shows they differ in
- * exactly three words: the two OT-slot immediates of the func_8014E5A0 calls,
+ * exactly three words: the two OT-slot immediates of the appendRenderPrim calls,
  * 7 here against 2 there, and the SetSemiTrans argument, where this span's
  * `addu $a1, $zero, $zero` clears the semi-transparency bit that the sibling sets
  * with `addiu $a1, $zero, 0x1`. Every other word, including all `jal`
@@ -127,7 +127,7 @@ void renderOpaqueSectorConverted(
 
   tpage = GetTPage(0, 1, 0x2C0, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
   func_801AFE18(scratch);
   func_801AFF04(origin, &screen[0]);
   screen[2].y = extent;
@@ -168,6 +168,6 @@ void renderOpaqueSectorConverted(
     prim->g2 = 0;
     prim->b2 = 0;
     i++;
-    func_8014E5A0(7, 0x1C);
+    appendRenderPrim(7, 0x1C);
   } while (i < 0x20);
 }

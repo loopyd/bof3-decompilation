@@ -58,8 +58,8 @@ segments:
     - func_801F752C
   - - 2476
     - c
-    - clearWorkTableAt800
-    - '@source: src/bof3/scenario/clearWorkTableAt800.c'
+    - stateClearWorkTable128
+    - '@source: src/bof3/scenario/stateClearWorkTable1282.c'
     - '@behavior: Overlay init helper: clears the lead byte of each of the 0x80 entries of the 0x14-byte-stride work table at 0x800E4800, walking the table with an unsigned byte counter in a bottom-tested loop; it takes no arguments, returns nothing and reads no other state. Its 44 bytes are byte-identical to clearWorkTableAt800E4800ScenarioScena0100_801F7AB8 (0x801F7AB8 in emi/scenario/scena01/00).'
   - - 2520
     - asm
@@ -83,7 +83,7 @@ segments:
     - func_801F7920
   - - 3516
     - c
-    - noopInertSlot7
+    - noopHandler
   - - 3524
     - asm
     - func_801F79C4
@@ -120,7 +120,7 @@ segments:
     - '@behavior: Dispatches the SCENA15 per-frame handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044 before the frame is created, takes its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler table continuation at 0x801FE5B0 (entry 13 of the 27-entry handler run at 0x801FE57C; the 14 in-image entries run from 0x801F84CC to 0x801F9000). It reads no other state and writes none; the 0x18-byte frame only keeps $ra across the indirect call and the callee''s $v0 is discarded. The 0x801F6F38, 0x801F77F8 and 0x801F7AA8 dispatchers read the same work byte through the run''s earlier entries at 0x801FE57C, 0x801FE590 and 0x801FE5A0. No word inside this overlay stores this address; the in-image reference is the shared handler-pointer word 0x801C7EEC inside the data blob D_801C7C70 of the concurrently loaded etc/game overlay.'
   - - 6348
     - asm
-    - func_801F84CC
+    - stateMarkRecordsAdvance
   - - 6472
     - asm
     - func_801F8548
@@ -138,7 +138,7 @@ segments:
     - func_801F87B4
   - - 7160
     - asm
-    - func_801F87F8
+    - stateMarkRecordsAdvance2
   - - 7284
     - asm
     - func_801F8874
@@ -171,7 +171,7 @@ segments:
     - func_801F8F4C
   - - 9216
     - c
-    - callOverlayHelper8
+    - callWorkReset
   - - 9248
     - asm
     - func_801F9020
@@ -194,7 +194,7 @@ segments:
     - '@behavior: Dispatches one frame of the SCENA15 progress chain from the signed shared scenario-progress byte D_80146872: the byte is scaled by four and selects an entry of the overlay-local handler table at 0x801FE66C (entry 0 = 0x801F9CE8, entry 1 = 0x801F9CFC, entry 2 = 0x801FA998), and the selected entry is called with no arguments. It reads no state other than that byte and writes none; the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 12520
     - c
-    - stateProgressOne
+    - stateSeedState1
   - - 12540
     - asm
     - func_801F9CFC
@@ -211,7 +211,7 @@ segments:
     - '@behavior: Dispatches one frame of the SCENA15 second-level handler chain from the signed shared byte D_80146874: the byte is scaled by four and selects an entry of the overlay-local handler table at 0x801FE678 (entry 0 = 0x801FA9D4, entry 1 = 0x801FA9DC, entry 2 = 0x801FADFC, entry 3 = 0x801FAFA8, entry 4 = 0x801FB788, entry 5 = 0x801FC1D8, entry 6 = 0x801FCBAC), and the selected entry is called with no arguments. It reads no state other than that byte and writes none; the 0x18-byte frame only keeps $ra across the indirect call. This function is entry 2 of the outer table at 0x801FE66C that the signed byte D_80146872 indexes.'
   - - 15828
     - c
-    - noopInertSlot8
+    - noopHandler2
   - - 15836
     - asm
     - func_801FA9DC
@@ -295,10 +295,10 @@ segments:
     - func_801FE4CC
   - - 31008
     - asm
-    - func_801FE520
+    - stateArmEffect784Tail
   - - 31092
     - c
-    - noopInertSlot9
+    - noopHandler3
   - - 31100
     - textbin
     - func_801FE57C

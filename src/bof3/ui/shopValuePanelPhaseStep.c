@@ -5,7 +5,7 @@
  *           through the value-panel emitter drawShopValuePanel at x = phaseTimer * 48
  *           + 0x62 with the y constant 0x4C, the overlay flag byte D_801E60F8
  *           and the main-RAM byte D_8018E260 and the variant constant 1, emits
- *           the shop panel strip through drawShopPanelFrame with the fixed panel
+ *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
  *           D_80144952 as the fifth argument, then advances the frame timer
  *           phaseTimer by one and, when the advanced byte reaches 4, arms the UI
@@ -26,7 +26,7 @@ void valuePanelPhaseStep(void) {
    * same byte). */
   timer = &phaseTimer;
   drawShopValuePanel((*timer * 48) + 0x62, 0x4C, D_801E60F8, D_8018E260, 1);
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   next = *timer + 1;
   *timer = next;
   if (next == 4) {

@@ -24,7 +24,7 @@ void func_80178A18(MATRIX* arg0, VECTOR* arg1, VECTOR* arg2);
  * pointer both of its in-payload callers hand to 0x801F8170, so the records it
  * writes at +0x0C, +0x10 and +0x14 of each 16-byte slot are the work object's
  * words at 0x18 onward - exactly the four records that
- * renderTranslucentTrianglesFour
+ * renderTranslucentGouraudQuad
  * fans the two translucent Gouraud triangles over. The body arms one scratch
  * rotation matrix from the object's halfwords 0x5A and 0x5C, then walks four
  * corners in the plane of that matrix: the corner offsets are (0, 0), (x, y),

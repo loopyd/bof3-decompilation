@@ -49,7 +49,7 @@ void emitSemiTransSprite(
     s16 arg0, s16 arg1, u8 arg2);
 
 /* Local panel the last layer is followed by. */
-void appendTransformedPanel(s16 arg0, s16 arg1);
+void renderAnchorQuadPanel(s16 arg0, s16 arg1);
 
 /* Resident map probe returning the map byte under the given coordinates. */
 s32 func_80166CB0(s16 arg0, s16 arg1);
@@ -58,7 +58,7 @@ s32 func_80166CB0(s16 arg0, s16 arg1);
 u8 func_801B6610(s16 arg0, s16 arg1);
 
 /* Primitive append helper that reserves the given size on the cursor. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801F3B04
  * @behavior Returns immediately unless the shared byte 0x8014832E has any of
@@ -98,7 +98,7 @@ void renderMarkerLayersAppend(
               GetGraphType() == 1 ? 0x22c
                                   : (GetGraphType() == 2 ? 0x22c : 0x9c),
               0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   emitSemiTransSprite(
       (s16)arg0, (s16)arg1, 0);
 
@@ -157,6 +157,6 @@ void renderMarkerLayersAppend(
     emitSemiTransSprite(
         (s16)(arg0 + 0x30), (s16)(arg1 + 0x18), 3);
   }
-  appendTransformedPanel((s16)(arg0 + 0x18),
+  renderAnchorQuadPanel((s16)(arg0 + 0x18),
                                                     (s16)(arg1 + 0x18));
 }

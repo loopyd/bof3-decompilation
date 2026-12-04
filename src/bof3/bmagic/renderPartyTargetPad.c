@@ -29,7 +29,7 @@ void renderNameResultLabels(void);
 /* Result panel of a non-party battle target, a source of this same target: it
  * scales (selector - 3) by the 0x118-byte local panel record stride and, when
  * that row's byte at +0xB is set, draws the row's two numbers through
- * func_801EFB00, otherwise the 0x5C placeholder cells; both arms start with the
+ * renderDecimalCellsPen, otherwise the 0x5C placeholder cells; both arms start with the
  * row name through
  * renderAsciiCellsPen at the
  * same (0x70, 0x30) pen position this file's party arm uses. */

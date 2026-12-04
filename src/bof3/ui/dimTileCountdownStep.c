@@ -11,7 +11,7 @@ void dimTileCountdownStep(void) {
   volatile u8* p = &phaseTimer;
   u8 val;
 
-  appendDimTileB();
+  appendFullscreenDimTile2();
   val = *p - 1;
   *p = val;
   if (val == 0) {

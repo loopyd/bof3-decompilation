@@ -39,7 +39,7 @@ void emitSemiTransSprite(
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_8014E5A0(1, 0xc);
+  appendRenderPrim(1, 0xc);
 
   prim = (SPRT*)g_PrimCursor;
   SetSprt(prim);
@@ -54,5 +54,5 @@ void emitSemiTransSprite(
   prim->h = tableSpriteFrames[index + 1];
   prim->u0 = tableSpriteFrames[index + 2];
   prim->v0 = tableSpriteFrames[index + 3];
-  func_8014E5A0(1, 0x14);
+  appendRenderPrim(1, 0x14);
 }

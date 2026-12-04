@@ -1,6 +1,7 @@
 g_battle_work = 0x1F800044;
-func_801EEC14 = 0x801EEC14;
-func_801EEC80 = 0x801EEC80;
+dispatchWorkByte1Stamp = 0x801EEC14;
+stateModeQuadAdvance = 0x801EEC80;
 workSeedCountdownDraw = 0x801EEEAC;
-func_801EEF30 = 0x801EEF30;
-func_801EF008 = 0x801EF008;
+stateCountdownSwingRamp = 0x801EEF30;
+statePhaseSwingRamp = 0x801EF008;
+setupActionSlotPool = 0x801EF0F8;

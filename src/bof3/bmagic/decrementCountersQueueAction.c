@@ -20,7 +20,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
 extern void func_80196670(u8 value); /* @source 0x80196670 */
 extern void func_800AF814(u8 value); /* @source 0x800AF814 */
 extern u32 func_800AED5C(u32 first, u32 second); /* @source 0x800AED5C */
-extern u32 func_801E590C(u32 kind, u32 mode); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 kind, u32 mode); /* @source 0x801E590C */
 
 /* @source 0x801EF0B4
  * @behavior Subtract two from each leading byte of the stride-12 record selected
@@ -52,12 +52,12 @@ void decrementCountersQueueAction(void) {
             func_800AF814(D_80146384[0]);
             if (D_801463C0 == 0x2B) {
                 if ((u8)func_800AED5C(1, D_80146384[0]) != 0) {
-                    slot = (u8)func_801E590C(1, 0x48);
+                    slot = (u8)claimFreeActionSlot(1, 0x48);
                     offset = slot * 0x78u;
                     record = g_battle_work;
                     D_801EC334[offset] = 0;
                 } else {
-                    slot = (u8)func_801E590C(1, 0x48);
+                    slot = (u8)claimFreeActionSlot(1, 0x48);
                     offset = slot * 0x78u;
                     record = g_battle_work;
                     D_801EC334[offset] = 8;

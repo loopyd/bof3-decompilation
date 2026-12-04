@@ -19,7 +19,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared no-argument helper of the main executable. This target's map and its
  * generated undefined_funcs_auto.txt both bind 0x801E5988, and the sibling
  * lifts name the same address through the same prototype. */
-extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF454
  * @behavior Work byte 1 step handler of this overlay's work object, word 5 (the
@@ -54,6 +54,6 @@ void decrementMotionTintIs(
   *(s32 *)(work + 0x44) -= 0x1000;
   if (((s8 *)work)[0x5F] == -0x80) {
     D_801EB4E0[0xB]--;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

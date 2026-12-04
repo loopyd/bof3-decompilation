@@ -30,10 +30,10 @@ segments:
     - dispatchProgressHandler_scena19
   - - 64
     - c
-    - stateProgressOne3
+    - stateSeedState1
   - - 84
     - c
-    - stateProgressTwo2
+    - stateAdvanceProgress
   - - 104
     - c
     - callProgressHandler7
@@ -45,19 +45,19 @@ segments:
     - dispatchRecordCallback_scena19
   - - 336
     - c
-    - noopProgressSlot2
+    - noopHandler
   - - 344
     - c
-    - noopZeroResult4
+    - noopStub
   - - 352
     - c
-    - noopZeroResult5
+    - noopStub2
   - - 360
     - c
-    - stateResetWorkRecords2
+    - stateResetWorkRecords
   - - 436
     - c
-    - noopReturn_scena19
+    - noopHandler2
   - - 444
     - rodata
     - scena19HandlerTable

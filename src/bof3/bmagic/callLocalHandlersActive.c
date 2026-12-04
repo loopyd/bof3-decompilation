@@ -31,13 +31,13 @@ extern u32 D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * while the work object's byte 0x0B is non-zero and otherwise forwards the
  * shared battle byte at 0x80146384, raises bit 0x04 of the halfword at
  * 0x801462E8 and invokes 0x801E5988. */
-void func_801EECE4(void);
-void forwardBattleRaise(void);
+void setupRecordPoolSeed(void);
+void forwardBattleIdleFlag(void);
 
 /* Re-runs the selected work record's own step handler, taken from the overlay
  * handler run at 0x801EF9C0 by the record's byte 0x01; it reads the cell this
  * loop publishes. */
-extern void dispatchInlineByte1(void); /* @source 0x801EEEE0 @kind function */
+extern void callWorkStepTable(void); /* @source 0x801EEEE0 @kind function */
 
 /* @source 0x801EEC04
  * @behavior Entry of this overlay. It copies the two-word handler table
@@ -49,7 +49,7 @@ extern void dispatchInlineByte1(void); /* @source 0x801EEEE0 @kind function */
  *           saves the shared word at 0x801EB4E0, loads the record word at
  *           offset 0x1C, publishes the record address to the work-record
  *           pointer cell at 0x801F05F8, installs that word into 0x801EB4E0,
- *           calls dispatchInlineByte1 and
+ *           calls callWorkStepTable and
  *           restores 0x801EB4E0. The index is a byte, masked to eight bits for the
  *           bound test and for the stride, and the walk reads no other state.
  *           Both handlers are this payload's own addresses. No jal and no
@@ -61,7 +61,7 @@ extern void dispatchInlineByte1(void); /* @source 0x801EEEE0 @kind function */
  * @residual none
  */
 void callLocalHandlersActive(void) {
-  void (*handlers[2])(void) = {func_801EECE4, forwardBattleRaise};
+  void (*handlers[2])(void) = {setupRecordPoolSeed, forwardBattleIdleFlag};
   u8 index;
   u32 offset;
   u32 saved;
@@ -76,7 +76,7 @@ void callLocalHandlersActive(void) {
       word = *(u32 *)&stateRecordFlags5[offset + 0x1C];
       D_801F05F8 = &stateRecordFlags5[offset];
       D_801EB4E0 = word;
-      dispatchInlineByte1();
+      callWorkStepTable();
       D_801EB4E0 = saved;
     }
   }

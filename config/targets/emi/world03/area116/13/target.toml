@@ -9,18 +9,18 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateGateMoneyMoney.c",
-    "src/bof3/world/stateWorkSubmitRecord.c",
+    "src/bof3/world/stateClearByteSubmit5.c",
     "src/bof3/world/renderWorkCursorQuad.c",
-    "src/bof3/world/requestFrontSelectorContext.c",
-    "src/bof3/world/setupFrontendStateSecond.c",
-    "src/bof3/world/stateCursorDistanceAdvance.c",
+    "src/bof3/world/requestFrontSelectorSeed3.c",
+    "src/bof3/world/stateFrontendStartupSelect.c",
+    "src/bof3/world/stateStoreCursorDistance5.c",
 ]
 support_sources = [
     "src/bof3/support/area116_13_psyq.c",
     "src/bof3/world/area11613DispatchTables.c",
     "src/bof3/world/stateStatus4ModeGate.c",
     "src/bof3/world/setStatus4ModeIndex6.c",
-    "src/bof3/world/stateStatusHandlerGate.c",
+    "src/bof3/world/setHandlerIndex3Gate13.c",
     "src/bof3/world/setHandlerIndex5Gate2.c",
 ]
 psyq_source = "src/bof3/support/area116_13_psyq.c"

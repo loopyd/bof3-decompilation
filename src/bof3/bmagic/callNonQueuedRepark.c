@@ -82,7 +82,7 @@ extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
  * invokeBattlerStatusHelperThenSetGlobalWorkByteBToFFAndWorkByte2To6WhenNonZero
  * ElseWaitWhenRecordByte1IsSixElseClearQueuedSlotOrRunEnemyScriptThenSeedWork
  * Byte9AndAdvanceWorkByte2BmagicMagic00800_801F1474 records. */
-u8 func_801DB524(u8 arg0);
+u8 checkBattlerInactiveFlag4000(u8 arg0);
 
 /* Resource request helper of the main executable at 0x8014D6B8, outside this
  * overlay's image. The original completes its single argument with andi 0xFF,
@@ -99,7 +99,7 @@ void statePublishEnemyWork(u8 index, u8 scriptByte);
 /* Shared seed helper of the main executable at 0x800AFF98, outside this
  * overlay's image: its returned byte seeds work byte 9 in this body and in the
  * sibling lift above. */
-u8 func_800AFF98(void);
+u8 lookupParticipantByte(void);
 
 /* PsyQ libc random source at 0x8017E3D4, the address this body's jal word
  * encodes. The answer is truncated to its low three bits and tested against
@@ -118,7 +118,7 @@ extern int rand(void);
  *           word holds its address beyond those two table words, so those are
  *           its only incoming paths.
  *           Per frame it reads the shared battle byte 0x80146384 and passes it
- *           to the shared battler-status helper func_801DB524. When the byte
+ *           to the shared battler-status helper checkBattlerInactiveFlag4000. When the byte
  *           answer is non-zero, the 0xFF constant filling that test's branch
  *           delay slot, it stores 0xFF into byte 0xB of the shared battle work
  *           record reached through the pointer at 0x801EB4E0 and sets work
@@ -137,7 +137,7 @@ extern int rand(void);
  *           0x80145A54 and 0x80145A7C; for 3 and above (an enemy panel slot) it
  *           stores 0xFF into work byte 0x4B and runs statePublishEnemyWork with that
  *           byte as the enemy work index and 2 as the script byte. Both of
- *           those arms then seed work byte 9 from the byte func_800AFF98
+ *           those arms then seed work byte 9 from the byte lookupParticipantByte
  *           returns and add 1 to work byte 2 with a byte-width add, moving
  *           dispatch to the next entry of the run.
  *           The two selector arms carry that whole tail twice, so the helper
@@ -188,7 +188,7 @@ void callNonQueuedRepark(void) {
   u32 index;
 
   battle = &D_80146384;
-  if (func_801DB524(battle[0]) == 0) {
+  if (checkBattlerInactiveFlag4000(battle[0]) == 0) {
     selector = battle[0];
     if (selector < 3) {
       if (D_80145E91[selector * 0x140] == 6) {
@@ -204,7 +204,7 @@ void callNonQueuedRepark(void) {
         g_battle_work[0x4B] = 0xFF;
         statePublishEnemyWork(D_80146374, 2);
       }
-      g_battle_work[9] = func_800AFF98();
+      g_battle_work[9] = lookupParticipantByte();
       work = g_battle_work;
       next = work[2] + 1;
     } else {
@@ -222,7 +222,7 @@ void callNonQueuedRepark(void) {
         g_battle_work[0x4B] = 0xFF;
         statePublishEnemyWork(D_80146374, 2);
       }
-      g_battle_work[9] = func_800AFF98();
+      g_battle_work[9] = lookupParticipantByte();
       work = g_battle_work;
       next = work[2];
       next++;

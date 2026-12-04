@@ -68,8 +68,8 @@ extern u8 D_80145A7C[]; /* @source 0x80145A7C @kind table */
  * same byte-wide contract the exact sibling lift
  * clearRecordPoolBytes0To2AndWorkBytesBAnd9ThenQueueSlotPerEligibleEnemyAndParty
  * BattlerClearByte1SetBattlerByte4AndWorkPointerCountWorkByteBAdvanceWorkByte1
- * InvokeHelperAt100BmagicMagic06303_801EECF8 records as (u8)func_801DB524(x). */
-u8 func_801DB524(u8 arg0);
+ * InvokeHelperAt100BmagicMagic06303_801EECF8 records as (u8)checkBattlerInactiveFlag4000(x). */
+u8 checkBattlerInactiveFlag4000(u8 arg0);
 
 /* Resource request helper of the main executable at 0x8014D6B8, outside this
  * overlay's image. The original completes its single argument with andi 0xFF,
@@ -91,7 +91,7 @@ void statePublishEnemyWork(u8 index, u8 scriptByte); /* @source 0x801E257C @kind
  * addWord0CToWord34AndWord10ToWord38And4ToTintTripletThenDecrementWorkByte9And
  * OnZeroDecrementGlobalWorkByteBOrClearFlag20ResetWorkAdvanceWorkByte2
  * BmagicMagic01703_801EF460. */
-u8 func_800AFF98(void);
+u8 lookupParticipantByte(void);
 
 /* @source 0x801F1474
  * @behavior Entry 3 of the seven-entry handler run at 0x801EECAC (0x801F133C,
@@ -102,7 +102,7 @@ u8 func_800AFF98(void);
  *           func_8014D290 when work byte 0 is non-zero; no jal in this payload
  *           names this span, so that one table word is its only incoming path.
  *           Per frame it reads the shared battle byte 0x80146384 and passes it
- *           to the shared battler-status helper func_801DB524. When the byte
+ *           to the shared battler-status helper checkBattlerInactiveFlag4000. When the byte
  *           answer is non-zero, the 0xFF constant filling that test's branch
  *           delay slot, it stores 0xFF into byte 0xB of the shared battle work
  *           record reached through the pointer at 0x801EB4E0 and stores 6 into
@@ -121,7 +121,7 @@ u8 func_800AFF98(void);
  *           above (an enemy panel slot) it stores 0xFF into work byte 0x4B and
  *           runs statePublishEnemyWork with that byte as the enemy work index and 2 as
  *           the script byte. Both of those arms then seed countdown byte 9 from
- *           the byte func_800AFF98 returns and add 1 to work byte 2 with a
+ *           the byte lookupParticipantByte returns and add 1 to work byte 2 with a
  *           byte-width add, moving dispatch to the next entry of the run. The
  *           two selector arms carry that whole tail twice, so the helper call,
  *           the byte-9 seed and the increment appear in each, and only the final
@@ -162,7 +162,7 @@ void callNonQueuedScript(void) {
   u8 slot;
 
   battle = &D_80146384;
-  if (func_801DB524(battle[0]) == 0) {
+  if (checkBattlerInactiveFlag4000(battle[0]) == 0) {
     selector = battle[0];
     if (selector < 3) {
       if (D_80145E91[selector * 0x140] == 6) {
@@ -178,7 +178,7 @@ void callNonQueuedScript(void) {
         g_battle_work[0x4B] = 0xFF;
         statePublishEnemyWork(D_80146374, 2);
       }
-      g_battle_work[9] = func_800AFF98();
+      g_battle_work[9] = lookupParticipantByte();
       work = g_battle_work;
       next = work[2] + 1;
     }
@@ -196,7 +196,7 @@ void callNonQueuedScript(void) {
         g_battle_work[0x4B] = 0xFF;
         statePublishEnemyWork(D_80146374, 2);
       }
-      g_battle_work[9] = func_800AFF98();
+      g_battle_work[9] = lookupParticipantByte();
       work = g_battle_work;
       next = work[2] + 1;
     }

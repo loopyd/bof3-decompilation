@@ -9,7 +9,7 @@ void func_80196718(void* arg0);
 /* Shared overlay helper at 0x801E5988, lifted by invokeBmagicHelperMagic004.c
  * (emi/bmagic/magic004/03@0x801EFAD4) and invoked by several exact bmagic
  * handlers of this module. */
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* @source 0x801F0D34
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once
@@ -24,5 +24,5 @@ void func_801E5988(void);
  */
 void submitObjectInvokeHelper(void) {
   func_80196718(SPAD_PTR_SLOT(u8, 0x44u));
-  func_801E5988();
+  clearQueuedSlotBytes();
 }

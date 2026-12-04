@@ -135,7 +135,7 @@ extern void func_8015B5A8(u32 arg0, s32 arg1);
 /* @source 0x801FAE04
  * @behavior Overlay second-level state handler: it is the word stored at
  * 0x801FD1E4, entry 8 of the ten-word handler run at 0x801FD1C4 that
- * callSecondLevelState (0x801F886C) indexes with
+ * callStateByteHandler (0x801F886C) indexes with
  * the signed shared state byte D_80146874, so it runs while that byte reads 8;
  * that table word is the only image reference to this address and every exiting
  * arm clears D_80146874 itself. It switches on the shared sub-state byte

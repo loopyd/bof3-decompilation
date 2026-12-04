@@ -8,12 +8,13 @@ splat = "config/targets/emi/bmagic/magic116/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/stateAllActiveBytes.c",
+    "src/bof3/bmagic/clearActiveRecordFlags.c",
     "src/bof3/bmagic/copySavedPointerAll.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic116_03_symbols.c",
     "src/bof3/bmagic/activateUpFreeRecords.c",
-    "src/bof3/bmagic/callWorkByte1Handler28.c",
+    "src/bof3/bmagic/dispatchWorkStep32.c",
     "src/bof3/bmagic/queryFreeRecord.c",
     "src/bof3/bmagic/raiseHelperNoActive.c",
     "src/bof3/support/magic116_03_psyq.c",

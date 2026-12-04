@@ -125,10 +125,10 @@ extern s32 func_8019601C(void);
 /* Shared scenario handler dispatchers at 0x801C1E3C and 0x801C1DF0 of the main
  * executable: every phase arm runs one indexed handler of each through them.
  * @source 0x801C1E3C @kind function */
-extern void func_801C1E3C(u8 index);
+extern void runSceneHandler(u8 index); /* @source 0x801C1E3C @kind data */
 
 /* @source 0x801C1DF0 @kind function */
-extern void func_801C1DF0(u8 index);
+extern void dispatchSceneHandler(u8 index); /* @source 0x801C1DF0 @kind data */
 
 /* Shared front-end selection starter at 0x80161BBC of the main executable: the
  * world arm 0xBC starts selection 0x8F and selection 0x8B through it.
@@ -177,7 +177,7 @@ extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  * 0x0E of D_80146258 and switches on the low seven bits of the front-end phase
  * byte D_80145024 through the twelve-word absolute jump table at 0x801F6C3C
  * (phases 8, 13, 16 and 17 dispatch handlers 0, 1, 2 and 4 through
- * func_801C1E3C followed by func_801C1DF0 with ids 3, 3, 3 and 9), and state
+ * runSceneHandler followed by dispatchSceneHandler with ids 3, 3, 3 and 9), and state
  * 0x0A allocates a front-end record index and seeds that record. World 0x86
  * probes flag 0x2F and requires D_80145EC4 to be at most 0x2FFFFF, then sets
  * that flag through func_8015B580, runs func_8015C088 and clears
@@ -314,8 +314,8 @@ void statePendingWorldSetup(void) {
       case 7:
         break;
       case 8:
-        func_801C1E3C(1);
-        func_801C1DF0(3);
+        runSceneHandler(1);
+        dispatchSceneHandler(3);
         break;
       case 9:
         break;
@@ -326,20 +326,20 @@ void statePendingWorldSetup(void) {
       case 12:
         break;
       case 13:
-        func_801C1E3C(0);
-        func_801C1DF0(3);
+        runSceneHandler(0);
+        dispatchSceneHandler(3);
         break;
       case 14:
         break;
       case 15:
         break;
       case 16:
-        func_801C1E3C(2);
-        func_801C1DF0(3);
+        runSceneHandler(2);
+        dispatchSceneHandler(3);
         break;
       case 17:
-        func_801C1E3C(4);
-        func_801C1DF0(9);
+        runSceneHandler(4);
+        dispatchSceneHandler(9);
         break;
       case 18:
         break;
@@ -410,7 +410,7 @@ void statePendingWorldSetup(void) {
     case 0:
       break;
     case 1:
-      func_801C1E3C(3);
+      runSceneHandler(3);
       break;
     case 2:
       func_80154FD8(0x200);
@@ -483,9 +483,9 @@ void statePendingWorldSetup(void) {
       D_80149333 = 2;
       break;
     case 5:
-      func_801C1E3C(2);
-      func_801C1E3C(3);
-      func_801C1DF0(8);
+      runSceneHandler(2);
+      runSceneHandler(3);
+      dispatchSceneHandler(8);
       break;
     case 6:
       D_8014832E = 0x1F;

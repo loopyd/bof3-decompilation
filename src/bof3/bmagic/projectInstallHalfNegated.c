@@ -41,7 +41,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           $ra at 0x4C and $s0 at 0x48 across the matrix calls. Both in-payload
  *           call sites pass no arguments and pair it with PopMatrix: 0x801F0D10
  *           in the work byte 2 dispatch above and 0x801F0424 in the unlifted
- *           handler func_801F0334. No payload jal or table word publishes its
+ *           handler dispatchStepDrawFan. No payload jal or table word publishes its
  *           address, and the 0xCC-byte span ends at the next subsegment,
  *           0x801F131C.
  * @status exact

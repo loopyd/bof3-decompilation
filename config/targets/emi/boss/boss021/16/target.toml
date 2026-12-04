@@ -8,23 +8,23 @@ splat = "config/targets/emi/boss/boss021/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = [
-    "src/bof3/boss/callStateByte1Table524.c",
-    "src/bof3/boss/callStateByte2Table6.c",
-    "src/bof3/boss/callStateByte1Table521.c",
+    "src/bof3/boss/callWorkStepTable7.c",
+    "src/bof3/boss/callSecondaryHandler6.c",
+    "src/bof3/boss/callWorkStepTable24.c",
 ]
 support_sources = [
     "src/bof3/boss/publishBattleHooks16.c",
     "src/bof3/boss/callIndexedHandler14.c",
     "src/bof3/boss/publishNoopStepData.c",
     "src/bof3/boss/publishWorkStepHandler2.c",
-    "src/bof3/boss/noopHandler148.c",
-    "src/bof3/boss/noopHandler147.c",
-    "src/bof3/boss/noopHandler59.c",
-    "src/bof3/boss/noopHandler58.c",
-    "src/bof3/boss/noopHandler146.c",
+    "src/bof3/boss/noopHandler52.c",
+    "src/bof3/boss/noopHandler46.c",
+    "src/bof3/boss/noopHandler38.c",
+    "src/bof3/boss/noopHandler215.c",
+    "src/bof3/boss/noopHandler30.c",
     "src/bof3/boss/callIndexedHandler23.c",
     "src/bof3/boss/setupTupleFlagProgress.c",
-    "src/bof3/boss/clearBossStateByte2.c",
+    "src/bof3/boss/clearBattleState.c",
     "src/bof3/support/boss021_16_psyq.c",
     "src/bof3/boss/publishOwnerRequestOwner.c",
 ]

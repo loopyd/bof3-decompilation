@@ -13,7 +13,7 @@ extern u8 D_8014691C[];
 extern u8 D_80144FC4[];
 
 extern void func_801A4AA8(void);
-extern void func_8014DD3C(u16 entry);
+extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
 extern s16  func_8015477C(s32 x, s32 y);
 extern void func_801A4990(const volatile u8* data);
 extern void func_801A4BC0(s16 x, s16 y, u32 size);
@@ -93,7 +93,7 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
   ENTITY_ENTRY_DATA = (u16)(((u32)spawn[1] << 8) | spawn[2]);
 
   func_801A4AA8();
-  func_8014DD3C(ENTITY_ENTRY_DATA);
+  applyMainLookupRecord(ENTITY_ENTRY_DATA);
 
   g_game_work->flags_00 = 1;
 

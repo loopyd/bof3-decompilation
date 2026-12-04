@@ -56,7 +56,7 @@ void renderIndexedSprite(
 /* Overlay panel this target still provides at 0x801F3F04 as an asm sibling: it
  * pushes a matrix, rotates the absolute pair and appends one transformed G4
  * panel. */
-void func_801F3F04(s16 arg0, s16 arg1);
+void renderAnchorQuadPanel(s16 arg0, s16 arg1);
 
 /* Resident map probe returning the map code under the given coordinates. */
 s32 func_80166CB0(s16 arg0, s16 arg1);
@@ -65,7 +65,7 @@ s32 func_80166CB0(s16 arg0, s16 arg1);
 u8 func_801B6610(s16 arg0, s16 arg1);
 
 /* Resident primitive append helper reserving the given size. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Resident graph-type selector. */
 s32 GetGraphType(void);
@@ -118,7 +118,7 @@ void renderMarkerLayers(
               GetGraphType() == 1 ? 0x22c
                                   : (GetGraphType() == 2 ? 0x22c : 0x9c),
               0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   renderIndexedSprite(
       (s16)arg0, (s16)arg1, 0);
 
@@ -177,5 +177,5 @@ void renderMarkerLayers(
     renderIndexedSprite(
         (s16)(arg0 + 0x30), (s16)(arg1 + 0x18), 3);
   }
-  func_801F3F04((s16)(arg0 + 0x18), (s16)(arg1 + 0x18));
+  renderAnchorQuadPanel((s16)(arg0 + 0x18), (s16)(arg1 + 0x18));
 }

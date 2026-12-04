@@ -1,7 +1,7 @@
 func_801F2C04 = 0x801F2C04;
-stateGateThree3 = 0x801F2C88;
-stateGateFive3 = 0x801F2CB8;
+setHandlerIndex3Gate = 0x801F2C88;
+setHandlerIndex5Gate = 0x801F2CB8;
 stateStatus24ModeGate = 0x801F2CE8;
 stateStatus24ModeClone = 0x801F2D2C;
-setupFrontendStateTwo = 0x801F2D70;
+setupFrontendStateRow = 0x801F2D70;
 D_801F2DA8 = 0x801F2DA8;

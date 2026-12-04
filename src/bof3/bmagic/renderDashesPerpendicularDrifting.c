@@ -57,7 +57,7 @@ void func_8017AA80(void *primitive);
 /* @source 0x801F06E8
  * @behavior Draw routine of the MAGIC121 work object, reached by the three
  *   calls at 0x801EEFDC, 0x801EEFFC and 0x801EF01C inside this overlay's
- *   per-frame function func_801EEEAC, each with one work byte as the count:
+ *   per-frame function stateFrameDispatchDraw, each with one work byte as the count:
  *   4 - work[0x5D], work[0x5F] + 8 and 0xC - work[0x5E].
  *   It picks the draw-mode tpage value by battle kind (0xA5 for kinds 1 and 2,
  *   0x35 otherwise), queues a 0xC-byte draw-mode packet with

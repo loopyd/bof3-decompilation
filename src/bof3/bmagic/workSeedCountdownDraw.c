@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * subsegment, which owns the symbol. It multiplies its argument into the sprite
  * channel offsets it emits (mult of the argument, then sra 12), so this call
  * passes one signed word. */
-void func_801EF0F8(s32 arg0);
+void setupActionSlotPool(s32 arg0);
 
 /* @source 0x801EEEAC
  * @behavior Step 1 of this overlay's four-word step run at 0x801EEC04, whose
@@ -53,5 +53,5 @@ void workSeedCountdownDraw(
     g_battle_work[0xA] = 0x40;
   }
   drawWork = g_battle_work;
-  func_801EF0F8(*(s32 *)(drawWork + 0x64));
+  setupActionSlotPool(*(s32 *)(drawWork + 0x64));
 }

@@ -30,8 +30,8 @@ segments:
     - D_800C1804
   - - 32
     - c
-    - callStateByte1Table1
-    - '@source: src/bof3/boss/callStateByte1Table1.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable.c'
     - '@behavior: Overlay step dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of this payload handler run based at 0x800C1DA0 with no arguments, leaving the selected handler return value untouched. The original bounds nothing before the scaled table load and the delay slots after the index byte and after the table load stay nops. The 0x18-byte frame only keeps $ra at 0x10 across the indirect call. No jal and no payload word names 0x800C1820, so the overlay loader steps it.'
   - - 100
     - c
@@ -40,22 +40,22 @@ segments:
     - '@behavior: Step-0 setup of this overlay work state machine: publishes this payload data row pointer 0x800C1D78 into +0xEC of the current enemy work record from 0x801EB4E8, the byte dispatcher 0x800C18BC into +0xE4 and the in-row flag-byte pointer 0x800C1D90 into +0xE8, then stores 2 into the state byte at +1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.'
   - - 188
     - c
-    - callIndexedTable1dd0
-    - '@source: src/bof3/boss/callIndexedTable1dd0.c'
+    - callIndexedHandler
+    - '@source: src/bof3/boss/callIndexedHandler13.c'
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1DD0 handler run inside this payload''s data row 0x800C1D78, so the selected handler''s result stays in the return register; the 0x18-byte frame only keeps $ra at 0x10 across the indirect call. No jal and no payload word names it: the only in-payload reference is the address the step-setup publisher 0x800C1864 stores into +0xE4 of the current enemy work record.'
   - - 244
     - c
-    - noopHandler22
+    - noopHandler
   - - 252
     - c
-    - noopHandler23
+    - noopHandler2
   - - 260
     - c
-    - noopHandler24
+    - noopHandler3
   - - 268
     - c
-    - callByte1Table1ddc
-    - '@source: src/bof3/boss/callByte1Table1ddc.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/boss/callWorkStepTable2.c'
   - - 336
     - c
     - publishStepDataClear
@@ -63,18 +63,18 @@ segments:
     - '@behavior: Step setup, entry 0 of the twelve-word handler run 0x800C1DDC: publishes this payload data row pointer 0x800C1D84 into +0xEC of the current enemy work record from 0x801EB4E8, the next step dispatcher 0x800C19B4 into +0xE4 and the in-row pointer 0x800C1D98 into +0xE8, clears byte +8 of the work record published at the scratchpad pointer cell 0x1F800044, stores 2 into that record byte +1 and calls func_8014D978.'
   - - 436
     - c
-    - callThreeWordRun
-    - '@source: src/bof3/boss/callThreeWordRun.c'
+    - callIndexedRecordClear
+    - '@source: src/bof3/boss/callIndexedRecordClear.c'
     - '@behavior: Index-argument overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the three-word handler run based at 0x800C1E0C, the tail of this payload 0x800C1D78 data row holding the inert handler 0x800C19EC, the record-halfword clear 0x800C19F4 and the inert handler 0x800C1A04, so the selected handler result stays in the return register. The original bounds nothing before the scaled table load, and the slots after the index shift and after the table load stay nops. It reads no state and writes none; the 0x18-byte frame only keeps $ra at 0x10 across the indirect call. No jal in this payload names 0x800C19B4, and its address appears only in the step-setup publisher 0x800C1950, which stores it into +0xE4 of the current enemy work record.'
   - - 492
     - c
-    - noopHandler25
+    - noopHandler4
   - - 500
     - c
-    - stateHalfwordFourBoss
+    - stateClearRecordHalfword
   - - 516
     - c
-    - noopHandler26
+    - noopHandler5
   - - 524
     - c
     - publishBattleHooks13
@@ -90,7 +90,7 @@ segments:
     - '@behavior: Battle-flag state switch and first member of this overlay hook trio: loads the shared battle flag byte 0x80146328 once and tests bit 0x1; while the bit is set it stores the mode byte 6 into 0x80146255, 6 into 0x80146874 and 0x32 into the step byte 0x80146875, and otherwise it stores 2 into 0x80146255, writes the loaded value with bit 0x8 raised back to 0x80146328, clears the effect-bank byte 0x8014832E, advances 0x80146875 by one and stores 4 into the selection index 0x80145029; both paths then run initModeTuple530.'
   - - 1360
     - c
-    - callArgZeroOne
+    - stateClearOwnerFlag
   - - 1400
     - textbin
     - D_800C1D78

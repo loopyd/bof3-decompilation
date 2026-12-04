@@ -5,7 +5,7 @@
  *           0x8014932A, stores the constant 2 into the area status byte at
  *           0x80149333, then writes counter2 back advanced by 0x02. The
  *           read-first order and the two cells are the same pair the adjacent
- *           retreatCounter2By10 uses at 0x801F2D78
+ *           stateCounterRetreat0a uses at 0x801F2D78
  *           with the immediate negated (-0x0A), and its declare-only header
  *           include/bof3/world/area13113_internal.h names both cells, so the
  *           immediate and the cell roles come from that same-target sibling.

@@ -18,7 +18,7 @@
  * halfsize pulses by `|0x0F - (frame counter & 0x1F)|` around the projected
  * scratch halfwords at `0x34`/`0x38` scaled by `>> 9` and biased by `-0x3FC0`;
  * it closes with `func_80155560(layer | 0xBB509100, prim, 1)` and reserves the
- * primitive through `func_8014E5A0(4, 0x28)`. Finally it walks a
+ * primitive through `appendRenderPrim(4, 0x28)`. Finally it walks a
  * `(2 - layer) * 4 + 1` by `(2 - layer) * 4` grid: for each cell it looks the
  * two scratch halfwords at `0x36`/`0x3A` biased by `- 2 + layer` plus the cell
  * column/row up in the shared 0x801559AC lookup, and, when that returns a
@@ -131,7 +131,7 @@ void renderTexturedPanelGrid(void) {
                 &flag);
 
   func_80155560(layer | 0xbb509100u, (void*)primitive, 1);
-  func_8014E5A0(4, 0x28);
+  appendRenderPrim(4, 0x28);
 
   span = (2 - layer) * 4;
   for (row = 0; row <= span; row++) {

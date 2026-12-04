@@ -8,15 +8,21 @@ from pathlib import Path
 import re
 
 from harness.domain.symbols import map_path
+from harness.naming.schema import size_words, is_raw_name, position_spelling
+from harness.domain.layout import parse_splat_layout
+import yaml
 from harness.domain.manifests import TargetManifest
 from harness.domain.splat_evidence import boundary_kind_evidence
 
 _RAW_FUNCTION = re.compile(r"func_(?P<address>[0-9A-F]{8})")
 _RAW_DATA = re.compile(r"D_(?P<address>[0-9A-F]{8})(?:_[A-Za-z0-9_]+)?")
 _MAP_ROW = re.compile(r"(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*0x[0-9A-Fa-f]+;")
-_SEMANTIC_FILE = re.compile(
-    r"[a-z][A-Za-z0-9]*(?:_(?:[a-z][a-z0-9]*_)?[0-9A-F]{8})?\.c"
-)
+# A semantic source filename is camelCase with no other token: no target marker,
+# no address suffix and no underscore. Identity lives in the map row, the Splat
+# row and the metadata, so an address in the name is debt, not identity.
+_SEMANTIC_FILE = re.compile(r"[a-z][A-Za-z0-9]*\.c")
+# A spelling that carries its own address, raw or semantic, is not a name.
+_ADDRESS_SUFFIX = re.compile(r"_[0-9A-F]{8}$")
 _BASELINE = Path("config/symbol-naming-baseline.json")
 
 
@@ -26,6 +32,10 @@ class NamingDebt:
     invalid_semantic_files: frozenset[str]
     raw_functions: frozenset[str]
     raw_data: frozenset[str]
+    # A spelling that claims a position by word or Roman numeral is not a name;
+    # it carries no licence at all, so it keeps its own category.
+    ordinal_names: frozenset[str] = frozenset()
+    size_word_symbols: frozenset[str] = frozenset()
 
     def to_rows(self) -> dict[str, list[str]]:
         return {
@@ -33,6 +43,8 @@ class NamingDebt:
             "invalid_semantic_files": sorted(self.invalid_semantic_files),
             "raw_functions": sorted(self.raw_functions),
             "raw_data": sorted(self.raw_data),
+            "ordinal_names": sorted(self.ordinal_names),
+            "size_word_symbols": sorted(self.size_word_symbols),
         }
 
 
@@ -58,18 +70,22 @@ def collect_naming_debt(root: Path, manifests: dict[str, TargetManifest]) -> Nam
         relative = path.relative_to(root).as_posix()
         if _RAW_FUNCTION.fullmatch(path.stem):
             raw_function_files.add(relative)
-        elif (
-            path.parent != root / "src" / "bof3" / "support"
-            and not _SEMANTIC_FILE.fullmatch(path.name)
+        elif path.parent != root / "src" / "bof3" / "support" and (
+            not _SEMANTIC_FILE.fullmatch(path.name)
+            or position_spelling(path.stem) is not None
+            or bool(size_words(path.stem))
         ):
             invalid_semantic_files.add(relative)
 
     raw_functions, raw_data = collect_symbol_debt(root, manifests)
+    ordinal_names = collect_ordinal_debt(root, manifests)
     return NamingDebt(
         frozenset(raw_function_files),
         frozenset(invalid_semantic_files),
         raw_functions,
         raw_data,
+        frozenset(ordinal_names),
+        frozenset(collect_size_word_debt(root, manifests)),
     )
 
 
@@ -88,7 +104,10 @@ def collect_symbol_debt(
             row = f"{target}:{name}"
             kind = classify_raw_symbol(name)
             if kind is None:
-                continue
+                if _ADDRESS_SUFFIX.search(name):
+                    kind = "function"
+                else:
+                    continue
             # Evidence beats spelling.  A raw row whose own Splat listing proves
             # the other kind is booked under the proven kind, so data ranges stop
             # being routed and counted as function naming debt (and vice versa).
@@ -106,6 +125,58 @@ def collect_symbol_debt(
                 raw_data.add(row)
 
     return frozenset(raw_functions), frozenset(raw_data)
+
+
+def collect_size_word_debt(
+    root: Path, manifests: dict[str, TargetManifest]
+) -> set[str]:
+    """Inventory width words in map symbols and reviewed layout labels."""
+    rows: set[str] = set()
+    for target, manifest in sorted(manifests.items()):
+        path = map_path(root, target)
+        names = (
+            {
+                match.group("name")
+                for match in _MAP_ROW.finditer(path.read_text(encoding="utf-8"))
+            }
+            if path.is_file()
+            else set()
+        )
+        try:
+            layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
+        except (OSError, ValueError, yaml.YAMLError):
+            layout = None
+        if layout is not None:
+            names.update(
+                boundary.name
+                for boundary in layout.boundaries
+                if boundary.name and boundary.kind != "bin"
+            )
+        rows.update(f"{target}:{name}" for name in names if size_words(name))
+    shared = root / "config/targets/shared/symbols.txt"
+    if shared.is_file():
+        rows.update(
+            f"shared:{match.group('name')}"
+            for match in _MAP_ROW.finditer(shared.read_text(encoding="utf-8"))
+            if size_words(match.group("name"))
+        )
+    return rows
+
+
+def collect_ordinal_debt(root: Path, manifests: dict[str, TargetManifest]) -> set[str]:
+    """Collect map spellings that claim a position by word or Roman numeral."""
+    rows: set[str] = set()
+    for target in sorted(manifests):
+        path = map_path(root, target)
+        if not path.is_file():
+            continue
+        for match in _MAP_ROW.finditer(path.read_text(encoding="utf-8")):
+            name = match.group("name")
+            if is_raw_name(name):
+                continue
+            if position_spelling(name) is not None:
+                rows.add(f"{target}:{name}")
+    return rows
 
 
 def load_naming_baseline(root: Path) -> dict[str, set[str]]:

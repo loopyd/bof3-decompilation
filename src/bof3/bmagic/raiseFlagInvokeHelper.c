@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Shared battle global halfword at 0x801462E8. It sits outside this overlay
  * image, which the generated undefined_syms_auto.txt row of this target already
@@ -10,14 +10,14 @@ extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF02C
  * @behavior Entry 1 of the two-entry local handler pair built by
- *           callByte1Publish
+ *           callPoolRecordStep
  *           in its own frame. It reads the scratchpad work-object pointer cell
  *           at 0x1F800044 once, loads the work object's word 0x08 and masks it
  *           with 0xFF00FF00, which keeps its bytes 0x8 and 0xA and ignores bytes
  *           0x9 and 0xB. When both tested bytes are zero it raises bit 0x4 of the
  *           shared battle global halfword at 0x801462E8 (unsigned halfword load,
  *           ori and halfword store) and then invokes the shared helper
- *           func_801E5988; otherwise it returns without touching either. It takes
+ *           clearQueuedSlotBytes; otherwise it returns without touching either. It takes
  *           no arguments, returns nothing and writes no other state, and its
  *           0x18-byte frame only keeps $ra at 0x10 across that call. The pointer
  *           cell load and the mask's lui are scheduled ahead of the frame's store
@@ -49,6 +49,6 @@ void raiseFlagInvokeHelper(void) {
     u16 *flags = &D_801462E8;
 
     *flags |= 4;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

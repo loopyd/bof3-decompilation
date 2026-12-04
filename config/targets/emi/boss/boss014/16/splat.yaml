@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - callByte1Table1b44
-    - '@source: src/bof3/boss/callByte1Table1b44.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable4.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: it loads the work-record pointer from the scratchpad pointer cell 0x1F800044, takes that record byte at offset 1, scales it by four and calls the handler selected from the twelve-word 0x800C1B44 code pointer run, so the selected handler result stays in the return register'
   - - 72
     - asm
@@ -40,17 +40,17 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: it masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1B74 handler table, so the selected handler''s result stays in the return register'
   - - 216
     - c
-    - noopHandler42
+    - noopHandler
   - - 224
     - c
-    - noopHandler89
+    - noopHandler2
   - - 232
     - c
-    - noopHandler44
+    - noopHandler3
   - - 240
     - c
-    - callStateByte1Table3
-    - '@source: src/bof3/boss/callStateByte1Table3.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/boss/callWorkStepTable22.c'
     - '@behavior: Overlay state dispatch on work-record byte 1 against the entry table at 0x800C1B80: it loads the work-record pointer from the scratchpad pointer cell 0x1F800044, takes that record byte at offset 1, scales it by four and calls the handler selected from the twelve-word 0x800C1B80 code pointer run whose first entry is the overlay entry point 0x800C1934, so the selected handler result stays in the return register'
   - - 308
     - asm
@@ -60,33 +60,33 @@ segments:
     - callIndexedHandler9
   - - 464
     - c
-    - noopHandler45
+    - noopHandler4
   - - 472
     - c
-    - noopHandler46
+    - noopHandler5
   - - 480
     - c
-    - noopHandler47
+    - noopHandler6
   - - 488
     - c
     - publishBattleHooks7
     - '@source: src/bof3/boss/publishBattleHooks7.c'
-    - '@behavior: Publishes this overlay handler trio into the shared hook slots: func_800C1A28 into 0x801463A4, invokeZeroArgOverlay into 0x801463A8 and zeroResult5 into 0x801463AC'
+    - '@behavior: Publishes this overlay handler trio into the shared hook slots: func_800C1A28 into 0x801463A4, callOwnerRecordHead into 0x801463A8 and noopStub into 0x801463AC'
   - - 544
     - c
-    - zeroResult5
+    - noopStub
   - - 552
     - asm
     - func_800C1A28
   - - 628
     - c
-    - invokeZeroArgOverlay
+    - callOwnerRecordHead
   - - 660
     - c
     - publishBattleHooks8
   - - 716
     - c
-    - zeroResult10
+    - noopStub2
   - - 724
     - c
     - initModeByFlag
@@ -94,7 +94,7 @@ segments:
     - '@behavior: Overlay mode-transition handler: while the 0x2 bit of the shared battle flag byte D_80146328 is set it stores 5 into the shared mode byte D_80146875 and runs initModeTuple510, and otherwise it runs initModeTuple520'
   - - 800
     - c
-    - noopHandler48
+    - noopHandler7
   - - 808
     - asm
     - func_800C1B28

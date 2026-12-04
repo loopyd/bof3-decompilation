@@ -11,7 +11,7 @@ extern u8 D_80149333;
  * payload: identical idiom on the same counter halfword with the immediate
  * negated. The address appears as a .word entry at 0x801F67BC, between
  * advanceCounter2By2 (0x801F67B8) and
- * setTwo (0x801F67C0), in the payload's handler
+ * stateClearCounter (0x801F67C0), in the payload's handler
  * pointer table.
  * @status exact
  * @match 100.00

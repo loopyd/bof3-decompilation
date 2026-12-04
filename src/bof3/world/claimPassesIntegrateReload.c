@@ -27,7 +27,7 @@ void func_801F5940(void);
  * takes the work record's three-word triple at +0x18 as arg0 and the triple at
  * +0x34 as arg1, and uses the byte handed as arg2 as the channel mask colour
  * it stores into the primitive. */
-void func_801F48E8(void* arg0, void* arg1, u8 channels);
+void renderBeamBetweenPoints(void* arg0, void* arg1, u8 channels);
 
 /* @source 0x801F3BD4
  * @behavior Overlay progress step handler, entry 6 of the nine-word handler row
@@ -128,7 +128,7 @@ void claimPassesIntegrateReload(
   }
   func_801F5308();
   func_801F5940();
-  func_801F48E8(scratchWorkPointerAt1 + 0x18,
+  renderBeamBetweenPoints(scratchWorkPointerAt1 + 0x18,
                 scratchWorkPointerAt1 + 0x34, 0x40);
   work = scratchWorkPointerAt1;
   words = (u32*)work;

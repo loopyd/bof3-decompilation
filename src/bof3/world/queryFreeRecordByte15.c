@@ -14,7 +14,7 @@
  *           the exhausted path materialises zero in $v0, and a free record leaves
  *           the loop through the occupancy branch with its copy in that branch's
  *           delay slot. Its only in-image caller,
- *           claimFourRecordsAround,
+ *           claimRecordPhases,
  *           calls it at 0x801F30A4, skips the rest of that pass when the result
  *           is zero and otherwise stores 1 into byte 0x15 of the returned
  *           record, so the byte this scan tests is that caller's occupancy flag.

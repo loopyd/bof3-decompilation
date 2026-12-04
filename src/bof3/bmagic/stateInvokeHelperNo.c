@@ -22,7 +22,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper of the main executable at 0x801E5988, outside this overlay's
  * image; the payload only calls it. */
-extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801F0364
  * @behavior Walks the overlay work records at 0x801F13B4 in order, keeping the
@@ -54,5 +54,5 @@ void stateInvokeHelperNo(
     }
   }
   D_801EB4E0[0xB] &= 0xFE;
-  func_801E5988();
+  clearQueuedSlotBytes();
 }

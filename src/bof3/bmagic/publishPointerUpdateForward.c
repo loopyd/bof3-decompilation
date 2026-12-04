@@ -2,7 +2,7 @@
 
 void func_800A9820(u8 arg0);
 void func_8014D978(void);
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row g_battle_work. The original re-materialises the cell address with its own
@@ -45,7 +45,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           byte is zero does it load the shared battle byte at 0x80146384
  *           unsigned, pass it to the shared helper func_800A9820, raise bit 0x4
  *           of the shared battle global halfword at 0x801462E8 and invoke the
- *           shared helper func_801E5988. It returns nothing and writes no other
+ *           shared helper clearQueuedSlotBytes. It returns nothing and writes no other
  *           state; the 0x18-byte frame keeps $ra at 0x14 and the saved cell value
  *           at 0x10 across the two calls, and the 0x801EB4E0 load is scheduled
  *           before the frame is created because it needs no stack. The roles of
@@ -75,6 +75,6 @@ void publishPointerUpdateForward(
   if (saved[0xB] == 0) {
     func_800A9820(D_80146384);
     D_801462E8 |= 4;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

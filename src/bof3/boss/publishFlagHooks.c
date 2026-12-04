@@ -11,7 +11,7 @@ typedef void (*Boss03716Handler)(void);
  * accessor 0x800C1934, which the void slot type drops. */
 void func_800C193C(void);
 void noopHandler4(void);
-s32 zeroResult(void);
+s32 noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle step
  * loads and calls (jalr); 0x801463AC is the third slot of the same trio, written
@@ -24,7 +24,7 @@ extern Boss03716Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @behavior Publishes this overlay's handler trio into the shared battle hook
  * slots in slot order: the battle-flag state switch func_800C193C into
  * 0x801463A4, the inert handler noopHandler4 into 0x801463A8,
- * and the zero-result accessor zeroResult into 0x801463AC
+ * and the zero-result accessor noopStub into 0x801463AC
  * through the void slot type. The original materialises each installed address
  * in $v0 with lui/addiu and stores it through $at, and the body has no frame,
  * no saved register and no call of its own. No jal names 0x800C18FC and no word
@@ -42,5 +42,5 @@ extern Boss03716Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 void publishFlagHooks(void) {
   D_801463A4 = func_800C193C;
   D_801463A8 = noopHandler4;
-  D_801463AC = (Boss03716Handler)zeroResult;
+  D_801463AC = (Boss03716Handler)noopStub;
 }

@@ -152,7 +152,7 @@ void drawScratchStatus(void);
 void drawFlagStatus(void);
 void stateSecondaryByteSelect(void);
 void stateSecondaryByteSelect2(void);
-void drawTexturedFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
+void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
 void dispatchStateMode(void);
 
 #define WORLD00_AREA008_SCRATCH_PTR                                            \

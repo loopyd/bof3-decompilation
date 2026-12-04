@@ -11,12 +11,12 @@
  * byte reading 3 commits D_80147C38 = 1 and D_80147C3C = 4, arms
  * D_80147C21 = 7 and adds 0x155 to D_801492DC; any other mode byte clears
  * D_80146866 and D_80146875, and the block ends by storing 10 in D_80146874.
- * It then runs statePathTwoSetup() unconditionally; when the route word reads 4 it
+ * It then runs stateSeedRouteRecord() unconditionally; when the route word reads 4 it
  * takes the two-stage wait func_8015B5D4(D_8014686C, 0) and, on a zero return,
  * clears the effect bank D_8014832E, reruns func_8015B580(D_8014686C, 0) and
  * func_8015C088() and requests front-selector mode 2 in D_80146874, and while
  * the front-side byte D_80143F03 reads 2 it arms D_8014832E = 0x1F and runs
- * func_8015C100(). It then runs statePathThreeStep() unconditionally; when the
+ * func_8015C100(). It then runs stateRouteCaseAdvance() unconditionally; when the
  * route word reads 25 it arms D_801468A0/D_801468A4 = 2 and
  * D_80147BA0 = 1/D_80147BA4 = 3, queues frontend cue 0x200, requests
  * front-selector mode 11 in D_80146874, arms the 0x14-frame countdown
@@ -89,7 +89,7 @@ void stateRouteStageHandler(void) {
     D_80146874 = 10u;
   }
 
-  statePathTwoSetup();
+  stateSeedRouteRecord();
 
   if (D_80143F00 == 4u) {
     if (func_8015B5D4(D_8014686C, 0) == 0) {
@@ -105,7 +105,7 @@ void stateRouteStageHandler(void) {
     }
   }
 
-  statePathThreeStep();
+  stateRouteCaseAdvance();
 
   if (D_80143F00 == 25u) {
     D_801468A0 = 2u;
@@ -126,7 +126,7 @@ void stateRouteStageHandler(void) {
 
     /* Non-volatile view of the shared flag word: the volatile read is a
      * scheduling barrier that displaces the trailing call-argument constant
-     * out of the original `jal` delay slot (same idiom as statePathTwoSetup). */
+     * out of the original `jal` delay slot (same idiom as stateSeedRouteRecord). */
     if (func_8015B5D4(*(u32 *)&D_8014686C, 1) == 0) {
       D_8014832E = 0u;
       func_8015B580(D_8014686C, 1);

@@ -27,13 +27,13 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - callByte1Publish
   - - 260
     - asm
-    - func_801EED04
+    - stateResetClaimRecords
   - - 1096
     - asm
-    - func_801EF048
+    - forwardBattleIdleFlag
   - - 1192
     - c
     - callStateTable0508
@@ -44,14 +44,14 @@ segments:
     - '@source: src/bof3/bmagic/magic08703DispatchTables.c'
   - - 1328
     - asm
-    - func_801EF130
+    - stateSpawnSlotGroups
   - - 1728
     - c
     - stateSetSetIncrement
     - '@source: src/bof3/bmagic/stateSetSetIncrement.c'
   - - 1828
     - asm
-    - func_801EF324
+    - stateCountdownSpawnSlots
   - - 2208
     - c
     - incrementAdvanceCallInvoke
@@ -59,45 +59,45 @@ segments:
     - '@behavior: Increment work byte 9; at 16 advance byte 2, otherwise increment byte 4 and call 0x800AF764 then 0x801EF580 with 0 and 15.'
   - - 2352
     - c
-    - stateGlobalCountdownAt80
-    - '@source: src/bof3/bmagic/stateGlobalCountdownAt80.c'
+    - stateGlobalDecrementClear
+    - '@source: src/bof3/bmagic/stateGlobalDecrementClear.c'
     - '@behavior: When work byte B is 0x80, decrement global work byte B and invoke helper 0x801E5988.'
   - - 2432
     - asm
     - renderClutQuadBand
   - - 3416
     - c
-    - callStateByte1Table0520
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic08703DispatchTables.c'
   - - 3484
     - c
-    - callByte2ServicePop
-    - '@source: src/bof3/bmagic/callByte2ServicePop.c'
+    - callStepTablePop
+    - '@source: src/bof3/bmagic/callStepTablePop2.c'
     - '@behavior: Dispatch work byte 2, then call 0x801EFF50, 0x801F0014 and PopMatrix when byte 0 is nonzero and byte 2 is neither 0 nor 3.'
   - - 3628
     - asm
-    - func_801EFA2C
+    - stateCountdownArmMotion
   - - 3796
     - asm
-    - func_801EFAD4
+    - stateIntegrateMotion
   - - 4256
     - c
-    - stateIncrementOn82
-    - '@source: src/bof3/bmagic/stateIncrementOn82.c'
+    - stateIncrementWorkStep
+    - '@source: src/bof3/bmagic/stateIncrementWorkStep.c'
   - - 4320
     - c
-    - decrementGlobalClearZero
-    - '@source: src/bof3/bmagic/decrementGlobalClearZero.c'
+    - stateCountdownClearWork
+    - '@source: src/bof3/bmagic/stateCountdownClearWork.c'
     - '@behavior: Decrement work byte A; on zero decrement global work byte B and clear work bytes 0 through 4.'
   - - 4476
     - asm
-    - func_801EFD7C
+    - callStepDrawActive
   - - 4612
     - asm
-    - func_801EFE04
+    - stateSeedSlotTransform
   - - 4752
     - asm
-    - func_801EFE90
+    - stateCountdownDropTransform
   - - 4944
     - asm
     - renderComposeWorkMatrix
@@ -106,7 +106,7 @@ segments:
     - renderFadeTexturedTriangles
   - - 6308
     - asm
-    - func_801F04A4
+    - stateAllocateSlot
   - - 6408
     - textbin
     - D_801F0508

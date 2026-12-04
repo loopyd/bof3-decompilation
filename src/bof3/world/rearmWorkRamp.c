@@ -16,7 +16,7 @@
 void rearmWorkRamp(void) {
   World00Area016Scratch* scratch;
 
-  seedScratchDefaults();
+  stateSeedWorkDefaults();
   if (D_80143B90 != 1) {
     scratch = D_1F800044;
     if (scratch->unk_0b != scratch->unk_04[3] || D_80143BB0 == 5 ||

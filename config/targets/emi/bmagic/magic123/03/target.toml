@@ -8,13 +8,14 @@ splat = "config/targets/emi/bmagic/magic123/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/incrementBytesZeroInvoke.c",
+    "src/bof3/bmagic/stateCountdownClearRedraw.c",
     "src/bof3/bmagic/incrementSampledPlaySound.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/stateWorkBytes2.c",
+    "src/bof3/support/bmagic_magic123_03_symbols.c",
+    "src/bof3/bmagic/stateClearWorkHead10.c",
     "src/bof3/support/magic123_03_psyq.c",
     "src/bof3/bmagic/magic12303DispatchTables.c",
-    "src/bof3/bmagic/decrementGlobalClearBytes.c",
+    "src/bof3/bmagic/decrementGlobalStateFlush8.c",
 ]
 psyq_source = "src/bof3/support/magic123_03_psyq.c"

@@ -2,7 +2,7 @@
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 s32 func_801782FC(s32 arg0);
 s32 func_801783C8(s32 arg0);
 void func_8017A97C(void* arg0);
@@ -41,7 +41,7 @@ void func_8017A97C(void* arg0);
  * of the sce15ef2 overlay: cursor reload, func_8017A97C, SetSemiTrans with one,
  * the coordinate stores at +0x08, +0x0A, +0x10, +0x12, +0x18 and +0x1A, the
  * three colour triples at +0x04, +0x0C and +0x14 and the append through
- * func_8014E5A0 with 0x1C, with this span taking kind 3 in place of that body's
+ * appendRenderPrim with 0x1C, with this span taking kind 3 in place of that body's
  * 7 and rejecting that body's carried sample pair, because this span recomputes
  * both samples of an iteration from its own two phases. The range has a
  * prologue, a `jr $ra` return path and a loop, so the data lever is closed by
@@ -90,7 +90,7 @@ void renderAroundScaleAngle(
     prim->r2 = 0;
     prim->g2 = 0;
     prim->b2 = 0;
-    func_8014E5A0(3, 0x1C);
+    appendRenderPrim(3, 0x1C);
     i++;
   } while (i < 8);
 }

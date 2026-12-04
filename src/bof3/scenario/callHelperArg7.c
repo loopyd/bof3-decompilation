@@ -11,10 +11,10 @@ void func_801C1630(void);
  * takes no arguments and returns nothing. The 0x18-byte frame only keeps $ra
  * across the two calls. No in-image jal targets it, so the overlay invokes it
  * indirectly through that table. The 40 bytes are byte-identical to the exact
- * sibling callHelperArg6Tail (0x801FE334,
+ * sibling tearEffectCommitSingle2 (0x801FE334,
  * argument 6) and, transitively, to
- * callHelperArgHelper (0x801FE12C, argument 4),
- * callHelperArg2Tail (0x801FE184, argument 2)
+ * callHelperArg4Pair (0x801FE12C, argument 4),
+ * callHelperArg2Helper (0x801FE184, argument 2)
  * and callHelperArg8Tail (0x801FE20C,
  * argument 8), which differ only in the constant argument.
  * @status exact

@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F0D1C[])(void); /* @source 0x801F0D1C @kind data */
 
-extern void renderComposeWorkMatrix(void); /* @source 0x801EF4BC @kind function */
+extern void renderWorkObjectMatrix(void); /* @source 0x801EF4BC @kind function */
 extern void renderFadeQuadFan(void); /* @source 0x801EFA00 @kind function */
 extern void renderFadeTriangleFan(void); /* @source 0x801EF720 @kind function */
 
@@ -30,7 +30,7 @@ void callInvokeHelpersPop(void) {
     D_801F0D1C[step_record[2]]();
     active_record = g_battle_work;
     if (active_record[0] != 0) {
-        renderComposeWorkMatrix();
+        renderWorkObjectMatrix();
         renderFadeQuadFan();
         renderFadeTriangleFan();
         PopMatrix();

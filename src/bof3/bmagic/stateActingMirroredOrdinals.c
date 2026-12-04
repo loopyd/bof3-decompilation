@@ -61,7 +61,7 @@ void func_800AEF98(s32 event, s32 value);
  * entry of the queued slot store whose byte +0x00 has bit 0 clear, sets that bit,
  * stores the two mode bytes at +0x06 and +0x05 and returns the entry index, or
  * 0xFF when every entry is already active. */
-u32 func_801E590C(u32 arg0, u32 arg1);
+u32 claimFreeActionSlot(u32 arg0, u32 arg1);
 
 /* Main-executable helper at 0x800AFB48, outside this overlay image: it reads the
  * shared battle work record it is handed and returns the byte this call site
@@ -88,7 +88,7 @@ typedef struct BmagicMagic02003SlotBody {
  * @behavior Work byte 1 state 0 of this overlay: entry 0 of the six-word handler
  *           table at 0x801EEC04 (0x801EECC0, 0x801EF0F8, 0x801EF234, 0x801EF2A8,
  *           0x801EF31C, 0x801EF350), which
- *           dispatchWorkByte1Six copies into its
+ *           dispatchWorkStep copies into its
  *           frame and indexes with the scratchpad work object's byte 1, so the
  *           body runs while work byte 1 is 0 and raises that byte to 1 itself. It
  *           first copies the shared battle work record's byte 8 and word triplet
@@ -96,7 +96,7 @@ typedef struct BmagicMagic02003SlotBody {
  *           increments work byte 1 and invokes the shared dispatcher at
  *           0x800AEF98 with the event selector 0xC and the value 2. It then makes
  *           four passes over the queued slot store: each pass claims a slot
- *           through func_801E590C(1, 0x2E), selects the acting battler's record
+ *           through claimFreeActionSlot(1, 0x2E), selects the acting battler's record
  *           by the selector byte at 0x80146374 - party records at 0x80145E90 with
  *           the 0x140-byte party stride for selectors 0 to 2, enemy records at
  *           0x801EB630 with the 0x118-byte enemy stride for selector 3 and above
@@ -179,7 +179,7 @@ void stateActingMirroredOrdinals(
   D_1F800044[1] += 1;
   func_800AEF98(0xC, 2);
   for (i = 0; i < 4; i++) {
-    slot = func_801E590C(1, 0x2E);
+    slot = claimFreeActionSlot(1, 0x2E);
     sel = D_80146374;
     if (sel < 3) {
       BmagicMagic02003SlotBody *src =
@@ -201,7 +201,7 @@ void stateActingMirroredOrdinals(
     D_801EC33B[offset] = i ^ 3;
     *(u32 *)&D_801EC3A4[offset] = (u32)D_1F800044;
   }
-  slot = func_801E590C(1, 0x2E);
+  slot = claimFreeActionSlot(1, 0x2E);
   sel = D_80146374;
   if (sel < 3) {
     BmagicMagic02003SlotBody *src =

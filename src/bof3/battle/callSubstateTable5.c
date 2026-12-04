@@ -7,7 +7,7 @@
  * (setupScenePrimsSubstate), 0x801EEF10 and 0x801EF0A8, and the
  * words from 0x801EF60C on are scalars (0xa0, 0x84, ...), not code pointers,
  * so only those five entries are claimed here and the row stays whole. Entry 0,
- * func_801EEC40, raises the index byte at 0x801462E3 by one, so the five words
+ * stateRequestFrontendMode, raises the index byte at 0x801462E3 by one, so the five words
  * are consecutive state handlers of that byte.
  */
 extern void (*D_801EF5F8[])(void); /* @source 0x801EF5F8 @kind data */

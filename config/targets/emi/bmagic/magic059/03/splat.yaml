@@ -27,21 +27,21 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - runEachActiveStep
   - - 268
     - asm
-    - func_801EED0C
+    - stateSeedPoolRecords
   - - 1304
     - asm
-    - func_801EF118
+    - stateSampledTurnAdvance
   - - 1504
     - c
     - callStateTable066
     - '@source: src/bof3/bmagic/magic05903DispatchTables.c'
   - - 1572
     - c
-    - dispatchByte2DrawSpokes
-    - '@source: src/bof3/bmagic/dispatchByte2DrawSpokes.c'
+    - callHandlerDrawSpokes
+    - '@source: src/bof3/bmagic/callHandlerDrawSpokes.c'
     - '@behavior: Step handler for state 0 of the overlay work object published at the scratchpad pointer cell 0x1F800044. It reads that object unsigned byte 0x2, scales it by four and calls the handler pointer at that index of the work byte 2 handler table based at 0x801F0670. When the handler returns it re-reads the cell and, only when the record byte 0x0 and the byte 0x2 are both non-zero, calls the projection helper at 0x801EF638, then the sixteen positional draw calls to 0x801EF70C and finally PopMatrix, restoring the GTE stack the projection helper pushed. The first eight draw calls subtract the record byte 0x9 from the base angles 0x00 through 0x38 and mask to the six bit turn with offset 0x20; the next eight subtract twice that byte from the base angles 0x04 through 0x3C and mask to 0x3E with offset 0x50. Each draw re-reads the cell and the byte instead of holding the record pointer across the calls. The 0x18-byte frame only keeps $ra across the indirect call; takes no arguments, returns nothing and reads or writes no other state.'
   - - 2244
     - c
@@ -50,8 +50,8 @@ segments:
     - '@behavior: Step handler published at index 1 of the work byte 2 handler table based at 0x801F066C. It clears work object bytes 0x9 and 0xA with byte-width zero stores through the scratchpad pointer cell at 0x1F800044, re-materializing the cell before each store, then re-reads the cell and adds one to work byte 0x2 at byte width, advancing the byte 0x2 dispatch to the next handler. Leaf with no frame; the closing store sits in the return delay slot. Takes no arguments, returns nothing and reads or writes no other state.'
   - - 2308
     - c
-    - incrementPairReachTwenty
-    - '@source: src/bof3/bmagic/incrementPairReachTwenty.c'
+    - incrementPairReachLimit
+    - '@source: src/bof3/bmagic/incrementPairReachLimit.c'
     - '@behavior: Per-frame step of an overlay work-object handler. It reads the scratchpad work-object pointer cell at 0x1F800044 once and advances that object unsigned byte 0x9 by one with a byte-width add, then re-reads the cell and adds two to the same object byte 0xA with a byte-width add. It tests the byte it just stored there, truncated to 0xFF in the stored register rather than re-loaded, against 0x20 for equality, and only on that equality re-reads the pointer cell and increments the object byte 0x2 with a byte-width add, advancing to the next byte-0x2 handler step. The function is a leaf with no frame; it takes no arguments, returns nothing and reads or writes no other state.'
   - - 2416
     - c
@@ -59,17 +59,17 @@ segments:
     - '@source: src/bof3/bmagic/incrementReachA0.c'
   - - 2496
     - c
-    - incrementGlobalInvokeZero
-    - '@source: src/bof3/bmagic/incrementGlobalInvokeZero.c'
+    - stateBattleCountdownExpire
+    - '@source: src/bof3/bmagic/stateBattleCountdownExpire2.c'
     - '@behavior: Per-frame step of an overlay work-object handler. It reads the scratchpad work-object pointer cell at 0x1F800044 once and advances that object unsigned byte 0x9 by one with a byte-width add, re-reads the cell and subtracts one from unsigned byte 0xA with a byte-width add. It tests the byte it just stored there, truncated to 0xFF in the stored register rather than re-loaded, against zero, and only on that equality loads the shared battle work pointer at 0x801EB4E0, decrements its byte 0xB with a byte-width add and calls the shared helper at 0x801E5988 with the store in the delay slot. The function takes no arguments, returns nothing and reads or writes no other state.'
   - - 2616
     - c
-    - copyHalfwordInstallTransform
-    - '@source: src/bof3/bmagic/copyHalfwordInstallTransform.c'
+    - copyPositionInstallTransform
+    - '@source: src/bof3/bmagic/copyPositionInstallTransform.c'
     - '@behavior: Pushes the GTE matrix stack, copies the position word pair 0x34 and 0x38 and the halfword 0x3E of the shared battle record published at the pointer cell 0x801EB4E0 into the same offsets of the work record published at the scratchpad pointer cell 0x1F800044, zeros a three halfword triplet, projects the copied fields as a second halfword triplet through RotTrans into the translation field of a 0x20-byte scratch matrix, turns the zeroed triplet into that matrix through RotMatrix, composes the shared matrix at 0x801492E8 under it through MulMatrix2 and installs the result through SetRotMatrix and SetTransMatrix. The 0x50-byte frame keeps ra and s0 across the matrix calls; takes no arguments, returns nothing and the caller pairs it with a PopMatrix.'
   - - 2828
     - asm
-    - func_801EF70C
+    - renderSpokeQuads
   - - 4680
     - c
     - callStateTable0680
@@ -85,13 +85,13 @@ segments:
     - '@source: src/bof3/bmagic/copyTripletStepClear.c'
   - - 5232
     - c
-    - mathIncrementByteA
-    - '@source: src/bof3/bmagic/mathIncrementByteA.c'
+    - stateAdvancePairedCounters
+    - '@source: src/bof3/bmagic/stateAdvancePairedCounters.c'
     - '@behavior: Per-frame step of an overlay work-object handler. Reads the scratchpad work-object pointer cell at 0x1F800044 once and advances the object unsigned byte 0x9 by one with a byte-width add, then re-reads the cell and adds one to the object byte 0xA, tests the truncated byte it just stored against 0x20, and only on that equality re-reads the pointer cell and increments the object byte 0x2 to advance to the next handler step.'
   - - 5340
     - c
-    - mathIncrementByteAdvance
-    - '@source: src/bof3/bmagic/mathIncrementByteAdvance.c'
+    - incrementReachA02
+    - '@source: src/bof3/bmagic/incrementReachA02.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once, advances the object unsigned byte 0x9 by one with a byte-width add, tests the truncated byte it just stored against 0xA0, and only then reloads the pointer cell and increments the object byte 0x2 to advance to the next handler step.'
   - - 5420
     - c
@@ -100,7 +100,7 @@ segments:
     - '@behavior: Per-frame handler of the battle work object published at the scratchpad pointer cell 0x1F800044. It increments that object unsigned byte 0x9 by one at byte width, re-reads the cell and subtracts one from unsigned byte 0xA the same way, then tests the stored byte truncated to eight bits so that the truncated register rather than a reload supplies the compared value. Only when byte 0xA reaches zero does it read the shared battle work record pointer at 0x801EB4E0, decrement that record byte 0xB by one and invoke this overlay work-byte clear routine at 0x801F04F4, the store filling the call delay slot. The first cell load precedes frame creation because the increment needs no stack; the 0x18-byte frame only keeps $ra across the call. Takes no arguments, returns nothing and reads or writes no other state.'
   - - 5540
     - asm
-    - func_801F01A4
+    - renderTintedTextureQuad
   - - 6288
     - c
     - resourceReserveFreeRecord2
@@ -108,11 +108,11 @@ segments:
     - '@behavior: Finds and reserves a slot in the record pool at 0x801F0694. It walks up to 24 records of stride 0x78 comparing each record flags byte bit 0 for zero, and on the first clear slots sets that bit with a byte store and returns the zero-extended record index; when all 24 records are occupied it returns 0xFF. The pool address is re-materialized for the flags load and again for the store, and both callers index the same pool with the returned byte.'
   - - 6388
     - c
-    - stateClearWorkBytes
-    - '@source: src/bof3/bmagic/stateClearWorkBytes.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead6.c'
   - - 6468
     - asm
-    - func_801F0544
+    - mathAverageRecordHalfword
   - - 6748
     - textbin
     - T_801F065C

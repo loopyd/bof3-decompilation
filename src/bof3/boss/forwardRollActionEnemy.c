@@ -18,7 +18,7 @@ void func_800A9820(u8 arg0); /* @source 0x800A9820 */
  * overlay's image and bound through this target's generated undefined-funcs map.
  * This label's own hook-mode dispatcher 0x800C2760 calls it with the same
  * two-word argument form; this body discards the returned slot byte. */
-u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Scratch-state reset of the shared battle image at 0x801E567C, outside this
  * overlay's image and bound through this target's generated undefined-funcs
@@ -78,7 +78,7 @@ void forwardRollActionEnemy(
   if ((rand() & 3) == 0) {
     D_801462E8 |= 0x80;
     D_801462ED |= 0x10;
-    func_801E590C(0, 2);
+    claimFreeActionSlot(0, 2);
   }
   D_801462E8 |= 0x4;
   func_801E567C();

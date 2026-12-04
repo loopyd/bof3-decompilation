@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F08C4[])(void); /* @source 0x801F08C4 @kind data */
 
-extern void func_801EF228(void); /* @source 0x801EF228 @kind function */
+extern void renderWorkObjectMatrix(void); /* @source 0x801EF228 @kind function */
 extern void func_801EFC44(void); /* @source 0x801EFC44 @kind function */
 extern void func_801F05C8(s32 mode); /* @source 0x801F05C8 @kind function */
 
@@ -24,7 +24,7 @@ extern void func_801F05C8(s32 mode); /* @source 0x801F05C8 @kind function */
 void callInvokePairPop(void) {
     D_801F08C4[g_battle_work[2]]();
     if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
-        func_801EF228();
+        renderWorkObjectMatrix();
         if (g_battle_work[2] < 3) {
             func_801EFC44();
         }

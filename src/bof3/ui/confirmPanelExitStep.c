@@ -4,7 +4,7 @@
  * @behavior shop sub-step handler at table entry 0x12 of the sub-step handler
  *           table D_801E530C (dispatched through dispatchUiSubTable1 with the UI
  *           sub-step byte D_80148652 as index): emits the shop panel strip
- *           through this EMI's panel strip emitter drawShopPanelFrame with the fixed
+ *           through this EMI's panel strip emitter renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
  *           CLUT-bank byte D_80144952 as the fifth argument, then clears the UI
  *           sub-step byte D_80148652. It then tests the overlay flag byte
@@ -28,7 +28,7 @@ void confirmPanelExitStep(void) {
   /* The original materializes the sub-step address once and reuses that base
    * for the clear, the 0x14 arm and the restart store (lui+addiu / sb through
    * one register that is not live across a call). */
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   subStep = &D_80148652;
   *subStep = 0;
   if (D_801E60F0 == 2 || D_8014865C == -2) {

@@ -6,10 +6,10 @@ typedef void (*Boss02816Handler)(void);
  * state switch at 0x800C1B80; the second is the thin wrapper that calls the
  * main-program helper at 0x800AC934 with argument zero; the third returns a
  * zero result, which the void slot type drops. */
-void setupFlagBitTwo(
+void setupBattleModeTuple(
     void);
-void invokeZeroArgOverlay(void);
-s32  zeroResult33(void);
+void callOwnerRecordHead(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -23,9 +23,9 @@ extern Boss02816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * the battle-flag state switch 0x800C1B80 (writes scenario progress 0x1E and
  * seeds the battle mode tuple with 5, 1, 0 when flag bit 0x2 is set) into
  * 0x801463A4, the thin wrapper
- * invokeZeroArgOverlay (calls 0x800AC934 with argument zero)
+ * callOwnerRecordHead (calls 0x800AC934 with argument zero)
  * into 0x801463A8, and the zero-result accessor
- * zeroResult33 into 0x801463AC; the accessor's s32 result
+ * noopStub into 0x801463AC; the accessor's s32 result
  * is dropped by the void slot type. Same trio shape as the sibling installers
  * of this archive family, which store the same three slots in the same order.
  * No in-payload caller: neither this function's address nor the three slot
@@ -36,7 +36,7 @@ extern Boss02816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks20(void) {
-  D_801463A4 = setupFlagBitTwo;
-  D_801463A8 = invokeZeroArgOverlay;
-  D_801463AC = (Boss02816Handler)zeroResult33;
+  D_801463A4 = setupBattleModeTuple;
+  D_801463A8 = callOwnerRecordHead;
+  D_801463AC = (Boss02816Handler)noopStub;
 }

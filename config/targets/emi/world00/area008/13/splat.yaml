@@ -129,8 +129,8 @@ segments:
     - '@behavior: selects area mode 14 when the shared high-bit flag is set; otherwise sets the activity flag on the work area entity selected by the scratch state entity index, records the shared secondary state byte as 3, installs that entity as the scratch work pointer, requests the shared area resource selector with argument 1, selects mode 1 on the previously installed state and finally restores it as the scratch work pointer.'
   - - 2644
     - c
-    - noopMode6
-    - '@source: src/bof3/world/noopMode6.c'
+    - noopHandler
+    - '@source: src/bof3/world/noopHandler12.c'
     - '@behavior: Empty body: returns to the caller immediately without reading or writing any state; the no-op area-state mode 6 handler at entry 6 (table word 0x801F46C8) of the 15-entry handler table at 0x801F46B0.'
   - - 2652
     - c
@@ -144,8 +144,8 @@ segments:
     - '@behavior: selects area mode 14 when the shared high-bit flag is set; otherwise sets the activity flag on the work area entity selected by the scratch state entity index, records the shared secondary state byte as 3, installs that entity as the scratch work pointer, requests the shared area resource selector with argument 1, selects mode 1 on the previously installed state and finally restores it as the scratch work pointer.'
   - - 2996
     - c
-    - noopMode9
-    - '@source: src/bof3/world/noopMode9.c'
+    - noopHandler2
+    - '@source: src/bof3/world/noopHandler22.c'
     - '@behavior: Empty body: returns to the caller immediately without reading or writing any state; the no-op area-state mode 9 handler at entry 9 (table word 0x801F46D4) of the 15-entry handler table at 0x801F46B0.'
   - - 3004
     - c
@@ -164,8 +164,8 @@ segments:
     - '@behavior: selects area mode 14 when the shared high-bit flag is set; otherwise sets the activity flag of the work-area entity selected by the scratch state entity index, records the shared secondary state byte as 3, installs that entity as the scratch work pointer, requests the shared area resource selector with argument 1, selects mode 1 on the previously installed state and finally restores it as the scratch work pointer.'
   - - 3508
     - c
-    - noopMode13
-    - '@source: src/bof3/world/noopMode13.c'
+    - noopHandler3
+    - '@source: src/bof3/world/noopHandler33.c'
     - '@behavior: Empty body: returns to the caller immediately without reading or writing any state; the no-op area-state mode 13 handler at entry 13 (table word 0x801F46E4) of the 15-entry handler table at 0x801F46B0.'
   - - 3516
     - c
@@ -204,8 +204,8 @@ segments:
     - '@behavior: draws one local frame, formats the single-byte world value into the shared UI text buffer, then queues the matching local label.'
   - - 4488
     - c
-    - drawTexturedFrame
-    - '@source: src/bof3/world/drawTexturedFrame.c'
+    - renderPanelStrip
+    - '@source: src/bof3/world/renderPanelStrip.c'
     - '@behavior: draws the local textured frame as four translucent FT4 border strips (left edge, top/bottom span, right-inner span, right edge) around a shared texture window, then queues the matching inner fill rectangle.'
   - - 5844
     - c
@@ -244,8 +244,8 @@ segments:
     - '@behavior: sets state byte 2 and decrements the 16-bit count by 0x14.'
   - - 6492
     - c
-    - resetCounter1
-    - '@source: src/bof3/world/resetCounter1.c'
+    - stateClearCounterB
+    - '@source: src/bof3/world/stateClearCounterB.c'
     - '@behavior: clears the 16-bit count, sets state byte 2, returns the constant 2.'
   - - 6520
     - c
@@ -259,8 +259,8 @@ segments:
     - '@behavior: marks the local counter active and retreats it by 20.'
   - - 6600
     - c
-    - resetCounter2
-    - '@source: src/bof3/world/resetCounter2.c'
+    - stateClearCounter
+    - '@source: src/bof3/world/stateClearCounter3.c'
     - '@behavior: clears the state halfword and sets the adjacent state byte to 2'
   - - 6628
     - c
@@ -274,8 +274,8 @@ segments:
     - '@behavior: decrements the area counter by 0x800'
   - - 6684
     - c
-    - queueWorldMarkerBlock
-    - '@source: src/bof3/world/queueWorldMarkerBlock.c'
+    - queueUiBlock
+    - '@source: src/bof3/world/queueUiBlock2.c'
     - '@behavior: queues four shared UI elements through func_801A4BC0: the element at (0x55, 0x1C) with size 0, the element at (0x55, 0x1D) with size 0, the element at (0x54, 0x1C) with size 0 and the element at (0x54, 0x1D) with size 0.'
 - - 6772
   - bin

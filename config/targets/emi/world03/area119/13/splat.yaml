@@ -163,7 +163,7 @@ segments:
     - retreatCounter2By2
   - - 5640
     - c
-    - setTwo
+    - stateClearCounter
   - - 5668
     - asm
     - func_801F4224

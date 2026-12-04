@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic
  * overlays. The original reads the cell once per access, so this function's
@@ -17,8 +17,8 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * and, only when the work object's byte at offset 0xB is zero, raises bit 0x4
  * of the shared battle global halfword at 0x801462E8 and then invokes the
  * shared helper at 0x801E5988 with no arguments. Its address is the second word
- * (index 1) of the two-entry handler pair that func_801EEC04 seeds into its own
- * frame at sp+0x10 and sp+0x14 - func_801EEC5C and this function - and
+ * (index 1) of the two-entry handler pair that dispatchLocalHandlers seeds into its own
+ * frame at sp+0x10 and sp+0x14 - queueActionPointerTriplet and this function - and
  * dispatches on the work object's byte 1; no other word in this payload holds
  * 0x801EED24 and the main image has neither a word nor a jal to it, so it has no
  * direct caller. The pointer cell is loaded before the 0x18-byte frame is
@@ -39,6 +39,6 @@ void stateRaiseFlagInvoke(void) {
     u16 *flags = (u16 *)&D_801462E8;
 
     *flags |= 4;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

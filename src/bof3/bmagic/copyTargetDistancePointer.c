@@ -40,12 +40,12 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * test its 0xFF "pool full" answer. func_8015D71C takes one literal and returns
  * nothing. */
 extern s16 func_8015477C(s32 arg0, s32 arg1); /* @source 0x8015477C */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EFAAC
  * @behavior Entry index 0 of the six-word handler run at 0x801EEC38, which the
- *           dispatcher callWorkByte2Handlers selects
+ *           dispatcher dispatchWorkHandler selects
  *           with the scratchpad work object's byte 0x02. The scratchpad
  *           work-object pointer cell at 0x1F800044 is read before this
  *           function's 0x18-byte frame is created, and work byte 0x08 receives
@@ -65,7 +65,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           work byte 0x0B; the body then re-reads the cell for work byte 0x09
  *           (4) and once more to increment work byte 0x02, which advances this
  *           overlay's work byte 2 sequence. It claims an action slot with
- *           func_801E590C(1, 0x44) and, from the answer taken at byte width and
+ *           claimFreeActionSlot(1, 0x44) and, from the answer taken at byte width and
  *           scaled by the 0x78-byte slot-store stride, stamps 2 into entry byte
  *           +0x01, 1 into entry byte +0x09 and the work-object pointer into the
  *           pointer word at +0x74, that pointer being the cell read taken ahead
@@ -103,7 +103,7 @@ void copyTargetDistancePointer(
   work[0x0B] = 0;
   g_battle_work[9] = 4;
   g_battle_work[2]++;
-  offset = (u8)func_801E590C(1u, 0x44u) * 0x78;
+  offset = (u8)claimFreeActionSlot(1u, 0x44u) * 0x78;
   slotWork = g_battle_work;
   D_801EC331[offset] = 2;
   D_801EC339[offset] = 1;

@@ -76,7 +76,7 @@ segments:
     - func_801F3378
   - - 2072
     - c
-    - setWorkHalfwords
+    - stateSeedWorkDefaults
     - '@source: src/bof3/world/area12114_work_state.c'
   - - 2100
     - c
@@ -88,15 +88,15 @@ segments:
     - '@source: src/bof3/world/area12114_work_state.c'
   - - 2232
     - c
-    - invokeTwoHelpers
+    - callStateDispatchPair
   - - 2272
     - c
     - dispatchState02
     - '@source: src/bof3/world/area12114DispatchTables.c'
   - - 2340
     - c
-    - setWorkHalfword2E
-    - '@source: src/bof3/world/setWorkHalfword2E.c'
+    - stateArmGatedRecord
+    - '@source: src/bof3/world/stateArmGatedRecord8.c'
   - - 2420
     - c
     - stateAdvanceAt10Draw
@@ -115,8 +115,8 @@ segments:
     - '@source: src/bof3/world/dispatchState032.c'
   - - 2792
     - c
-    - setState3UnlessGated
-    - '@source: src/bof3/world/setState3UnlessGated2.c'
+    - stateArmGatedDraw
+    - '@source: src/bof3/world/stateArmGatedDraw7.c'
   - - 2920
     - c
     - decrementGatedDrawHalfword30
@@ -142,7 +142,7 @@ segments:
     - func_801F3B18
   - - 4836
     - asm
-    - func_801F3EE4
+    - renderAnchorQuadPanel
   - - 5340
     - c
     - renderSpriteMainRam
@@ -172,7 +172,7 @@ segments:
     - func_801F4624
   - - 6996
     - c
-    - callTwoSharedHelpers
+    - callSharedRoutinePair
   - - 7036
     - c
     - renderLayerNearFocus

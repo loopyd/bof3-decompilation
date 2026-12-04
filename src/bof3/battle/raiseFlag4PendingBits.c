@@ -13,6 +13,6 @@
 void raiseFlag4PendingBits(void) {
   if (D_801463C2 == 0) {
     D_801462E8 |= 4;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

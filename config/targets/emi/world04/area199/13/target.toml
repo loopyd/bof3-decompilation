@@ -14,8 +14,9 @@ sources = [
     "src/bof3/world/decrementBackgroundVerticalScrolled.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area199_13_symbols.c",
     "src/bof3/world/renderScrolledBackgroundTiled.c",
-    "src/bof3/world/invokeZeroArg.c",
+    "src/bof3/world/renderBackgroundUnscrolled.c",
     "src/bof3/world/stateTripletOverlayBytes.c",
     "src/bof3/world/stateMirrorGateSubstate.c",
     "src/bof3/world/renderRadialSixtyBlack.c",

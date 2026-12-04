@@ -10,7 +10,7 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/stateVelocityPastLimit.c",
     "src/bof3/world/setupFrontMode2.c",
-    "src/bof3/world/stateScaledDistanceAdvance.c",
+    "src/bof3/world/stateStoreCursorDistance3.c",
     "src/bof3/world/stateScaledOffsetVelocity.c",
     "src/bof3/world/stateSeedFixedPosition.c",
     "src/bof3/world/callSharedModeByte.c",
@@ -19,15 +19,15 @@ sources = [
     "src/bof3/world/renderQuadFixedOffset.c",
     "src/bof3/world/renderProjectedCursorQuad.c",
     "src/bof3/world/stateSharedFlagBank.c",
-    "src/bof3/world/stateClearSubmitRecord.c",
+    "src/bof3/world/stateClearByteSubmit3.c",
     "src/bof3/world/stateSeedCursorTriple.c",
 ]
 support_sources = [
     "src/bof3/world/stateClearCounter.c",
     "src/bof3/world/area10013DispatchTables.c",
-    "src/bof3/world/stateNoopSlot.c",
-    "src/bof3/world/stateAdvanceStatusCounter.c",
-    "src/bof3/world/stateRetreatStatusCounter.c",
+    "src/bof3/world/noopHandler20.c",
+    "src/bof3/world/stateCounterAdvance42.c",
+    "src/bof3/world/stateCounterRetreat42.c",
     "src/bof3/support/area100_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area100_13_psyq.c"

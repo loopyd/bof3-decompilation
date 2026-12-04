@@ -9,12 +9,13 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic101_03_symbols.c",
     "src/bof3/bmagic/renderThirtyPulsingBand.c",
     "src/bof3/bmagic/renderTrianglePulsingRadius.c",
-    "src/bof3/bmagic/stateQueueSixteenSlots.c",
-    "src/bof3/bmagic/accumulateHalfIntoWords.c",
+    "src/bof3/bmagic/setupActionSlotPool.c",
+    "src/bof3/bmagic/stateAdvancePhaseRadius.c",
     "src/bof3/support/magic101_03_psyq.c",
     "src/bof3/bmagic/magic10103DispatchTables.c",
-    "src/bof3/bmagic/decrementByteAdvanceZero.c",
+    "src/bof3/bmagic/decrementCountdownAdvanceStep5.c",
 ]
 psyq_source = "src/bof3/support/magic101_03_psyq.c"

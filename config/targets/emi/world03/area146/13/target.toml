@@ -8,7 +8,7 @@ splat = "config/targets/emi/world03/area146/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/seedWorkWord3C.c",
+    "src/bof3/world/stateStoreCursorDistance6.c",
 ]
 support_sources = [
     "src/bof3/support/area146_13_psyq.c",
@@ -17,6 +17,6 @@ support_sources = [
     "src/bof3/world/setupFrontendState2C.c",
     "src/bof3/world/statePublishSharedInto.c",
     "src/bof3/world/drawWorkCursorQuad4.c",
-    "src/bof3/world/clearWorkByte48Submit3.c",
+    "src/bof3/world/stateClearByteSubmit7.c",
 ]
 psyq_source = "src/bof3/support/area146_13_psyq.c"

@@ -10,7 +10,7 @@ extern int rand(void);
  * siblings
  * callInvokeUpdateDraw
  * and
- * renderAroundRadiusTen,
+ * renderJitteredScreenFan,
  * which read the same cell. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 

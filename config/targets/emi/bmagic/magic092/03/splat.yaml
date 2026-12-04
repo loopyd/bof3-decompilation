@@ -27,50 +27,50 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - callByte1Publish
   - - 260
     - c
     - statePerEligibleSetting
     - '@source: src/bof3/bmagic/statePerEligibleSetting.c'
-    - '@behavior: Entry 0 of the two-word pointer run the frame dispatcher func_801EEC04 builds in its own frame, which it indexes with scratchpad work byte 1 scaled by four, so no jal in this payload names this body. It clears bytes 0x00, 0x01 and 0x02 of all 48 records of the 0x78-byte-stride pool at 0x801F07F8, zeroes work byte 0xB, then queues one action slot per usable battler of the roster the shared battle target byte at 0x80146384 selects with bit 0x40: eight enemy slots with the 0x118-byte stride when set, three party slots with the 0x140-byte stride otherwise, each skipped when func_801DB524 reports the battler unusable and each claimed through func_801E590C with request class 0x28. A claimed entry of the pool at 0x801EC330 receives byte 0x03 with the walk ordinal, byte 0x09 with the running claimed-slot count stepped by 0x10 and raised by one, words 0x34, 0x38 and 0x3C with the battler record triplet and word 0x74 with the work pointer from the cell at 0x1F800044, and work byte 0xB counts them. The tail zeroes the first halfword at 0x8003AC00, copies the fifteen halfwords that follow from 0x80036C02 with bit 15 set, writes 1 to the shared byte 0x80145988 and increments work byte 1 so the next frame runs the following entry of the run. Frame 0x28 keeps ra at 0x20 and s0 to s3 at 0x10 to 0x1C; the slot bytes, both main-RAM tables and the byte 0x80145988 role stay offset-anchored.'
+    - '@behavior: Entry 0 of the two-word pointer run the frame dispatcher callByte1Publish builds in its own frame, which it indexes with scratchpad work byte 1 scaled by four, so no jal in this payload names this body. It clears bytes 0x00, 0x01 and 0x02 of all 48 records of the 0x78-byte-stride pool at 0x801F07F8, zeroes work byte 0xB, then queues one action slot per usable battler of the roster the shared battle target byte at 0x80146384 selects with bit 0x40: eight enemy slots with the 0x118-byte stride when set, three party slots with the 0x140-byte stride otherwise, each skipped when func_801DB524 reports the battler unusable and each claimed through func_801E590C with request class 0x28. A claimed entry of the pool at 0x801EC330 receives byte 0x03 with the walk ordinal, byte 0x09 with the running claimed-slot count stepped by 0x10 and raised by one, words 0x34, 0x38 and 0x3C with the battler record triplet and word 0x74 with the work pointer from the cell at 0x1F800044, and work byte 0xB counts them. The tail zeroes the first halfword at 0x8003AC00, copies the fifteen halfwords that follow from 0x80036C02 with bit 15 set, writes 1 to the shared byte 0x80145988 and increments work byte 1 so the next frame runs the following entry of the run. Frame 0x28 keeps ra at 0x20 and s0 to s3 at 0x10 to 0x1C; the slot bytes, both main-RAM tables and the byte 0x80145988 role stay offset-anchored.'
   - - 948
     - asm
-    - func_801EEFB4
+    - stateRaiseFlagInvoke
   - - 1024
     - c
     - callStateTable07
     - '@source: src/bof3/bmagic/magic09203DispatchTables.c'
   - - 1092
     - c
-    - callByte2ProjectDraw2
-    - '@source: src/bof3/bmagic/callByte2ProjectDraw2.c'
-    - '@behavior: Entry 0 of the fifteen non-zero words of the in-image handler-pointer run based at 0x801F07BC, which the byte-1 dispatcher at 0x801EF000 indexes with scratchpad work byte 1 scaled by four, so no jal names this body. It dispatches one step on scratchpad work byte 2 through the handler-pointer word at 0x801F07C0, then, only when the reloaded work bytes 0 and 2 are both set, installs the work-record transform with renderProjectTransform2, draws the effect with renderOriginTimesCapped and restores the GTE matrix stack with PopMatrix. Frame 0x18 keeps $ra at 0x10; work bytes 0 and 2 stay offset-anchored.'
+    - callProjectDrawPop
+    - '@source: src/bof3/bmagic/callProjectDrawPop3.c'
+    - '@behavior: Entry 0 of the fifteen non-zero words of the in-image handler-pointer run based at 0x801F07BC, which the byte-1 dispatcher at 0x801EF000 indexes with scratchpad work byte 1 scaled by four, so no jal names this body. It dispatches one step on scratchpad work byte 2 through the handler-pointer word at 0x801F07C0, then, only when the reloaded work bytes 0 and 2 are both set, installs the work-record transform with renderWorkObjectMatrix, draws the effect with renderOriginTimesCapped and restores the GTE matrix stack with PopMatrix. Frame 0x18 keeps $ra at 0x10; work bytes 0 and 2 stay offset-anchored.'
   - - 1228
     - c
     - decrementPoolSeedingOrdinal
     - '@source: src/bof3/bmagic/decrementPoolSeedingOrdinal.c'
   - - 1520
     - asm
-    - func_801EF1F0
+    - stateRampSubmitEffect
   - - 1872
     - c
-    - incrementByteSet
-    - '@source: src/bof3/bmagic/incrementByteSet.c'
+    - stateGatedSubstepAdvance
+    - '@source: src/bof3/bmagic/stateGatedSubstepAdvance3.c'
   - - 1928
     - asm
-    - func_801EF388
+    - stateSubmitClearSlots
   - - 2256
     - c
-    - renderProjectTransform2
-    - '@source: src/bof3/bmagic/renderProjectTransform2.c'
+    - renderWorkObjectMatrix
+    - '@source: src/bof3/bmagic/renderWorkObjectMatrix6.c'
   - - 2432
     - c
     - renderOriginTimesCapped
     - '@source: src/bof3/bmagic/renderOriginTimesCapped.c'
-    - '@behavior: Translucent radial fan of eight gouraud triangles around the origin at the fixed scratchpad radius 0x180, drawn by the draw branch of callByte2ProjectDraw2 under the work-record transform. Two draw-mode selectors over GetGraphType, a 0xC-byte packet before and after, eight POLY_G3 triangles stepping 0x200 of the 0x1000 circle, tint from work byte 9 shifted left three and capped at 0x80.'
+    - '@behavior: Translucent radial fan of eight gouraud triangles around the origin at the fixed scratchpad radius 0x180, drawn by the draw branch of callProjectDrawPop under the work-record transform. Two draw-mode selectors over GetGraphType, a 0xC-byte packet before and after, eight POLY_G3 triangles stepping 0x200 of the 0x1000 circle, tint from work byte 9 shifted left three and capped at 0x80.'
   - - 3068
     - c
-    - callStateByte1Table07
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic09203DispatchTables.c'
   - - 3136
     - c
@@ -87,11 +87,11 @@ segments:
     - '@source: src/bof3/bmagic/workAdvanceAt11.c'
   - - 3472
     - asm
-    - func_801EF990
+    - incrementByteGlobalByte
   - - 3620
     - c
-    - decrementFrameParityOne
-    - '@source: src/bof3/bmagic/decrementFrameParityOne.c'
+    - stateFrameParityStep
+    - '@source: src/bof3/bmagic/stateFrameParityStep2.c'
     - '@behavior: Entry 10 of the fifteen non-zero words of the in-image handler-pointer run based at 0x801F07BC, which callStateTable07 indexes with scratchpad work byte 1 scaled by four, so no jal names this body. It decrements work byte 9 by two through the pointer cell at 0x1F800044, increments work byte 0xA when bit 0 of the shared frame counter at 0x80143E6C is set, and only when the reloaded work byte 9 equals 1 does it decrement byte 0xB of the shared record at 0x801EB4E0 and then clear work bytes 0x00 through 0x04, each clear re-reading the pointer cell. Leaf with no frame that takes no arguments and returns nothing through the jr $ra at 0x801EFB00; work bytes 9, 0xA and 0x00..0x04 and record byte 0xB stay offset-anchored.'
   - - 3844
     - c
@@ -102,26 +102,26 @@ segments:
     - c
     - callInvokeUpdateShift
     - '@source: src/bof3/bmagic/callInvokeUpdateShift.c'
-    - '@behavior: Entry 6 of the fifteen non-zero words of the in-image handler-pointer run based at 0x801F07BC, which callStateTable07 indexes with scratchpad work byte 1 scaled by four, so no jal in this payload names this body. It reads the work record published at the pointer cell 0x1F800044, scales that record byte 2 by four and calls the selected word of the handler table at 0x801F07E8 with no arguments and no index bound, then re-reads the cell because the handler may republish it. Only when the reloaded record bytes 0 and 2 are both non-zero does the arm run: it calls the shared main-executable update pass func_800AF764, re-reads the cell a third time, moves the unsigned halfword at 0x2E by minus 0x10 when record byte 0xB equals 1 and by plus 0x10 otherwise, subtracts 0xC from the unsigned halfword at 0x30 and then calls the overlay draw pass renderAroundRadiusTen with the 0x30 store filling that call delay slot. The 0x18-byte frame keeps only the return address at 0x10 and the cell load precedes frame creation; the 0xC0-byte span takes no arguments and returns nothing through the jr $ra at 0x801F0318.'
+    - '@behavior: Entry 6 of the fifteen non-zero words of the in-image handler-pointer run based at 0x801F07BC, which callStateTable07 indexes with scratchpad work byte 1 scaled by four, so no jal in this payload names this body. It reads the work record published at the pointer cell 0x1F800044, scales that record byte 2 by four and calls the selected word of the handler table at 0x801F07E8 with no arguments and no index bound, then re-reads the cell because the handler may republish it. Only when the reloaded record bytes 0 and 2 are both non-zero does the arm run: it calls the shared main-executable update pass func_800AF764, re-reads the cell a third time, moves the unsigned halfword at 0x2E by minus 0x10 when record byte 0xB equals 1 and by plus 0x10 otherwise, subtracts 0xC from the unsigned halfword at 0x30 and then calls the overlay draw pass renderJitteredScreenFan with the 0x30 store filling that call delay slot. The 0x18-byte frame keeps only the return address at 0x10 and the cell load precedes frame creation; the 0xC0-byte span takes no arguments and returns nothing through the jr $ra at 0x801F0318.'
   - - 5920
     - asm
-    - func_801F0320
+    - stateCopyTripletClear
   - - 6028
     - asm
-    - func_801F038C
+    - workByte9AdvanceAt10
   - - 6108
     - c
-    - incrementGlobalByteSet
-    - '@source: src/bof3/bmagic/incrementGlobalByteSet.c'
+    - stateAdvanceGlobalSubstep
+    - '@source: src/bof3/bmagic/stateAdvanceGlobalSubstep.c'
   - - 6176
     - c
-    - decrementGlobalByteClear
-    - '@source: src/bof3/bmagic/decrementGlobalByteClear.c'
+    - stateCountdownClearWork
+    - '@source: src/bof3/bmagic/stateCountdownClearWork2.c'
     - '@behavior: Entry 14 of the fifteen non-zero words of the in-image handler-pointer run based at 0x801F07BC, which callStateTable07 indexes with scratchpad work byte 1 scaled by four, so no jal names this body. It decrements work byte 9 through the pointer cell at 0x1F800044 and tests the stored byte truncated to eight bits; only when that countdown reaches zero does it decrement byte 0xB of the shared record at 0x801EB4E0 and then clear work bytes 0x00 through 0x04, each clear re-reading the pointer cell. Leaf with no frame that takes no arguments and returns nothing through the jr $ra at 0x801F04B4; work bytes 9 and 0x00..0x04 and record byte 0xB stay offset-anchored.'
   - - 6332
     - c
-    - renderAroundRadiusTen
-    - '@source: src/bof3/bmagic/renderAroundRadiusTen.c'
+    - renderJitteredScreenFan
+    - '@source: src/bof3/bmagic/renderJitteredScreenFan.c'
     - '@behavior: Draw pass reached only from the draw branch of the dispatcher at 0x801F0260, so no jal outside that caller names this body in this payload. It seeds the scratchpad halfword at 0x1F800000 with the low four bits of rand plus 0x40 as the radius every sampled offset of the fan is scaled by, and the halfword at 0x1F80000E with ten times work byte 9 as the centre tint, then runs eight iterations of one 0xC-byte draw-mode packet plus one POLY_G3 translucent Gouraud triangle around the work record screen pair 0x2E and 0x30, taking a fresh g_PrimCursor primitive, stamping it through func_8017A97C, marking it semi-transparent, filling its other two vertices with the func_801782FC and func_801783C8 samples of the counter shifted left 9 and of the incremented counter scaled by the signed radius cell and shifted right 12, tinting the centre vertex from the ten-times-work-byte-9 cell and both rim vertices with one, and linking the 0x1C-byte packet at the work record projection words 0x34 and 0x38 with kind 2. The draw-mode tpage argument is 0xA5 when GetGraphType answers 1 or 2 and 0x35 otherwise. Frame 0x38 keeps ra at 0x30, s0 to s5 at 0x18 to 0x2C and the fifth draw-mode argument at 0x10; the two scratchpad cells and the work record offsets stay address-anchored.'
   - - 7000
     - c

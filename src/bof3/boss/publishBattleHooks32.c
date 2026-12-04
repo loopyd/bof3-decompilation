@@ -10,8 +10,8 @@ typedef void (*Boss03616Handler)(void);
  * drops. */
 void initModeSubstate8(
     void);
-void noopHandler128(void);
-s32  zeroResult30(void);
+void noopHandler4(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -26,8 +26,8 @@ extern Boss03616Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * (state switch: tests the 0x2 bit of D_80146328 and, while it is set, stores 8
  * into the byte at D_80146875 and calls func_801DDED8, and otherwise calls
  * func_801DDF00) into 0x801463A4, the inert handler
- * noopHandler128 into 0x801463A8, and the zero-result
- * accessor zeroResult30 into 0x801463AC; the accessor's s32
+ * noopHandler4 into 0x801463A8, and the zero-result
+ * accessor noopStub into 0x801463AC; the accessor's s32
  * result is dropped by the void slot type. It takes no arguments and returns
  * nothing. The body is the same trio shape as the other installers of this
  * archive family, which write the same three slots in the same order and
@@ -45,6 +45,6 @@ extern Boss03616Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 void publishBattleHooks32(void) {
   D_801463A4 =
       initModeSubstate8;
-  D_801463A8 = noopHandler128;
-  D_801463AC = (Boss03616Handler)zeroResult30;
+  D_801463A8 = noopHandler4;
+  D_801463AC = (Boss03616Handler)noopStub;
 }

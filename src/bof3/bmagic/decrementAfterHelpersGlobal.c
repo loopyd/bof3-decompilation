@@ -16,7 +16,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
 /* Main-executable helper at 0x801E5988, invoked after the shared record's byte
  * 0xB has been decremented. Outside this payload, so it keeps a raw
  * origin-tagged prototype and its role stays address-anchored. */
-extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 
 /* In-payload helpers this handler calls before the countdown. Their bodies are
  * still assembly rows of this target: 0x801EFBE8 opens a matrix frame and
@@ -24,7 +24,7 @@ extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
  * GetGraphType and emits primitives. Both are reached only through this
  * handler, take no arguments and return nothing. */
 void func_801EFBE8(void);
-void func_801EFA48(void);
+void renderTintTexturedQuad(void);
 
 /* @source 0x801EF9D0
  * @behavior Step handler published by the fifth word of this overlay's handler
@@ -58,10 +58,10 @@ void func_801EFA48(void);
  */
 void decrementAfterHelpersGlobal(void) {
     func_801EFBE8();
-    func_801EFA48();
+    renderTintTexturedQuad();
     PopMatrix();
     if (--g_battle_work[9] == 0) {
         D_801EB4E0[0xB]--;
-        func_801E5988();
+        clearQueuedSlotBytes();
     }
 }

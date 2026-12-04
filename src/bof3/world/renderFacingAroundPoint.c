@@ -86,7 +86,7 @@ void renderFacingAroundPoint(
   s32 i;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-  func_8014E5A0(1, 0xC);
+  appendRenderPrim(1, 0xC);
   i = 0;
   do {
     if (func_801AFF90(record + 0x24, record + 0x2C + (u8)i * 4,
@@ -101,7 +101,7 @@ void renderFacingAroundPoint(
       prim->x2 = *(u16*)(record + ((i + 1) & 0xF) * 4 + 0x2C);
       prim->y2 = *(u16*)(record + ((i + 1) & 0xF) * 4 + 0x2E);
       prim->r0 = prim->g0 = prim->b0 = record[0x22];
-      func_8014E5A0(1, 0x14);
+      appendRenderPrim(1, 0x14);
     }
     i++;
   } while ((u8)i < 0x10u);

@@ -3,13 +3,13 @@
 /* @source 0x1F800044 @kind data */
 extern u8 *D_1F800044;
 
-/* @source 0x801F04C8 @kind data */
-extern void (*D_801F04C8[])(void);
+/* @source 0x801F04C8 @kind table */
+extern void (*stateMotionStepTable[])(void);
 
 /* @source 0x801EF688 @kind function */
-extern void func_801EF688(void);
+extern void renderQuarterTurnMatrix(void);
 /* @source 0x801EF79C @kind function */
-extern void func_801EF79C(void);
+extern void renderRotatingTextureQuads(void);
 
 /* @source 0x801EF314
  * @behavior Calls the handler indexed by unsigned work byte 2 through the
@@ -26,11 +26,11 @@ void callHandlerPopNonzero(void) {
     u8 *active_record;
 
     step_record = D_1F800044;
-    D_801F04C8[step_record[2]]();
+    stateMotionStepTable[step_record[2]]();
     active_record = D_1F800044;
     if (active_record[0] != 0) {
-        func_801EF688();
-        func_801EF79C();
+        renderQuarterTurnMatrix();
+        renderRotatingTextureQuads();
         PopMatrix();
     }
 }

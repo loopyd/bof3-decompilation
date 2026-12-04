@@ -9,12 +9,13 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic012_00_symbols.c",
     "src/bof3/support/magic012_00_psyq.c",
     "src/bof3/bmagic/magic01200DispatchTables.c",
-    "src/bof3/bmagic/decrementGlobalCall.c",
+    "src/bof3/bmagic/decrementGlobalStateFlush.c",
     "src/bof3/bmagic/stateFrameParityPoint.c",
     "src/bof3/bmagic/stateAngleAccumulateInto.c",
-    "src/bof3/bmagic/stateNotSixFinish.c",
+    "src/bof3/bmagic/stateSeedMotionRecord.c",
     "src/bof3/bmagic/renderSnapUnavailableHit.c",
     "src/bof3/bmagic/renderRotatedTexturedPhased.c",
 ]

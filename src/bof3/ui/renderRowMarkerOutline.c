@@ -2,7 +2,7 @@
 
 /* Appends one primitive of the given size class to the ordering table; the
  * helper lives in the main executable, outside this payload. */
-extern void func_8014E5A0(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
@@ -35,7 +35,7 @@ extern CommuRowLayout D_801D4C44[]; /* @source 0x801D4C44 @kind data */
  * @behavior Emits the outline of one commu01/07 list row cell as two
  *           flat-shaded three-point lines at the shared primitive cursor, one
  *           0x18-byte packet each from g_PrimCursor, stamped through SetLineF3
- *           and appended through func_8014E5A0(1, 0x18). The row byte selects
+ *           and appended through appendRenderPrim(1, 0x18). The row byte selects
  *           the entry of the twelve-entry layout table at 0x801D4C44. The
  *           first packet runs from (x, topY) to (rightX, topY) to (rightX,
  *           bottomY) and the second from (x, topY or notchY) to (x, bottomY)
@@ -88,7 +88,7 @@ void renderRowMarkerOutline(u8 row, u8 selected)
     line->r0 = color;
     line->g0 = color;
     line->b0 = 0;
-    func_8014E5A0(1, 0x18);
+    appendRenderPrim(1, 0x18);
 
     line = (LINE_F3*)g_PrimCursor;
     SetLineF3(line);
@@ -105,5 +105,5 @@ void renderRowMarkerOutline(u8 row, u8 selected)
     line->r0 = color;
     line->g0 = color;
     line->b0 = 0;
-    func_8014E5A0(1, 0x18);
+    appendRenderPrim(1, 0x18);
 }

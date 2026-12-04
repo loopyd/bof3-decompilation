@@ -15,7 +15,7 @@ void refreshSpriteSlots(void) {
   func_801AFE18(scratch);
   SetDrawMode((DR_MODE*)WORLD00_AREA028_PRIMITIVE_PTR, 0, 1,
               GetTPage(0, 1, 0x3c0, 0), 0);
-  func_8014E5A0(3u, 0x0cu);
+  appendRenderPrim(3u, 0x0cu);
 
   WORLD00_AREA028_WORK_PTR = (World00Area028Work*)WORLD00_AREA028_WORK_BASE;
   i = 0u;

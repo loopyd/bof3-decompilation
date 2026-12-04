@@ -23,7 +23,7 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
  * the sixteenth triangle. The first colour triplet takes the record byte at
  * +0x03 in all three channels and the other two triplets stay black, so the
  * disc fades from that tint at the projected centre to black at the rim. Each
- * packet is appended through func_8014E5A0 under allocation class 1 with the
+ * packet is appended through appendRenderPrim under allocation class 1 with the
  * 0x1C-byte POLY_G3 size. It takes the record in $a0, returns nothing, and
  * keeps a 0x40-byte frame for $ra, $s0-$s4 and the three 8-byte scratch pairs.
  *
@@ -36,7 +36,7 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
  * of this same target word for word: cursor reload, func_8017A97C,
  * SetSemiTrans with one, the coordinate stores at +0x08, +0x0A, +0x10, +0x12,
  * +0x18 and +0x1A, the chained colour triples emitted rim first, and the append
- * through func_8014E5A0 with classes 1 and 0x1C; only the iteration bound and
+ * through appendRenderPrim with classes 1 and 0x1C; only the iteration bound and
  * the projected centre differ, and the chained rim-first colour store order is
  * that sibling's measured explanation for this span's descending store order.
  * The two projector calls follow func_801AFFD8 and func_801AFF04 as the trail
@@ -90,6 +90,6 @@ void renderDiscAroundPoint(
     prim->r0 = prim->g0 = prim->b0 = record[3];
     prim->r2 = prim->g2 = prim->b2 = 0;
     prim->r1 = prim->g1 = prim->b1 = 0;
-    func_8014E5A0(1, 0x1C);
+    appendRenderPrim(1, 0x1C);
   } while (angle < 0x1000);
 }

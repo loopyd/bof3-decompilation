@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_8015B580(u32 arg0, s32 arg1);
-void requestSubArmNibble(void);
+void requestFlagSubstateCountdown(void);
 
 /* @source 0x801FC520
  * @behavior Handler slot 2 of the overlay's nine-pointer handler table at
@@ -21,5 +21,5 @@ void requestSubArmNibble(void);
  */
 void stateFlagSetBit11(s32 arg0, s32 arg1) {
   func_8015B580(arg1, 0x11);
-  requestSubArmNibble();
+  requestFlagSubstateCountdown();
 }

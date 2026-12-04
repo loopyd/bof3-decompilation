@@ -43,7 +43,7 @@ extern BmagicMagic04403PairRecord D_801F0A38[][32]; /* @source 0x801F0A38 @kind 
  *           the ori of a direct 0xFFFF constant. The function is a leaf with no
  *           frame and no saved registers, ends in a plain jr $ra with a nop delay
  *           slot and leaves no result in $v0. Its only in-image caller is
- *           func_801EF478 (jal at 0x801EF480).
+ *           stateCountdownReleaseQueued (jal at 0x801EF480).
  * @status exact
  * @match 100.00
  * @residual none

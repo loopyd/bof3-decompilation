@@ -15,7 +15,7 @@ sources = [
     "src/bof3/world/advanceRecordCoordinateWindow6.c",
     "src/bof3/world/advanceWorkByte2Play4.c",
     "src/bof3/world/stateAdvanceHalfwordDraw2.c",
-    "src/bof3/world/drawThreeGlyphPanel.c",
+    "src/bof3/world/renderGlyphBannerSelection.c",
     "src/bof3/world/renderGlyphCellMarker.c",
     "src/bof3/world/renderGlyphGridMarkers.c",
     "src/bof3/world/stateStatusGateClear.c",
@@ -37,7 +37,7 @@ sources = [
     "src/bof3/world/stateArmAdvanceFlag.c",
 ]
 support_sources = [
-    "src/bof3/world/invokeHelper9.c",
+    "src/bof3/world/callWorkReset17.c",
     "src/bof3/world/area17013DispatchTables.c",
     "src/bof3/support/area170_13_psyq.c",
 ]

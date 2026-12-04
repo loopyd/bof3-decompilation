@@ -35,7 +35,7 @@ void func_8014D978(void);
  * loads the work record the main program publishes at the scratchpad pointer
  * cell 0x1F800044, stores 2 into that record's state byte at offset 1 and calls
  * func_8014D978. That state byte is the value this overlay's byte-1 dispatcher
- * dispatchByte1Table26cc scales by four against the
+ * callWorkStepTable scales by four against the
  * handler run at the 0x800C26CC interior word of the same row, and that run's
  * entry 0 is this function's own address, so writing 2 moves the next dispatch
  * off this installer to 0x801E35D8, a main-program handler. No jal names

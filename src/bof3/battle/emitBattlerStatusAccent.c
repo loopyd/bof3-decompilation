@@ -16,7 +16,7 @@ void emitBattlerStatusAccent(u16 arg0, u16 arg1, u8 arg2) {
   u8* packet;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0xc);
+  appendRenderPrim(1, 0xc);
 
   packet = g_PrimCursor;
   *(u16*)(packet + 0x10) = 0x10;
@@ -31,5 +31,5 @@ void emitBattlerStatusAccent(u16 arg0, u16 arg1, u8 arg2) {
   *(u16*)(packet + 0xa) = arg1;
 
   SetSprt((SPRT*)packet);
-  func_8014E5A0(1, 0x14);
+  appendRenderPrim(1, 0x14);
 }

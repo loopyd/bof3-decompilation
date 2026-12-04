@@ -20,7 +20,7 @@ extern u16 D_801FCF42[];
 /* @source 0x801FCF40 @kind data */
 extern Scena0300DrawAreaOrigin renderOrigin;
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void func_80196070(void);
 
 /* @source 0x801F73BC
@@ -34,7 +34,7 @@ void func_80196070(void);
  * pointer is read into a local before the rect is built, with the destination
  * draw area taken from record 0 of the same run. It then advances work byte 1,
  * clears work byte 0x29, reloads work byte 9 from the advanced byte 1, queues
- * the 0x18-byte packet through func_8014E5A0 with the just-cleared byte 0x29,
+ * the 0x18-byte packet through appendRenderPrim with the just-cleared byte 0x29,
  * and clears the scratchpad work-area header through func_80196070 once work
  * byte 1 reaches 4. The work pointer is re-read from scratchpad cell 0x1F800044
  * after every store through it, so the byte and packet stores stay in the
@@ -59,7 +59,7 @@ void tickCountdownIndexedRect(void) {
     D_1F800044[1]++;
     D_1F800044[0x29] = 0;
     D_1F800044[9] = D_1F800044[1];
-    func_8014E5A0(D_1F800044[0x29], 0x18);
+    appendRenderPrim(D_1F800044[0x29], 0x18);
     if (D_1F800044[1] == 4) {
       func_80196070();
     }

@@ -1,7 +1,7 @@
 #include "bof3/context.h"
 
 /* SLUS startup, callback scheduler, and executable-file loading. */
-WEAK_SYMBOL_AT(bootNoop, 0x8014aa04);
+WEAK_SYMBOL_AT(noopHandler2, 0x8014aa04);
 WEAK_SYMBOL_AT(initBootDisplayEnvs, 0x8014ae08);
 WEAK_SYMBOL_AT(clearBootOtEntry, 0x8014ae9c);
 WEAK_SYMBOL_AT(runLogoExe, 0x8014aee0);

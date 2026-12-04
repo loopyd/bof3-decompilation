@@ -33,33 +33,33 @@ segments:
     - func_801EED04
   - - 884
     - asm
-    - func_801EEF74
+    - stateRaiseFlagInvoke
   - - 960
     - c
-    - dispatchStateByte1Tablef8
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic21303DispatchTables.c'
   - - 1028
     - c
-    - callStateByte2Handlers
+    - callSubstepHandler
     - '@source: src/bof3/bmagic/magic21303DispatchTables.c'
   - - 1096
     - asm
     - func_801EF048
   - - 1596
     - c
-    - incrementWorkByteRecord
-    - '@source: src/bof3/bmagic/incrementWorkByteRecord3.c'
+    - incrementRecordCountersCountdown
+    - '@source: src/bof3/bmagic/incrementRecordCountersCountdown.c'
   - - 1864
     - asm
     - func_801EF348
   - - 2192
     - c
-    - mathGlobalByteZero
-    - '@source: src/bof3/bmagic/mathGlobalByteZero.c'
+    - checkCountdownGlobalStep
+    - '@source: src/bof3/bmagic/checkCountdownGlobalStep4.c'
     - '@behavior: Decrements shared work byte 0xB and invokes the helper when scratchpad work byte 0xB is zero.'
   - - 2272
     - c
-    - dispatchByte1Tablef8Tail
+    - callWorkStepTable2
     - '@source: src/bof3/bmagic/magic21303DispatchTables.c'
   - - 2340
     - asm
@@ -72,12 +72,12 @@ segments:
     - func_801EF7A0
   - - 3052
     - c
-    - reserveFirstFreeRecord
-    - '@source: src/bof3/bmagic/reserveFirstFreeRecord8.c'
+    - resourceReserveFreeRecord
+    - '@source: src/bof3/bmagic/resourceReserveFreeRecord12.c'
   - - 3152
     - c
-    - clearWorkBytes
-    - '@source: src/bof3/bmagic/clearWorkBytes.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead15.c'
   - - 3232
     - textbin
     - workByte1HandlerTable

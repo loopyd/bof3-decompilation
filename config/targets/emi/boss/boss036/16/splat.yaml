@@ -54,8 +54,8 @@ segments:
     - '@source: src/bof3/boss/callStateTable206Boss.c'
   - - 664
     - c
-    - stepWordEnemyReady
-    - '@source: src/bof3/boss/stepWordEnemyReady.c'
+    - advanceStepEnemyReady
+    - '@source: src/bof3/boss/advanceStepEnemyReady.c'
     - '@behavior: Work-record step of the overlay handler run at 0x800C206C: rewrites work-record word 0x34 as word 0x34 minus word 0xC, stores that result in the branch delay slot, increments the record byte 0x2 when the result equals record word 0x18, then calls the shared readiness helper at 0x801E30F8.'
   - - 744
     - asm
@@ -65,10 +65,10 @@ segments:
     - callIndexedHandler35
   - - 860
     - c
-    - noopHandler116
+    - noopHandler2
   - - 868
     - c
-    - noopHandler78
+    - noopHandler3
   - - 876
     - asm
     - func_800C1B6C
@@ -94,7 +94,7 @@ segments:
     - '@behavior: Publishes this overlay first handler trio into the shared battle hook slots: materializes the 0x800C1DB8 state switch and stores it into 0x801463A4, the 0x800C1E04 inert handler into 0x801463A8 and the 0x800C1DB0 zero-result accessor into 0x801463AC, then returns. No jal and no pointer word in the payload names 0x800C1D78, so the overlay loader is its caller; the same three slots are republished later by 0x800C1E0C.'
   - - 1456
     - c
-    - zeroResult30
+    - noopStub
   - - 1464
     - c
     - initModeSubstate8
@@ -102,19 +102,19 @@ segments:
     - '@behavior: Mode-transition handler and first slot of the trio this overlay publishes into the shared battle hook slots: when the 0x2 bit of the shared battle flag byte at 0x80146328 is set it stores 8 into the shared secondary sub-state byte at 0x80146875 and calls the shared initializer at 0x801DDED8, and otherwise calls the shared initializer at 0x801DDF00.'
   - - 1540
     - c
-    - noopHandler128
+    - noopHandler4
   - - 1548
     - c
     - publishBattleHooks18
   - - 1604
     - c
-    - zeroResult15
+    - noopStub2
   - - 1612
     - c
     - initModeSubstate5
   - - 1688
     - c
-    - noopHandler
+    - noopHandler5
   - - 1696
     - c
     - callStateTable20Boss
@@ -122,20 +122,20 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay handler run based at its last word 0x800C20BC, the entry that holds 0x800C1EE4, with no arguments. The original does not bound the index before the scaled table load, writes no state, and leaves the selected handler result in $v0. The payload holds neither a jal nor a pointer word naming 0x800C1EA0, so the overlay loader is its caller.'
   - - 1764
     - c
-    - dispatchWorkByte2Slot
-    - '@source: src/bof3/boss/dispatchWorkByte2Slot.c'
+    - dispatchWorkHandler
+    - '@source: src/bof3/boss/dispatchWorkHandler.c'
     - '@behavior: Overlay step dispatch on work-record byte 2: copies the three handler pointers of the in-image run at 0x800C1804 into a local frame table, then calls the entry selected by unsigned byte 2 of the record published at the scratchpad pointer cell 0x1F800044 with no arguments. The index is not bounded before the scaled load, the 0x28-byte frame keeps $ra at 0x20 and the three copied words at 0x10 through 0x18, and the epilogue leaves the selected handler result in $v0. The payload holds no jal naming 0x800C1EE4; the only in-image pointer word that names it is 0x800C20BC, the last word of the reviewed run D_800C2020, which the byte-1 dispatcher at 0x800C1EA0 indexes as its base.'
   - - 1860
     - c
-    - stateByteRequestBoss
-    - '@source: src/bof3/boss/stateByteRequestBoss.c'
+    - stateClearRequestAdvance
+    - '@source: src/bof3/boss/stateClearRequestAdvance.c'
     - '@behavior: Entry 0 of this payload three-word in-image code pointer run at 0x800C1804, which holds 0x800C1F44, 0x800C1FA4 and 0x800C2000. The byte-2 dispatcher at 0x800C1EE4 copies that run into its own frame and indexes it with the work-record byte at offset 2. It clears work-record byte 0x0B, re-reads the scratchpad pointer cell 0x1F800044 and clears record byte 0x09, requests resource 1 through the shared helper at 0x8014D6B8, runs the shared battle updates 0x8014D978 and 0x8014D4E0 in that order, then re-reads the cell once more and advances record byte 0x02 by one so the next dispatch on that byte enters 0x800C1FA4. No jal names 0x800C1F44; the word at 0x800C1804 is its only in-image reference.'
   - - 1956
     - asm
-    - func_800C1FA4
+    - callAdvanceSet
   - - 2048
     - c
-    - callClearQueuedSlot
+    - callSharedRoutine
   - - 2080
     - textbin
     - D_800C2020

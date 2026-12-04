@@ -37,7 +37,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
  *           work byte 0x1 by one at byte width. Takes no arguments, returns
  *           nothing, and the 0x18-byte frame only keeps $ra at 0x10 across the
  *           two calls. The leading 0x1F800044 load is hoisted above the frame
- *           setup, which is the order the same-target sibling func_801EEFC4
+ *           setup, which is the order the same-target sibling forwardBattleIdleFlag
  *           shows for the same cell. The span is entry 2 of the four-word
  *           pointer run at 0x801EEC04 (0x801EED28, 0x801EEE50, 0x801EEF54,
  *           0x801EEFC4), so the word at payload offset 0xC is its only

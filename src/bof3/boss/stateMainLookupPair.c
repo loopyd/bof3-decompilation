@@ -5,16 +5,16 @@
  * work record, so the argument here is a record id. This target's generated
  * undefined_funcs_auto row binds the address-anchored name, so the call keeps
  * it. */
-void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Entry 1 of this overlay's local two-entry handler pair; the byte-2 dispatcher
  * callLocalPairBoss seeds the pair and this body
  * calls it directly. That entry was an asm boundary when this lift measured
  * exact, so the raw map name was its spelling then; it has since been lifted as
- * copyTemplateHalfwordRefresh,
+ * copyTemplateRefresh,
  * and the call below keeps the name that map row carries now. */
 extern void
-copyTemplateHalfwordRefresh(
+copyTemplateRefresh(
     void); /* @source 0x800C27E8 */
 
 /* Scratchpad work-record pointer cell: the battle code publishes the work
@@ -51,10 +51,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  */
 void stateMainLookupPair(
     void) {
-  func_8014DD3C(0x30D);
+  applyMainLookupRecord(0x30D);
   g_battle_work[0x48] = 0;
   g_battle_work[0x24] = 0;
   FIELD_REF(s32, g_battle_work, 0x3C) = 0;
-  copyTemplateHalfwordRefresh();
+  copyTemplateRefresh();
   g_battle_work[2]++;
 }

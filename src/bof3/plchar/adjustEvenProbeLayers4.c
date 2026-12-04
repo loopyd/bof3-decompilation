@@ -49,7 +49,7 @@ extern s32 D_80181BC0;
  * answer to a byte before the branch. The two jal words at 0x801CECA8 and
  * 0x801CECD8 of this span are the only sites that reach it in this payload.
  */
-u8 checkProjectedAgainstCode(
+u8 checkProjectedMapCode(
     void);
 
 /* Screen-space position routine of the shared EXE image, outside this payload:
@@ -68,7 +68,7 @@ s32 func_80154F78(s32 arg0, s32 arg1, u8 arg2);
 /* Work-sequence selector of the shared EXE image, outside this payload: it takes
  * a zero-extended byte sequence id and answers a word this body ignores. The
  * declared siblings selectArrivalRouteStep3
- * and selectArrivalSequenceUnoccupied5
+ * and selectArrivalSequenceUnoccupied4
  * of this target declare the same prototype. */
 u32 func_8014D8D4(u8 arg0);
 
@@ -148,10 +148,10 @@ void adjustEvenProbeLayers4(
 
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (checkProjectedAgainstCode() ==
+    if (checkProjectedMapCode() ==
         0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (checkProjectedAgainstCode() ==
+      if (checkProjectedMapCode() ==
           0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }

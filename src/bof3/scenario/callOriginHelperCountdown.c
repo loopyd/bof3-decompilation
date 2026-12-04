@@ -4,7 +4,7 @@
  * lui plus an offset load, so the cell is its own fixed-address symbol. */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
-void renderSectorConvertedExtent(const void* origin, s16 extent, s32 channel_mask);
+void renderTranslucentSectorFan(const void* origin, s16 extent, s32 channel_mask);
 
 /* @source 0x801D0D54
  * @behavior Entry 2 of the overlay's step-handler code-pointer run at
@@ -47,7 +47,7 @@ void callOriginHelperCountdown(void) {
   u8* work;
 
   work = D_1F800044;
-  renderSectorConvertedExtent(work + 0x64, *(s16*)(work + 0x2E), 6);
+  renderTranslucentSectorFan(work + 0x64, *(s16*)(work + 0x2E), 6);
   if (--D_1F800044[9] == 0) {
     D_1F800044[9] = 0x20;
     D_1F800044[1]++;

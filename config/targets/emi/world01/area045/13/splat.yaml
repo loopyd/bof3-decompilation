@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - stateSelectModeGate
-    - '@source: src/bof3/world/stateSelectModeGate.c'
+    - stateStatusResetGate
+    - '@source: src/bof3/world/stateStatusResetGate5.c'
     - '@behavior: Stores 0xFFFF into the shared status halfword D_801490A8 on every path, and first writes 2 to the shared mode byte D_801448EC when the shared gate byte D_801490C7 is zero.'
   - - 56
     - asm
@@ -41,19 +41,19 @@ segments:
     - func_801F3060
   - - 1260
     - asm
-    - func_801F30EC
+    - selectCellWorkSequence
   - - 1572
     - asm
-    - func_801F3224
+    - advanceWorkRamp
   - - 1696
     - asm
-    - func_801F32A0
+    - rearmWorkRamp
   - - 1888
     - asm
-    - func_801F3360
+    - retreatWorkRamp
   - - 2048
     - c
-    - stateWorkHalfwordPair
+    - stateSeedWorkDefaults
     - '@source: src/bof3/world/area04513_work_state.c'
   - - 2076
     - c
@@ -65,45 +65,45 @@ segments:
     - '@source: src/bof3/world/area04513_work_state.c'
   - - 2208
     - c
-    - callTwoOverlaySteps
+    - dispatchAdvanceStates
   - - 2248
     - c
     - dispatchByte2Table5354
     - '@source: src/bof3/world/area04513DispatchTables.c'
   - - 2316
     - c
-    - stateHalfwordGateAdvance
-    - '@source: src/bof3/world/stateHalfwordGateAdvance.c'
+    - stateArmGatedRecord
+    - '@source: src/bof3/world/stateArmGatedRecord3.c'
     - '@behavior: Writes -0x30 to the work record halfword at 0x2E and increments the record state byte 0x02 when the shared mode byte 0x801454F2 is not 2 and bit 0x100 of the shared flag halfword 0x80146258 is clear; the record comes from the scratchpad pointer cell 0x1F800044.'
   - - 2396
     - asm
-    - func_801F355C
+    - advanceScratchHeightState02
   - - 2488
     - c
-    - stateModeDrawHalfword
-    - '@source: src/bof3/world/stateModeDrawHalfword.c'
+    - advanceState02Step
+    - '@source: src/bof3/world/advanceState02Step2.c'
     - '@behavior: When the shared mode byte 0x801454F2 reads 2, writes 3 to byte 0x02 of the work record published at the scratchpad pointer slot 0x44, then reloads that cell and calls the local drawer at 0x801F3B00 with 0x10 and the signed halfword at record offset 0x2E.'
   - - 2568
     - asm
-    - func_801F3608
+    - retreatScratchHeightState02
   - - 2700
     - c
     - callStateByte3Table5364
     - '@source: src/bof3/world/callStateByte3Table5364.c'
   - - 2768
     - c
-    - stateHalfword30Advance
-    - '@source: src/bof3/world/stateHalfword30Advance.c'
+    - stateArmGatedDraw
+    - '@source: src/bof3/world/stateArmGatedDraw3.c'
     - '@behavior: Returns while the shared mode byte 0x801454F2 is set and work-record byte 0x0B at the scratchpad pointer cell 0x1F800044 is nonzero, and also when byte 0x80143BB0 is 2 or bit 0x100 of halfword 0x80146258 is set; otherwise writes 0xF0 to work-record halfword 0x30 and increments work byte 0x03, the index the overlay dispatcher 0x801F368C reads.'
   - - 2896
     - asm
-    - func_801F3750
+    - lowerScratchHeightState03
   - - 3112
     - asm
-    - func_801F3828
+    - holdScratchHeightState03
   - - 3368
     - asm
-    - func_801F3928
+    - liftScratchHeightState03
   - - 3544
     - asm
     - func_801F39D8
@@ -112,7 +112,7 @@ segments:
     - func_801F3B00
   - - 4812
     - asm
-    - func_801F3ECC
+    - renderAnchorQuadPanel
   - - 5316
     - asm
     - func_801F40C4
@@ -122,13 +122,13 @@ segments:
     - '@source: src/bof3/world/area04513DispatchTables.c'
   - - 5564
     - asm
-    - func_801F41BC
+    - claimRandomFrontRecords
   - - 5880
     - asm
     - func_801F42F8
   - - 6440
     - asm
-    - func_801F4528
+    - advanceWorkSequenceStep
   - - 6604
     - c
     - dispatchByte1Table5408
@@ -138,7 +138,7 @@ segments:
     - func_801F4610
   - - 6976
     - c
-    - callHelperPair
+    - callSharedRoutinePair
   - - 7016
     - asm
     - func_801F4768

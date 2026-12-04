@@ -9,20 +9,21 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/callGraphTypeModes.c",
-    "src/bof3/bmagic/decrementCountersSubmitZero.c",
-    "src/bof3/bmagic/checkFourKindOther.c",
-    "src/bof3/bmagic/stateCountdownTwiceCall3.c",
-    "src/bof3/bmagic/stateIncrementByteZero.c",
+    "src/bof3/bmagic/stateCountdownRecordSubmit.c",
+    "src/bof3/bmagic/checkStateKindAllowed.c",
+    "src/bof3/bmagic/stateCountdownGlobalStep5.c",
+    "src/bof3/bmagic/stateSeedCountdownAdvance.c",
     "src/bof3/bmagic/decrementCopyTripletClear.c",
     "src/bof3/bmagic/incrementAllocateCountEntries.c",
     "src/bof3/bmagic/growProjectDecayAccumulate.c",
     "src/bof3/bmagic/incrementDecayAccumulateParity.c",
-    "src/bof3/bmagic/statePoolPointerHalfwords.c",
-    "src/bof3/bmagic/stateRandomScaleEight.c",
-    "src/bof3/bmagic/renderRadiiTwentySigned.c",
+    "src/bof3/bmagic/stateResetPoolPublish.c",
+    "src/bof3/bmagic/stateSeedRandomPose.c",
+    "src/bof3/bmagic/renderTintedQuadRing.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/stateClearWorkBytes2.c",
+    "src/bof3/support/bmagic_magic076_03_symbols.c",
+    "src/bof3/bmagic/stateClearWorkHead7.c",
     "src/bof3/support/magic076_03_psyq.c",
     "src/bof3/bmagic/magic07603DispatchTables.c",
 ]

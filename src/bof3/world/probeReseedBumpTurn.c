@@ -38,7 +38,7 @@ void func_801A0048(s16 arg0, s16 arg1);
 s32 func_801A79A4(s32 arg0, s32 arg1);
 void func_801C2BEC(void);
 void func_801C329C(void);
-void func_801C3598(void);
+void stepHoldDelay(void);
 void stateMode3Work(void);
 void turnTowardSavedOutcome(
     void);
@@ -67,7 +67,7 @@ void probeReseedBumpTurn(
     void) {
   u16 countdown;
 
-  func_801C3598();
+  stepHoldDelay();
   func_801C2BEC();
   if (D_80143F02 & 1u) {
     if ((u8)func_80166CB0(*(s16*)(scratchpadWorkRecord + 0x36),

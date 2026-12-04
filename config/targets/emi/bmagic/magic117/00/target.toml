@@ -9,10 +9,11 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic117_00_symbols.c",
     "src/bof3/support/magic117_00_psyq.c",
-    "src/bof3/bmagic/incrementByteRecordCounters2.c",
-    "src/bof3/bmagic/submitAdvanceWorkByte1.c",
+    "src/bof3/bmagic/incrementRecordCountersStep.c",
+    "src/bof3/bmagic/submitRecordEffectStep.c",
     "src/bof3/bmagic/decrementCountersSubmitStep.c",
-    "src/bof3/bmagic/callWorkByte1Handler29.c",
+    "src/bof3/bmagic/dispatchWorkStep33.c",
 ]
 psyq_source = "src/bof3/support/magic117_00_psyq.c"

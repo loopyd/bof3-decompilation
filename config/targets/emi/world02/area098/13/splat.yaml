@@ -87,8 +87,8 @@ segments:
     - '@behavior: Overlay progress step handler, entry 4 of the nine-word handler row based at 0x801F5F88: post-increments the work record byte at +0x06 and, whenever the pre-increment low two bits are clear, calls the work-record spawn 0x801F526C; then runs the 0x800E48C0 draw pass 0x801F5940 and the 0x800E4800 record tick pass 0x801F5308, decrements the countdown byte at +0x09 and returns while it stays non-zero, and on the frame it reaches zero stores -0x1000 and -0x400 into the work words at +0x0C and +0x10, copies the origin triple at +0x64, +0x68 and +0x6C into +0x18, +0x1C and +0x20, and advances the state byte at +0x01, which hands the record to entry 5.'
   - - 3932
     - c
-    - claimEveryFourthPasses
-    - '@source: src/bof3/world/claimEveryFourthPasses.c'
+    - claimRecordCadencePasses
+    - '@source: src/bof3/world/claimRecordCadencePasses.c'
     - '@behavior: Overlay progress step handler, entry 5 of the nine-word handler row based at 0x801F5F88: post-increments the work record byte at +0x06 and, whenever the pre-increment low two bits are clear, calls the work-record spawn 0x801F526C; then runs the 0x800E48C0 draw pass 0x801F5940 and the 0x800E4800 record tick pass 0x801F5308, arms the countdown byte at +0x09 with 0x20 and advances the state byte at +0x01, which hands the record to entry 6.'
   - - 4052
     - c
@@ -112,8 +112,8 @@ segments:
     - '@behavior: Overlay progress step handler, entry 0 of the four-word handler row based at 0x801F5FAC: calls the state-entry reset 0x801F4D44, which clears the 0x10 records of the 0x1C-byte-stride work table at 0x800E4800 and zeroes the one-shot latch bytes at 0x801F6510 and 0x801F6514, then reads the work record through the scratchpad pointer cell 0x1F800044, keeps that record byte at +0x01, stores 0x40 into the phase countdown halfword at +0x2E, stores zero into the phase frame counter halfword at +0x30, writes the kept byte plus one back to +0x01, which hands the record to entry 1 of the row, and queues cue 0x200 through 0x8015DF18.'
   - - 4784
     - c
-    - incrementSpawnFourthExpiry
-    - '@source: src/bof3/world/incrementSpawnFourthExpiry.c'
+    - statePhaseCountdownSpawn
+    - '@source: src/bof3/world/statePhaseCountdownSpawn.c'
     - '@behavior: Overlay progress step handler, entry 1 of the four-word handler row based at 0x801F5FAC: increments the per-phase frame counter halfword at +0x30 of the work record published at 0x1F800044, and whenever the low two bits of that record countdown halfword at +0x2E read clear it claims a free record through 0x801F4D80 and spawns it through 0x801F4DBC when that scan returns a record; then runs the per-frame record pass 0x801F4E7C, re-reads the work record through the cell, decrements the countdown halfword at +0x2E and, on the frame that countdown reaches zero, clears the record byte at +0x09 and advances the state byte at +0x01.'
   - - 4944
     - asm
@@ -135,20 +135,20 @@ segments:
     - func_801F42E8
   - - 6288
     - asm
-    - func_801F4490
+    - renderRadiiOrangeBlack
   - - 6892
     - asm
-    - func_801F46EC
+    - renderTranslucentSectorFan
   - - 7400
     - asm
-    - func_801F48E8
+    - renderBeamBetweenPoints
   - - 8128
     - asm
     - func_801F4BC0
   - - 8516
     - c
-    - stateOneShotLatches
-    - '@source: src/bof3/world/stateOneShotLatches.c'
+    - stateClearWorkLatches
+    - '@source: src/bof3/world/stateClearWorkLatches.c'
     - '@behavior: clears the lead byte of each of the 0x10 entries of the 0x1C-byte-stride work table at 0x800E4800 in a bottom-tested loop, then zeroes the two overlay latch bytes at 0x801F6510 and 0x801F6514 that func_801F4F60 and func_801F4FEC set to 1 on their first pass.'
   - - 8576
     - c
@@ -191,13 +191,13 @@ segments:
     - func_801F5308
   - - 10172
     - asm
-    - func_801F53BC
+    - renderConvertedCentreRim
   - - 10624
     - asm
     - func_801F5580
   - - 11296
     - asm
-    - func_801F5820
+    - seedEffectEntryFrom
   - - 11584
     - asm
     - func_801F5940
@@ -206,10 +206,10 @@ segments:
     - func_801F59F4
   - - 11880
     - c
-    - stateSetStatusIndex3
+    - setHandlerIndex3Gate
   - - 11928
     - c
-    - stateSetStatusIndex5
+    - setHandlerIndex5Gate
   - - 11976
     - c
     - stateStatus2ModeGate

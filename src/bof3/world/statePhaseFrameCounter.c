@@ -11,7 +11,7 @@ extern u8* scratchWorkPointerAt1; /* @source 0x1F800044 @kind data */
  * the 0x10 records of the 0x1C-byte-stride table at 0x800E4800 and zeroes the
  * two one-shot latch bytes at 0x801F6510 and 0x801F6514, re-arming the actions
  * their readers take on a first pass. */
-void stateOneShotLatches(void);
+void stateClearWorkLatches(void);
 
 /* Cue submission: takes the cue id in $a0 and returns nothing. Its body lies
  * outside this payload, so the argument role comes from the exact lifts of this
@@ -45,7 +45,7 @@ void func_8015DF18(u16 cue);
  *           arguments is structural rather than declared.
  *
  *           Naming evidence: entry 1 of the same row, the exact
- *           incrementSpawnFourthExpiry,
+ *           statePhaseCountdownSpawn,
  *           consumes the two halfwords this body arms - it post-increments the
  *           counter at +0x30 and tests the halfword at +0x2E on its low two bits
  *           before decrementing it - so +0x2E is the phase countdown in frames
@@ -84,7 +84,7 @@ void statePhaseFrameCounter(
   u8* work;
   u8 state;
 
-  stateOneShotLatches();
+  stateClearWorkLatches();
   work = scratchWorkPointerAt1;
   state = work[1];
   *(u16*)(work + 0x2E) = 0x40;

@@ -128,9 +128,9 @@ extern void func_80150224(s32 action_id);
 /* Shared front-end handler runners at 0x801C1E3C and 0x801C1DF0: the 0x0C and
  * 0x8C arms run one handler index.
  * @source 0x801C1E3C @kind function */
-extern void func_801C1E3C(u8 index);
+extern void runSceneHandler(u8 index); /* @source 0x801C1E3C @kind data */
 /* @source 0x801C1DF0 @kind function */
-extern void func_801C1DF0(u8 index);
+extern void dispatchSceneHandler(u8 index); /* @source 0x801C1DF0 @kind data */
 
 /* Shared field-record reinitializer at 0x801C16B8, run by the 0x90 arm.
  * @source 0x801C16B8 @kind function */
@@ -226,7 +226,7 @@ void runPrimaryState15Sequence(void) {
     if (g_ScenarioProgress != 0x19u) {
       return;
     }
-    func_801C1E3C(9u);
+    runSceneHandler(9u);
     func_8015B580(D_8014686C, 0x2F);
     func_8015C058();
     D_80146875 = 0u;
@@ -644,7 +644,7 @@ void runPrimaryState15Sequence(void) {
     D_80146874 = 0u;
     return;
   case 140:
-    func_801C1DF0(0xDu);
+    dispatchSceneHandler(0xDu);
     D_80146875 = 0x8Du;
     D_8014832E = 0u;
     func_8019FA28(0x35u, 0x120000u, 0x180000u, 0x86u);

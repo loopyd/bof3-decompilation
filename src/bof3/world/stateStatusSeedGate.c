@@ -82,7 +82,7 @@ extern void func_8015C088(void); /* @source 0x8015C088 */
  * compared with this one over its full 0x60 bytes: `cmp` of the two payload
  * ranges reported no differing byte, so the two are one body, and that span
  * takes this body as its own exact lift
- * setGateByteZero.
+ * stateStatusSeedGate2.
  *
  * Clone declined: the byte-identical twin 0x801F3EB4 sits in this same target,
  * where `bin/harness lift clone` refuses with "clone target is the

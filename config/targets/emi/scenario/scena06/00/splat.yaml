@@ -71,7 +71,7 @@ segments:
     - dispatchPrimaryStateTable
   - - 3644
     - c
-    - noopPrimaryState
+    - noopHandler
   - - 3652
     - c
     - runSecondarySequencePrimary
@@ -585,7 +585,7 @@ segments:
     - dispatchRecordByte7A
   - - 25104
     - c
-    - noopRecordCallback
+    - noopHandler2
   - - 25112
     - c
     - stateRequestPrimary1
@@ -645,7 +645,7 @@ segments:
     - stateProgressWaitPrimary
   - - 26260
     - c
-    - noopZeroResult
+    - noopStub
   - - 26268
     - c
     - stateSharedFieldSeed
@@ -711,7 +711,7 @@ segments:
       D_80146874 store and epilogue after the arm bodies.'
   - - 29228
     - c
-    - noopCoordinateLookup
+    - noopHandler3
   - - 29236
     - c
     - waitFlag27RequestPrimary13
@@ -734,8 +734,8 @@ segments:
       primary scene state 0x0F in D_80146874 and answers 1.'
   - - 29692
     - c
-    - armGroupFourHelpers
-    - '@source: src/bof3/scenario/armGroupFourHelpers.c'
+    - armEffectTearPair
+    - '@source: src/bof3/scenario/armEffectTearPair.c'
     - '@behavior: Word 4 (0-based) of the 22-word coordinate-lookup handler run
       at 0x801FE48C. Re-arms the overlay effect group for ids 0, 1 and 5,
       resets the entry-0 front script bank with the constant mode 0, invokes the
@@ -758,17 +758,17 @@ segments:
       helper.'
   - - 29980
     - c
-    - callPerIdHelper5
+    - tearEffectId2
   - - 30012
     - c
-    - callPerIdHelper6
+    - tearEffectId3
   - - 30044
     - c
-    - armEffectGroupHelpers
+    - armEffectGroup1
   - - 30104
     - c
-    - armGroup012Arg2
-    - '@source: src/bof3/scenario/armGroup012Arg2.c'
+    - callHelperArg4Pair
+    - '@source: src/bof3/scenario/callHelperArg4Pair6.c'
     - '@behavior: Word 11 (0-based) of the 22-word coordinate-lookup handler run
       at 0x801FE48C, whose word at 0x801FE4B8 is the only image mention of the
       address. Re-arms the overlay effect group for ids 0, 1 and 2 through
@@ -778,7 +778,7 @@ segments:
       and its 0x18-byte frame only keeps $ra across the three calls.'
   - - 30164
     - c
-    - armGroup012Arg1
+    - armEffectGroup12
   - - 30224
     - c
     - armGroup012Args12
@@ -796,7 +796,7 @@ segments:
     - callHelperArg2Helper
   - - 30476
     - c
-    - callHelperArg6Helper
+    - tearEffectCommitSingle2
   - - 30516
     - c
     - callHelperArgs62Helper
@@ -812,7 +812,7 @@ segments:
       0x801FE478 reach entries 0 through 3 only.'
   - - 30564
     - c
-    - callHelperArg5Helper
+    - tearEffectCommitSingle
   - - 30604
     - c
     - callHelperArgs56Helper

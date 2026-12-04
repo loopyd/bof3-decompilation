@@ -135,7 +135,7 @@ extern u32 func_80163EA0(void);
 /* Shared front-end effect helper at 0x801C1DF0: the sub-state 11 arm runs it
  * with selector 5.
  * @source 0x801C1DF0 @kind function */
-extern void func_801C1DF0(u8 index);
+extern void dispatchSceneHandler(u8 index); /* @source 0x801C1DF0 @kind data */
 
 /* Shared front-end action helper at 0x80150224: the sub-state 0 arm requests
  * action 0 and the sub-state 9 arm requests action 0x14.
@@ -187,7 +187,7 @@ extern void func_80150224(s32 action_id);
  * phase byte leaves 2, runs the shared controller-step helper func_801636A0(3,
  * 1) and advances to 0xB. Sub-state 0xB, unless the record-state query
  * func_80163EA0 returns a zero low byte, runs the shared effect helper
- * func_801C1DF0(5), advances to 0xC and sets flag bit 6 of D_8014686C through
+ * dispatchSceneHandler(5), advances to 0xC and sets flag bit 6 of D_8014686C through
  * func_8015B580. Sub-state 0xC, once the phase byte reads 0, advances to 0xD,
  * requests front selector context seed 0x37 with the context words 0x160000 and
  * 0x130000 and kind 0x82 through func_8019FA28 and queues the cue
@@ -326,7 +326,7 @@ void runPrimaryState3Sequence(void) {
     if ((func_80163EA0() & 0xFFu) == 0u) {
       break;
     }
-    func_801C1DF0(5);
+    dispatchSceneHandler(5);
     D_80146875 = 0xCu;
     func_8015B580(D_8014686C, 6);
     break;

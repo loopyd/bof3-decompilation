@@ -76,16 +76,16 @@ segments:
     - stateSharedByteOne
   - - 2024
     - c
-    - stateAdvanceCounter
-    - '@source: src/bof3/world/stateAdvanceCounter.c'
+    - advanceCounter2
+    - '@source: src/bof3/world/advanceCounter24.c'
   - - 2064
     - c
-    - stateRetreatCounter
-    - '@source: src/bof3/world/stateRetreatCounter.c'
+    - retreatCounter2
+    - '@source: src/bof3/world/retreatCounter24.c'
     - '@behavior: Retreats the shared 16-bit overlay counter at 0x8014932A by 0x14 and marks the shared area status byte at 0x80149333 with the constant 2. Takes no arguments and returns nothing.'
   - - 2104
     - c
-    - stateCounterReset2
+    - stateClearCounter
   - - 2132
     - c
     - publishBaseSeedRecord
@@ -113,7 +113,7 @@ segments:
     - '@behavior: Clears bit 0 of the byte at offset 0x74 of the work record published at 0x80146884. When the party byte of local work record 0 at 0x80145F09 holds 5, it claims a front-end record slot with 0x8019601C, masks the returned index to a byte and, unless it is 0xFF, marks the selected record of the 0x74-byte stride table at 0x80143FC8 with 1 at +0 and kind 0x6C at +5, then queues front-end cue 0x209 through 0x8015DF18, publishes the shared UI elements (0x0B, 0x55) and (0x0C, 0x55) with size 0xC0 through 0x801A4BC0 and requests primary state 4 and substate 0x1E through 0x80146874/0x80146875 while clearing g_ScenarioProgress; otherwise it only performs the masked store. Takes no arguments and returns nothing.'
   - - 2808
     - c
-    - noopOverlayHandlerOne
+    - noopHandler
   - - 2816
     - c
     - stateCounterRetreat4
@@ -125,7 +125,7 @@ segments:
     - '@behavior: Overlay counter step: marks the shared counter active by storing 2 into the area status byte at 0x80149333, then advances the halfword counter at 0x8014932A by 0x04.'
   - - 2896
     - c
-    - stateCounterReset3
+    - stateClearCounter2
   - - 2924
     - c
     - publishThirdWorkKind3
@@ -133,8 +133,8 @@ segments:
     - '@behavior: Publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-id-indexed byte D_80144F5C of this payload''s mode table at 0x801F398C and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 3052
     - c
-    - queueUiBlockEight
-    - '@source: src/bof3/world/queueUiBlockEight.c'
+    - queueUiMarkerBlock
+    - '@source: src/bof3/world/queueUiMarkerBlock.c'
   - - 3204
     - c
     - stateStartupRequestFive

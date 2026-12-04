@@ -9,10 +9,10 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateGateFahlCount.c",
-    "src/bof3/world/stateGateThree2.c",
-    "src/bof3/world/stateGateFive2.c",
-    "src/bof3/world/stateStatus84ModeSix.c",
-    "src/bof3/world/setupFrontendStateFour.c",
+    "src/bof3/world/setHandlerIndex3Gate6.c",
+    "src/bof3/world/setHandlerIndex5Gate7.c",
+    "src/bof3/world/stateGateStatusMode.c",
+    "src/bof3/world/setupFrontendCursorRow2.c",
 ]
 support_sources = [
     "src/bof3/support/area050_13_psyq.c",

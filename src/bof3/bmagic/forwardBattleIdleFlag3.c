@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * func_800A9820 consumes. It lives outside this overlay, so it keeps its
@@ -29,7 +29,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           to the shared helper func_800A9820, raises bit 0x4 of the shared
  *           battle global halfword at 0x801462E8 with an unsigned halfword
  *           load, ori and halfword store, and then invokes the shared helper
- *           func_801E5988. It takes no arguments, returns nothing and writes no
+ *           clearQueuedSlotBytes. It takes no arguments, returns nothing and writes no
  *           other state. Every literal the 0x60-byte span encodes (0x1F800044,
  *           work offset 0xB, 0x80146384, 0x801462E8, bit 0x4 and both call
  *           targets) is the same here, and the span is instruction-identical to
@@ -54,6 +54,6 @@ void forwardBattleIdleFlag(void) {
   if (work[0xB] == 0) {
     func_800A9820(D_80146384);
     D_801462E8 |= 4;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

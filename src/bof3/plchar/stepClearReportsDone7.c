@@ -68,7 +68,7 @@ extern void func_8014D978(void);
  *           0x801CFE28 at 0x801D0400, entry 21 of the twenty-eight-word handler
  *           run based at 0x801D03AC that this overlay places as the textbin row
  *           at that base, and index 2 of the base 0x801D03F8 that the
- *           work-byte-2 dispatcher callWorkByte2Table034
+ *           work-byte-2 dispatcher dispatchWorkStep5
  *           enters by scaling work byte 0x02 by four; no jal in this payload
  *           names it, so it takes no arguments and any result is discarded. The
  *           body dispatches on the unsigned byte 0x0B of the work object and

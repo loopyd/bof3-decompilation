@@ -273,12 +273,18 @@ def report(
     if manifests is None:
         target, manifest = select_manifests(root, (target,))[0]
     else:
-        target = parse_function_id(target).target.value if "@" in target else _canonical(target, manifests)
+        target = (
+            parse_function_id(target).target.value
+            if "@" in target
+            else _canonical(target, manifests)
+        )
         manifest = manifests[target]
     selected = {parse_function_id(value) for value in selectors}
     if any(value.target.value != target for value in selected):
         raise ValueError("every selector must belong to the selected target")
-    invalid, worklist = _build_preflight(root, [(target, manifest)], None)
+    invalid, worklist = _build_preflight(
+        root, [(target, manifest)], None, all_manifests=manifests
+    )
     rows = invalid + [
         {
             "target": owner,

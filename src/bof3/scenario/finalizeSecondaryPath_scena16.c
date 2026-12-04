@@ -21,7 +21,7 @@ void finalizeSecondaryPath(void) {
   if (D_80143C40 == 0u) {
     D_80143C30 = 0u;
     D_8014832E = 0u;
-    copyPaletteBlock();
+    copyPaletteSerial();
     game_queue_frontend_cue(0x213u);
     game_queue_frontend_cue(0x214u);
     slot = &D_80145029;

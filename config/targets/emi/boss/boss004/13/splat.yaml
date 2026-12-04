@@ -44,7 +44,7 @@ segments:
     - '@behavior: Overlay state dispatch on work-record byte 2: indexes this overlay''s handler run from the interior word 0x800C2770 with byte 2 of the work record published at the scratchpad pointer cell 0x1F800044 and calls the selected entry, so the body is a bare indirect call into that run.'
   - - 320
     - asm
-    - func_800C1940
+    - accumulateEnemyRearm
   - - 448
     - c
     - callStateTable2788Boss
@@ -58,19 +58,19 @@ segments:
     - func_800C1A4C
   - - 924
     - c
-    - invokeOverlayHelper
+    - invokeSharedHelper
   - - 956
     - c
     - callIndexedHandler5
   - - 1012
     - c
-    - noopHandler19
+    - noopHandler
   - - 1020
     - c
-    - noopHandler20
+    - noopHandler2
   - - 1028
     - c
-    - noopHandler21
+    - noopHandler3
   - - 1036
     - c
     - publishBattleHooksIndex

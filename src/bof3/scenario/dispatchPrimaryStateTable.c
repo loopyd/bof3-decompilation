@@ -4,7 +4,7 @@ extern s8 D_80146874;
 
 /* Overlay-local primary state-dispatch table at 0x801FE3E4, indexed by the
  * signed shared main-RAM state byte D_80146874: its eighteen code words run
- * from the inert entry noopPrimaryState (0x801F7A3C,
+ * from the inert entry noopHandler (0x801F7A3C,
  * word 0) to func_801FC718 (0x801FC718, word 17), so the byte selects which of
  * this overlay's scenario handlers runs this frame. It begins immediately after
  * the three-word label D_801FE3D8 and ends immediately before the next pointer

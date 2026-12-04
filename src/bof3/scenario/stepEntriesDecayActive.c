@@ -2,7 +2,7 @@
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void func_801AFE18(void* arg0);
 void renderRedCenteredHeight(
     u8* record);
@@ -12,7 +12,7 @@ void renderRedCenteredHeight(
  * six-byte-stride record table the scenario, world and battle overlays share:
  * it first arms the sprite draw mode for the table - GetTPage(0, 1, 0x380,
  * 0x100) yields the texture page, that page is handed to SetDrawMode together
- * with the primitive published at g_PrimCursor, and func_8014E5A0 queues the
+ * with the primitive published at g_PrimCursor, and appendRenderPrim queues the
  * 0x0C-byte DR_MODE packet - then fills the 0x20-byte projection scratch
  * through func_801AFE18, and walks the 0x10 entries with an unsigned byte
  * counter, stepping the entry base pointer by six. For every entry whose claim
@@ -56,7 +56,7 @@ s32 stepEntriesDecayActive(
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
   record = PSX_PTR(u8, 0x800E4800u);
   index = 0;
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
   func_801AFE18(scratch);
   do {
     if (FIELD_REF(u8, record, 0x0) != 0) {

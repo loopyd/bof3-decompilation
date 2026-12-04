@@ -30,8 +30,8 @@ segments:
   subsegments:
   - - 2040
     - c
-    - callFirstStepHandler
-    - '@source: src/bof3/scenario/callFirstStepHandler.c'
+    - callClearStepHandler
+    - '@source: src/bof3/scenario/callClearStepHandler.c'
     - '@behavior: Per-frame handler dispatcher of this overlay''s first step: it reads the work-object pointer cell at scratchpad 0x1F800044 before the frame is created, takes that object''s unsigned byte at offset 1, scales it by four and calls that entry of the overlay-local handler table at 0x801FD5A8, whose six code-pointer words are 0x801F743C, 0x801F745C, 0x801F74CC, 0x801F7530, 0x801F7554 and 0x801F7640, so the work byte selects which work-byte-1 handler runs this frame; it reads no other state and writes none, and its 0x18-byte frame only keeps $ra across the indirect call.'
   - - 2108
     - c
@@ -43,11 +43,11 @@ segments:
     - '@behavior: Work-byte-1 handler that the overlay dispatcher reaches through handler table word 1: it reads the work-object pointer cell at scratchpad 0x1F800044 before its frame is created, passes that object cursor triple at offsets 0x34, 0x38 and 0x3C plus its unsigned 16-bit word at offset 0x0C to the overlay-local drawing helper at 0x801F7660, then re-reads the same pointer cell, advances the 32-bit counter at offset 0x0C by 0x10 and, once the new value reaches 0x501, increments the object unsigned byte at offset 0x01 that indexes the handler table; it takes no arguments, returns nothing and its 0x18-byte frame only keeps $ra across the helper call.'
   - - 2252
     - c
-    - stateClearWorkHeader3
+    - callWorkReset
   - - 2284
     - c
-    - callSecondStepHandler
-    - '@source: src/bof3/scenario/callSecondStepHandler.c'
+    - callSetStepHandler
+    - '@source: src/bof3/scenario/callSetStepHandler.c'
     - '@behavior: Per-frame handler dispatcher of this overlay''s second step: it reads the work-object pointer cell at scratchpad 0x1F800044 before the frame is created, takes that object''s unsigned byte at offset 1, scales it by four and calls that entry of the overlay-local handler table continuation at 0x801FD5B4, so the work byte selects which of the three handlers ending the overlay''s six-word work-byte-1 run executes this frame; it reads no other state and writes none, and its 0x18-byte frame only keeps $ra across the indirect call.'
   - - 2352
     - c
@@ -57,7 +57,7 @@ segments:
     - func_801F7554
   - - 2624
     - c
-    - stateClearWorkHeader4
+    - callWorkReset2
   - - 2656
     - asm
     - func_801F7660
@@ -79,16 +79,16 @@ segments:
     - '@behavior: Per-frame primary state dispatcher of this overlay: it reads the signed shared primary state byte D_80146874, scales it by four and dispatches through the overlay-local thirty-two-word handler table at 0x801FD5E8, so that byte selects which of the overlay''s primary states runs this frame; it returns nothing and its 0x18-byte frame only holds $ra across the indirect call.'
   - - 6184
     - c
-    - noopInertSlot
+    - noopHandler
   - - 6192
     - asm
     - func_801F8430
   - - 6484
     - c
-    - noopInertSlot2
+    - noopHandler2
   - - 6492
     - c
-    - noopInertSlot3
+    - noopHandler3
   - - 6500
     - asm
     - func_801F8564
@@ -121,7 +121,7 @@ segments:
     - '@behavior: Primary state 11 handler of this overlay, reached through word 11 of the thirty-two-word primary handler table at 0x801FD5E8: it drives the shared sub-state byte D_80146875 through two steps and does nothing for any other sub-state value. Sub-state 0 starts action 0 through the shared action helper func_80150224, latches the shared phase byte D_80143BB0 to 2 and advances the sub-state byte to 1. Sub-state 1 waits for that phase byte to read 2 and then runs the shared front-end release helper func_8015C058, clears the sub-state byte and requests primary scene state 0 in the shared primary state byte D_80146874. It takes no arguments, returns nothing, and its 0x18-byte frame keeps $ra across the two calls and $s0 across the body because the sub-state byte is both read and stored through that pointer, while the phase byte and the primary state byte materialise the 0x8014 page in $at on their own.'
   - - 10108
     - c
-    - noopInertSlot4
+    - noopHandler4
   - - 10116
     - asm
     - func_801F9384
@@ -130,7 +130,7 @@ segments:
     - func_801F96E0
   - - 11420
     - c
-    - noopInertSlot5
+    - noopHandler5
   - - 11428
     - asm
     - func_801F98A4
@@ -158,8 +158,8 @@ segments:
     - '@behavior: Primary state 22 handler of this overlay, reached through word 22 (0x801FD640) of the thirty-two-word primary handler table at 0x801FD5E8 that callPrimaryRunHandler (0x801F83EC) indexes with the shared primary state byte D_80146874, so no in-image jal targets it and that table word is its only image reference. It drives the shared sub-state byte D_80146875 through two steps and returns without touching anything for any other sub-state value: sub-state 0 starts action 0x4C through the shared action helper func_80150224 (0x80150224), latches the shared phase byte D_80143BB0 to 2 and advances the sub-state byte to 1, while sub-state 1 waits while that phase byte reads 2 and, once it changes, runs the shared front-end release helper func_8015C058 (0x8015C058), clears the sub-state byte and requests primary scene state 0 in D_80146874. It takes no arguments and returns nothing, its 0x18-byte frame keeps $ra across the two calls and $s0 for the sub-state pointer, the sub-state byte is read once into $v1 for the two-case test, the constants 1 and 2 are materialised into $v0 in the delay slots of that test, and the phase byte stores through $at while the sub-state byte stores through $s0.'
   - - 23560
     - c
-    - querySettingFiveSix
-    - '@source: src/bof3/scenario/querySettingFiveSix.c'
+    - statePartySelectionMode
+    - '@source: src/bof3/scenario/statePartySelectionMode.c'
     - '@behavior: Two mirrored scans of the three shared selection slots at D_80144F5A: the first stores 1 into the shared state byte D_80146865 for every slot that reads 5, the second stores 2 for every slot that reads 6, so the byte ends as 2 when any slot reads 6, as 1 when no slot reads 6 but one reads 5, and unchanged when no slot reads either value. It takes no arguments, returns nothing and its body is a leaf with no frame; each slot load adds the zero-extended index to the 0x8014 page in $at, and each scan hoists its own copy of the 0x80146865 address into $a1 beside its comparison and stored constants.'
   - - 23712
     - c
@@ -173,7 +173,7 @@ segments:
     - '@behavior: Overlay-local record-callback dispatcher: it reads the record pointer passed in $a0, takes its unsigned byte field at offset 0x7A, scales it by four and selects a callback word of the overlay-local nine-word table at 0x801FD644, then calls that callback with the record pointer unchanged as the first argument and the shared word D_8014686C as the second; it returns nothing and its 0x18-byte frame only keeps $ra across the indirect call.'
   - - 24216
     - c
-    - noopInertSlot6
+    - noopHandler6
   - - 24224
     - asm
     - func_801FCAA0
@@ -209,12 +209,12 @@ segments:
     - '@behavior: Shared-state reset callback of the overlay record-callback run: it runs the shared front-end startup helper func_8015C088 (0x8015C088), then clears the three shared main-RAM state bytes 0x80146865, 0x80146866 and 0x80146867, clears the shared sub-state byte D_80146875 and requests primary scene state 0x12 in the shared primary state byte D_80146874; it takes no arguments and returns nothing, the constant 0x12 is materialised once in $v0 immediately after the call while each of the five byte stores materialises the 0x8014 page in $at on its own, and the record-callback dispatcher callCallbackTable (0x801FCA58) reaches it only through word 7 of the nine-word overlay callback run at 0x801FD644 (0x801FD660 holds 0x801FCCC0), so the record byte at offset 0x7A selects it with the value 7.'
   - - 24844
     - c
-    - clearProgressRequestMode
-    - '@source: src/bof3/scenario/clearProgressRequestMode.c'
+    - stateClearProgressRequest132
+    - '@source: src/bof3/scenario/stateClearProgressRequest132.c'
     - '@behavior: Shared-state reset handler at the last word of this overlay''s two handler runs: it runs the shared front-end startup helper func_8015C088 (0x8015C088), then clears the shared progress byte g_ScenarioProgress (0x80146864), the three shared main-RAM state bytes 0x80146865, 0x80146866 and 0x80146867 and the shared sub-state byte D_80146875, and requests primary scene state 0xD in the shared primary state byte D_80146874; it takes no arguments and returns nothing, the constant 0xD is materialised once in $v0 immediately after the call while each of the six byte stores materialises the 0x8014 page in $at on its own, its only image word is 0x801FD664 (word 31 of the thirty-two-word primary handler table at 0x801FD5E8 and word 8 of the nine-word record-callback run at 0x801FD644) and no in-image jal targets it, and its 84 bytes compare equal word for word with the exact in-target sibling stateClearProgressRequest13 (0x801FCBD4).'
   - - 24928
     - c
-    - zeroReturnValue2
+    - noopStub
   - - 24936
     - asm
     - func_801FCD68
@@ -258,10 +258,10 @@ segments:
     - tearEffectId4
   - - 26720
     - asm
-    - func_801FD460
+    - armEffectGroup1
   - - 26780
     - asm
-    - func_801FD49C
+    - armEffectGroup12
   - - 26840
     - c
     - tearEffectPairCommit
@@ -269,16 +269,16 @@ segments:
     - '@behavior: Thin overlay wrapper calling the helper at 0x801C1ABC with the constant argument 5, then 0x801C1ABC with the constant argument 1, then the helper at 0x801C1630 with no arguments; the 0x18-byte frame only keeps $ra across the three calls.'
   - - 26888
     - c
-    - tearEffectCommitOne
+    - callConstantArgPair
   - - 26928
     - c
-    - tearEffectCommitFive
-    - '@source: src/bof3/scenario/tearEffectCommitFive.c'
+    - tearEffectCommitSingle
+    - '@source: src/bof3/scenario/tearEffectCommitSingle.c'
     - '@behavior: Thin overlay wrapper calling the helper at 0x801C1ABC with the constant argument 5 and then the helper at 0x801C1630 with no arguments; the 0x18-byte frame only keeps $ra across the two calls.'
   - - 26968
     - c
-    - tearEffectCommitSix
-    - '@source: src/bof3/scenario/tearEffectCommitSix.c'
+    - tearEffectCommitSingle2
+    - '@source: src/bof3/scenario/tearEffectCommitSingle22.c'
     - '@behavior: Thin overlay wrapper calling the helper at 0x801C1ABC with the constant argument 6 and then the helper at 0x801C1630 with no arguments; the 0x18-byte frame only keeps $ra across the two calls.'
   - - 27008
     - c

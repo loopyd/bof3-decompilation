@@ -36,19 +36,19 @@ segments:
     - func_801F2CE0
   - - 376
     - c
-    - retreatCounter2By10
+    - stateCounterRetreat0a
   - - 416
     - c
-    - advanceCounter2By10
-    - '@source: src/bof3/world/advanceCounter2By10.c'
+    - stateCounterAdvance0a
+    - '@source: src/bof3/world/stateCounterAdvance0a2.c'
   - - 456
     - c
-    - retreatCounter2Clone
-    - '@source: src/bof3/world/retreatCounter2Clone.c'
+    - retreatCounter2
+    - '@source: src/bof3/world/retreatCounter26.c'
   - - 496
     - c
-    - advanceCounter2Clone
-    - '@source: src/bof3/world/advanceCounter2Clone.c'
+    - advanceCounter2
+    - '@source: src/bof3/world/advanceCounter27.c'
   - - 536
     - c
     - retreatCounter2By30
@@ -72,19 +72,19 @@ segments:
     - copyModeByte
   - - 720
     - c
-    - retreatCounter3Clone
+    - retreatCounterBy800
   - - 748
     - c
-    - advanceCounter
-    - '@source: src/bof3/world/advanceCounter4.c'
+    - advanceCounterBy800
+    - '@source: src/bof3/world/advanceCounterBy8002.c'
     - '@behavior: increments the shared 32-bit work counter at 0x801468BC by 0x800'
   - - 776
     - c
     - stateFrontendSelector22
   - - 796
     - c
-    - releaseOverlaySharedBytes
-    - '@source: src/bof3/world/releaseOverlaySharedBytes.c'
+    - clearUiSelectionState
+    - '@source: src/bof3/world/clearUiSelectionState.c'
     - '@behavior: Calls the shared overlay release helper at 0x8015C058, then writes zero to the three consecutive shared front-end state bytes at 0x801448EB, 0x801448EC and 0x801448ED.'
   - - 852
     - asm

@@ -58,7 +58,7 @@ extern void renderGridRowPrimitives(s16 row);
  *           Name evidence: this body is the two-frames-per-step member of the
  *           move-block handler family, so its name mirrors the sibling lifted
  *           from the same table run,
- *           renderMoveBlockThird
+ *           renderMoveBlockStep
  *           ("Third", "/ 3"), and it draws one move block from the work byte's
  *           halved step ("Half", "/ 2"). The sibling's own comment records that
  *           0x801F4E74 carries the same column-table role for this overlay's
@@ -94,7 +94,7 @@ void renderMoveBlockWrap(
   u8* drawWork;
   u8* incWork;
   u8* gateWork;
-  u8* resetWork;
+  u8* invokeHelper;
   u8* rowWork;
   u8 step;
 
@@ -107,8 +107,8 @@ void renderMoveBlockWrap(
   gateWork = workRecordCursor1F800044;
   if (gateWork[0x09] >= 7u) {
     gateWork[0x09] = 0;
-    resetWork = workRecordCursor1F800044;
-    resetWork[0x02] = 3;
+    invokeHelper = workRecordCursor1F800044;
+    invokeHelper[0x02] = 3;
   }
   rowWork = workRecordCursor1F800044;
   renderGridRowPrimitives(FIELD_REF(s16, rowWork, 0x36));

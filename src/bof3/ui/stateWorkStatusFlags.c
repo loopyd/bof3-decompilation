@@ -12,5 +12,5 @@ void stateWorkStatusFlags(void) {
   work->unk_5F = 0;
   work->unk_5E = 0;
   work->unk_5D = 0;
-  clearWorkFlags();
+  stateClearWorkHead();
 }

@@ -38,8 +38,8 @@ segments:
     - func_801F2CB0
   - - 304
     - c
-    - callHelperByteArg2
-    - '@source: src/bof3/world/callHelperByteArg2.c'
+    - callHelperWithByte
+    - '@source: src/bof3/world/callHelperWithByte2.c'
     - '@behavior: Thin overlay wrapper passing the shared main-RAM byte D_80145029, loaded unsigned, as the single argument of the shared EXE helper at 0x80161D20.'
   - - 344
     - c

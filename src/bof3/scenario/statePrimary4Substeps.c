@@ -76,7 +76,7 @@ void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 /* Shared front-end record release helper at 0x8015D404. */
 void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front-end helper at 0x8014B87C. */
-void yieldCallbackSlotScheduler(u16 arg0);
+void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function */
 
 /* @source 0x801F9570
  * @behavior Entry 4 of the nine-entry primary-state handler table at

@@ -74,7 +74,7 @@ segments:
     - stateUntilExpiresSelected
   - - 2740
     - asm
-    - func_801F36B4
+    - submitWorkRecordPair
   - - 2876
     - c
     - publishViewFacingY

@@ -8,24 +8,25 @@ splat = "config/targets/emi/bmagic/magic001/00/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/workAccumulateIntoZero.c",
+    "src/bof3/bmagic/stateIntegrateMotionAdvance.c",
     "src/bof3/bmagic/workAccumulateIsAdjust.c",
     "src/bof3/bmagic/subtractFadeCountdownTriplet.c",
-    "src/bof3/bmagic/stateRaiseFlagStep.c",
-    "src/bof3/bmagic/raiseFlag4InvokeHelper.c",
+    "src/bof3/bmagic/stateRaiseFlagCall.c",
+    "src/bof3/bmagic/stateRaiseFlagCall2.c",
     "src/bof3/bmagic/callActingEnemyScript.c",
     "src/bof3/bmagic/clearRecordFlagAdvance.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic001_00_symbols.c",
     "src/bof3/bmagic/callHelpersRetreatReady.c",
     "src/bof3/bmagic/stateSelectedBattlerRaise.c",
-    "src/bof3/bmagic/integrateIntoHelpersZero.c",
-    "src/bof3/bmagic/callHelpersWordsReady.c",
+    "src/bof3/bmagic/stateIntegrateMotionPublish.c",
+    "src/bof3/bmagic/callReadySeedAdvance.c",
     "src/bof3/bmagic/callInvokeHelpersActive.c",
     "src/bof3/bmagic/addTintDecrementCall.c",
-    "src/bof3/bmagic/stateWordsCopyClear.c",
-    "src/bof3/bmagic/dispatchWorkByte1Fade.c",
-    "src/bof3/bmagic/dispatchWorkByte1Slot.c",
+    "src/bof3/bmagic/stateCopySeedAdvance.c",
+    "src/bof3/bmagic/dispatchWorkStep2.c",
+    "src/bof3/bmagic/dispatchWorkStep.c",
     "src/bof3/bmagic/integrateGrowHeadingForward.c",
     "src/bof3/support/magic001_00_psyq.c",
     "src/bof3/bmagic/magic00100DispatchTables.c",

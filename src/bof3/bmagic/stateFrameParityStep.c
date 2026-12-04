@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row or WEAK_SYMBOL_AT binding is
  * needed. The exact lift
- * stateCountdownGlobalClear
+ * stateCountdownClearWork
  * decrements the same record byte 0xB on the same countdown reaching zero. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 

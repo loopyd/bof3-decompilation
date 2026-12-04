@@ -30,40 +30,40 @@ segments:
   subsegments:
   - - 28
     - c
-    - callWorkByte1Handler22
-    - '@source: src/bof3/bmagic/callWorkByte1Handler22.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep24.c'
     - '@behavior: Copy the six-entry local handler table at 0x801EEC04 into the frame, then invoke the entry indexed by work byte 1 of the record published at 0x1F800044.'
   - - 148
     - asm
-    - func_801EEC94
+    - setupWorkActionSlots
   - - 780
     - asm
-    - func_801EEF0C
+    - mathByte9EffectSubmit
   - - 948
     - asm
-    - func_801EEFB4
+    - stateCounterRecordAdvance
   - - 1220
     - c
-    - stateWorkIncrementByte
-    - '@source: src/bof3/bmagic/stateWorkIncrementByte.c'
+    - stateFlagCountdownAdvance
+    - '@source: src/bof3/bmagic/stateFlagCountdownAdvance6.c'
     - '@behavior: Read the scratchpad work-object pointer at 0x1F800044; when work byte 0xB is below two, store 8 into work byte 9, re-read the pointer and increment work byte 1.'
   - - 1292
     - c
-    - stateCountersQueueZero
-    - '@source: src/bof3/bmagic/stateCountersQueueZero.c'
+    - stateCountdownClaimSlot
+    - '@source: src/bof3/bmagic/stateCountdownClaimSlot.c'
     - '@behavior: Decrement work-byte-A record counters and countdown; on zero submit record, queue action slot and advance work bytes B and 1.'
   - - 1876
     - asm
-    - func_801EF354
+    - stateRaiseFlagInvoke
   - - 1952
     - asm
-    - func_801EF3A0
+    - statePaletteRowSelect
   - - 2236
     - asm
-    - renderComposeWorkMatrix
+    - renderWorkObjectMatrix
   - - 2412
     - c
-    - dispatchStateByte1Table0
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic08203DispatchTables.c'
   - - 2480
     - c
@@ -72,16 +72,16 @@ segments:
     - '@behavior: Dispatch work byte 2; when work byte 0 is nonzero invoke helpers 0x801EF4BC, 0x801EFA00, 0x801EF720 and PopMatrix.'
   - - 2608
     - c
-    - stateIncrementByteAdvance2
-    - '@source: src/bof3/bmagic/stateIncrementByteAdvance2.c'
+    - stateIncrementStepAdvance
+    - '@source: src/bof3/bmagic/stateIncrementStepAdvance4.c'
   - - 2688
     - c
-    - stateIncrementByte2Below3
-    - '@source: src/bof3/bmagic/stateIncrementByte2Below3.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex7.c'
   - - 2756
     - c
-    - stateCountdownTwiceCall4
-    - '@source: src/bof3/bmagic/stateCountdownTwiceCall4.c'
+    - stateCountdownGlobalStep
+    - '@source: src/bof3/bmagic/stateCountdownGlobalStep6.c'
     - '@behavior: Decrement work byte 9; on zero decrement global work byte 0xB and call helper 0x801E5988.'
   - - 2848
     - asm
@@ -91,24 +91,24 @@ segments:
     - renderFadeQuadFan
   - - 4400
     - c
-    - dispatchStateByte2Table0
+    - callSubstepHandler
     - '@source: src/bof3/bmagic/magic08203DispatchTables.c'
   - - 4468
     - c
-    - stateCountdownByteAdvance3
-    - '@source: src/bof3/bmagic/stateCountdownByteAdvance3.c'
+    - stateCountdownAdvance
+    - '@source: src/bof3/bmagic/stateCountdownAdvance4.c'
   - - 4544
     - asm
-    - func_801EFDC0
+    - stateCountdownProjectPosition
   - - 4852
     - asm
-    - func_801EFEF4
+    - renderRandomizedIntegrateMotion
   - - 5096
     - asm
     - func_801EFFE8
   - - 5340
     - asm
-    - func_801F00DC
+    - renderRandomizedRateFinish
   - - 5728
     - asm
     - func_801F0260

@@ -5,7 +5,7 @@
  * work record, so the argument here is a record id and the 0xF9 request names
  * that record. This target's generated undefined_funcs_auto row binds the
  * address-anchored name, so the call keeps it. */
-void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Resource request helper of the main executable, reached through the same
  * generated undefined_funcs_auto row; the sibling boss and bmagic lifts declare
@@ -29,7 +29,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  *           byte-2 dispatcher moves to step 1 instead of re-entering this
  *           handler. Reads or writes no other state and returns nothing.
  *           This function's own address is the word at 0x800C26C8, entry 0 of
- *           the handler run that callStateByte2Table3
+ *           the handler run that callNestedStepDispatch
  *           indexes with work byte 2, inside the reviewed `textbin` row
  *           D_800C25D8, so the overlay dispatcher is its only caller and no jal
  *           in the payload names it. The 0x18-byte prologue frame only keeps $ra
@@ -43,7 +43,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  */
 void stateMainLookupRequest(
     void) {
-  func_8014DD3C(0xF9);
+  applyMainLookupRecord(0xF9);
   D_1F800044[0x24] &= 0xFE;
   func_8014D6B8(2);
   D_1F800044[2]++;

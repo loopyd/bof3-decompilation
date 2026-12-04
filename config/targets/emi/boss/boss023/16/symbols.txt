@@ -1,12 +1,12 @@
 clearOwnerRecordHead = 0x800AC934;
-callStateByte1Table525 = 0x800C1804;
+callWorkStepTable = 0x800C1804;
 func_800C1848 = 0x800C1848;
 callIndexedHandler16 = 0x800C1934;
-noopHandler149 = 0x800C196C;
-noopHandler66 = 0x800C1974;
-noopHandler150 = 0x800C197C;
+noopHandler = 0x800C196C;
+noopHandler2 = 0x800C1974;
+noopHandler3 = 0x800C197C;
 publishBattleHooks19 = 0x800C1984;
-zeroResult13 = 0x800C19BC;
+noopStub = 0x800C19BC;
 func_800C19C4 = 0x800C19C4;
 stateOwnerRecordHeads = 0x800C1A10;
 D_800C1A40 = 0x800C1A40;

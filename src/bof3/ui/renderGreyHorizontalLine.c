@@ -7,7 +7,7 @@ extern void func_8017AA80(void *primitive); /* @source 0x8017AA80 */
 
 /* Primitive append helper of the engine: appends the packet the shared cursor
  * holds to the given ordering-table slot with the given byte size. */
-extern void func_8014E5A0(s32 ot_index,
+extern void appendRenderPrim(s32 ot_index,
                           s32 packet_size); /* @source 0x8014E5A0 */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
@@ -21,7 +21,7 @@ extern u8 *g_PrimCursor; /* @source 0x8014598C @kind bss */
  *           structural arguments (x, then y) and the second endpoint eight
  *           pixels further along x at the same y, and appends the packet as a
  *           0x10-byte primitive at ordering-table slot 1 through
- *           func_8014E5A0. The packet is left fully opaque: nothing here marks
+ *           appendRenderPrim. The packet is left fully opaque: nothing here marks
  *           it semi-transparent. Neither helper address lies inside this EMI
  *           payload and no word of the payload names this span, so its two
  *           argument roles stay structural. Its 0x20-byte frame keeps $s0 to
@@ -42,5 +42,5 @@ void renderGreyHorizontalLine(s16 x, s16 y) {
   primitive->r0 = 0x80;
   primitive->g0 = 0x80;
   primitive->b0 = 0x80;
-  func_8014E5A0(1, 0x10);
+  appendRenderPrim(1, 0x10);
 }

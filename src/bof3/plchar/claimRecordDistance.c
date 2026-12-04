@@ -62,7 +62,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           returned and a full table leaves every row untouched. The three
  *           in-image call sites are func_801CED8C, func_801CEE08 and
  *           func_801CEE44, all inside this payload's
- *           claimMapCodeCue:
+ *           claimMapCellRecord:
  *           the first
  *           and third pass state 0 with unsigned argument copies, the second
  *           passes state 1 with the sign-extended halves of its two arguments,

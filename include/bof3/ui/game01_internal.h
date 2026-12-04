@@ -17,6 +17,11 @@ extern volatile u16 GAME_FRONT_STATE;
 extern volatile u16 GAME_FRONT_SUBSTATE;
 /* @source 0x80143C20 @kind unknown */
 extern volatile u16 GAME_FRONT_TIMER;
+/* Battle loader state byte the front-end overlay writes and the battle
+ * overlays step; the same shared word game/00 declares at this address.
+ */
+/* @source 0x801462E2 @kind unknown */
+extern u8 BATTLE_GLOBAL_BYTE_62E2;
 /* @source 0x80143C22 @kind unknown */
 extern volatile u16 GAME_FRONT_BANNER_SCROLL;
 /* @source 0x80143C24 @kind unknown */

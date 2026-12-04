@@ -8,7 +8,7 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
  * 0x801783C8 and 0x801782FC, the sort-scratch initialiser 0x801AFE18 and the
  * point projector 0x801AFF04, declared with the prototypes this payload's other
  * lifts use. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 s32 func_801782FC(s32 arg0);
 s32 func_801783C8(s32 arg0);
 void func_801AFE18(void* arg0);
@@ -29,7 +29,7 @@ typedef struct ScenarioSce15ef100ScreenEntry {
  * @behavior Translucent Gouraud quad-ring emitter. It arms the primitive list
  * the way this payload's other fan emitters do: GetTPage(0, 1, 0x2C0, 0x100)
  * yields the texture page, SetDrawMode installs that page on the packet
- * published at g_PrimCursor with dfe 0 and dtd 0, func_8014E5A0 queues the
+ * published at g_PrimCursor with dfe 0 and dtd 0, appendRenderPrim queues the
  * 0x0C-byte DR_MODE under OT slot 2, and func_801AFE18 initialises the 0x20-byte
  * sort scratch at sp+0x38. It then seeds the phase-zero corner pair: the
  * caller's three-word point with the orange radius shifted left four (the
@@ -41,7 +41,7 @@ typedef struct ScenarioSce15ef100ScreenEntry {
  * SetPolyG4, marks it translucent, writes vertices 0 and 1 from the two corners
  * the previous pass left in the entries, advances the phase by 0x80 of the
  * 4096-unit turn, recomputes the corners at that new phase into vertices 2 and
- * 3, and appends the 0x24-byte packet through func_8014E5A0 under OT slot 2.
+ * 3, and appends the 0x24-byte packet through appendRenderPrim under OT slot 2.
  * Neighbouring quads share their edges and the thirty-two of them close exactly
  * one turn. Every corner is the caller point translated by a radius rotated in
  * the x/y plane, cosine for x and sine for y with the product shifted right by
@@ -61,7 +61,7 @@ typedef struct ScenarioSce15ef100ScreenEntry {
  * untouched, which is what makes the two screen entries land at 0x28 and 0x30
  * instead of 0x24. The preamble constants 0x2C0/0x100 with abr 1, the (2, size)
  * append class, the 0x24-byte POLY_G4 stores at 0x04 through 0x22 and the
- * func_8014E5A0 arming are the ones the exact sibling
+ * appendRenderPrim arming are the ones the exact sibling
  * drawTranslucentSectorFanOfThirtyTwoGouraudTrianglesAroundProjectedCenterAtConvertedExtentScenarioSce15ef000_801D1A20
  * of the neighbouring sce15ef0 overlay shares word for word, and the rising
  * colour-store order and the phase seed are the ones the exact sibling
@@ -100,7 +100,7 @@ void renderRadiiOrangeBlack(
 
   tpage = GetTPage(0, 1, 0x2C0, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_8014E5A0(2, 0xC);
+  appendRenderPrim(2, 0xC);
   func_801AFE18(scratch);
   vertex.vx = point[0] + (orangeRadius << 4);
   vertex.vy = point[1];
@@ -142,7 +142,7 @@ void renderRadiiOrangeBlack(
     prim->r3 = 0x00;
     prim->g3 = 0x00;
     prim->b3 = 0x00;
-    func_8014E5A0(2, 0x24);
+    appendRenderPrim(2, 0x24);
     i++;
   } while (i < 0x20);
 }

@@ -9,14 +9,15 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic118_03_symbols.c",
     "src/bof3/bmagic/renderTintedEdgeRing.c",
     "src/bof3/bmagic/renderThirtyFanTriangles.c",
-    "src/bof3/bmagic/projectInstallTransformRotation2.c",
-    "src/bof3/bmagic/copyEightSlotsBands.c",
+    "src/bof3/bmagic/renderWorkObjectMatrix8.c",
+    "src/bof3/bmagic/setupActionSlotsBands.c",
     "src/bof3/support/magic118_03_psyq.c",
-    "src/bof3/bmagic/incrementWorkWorkByte2.c",
-    "src/bof3/bmagic/decrementWorkIncrementZero.c",
-    "src/bof3/bmagic/workIntoTwoSixteen.c",
+    "src/bof3/bmagic/incrementWorkByte3.c",
+    "src/bof3/bmagic/stateCountdownStepAdvance2.c",
+    "src/bof3/bmagic/mathAccumulateWorkStep.c",
     "src/bof3/bmagic/decrementCopyTripletReset.c",
 ]
 psyq_source = "src/bof3/support/magic118_03_psyq.c"

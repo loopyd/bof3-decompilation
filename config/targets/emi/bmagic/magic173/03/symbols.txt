@@ -1,4 +1,6 @@
 g_battle_work = 0x1F800044;
+claimFreeActionSlot = 0x801E590C;
+clearQueuedSlotBytes = 0x801E5988;
 func_801EEC04 = 0x801EEC04;
 func_801EEC5C = 0x801EEC5C;
 forwardBattleIdleFlag = 0x801EED90;
@@ -17,6 +19,6 @@ callDispatchStepService = 0x801F0488;
 stateHeaderTintResource = 0x801F0540;
 runReadinessHelperAdvance = 0x801F0648;
 runReadinessTwiceReady = 0x801F06B0;
-mathByte9CountdownFour = 0x801F0700;
+stateCountdownGlobalStep = 0x801F0700;
 func_801F075C = 0x801F075C;
-T_801F0984 = 0x801F0984;
+workStepHandlerTable = 0x801F0984;

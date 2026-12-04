@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared helper in the main executable, outside this overlay's image; the
  * target's generated undefined-funcs map binds the address. */
-extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801F0104
  * @behavior Overlay step handler, entry 11 of this overlay's handler-pointer
@@ -41,6 +41,6 @@ void runSlotGridHelper(
     void) {
   renderSlotGrid();
   if ((g_battle_work[9] += 1) == 0x70) {
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 28
     - asm
-    - func_801EEC1C
+    - dispatchWorkByte1Copy
   - - 148
     - asm
     - func_801EEC94
@@ -41,41 +41,41 @@ segments:
     - '@behavior: Decrements work byte 9; at zero submits the record cell through both helpers, stores the effect in byte A, sets byte 9 to 8 and advances byte 1.'
   - - 824
     - asm
-    - func_801EEF38
+    - stateCounterRecordAdvance
   - - 1096
     - c
-    - stateByte1BelowTwo
-    - '@source: src/bof3/bmagic/stateByte1BelowTwo.c'
+    - stateIncrementHandlerIndex
+    - '@source: src/bof3/bmagic/stateIncrementHandlerIndex7.c'
   - - 1152
     - asm
     - func_801EF080
   - - 1480
     - asm
-    - func_801EF1C8
+    - forwardBattleIdleFlag
   - - 1576
     - asm
-    - func_801EF228
+    - renderWorkObjectMatrix
   - - 1752
     - c
-    - dispatchStateByte1Table08
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic16703DispatchTables.c'
   - - 1820
     - asm
     - func_801EF31C
   - - 1984
     - asm
-    - func_801EF3C0
+    - stateIncrementStepAdvance
   - - 2064
     - c
-    - stateByte2BelowTwo
-    - '@source: src/bof3/bmagic/stateByte2BelowTwo.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex4.c'
   - - 2132
     - asm
-    - func_801EF454
+    - stateCountdownGlobalStep
   - - 2224
     - c
-    - renderSixteenFanTriangles
-    - '@source: src/bof3/bmagic/renderSixteenFanTriangles.c'
+    - renderGradedFanTriangles
+    - '@source: src/bof3/bmagic/renderGradedFanTriangles.c'
     - '@behavior: Draws sixteen translucent Gouraud fan triangles with unsigned phase samples scaled by three over 64 and colors from signed scratch word 0x1F800004.'
   - - 2824
     - asm
@@ -90,13 +90,13 @@ segments:
     - func_801EFA70
   - - 3788
     - c
-    - workByteIncrementIncrement
-    - '@source: src/bof3/bmagic/workByteIncrementIncrement.c'
+    - stateRampClimbStep
+    - '@source: src/bof3/bmagic/stateRampClimbStep3.c'
     - '@behavior: Adds two to work byte B, increments byte 9, increments byte A below 0x10, and advances byte 2 when byte 9 is 0x18.'
   - - 3932
     - c
-    - workByteIncrementDecrement
-    - '@source: src/bof3/bmagic/workByteIncrementDecrement.c'
+    - stateRampFallStep
+    - '@source: src/bof3/bmagic/stateRampFallStep3.c'
     - '@behavior: Adds two to work byte B, increments byte 9, decrements byte A, and advances byte 2 when byte 9 is 0x28.'
   - - 4068
     - asm

@@ -8,8 +8,8 @@ typedef void (*Boss01716Handler)(void);
  * func_801DDF00. The second calls func_800AC844 with argument zero. The third
  * returns a zero result, which the void slot type drops. */
 void func_800C1A04(void);
-void callZeroArgHook(void);
-s32  zeroResult23(void);
+void callOwnerRecordFlag(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4 is the battle hook the battle step loads and
  * calls (jalr) at the end of its update; 0x801463A8 is the hook the selection
@@ -25,8 +25,8 @@ extern Boss01716Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * func_800C1A04 (state switch: tests the 0x2 bit of D_80146328 and, while it is
  * set, stores 0x14 into g_ScenarioProgress and calls func_801DDED8, and
  * otherwise calls func_801DDF00) into 0x801463A4,
- * callZeroArgHook (calls func_800AC844(0)) into 0x801463A8,
- * and the zero-result accessor zeroResult23 into
+ * callOwnerRecordFlag (calls func_800AC844(0)) into 0x801463A8,
+ * and the zero-result accessor noopStub into
  * 0x801463AC; the accessor's s32 result is dropped by the void slot type. Same
  * trio shape as the sibling installers of this archive family, which write the
  * same three slots in the same order. No in-payload caller: this function's
@@ -38,6 +38,6 @@ extern Boss01716Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishBattleHooksMode14(void) {
   D_801463A4 = func_800C1A04;
-  D_801463A8 = callZeroArgHook;
-  D_801463AC = (Boss01716Handler)zeroResult23;
+  D_801463A8 = callOwnerRecordFlag;
+  D_801463AC = (Boss01716Handler)noopStub;
 }

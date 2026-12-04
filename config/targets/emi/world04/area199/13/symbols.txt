@@ -1,7 +1,8 @@
+appendRenderPrim = 0x8014E5A0;
 callOverlayLayerTrail = 0x801F2C04;
 stateWorkScrollWord = 0x801F2C50;
 decrementBackgroundVerticalScrolled = 0x801F2C7C;
-invokeZeroArg = 0x801F2CC0;
+renderBackgroundUnscrolled = 0x801F2CC0;
 func_801F2CE0 = 0x801F2CE0;
 stateTripletOverlayBytes = 0x801F2D7C;
 audioLayerTrailOverlay = 0x801F2DE8;

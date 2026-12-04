@@ -46,7 +46,7 @@ extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
  * relocation-different sibling: shape evidence only, never clone eligibility.
  * The statement order, the pointer-cell reload points and the u8 accumulator
  * spelling of the countdown group follow this target's exact
- * claimEveryFourthTick
+ * claimSeedPositionCountdown
  * (`countdown = (u8)(work[9] - 1); work[9] = countdown;` tested for zero, with
  * the re-armed byte written through the cell symbol); this function's own
  * literals, clamp limit, step, sweep value and call target come from its

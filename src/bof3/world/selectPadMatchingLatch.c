@@ -47,7 +47,7 @@ void selectPadMatchingLatch(void) {
       work[2] = 9;
       D_1F800044[3] = 0;
     } else {
-      if ((u8)hasLeastTwentyMatching() != 0) {
+      if ((u8)checkMatchingSlotCount() != 0) {
         if (D_801E3204 == 0) {
           D_801E3204 = 1;
           work = WORLD00_AREA030_SCRATCH_PTR;

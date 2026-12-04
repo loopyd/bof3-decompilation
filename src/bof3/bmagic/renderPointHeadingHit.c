@@ -90,7 +90,7 @@ extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 */
  * entry it claimed, zero-extended here, or 0xFF when the pool holds no free
  * entry. This body uses the returned index unconditionally, without the 0xFF
  * test the sibling lift named above performs. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Overlay step that follows this body in the payload and stays an asm boundary
  * of this target, so it keeps its raw name and needs no map row; this target
@@ -144,7 +144,7 @@ extern void stateCompactWorkRows(void); /* @source 0x801F02B0 */
  *           battle target byte 0x80146384 with the flag word 0x10 to the battler
  *           status helper func_800A9610 so that this step raises that flag.
  *           Last, while work byte 0x2 is exactly 2, it claims an action slot
- *           through func_801E590C(1, 0x18), scales the returned index by the
+ *           through claimFreeActionSlot(1, 0x18), scales the returned index by the
  *           0x78-byte slot stride and fills five fields of the entry: byte
  *           +0x01 becomes 1, the pointer word at +0x74 receives the shared battle
  *           record pointer read from 0x801EB4E0, the work words 0x34, 0x38 and
@@ -227,7 +227,7 @@ void renderPointHeadingHit(void) {
     func_800A9610(D_80146384, 0x10);
   }
   if (g_battle_work[2] == 2) {
-    slot = (u8)func_801E590C(1u, 0x18u);
+    slot = (u8)claimFreeActionSlot(1u, 0x18u);
     offset = slot * 0x78;
     slotRecord = D_801EB4E0;
     D_801EC331[offset] = 1;

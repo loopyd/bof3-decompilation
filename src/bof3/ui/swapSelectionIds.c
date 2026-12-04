@@ -4,14 +4,14 @@
  * joined call site: writing the call once after a selected base pointer
  * measured a different register for that base and a displaced load of the
  * saved id, while the per-arm call cross-jumps into the original's single
- * `jal swapBytesC` with the base in $a1. */
+ * `jal swapSelectionIdSlot` with the base in $a1. */
 /* @source 0x801DF478
  * @behavior exchanges the ids of the two shop selection cursors: the current
  *           cursor (kind byte D_80148658, slot byte D_80148659) and the saved
  *           cursor (kind byte D_8014865A, slot byte D_8014865D). When both
  *           kinds agree it swaps the two slots of the id list that kind
  *           selects (kind 0 = the visible list D_80144F5A, nonzero = the
- *           off-screen list D_801E6244) through swapBytesC and reports 0xFF.
+ *           off-screen list D_801E6244) through swapSelectionIdSlot and reports 0xFF.
  *           When they differ it reads the current id out of D_80144F5A with
  *           the slot of the list its kind selects and the saved id out of
  *           D_801E6244 with the other slot, then returns that id when its
@@ -38,9 +38,9 @@ u8 swapSelectionIds(void) {
 
   if (D_80148658 == D_8014865A) {
     if (D_80148658 == 0) {
-      swapBytesC(D_80144F5A + D_80148659, D_80144F5A + (s8)D_8014865D);
+      swapSelectionIdSlot(D_80144F5A + D_80148659, D_80144F5A + (s8)D_8014865D);
     } else {
-      swapBytesC(D_801E6244 + D_80148659, D_801E6244 + (s8)D_8014865D);
+      swapSelectionIdSlot(D_801E6244 + D_80148659, D_801E6244 + (s8)D_8014865D);
     }
     return 0xFF;
   }

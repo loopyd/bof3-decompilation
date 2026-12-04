@@ -63,7 +63,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * a selector byte and returns the index of the slot it claimed. The bmagic and
  * battle lifts declare the same signature; this span passes mode 1 with selector
  * 0x55 and narrows the answer to its byte. */
-u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-executable helper selected by the 0x100 id; the bmagic lifts call
  * the same entry with 0x100 and 0x101 and keep none of its answer. */
@@ -106,7 +106,7 @@ extern void func_801DD858(u32 arg0); /* @source 0x801DD858 */
  *           no jal in this payload names this address. The body first decrements
  *           the scratchpad work object's byte 9 at byte width and runs the rest
  *           only when that countdown reaches zero. On expiry it claims two queued
- *           action slots through func_801E590C with mode 1 and selector 0x55,
+ *           action slots through claimFreeActionSlot with mode 1 and selector 0x55,
  *           scaling each returned index by the 0x78-byte slot stride, setting the
  *           slot's mode byte 1 to 0 for the first claim and to 2 for the second,
  *           storing the shared battle record pointer from 0x801EB4E0 into the
@@ -148,14 +148,14 @@ void decrementPointerResourceScript(void) {
     u8 index;
 
     if (--g_battle_work[9] == 0) {
-        offset = (u8)func_801E590C(1u, 0x55u) * 0x78;
+        offset = (u8)claimFreeActionSlot(1u, 0x55u) * 0x78;
         record = D_801EB4E0;
         D_801EC331[offset] = 0;
         queued = D_801EB4E0;
         *(u32*)&D_801EC3A4[offset] = (u32)record;
         queued[0xB]++;
 
-        offset = (u8)func_801E590C(1u, 0x55u) * 0x78;
+        offset = (u8)claimFreeActionSlot(1u, 0x55u) * 0x78;
         record2 = D_801EB4E0;
         D_801EC331[offset] = 2;
         queued2 = D_801EB4E0;

@@ -330,6 +330,6 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
  * read as bytes/words by the callee. */
 void renderEntryValueLine(u16 arg0, u16 arg1, u8 arg2, u8 arg3, u32 arg4);
 void dispatchModeHandler(void);
-void dispatchModeThreeStep(void);
+void dispatchEntryClaimRun(void);
 
 #endif

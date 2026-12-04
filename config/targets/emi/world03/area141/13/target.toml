@@ -15,7 +15,7 @@ sources = [
     "src/bof3/world/stateScaledViewStatic.c",
     "src/bof3/world/stepRearmFloorHalfword.c",
     "src/bof3/world/claimFlagIndexActivate.c",
-    "src/bof3/world/stampShapeAttachEighteen.c",
+    "src/bof3/world/stampShapeCellTexture.c",
     "src/bof3/world/renderWarpSeededDepth.c",
     "src/bof3/world/stepTintRearmCeiling.c",
 ]

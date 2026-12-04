@@ -43,7 +43,7 @@ void stateRampReturnExpiry(
     void) {
   u8* work;
   u8* readWork;
-  u8* resetWork;
+  u8* invokeHelper;
   s32 magnitude;
   s32 ramp;
   u8 step;
@@ -57,8 +57,8 @@ void stateRampReturnExpiry(
   ramp = 8 - magnitude;
   if (step >= 0x10) {
     readWork[9] = 0;
-    resetWork = D_1F800044;
-    resetWork[2] = 2;
+    invokeHelper = D_1F800044;
+    invokeHelper[2] = 2;
   }
   renderPassTexturedSpread(
       0x80, 0x40, 1, -ramp << 4);

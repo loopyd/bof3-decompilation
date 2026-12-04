@@ -44,7 +44,7 @@ s16 mathScaledDamageRoll(u8 selection_index, u8 battler_index, u16 base_value,
   kind_mask = D_801CA71C[D_801463C0].mask & 0x1FFu;
   if (kind_mask != 0u) {
     if (element_flag != 0u) {
-      modifier = (s16)queryElementModifierZero(battler_index, kind_mask);
+      modifier = (s16)queryElementModifierNone(battler_index, kind_mask);
     } else {
       modifier = (s16)mathSumElementResistance(battler_index, kind_mask);
     }

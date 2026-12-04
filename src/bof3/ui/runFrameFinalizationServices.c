@@ -12,7 +12,7 @@ void runFrameFinalizationServices(void) {
   func_8015A758();
   func_801BDAB8();
   stateActiveGameRecords();
-  func_8019A0E4();
+  publishActiveWorkRecord();
   renderPaletteWorkRecords();
   func_8014BA54();
 }

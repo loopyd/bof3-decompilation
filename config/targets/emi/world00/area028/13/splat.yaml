@@ -42,8 +42,8 @@ segments:
     - '@behavior: gates on the scenario progress byte; at progress 0x19 it bumps the scratchpad record byte at offset 1, otherwise it refreshes the sprite slots and advances and clamps the record halfword at 0x2E.'
   - - 284
     - c
-    - resetWorkareaSelectMode2
-    - '@source: src/bof3/world/resetWorkareaSelectMode2.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset10.c'
     - '@behavior: mode-2 handler of the entry mode dispatch table; calls the shared work-area reset helper.'
   - - 316
     - c
@@ -77,13 +77,13 @@ segments:
     - '@behavior: draws the 32-step rotation trail of the current AREA028 work record: projects the record''s own three-word centre into the first trail entry, then for each of the 32 ring angles rotates the passed radius through the shared angular helpers, offsets the record''s centre words by the scaled results, projects that point into the next trail entry and appends one translucent Gouraud triangle whose first vertex is the projected centre, whose second is the previous ring point and whose third is the new one.'
   - - 2068
     - c
-    - func_801F3414
-    - '@source: src/bof3/world/func_801F3414.c'
+    - noopHandler
+    - '@source: src/bof3/world/noopHandler11.c'
     - '@behavior: UNKNOWN: empty function body.'
   - - 2076
     - c
-    - func_801F341C
-    - '@source: src/bof3/world/func_801F341C.c'
+    - noopHandler2
+    - '@source: src/bof3/world/noopHandler23.c'
     - '@behavior: UNKNOWN: empty function body.'
   - - 2084
     - c

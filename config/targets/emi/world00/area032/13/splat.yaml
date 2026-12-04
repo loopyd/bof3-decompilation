@@ -32,8 +32,8 @@ segments:
     - '@source: src/bof3/world/area03213DispatchTables.c'
   - - 72
     - c
-    - projectCoordinatesIntoCursor
-    - '@source: src/bof3/world/projectCoordinatesIntoCursor.c'
+    - projectSharedCoordinatesInto
+    - '@source: src/bof3/world/projectSharedCoordinatesInto.c'
     - '@behavior: Projects the camera position and azimuth at 0x80145EC4, 0x80145EC8 and 0x80145ECE into the scratchpad vertex at 0x1F800014, then stores the projected depth and screen pair into the scratch record at 0x1F800044, clearing its work byte 9 and advancing its state byte 1.'
   - - 280
     - c
@@ -52,8 +52,8 @@ segments:
     - '@behavior: Emits the scratch record quad ring, then ticks its work byte and advances its state byte.'
   - - 740
     - c
-    - resetWorkarea
-    - '@source: src/bof3/world/resetWorkarea_801F2EE4.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset11.c'
     - '@behavior: Calls the shared work-area reset helper as slot 4 of the local handler table.'
   - - 772
     - c
@@ -87,8 +87,8 @@ segments:
     - '@behavior: Stores 0xFFFF at the shared flag D_801490A8; when the gate byte D_801490C7 equals 1, publishes the D_80145E90 work base as the scratchpad cursor at 0x1F800044, requests resource 0x80 through func_8014D6B8, and restores the previously published cursor.'
   - - 2720
     - c
-    - stateSeedGateProgress
-    - '@source: src/bof3/world/stateSeedGateProgress.c'
+    - setProgress5GateClear
+    - '@source: src/bof3/world/setProgress5GateClear5.c'
     - '@behavior: Sets the shared flag and conditionally writes three gate-controlled bytes.'
   - - 2788
     - c

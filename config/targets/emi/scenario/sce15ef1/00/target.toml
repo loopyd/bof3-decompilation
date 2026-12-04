@@ -8,19 +8,19 @@ splat = "config/targets/emi/scenario/sce15ef1/00/splat.yaml"
 load_address = 0x801D0C00
 
 sources = [
-    "src/bof3/scenario/swapWords.c",
+    "src/bof3/scenario/swapWorkElements.c",
     "src/bof3/scenario/stateRecordActiveFlags.c",
     "src/bof3/scenario/callPatternBlinkStep.c",
     "src/bof3/scenario/callEffectRecordStep.c",
     "src/bof3/scenario/claimFreeSeedPosition.c",
     "src/bof3/scenario/stepClaimedLifeExpired.c",
     "src/bof3/scenario/callOriginHelperCountdown.c",
-    "src/bof3/scenario/advanceWorkHalfwordTick.c",
+    "src/bof3/scenario/advanceWorkExtentTick.c",
     "src/bof3/scenario/claimRestoreMotionState.c",
     "src/bof3/scenario/claimRecordArmCue.c",
-    "src/bof3/scenario/decayHalfwordResetRecords.c",
+    "src/bof3/scenario/decayExtentResetRecords.c",
     "src/bof3/scenario/drawIntegrateHeadDecay.c",
-    "src/bof3/scenario/stateHeadXYWords.c",
+    "src/bof3/scenario/stateHeadXYReset.c",
     "src/bof3/scenario/decayIntensityDrawQuad.c",
     "src/bof3/scenario/retreatHeadEmitQuad.c",
     "src/bof3/scenario/exchangeHeadDrawQuad.c",
@@ -28,14 +28,14 @@ sources = [
     "src/bof3/scenario/stateHeadIntegrateNegate.c",
     "src/bof3/scenario/renderBlinkingTintedVelocity.c",
     "src/bof3/scenario/emitProjectedPatternGrid.c",
-    "src/bof3/scenario/emitPatternEffectRecords.c",
+    "src/bof3/scenario/emitProjectedPatternGrid2.c",
     "src/bof3/scenario/renderBlinkingBeforeLife.c",
     "src/bof3/scenario/renderEffectRecords.c",
     "src/bof3/scenario/claimPatternOriginPage.c",
     "src/bof3/scenario/stateBlinkingLifeVelocity.c",
     "src/bof3/scenario/claimBlockPatternPage.c",
     "src/bof3/scenario/stateBlinkingRandomizeLife.c",
-    "src/bof3/scenario/renderSectorConvertedExtent.c",
+    "src/bof3/scenario/renderTranslucentSectorFan2.c",
     "src/bof3/scenario/stateCornerRotationScale.c",
     "src/bof3/scenario/renderOffsetsRedGreen.c",
     "src/bof3/scenario/renderSliverSteppedLags.c",
@@ -45,8 +45,9 @@ sources = [
     "src/bof3/scenario/callHeadPairStep.c",
 ]
 support_sources = [
-    "src/bof3/scenario/callOverlayHelper2.c",
-    "src/bof3/scenario/callOverlayHelper1.c",
+    "src/bof3/support/scenario_sce15ef1_00_symbols.c",
+    "src/bof3/scenario/callWorkReset22.c",
+    "src/bof3/scenario/callWorkReset4.c",
     "src/bof3/support/sce15ef1_00_psyq.c",
 ]
 psyq_source = "src/bof3/support/sce15ef1_00_psyq.c"

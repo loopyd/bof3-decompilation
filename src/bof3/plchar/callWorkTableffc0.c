@@ -12,7 +12,7 @@
 extern void (*D_801CFFC0[])(void); /* @source 0x801CFFC0 @kind data */
 
 /* Seeded from the lift of the same body at this payload's 0x801CE72C
- * (callWorkTableffb4), whose metadata recorded
+ * (dispatchWorkStep2), whose metadata recorded
  * it exact. The two 68-byte spans agree in sixteen of seventeen words: the only
  * difference is the low half of the scaled table load at 0x801CF154, 0xFFC0 here
  * against 0xFFB4 there, because each dispatcher names the interior base of its own

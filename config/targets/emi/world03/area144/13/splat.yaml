@@ -50,16 +50,16 @@ segments:
     - '@source: src/bof3/world/copyWorkIncrementWork.c'
   - - 368
     - c
-    - incrementWorkByte1
+    - stateAdvanceDispatch
   - - 400
     - c
-    - incrementWorkByte2
+    - stateAdvanceDispatch2
   - - 432
     - c
-    - incrementWorkByte3
+    - stateAdvanceDispatch3
   - - 464
     - c
-    - incrementWorkByte4
+    - stateAdvanceDispatch4
   - - 496
     - c
     - stateClearWorkCountdown
@@ -72,8 +72,8 @@ segments:
     - '@behavior: Overlay step-0 bootstrap of the main-RAM work table at 0x800E4800, run once by the step-0 handler 0x801F2C48 whose jal at 0x801F2C70 is the only reference to it. A bottom-tested loop over the six 0x1C-byte-stride records stores record offsets 0x18 (1), 0x19 (the counter times 15), 0x17 (0), 0x14, 0x15 and 0x16 (0xF0 each) and then 0x1B (3 when the counter is even, 1 when odd), and after the loop each record takes five pointer words at offsets 0x00 through 0x10 into the fourteen word cells 0x800E48A8 through 0x800E48DC, the byte at 0x1A, and one call to the midpoint helper 0x801F376C with the row triples (0,5,8), (0,3,9), (2,4,10), (2,7,11), (4,7,12) and (3,5,13) that derives rows 8 through 13 of the point table at 0x801F3D80. It takes no arguments, returns nothing and reserves 0x40 bytes of frame with $ra at 0x3C and $s0 through $s6 at 0x20 through 0x38.'
   - - 1228
     - c
-    - stateSixTableRecords
-    - '@source: src/bof3/world/stateSixTableRecords.c'
+    - setupWorkRecordSeeds
+    - '@source: src/bof3/world/setupWorkRecordSeeds.c'
     - '@behavior: Overlay step-0 bootstrap of the shared work table: seeds bytes 0x14 through 0x19 of each of the six 0x1C-byte-stride records of the main-RAM work table at 0x800E4800 with the fixed pattern 0x00, 0xF0, 0x00, 0x03, 0x01, 0x1E, walking the block with an unsigned 16-bit counter in a bottom-tested loop; it takes no arguments, returns nothing, calls nothing and reserves 0x10 bytes of stack it never uses.'
   - - 1316
     - asm
@@ -83,8 +83,8 @@ segments:
     - func_801F34FC
   - - 2924
     - c
-    - stateMidpointPointThird
-    - '@source: src/bof3/world/stateMidpointPointThird.c'
+    - mathPointRowMidpoint
+    - '@source: src/bof3/world/mathPointRowMidpoint.c'
     - '@behavior: Componentwise midpoint of three point rows of this overlay''s own table at 0x801F3D80: masks the three byte arguments, scales each by the 0x10-byte row stride and, for each of the row''s first three words, adds the signed word of the row named by arg0 to the word of the row named by arg1 and stores the arithmetic half of the sum into the same word of the row named by arg2; the fourth word of every row is left alone.'
   - - 3096
     - asm

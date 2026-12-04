@@ -69,5 +69,5 @@ segments:
     - initializeUiWorkBlock
   - - 2896
     - textbin
-    - T_801D1750
+    - frontendHandlerTable
 - - 2936

@@ -33,22 +33,22 @@ segments:
     - func_801EEC28
   - - 280
     - asm
-    - func_801EED18
+    - statePerEligibleOrdinal
   - - 848
     - asm
-    - func_801EEF50
+    - stateRaiseFlagInvoke
   - - 924
     - c
     - callStateTable0554
     - '@source: src/bof3/bmagic/magic07403DispatchTables.c'
   - - 992
     - c
-    - callByte2SixHandler
-    - '@source: src/bof3/bmagic/callByte2SixHandler.c'
+    - dispatchWorkHandler
+    - '@source: src/bof3/bmagic/dispatchWorkHandler6.c'
     - '@behavior: Copies six handler pointers from 0x801EEC04 into the frame and invokes the entry selected by scratchpad work-record byte 2.'
   - - 1112
     - asm
-    - func_801EF058
+    - stateSpawnBattlerRecords
   # @source 0x801EF2C8
   # @behavior Select record by work byte 4; count down byte 9, submit effect at zero and advance byte 2.
   - - 1736
@@ -56,20 +56,20 @@ segments:
     - decrementSubmitSelectedStore
   - - 1984
     - c
-    - stateCountersAdvanceByte2
-    - '@source: src/bof3/bmagic/stateCountersAdvanceByte2.c'
+    - stateIncrementRecordCounters
+    - '@source: src/bof3/bmagic/stateIncrementRecordCounters2.c'
     - '@behavior: Increments the three counter bytes of the 12-byte record selected by work byte 0xA, then decrements work byte 9 and advances work byte 2 only when it reaches zero.'
   - - 2256
     - c
-    - stateByte9Below5Byte2
-    - '@source: src/bof3/bmagic/stateByte9Below5Byte2.c'
+    - stateSeedCountdownAdvance
+    - '@source: src/bof3/bmagic/stateSeedCountdownAdvance3.c'
     - '@behavior: Sets work byte 9 to 8 and increments work byte 2 at byte width while work byte 0xB is below five.'
   - - 2328
     - asm
-    - func_801EF518
+    - stateDecrementRecordCounters
   - - 2724
     - asm
-    - func_801EF6A4
+    - stateCountdownRecordDecrement
   - - 2832
     - c
     - callStateTable0558
@@ -81,31 +81,31 @@ segments:
     - '@behavior: Dispatches copied handlers by record byte 2 and runs callbacks guarded by record flags.'
   - - 3152
     - asm
-    - func_801EF850
+    - decrementLoadFieldsApply
   - - 3664
     - asm
-    - func_801EFA50
+    - stateAccumulateSampleLimit
   - - 3840
     - c
-    - mathAccumulateSampleFourth
-    - '@source: src/bof3/bmagic/mathAccumulateSampleFourth.c'
+    - stateSampleCountdownClear
+    - '@source: src/bof3/bmagic/stateSampleCountdownClear3.c'
     - '@behavior: Advances record halfword C, accumulates sample and movement into halfwords 20 and 22, and decrements byte countdowns before clearing the record at zero.'
   - - 4068
     - asm
-    - func_801EFBE4
+    - renderRotatedSpokesPublished
   - - 4632
     - asm
     - renderPhaseLinePrim
   - - 5296
     - asm
-    - func_801F00B0
+    - renderPublishedCenterPlus
   - - 6100
     - asm
-    - func_801F03D4
+    - resourceReserveWideStride
   - - 6208
     - c
-    - stateClearRecordBytes5
-    - '@source: src/bof3/bmagic/stateClearRecordBytes5.c'
+    - stateClearRecordHead
+    - '@source: src/bof3/bmagic/stateClearRecordHead8.c'
   - - 6288
     - textbin
     - D_801F0490

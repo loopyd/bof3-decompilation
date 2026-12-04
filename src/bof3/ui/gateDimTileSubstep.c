@@ -16,7 +16,7 @@ void gateDimTileSubstep(void) {
   u8 previous;
 
   if (D_80143C40 == 0) {
-    appendDimTileB();
+    appendFullscreenDimTile2();
     /* The original reads the sub-step byte before the phaseTimer store and
      * writes it back incremented afterwards (sibling shape:
      * statePhaseSavedPhase). */

@@ -6,7 +6,7 @@ extern u32 D_8014686C;
 
 /* Overlay-local per-record callback table at 0x801FE434, indexed by the
  * record's unsigned byte field at offset 0x7A: its sixteen code-pointer words
- * run from the inert stateNoopHandler4 (0x801FC624, word
+ * run from the inert noopHandler4 (0x801FC624, word
  * 0) through requestPrimarySubstate28
  * (0x801FC8E4, word 15), and the first non-pointer word, 0x072E5575, sits
  * immediately after them at 0x801FE474. Every word is an overlay handler
@@ -22,7 +22,7 @@ extern ScenarioScena0900RecordCallback D_801FE434[];
  * then invokes that callback with `jalr`, passing the record pointer unchanged
  * as the first argument and the shared word D_8014686C (0x8014686C, read with
  * `lw` into $a1) as the second. The sixteen table words are the handlers
- * 0x801FC624 (word 0, the inert stateNoopHandler4) through
+ * 0x801FC624 (word 0, the inert noopHandler4) through
  * 0x801FC8E4 (word 15), so the dispatch reaches the whole run of the overlay's
  * record callbacks, among them this target's
  * stateRequest5BothBytes

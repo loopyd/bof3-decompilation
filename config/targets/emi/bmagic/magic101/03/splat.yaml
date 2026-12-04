@@ -30,28 +30,28 @@ segments:
   subsegments:
   - - 24
     - asm
-    - func_801EEC18
+    - dispatchWorkByte1Render
   - - 204
     - c
-    - stateQueueSixteenSlots
-    - '@source: src/bof3/bmagic/stateQueueSixteenSlots.c'
+    - setupActionSlotPool
+    - '@source: src/bof3/bmagic/setupActionSlotPool.c'
     - '@behavior: Seed work byte 8 from the shared record, initialize work counters and queue sixteen action slots, then advance work byte 1.'
   - - 616
     - asm
-    - func_801EEE68
+    - stateRampRaiseTarget
   - - 724
     - asm
-    - func_801EEED4
+    - stateCountdownStepAdvance
   - - 800
     - c
-    - decrementByteAdvanceZero
-    - '@source: src/bof3/bmagic/decrementByteAdvanceZero.c'
+    - decrementCountdownAdvanceStep
+    - '@source: src/bof3/bmagic/decrementCountdownAdvanceStep5.c'
   - - 876
     - asm
-    - func_801EEF6C
+    - forwardBattleIdleFlag
   - - 972
     - asm
-    - func_801EEFCC
+    - renderWorkObjectMatrix
   - - 1148
     - c
     - renderTrianglePulsingRadius
@@ -63,27 +63,27 @@ segments:
     - '@source: src/bof3/bmagic/magic10103DispatchTables.c'
   - - 1876
     - asm
-    - func_801EF354
+    - dispatchWorkByte2Render
   - - 2012
     - asm
-    - func_801EF3DC
+    - stateSeedWorkMotion
   - - 2268
     - asm
-    - func_801EF4DC
+    - statePhaseDepthRamp
   - - 2432
     - asm
-    - func_801EF580
+    - stateRollReseedAdvance
   - - 2704
     - asm
-    - func_801EF690
+    - stateRadiusStepAdvance
   - - 2816
     - c
-    - accumulateHalfIntoWords
-    - '@source: src/bof3/bmagic/accumulateHalfIntoWords.c'
+    - stateAdvancePhaseRadius
+    - '@source: src/bof3/bmagic/stateAdvancePhaseRadius.c'
     - '@behavior: Accumulate half byte A into byte B, step words 1C and 10, and decrement the shared record byte B and invoke the helper when byte A reaches zero.'
   - - 2956
     - asm
-    - func_801EF78C
+    - projectRotationTilt
   - - 3212
     - c
     - renderThirtyPulsingBand

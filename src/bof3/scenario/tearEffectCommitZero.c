@@ -12,9 +12,9 @@ void func_801C1630(void);
  * (addu $a0, $zero, $zero, i.e. the argument 0 placed in its delay slot), and
  * the second jal operand 0x0C07058C (0x801C1630) followed by a nop. Apart from
  * that delay-slot instruction the bytes are instruction-identical to the exact
- * siblings tearEffectCommitOne (0x801FD508,
- * constant 1), tearEffectCommitFive
- * (0x801FD530, constant 5) and tearEffectCommitSix
+ * siblings callConstantArgPair (0x801FD508,
+ * constant 1), tearEffectCommitSingle
+ * (0x801FD530, constant 5) and tearEffectCommitSingle2
  * (0x801FD558, constant 6), so the name records the proven shape and that
  * family: invoke the helper at 0x801C1ABC with a constant argument and then the
  * helper at 0x801C1630.

@@ -26,9 +26,9 @@ void func_801C1630(void);
  * emi/scenario/scena12/00 proved the two spans byte-for-byte equal, but that
  * target's own row still held the span as assembly when the comparison ran, so
  * the body here was transcribed from the nearest exact sibling instead:
- * stateArmEffect765Both (0x801FAD1C,
+ * armEffect765Helper5Plus6 (0x801FAD1C,
  * ids 7, 6, 5 with func_801C187C(5) then (6)) differs only in the five stored
- * immediates, and stateArmEffect785Both2
+ * immediates, and armEffect785Helper8Plus52
  * (0x801FAC48, ids 7, 8, 5 with func_801C187C(8) then (5)) in the same five.
  * The address anchor keeps the names target-qualified.
  * @status exact

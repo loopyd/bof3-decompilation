@@ -79,7 +79,7 @@ u8 matchesProjectedWorkBounds(s32 x, s32 y, s32 reference, s32 range, void* work
  *           after twenty rows and answers -1. The original tests the row
  *           conditions before the gate, loads the two work-area words before it
  *           scales the route byte, and keeps the row offset in a saved register.
- *           Its only caller is the still-`asm` row func_801CF37C of this same
+ *           Its only caller is the still-`asm` row commitProjectedCueSlot of this same
  *           payload, which takes the low byte of the result, treats 0xFF as no
  *           match and otherwise feeds the value to the two position tests of
  *           this target as their record slot, so the return type is a signed

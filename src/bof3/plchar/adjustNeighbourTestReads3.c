@@ -16,7 +16,7 @@ extern u8* D_1F800044;
  * unsigned byte and passes no argument, so the $a0 left over from the pointer
  * load above is dead at the first call.
  */
-u8 func_801CF3C0(void);
+u8 checkProjectedMapCodes(void);
 
 /* Layer-position refresh of this payload, still an `asm` row here. The exact
  * sibling of the shared tail at 0x801CF180 of this same payload declares the
@@ -24,7 +24,7 @@ u8 func_801CF3C0(void);
  * registers, so it takes no arguments, and this caller reads no result from
  * $v0.
  */
-void func_801CF564(void);
+void claimLayerProbe(void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. Splat
  * binds the address through this target's generated undefined_funcs_auto.txt.
@@ -76,14 +76,14 @@ void adjustNeighbourTestReads3(
     void) {
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (func_801CF3C0() == 0) {
+    if (checkProjectedMapCodes() == 0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (func_801CF3C0() == 0) {
+      if (checkProjectedMapCodes() == 0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }
     }
   }
-  func_801CF564();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xB] = 0;
   D_1F800044[0xA] = 0xB;

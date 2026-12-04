@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
@@ -76,13 +77,22 @@ def _check_chunk(job) -> list[dict]:
     from pathlib import Path
 
     root, chunk = job
-    return check_batch(Path(root), chunk)
+    return check_batch(Path(root), chunk, wait_for_lease=True)
 
 
 def read_targets(path) -> list[str]:
     from pathlib import Path
 
-    return [line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [
+        line.strip()
+        for line in Path(path).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
+def default_jobs() -> int:
+    """A repository sweep is compile-bound; split it over a bounded worker set."""
+    return max(1, min(16, os.cpu_count() or 1))
 
 
 def all_targets(root) -> list[str]:
@@ -112,7 +122,9 @@ def run(args: argparse.Namespace) -> int:
         for record in records:
             if record["applied"]:
                 continue
-            codes = ",".join(sorted({row["code"] for row in record["refusals"]})) or "clean"
+            codes = (
+                ",".join(sorted({row["code"] for row in record["refusals"]})) or "clean"
+            )
             tally[codes] = tally.get(codes, 0) + 1
             scope = record["scope"]
             print(
@@ -136,21 +148,30 @@ def run(args: argparse.Namespace) -> int:
             if not target or not old:
                 raise SystemExit(f"--with expects TARGET=OLD, got {pair!r}")
             selections.append((target, old))
+        bound = {
+            "max_files": getattr(args, "max_files", None),
+            "max_targets": getattr(args, "max_targets", None),
+        }
+        if any(value is not None and value <= 0 for value in bound.values()):
+            raise SystemExit("--max-files and --max-targets must be positive")
         if args.with_target:
             result = (
-                apply_group(args.root, args.new, selections)
+                apply_group(args.root, args.new, selections, **bound)
                 if args.apply
-                else plan_group(args.root, args.new, selections)
+                else plan_group(args.root, args.new, selections, **bound)
             )
         else:
             result = (
-                apply_report(args.root, args.target, args.old, args.new)
+                apply_report(args.root, args.target, args.old, args.new, **bound)
                 if args.apply
-                else plan_report(args.root, args.target, args.old, args.new)
+                else plan_report(args.root, args.target, args.old, args.new, **bound)
             )
     elif args.action == "check" and (args.all or args.targets_file):
-        targets = all_targets(args.root) if args.all else read_targets(args.targets_file)
-        reports = check_in_parallel(args.root, targets, args.jobs)
+        targets = (
+            all_targets(args.root) if args.all else read_targets(args.targets_file)
+        )
+        jobs = default_jobs() if args.jobs is None else args.jobs
+        reports = check_in_parallel(args.root, targets, jobs)
         if args.json:
             print(json.dumps(reports, indent=2, sort_keys=True))
             return 0 if all(report["passed"] for report in reports) else 1
@@ -162,10 +183,17 @@ def run(args: argparse.Namespace) -> int:
             if not report["passed"]:
                 failed += 1
             if codes or not args.summary:
-                print(json.dumps({"target": report["scope"]["target"],
-                                  "records": len(report["records"]),
-                                  "passed": report["passed"],
-                                  "findings": codes}, sort_keys=True))
+                print(
+                    json.dumps(
+                        {
+                            "target": report["scope"]["target"],
+                            "records": len(report["records"]),
+                            "passed": report["passed"],
+                            "findings": codes,
+                        },
+                        sort_keys=True,
+                    )
+                )
         print(f"targets={len(reports)} failed={failed}")
         return 0 if failed == 0 else 1
     elif args.action == "check":
@@ -176,13 +204,25 @@ def run(args: argparse.Namespace) -> int:
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result["passed"] else 1
     if args.action == "rename" and "members" in result:
-        print(f"naming rename-group: new={result['new']} applied={result['applied']} passed={result['passed']}")
+        print(
+            f"naming rename-group: new={result['new']} applied={result['applied']} passed={result['passed']}"
+        )
         for member in result["members"]:
-            print(json.dumps({"target": member["scope"]["target"], "old": member["scope"]["old"],
-                              "address": member["address"], "passed": member["passed"],
-                              "edits": [row["file"] for row in member["edits"]],
-                              "renames": member["renames"], "refusals": member["refusals"],
-                              "proof": member["proof"]}, sort_keys=True))
+            print(
+                json.dumps(
+                    {
+                        "target": member["scope"]["target"],
+                        "old": member["scope"]["old"],
+                        "address": member["address"],
+                        "passed": member["passed"],
+                        "edits": [row["file"] for row in member["edits"]],
+                        "renames": member["renames"],
+                        "refusals": member["refusals"],
+                        "proof": member["proof"],
+                    },
+                    sort_keys=True,
+                )
+            )
         for row in result["refusals"]:
             print(json.dumps(row, sort_keys=True))
         return 0 if result["passed"] else 1
@@ -230,21 +270,39 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("list", "check", "rename"):
         action = actions.add_parser(name)
         add_root_argument(action)
-        action.add_argument("target", metavar="TARGET", nargs="?" if name == "check" else None)
+        action.add_argument(
+            "target", metavar="TARGET", nargs="?" if name == "check" else None
+        )
         action.add_argument("--json", action="store_true")
         if name == "list":
             action.add_argument("--kind", choices=KINDS, default="debt")
             action.add_argument("--limit", type=int)
         elif name == "check":
             action.add_argument("selectors", metavar="SELECTOR", nargs="*")
-            action.add_argument("--all", action="store_true",
-                                help="check every target against one manifest generation")
-            action.add_argument("--targets-file", metavar="FILE",
-                                help="check the targets listed one per line")
-            action.add_argument("--summary", action="store_true",
-                                help="print only the targets that have findings")
-            action.add_argument("--jobs", type=int, default=1,
-                                help="check targets in this many worker processes")
+            action.add_argument(
+                "--all",
+                action="store_true",
+                help="check every target against one manifest generation",
+            )
+            action.add_argument(
+                "--targets-file",
+                metavar="FILE",
+                help="check the targets listed one per line",
+            )
+            action.add_argument(
+                "--summary",
+                action="store_true",
+                help="print only the targets that have findings",
+            )
+            action.add_argument(
+                "--jobs",
+                type=int,
+                default=None,
+                help=(
+                    "check targets in this many worker processes; they queue for "
+                    f"the repository writer lease (default {default_jobs()})"
+                ),
+            )
         else:
             action.add_argument("old", metavar="OLD")
             action.add_argument("new", metavar="NEW")
@@ -257,6 +315,18 @@ def build_parser() -> argparse.ArgumentParser:
                 help="another target that must carry the same spelling, with its own old name",
             )
             action.add_argument("--apply", action="store_true")
+            action.add_argument(
+                "--max-files",
+                type=int,
+                metavar="N",
+                help="widen the fan-out bound for a shared-address spelling",
+            )
+            action.add_argument(
+                "--max-targets",
+                type=int,
+                metavar="N",
+                help="widen the fan-out bound for a shared-address spelling",
+            )
         action.set_defaults(handler=run)
     return parser
 

@@ -8,25 +8,26 @@ splat = "config/targets/emi/bmagic/magic086/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/decrementSeedZero.c",
+    "src/bof3/bmagic/stateCountdownSeedTimer.c",
     "src/bof3/bmagic/renderSegmentsOscillatingDepth.c",
-    "src/bof3/bmagic/stateForwardBattleFF.c",
-    "src/bof3/bmagic/callByte2ProjectDraw.c",
+    "src/bof3/bmagic/forwardBattleRaiseIs2.c",
+    "src/bof3/bmagic/callProjectDrawPop2.c",
     "src/bof3/bmagic/stateCountdownCallHelper.c",
-    "src/bof3/bmagic/decrementSetGlobalByte.c",
-    "src/bof3/bmagic/decrementByteIncrementZero.c",
+    "src/bof3/bmagic/stateDecrementPairFlag.c",
+    "src/bof3/bmagic/stateCountdownExpireAdvance2.c",
     "src/bof3/bmagic/stateIncrementPairAdvance.c",
-    "src/bof3/bmagic/stateIncrementOnTwo.c",
-    "src/bof3/bmagic/incrementBytesGlobalOne.c",
+    "src/bof3/bmagic/stateFlagGatedAdvance.c",
+    "src/bof3/bmagic/stateCounterLimitFlag.c",
     "src/bof3/bmagic/workAccumulateIntoBelow.c",
-    "src/bof3/bmagic/decrementNonZeroGlobal.c",
-    "src/bof3/bmagic/stateIncrementByteAdvance3.c",
+    "src/bof3/bmagic/stateCountdownClearRecord.c",
+    "src/bof3/bmagic/stateIncrementStepAdvance5.c",
     "src/bof3/bmagic/stateIncrementAdvance.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/callWorkByte1Handler23.c",
-    "src/bof3/bmagic/incrementWorkWorkByte.c",
-    "src/bof3/bmagic/stateIncrementOnOne.c",
+    "src/bof3/support/bmagic_magic086_03_symbols.c",
+    "src/bof3/bmagic/dispatchWorkStep25.c",
+    "src/bof3/bmagic/incrementWorkStep2.c",
+    "src/bof3/bmagic/stateIncrementStepIndex12.c",
     "src/bof3/support/magic086_03_psyq.c",
     "src/bof3/bmagic/magic08603DispatchTables.c",
 ]

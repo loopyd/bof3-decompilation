@@ -14,13 +14,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * whose byte 8 and words 0x34, 0x38 and 0x3C this step copies into the work
  * object. Its role beyond being the copy source stays address-anchored, and the
  * exact bmagic sibling
- * copyWordTripletHelpers
+ * copyRecordArmCounters
  * reads the same cell with this spelling. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* Byte 1 and word 0x74 of the 0x78-byte-stride queued action-slot store based at
  * 0x801EC330 in main RAM, outside this overlay image. The slot allocator
- * func_801E590C returns the index of the entry it claimed and this body scales
+ * claimFreeActionSlot returns the index of the entry it claimed and this body scales
  * that index by the 0x78-byte stride once, then reaches both fields through their
  * own flat symbol - `lui $at,%hi(SYM)`, `addu $at,$at,index*0x78`, access
  * `%lo(SYM)($at)` - with the scaled index kept in one register across the two
@@ -35,7 +35,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * the zero-extended low byte of the answer as the slot index and does not check
  * it for the 0xFF failure value. The exact bmagic lifts of this family call the
  * same address with the same two-argument shape. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x801EEC88
  * @behavior First step of this overlay's work-byte-1 handler run: the payload
@@ -64,7 +64,7 @@ extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
  *           the same allocator call, slot byte 1 clear and word 0x74 pointer
  *           store through one scaled index, and the same closing byte 0xB store
  *           followed by the byte 1 increment) and
- *           copyWordTripletHelpers
+ *           copyRecordArmCounters
  *           (the same two-pair local split, the first pair in $v0 and $v1 and the
  *           second in $v1 and $a0). This body's own literals 1 and 0x1C, its
  *           record cell, its band offsets and its slot stride are written from
@@ -93,7 +93,7 @@ void copyTripletStorePointer(
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);
   *(s32 *)(work + 0x3C) = *(s32 *)(record + 0x3C);
 
-  offset = (u8)func_801E590C(1u, 0x1Cu) * 0x78u;
+  offset = (u8)claimFreeActionSlot(1u, 0x1Cu) * 0x78u;
   published = g_battle_work;
   D_801EC331[offset] = 0;
   *(u32 *)&D_801EC3A4[offset] = (u32)published;

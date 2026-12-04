@@ -27,10 +27,10 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - selectWeightedWorkRecord
   - - 300
     - c
-    - callOverlayEntry3
+    - invokeHelper
   - - 332
     - textbin
     - D_801F2D4C

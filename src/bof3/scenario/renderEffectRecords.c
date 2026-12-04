@@ -13,7 +13,7 @@ extern u8 D_801D3B28[]; /* @source 0x801D3B28 @kind data */
 
 /* Primitive submit helper of the shared main executable: it takes the ordering
  * table slot and the primitive size as its two byte arguments. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Projection setup helper of the shared main executable: it fills the 0x20-byte
  * scratch block handed in $a0. */
@@ -96,7 +96,7 @@ void renderEffectRecords(
   u8 index;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x380, 0x100), 0);
-  func_8014E5A0(2u, 0x0cu);
+  appendRenderPrim(2u, 0x0cu);
   func_801AFE18(scratch);
 
   record = D_801D3B28;

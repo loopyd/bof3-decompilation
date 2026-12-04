@@ -27,7 +27,7 @@ extern u8 D_80149333;
  * SetDrawMode, SetTile, SetSemiTrans and SetShadeTex and takes the three level
  * bytes 0x5D, 0x5E and 0x5F as the tile's colour channels, so this step calls it
  * after updating them. */
-void func_801F2DE0(void);
+void renderFullscreenColorTile(void);
 
 /* @source 0x801F2CD4
  * @behavior Entry 2 of this overlay's byte-1 handler run based at 0x801F37D0,
@@ -44,7 +44,7 @@ void func_801F2DE0(void);
  * nonzero, decrements that byte and the two following level bytes +0x5E and
  * +0x5F, each of the latter two through its own fresh load of the pointer cell.
  * Whether or not the countdown expired it then stores 2 into the shared mode
- * byte 0x80149333 and calls the local drawing helper func_801F2DE0, which
+ * byte 0x80149333 and calls the local drawing helper renderFullscreenColorTile, which
  * renders a tile from the three level bytes. Takes no arguments and returns
  * nothing; the 0x20-byte frame holds only $ra at +0x18 and the 0x18 bytes below
  * it are never accessed.
@@ -90,5 +90,5 @@ void stepLowerLevelTriple(
     D_1F800044[1] = 3;
   }
   D_80149333 = 2;
-  func_801F2DE0();
+  renderFullscreenColorTile();
 }

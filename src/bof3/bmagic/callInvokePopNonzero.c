@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F0BCC[])(void); /* @source 0x801F0BCC @kind data */
 
-extern void renderComposeWorkMatrix(void); /* @source 0x801EF440 @kind function */
+extern void renderWorkObjectMatrix(void); /* @source 0x801EF440 @kind function */
 extern void renderFadeGouraudQuads(void); /* @source 0x801F02CC @kind function */
 
 /* @source 0x801F0140
@@ -25,7 +25,7 @@ void callInvokePopNonzero(void) {
     D_801F0BCC[step_record[2]]();
     active_record = g_battle_work;
     if (active_record[0] != 0) {
-        renderComposeWorkMatrix();
+        renderWorkObjectMatrix();
         renderFadeGouraudQuads();
         PopMatrix();
     }

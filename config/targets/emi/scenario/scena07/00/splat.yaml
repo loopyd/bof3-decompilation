@@ -45,8 +45,8 @@ segments:
     - '@behavior: Overlay work-state handler for scratch work-object byte 2 = 0: calls the table-clearing helper at 0x801F8358 (zeroes the lead byte of each of the 0x8 entries of the 0x1C-byte-stride record table at 0x800E4800, then the two payload flag bytes at 0x801FDFC4 and 0x801FDFC8), then reloads the scratch work object at pointer slot 0x1F800044 + 0x44, stores 0x40 into its word at 0x0C and increments its byte at 0x02 so the run moves to the next handler; takes no arguments and returns nothing.'
   - - 656
     - c
-    - claimFreeEveryEighth
-    - '@source: src/bof3/scenario/claimFreeEveryEighth.c'
+    - claimRecordCountdownPhase
+    - '@source: src/bof3/scenario/claimRecordCountdownPhase.c'
     - '@behavior: Overlay work-state handler for scratch work-object byte 2 = 1, the middle entry of the three-entry handler run at 0x801FDD3C: it reads the scratchpad work object at pointer cell 0x1F800044 and, when that object''s 32-bit word at offset 0x0C reads zero in its low three bits, claims one work record through the scan at 0x801F8394 and passes a non-zero result in $a0 to the record seeder at 0x801F83D0; it then calls the work-table stepper at 0x801F85D8, re-reads the pointer cell, decrements the object''s word at 0x0C in place and, when the decremented count reads zero, increments its byte at 0x02 so the dispatcher at 0x801F6E10 moves the run to its next entry. Both written fields are the ones entry 0 (0x801F6E54) sets: 0x40 into word 0x0C and the byte 0x02 increment. It takes no arguments, returns nothing and its 0x18-byte frame keeps only $ra.'
   - - 788
     - c
@@ -90,13 +90,13 @@ segments:
     - '@behavior: Overlay per-frame handler, entry 4 of the eight-word byte-2 code-pointer run at 0x801FDD50 that the state handler at 0x801F700C indexes with the work object''s unsigned byte at +0x02: it runs the trail rebuild at 0x801F88B8 on the trail buffer base 0x800E48E0 and then the trail draw pass at 0x801F8BE8 on that same base, discarding both results, reads the shared unsigned halfword at 0x800E4C1E, loads the scratchpad work pointer from slot 0x1F800044 while that value is still live, stores the halfword back minus 12 modulo 65536, decrements the work object''s countdown byte at +0x09 modulo 256, and when the decremented count reaches zero reads the scratchpad pointer slot again and increments the work object''s byte at +0x02, the state machine handler index, so that increment advances the run. Takes no arguments, returns nothing, and its 0x18-byte frame only keeps $ra across the two calls; no in-image jal reaches the address, whose only reference is the run word at 0x801FDD60.'
   - - 1892
     - c
-    - stateWorkByteIncrement
+    - incrementWorkByte2
   - - 1924
     - c
-    - stateWorkByteIncrement2
+    - incrementWorkByte22
   - - 1956
     - c
-    - stateClearWorkHeader5
+    - callWorkReset
   - - 1988
     - c
     - callWorkByte2Step4
@@ -107,8 +107,8 @@ segments:
     - func_801F7408
   - - 2176
     - c
-    - claimRampBoundSixteenth
-    - '@source: src/bof3/scenario/claimRampBoundSixteenth.c'
+    - claimEffectRampRecords
+    - '@source: src/bof3/scenario/claimEffectRampRecords.c'
     - '@behavior: Entry 1 of the three-entry in-image code-pointer run based at 0x801FDD70 (0x801F7408 / this address / stateTableIdle), which callWorkByte2Step4 indexes with the scratchpad work object''s unsigned byte at offset 0x02; no in-image jal reaches the address. It loads the work-object pointer cell at 0x1F800044 ahead of the frame reservation, gates on the work object''s 32-bit countdown word at 0x0C masked by D_801FDD7C[byte 0x09] and, when that gate reads zero, adds the per-step record count D_801FDD84[byte 0x09] to the effect object''s unsigned halfword at +0x10 published by pointer cell 0x801FDFBC and claims D_801FDD84[byte 0x09] free records in a do/while loop through the 0x40x0x20 pool scan at 0x801F9DD4, seeding each with 0x801F9E10. It then advances byte 0x09 on the frames whose countdown word reads zero in its low nibble, calls the per-frame pass at 0x801F9EFC over the 0x800E515C work table, decrements the countdown word at 0x0C and, when it reaches zero, increments work byte 0x02 so the dispatcher advances the run. Takes no arguments and returns nothing; its 0x18-byte frame keeps $ra and $s0.'
   - - 2496
     - c
@@ -142,7 +142,7 @@ segments:
     - c
     - callWorkByte2Step6
     - '@source: src/bof3/scenario/callWorkByte2Step6.c'
-    - '@behavior: Overlay state dispatcher for the work object''s byte at offset 0x02: loads the work-object pointer cell at 0x1F800044, reads that object''s unsigned byte at offset 0x02, scales it by four and invokes that entry of the overlay-local two-word in-image code-pointer run labelled D_801FDDAC at 0x801FDDAC (0x801F78B0 / 0x801F7960, closed by the data label D_801FDDB4, itself a separate three-word run 0x801F7A30 / 0x801F7AB0 / stateClearCallbackFlags that entry 6, callWorkByte2Step7, indexes) with no arguments; reads nothing else, writes nothing, and its 0x18-byte frame only keeps $ra across the indirect call. The address is entry 5 of the ten-word byte-1 handler run at 0x801FDD14, so callWorkByte1Step selects it when work byte 1 is 5; it is instruction-for-instruction identical to the byte-2 dispatchers 0x801F6E10, 0x801F700C, 0x801F73C4, 0x801F75F4, 0x801F79EC and 0x801F7B9C, differing only in instruction 9, the table-address immediate word.'
+    - '@behavior: Overlay state dispatcher for the work object''s byte at offset 0x02: loads the work-object pointer cell at 0x1F800044, reads that object''s unsigned byte at offset 0x02, scales it by four and invokes that entry of the overlay-local two-word in-image code-pointer run labelled D_801FDDAC at 0x801FDDAC (0x801F78B0 / 0x801F7960, closed by the data label D_801FDDB4, itself a separate three-word run 0x801F7A30 / 0x801F7AB0 / stateNoCallbackRan2 that entry 6, callWorkByte2Step7, indexes) with no arguments; reads nothing else, writes nothing, and its 0x18-byte frame only keeps $ra across the indirect call. The address is entry 5 of the ten-word byte-1 handler run at 0x801FDD14, so callWorkByte1Step selects it when work byte 1 is 5; it is instruction-for-instruction identical to the byte-2 dispatchers 0x801F6E10, 0x801F700C, 0x801F73C4, 0x801F75F4, 0x801F79EC and 0x801F7B9C, differing only in instruction 9, the table-address immediate word.'
   - - 3248
     - asm
     - func_801F78B0
@@ -153,25 +153,25 @@ segments:
     - c
     - callWorkByte2Step7
     - '@source: src/bof3/scenario/callWorkByte2Step7.c'
-    - '@behavior: Overlay handler dispatcher for the scratchpad work object''s byte at offset 0x02: loads the work-object pointer cell at 0x1F800044, reads that object''s unsigned byte at offset 0x02, scales it by four and invokes that slot of the overlay-local three-word in-image code-pointer run based at 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / stateClearCallbackFlags, closed by the separate label D_801FDDC0) with no arguments; reads nothing else, writes nothing, and its 0x18-byte frame only keeps $ra across the indirect call. The address is entry 6 of the ten-word byte-1 handler run at 0x801FDD14, so callWorkByte1Step selects it when work byte 1 is 6; it is instruction-for-instruction identical to the byte-2 dispatchers 0x801F6E10, 0x801F700C, 0x801F73C4, 0x801F75F4, 0x801F786C and 0x801F7B9C, differing only in instruction 9, the table-address immediate word.'
+    - '@behavior: Overlay handler dispatcher for the scratchpad work object''s byte at offset 0x02: loads the work-object pointer cell at 0x1F800044, reads that object''s unsigned byte at offset 0x02, scales it by four and invokes that slot of the overlay-local three-word in-image code-pointer run based at 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / stateNoCallbackRan2, closed by the separate label D_801FDDC0) with no arguments; reads nothing else, writes nothing, and its 0x18-byte frame only keeps $ra across the indirect call. The address is entry 6 of the ten-word byte-1 handler run at 0x801FDD14, so callWorkByte1Step selects it when work byte 1 is 6; it is instruction-for-instruction identical to the byte-2 dispatchers 0x801F6E10, 0x801F700C, 0x801F73C4, 0x801F75F4, 0x801F786C and 0x801F7B9C, differing only in instruction 9, the table-address immediate word.'
   - - 3632
     - c
     - stateDistanceTransitionArm
     - '@source: src/bof3/scenario/stateDistanceTransitionArm.c'
-    - '@behavior: One-shot overlay handler, word 0 of the three-word in-image code-pointer run labelled workByte2HandlerTable at 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / stateClearCallbackFlags) that callWorkByte2Step7 indexes with the scratchpad work object''s unsigned byte at offset 0x02, so it runs while that byte reads 0; no in-image jal reaches the address. It loads the work-object pointer cell at 0x1F800044 before it creates its frame, seeds that object''s word at 0x34 from the shared coordinate word D_80145EC4 and its word at 0x38 from D_80145EC8, and stores into the object''s word at 0x3C the distance the shared main-executable helper func_8015477C computes from that pair, shifted left by 16. It then calls the overlay''s table-clearing helper at 0x801F8358 with no arguments and, through further reads of the pointer cell, writes 1 to the work object''s transition byte at offset 0x06, arms its countdown word at 0x0C with 0x28 and increments its byte at 0x02, the handler index that advances the run to word 1 at 0x801F7AB0. Takes no arguments, returns nothing, and its 0x28-byte frame keeps only $ra at 0x20.'
+    - '@behavior: One-shot overlay handler, word 0 of the three-word in-image code-pointer run labelled workByte2HandlerTable at 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / stateNoCallbackRan2) that callWorkByte2Step7 indexes with the scratchpad work object''s unsigned byte at offset 0x02, so it runs while that byte reads 0; no in-image jal reaches the address. It loads the work-object pointer cell at 0x1F800044 before it creates its frame, seeds that object''s word at 0x34 from the shared coordinate word D_80145EC4 and its word at 0x38 from D_80145EC8, and stores into the object''s word at 0x3C the distance the shared main-executable helper func_8015477C computes from that pair, shifted left by 16. It then calls the overlay''s table-clearing helper at 0x801F8358 with no arguments and, through further reads of the pointer cell, writes 1 to the work object''s transition byte at offset 0x06, arms its countdown word at 0x0C with 0x28 and increments its byte at 0x02, the handler index that advances the run to word 1 at 0x801F7AB0. Takes no arguments, returns nothing, and its 0x28-byte frame keeps only $ra at 0x20.'
   - - 3760
     - c
-    - claimEveryFourthWhile
-    - '@source: src/bof3/scenario/claimEveryFourthWhile.c'
-    - '@behavior: Entry 1, the middle entry of the three-entry work-state handler run at 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / stateClearCallbackFlags) that callWorkByte2Step7 indexes with the scratchpad work object''s byte at offset 0x02: it passes the overlay pointer cell 0x801FDFC0 to the worker at 0x801F9330, then, while the work object''s word at 0x0C still reads at least 9, claims a free record through the scan at 0x801F8394 and, on the frames whose 0x0C word reads zero in its low two bits, seeds that record through func_801F8478; it then calls the work-table stepper at 0x801F85D8, decrements the same 0x0C word in place and, only when the decremented count reads zero, increments byte 0x02 to advance the run. It takes no arguments, returns nothing, and its 0x18-byte frame keeps only $ra.'
+    - claimRecordCountdownBound
+    - '@source: src/bof3/scenario/claimRecordCountdownBound.c'
+    - '@behavior: Entry 1, the middle entry of the three-entry work-state handler run at 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / stateNoCallbackRan2) that callWorkByte2Step7 indexes with the scratchpad work object''s byte at offset 0x02: it passes the overlay pointer cell 0x801FDFC0 to the worker at 0x801F9330, then, while the work object''s word at 0x0C still reads at least 9, claims a free record through the scan at 0x801F8394 and, on the frames whose 0x0C word reads zero in its low two bits, seeds that record through func_801F8478; it then calls the work-table stepper at 0x801F85D8, decrements the same 0x0C word in place and, only when the decremented count reads zero, increments byte 0x02 to advance the run. It takes no arguments, returns nothing, and its 0x18-byte frame keeps only $ra.'
   - - 3944
     - c
-    - stateClearCallbackFlags
+    - stateNoCallbackRan2
   - - 3996
     - c
     - callWorkByte2Step8
     - '@source: src/bof3/scenario/callWorkByte2Step8.c'
-    - '@behavior: Overlay handler dispatcher for the scratchpad work object''s byte at offset 0x02: loads the work-object pointer cell at 0x1F800044, reads that object''s unsigned byte at offset 0x02, scales it by four and invokes that slot of the overlay-local in-image code-pointer run based at 0x801FDDC0 (0x801F7BE0 / 0x801F7C9C / 0x801F7D6C / 0x801F7DDC / 0x801F7E68 / 0x801F7EF8 / 0x801F7FA4 / 0x801F805C / 0x801F80F0 / incrementWorkHandlerIndex / incrementWorkHandlerIndex2 / callOverlayHelper5, closed by the separate work-table callback row label D_801FDDF0) with no arguments; reads nothing else, writes nothing, and its 0x18-byte frame only keeps $ra across the indirect call. The address is entry 7 of the ten-word byte-1 handler run at 0x801FDD14, so callWorkByte1Step selects it when work byte 1 is 7; it is instruction-for-instruction identical to the byte-2 dispatchers 0x801F6E10, 0x801F700C, 0x801F73C4, 0x801F75F4, 0x801F786C and 0x801F79EC, differing only in instruction 9, the table-address immediate word.'
+    - '@behavior: Overlay handler dispatcher for the scratchpad work object''s byte at offset 0x02: loads the work-object pointer cell at 0x1F800044, reads that object''s unsigned byte at offset 0x02, scales it by four and invokes that slot of the overlay-local in-image code-pointer run based at 0x801FDDC0 (0x801F7BE0 / 0x801F7C9C / 0x801F7D6C / 0x801F7DDC / 0x801F7E68 / 0x801F7EF8 / 0x801F7FA4 / 0x801F805C / 0x801F80F0 / incrementWorkByte23 / incrementWorkByte24 / callWorkReset2, closed by the separate work-table callback row label D_801FDDF0) with no arguments; reads nothing else, writes nothing, and its 0x18-byte frame only keeps $ra across the indirect call. The address is entry 7 of the ten-word byte-1 handler run at 0x801FDD14, so callWorkByte1Step selects it when work byte 1 is 7; it is instruction-for-instruction identical to the byte-2 dispatchers 0x801F6E10, 0x801F700C, 0x801F73C4, 0x801F75F4, 0x801F786C and 0x801F79EC, differing only in instruction 9, the table-address immediate word.'
   - - 4064
     - c
     - stateDistanceBlockArm
@@ -223,16 +223,16 @@ segments:
     - '@behavior: Overlay per-frame handler: entry 8 of the twelve-word in-image code-pointer run based at 0x801FDDC0 (the word at 0x801FDDE0), which callWorkByte2Step8 indexes with the scratchpad work object''s unsigned byte at offset 0x02, so this handler runs while that byte reads 8. It runs the trail rebuild at 0x801F88B8 and then the trail draw pass at 0x801F8BE8 on the trail buffer base 0x800E48E0, discarding both results; then reads the shared unsigned halfword at 0x800E4C1E and the work pointer cell at 0x1F800044, stores that halfword back minus 12, decrements the work object''s byte at offset 0x09, and when the decremented count reaches zero reloads the pointer cell and increments the work object''s byte at offset 0x02, the handler index, which advances the run. It takes no arguments, returns nothing, and its 0x18-byte frame only keeps $ra across the two calls; no in-image jal reaches the address and the run word at 0x801FDDE0 is its only reference. The 132 bytes are byte-identical to the already-exact body at 0x801F72E0.'
   - - 5492
     - c
-    - incrementWorkHandlerIndex
+    - incrementWorkByte23
   - - 5524
     - c
-    - incrementWorkHandlerIndex2
+    - incrementWorkByte24
   - - 5556
     - c
-    - callOverlayHelper5
+    - callWorkReset2
   - - 5588
     - asm
-    - func_801F81D4
+    - renderDiscAroundPoint
   - - 5976
     - c
     - stateTableFlagBytes
@@ -245,7 +245,7 @@ segments:
     - '@behavior: Work-record claim scan: walks the 0x8 entries of the 0x1C-byte-stride record table at 0x800E4800 with an unsigned byte counter and returns the address of the first entry whose lead byte reads zero, or zero when all 0x8 entries are claimed; reads only each entry lead byte, makes no call and has no frame.'
   - - 6096
     - asm
-    - func_801F83D0
+    - stateClaimedRecordObject
   - - 6264
     - asm
     - func_801F8478
@@ -279,7 +279,7 @@ segments:
     - '@behavior: Two-value average on the engine''s 0x1000-unit rotation scale: masks both arguments to their low twelve bits, orders the two masked values with an unsigned comparison so the smaller stays in the first argument register and the larger in the second (the swap stashes the smaller value in the scratch register in the branch delay slot), then takes the signed difference of the two 16-bit halves; below 0x800 it returns the logical half of their sum, and at or above 0x800 it returns the arithmetic half of their sum plus 0x800 truncated to 16 bits, which is the circular mean through the wrap point. It is a leaf - no call, no memory access, no frame - and its only reference in this overlay was the jal at 0x801F8B90 inside the span func_801F88B8.'
   - - 9104
     - asm
-    - func_801F8F90
+    - renderGivenFadingBlack
   - - 9460
     - asm
     - setupBlockSlotBounds
@@ -326,10 +326,10 @@ segments:
     - c
     - callPrimaryStateHandler2
     - '@source: src/bof3/scenario/callPrimaryStateHandler2.c'
-    - '@behavior: Dispatches one frame of this overlay''s primary state machine from the signed shared main-RAM state byte D_80146874: that byte is scaled by four and selects one of the nine entries of the overlay-local handler table at 0x801FDE1C (entry 0 is the inert handler noopPrimaryStateHandler and the run ends at 0x801FD35C), and the selected entry is invoked. It reads no state other than that byte and writes none, takes no arguments and returns nothing, and its 0x18-byte frame only keeps $ra across the indirect call. The address is itself entry 2 of the twelve-entry handler run at 0x801FDE10 that the exact scenario-state dispatcher callStateHandler indexes with the signed state byte D_80146872, and its 60 bytes are instruction-for-instruction identical to that dispatcher''s, differing only in the two symbol immediates.'
+    - '@behavior: Dispatches one frame of this overlay''s primary state machine from the signed shared main-RAM state byte D_80146874: that byte is scaled by four and selects one of the nine entries of the overlay-local handler table at 0x801FDE1C (entry 0 is the inert handler noopHandler and the run ends at 0x801FD35C), and the selected entry is invoked. It reads no state other than that byte and writes none, takes no arguments and returns nothing, and its 0x18-byte frame only keeps $ra across the indirect call. The address is itself entry 2 of the twelve-entry handler run at 0x801FDE10 that the exact scenario-state dispatcher callStateHandler indexes with the signed state byte D_80146872, and its 60 bytes are instruction-for-instruction identical to that dispatcher''s, differing only in the two symbol immediates.'
   - - 15976
     - c
-    - noopPrimaryStateHandler
+    - noopHandler
   - - 15984
     - asm
     - func_801FAA70
@@ -353,8 +353,8 @@ segments:
     - func_801FC2D0
   - - 25524
     - c
-    - fourTimesSignedTable
-    - '@source: src/bof3/scenario/fourTimesSignedTable.c'
+    - stateSignedStepAdvance
+    - '@source: src/bof3/scenario/stateSignedStepAdvance.c'
     - '@behavior: Leaf step handler of this overlay: it takes the low two bits of the shared per-frame counter D_80143E6C as an index into the four-entry signed step row at 0x801FDE88 (0x801FDE88 through 0x801FDE8B = 0, 1, 0, -1), publishes mode 2 in the shared status byte D_80149333, then adds four times that signed step to the shared halfword counter D_8014932A, wrapping modulo 65536. It reads only D_80143E6C and the step row, writes D_80149333 and D_8014932A, takes no arguments, returns nothing, and keeps no stack frame and no saved register. Two in-image jal sites reach it, 0x801FCF74 and 0x801FCF90 inside func_801FC2D0, each taken once the shared sub-state byte D_80146875 has grown to 0x20 and then to 0x27, and no image word anywhere in the payload holds the address. The 0x4C bytes are instruction-for-instruction identical to the exact sibling addSignedTableStepToHalfword8014932AScenarioScena0900_801FC590 at 0x801FC590 except for the counter read, a halfword at 0x80146876 there and the word at 0x80143E6C here, and for the step-row immediate; the scena14/00 sibling at 0x801F8800 walks the same counter and row but scales by a byte argument instead of this body''s literal four, so it supplied only the shape.'
   - - 25600
     - asm
@@ -413,7 +413,7 @@ segments:
     - '@behavior: Runs the shared front-end startup helper func_8015C088 and then requests primary scene state 6 with secondary sub-state 0x0A by storing 6 in the shared state byte D_80146874 and 0x0A in the shared sub-state byte D_80146875; it takes no arguments, returns nothing, and its 0x18-byte frame only keeps $ra across the call. No in-image jal targets the address; its only image word is the first slot of the five-slot pointer run at 0x801FDFA8, which no code in this target reaches directly.'
   - - 28468
     - asm
-    - func_801FDB34
+    - armEffectGroupCount
   - - 28544
     - asm
     - func_801FDB80
@@ -422,8 +422,8 @@ segments:
     - callHelperByteArg
   - - 28660
     - c
-    - callArgFourBits
-    - '@source: src/bof3/scenario/callArgFourBits.c'
+    - stateClearRecordFlags
+    - '@source: src/bof3/scenario/stateClearRecordFlags.c'
     - '@behavior: Word 4, the last word, of the five-slot code-pointer run at 0x801FDFA8 (0x801FDAFC, 0x801FDB34, 0x801FDB80, 0x801FDBCC, this address at 0x801FDFB8), which no in-image jal or j reaches. Calls the shared main-image helper at 0x801C1ABC with the constant 2, then clears bit 0 of the field-record flag byte at D_8014496F for the four records the unsigned bytes at 0x80181B11, 0x80181B15, 0x80181B16 and 0x80181B12 select, in that order, each as index times 0xA4 into the shared 164-byte record table anchored at 0x80144968 where 0x8014496F is a record +7 flag byte. Takes no arguments, returns nothing, and the 0x18-byte frame only keeps $ra across the call.'
   - - 28948
     - textbin

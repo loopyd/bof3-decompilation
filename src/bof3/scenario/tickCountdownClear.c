@@ -11,7 +11,7 @@
  * and no saved $ra.
  *
  * Name evidence: "tickCountdown" is the family wording this target's accepted
- * exact sibling tickCountdownAdvanceState uses for
+ * exact sibling countdownAdvanceHandler uses for
  * the same `countdown = (u8)(object[2] - 1); object[2] = countdown;` chain
  * followed by a zero test of the masked byte; "AdvanceWorkWord8" names the
  * evidenced `+= 0x40000` step on the word at offset 8 without claiming a role

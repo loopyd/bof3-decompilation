@@ -47,7 +47,7 @@ extern void dispatchSoundCue(u32 cue_id);
  *
  * Shape evidence: the pointer-cell spelling and the separate pointer local for
  * the post-integration group are the shapes the exact siblings of this run use -
- * stateHeadXYWords
+ * stateHeadXYReset
  * for the arm-cue-advance tail and
  * stateHeadIntegrateQuad
  * for the `*(s32*)(ptr + a) += *(s32*)(ptr + b)` integration pairing. The

@@ -9,14 +9,15 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic054_03_symbols.c",
     "src/bof3/support/magic054_03_psyq.c",
     "src/bof3/bmagic/magic05403DispatchTables.c",
-    "src/bof3/bmagic/dispatchWorkByte1Quad.c",
-    "src/bof3/bmagic/raiseFlag4CallHelper4.c",
+    "src/bof3/bmagic/dispatchWorkStep14.c",
+    "src/bof3/bmagic/stateRaiseFlagCall9.c",
     "src/bof3/bmagic/stateMotionBattlerRecord.c",
-    "src/bof3/bmagic/decrementGlobalCall4.c",
+    "src/bof3/bmagic/decrementGlobalStateFlush5.c",
     "src/bof3/bmagic/forwardBattleAdvance.c",
-    "src/bof3/bmagic/dispatchWorkByte2Six.c",
+    "src/bof3/bmagic/dispatchWorkHandler4.c",
     "src/bof3/bmagic/runUpdateAccelerationPair.c",
 ]
 headers = ["include/bof3/bmagic/magic05403_internal.h"]

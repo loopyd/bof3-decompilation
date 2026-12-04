@@ -29,19 +29,19 @@ segments:
     - c
     - callLocalHandlersActive
     - '@source: src/bof3/bmagic/callLocalHandlersActive.c'
-    - '@behavior: Copies the two-word handler table {0x801EECE4, 0x801EEE80} into its frame, calls the entry that unsigned byte 0x01 of the scratchpad work object at 0x1F800044 selects, then walks the 96 records at 0x801EF9F8 in 0x20-byte strides and for every record whose flags byte has bit 0 set saves the shared word at 0x801EB4E0, loads the record word at offset 0x1C, publishes the record address to 0x801F05F8, installs that word into 0x801EB4E0, calls dispatchInlineByte1 and restores 0x801EB4E0. Takes no arguments and returns nothing; the 0x28-byte frame keeps $ra and $s0 through $s2 across the calls.'
+    - '@behavior: Copies the two-word handler table {0x801EECE4, 0x801EEE80} into its frame, calls the entry that unsigned byte 0x01 of the scratchpad work object at 0x1F800044 selects, then walks the 96 records at 0x801EF9F8 in 0x20-byte strides and for every record whose flags byte has bit 0 set saves the shared word at 0x801EB4E0, loads the record word at offset 0x1C, publishes the record address to 0x801F05F8, installs that word into 0x801EB4E0, calls callWorkStepTable and restores 0x801EB4E0. Takes no arguments and returns nothing; the 0x28-byte frame keeps $ra and $s0 through $s2 across the calls.'
   - - 228
     - asm
-    - func_801EECE4
+    - setupRecordPoolSeed
   - - 640
     - c
-    - forwardBattleRaise
-    - '@source: src/bof3/bmagic/forwardBattleRaise.c'
+    - forwardBattleIdleFlag
+    - '@source: src/bof3/bmagic/forwardBattleIdleFlag13.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and returns when the work object''s byte at offset 0xB is non-zero; otherwise it passes the shared battle byte at 0x80146384 to func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes func_801E5988, keeping $ra in a 0x18-byte frame.'
   - - 736
     - c
-    - dispatchInlineByte1
-    - '@source: src/bof3/bmagic/dispatchInlineByte1.c'
+    - callWorkStepTable
+    - '@source: src/bof3/bmagic/callWorkStepTable9.c'
     - '@behavior: Reads the work-record pointer cell at 0x801F05F8 once, scales the record byte at offset 0x1 by four and calls that entry of the overlay handler table based at 0x801EF9C0. It takes no arguments, returns nothing, stores nothing and reads no other state; the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 804
     - c
@@ -54,15 +54,15 @@ segments:
     - '@behavior: Overlay work-step handler reached as entry 0 of the four-word handler run at 0x801EF9C4 that the byte-2 dispatcher indexes with record byte 0x02. It decrements record byte 0x0A and returns while the masked result is non-zero; on zero it seeds the scratchpad radius cell 0x1F800000 with (byte 0x04 >> 5) * 0x10 + 0x60 and the scratchpad angle cell 0x1F800004 with (byte 0x04 & 0x1F) * 0x80, projects the shared battle words 0x34 and 0x38 plus the two rotator results scaled by the signed scratchpad radius into the record words 0x10 and 0x14, copies the shared battle word 0x3C into the record word 0x18, publishes the scratchpad angle into the record halfword 0x0E, fills record bytes 0x05 through 0x07 with (rand() & 7) + 5, clears record bytes 0x03 and 0x09, sets record byte 0x0A to (rand() & 3) << 3 and byte 0x0B to the rand() result, then copies the scratchpad radius into the record halfword 0x0C and increments the record byte 0x02, keeping $ra and $s0 in a 0x18-byte frame across its three calls.'
   - - 1388
     - asm
-    - func_801EF16C
+    - stateShrinkRadiusAdvance
   - - 1692
     - asm
-    - func_801EF29C
+    - stateRampSizesCountdown
   - - 2072
     - c
     - stepAngleDownParity
     - '@source: src/bof3/bmagic/stepAngleDownParity.c'
-    - '@behavior: Advances the work record angle halfword at offset 0x0E by 0x40 within 0x1000, projects the two position words at offsets 0x10 and 0x14 from the shared battle word offsets 0x34 and 0x38 plus the two rotator helper results scaled by the record signed halfword 0x0C, adds record byte 0x0A onto halfword 0x1A, increments byte 0x0B, and when bit 0 of the shared battle word at 0x80143E6C is set counts down byte 0x09 and on zero decrements byte 0x0B of the shared battle word and calls stateBytesThroughFour to clear the record.'
+    - '@behavior: Advances the work record angle halfword at offset 0x0E by 0x40 within 0x1000, projects the two position words at offsets 0x10 and 0x14 from the shared battle word offsets 0x34 and 0x38 plus the two rotator helper results scaled by the record signed halfword 0x0C, adds record byte 0x0A onto halfword 0x1A, increments byte 0x0B, and when bit 0 of the shared battle word at 0x80143E6C is set counts down byte 0x09 and on zero decrements byte 0x0B of the shared battle word and calls stateClearRecordHead to clear the record.'
   - - 2348
     - c
     - projectRecordTransform
@@ -78,8 +78,8 @@ segments:
     - resourceReserveFreeRecord8
   - - 3440
     - c
-    - stateBytesThroughFour
-    - '@source: src/bof3/bmagic/stateBytesThroughFour.c'
+    - stateClearRecordHead
+    - '@source: src/bof3/bmagic/stateClearRecordHead9.c'
     - '@behavior: Clears work-record bytes 0x00 through 0x04 through the pointer cell at 0x801F05F8, re-reading the cell before each byte store. Takes no arguments and returns nothing.'
   - - 3520
     - textbin

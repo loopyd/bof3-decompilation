@@ -61,7 +61,7 @@ segments:
     - callSecondaryState
   - - 2948
     - c
-    - noopProgressHandler2
+    - noopHandler
   - - 2956
     - c
     - statePrimary1Stages
@@ -99,7 +99,7 @@ segments:
     - '@behavior: Word 6 (the word stored at 0x801FAF14) of the ten-entry overlay-local second-level handler run at 0x801FAEFC, reached by callSecondaryState through the shared primary state byte D_80146874. Switches on the shared secondary sub-state byte D_80146875 through the forty-nine-word absolute jump table at 0x801F6F24 in this payload leading table data; sub-states 2, 3, 4, 8, 9, 15 through 19, 21 through 29 and 36 through 39 are the table words that point at the body exit. Sub-state 0, while the shared mode byte D_80143BB0 is not 2, stores 1 in the shared progress byte g_ScenarioProgress, runs func_801BE1B0 with 1 and advances the sub-state to 1; sub-state 1, once the progress byte reads 7 and the mode byte reads 2, stores 8 in that mode byte and clears the effect-bank byte D_8014832E; sub-state 5, while the mode byte is zero, clears the progress byte, advances to 6, sets flag bit 0xA of the shared flag word D_8014686C through func_8015B580 and seeds the front selection context (0x82, 0x290000, 0x540000, 0x82); sub-state 6 arms D_8014832E with 0x1F and advances to 7; sub-states 7 and 14, once the progress byte reads 3, run the overlay release helper func_8015C058 and end in the clearing tail; sub-state 10 runs the front-end startup helper func_8015C088, leaves while the mode byte reads 2, runs func_8014ECAC with 0xD, starts the scripted motion func_8015D554 with (0, 0, 4, 0x1E) and advances to 0xB; sub-state 11, while the gate halfword D_80143C40 is clear, stores 8 in the mode byte, clears the effect bank and runs func_8015D300 with (0, 1, 0x64, 0x64); sub-state 12, while the mode byte is zero, advances to 0xD, clears the progress byte and seeds the same context; sub-state 13 arms the effect bank with 0x1F and advances to 0xE. Sub-state 20, while the mode byte is zero, clears the progress byte, sets flag bit 0xA and splits on the shared byte D_80146867: 1 stores 0x1E in the sub-state byte, seeds the context (0x82, 0x290000, 0x540000, 0x83) and stores 0xFF in D_80143F1F, any other value stores 0x28 and seeds the context (0x82, 0x290000, 0x540000, 0x84). Sub-state 30 arms the effect bank with 0x1F and advances to 0x1F. Sub-state 31, once the progress byte reads 1, runs func_801636A0 with (7, 1) and advances to 0x20; sub-state 32 advances to 0x21 once the readiness poll func_80163EA0 answers non-zero through its low byte; sub-state 33, once the progress byte reads 4, runs func_801636A0 with (6, 1) and advances to 0x22; sub-state 34 stores 5 in the progress byte and advances to 0x23 on that same poll; sub-state 35, once the progress byte reads 6, runs func_8016813C with (0xFFFF, 7) and ends in the clearing tail. Sub-state 40 arms the effect bank with 0x1F and advances to 0x29; sub-state 41, once the progress byte reads 5, runs func_8015D300 with (0, 1, 0x64, 0x64) and advances to 0x2A; sub-state 42, while that byte reads 0xA through an address-taken pointer held in $s0, runs func_8015D554 with (0, 1, 4, 0x1E), clears the byte through the held pointer, advances to 0x2B and runs func_8014ECAC with 0xD; sub-state 43, while the gate halfword is clear, clears the effect bank and advances to 0x2C; sub-state 44 queues front-end action 0x40 through func_80150224, stores 2 in the mode byte and advances to 0x2D; sub-state 45, while the mode byte does not read 2, advances to 0x2E, stores 1 in D_80146866, sets flag bit 0xB, seeds the context (0x82, 0x290000, 0x530000, 0x85) and runs func_80161C20 with (0x83, 0x64, 8); sub-state 46, once the progress byte reads 4, stops cue 0x83 through func_80161D20, runs func_801636A0 with (2, 1) and advances to 0x2F; sub-state 47 finishes that cue through func_80161D74 and advances to 0x30 on the non-zero poll; sub-state 48, once the progress byte reads 0xA, sets flag bit 0xC through func_8015B580 and ends in the clearing tail. That tail runs func_8015C058 and clears 0x80146865, 0x80146866, 0x80146867, D_80146875 and the primary state byte D_80146874 in that order. Takes no arguments and returns nothing; its 0x18-byte frame keeps $ra and $s0.'
   - - 9596
     - c
-    - noopProgressHandler3
+    - noopHandler2
   - - 9604
     - c
     - statePrimary8Stages
@@ -115,7 +115,7 @@ segments:
     - callRecordCallback3
   - - 14840
     - c
-    - noopCallbackHandler
+    - noopHandler3
   - - 14848
     - c
     - waitBytesPrimaryFlag
@@ -180,38 +180,38 @@ segments:
     - '@behavior: Overlay frame handler reached only indirectly: its address is word 10 (0x801FAEE8) of the overlay-local handler run based at 0x801FAEC0 that callHandlerPublish (0x801F70B4) indexes with the work record unsigned byte at offset 1 and calls with jalr, so a work byte reading 0x0A selects it, and no jal or j in the payload reaches the address. It answers 0 unless the shared route word D_80143F00 reads 0x79, and then splits on the main-executable flag tester func_8015B5D4 (0x8015B5D4) reading flag 0 of the shared flag word D_8014686C: with flag 0 clear it refuses an argument word above 0x160000 and arms the shared sub-state byte D_80146875 with 0 when the shared game-mode byte D_80145E98 reads 0, 6 or 7 and with 0x32 otherwise; with flag 0 set it refuses the same bound and arms 0x3C. Every acting arm runs the shared front-end startup helper func_8015C088, requests primary scene state 1 in the shared primary state byte D_80146874 and answers 1. The argument arrives in $a0 as the dispatching frame leftover word, since that dispatcher writes only $v0 and $at, and its 0x18-byte frame keeps $ra and $s0.'
   - - 16228
     - c
-    - inertZeroResult
+    - noopStub
   - - 16236
     - c
-    - negativeOneResult
+    - stateInertStep
   - - 16244
     - c
-    - stateArmEffect785Both
+    - armEffect785Helper8Plus5
   - - 16320
     - c
-    - stateArmEffect785Eight
+    - armEffect785Helper8
   - - 16388
     - c
-    - stateArmEffect785Five
+    - armEffect785Helper5
   - - 16456
     - c
-    - stateArmEffect785Both2
-    - '@source: src/bof3/scenario/stateArmEffect785Both2.c'
-    - '@behavior: Overlay per-record callback reached only through word 18 (0x801FAF6C) of the 29-entry overlay callback run at 0x801FAF24 that callRecordCallback3 (0x801FA5B8) indexes with the record unsigned byte at offset 0x7A, so a record byte reading 0x12 selects it, and neither a jal nor a j in the payload reaches the address. It arms the three-entry overlay effect group for ids 7, 8 and 5 through func_80166E88 (0x80166E88), then calls the helper at 0x801C1400 (func_801C1400) with the constant argument 0, then the per-id helper func_801C187C (0x801C187C) with the constant argument 8 and again with the constant argument 5, and finally func_801C1630 (0x801C1630). It takes no arguments, reads no memory of its own, writes none and returns nothing; its 0x18-byte frame only keeps $ra across the five calls. Its 76 bytes are byte-for-byte identical to the exact neighbour stateArmEffect785Both (0x801FAB74), the same arm call and the same four-helper tail.'
+    - armEffect785Helper8Plus52
+    - '@source: src/bof3/scenario/armEffect785Helper8Plus522.c'
+    - '@behavior: Overlay per-record callback reached only through word 18 (0x801FAF6C) of the 29-entry overlay callback run at 0x801FAF24 that callRecordCallback3 (0x801FA5B8) indexes with the record unsigned byte at offset 0x7A, so a record byte reading 0x12 selects it, and neither a jal nor a j in the payload reaches the address. It arms the three-entry overlay effect group for ids 7, 8 and 5 through func_80166E88 (0x80166E88), then calls the helper at 0x801C1400 (func_801C1400) with the constant argument 0, then the per-id helper func_801C187C (0x801C187C) with the constant argument 8 and again with the constant argument 5, and finally func_801C1630 (0x801C1630). It takes no arguments, reads no memory of its own, writes none and returns nothing; its 0x18-byte frame only keeps $ra across the five calls. Its 76 bytes are byte-for-byte identical to the exact neighbour armEffect785Helper8Plus5 (0x801FAB74), the same arm call and the same four-helper tail.'
   - - 16532
     - c
-    - stateArmEffect725Five
+    - stateArmEffectGroup
   - - 16600
     - c
-    - stateArmEffect785Five2
+    - armEffect785Helper52
   - - 16668
     - c
-    - stateArmEffect765Both
-    - '@source: src/bof3/scenario/stateArmEffect765Both.c'
+    - armEffect765Helper5Plus6
+    - '@source: src/bof3/scenario/armEffect765Helper5Plus62.c'
     - '@behavior: Overlay per-record callback reached only indirectly: word 21 (0x801FAF78) of the 29-entry code-pointer run at 0x801FAF24 that callRecordCallback3 selects with the record byte at offset 0x7A and calls with jalr, so a record byte reading 0x15 selects it and no jal or j in the payload reaches the address. It re-arms the three-entry overlay effect group for ids 7, 6 and 5 through func_80166E88 (0x80166E88), then calls func_801C1400 (0x801C1400) with 0, the per-id helper func_801C187C (0x801C187C) with 5 and again with 6, and finally func_801C1630 (0x801C1630). Takes no arguments, reads and writes no memory of its own, and returns nothing; its 0x18-byte frame only keeps $ra across the five calls. Its 76 bytes are byte-for-byte identical to the exact sibling armEffectGroupThenInvokeFourHelpersScenarioScena0900_801FDE80 (0x801FDE80) of emi/scenario/scena09/00.'
   - - 16744
     - c
-    - stateArmEffect765Six
+    - armEffect765Helper6
   - - 16812
     - c
     - stateArmEffect742Both
@@ -219,19 +219,19 @@ segments:
     - '@behavior: Overlay per-record callback: it re-arms the overlay effect group for ids 7, 4 and 2 through the shared helper func_80166E88 (0x80166E88), then calls the helper at 0x801C1400 with the constant 0, then the per-id helper func_801C187C with the constant 4 and again with the constant 2, and finally func_801C1630. Takes no arguments and returns nothing; its 0x18-byte frame only keeps $ra across the five calls. The callback table word 0x801FAF80 is entry 23 of the 29-word overlay callback run at 0x801FAF24 selected by a record byte field at offset 0x7A; no jal or j in the payload reaches the address.'
   - - 16888
     - c
-    - tearEffectCommit4
+    - callHelperArg4Pair
   - - 16928
     - c
-    - tearEffectCommit2
+    - callHelperArg2Helper
   - - 16968
     - c
-    - tearEffectCommit6
+    - tearEffectCommitSingle2
   - - 17008
     - c
-    - tearEffectCommit5
+    - tearEffectCommitSingle
   - - 17048
     - c
-    - tearEffectCommit8
+    - callHelperArg8Tail
   - - 17088
     - textbin
     - D_801FAEC0

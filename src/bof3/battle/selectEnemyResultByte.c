@@ -23,14 +23,14 @@ u8 selectEnemyResultByte(u8 arg0) {
     if ((flags & 1u) != 0u) {
       value = pickTargetOrFf((u8)index);
       if (value == 0xFFu) {
-        return func_801E2E30();
+        return pickWeightedLocalSlot();
       }
       return value;
     }
     if ((flags & 0x10u) != 0u) {
       return pickLowestLocalSlot();
     }
-    return func_801E2E30();
+    return pickWeightedLocalSlot();
   }
   case 4u: {
     index = arg0;
@@ -58,7 +58,7 @@ u8 selectEnemyResultByte(u8 arg0) {
       if ((flags & 0x10u) != 0u) {
         return pickLowestLocalSlot();
       }
-      return func_801E2E30();
+      return pickWeightedLocalSlot();
     }
 
     if ((kind_flags & 0x10u) != 0u) {
@@ -81,7 +81,7 @@ u8 selectEnemyResultByte(u8 arg0) {
     if ((flags & 0x10u) != 0u) {
       return pickLowestLocalSlot();
     }
-    return func_801E2E30();
+    return pickWeightedLocalSlot();
   }
   default:
     return D_801EB630[arg0].unk_05;

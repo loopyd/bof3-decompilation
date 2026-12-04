@@ -26,7 +26,7 @@ extern u8 D_80145EC8[];
 
 s32 func_8015CA48(void);
 void func_801A4AA8(void);
-void func_8014DD3C(s32 entry);
+void applyMainLookupRecord(s32 entry);
 s32 func_8015477C(s32 x, s32 y);
 void func_801A4990(const u8 *data);
 void func_801A4914(void);
@@ -38,7 +38,7 @@ void func_801A4914(void);
  * index is 0xFF. Otherwise it resolves the 0x98-byte slot of 0x80146888 that the
  * index scales, publishes that slot pointer both at the scratchpad cursor
  * 0x1F800044 and at the shared copy 0x80146884, resets the slot through
- * func_801A4AA8, requests entry 0x67 through func_8014DD3C and sets slot flag
+ * func_801A4AA8, requests entry 0x67 through applyMainLookupRecord and sets slot flag
  * byte 0. The low byte of the argument then selects a 0x140-byte record of the
  * shared work-record array, and only the two leading words of that record are
  * consumed: the 0x34 word, biased by 0x8000, becomes slot word 0x34 and the 0x38
@@ -90,7 +90,7 @@ s32 claimSlotIndexedPosition(s32 arg0) {
   D_80146884 = slot;
 
   func_801A4AA8();
-  func_8014DD3C(0x67);
+  applyMainLookupRecord(0x67);
 
   D_1F800044[0] = 1;
 

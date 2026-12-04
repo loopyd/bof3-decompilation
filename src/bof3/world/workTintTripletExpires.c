@@ -19,7 +19,7 @@ extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
  * unlifted assembly inside this target, while 0x801F3C84 walks the work records
  * and submits each through 0x8014D290 and is this target's lift
  * stateEveryLiveLocal. */
-void func_801F3BA0(void);
+void renderFullscreenColorTile(void);
 void stateEveryLiveLocal(
     void);
 
@@ -66,6 +66,6 @@ void workTintTripletExpires(void) {
   } else {
     work[1] = 6;
   }
-  func_801F3BA0();
+  renderFullscreenColorTile();
   stateEveryLiveLocal();
 }

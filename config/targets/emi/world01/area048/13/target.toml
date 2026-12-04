@@ -20,13 +20,14 @@ sources = [
     "src/bof3/world/renderPointsSquaresConnector.c",
 ]
 support_sources = [
-    "src/bof3/world/callSharedHelper.c",
+    "src/bof3/support/world01_area048_13_symbols.c",
+    "src/bof3/world/callWorkReset.c",
     "src/bof3/world/area04813DispatchTables.c",
     "src/bof3/support/area048_13_psyq.c",
     "src/bof3/world/stateFlagClearMode.c",
     "src/bof3/world/renderTileBatchPair.c",
     "src/bof3/world/renderTexturedTileBatches.c",
-    "src/bof3/world/renderMoveBlockThird.c",
+    "src/bof3/world/renderMoveBlockStep.c",
     "src/bof3/world/renderMoveBlockWrap.c",
     "src/bof3/world/renderBatchesColumnWrap.c",
     "src/bof3/world/queueFrontFrontSide.c",

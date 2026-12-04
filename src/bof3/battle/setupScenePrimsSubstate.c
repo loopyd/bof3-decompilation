@@ -10,8 +10,8 @@ extern u16 D_80143C40; /* @source 0x80143C40 @kind unknown */
 extern u8 D_801462E3;  /* @source 0x801462E3 @kind unknown */
 extern u16 sharedBattleWord; /* @source 0x801463B0 @kind unknown */
 
-void func_801EF318(void);
-void func_801EF180(u8 color);
+void renderFullscreenColorTile(void);
+void emitTintedPanelBorder(u8 color);
 
 /* @source 0x801EEEB8
  * @behavior Rebuilds the battle scene draw environment and its 0x80 sprite
@@ -26,8 +26,8 @@ void func_801EF180(u8 color);
 void setupScenePrimsSubstate(void) {
   u8 substate;
 
-  func_801EF318();
-  func_801EF180(0x80);
+  renderFullscreenColorTile();
+  emitTintedPanelBorder(0x80);
   if (D_80143C40 == 0) {
     substate = D_801462E3;
     sharedBattleWord = 0x2C;

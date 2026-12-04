@@ -88,7 +88,7 @@ extern u8* D_801D2744;
 s16 func_8015477C(s32 arg0, s32 arg1);
 void stateEndRecordsQueue(void);
 void stateWorkFlagsWork(void);
-void dispatchByte2Handlers(void);
+void callRenderModeHandlers(void);
 void func_8015DF18(u16 arg0);
 void func_8017AA30(void* arg0);
 void func_8017A97C(void* arg0);

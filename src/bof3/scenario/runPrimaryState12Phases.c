@@ -63,8 +63,8 @@ void func_8015D300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_80150224(s32 action_id);
 void func_801667A4(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
-void func_801C1E3C(u8 index);
-void func_801C1DF0(u8 index);
+void runSceneHandler(u8 index);
+void dispatchSceneHandler(u8 index);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_8015C058(void);
@@ -255,15 +255,15 @@ void runPrimaryState12Phases(
 
         case 3:
           D_80146866 = 0u;
-          func_801C1E3C(6);
-          func_801C1DF0(6);
+          runSceneHandler(6);
+          dispatchSceneHandler(6);
           func_8019FA28(0x43, 0x1D0000, 0x1C0000, 0x82);
           break;
 
         case 4:
           D_80146866 = 0u;
-          func_801C1E3C(4);
-          func_801C1DF0(6);
+          runSceneHandler(4);
+          dispatchSceneHandler(6);
           func_8019FA28(0x43, 0x1D0000, 0x1C0000, 0x82);
           break;
       }

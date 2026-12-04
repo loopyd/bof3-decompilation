@@ -23,7 +23,7 @@ extern void setupWorkTransformMatrix(void); /* @source 0x801EF3B0 @kind function
 
 /* In-overlay helper called between the transform install and the matrix pop.
  * Still an asm row in this target, so its role stays address-anchored. */
-extern void func_801EF4C4(void); /* @source 0x801EF4C4 @kind function */
+extern void renderRippleQuadBand(void); /* @source 0x801EF4C4 @kind function */
 
 /* @source 0x801EF018
  * @behavior Dispatches one frame of the overlay work object through the work
@@ -59,7 +59,7 @@ void callStepTablePop(
   work = g_battle_work;
   if (work[0] != 0) {
     setupWorkTransformMatrix();
-    func_801EF4C4();
+    renderRippleQuadBand();
     PopMatrix();
   }
 }

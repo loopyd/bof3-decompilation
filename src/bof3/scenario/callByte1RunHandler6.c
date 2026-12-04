@@ -12,9 +12,9 @@ extern ScenarioScena0800WorkStateHandler D_801FE938[];
  * D_801FE938 with no arguments. D_801FE938 is entry 41 of the 51-entry per-frame
  * handler-pointer run at 0x801FE894 (0x801FE894 + 41*4 = 0x801FE938), whose
  * words from there on are 0x801F9E00, 0x801F9E50, 0x801F9EC4, 0x801F9F2C
- * (incrementWorkByte1), 0x801F9F4C
- * (incrementWorkByte12), 0x801F9F6C
- * (callOverlayHelper7), 0x801FA19C, 0x801FE018
+ * (stateAdvanceDispatch), 0x801F9F4C
+ * (stateAdvanceDispatch2), 0x801F9F6C
+ * (callWorkReset2), 0x801FA19C, 0x801FE018
  * (callRecordCallback2), 0x801FE12C and
  * 0x801FE170. It reads no other state and writes none: the pointer slot is
  * loaded before the 0x18-byte frame is created, and that frame only keeps $ra

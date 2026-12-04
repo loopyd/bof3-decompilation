@@ -5,10 +5,10 @@ extern s8 D_80146872;
 /* Overlay-local dispatch table of this code span's scenario state handlers,
  * indexed by the shared main-RAM state byte D_80146872: it is the thirteen-word
  * run at 0x801FC418 through 0x801FC448 whose first entry is
- * stateChainStart2 (0x801F7014, the state-0 handler that stores 1
- * in that byte) and whose last entry is noopPrimaryStateLast
+ * stateSeedState1 (0x801F7014, the state-0 handler that stores 1
+ * in that byte) and whose last entry is noopHandler2
  * (0x801FB374); entry 3 and entry 11 are both the inert handler
- * noopPrimaryState2 (0x801F7B98). It ends immediately
+ * noopHandler (0x801F7B98). It ends immediately
  * before the data word at 0x801FC44C.
  * @source 0x801FC418 @kind table
  */

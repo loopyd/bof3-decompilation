@@ -31,7 +31,7 @@ segments:
     - '@source: src/bof3/world/area16313DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - stateRouteNextCell
   - - 440
     - c
     - advanceWorkByte2Play
@@ -39,16 +39,16 @@ segments:
     - '@behavior: Advance work byte 2 and play cue 0x200 when the camera is inside the record coordinate window, then draw.'
   - - 760
     - asm
-    - func_801F2EF8
+    - stateAdvanceAt100Draw
   - - 852
     - asm
-    - func_801F2F54
+    - advanceRecordCoordinateWindow
   - - 1124
     - asm
-    - func_801F3064
+    - stateRewindCueDraw
   - - 1236
     - asm
-    - func_801F30D4
+    - renderRecordTexturedQuad
   - - 2072
     - textbin
     - D_801F3418

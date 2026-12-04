@@ -8,7 +8,7 @@ extern u8 func_8014D978(void);
 
 /* Distance helper of the main executable. The scenario, world, battle and
  * bmagic lifts declare the same two-argument signed-halfword prototype and use
- * it for the work word pair at 0x34 and 0x38: func_801EEC5C of this family
+ * it for the work word pair at 0x34 and 0x38: stateSideClaimSlots of this family
  * publishes its result in work halfword 0x3E exactly as this entry does. */
 extern s16 func_8015477C(s32 arg0, s32 arg1);
 

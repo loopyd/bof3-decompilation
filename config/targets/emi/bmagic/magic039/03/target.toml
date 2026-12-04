@@ -8,23 +8,24 @@ splat = "config/targets/emi/bmagic/magic039/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/copyTripletClearByte.c",
-    "src/bof3/bmagic/incrementByteOnZero.c",
+    "src/bof3/bmagic/copyTripletClearSet.c",
+    "src/bof3/bmagic/stateIncrementHandlerIndex2.c",
     "src/bof3/bmagic/incrementCountersCounterIs.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic039_03_symbols.c",
     "src/bof3/bmagic/workAdvanceAt80.c",
-    "src/bof3/bmagic/workClearByte.c",
-    "src/bof3/bmagic/dispatchWorkByte1Entry.c",
+    "src/bof3/bmagic/workRampClearAdvance.c",
+    "src/bof3/bmagic/dispatchWorkStep11.c",
     "src/bof3/bmagic/queryKindResultCode.c",
     "src/bof3/bmagic/magic03903DispatchTables.c",
     "src/bof3/bmagic/incrementRampRecordCounters.c",
     "src/bof3/support/magic039_03_psyq.c",
-    "src/bof3/bmagic/addCountdownGlobalCall.c",
+    "src/bof3/bmagic/addCountdownDecrementCall2.c",
     "src/bof3/bmagic/callHelpersPopActive.c",
     "src/bof3/bmagic/incrementSubmitStoreEffect.c",
     "src/bof3/bmagic/renderAboveWidthGraded.c",
-    "src/bof3/bmagic/decrementSampledAngularTwelve.c",
+    "src/bof3/bmagic/mathOffsetWorkPosition.c",
     "src/bof3/bmagic/renderGradedBlackScaled.c",
     "src/bof3/bmagic/renderSteppingRandProfile.c",
 ]

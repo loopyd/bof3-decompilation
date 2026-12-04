@@ -161,7 +161,7 @@ void func_801C16B8(void);
  *           handler run at 0x801FA210, which
  *           callPrimaryHandler indexes with
  *           the signed shared state byte D_80146874. Word 0 of that run is the
- *           inert noopStepHandler and word 2 is the
+ *           inert noopHandler and word 2 is the
  *           state-2 substate controller at 0x801F8F98, so this body is the
  *           overlay's second primary state and its only non-inert one besides
  *           state 2. It switches on the shared substate byte D_80146875 with an

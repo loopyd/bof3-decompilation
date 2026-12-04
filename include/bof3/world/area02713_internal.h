@@ -89,7 +89,7 @@ u8   func_8019601C(void);
 s32  func_80155560(u32 arg0, void* arg1, s32 arg2);
 s32  func_8015B5D4(u32 arg0, s32 arg1);
 void func_8017AA94(void* arg0);
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x8017B2B4 — PsyQ LIBGPU graphics-type query; the sibling world
  * targets declare the same prototype (it is absent from the shipped headers). */

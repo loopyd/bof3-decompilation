@@ -49,7 +49,7 @@ extern IconTile D_801D8B54[];
  *           PsyQ helpers. The payload names this span only from the two jal
  *           sites 0x801D36A0 inside
  *           drawSpriteKindSubstitute and 0x801D833C
- *           inside renderThreeIconPanel, which pass the
+ *           inside renderStatusRowPanel, which pass the
  *           two coordinates, the sprite kind byte and the drawing mode byte. Its
  *           0x30-byte frame keeps $s0 through $s4 and $ra across those calls.
  *           One payload cmp proved its 0x14C bytes equal three twins apart from

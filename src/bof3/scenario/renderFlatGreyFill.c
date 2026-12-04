@@ -2,7 +2,7 @@
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017A9A4(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
@@ -26,7 +26,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * of x between the near and far point and the next iteration starts at the x the
  * previous one ended on. The quad then takes the caller's level byte as its r0,
  * g0 and b0, which is a grey fill, and is linked at OT slot 1 with the 0x18-byte
- * POLY_F4 size through func_8014E5A0.
+ * POLY_F4 size through appendRenderPrim.
  *
  * Evidence: the overlay's step-3 handler at 0x801D0E5C and step-4 handler at
  * 0x801D0F44 are the only two in-payload `jal` sites of this address (decoded
@@ -103,7 +103,7 @@ void renderFlatGreyFill(
     prim->r0 = level;
     prim->g0 = level;
     prim->b0 = level;
-    func_8014E5A0(1, 0x18);
+    appendRenderPrim(1, 0x18);
     i++;
   } while (i < 8);
 }

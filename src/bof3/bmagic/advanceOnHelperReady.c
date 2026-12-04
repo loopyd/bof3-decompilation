@@ -20,11 +20,12 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 u8 func_8014DAEC(void);
 
 /* @source 0x801F1880
- * @behavior Entry 2, entry 5 and entry 8 of the nine-entry handler table at
+ * @behavior Entry 2, entry 5 and entry 8 of the ten-entry handler table at
  * 0x801EECC8 (0x801F17BC, 0x801F1804, 0x801F1880, 0x801F18F4, 0x801F1804,
- * 0x801F1880, 0x801F18F4, 0x801F1804, 0x801F1880), which 0x801F1708 copies
- * into its own 0x40-byte frame and dispatches on scratchpad work-object byte 2
- * before running the shared main-executable service func_8014D290 when work
+ * 0x801F1880, 0x801F18F4, 0x801F1804, 0x801F1880, 0x801F1BCC), which
+ * 0x801F1708 copies into its own 0x40-byte frame and dispatches on scratchpad
+ * work-object byte 2 before running the shared main-executable service
+ * func_8014D290 when work
  * byte 0 is non-zero. Per frame it calls the shared readiness helper
  * func_8014DAEC and tests its returned byte; while the helper reports not-ready
  * the handler does nothing. Once it reports ready it re-reads the work-object
@@ -33,7 +34,7 @@ u8 func_8014DAEC(void);
  * 0x801EB4E0, the 0xFF constant filling that test's branch delay slot. It then
  * re-reads the pointer cell and increments state byte 2 with a byte-width add,
  * so entry 2 hands off to entry 3 (0x801F18F4), entry 5 to entry 6 (0x801F18F4)
- * and entry 8 past the end of the run. The 0x18-byte frame only keeps $ra at
+ * and entry 8 to entry 9 (0x801F1BCC). The 0x18-byte frame only keeps $ra at
  * 0x10 across the helper call; nothing is returned and no other state is read
  * or written. One payload comparison of the two extracted 0x74-byte spans
  * showed the sibling lift at 0x801F1400 differed from this one in a single

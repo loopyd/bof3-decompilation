@@ -30,7 +30,7 @@ segments:
     - func_801F2C04
   - - 92
     - c
-    - stateEmptyHandler
+    - noopHandler
 - - 100
   - bin
   - tail

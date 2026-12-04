@@ -12,7 +12,7 @@
  *           the trailing quad runs (x, y + h - 2), (x + w, y + h - 2),
  *           (x + 2, y + h) and (x + w - 2, y + h), so the two quads cap the
  *           tile with two-pixel bevelled edges. Each packet is queued through
- *           func_8014E5A0(2, size).
+ *           appendRenderPrim(2, size).
  * @status exact
  * @match 100.00
  * @residual none
@@ -47,7 +47,7 @@ void renderTransRectangleFill(u16 x, u16 y, u16 w, u16 h) {
   poly->g0 = g;
   poly->b0 = b;
   SetSemiTrans(poly, 1);
-  func_8014E5A0(2, 0x18);
+  appendRenderPrim(2, 0x18);
 
   tile = (TILE*)g_PrimCursor;
   SetTile(tile);
@@ -59,7 +59,7 @@ void renderTransRectangleFill(u16 x, u16 y, u16 w, u16 h) {
   tile->g0 = g;
   tile->b0 = b;
   SetSemiTrans(tile, 1);
-  func_8014E5A0(2, 0x10);
+  appendRenderPrim(2, 0x10);
 
   poly = (POLY_F4*)g_PrimCursor;
   initFlatQuadPrimitive(poly);
@@ -75,5 +75,5 @@ void renderTransRectangleFill(u16 x, u16 y, u16 w, u16 h) {
   poly->g0 = g;
   poly->b0 = b;
   SetSemiTrans(poly, 1);
-  func_8014E5A0(2, 0x18);
+  appendRenderPrim(2, 0x18);
 }

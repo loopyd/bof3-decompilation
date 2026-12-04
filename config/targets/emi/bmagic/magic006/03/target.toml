@@ -12,21 +12,22 @@ sources = [
     "src/bof3/bmagic/stateCountDownPlus.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic006_03_symbols.c",
     "src/bof3/support/magic006_03_psyq.c",
-    "src/bof3/bmagic/queueEightSlotsPointer.c",
-    "src/bof3/bmagic/mathDecrementGlobalHelper.c",
-    "src/bof3/bmagic/forwardBattleRaiseFlag.c",
+    "src/bof3/bmagic/stateQueueActionSlots.c",
+    "src/bof3/bmagic/stateCountdownGlobalStep12.c",
+    "src/bof3/bmagic/forwardBattleIdleFlag7.c",
     "src/bof3/bmagic/magic00603DispatchTables.c",
     "src/bof3/bmagic/copyRecordWordTriplet.c",
-    "src/bof3/bmagic/incrementByteWhenOne.c",
+    "src/bof3/bmagic/stateIncrementStepIndex10.c",
     "src/bof3/bmagic/addByteReachAdvance.c",
     "src/bof3/bmagic/incrementByteFrameParity.c",
     "src/bof3/bmagic/addCountdownDecrementCall.c",
     "src/bof3/bmagic/callInvokeUpdateActive.c",
     "src/bof3/bmagic/decrementDirectionAngleRearm.c",
-    "src/bof3/bmagic/installZeroShiftMatrix.c",
+    "src/bof3/bmagic/renderWorkObjectMatrix.c",
     "src/bof3/bmagic/renderExtentsGradedDark.c",
-    "src/bof3/bmagic/renderSixteenOriginWeighted.c",
+    "src/bof3/bmagic/renderRadialFanDisc.c",
     "src/bof3/bmagic/renderGradedDarkBlue.c",
 ]
 psyq_source = "src/bof3/support/magic006_03_psyq.c"

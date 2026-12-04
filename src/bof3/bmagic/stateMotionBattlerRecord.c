@@ -27,7 +27,7 @@ typedef struct BmagicMagic05403EnemyActionRow {
 /* Party action record array in main RAM, outside this overlay's image. Its
  * words 0, 4 and 8 are the coordinate triplet indexed here; Splat binds the
  * address through this target's generated undefined_syms_auto.txt, which the
- * remaining asm sibling func_801EF534 still references, so no target-map row is
+ * remaining asm sibling clearFlagOnReady still references, so no target-map row is
  * added here. */
 extern BmagicMagic05403PartyActionRow D_80145EC4[]; /* @source 0x80145EC4 @kind table */
 

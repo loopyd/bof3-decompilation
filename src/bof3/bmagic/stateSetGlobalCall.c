@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map;
  * the remaining asm of this overlay spells the address as a literal, so Splat's
@@ -10,7 +10,7 @@ void func_801E5988(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work-record pointer in main RAM, outside this overlay's image.
- * The remaining asm spans func_801EEE4C and func_801EF710 still reference the
+ * The remaining asm spans func_801EEE4C and renderRingQuadSweep still reference the
  * address, so Splat's generated undefined_syms_auto.txt binds it and no
  * target-map row is needed. Byte 0xB of that record is the work step the exact
  * siblings of this overlay read and rewrite. */
@@ -58,6 +58,6 @@ void stateSetGlobalCall(void) {
   work[9] = value;
   if (value == 0x20) {
     D_801EB4E0[0xB] = 0xFF;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

@@ -59,7 +59,7 @@ u32 func_8014D8D4(u8 arg0);
 u8 func_8014D978(void);
 /* Shared record step and per-index record refresh of the main executable. */
 void func_801C2538(void);
-void func_801C2710(void);
+void scaleEntityView(void);
 /* Shared work advance of the main executable. */
 void func_801B0DFC(void);
 
@@ -79,7 +79,7 @@ u8 findWorkPositionBounds(u8 index);
  *   raising both bits, setting shared work mode D_80146250[0x11C] to 2, clearing
  *   countdown byte 9, copying the kind byte of its bounds record into byte 8 and
  *   handing that byte to func_8014D8D4. An already active record runs the shared
- *   step func_801C2538 and, for index 0 only, func_801C2710 while its countdown
+ *   step func_801C2538 and, for index 0 only, scaleEntityView while its countdown
  *   reads zero; otherwise it re-derives byte 8 the same way and, when the kind
  *   changed, mirrors the motion words +0x0C, +0x10 and +0x14 and reflects the
  *   countdown as 8 minus itself. Every active path then runs func_801B0DFC,
@@ -141,7 +141,7 @@ void syncBoundsMirrorChange(
       if (D_1F800044[9] == 0) {
         func_801C2538();
         if (index == 0) {
-          func_801C2710();
+          scaleEntityView();
         }
       } else {
         kind = D_801F4188[bounds * 5 + 4];

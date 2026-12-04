@@ -8,20 +8,21 @@ splat = "config/targets/emi/boss/boss017/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = [
-    "src/bof3/boss/callByte1Table1aac.c",
+    "src/bof3/boss/callWorkStepTable5.c",
     "src/bof3/boss/publishWorkStepHandler3.c",
-    "src/bof3/boss/callByte2Table1adc.c",
+    "src/bof3/boss/callSecondaryHandler4.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss017_16_symbols.c",
     "src/bof3/boss/callIndexedHandler10.c",
-    "src/bof3/boss/callZeroArgHook.c",
-    "src/bof3/boss/zeroResult23.c",
+    "src/bof3/boss/callOwnerRecordFlag2.c",
+    "src/bof3/boss/noopStub9.c",
     "src/bof3/boss/publishBattleHooksMode14.c",
-    "src/bof3/boss/noopHandler105.c",
-    "src/bof3/boss/noopHandler94.c",
-    "src/bof3/boss/noopHandler108.c",
-    "src/bof3/boss/noopHandler90.c",
-    "src/bof3/boss/noopHandler99.c",
+    "src/bof3/boss/noopHandler516.c",
+    "src/bof3/boss/noopHandler44.c",
+    "src/bof3/boss/noopHandler36.c",
+    "src/bof3/boss/noopHandler28.c",
+    "src/bof3/boss/noopHandler20.c",
     "src/bof3/support/boss017_16_psyq.c",
 ]
 psyq_source = "src/bof3/support/boss017_16_psyq.c"

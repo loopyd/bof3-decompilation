@@ -76,7 +76,7 @@ void renderBattlerStatusGauge(s16 arg0, s16 arg1, u16 arg2, u16 arg3,
   packet[0x1d] = 0xdf;
   packet[0x24] = u_right;
   packet[0x25] = 0xdf;
-  func_8014E5A0(1, 0x28);
+  appendRenderPrim(1, 0x28);
   packet = g_PrimCursor;
   SetPolyFT4((POLY_FT4*)packet);
   *(u16*)(packet + 0x16) = GetTPage(0, 0, 0x3c0, 0);
@@ -100,5 +100,5 @@ void renderBattlerStatusGauge(s16 arg0, s16 arg1, u16 arg2, u16 arg3,
   packet[0x1d] = 0xdf;
   packet[0x24] = 0x9f;
   packet[0x25] = 0xdf;
-  func_8014E5A0(1, 0x28);
+  appendRenderPrim(1, 0x28);
 }

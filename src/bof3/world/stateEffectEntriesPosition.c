@@ -9,7 +9,7 @@ extern u8* workRecordCursor1F800044;
  * entry's corner offsets from the shared angular pair with a random rotation,
  * arms its scale and shade halfwords, and returns nothing. It takes the one
  * pointer argument this payload passes in $a0. */
-void func_801F30D0(u8* entry);
+void seedEffectEntryWide(u8* entry);
 
 /* @source 0x801F2C60
  * @behavior Entry 0 of the seven-word overlay step handler run D_801F3ED8,
@@ -69,7 +69,7 @@ void stateEffectEntriesPosition(void) {
   entry = PSX_PTR(u8, 0x800E4800u);
   index = 0u;
   do {
-    func_801F30D0(entry);
+    seedEffectEntryWide(entry);
     entry += 0x2Cu;
     index += 1u;
   } while (index < 0x20u);

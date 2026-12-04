@@ -8,21 +8,22 @@ splat = "config/targets/emi/bmagic/magic021/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/decrementTwoGlobalBytes.c",
+    "src/bof3/bmagic/stateCountdownDecrementCall.c",
     "src/bof3/bmagic/runEachPublishStep.c",
-    "src/bof3/bmagic/raiseFlag4CallStep.c",
-    "src/bof3/bmagic/seedHelperAdvance.c",
-    "src/bof3/bmagic/callHelperClearZero.c",
+    "src/bof3/bmagic/stateRaiseFlagCall8.c",
+    "src/bof3/bmagic/stateSeedWorkReturn.c",
+    "src/bof3/bmagic/stateHelperFlagAdvance2.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/callDownTwelvePaired.c",
+    "src/bof3/support/bmagic_magic021_03_symbols.c",
+    "src/bof3/bmagic/setupPoolRecordPair.c",
     "src/bof3/bmagic/forwardBattleHelperReady.c",
     "src/bof3/bmagic/callHelpersNonzero.c",
     "src/bof3/bmagic/callHelperAdvance.c",
-    "src/bof3/bmagic/addByteCountAdvance.c",
-    "src/bof3/bmagic/clearWorkFive.c",
-    "src/bof3/bmagic/invokeSharedHelper13.c",
-    "src/bof3/bmagic/decrementZeroAdvance.c",
+    "src/bof3/bmagic/workAdvanceAt103.c",
+    "src/bof3/bmagic/stateClearWorkHead3.c",
+    "src/bof3/bmagic/callSharedRoutine10.c",
+    "src/bof3/bmagic/decrementRecordAdvance.c",
     "src/bof3/bmagic/magic02103DispatchTables.c",
     "src/bof3/bmagic/reservePoolSlot.c",
     "src/bof3/support/magic021_03_psyq.c",

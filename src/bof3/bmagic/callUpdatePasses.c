@@ -23,8 +23,8 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Update passes run for a frame whose work record is in an active state. */
 void func_800AF764(void);
-void func_801EF1B0(void);
-void func_801EF4C4(void);
+void renderScaledGridCells(void);
+void renderRingQuadBand(void);
 void renderPrimitivesSwappingOrder(void);
 
 /* @source 0x801EEF4C
@@ -34,7 +34,7 @@ void renderPrimitivesSwappingOrder(void);
  *   from the three-entry table at 0x801EFAF0 and calls it with no arguments,
  *   then re-reads the work-record pointer after that call and, when the record
  *   byte at offset 2 and the record byte at offset 0 are both nonzero, calls
- *   func_800AF764, func_801EF1B0, func_801EF4C4 and
+ *   func_800AF764, renderScaledGridCells, renderRingQuadBand and
  *   renderPrimitivesSwappingOrder
  *   in that order. It returns nothing and writes no state of its own.
  * @status exact
@@ -45,8 +45,8 @@ void callUpdatePasses(void) {
   D_801EFAF0[D_1F800044[2]]();
   if (D_1F800044[2] != 0 && D_1F800044[0] != 0) {
     func_800AF764();
-    func_801EF1B0();
-    func_801EF4C4();
+    renderScaledGridCells();
+    renderRingQuadBand();
     renderPrimitivesSwappingOrder();
   }
 }

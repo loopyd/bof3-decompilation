@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle record pointer in main RAM, outside this overlay image. This
  * target's generated undefined_syms_auto.txt binds the address because the
- * remaining asm spans func_801EEC90, func_801EF298 and func_801F0684 still load
+ * remaining asm spans setupActionSlotPool, func_801EF298 and stateCountdownGlobalStep2 still load
  * it, so the name needs no map row. Words 0x34, 0x38 and 0x3C read here are the
  * position triplet the exact bmagic siblings
  * copyRecordWordTriplet and
@@ -29,7 +29,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * seedWorkMotionFromBattlerClassThenSetHeadingToward8014638CPublishHalfwordPair
  * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC declare it. The address keeps its
  * generated undefined_syms_auto.txt row because the remaining asm spans
- * func_801EF118 and func_801F0100 still load it. */
+ * stateAimRecordHeading and stateCountdownAimPosition still load it. */
 extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
 
 /* Overlay frame-loop helper reached here with no argument set up by this body,
@@ -56,7 +56,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  * @behavior Per-frame handler selected by the scratchpad work object's dispatch
  *           byte 0x2: entry index 0 of the thirteen-word code-pointer run
  *           0x801EEC04..0x801EEC34 in this target's tabledata segment, the
- *           table func_801EEE50 copies to its stack frame and indexes with
+ *           table dispatchStepTableRender copies to its stack frame and indexes with
  *           lbu 0x2($v0) before jalr, so the body is reached through that table
  *           and has no jal caller. It reads the scratchpad work object through
  *           the pointer cell at 0x1F800044 and decrements its unsigned byte 9 in

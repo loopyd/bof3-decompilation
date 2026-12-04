@@ -44,7 +44,7 @@ u32 func_801AF20C(const void* arg0);
  * NUL-terminated glyph-code string its first argument points at and queues one
  * textured quad per byte at the pen position given by the second argument (x)
  * and the third (y), taking the codes from the 25-column small font bank. */
-void func_801EF590(u8* text, s32 x, s32 y);
+void renderAsciiCellsPen1(u8* text, s32 x, s32 y);
 
 /* @source 0x801EF470
  * @behavior Draws one value row of the battle result panel at pen column 0x70
@@ -65,7 +65,7 @@ void func_801EF590(u8* text, s32 x, s32 y);
  *           count and the row address is that call's fifth argument.
  *           With that byte clear it submits the twelve-glyph 0x5C rule
  *           D_801F0B8C at the same pen position through the local text helper
- *           func_801EF590, which is the panel value slot before a value exists.
+ *           renderAsciiCellsPen1, which is the panel value slot before a value exists.
  *           The caller renderTargetNumbersRows
  *           passes the two bytes of one panel-record halfword as (low byte, high byte) and the value rows 0x98 and 0xAC.
  *           Frame 0x28 holding $ra at 0x20, $s1 at 0x1C and $s0 at 0x18, with
@@ -115,6 +115,6 @@ void renderTextRulePlaceholder(
     count = func_801AF20C(row);
     func_8014F800(0x70, (s16)y, 0, count & 0xFF, (u32)row);
   } else {
-    func_801EF590(D_801F0B8C, 0x70, (s16)y);
+    renderAsciiCellsPen1(D_801F0B8C, 0x70, (s16)y);
   }
 }

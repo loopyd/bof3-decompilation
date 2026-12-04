@@ -100,7 +100,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * takes no target-local prototype here. */
 void func_8015C088(void);
 void func_8015C100(void);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void func_801BE1B0(s32 arg0);
 void func_801C601C(s32 arg0);
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
@@ -120,7 +120,7 @@ u8 func_8019601C(void);
  *   stage 3, submits the pair 0x64/8 through func_80161CD0 with D_80145029 and
  *   through func_80161C20 with 0x3F, runs the front-end startup helper
  *   func_8015C088, requests primary state 1 with sub-state 7 (D_80146874 = 1,
- *   D_80146875 = 7) and arms helpers 1 and 1 through func_801C1DF0 and
+ *   D_80146875 = 7) and arms helpers 1 and 1 through dispatchSceneHandler and
  *   func_801BE1B0. The same route then takes the stage-4 wait and, when it is
  *   armed and the stage-5 wait reports zero, selects on the shared mode byte
  *   D_80146865: mode 0 stores 0x1F into D_8014832E, and mode 1 arms through
@@ -128,7 +128,7 @@ u8 func_8019601C(void);
  *   func_8015C100.
  *   Route 0x2A, when the stage-1 wait reports zero, commits stage 1, clears
  *   the shared scenario progress word and disarms helpers 0 and 0 through
- *   func_801C1DF0 and func_801BE1B0; it then runs func_8015C100 and stores 0x1F
+ *   dispatchSceneHandler and func_801BE1B0; it then runs func_8015C100 and stores 0x1F
  *   into D_8014832E when the stage-3 wait is armed and the stage-4 wait reports
  *   zero.
  *   Route 0x30 with sub-step 3 clears the progress word, and when the stage-6
@@ -156,7 +156,7 @@ u8 func_8019601C(void);
  * Name evidence: the two exact siblings of this target name the facts this name
  *   rests on. callStateChainHandler indexes the
  *   chain table 0x801FA204 with D_80146872 and lists this address as its entry
- *   1, and stateClearSharedByte records that
+ *   1, and stateAdvanceClear records that
  *   entry 1 ends by advancing D_80146872 to 2; both dispatch comments and
  *   requestPrimaryState1AndFrontEndModeOnPackedRecordMatch-
  *   ScenarioScena0400_801F9DF4 (0x801F9DF4) call D_80143F00 the shared route
@@ -217,7 +217,7 @@ void commitStagesRouteSteps(
         func_8015C088();
         D_80146874 = 1;
         D_80146875 = 7;
-        func_801C1DF0(1);
+        dispatchSceneHandler(1);
         func_801BE1B0(1);
       }
     }
@@ -241,7 +241,7 @@ void commitStagesRouteSteps(
     if (func_8015B5D4(D_8014686C, 1) == 0) {
       func_8015B580(D_8014686C, 1);
       g_ScenarioProgress = 0;
-      func_801C1DF0(0);
+      dispatchSceneHandler(0);
       func_801BE1B0(0);
     }
     if (func_8015B5D4(D_8014686C, 3) != 0) {

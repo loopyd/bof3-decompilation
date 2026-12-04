@@ -24,7 +24,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * given kind/mode pair and returns the index of the entry it took, or 0xFF when
  * the pool holds no free entry. This body masks the answer to a byte and never
  * tests it, so the 0xFF arm is not part of this span. */
-u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Target-kind roll and record flag raiser this step runs after it has queued
  * the two slots: it picks the current battle target's kind, rolls the record
@@ -40,7 +40,7 @@ void raiseTargetDeltaRoll(void); /* @source 0x801EEF50 */
  *           scaled by four. This step runs unconditionally: it takes no
  *           argument, returns nothing, guards on nothing and leaves the work
  *           object's byte 0x1 to be advanced only at its very end. It claims an
- *           action slot through the shared allocator func_801E590C(1, 0x12)
+ *           action slot through the shared allocator claimFreeActionSlot(1, 0x12)
  *           twice, masks each returned index to a byte and scales it by the
  *           0x78-byte slot stride, and never tests the allocator's 0xFF answer.
  *           The first entry receives 0 in its byte at pool offset +0x01 and the
@@ -67,12 +67,12 @@ void queuePointerTargetKind(void) {
   u32 slot;
   u32 offset;
 
-  slot = (u8)func_801E590C(1u, 0x12u);
+  slot = (u8)claimFreeActionSlot(1u, 0x12u);
   offset = slot * 0x78;
   work = g_battle_work;
   D_801EC331[offset] = 0;
   *(u32 *)&D_801EC3A4[offset] = (u32)work;
-  slot = (u8)func_801E590C(1u, 0x12u);
+  slot = (u8)claimFreeActionSlot(1u, 0x12u);
   offset = slot * 0x78;
   work2 = g_battle_work;
   D_801EC331[offset] = 1;

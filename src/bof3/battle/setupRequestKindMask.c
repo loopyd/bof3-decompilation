@@ -1,6 +1,6 @@
 #include "bof3/battle/battle03_internal.h"
 
-s32 func_8014DD3C(u16 entry);
+s32 applyMainLookupRecord(u16 entry);
 void func_8014D6B8(u8 request);
 
 /* @source 0x801E6B28
@@ -15,7 +15,7 @@ void setupRequestKindMask(void)
 {
     u16 index;
 
-    func_8014DD3C(0x18);
+    applyMainLookupRecord(0x18);
     ((u8*)D_1F800044)[0x24] = 0x80;
     D_1F800044->unk_2a = 0;
     index = FIELD_REF(u16, BATTLE_GLOBAL_PTR_6380, 2);

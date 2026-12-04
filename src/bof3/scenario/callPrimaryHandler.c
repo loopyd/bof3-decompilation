@@ -14,12 +14,12 @@ extern u32 D_801FA210[];
  * state-byte read hoisted above the frame setup. No in-image jal targets the
  * address: its only image word is 0x801FA20C, word 2 of the three-word handler
  * run at 0x801FA204 whose other words are the two state handlers
- * stateClearSharedByte (0x801F8160) and
+ * stateAdvanceClear (0x801F8160) and
  * func_801F817C (0x801F817C), so the overlay reaches this dispatcher only
  * indirectly, through the same-overlay chain dispatcher
  * callStateChainHandler (0x801F8124) that indexes
  * that run with D_80146872. Its own table at 0x801FA210 holds three code words -
- * the inert entry noopStepHandler (0x801F8678, word 0),
+ * the inert entry noopHandler (0x801F8678, word 0),
  * func_801F8680 (word 1) and func_801F8F98 (word 2) - and the word that follows
  * it at 0x801FA21C is 0xFF000100, not a code pointer. Its 60 bytes are
  * instruction-for-instruction identical to the exact siblings

@@ -49,7 +49,7 @@ u8 func_8019601C(void);
 /* Record claim of this same payload: it seeds one front-end record from the
  * caller's state byte and signed cell pair and ignores the result.
  */
-void claimStoreDistanceRow8(
+void claimRecordDistance(
     u8 state, s16 x, s16 y);
 
 /* Local name helper of the shared EXE image, outside this payload: it answers
@@ -159,7 +159,7 @@ u8 claimSizeItemName5(
   if (code == 0xF2) {
     index = func_8019601C();
     if (index != 0xFF) {
-      claimStoreDistanceRow8(
+      claimRecordDistance(
           0, col, row);
       roll = rand() & 0xF;
       if (roll >= 0xD) {
@@ -173,7 +173,7 @@ u8 claimSizeItemName5(
           }
         }
         func_801B5E58(size);
-        claimStoreDistanceRow8(
+        claimRecordDistance(
             1, x, y);
       }
       D_1F800044[0xB] = 1;
@@ -181,7 +181,7 @@ u8 claimSizeItemName5(
     func_801553B8(x, y);
     return 1;
   } else if (code == 0xF8) {
-    claimStoreDistanceRow8(
+    claimRecordDistance(
         0, col, row);
     name = func_80165D48(0, 0x56);
     for (i = 0; i < 12; i++) {

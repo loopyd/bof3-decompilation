@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay image. The
  * generated undefined_syms_auto.txt already binds the address because the
- * remaining assembly spans func_801EF27C and func_801EF5C4 read it, so the name
+ * remaining assembly spans stateOrbitSlotsAdvance and func_801EF5C4 read it, so the name
  * needs no target-map row. Words 0x34 and 0x38 read here are the position pair
  * and halfword 0x3E the record height, so the pointer stays address-anchored at
  * record width. */
@@ -23,7 +23,7 @@ extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 @kind function */
 /* @source 0x801EF130
  * @behavior Per-frame work-handler step of this overlay, entry index 0 of the
  *           eight-word code pointer run based at 0x801EF8C4 that the state-byte-2
- *           dispatcher callStateByte2Tablef8
+ *           dispatcher callDispatchIndexService
  *           indexes with work object byte 2 scaled by four; no jal word of the
  *           payload targets this address, so the entry is selected through that
  *           table and takes no arguments. It first copies shared battle record

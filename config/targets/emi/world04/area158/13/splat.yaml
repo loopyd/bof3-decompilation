@@ -34,7 +34,7 @@ segments:
     - func_801F2C48
   - - 440
     - asm
-    - func_801F2DB8
+    - advanceWorkByte2Play
   - - 760
     - c
     - decrementMinusFfDraw
@@ -42,10 +42,10 @@ segments:
     - '@behavior: Byte-2 state handler entry 2 of the five-entry handler table based at 0x801F3420 for the work record published at the scratchpad pointer cell 0x1F800044: subtracts 0x20 from the record''s unsigned halfword at offset 0x30, stores the truncated halfword, and, once that stored value read as a signed halfword falls below -0xFF, increments the record''s state byte at offset 0x02 so the next frame dispatches entry 3 at 0x801F2F54; it then calls the overlay draw routine at 0x801F30D4, which reads the same halfword as a sprite screen offset.'
   - - 852
     - asm
-    - func_801F2F54
+    - advanceRecordCoordinateWindow
   - - 1124
     - asm
-    - func_801F3064
+    - incrementNonNegativeDraw
   - - 1236
     - asm
     - func_801F30D4

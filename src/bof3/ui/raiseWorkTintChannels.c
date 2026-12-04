@@ -9,7 +9,7 @@
  * @status exact
  * @match 100.00
  * @residual none
- * The delta is an `s8` parameter, like the sibling tint step func_801C29A0.
+ * The delta is an `s8` parameter, like the sibling tint step offsetTintChannels.
  * The narrow parameter is what makes the original's head: the sign extension is
  * elided because the sum is only stored back through an 8-bit `sb`, and the
  * remaining live ranges give the `$a2` delta copy plus the `$v1` channel copy

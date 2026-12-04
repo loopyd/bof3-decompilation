@@ -15,7 +15,7 @@ extern u8 func_8014DAEC(void);
 /* Spent-countdown helper of the main executable, reached by every bmagic and
  * battle countdown step that fires when its timer reaches zero. Bound by the
  * generated undefined function row; takes no arguments and returns nothing. */
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* @source 0x800C26A4
  * @behavior Work-step handler at index 8, the last entry, of this overlay's
@@ -31,7 +31,7 @@ void func_801E5988(void);
  *           whose returned byte this step discards. It then re-reads the cell,
  *           counts object byte 0x9 down by one as an unsigned-byte wrap add, and
  *           only when that byte was already zero, so the countdown stores 0xFF,
- *           calls the spent-countdown helper func_801E5988. The countdown store
+ *           calls the spent-countdown helper clearQueuedSlotBytes. The countdown store
  *           happens on both paths, so it fills the spent-count branch delay
  *           slot. This step completes the 0x5D/0x5F/0x5E write group that step 7
  *           at 0x800C25D4 opens and spends the count of 8 that step seeds, and
@@ -62,6 +62,6 @@ void stateXReadinessTick(
   value = work[0x9];
   work[0x9] = value + 0xFF;
   if (value == 0) {
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

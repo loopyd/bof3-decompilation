@@ -33,7 +33,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * bound through this target's generated undefined_funcs_auto.txt. It returns the
  * index of the claimed action slot, which this body truncates to a byte before
  * scaling it by the 0x78-byte stride. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x801EEC5C
  * @behavior Begin step of this overlay's two-entry work-byte-1 handler pair. It
@@ -88,7 +88,7 @@ void queueActionPointerTriplet(
   u32 offset;
 
   record = D_8014638C;
-  offset = (u8)func_801E590C(1u, 0x1Au) * 0x78u;
+  offset = (u8)claimFreeActionSlot(1u, 0x1Au) * 0x78u;
   work = g_battle_work;
   *(u8 **)&D_801EC3A4[offset] = work;
   D_801EC338[offset] = record[8];

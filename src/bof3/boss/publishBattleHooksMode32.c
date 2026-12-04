@@ -9,9 +9,9 @@ typedef void (*Boss01316Handler)(void);
  * at 0x80146255. The second clears the 0x40 flag of the battle records owned by
  * id 0 and id 1. The third returns a zero result, which the void slot type
  * drops. */
-void setupModeThirdTuple(void);
-void stateOwnerOwnerOwner(void);
-s32  zeroResult8(void);
+void setupBattleModeProgress(void);
+void stateClearOwnerFlag(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -22,14 +22,14 @@ extern Boss01316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C200C
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * the state switch setupModeThirdTuple
+ * the state switch setupBattleModeProgress
  * (tests the 0x2 bit of D_80146328 and stores 0x32 into the byte at
  * g_ScenarioProgress, then calls func_801DDED8 while the bit is set and
  * otherwise calls func_801DDF28 and writes 0x3 into the byte at 0x80146255)
  * into 0x801463A4, the owner-record flag clearer
- * stateOwnerOwnerOwner into
+ * stateClearOwnerFlag into
  * 0x801463A8, and the zero-result accessor
- * zeroResult8 into 0x801463AC; the accessor's s32 result is
+ * noopStub into 0x801463AC; the accessor's s32 result is
  * dropped by the void slot type. Same trio shape as the sibling installers of
  * this archive family, which write the same three slots in the same order and
  * differ only in the published addresses. No in-payload caller: this function's
@@ -41,7 +41,7 @@ extern Boss01316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishBattleHooksMode32(void) {
   D_801463A4 =
-      setupModeThirdTuple;
-  D_801463A8 = stateOwnerOwnerOwner;
-  D_801463AC = (Boss01316Handler)zeroResult8;
+      setupBattleModeProgress;
+  D_801463A8 = stateClearOwnerFlag;
+  D_801463AC = (Boss01316Handler)noopStub;
 }

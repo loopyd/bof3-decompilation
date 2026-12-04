@@ -42,8 +42,8 @@ segments:
     - '@behavior: Overlay step handler, entry 1 of the local handler table at 0x801F4C10 that the dispatcher at 0x801F2C04 reaches with the work record byte at +0x04. It loads the work record published at the scratchpad pointer cell 0x1F800044 and, while its phase byte at +0x0A is nonzero, moves the record words at +0x34 and +0x38 apart by the signed phase-table entry at 0x801F4C18 selected by the phase nibble and scaled by 0x800, decrements the phase byte and lowers the unsigned halfword at +0x7E of the record published at 0x80146884 by 2. Once the phase byte reads zero it clears the handler byte at +0x04 instead, which reselects entry 0 at 0x801F2C48. Takes no arguments, returns nothing and builds no frame.'
   - - 280
     - c
-    - stateHalfwordFF00Two
-    - '@source: src/bof3/world/stateHalfwordFF00Two.c'
+    - statePresetHalfwordStatus
+    - '@source: src/bof3/world/statePresetHalfwordStatus.c'
     - '@behavior: stores the signed halfword -0x100 (0xFF00) into 0x8014932C and then the constant 0x02 into the byte at 0x80149333.'
   - - 312
     - c
@@ -60,8 +60,8 @@ segments:
     - '@behavior: Queues the two shared UI elements at x = 0x43 and x = 0x44 with y = 0x36, both at size 0, through the shared marker queue func_801A4BC0; takes no arguments, returns nothing and its 0x18-byte frame only keeps the return address across the two calls.'
   - - 540
     - c
-    - queueUiElementX
-    - '@source: src/bof3/world/queueUiElementX.c'
+    - queueSharedRowMarker
+    - '@source: src/bof3/world/queueSharedRowMarker.c'
     - '@behavior: Queues the two shared UI elements at x = 0x58 and x = 0x59 with y = 0xD, both at size 0x51, through the shared marker queue func_801A4BC0; takes no arguments, returns nothing and its 0x18-byte frame only keeps the return address across the two calls.'
   - - 596
     - c
@@ -70,10 +70,10 @@ segments:
     - '@behavior: Queues the two shared UI elements at x = 0x58 and x = 0x59 with y = 0xD, both at size 0x50, through the shared marker queue func_801A4BC0; takes no arguments, returns nothing and its 0x18-byte frame only keeps the return address across the two calls.'
   - - 652
     - c
-    - emptyHandler
+    - noopHandler
   - - 660
     - c
-    - noopOverlayHandlerTwo
+    - noopHandler2
   - - 668
     - c
     - callHelperWithByte
@@ -89,17 +89,17 @@ segments:
     - '@behavior: raises bit 0x8 of the shared world-flags halfword D_80146258 with one halfword read-modify-write through a folded lui/lhu load, an empty load delay slot, ori 0x8 and a halfword store back through a re-materialised lui $at base; takes no arguments, returns nothing and keeps no frame.'
   - - 780
     - c
-    - claimFirstSlotFour
-    - '@source: src/bof3/world/claimFirstSlotFour.c'
+    - claimFreeTableSlot
+    - '@source: src/bof3/world/claimFreeTableSlot.c'
     - '@behavior: Overlay slot claim on the shared 32-slot byte table at 0x8014544C. The body takes the table base once, walks it with a pointer that advances one byte per pass while a byte counter runs 0 through 0x1F alongside, and overwrites the first slot holding 0x0E with 4 in the delay slot of a jump to the epilogue; when no slot holds 0x0E it falls out of the loop and sets shared selector id 4 through the main-EXE setter func_80166180. Takes no arguments and builds a 0x18-byte frame only to keep the return address across the setter call.'
   - - 872
     - c
-    - audioScriptedMotionZero
-    - '@source: src/bof3/world/audioScriptedMotionZero.c'
+    - callScriptedMotionStart
+    - '@source: src/bof3/world/callScriptedMotionStart.c'
     - '@behavior: Overlay export-table entry that runs the shared four-argument scripted-motion starter func_8015D554 at 0x8015D554 in the main executable with (0, 0, 4, 0x1E): the body folds $a0 and $a1 to zero with addu, materialises 4 into $a2 ahead of the jal and puts 0x1E into $a3 in the branch delay slot. Takes no arguments, reads no state and builds a 0x18-byte frame only to keep the return address across the call.'
   - - 916
     - c
-    - stateSharedFourOne
+    - stateSelectPartyContext
   - - 968
     - textbin
     - D_801F2FC8

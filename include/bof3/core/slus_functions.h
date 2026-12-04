@@ -10,10 +10,10 @@ void* getEquipRecordBase(s32 item_type, s32 item_index);
 
 /* LOGO.EXE is loaded independently; this call targets its reviewed entry
  * address rather than linking LOGO.EXE implementation into SLUS_004.22. */
-void func_801CE758(void);
+void noopHandler(void);
 
 /* SLUS startup, callback scheduler, and executable-file loading. */
-void bootNoop(void);
+void noopHandler2(void);
 void bootMainLoop(void);
 void initBootRuntime(void);
 void initBootDiscEvents(void);

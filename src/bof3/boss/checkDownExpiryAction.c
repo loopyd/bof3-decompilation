@@ -39,7 +39,7 @@ extern void func_801E52F0(u16 effect_id); /* @source 0x801E52F0 */
  * the index of the claimed action slot, which this body truncates to a byte
  * before scaling it by the 0x78-byte stride, exactly as the sibling at
  * 0x800C1C9C of this target does for its own claim. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x800C1950
  * @behavior Entry 1 of this overlay's byte-2 step run, the code pointer run
@@ -60,7 +60,7 @@ extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
  *           It then calls the shared readiness helper 0x801E30F8 and takes the
  *           one epilogue while the low byte of the answer is zero. When the
  *           helper reports, it claims an action slot of the 0x78-byte pool:
- *           it truncates the index func_801E590C(3, 2) returns to a byte,
+ *           it truncates the index claimFreeActionSlot(3, 2) returns to a byte,
  *           scales it by the stride into one register shared by both stores,
  *           clears the slot byte at 0x801EC331 to 0, publishes the work record
  *           pointer it re-reads from the scratchpad cell in the slot word at
@@ -105,7 +105,7 @@ void checkDownExpiryAction(
     func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, D_801EB4E8, 0xE8u), 0u));
   }
   if (func_801E30F8() != 0) {
-    slot = (u8)func_801E590C(3, 2) * 0x78;
+    slot = (u8)claimFreeActionSlot(3, 2) * 0x78;
     D_801EC331[slot] = 0;
     published = boss028CurrentRecordState;
     *(u8 **)&D_801EC3A4[slot] = published;

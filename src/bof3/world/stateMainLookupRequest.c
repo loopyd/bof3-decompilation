@@ -6,7 +6,7 @@
  * record, so the argument here is a record id. This target's generated
  * undefined_funcs_auto row binds the address-anchored name, so the call keeps
  * it. */
-void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Shared main-executable resource request helper, outside this payload; the
  * sibling plchar, bmagic and boss lifts declare the same prototype and pass a
@@ -49,7 +49,7 @@ extern u8* D_1F800044;
 void stateMainLookupRequest(
     void) {
   D_1F800044[0x24] &= 0xFE;
-  func_8014DD3C(0x184);
+  applyMainLookupRecord(0x184);
   func_8014D6B8(0);
   D_1F800044[0x2A] = 1;
   D_1F800044[0] |= 0x10;

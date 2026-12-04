@@ -61,7 +61,7 @@ void func_801F5308(void);
  * Shape evidence: this 180-byte span, payload offsets 0xEA8-0xF5B, carries the
  * same fourth-tick claim, the same two passes and the same countdown byte as
  * the neighbouring exact
- * claimEveryFourthPasses,
+ * claimRecordCadencePasses,
  * with the same statement order and the same per-store-group reload of the
  * cell. The full body is byte-identical to the 180-byte span at payload offset
  * 0x998 of emi/world04/area188/13, whose lift recorded an exact byte match as

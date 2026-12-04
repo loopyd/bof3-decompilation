@@ -27,40 +27,40 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - dispatchWorkByte1Inline
   - - 92
     - asm
-    - func_801EEC5C
+    - stateClaimEligibleSlots
   - - 824
     - asm
-    - func_801EEF38
+    - stateRaiseFlagInvoke
   - - 900
     - c
     - callStateTable0340
     - '@source: src/bof3/bmagic/magic09803DispatchTables.c'
   - - 968
     - asm
-    - func_801EEFC8
+    - callDrawRecordPop
   - - 1316
     - asm
-    - func_801EF124
+    - decrementSeedRandom
   - - 1460
     - c
     - workSubmitSelectedRaise
     - '@source: src/bof3/bmagic/workSubmitSelectedRaise.c'
   - - 1844
     - asm
-    - func_801EF334
+    - stateSubmitActorRecord
   - - 2200
     - c
-    - incrementTwoGlobalZero3
-    - '@source: src/bof3/bmagic/incrementTwoGlobalZero3.c'
+    - stateRampCountdownGlobal
+    - '@source: src/bof3/bmagic/stateRampCountdownGlobal3.c'
   - - 2336
     - asm
-    - func_801EF520
+    - installWorkTransform
   - - 2516
     - asm
-    - func_801EF5D4
+    - renderJitteredQuadRibbon
   - - 4644
     - c
     - renderScaledLineCounted

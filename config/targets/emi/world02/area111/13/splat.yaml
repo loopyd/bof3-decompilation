@@ -44,8 +44,8 @@ segments:
     - '@behavior: State handler 1 of the byte-1 dispatch table based at 0x801F4890 for the work record published at the scratchpad pointer cell 0x1F800044. It draws the record parts block at offset 0x34 through the overlay renderer at 0x801F2DA0 at the signed halfword pair 0x2E and 0x30, advances both of those unsigned halfwords by 0x40, decrements the countdown byte at offset 0x09 and, once that byte reaches zero, increments the state byte at offset 0x01.'
   - - 384
     - c
-    - invokeHelper
-    - '@source: src/bof3/world/invokeHelper.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset3.c'
   - - 416
     - asm
     - func_801F2DA0
@@ -55,8 +55,8 @@ segments:
     - '@source: src/bof3/world/area11113DispatchTables.c'
   - - 1328
     - c
-    - zeroStepClearFlags
-    - '@source: src/bof3/world/zeroStepClearFlags.c'
+    - stateClearStepGate
+    - '@source: src/bof3/world/stateClearStepGate.c'
     - '@behavior: Clears the step halfword at offset 0x30 of the work record published at scratchpad pointer cell 0x1F800044 and then probes flag 0x28 of the main-RAM bank at 0x80144F28 through the shared flag tester at 0x8015B5D4: when that flag reads set it resets the shared work area through the exe-resident helper at 0x80196070, and when it reads clear it advances the dispatch byte at offset 0x02 of that record and calls the overlay draw routine at 0x801F3244.'
   - - 1436
     - c

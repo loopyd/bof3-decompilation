@@ -23,7 +23,7 @@ sources = [
     "src/bof3/io/selectPrimaryEmiDestination.c",
     "src/bof3/render/appendRenderPrim.c",
     "src/bof3/boot/bootMainLoop.c",
-    "src/bof3/boot/bootNoop.c",
+    "src/bof3/boot/noopHandler2.c",
     "src/bof3/boot/captureBootVsync.c",
     "src/bof3/io/cdReadSync.c",
     "src/bof3/boot/clearBootOtEntry.c",
@@ -67,6 +67,7 @@ sources = [
     "src/bof3/world/func_80166CB0.c",
 ]
 support_sources = [
+    "src/bof3/support/slus_004_22_symbols.c",
     "src/bof3/support/slus_buildEmiEntryLbas.c",
     "src/bof3/support/slus_emiSlotToLba.c",
     "src/bof3/support/slus_isEmiHeaderValid.c",

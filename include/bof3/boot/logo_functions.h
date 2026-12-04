@@ -4,7 +4,7 @@
 #include "bof3/bof3.h"
 
 /* LOGO.EXE startup and CAPCOM30.STR scheduler. */
-void func_801CE758(void);
+void noopHandler(void);
 void bootInitSubsystems(s32 work_base, u_long disc_lba);
 void setupStreamDisplay(void);
 s32  startStreamDecoder(u_long disc_lba);

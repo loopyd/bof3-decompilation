@@ -107,8 +107,8 @@ extern void func_8015B5A8(u32 arg0, s32 arg1);
 /* Shared front-end handler runner of the shared EXE image, and the two shared
  * scenario handler dispatchers that run one handler of the active scenario's
  * own handler table. */
-extern void func_801C1E3C(u8 index);
-extern void func_801C1DF0(u8 index);
+extern void runSceneHandler(u8 index); /* @source 0x801C1E3C @kind data */
+extern void dispatchSceneHandler(u8 index); /* @source 0x801C1DF0 @kind data */
 extern void func_801C601C(u32 arg0);
 
 /* Shared front-end work index allocator of the shared EXE image: it answers the
@@ -129,7 +129,7 @@ extern s32 func_8019601C(void);
  * (0x80146875), clear the scenario progress byte g_ScenarioProgress
  * (0x80146864), leave the world through bit 8 of the mode halfword D_80146258
  * (0x80146258) and run the front-end handlers for the low seven bits of the
- * phase byte D_80145024 (0x80145024) through func_801C1E3C and func_801C1DF0
+ * phase byte D_80145024 (0x80145024) through runSceneHandler and dispatchSceneHandler
  * (the 0x25 and 0x37 arms through an absolute jump table, the 0x45 and 0x31
  * arms through a compare tree, the 0x45 arm leaving phase 10 in place and the
  * 0x31 arm leaving phase 9 in place). The 0x25 arm is the only one that sets a
@@ -168,43 +168,43 @@ void statePendingIdSteps(void) {
       g_ScenarioProgress = 0;
       switch (D_80145024 & 0x7F) {
       case 7:
-        func_801C1E3C(2);
-        func_801C1DF0(0xA);
+        runSceneHandler(2);
+        dispatchSceneHandler(0xA);
         break;
       case 8:
-        func_801C1E3C(2);
-        func_801C1E3C(7);
-        func_801C1DF0(0xB);
+        runSceneHandler(2);
+        runSceneHandler(7);
+        dispatchSceneHandler(0xB);
         break;
       case 9:
-        func_801C1E3C(2);
-        func_801C1E3C(8);
-        func_801C1DF0(0xB);
+        runSceneHandler(2);
+        runSceneHandler(8);
+        dispatchSceneHandler(0xB);
         break;
       case 10:
-        func_801C1E3C(2);
-        func_801C1DF0(0xC);
+        runSceneHandler(2);
+        dispatchSceneHandler(0xC);
         break;
       case 13:
-        func_801C1E3C(7);
-        func_801C1DF0(0xA);
+        runSceneHandler(7);
+        dispatchSceneHandler(0xA);
         break;
       case 14:
-        func_801C1E3C(8);
-        func_801C1DF0(0xA);
+        runSceneHandler(8);
+        dispatchSceneHandler(0xA);
         break;
       case 16:
-        func_801C1E3C(7);
-        func_801C1E3C(8);
-        func_801C1DF0(0xB);
+        runSceneHandler(7);
+        runSceneHandler(8);
+        dispatchSceneHandler(0xB);
         break;
       case 17:
-        func_801C1E3C(7);
-        func_801C1DF0(0xC);
+        runSceneHandler(7);
+        dispatchSceneHandler(0xC);
         break;
       case 18:
-        func_801C1E3C(8);
-        func_801C1DF0(0xC);
+        runSceneHandler(8);
+        dispatchSceneHandler(0xC);
         break;
       }
     }
@@ -259,24 +259,24 @@ void statePendingIdSteps(void) {
       D_8014932C += 0xA80;
       switch (D_80145024 & 0x7F) {
       case 7:
-        func_801C1E3C(1);
-        func_801C1DF0(2);
+        runSceneHandler(1);
+        dispatchSceneHandler(2);
         break;
       case 8:
-        func_801C1E3C(2);
-        func_801C1DF0(4);
+        runSceneHandler(2);
+        dispatchSceneHandler(4);
         break;
       case 10:
-        func_801C1E3C(2);
-        func_801C1DF0(3);
+        runSceneHandler(2);
+        dispatchSceneHandler(3);
         break;
       case 13:
-        func_801C1E3C(0);
-        func_801C1DF0(2);
+        runSceneHandler(0);
+        dispatchSceneHandler(2);
         break;
       case 15:
-        func_801C1E3C(0);
-        func_801C1DF0(3);
+        runSceneHandler(0);
+        dispatchSceneHandler(3);
         break;
       case 16:
         break;
@@ -293,14 +293,14 @@ void statePendingIdSteps(void) {
       g_ScenarioProgress = 0;
       switch (D_80145024 & 0x7F) {
       case 7:
-        func_801C1E3C(0);
-        func_801C1DF0(0);
+        runSceneHandler(0);
+        dispatchSceneHandler(0);
         break;
       case 10:
         break;
       case 15:
-        func_801C1E3C(0);
-        func_801C1DF0(1);
+        runSceneHandler(0);
+        dispatchSceneHandler(1);
         break;
       }
     }
@@ -311,16 +311,16 @@ void statePendingIdSteps(void) {
       func_801C601C(2);
       switch (D_80145024 & 0x7F) {
       case 7:
-        func_801C1E3C(1);
-        func_801C1DF0(2);
+        runSceneHandler(1);
+        dispatchSceneHandler(2);
         break;
       case 10:
-        func_801C1E3C(2);
-        func_801C1DF0(3);
+        runSceneHandler(2);
+        dispatchSceneHandler(3);
         break;
       case 15:
-        func_801C1E3C(0);
-        func_801C1DF0(3);
+        runSceneHandler(0);
+        dispatchSceneHandler(3);
         break;
       }
     }

@@ -33,7 +33,7 @@ void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C088(void);
 void func_8015DF18(u32 cue);
 
-s32 queueEndRequestPrimary(s32 arg0);
+s32 queueFrontEndPrimary(s32 arg0);
 
 /* @source 0x801F9DF4
  * @behavior Packed-record dispatcher of this overlay. Its only caller is
@@ -74,7 +74,7 @@ s32 queueEndRequestPrimary(s32 arg0);
  * Name evidence: D_80146874 is the shared primary state byte that this overlay's
  *   callPrimaryHandler indexes its handler
  *   table with, and D_80146875 is the sub-state byte of the same tuple in this
- *   target's queueEndRequestPrimary
+ *   target's queueFrontEndPrimary
  *   (0x801F9FD0), so the three queued arms request primary state 1 with a
  *   cleared sub-state and the stage-2 arm requests primary state 1 with
  *   sub-state 1. The queued mode reaches the front-end mode request of the main
@@ -149,19 +149,19 @@ s32 checkStageRecordMatch(
       if ((u32)(state - 5) >= 2u && state != 4) {
         D_80146874 = 1;
         D_80146875 = 0;
-        return (s8)queueEndRequestPrimary(2);
+        return (s8)queueFrontEndPrimary(2);
       }
     }
     if ((u32)((arg1 >> 16) - 0x18) < 2u && arg0 == 0x4D8000) {
       D_80146874 = 1;
       D_80146875 = 0;
-      return (s8)queueEndRequestPrimary(3);
+      return (s8)queueFrontEndPrimary(3);
     }
   } else if (func_8015B5D4(D_8014686C, 7) == 0) {
     if ((u32)((arg0 >> 16) - 0x1F) < 3u && arg1 == 0x248000) {
       D_80146874 = 1;
       D_80146875 = 0;
-      return (s8)queueEndRequestPrimary(0x26);
+      return (s8)queueFrontEndPrimary(0x26);
     }
   }
   return 0;

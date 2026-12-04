@@ -15,6 +15,6 @@ void raiseBit80AllocSlot(void) {
       ((rand() & 1u) != 0u)) {
     flags = (u16*)&BATTLE_GLOBAL_HALF_62E8;
     *flags |= 0x80u;
-    func_801E590C(0u, 2u);
+    claimFreeActionSlot(0u, 2u);
   }
 }

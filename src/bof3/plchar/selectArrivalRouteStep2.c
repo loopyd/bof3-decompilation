@@ -28,7 +28,7 @@ u32 func_8014D8D4(u8 arg0);
  *           scratchpad pointer cell 0x1F800044, dispatched on work-record byte
  *           2: the payload publishes this body address as the word 0x801CFBE0
  *           at 0x801D07DC, which is entry 1 of the handler run based at
- *           0x801D07D8 that callStateByte2Table072
+ *           0x801D07D8 that dispatchWorkStep4
  *           indexes with work byte 2 scaled by four, so the body runs when byte
  *           2 reads 1. Byte 0x08 is the current route index of the eight-entry
  *           route window, byte 0x03 the chosen candidate index the re-arm step

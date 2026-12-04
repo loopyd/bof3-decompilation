@@ -31,14 +31,14 @@ void func_800AF764(void);
 
 /* This overlay draw routine at 0x801EF7E8 was still an asm boundary in this
  * target when this caller was lifted and is now lifted as
- * renderPlusTwiceTwenty. It is invoked after the
+ * renderTintedTextureQuad. It is invoked after the
  * drift words are advanced and takes no arguments here. */
-void renderPlusTwiceTwenty(void);
+void renderTintedTextureQuad(void);
 
 /* @source 0x801EF660
  * @behavior Frame handler of the second stage of this overlay draw state
  *           machine, entry 2 of the three-entry code pointer table at
- *           0x801EEC1C that func_801EF324 indexes by work byte 0x2. It reads
+ *           0x801EEC1C that dispatchDrawStage indexes by work byte 0x2. It reads
  *           the work object published at the scratchpad pointer cell
  *           0x1F800044, forms a twelve-bit turn from work byte 0x9 plus work
  *           byte 0xB masked with 0x3F and shifted left six, publishes it as a
@@ -81,7 +81,7 @@ void publishSampledTurnDrift(
   sample = func_801783C8(*(s32 *)(g_battle_work + 0xC));
   *(s32 *)(g_battle_work + 0x38) += (sample * 0x7000) >> 12;
   func_800AF764();
-  renderPlusTwiceTwenty();
+  renderTintedTextureQuad();
   /* The byte step and the countdown each re-read the cell: the byte store
    * before them may have republished it. */
   work = g_battle_work;

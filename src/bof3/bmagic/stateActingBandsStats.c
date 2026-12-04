@@ -70,7 +70,7 @@ extern void func_800AEF98(s32 event, s32 value); /* @source 0x800AEF98 */
  * that bit and returns the entry index, or 0xFF when every entry is active.
  * This body truncates the answer to a byte and scales it by the 0x78-byte
  * stride without testing the failure code. */
-extern u32 func_801E590C(u32 mode0, u32 mode1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C */
 
 /* Spawning helper at 0x800AFB48 that consumes the shared battle work record and
  * returns the byte this body publishes into work byte 0x27. */
@@ -90,14 +90,14 @@ typedef struct BmagicMagic05603QueuedRecordHead {
 /* @source 0x801EEC94
  * @behavior Word 0 of the three-entry code pointer run at 0x801EEC04 (0x801EEC94,
  *           0x801EEF3C, 0x801EF17C), which the entry dispatcher
- *           dispatchWorkByte1Triad copies into its own
+ *           dispatchWorkStep copies into its own
  *           0x28-byte frame and invokes with the scratchpad work object byte 1
  *           scaled by four as index, so no jal in this payload names this body.
  *           It first calls the shared seeding helper at 0x800AFD9C, then clears
  *           work bytes 0xB and 9, increments work byte 1 and invokes the shared
  *           event dispatcher at 0x800AEF98 with selector 8 and value 0, the
  *           increment filling the call delay slot. It claims a slot through
- *           func_801E590C(1, 0x55) and copies the acting battler's 0x74-byte
+ *           claimFreeActionSlot(1, 0x55) and copies the acting battler's 0x74-byte
  *           record head into that slot of the 0x78-byte-stride store at
  *           0x801EC330: selectors of the shared byte 0x80146374 below three copy
  *           from the 0x140-byte party records at 0x80145E90, and higher
@@ -150,7 +150,7 @@ void stateActingBandsStats(
   work = g_battle_work;
   work[1]++;
   func_800AEF98(8, 0);
-  slot = (u8)func_801E590C(1, 0x55);
+  slot = (u8)claimFreeActionSlot(1, 0x55);
   selector = D_80146374;
   if (selector < 3) {
     BmagicMagic05603QueuedRecordHead *src2 =

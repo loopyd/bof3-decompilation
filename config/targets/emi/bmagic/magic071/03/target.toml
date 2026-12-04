@@ -8,12 +8,13 @@ splat = "config/targets/emi/bmagic/magic071/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/stateCounterCountdownAdvance2.c",
-    "src/bof3/bmagic/stateByte9Below5.c",
+    "src/bof3/bmagic/stateCounterRecordAdvance3.c",
+    "src/bof3/bmagic/stateFlagCountdownAdvance4.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic071_03_symbols.c",
     "src/bof3/support/magic071_03_psyq.c",
-    "src/bof3/bmagic/stateClearRecordBytes2.c",
-    "src/bof3/bmagic/callDispatchRecordHandler.c",
+    "src/bof3/bmagic/stateClearRecordHead5.c",
+    "src/bof3/bmagic/callWorkStepTable6.c",
 ]
 psyq_source = "src/bof3/support/magic071_03_psyq.c"

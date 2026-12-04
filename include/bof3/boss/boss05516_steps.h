@@ -5,7 +5,7 @@
 #define BOSS055_APPLY_TEMPLATE_STEP(copy, source, entry, ready) \
     do { \
         (copy) = (source); \
-        func_8014DD3C((entry)); \
+        applyMainLookupRecord((entry)); \
         g_battle_work[0x48] = 0; \
         g_battle_work[0x24] = 0; \
         FIELD_REF(s32, g_battle_work, 0x3C) = 0; \

@@ -109,14 +109,14 @@ void stateWindowFadeHold(void) {
       if (*published < 0xbfu) {
         SCENA16_DRAW_TEXT_OFFSET(0x48, 0x50, D_80010006);
         if (*published < 0x20u) {
-          clampPaletteChannels((u32)((u8)*published));
+          mathPaletteChannels((u32)((u8)*published));
         } else if (*published == 0x20u) {
-          copyPaletteBlock();
+          copyPaletteSerial();
         } else if (*published >= 0xa0u) {
-          clampPaletteChannels((u32)((u8)(0xbfu - *published)));
+          mathPaletteChannels((u32)((u8)(0xbfu - *published)));
         }
       } else if (*published == 0xbfu) {
-        copyPaletteBlock();
+        copyPaletteSerial();
       }
 
       counter = &D_80146876;

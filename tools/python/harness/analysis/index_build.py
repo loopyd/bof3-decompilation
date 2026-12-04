@@ -153,7 +153,14 @@ def rebuild(root: Path) -> Path:
                 insert_authored_types(
                     connection, root, target, manifest, files=repository.files
                 )
-                insert_symbols(connection, root, target, manifest, symbols=symbols)
+                insert_symbols(
+                    connection,
+                    root,
+                    target,
+                    manifest,
+                    layout=repository.splats[target],
+                    symbols=symbols,
+                )
                 _insert_functions(
                     connection,
                     root,

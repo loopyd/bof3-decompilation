@@ -48,14 +48,14 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * - so a zero answer means the slot is eligible, the reading the sibling
  * seedWorkObjectFromBattlerRecordWhenBattlerReadyAndStateByteNotSixElseFinishWor
  * kByte2BmagicMagic01200_801EF4B8 records. */
-extern u8 func_801DB524(u8 arg0); /* @source 0x801DB524 */
+extern u8 checkBattlerInactiveFlag4000(u8 arg0); /* @source 0x801DB524 */
 
 /* Action-slot allocator of the shared main executable at 0x801E590C, outside
  * this overlay image. This body passes selector 1 and sub-selector 0x68 and uses
  * the zero-extended low byte of the answer as the index of the slot it claimed,
  * the same two-step use the sibling lifts of this target record for this
  * allocator. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Main-executable helper at 0x8015D71C, outside this overlay image and bound
  * through this target's generated undefined_funcs_auto.txt. The bmagic siblings
@@ -65,7 +65,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EECF8
  * @behavior Init stage 0 of this overlay. The frame entry func_801EEC18 copies
- *           the two-word pointer run {func_801EECF8, raiseInvokeHelperZero4} into its
+ *           the two-word pointer run {func_801EECF8, stateRaiseFlagInvoke} into its
  *           frame and calls the word selected by work-object byte 0x01, so this
  *           body runs while that byte is 0. It first resets the flags pool at
  *           0x801F0454 - 0x60 records of stride 0x20 - by clearing record bytes
@@ -76,10 +76,10 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           of the battle halfword at 0x801462E8, and this body increments it
  *           once per claimed slot. The body then scans the eight enemy battler
  *           selectors 3 through 10 and then the three party selectors 0 through
- *           2. A selector is skipped when the shared status helper func_801DB524
+ *           2. A selector is skipped when the shared status helper checkBattlerInactiveFlag4000
  *           reports its slot unavailable or when it equals the acting battler
  *           byte at 0x80146374; every other one claims an action slot through the
- *           shared allocator func_801E590C(1, 0x68), whose zero-extended low byte
+ *           shared allocator claimFreeActionSlot(1, 0x68), whose zero-extended low byte
  *           scaled by the 0x78-byte stride reaches slot byte 0x01, slot byte 0x04
  *           and slot word 0x74: byte 0x01 is cleared, byte 0x04 receives the
  *           selector and word 0x74 receives the work-object pointer read from the
@@ -132,9 +132,9 @@ void statePoolPerEligible(
   g_battle_work[1]++;
 
   for (index = 0; index < 8; index++) {
-    if (((u8)func_801DB524((u8)(index + 3)) == 0u) &&
+    if (((u8)checkBattlerInactiveFlag4000((u8)(index + 3)) == 0u) &&
         (D_80146374[0] != (index + 3))) {
-      slotOffset = ((u8)func_801E590C(1u, 0x68u)) * 0x78u;
+      slotOffset = ((u8)claimFreeActionSlot(1u, 0x68u)) * 0x78u;
       published = g_battle_work;
       D_801EC331[slotOffset] = 0;
       D_801EC334[slotOffset] = (u8)(index + 3);
@@ -145,8 +145,8 @@ void statePoolPerEligible(
   }
 
   for (index = 0; index < 3; index++) {
-    if (((u8)func_801DB524(index) == 0u) && (D_80146374[0] != index)) {
-      slotOffset = ((u8)func_801E590C(1u, 0x68u)) * 0x78u;
+    if (((u8)checkBattlerInactiveFlag4000(index) == 0u) && (D_80146374[0] != index)) {
+      slotOffset = ((u8)claimFreeActionSlot(1u, 0x68u)) * 0x78u;
       published = g_battle_work;
       D_801EC331[slotOffset] = 0;
       D_801EC334[slotOffset] = index;

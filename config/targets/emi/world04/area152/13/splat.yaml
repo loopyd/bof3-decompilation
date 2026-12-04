@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - setIfGateClear
-    - '@source: src/bof3/world/setIfGateClear2.c'
+    - stateStatusResetGate
+    - '@source: src/bof3/world/stateStatusResetGate9.c'
     - '@behavior: Reads the shared gate byte D_801490C7 and, when that byte is zero, writes 2 to the shared mode byte D_801448EC before storing 0xFFFF into the shared status halfword D_801490A8, which every path writes.'
   - - 56
     - asm
@@ -58,7 +58,7 @@ segments:
     - func_801F3224
   - - 1732
     - c
-    - setWorkHalfwords
+    - stateSeedWorkDefaults
     - '@source: src/bof3/world/area15213_work_state.c'
   - - 1760
     - c
@@ -70,15 +70,15 @@ segments:
     - '@source: src/bof3/world/area15213_work_state.c'
   - - 1892
     - c
-    - invokeTwoHelpers
+    - dispatchAdvanceStates
   - - 1932
     - c
     - dispatchStateByte2Table4
     - '@source: src/bof3/world/area15213DispatchTables.c'
   - - 2000
     - c
-    - setWorkHalfword2E
-    - '@source: src/bof3/world/setWorkHalfword2E3.c'
+    - stateArmGatedRecord
+    - '@source: src/bof3/world/stateArmGatedRecord10.c'
     - '@behavior: Entry 0 of the work-byte-2 handler run based at 0x801F4D74, the state the dispatcher 0x801F338C reaches while work record byte 0x02 reads 0: returns when the shared mode byte 0x801454F2 reads 2 or bit 0x100 of the shared halfword 0x80146258 is set, and otherwise writes -0x30 to halfword 0x2E of the work record published at the scratchpad pointer cell 0x1F800044 and increments that record byte 0x02.'
   - - 2080
     - c
@@ -101,8 +101,8 @@ segments:
     - '@source: src/bof3/world/dispatchStateByte3Table4.c'
   - - 2452
     - c
-    - setState3UnlessGated
-    - '@source: src/bof3/world/setState3UnlessGated4.c'
+    - stateArmGatedDraw
+    - '@source: src/bof3/world/stateArmGatedDraw9.c'
     - '@behavior: Byte-3 state handler 0 of this overlay handler run based at 0x801F4D84, whose four words are 0x801F3594, 0x801F3614, 0x801F36EC and 0x801F37EC: returns when the shared byte 0x801454F2 is nonzero and work byte 0x0B is nonzero, when the byte at 0x80143BB0 reads 2, or when bit 0x100 of the halfword at 0x80146258 is set, and otherwise writes 0xF0 to the signed work halfword 0x30 and increments work byte 0x03, both through one read of the work record published at scratchpad pointer cell 0x1F800044.'
   - - 2580
     - c
@@ -129,7 +129,7 @@ segments:
     - '@behavior: Returns immediately unless the shared byte 0x8014832E has any of the bits 0x1B set; then picks tpage 0x22C when the graph type reads 1 or 2 and 0x9C otherwise, opens that drawing mode on the primitive cursor, reserves twelve bytes through the resident append helper at 0x8014E5A0 and draws the first sprite layer at the two signed arguments; unless the map code probed at the shared coordinates 0x8014930A and 0x8014930E reads 0xA0, 0xA1 or 0xAE or bit 0x1000 of the shared halfword 0x8014625A is set, it also draws a second layer 0x30 to the right with the incremented record index, while those three cases take the plain index; the same split repeats for a third layer 0x10 below over eight entries against the shared mask 0x80145AC0, all layers walking the four-byte table at 0x801F4DEC with the shared mask word 0x80145AB4 for the first pair and indexing its byte at offset 0x02; a fourth layer 0x30 right and 0x18 below follows through the local emitter at 0x801F389C when the map probe still reads zero or bit 0x1000 of 0x8014625A, the masked byte 0x80145024 equal to 0x0C or bit 0x4000 of 0x80146258 is set, and the local matrix-rotated patch at 0x801F3D90 is always appended from 0x18 right and 0x18 below.'
   - - 4496
     - asm
-    - func_801F3D90
+    - renderAnchorQuadPanel
   - - 5000
     - asm
     - func_801F3F88
@@ -161,7 +161,7 @@ segments:
     - '@behavior: State handler 0 of the local state-1 handler run at 0x801F4E28 that the dispatcher 0x801F448C reads by work byte 0x01; when shared byte 0x8014496D is 9 or bit 0 of shared byte 0x80146871 is set it calls the shared 0x80196070 helper and returns, otherwise it calls the shared 0x8019A194 helper, requests resource 0x205 through the shared 0x8014DD3C helper, clears the work bytes at offsets 0x48, 0x24, 0x2A and 0x5D..0x5F of the record published at scratchpad cell 0x1F800044, stamps 0xA0 into the map byte at the column and row held by the four-byte record at 0x801F4C48 that work byte 0x0B selects (0x8014931C + row * 0x80104000 + column), calls the shared 0x8014D6B8 helper with 0 and sets work byte 0x01 to 1.'
   - - 6656
     - c
-    - invokeTwoHelpers2
+    - callSharedRoutinePair
   - - 6696
     - c
     - drawPulsingTexturedPanel

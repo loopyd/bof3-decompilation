@@ -7,7 +7,7 @@
  *           below the signed pass limit 0x7F - i; each step derives the next
  *           byte address q from the current cursor and, when the byte at p is
  *           zero and the byte at q is not, swaps the pair through
- *           swapBytes, then advances the cursor by one byte. Both counters
+ *           swapSkillNoteEntries, then advances the cursor by one byte. Both counters
  *           are u8, so the pass limit is recomputed from the truncated
  *           pass counter, and the q address is re-derived from the cursor on
  *           every step. Returns void.
@@ -26,7 +26,7 @@ void normalizeSkillBankPairs(void) {
     for (j = 0; j < 0x7F - i; j++) {
       q = p + 1;
       if (*p == 0 && *q != 0) {
-        swapBytes(p, q);
+        swapSkillNoteEntries(p, q);
       }
       p++;
     }

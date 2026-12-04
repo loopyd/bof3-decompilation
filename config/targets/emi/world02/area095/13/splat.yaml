@@ -54,7 +54,7 @@ segments:
     - '@behavior: Overlay step handler: claims a 0x74-byte front-end record row, writes handler selector 0x37 and the recorded field set, queues cue 0x202, then sets shared flag bank bit 0x20, 0x21 or 0x22 by the route halfword and the signed scenario byte, or lowers work halfword 0x7E by 2 when no row is free.'
   - - 1900
     - asm
-    - func_801F336C
+    - setupApproachStep
   - - 2128
     - asm
     - stateApplySelection
@@ -71,7 +71,7 @@ segments:
     - '@source: src/bof3/world/stateToggleWorkByte8.c'
   - - 2584
     - asm
-    - func_801F3618
+    - publishPairDistanceEqual
   - - 2692
     - textbin
     - D_801F3684

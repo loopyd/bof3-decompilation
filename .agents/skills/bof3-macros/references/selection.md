@@ -18,7 +18,11 @@ Review the largest leads first, then select the useful operation
 with the largest net source reduction, counting its definition and invocations.
 Record remaining batches; listing or rejection earns no extraction credit.
 
-For template extraction, require at least four useful disjoint uses. Frozen
+For template extraction, require at least three useful disjoint uses. Two
+identical or near-identical members stay a lead, not an extraction: the third
+use has to pay for the definition, its parameters and the extra indirection.
+Two members only qualify when one definition also serves an existing use in
+another target, and that shared consumer is checked too. Frozen
 campaigns retain their selected members, instruction floor, ordering, budgets,
 prior failures and unfinished duties. Current lexical repetition can appear with
 fewer occurrences; that is a lead, not extraction acceptance. Native instruction

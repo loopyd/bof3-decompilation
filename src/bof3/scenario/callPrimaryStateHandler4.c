@@ -4,9 +4,9 @@ extern s8 D_80146874;
 
 /* Overlay-local primary-state handler table at 0x801FC424, indexed by the
  * signed shared main-RAM state byte D_80146874: its ten code-pointer words run
- * from the inert entry noopPrimaryState2 (0x801F7B98,
- * word 0) through noopPrimaryStateLast (0x801FB374, word 9),
- * word 8 being noopPrimaryState2 again. It begins
+ * from the inert entry noopHandler (0x801F7B98,
+ * word 0) through noopHandler2 (0x801FB374, word 9),
+ * word 8 being noopHandler again. It begins
  * immediately after the three-word run at 0x801FC418 and ends immediately
  * before the data word 0xFF000100 at 0x801FC44C.
  * @source 0x801FC424 @kind table
@@ -23,7 +23,7 @@ extern void (*D_801FC424[])(void);
  * frame exists only to hold $ra across the indirect call, with the state-byte
  * read hoisted above the frame setup. No in-image jal targets the address: its
  * only image word is 0x801FC420, entry 2 of the three-word pointer run at
- * 0x801FC418 (stateChainStart2 / func_801F7028 / 0x801F7B5C),
+ * 0x801FC418 (stateSeedState1 / func_801F7028 / 0x801F7B5C),
  * which the scenario-state dispatcher
  * callStateHandler4 (0x801F6FD8) indexes
  * with D_80146872, so the overlay reaches this function only indirectly. Its

@@ -33,31 +33,31 @@ segments:
     - func_801EEC28
   - - 328
     - c
-    - statePoolPointerHalfwords
-    - '@source: src/bof3/bmagic/statePoolPointerHalfwords.c'
+    - stateResetPoolPublish
+    - '@source: src/bof3/bmagic/stateResetPoolPublish.c'
     - '@behavior: Clear record pool bytes 0 to 2, copy the battle-state answer to work byte 4 and the shared record byte 8 and word triplet to the work object, rearm work byte 9 to 0x3C, claim one slot with allocator code 0x62, copy the two halfword tables with bit 15 set, store 1 into the shared byte 0x80145988 and advance work byte 1.'
   - - 860
     - asm
-    - func_801EEF5C
+    - decrementSubmitCellStore
   - - 1036
     - asm
-    - func_801EF00C
+    - stateCounterRecordAdvance
   - - 1308
     - c
-    - stateIncrementByteZero
-    - '@source: src/bof3/bmagic/stateIncrementByteZero.c'
+    - stateSeedCountdownAdvance
+    - '@source: src/bof3/bmagic/stateSeedCountdownAdvance.c'
   - - 1376
     - c
-    - decrementCountersSubmitZero
-    - '@source: src/bof3/bmagic/decrementCountersSubmitZero.c'
+    - stateCountdownRecordSubmit
+    - '@source: src/bof3/bmagic/stateCountdownRecordSubmit.c'
     - '@behavior: Decrement work-byte-A record counters and work byte 9; on zero submit the published record and advance work byte 1.'
   - - 1672
     - asm
-    - func_801EF288
+    - forwardBattleIdleFlag
   - - 1768
     - c
-    - checkFourKindOther
-    - '@source: src/bof3/bmagic/checkFourKindOther.c'
+    - checkStateKindAllowed
+    - '@source: src/bof3/bmagic/checkStateKindAllowed.c'
     - '@behavior: Return whether state is four and kind is neither 0x4C nor 0xB4.'
   - - 1840
     - c
@@ -78,18 +78,18 @@ segments:
     - '@behavior: Increment work byte 9; at 16 allocate table-count entries, initialize their fields and advance work byte 2.'
   - - 2544
     - asm
-    - func_801EF5F0
+    - stateCountdownByteAdvance
   - - 2620
     - c
-    - stateCountdownTwiceCall3
-    - '@source: src/bof3/bmagic/stateCountdownTwiceCall3.c'
+    - stateCountdownGlobalStep
+    - '@source: src/bof3/bmagic/stateCountdownGlobalStep5.c'
     - '@behavior: Decrement work byte 9; on zero decrement shared record byte B and invoke helper.'
   - - 2712
     - asm
-    - func_801EF698
+    - renderTintedTextureQuad
   - - 3240
     - c
-    - dispatchStateByte1Table04
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic07603DispatchTables.c'
   - - 3308
     - c
@@ -98,8 +98,8 @@ segments:
     - '@behavior: Copy the three code pointers at 0x801EEC1C into the frame, call the entry selected by unsigned work byte 2 of the scratchpad work object, then open and link a 12-byte draw-mode packet with page 0xA5 for graphics types 1 or 2 and 0x35 otherwise; call 0x800AF764 and the overlay draw passes 0x801EFEA8 and 0x801F00FC when work bytes 0 and 2 are both set, and finally open and link a second draw-mode packet with page 0x25 for graphics types 1 or 2 and 0x15 otherwise.'
   - - 3680
     - c
-    - stateRandomScaleEight
-    - '@source: src/bof3/bmagic/stateRandomScaleEight.c'
+    - stateSeedRandomPose
+    - '@source: src/bof3/bmagic/stateSeedRandomPose.c'
     - '@behavior: Decrement work byte 9 and return while the countdown is nonzero; at zero request helper 0x8015D71C with code 0x101 when work byte 0xB is clear, set work word 0x0C to 8, project the position pair from masked work byte 0xB through 0x801782FC and 0x801783C8, set work word 0x3C from shared record word 0x3C biased by 0x800000, seed work words 0x14 and 0x20 from a masked rand() value, seed work bytes 0x5D through 0x5F from masked rand() values, clear work byte 9, set work byte 0xA to 0x10 and advance work byte 2.'
   - - 4144
     - c
@@ -113,18 +113,18 @@ segments:
     - '@behavior: Increment work word 0x0C, project the position pair from scratchpad angle samples and decay word 0x14 into word 0x3C; on frame-counter parity decrement work byte 9 and, at zero, shared record byte 0xB and work bytes 0x00 through 0x04.'
   - - 4776
     - asm
-    - func_801EFEA8
+    - renderTintedDiscFan
   - - 5372
     - c
-    - renderRadiiTwentySigned
-    - '@source: src/bof3/bmagic/renderRadiiTwentySigned.c'
+    - renderTintedQuadRing
+    - '@source: src/bof3/bmagic/renderTintedQuadRing.c'
     - '@behavior: Publish the fixed radii 8 and 0x14 and the fade tint, the unsigned work byte 9 times the signed work bytes 5D, 5E and 5F, into the scratchpad halfwords at 0x1F800000, 0x1F800002 and 0x1F800008 to 0x1F80000C, then emit eight semi-transparent Gouraud quads over the eight 0x200 steps of the circle between those two radii around the work halfwords 0x2E and 0x30, with vertices zero and one on radius 0x14 and RGB 1 and vertices two and three on radius 8 carrying the tint bytes, linking each 0x24-byte packet at work words 0x34 and 0x38 with kind 2.'
   - - 6100
     - asm
     - resourceReserveEntrySlot
   - - 6200
     - c
-    - stateClearWorkBytes2
+    - stateClearWorkHead
   - - 6280
     - textbin
     - workByte1HandlerTable

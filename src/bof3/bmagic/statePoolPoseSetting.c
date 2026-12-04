@@ -29,7 +29,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared battle record pointer in main RAM whose word 0x74 holds a saved
  * work-object pointer: the exact sibling
- * reserveEveryFourthPointer
+ * resourceSpawnRecordRamp
  * stores the published work-object pointer into exactly that word, and this body
  * takes it back out. */
 extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
@@ -51,7 +51,7 @@ extern void func_8014D6B8(u32 flag);
 
 /* @source 0x801EED44
  * @behavior Entry stage 0 of this overlay: word 0 of the four-word pointer run
- *           at 0x801EEC04, which the frame dispatcher func_801EEC30 copies onto
+ *           at 0x801EEC04, which the frame dispatcher runEachOccupiedStep copies onto
  *           its own stack and calls through the work-object byte 0x1 scaled by
  *           four, so the body runs as that dispatcher stage 0 and no jal in the
  *           payload names it. It clears bytes 0x00, 0x01 and 0x02 of all 48

@@ -24,7 +24,7 @@ void func_800AF764(void);
 /* Pushes the GTE matrix stack, projects the record position and sets both
  * matrices (PushMatrix / RotTrans / RotMatrix / MulMatrix2 / SetRotMatrix /
  * SetTransMatrix). Still an asm row in this target. */
-void func_801EF188(void);
+void installWorkTransform(void);
 
 /* Draws one band of the record's effect from (band base, band offset, band
  * mask); it stores half of the offset at 0x1F800000 and the low nibble of the
@@ -94,7 +94,7 @@ void callBandsFanPop(void) {
   D_801EFEEC[g_battle_work[2]]();
   func_800AF764();
   if (g_battle_work[2] != 0 && g_battle_work[0] != 0) {
-    func_801EF188();
+    installWorkTransform();
     func_801EF23C(0x30, 0x10, 3);
     g_battle_work[0xB] += 4;
     func_801EF23C(0x20, 0x50, 0xF);

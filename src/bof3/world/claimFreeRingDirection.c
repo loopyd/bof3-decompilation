@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-u8* queryFreeWorkRecord(void);
+u8* queryFreeWorkSlot(void);
 
 /* The overlay's per-slot spawn tables, 16 entries of two signed halfwords each:
  * the ring positions at 0x801F364C and the direction vectors they are the fixed
@@ -34,7 +34,7 @@ extern s16 D_801F368C[16][2];
  *           restores the frame before jr, leaving that delay slot unfilled.
  *
  * Name evidence: the only in-image callers are this overlay's own spawners.
- *           spawnSixNineThirteen
+ *           claimRingFixedSlots
  *           (0x801F2C80) calls it at 0x801F2C88, 0x801F2C90 and 0x801F2C98 with
  *           the ring slots 6, 9 and 0xD in order and then arms the work object
  *           byte 9 with 0x3C and advances work byte 1, and func_801F3268 fills
@@ -62,7 +62,7 @@ void claimFreeRingDirection(s32 slot) {
   u8* record;
   s32 index;
 
-  record = queryFreeWorkRecord();
+  record = queryFreeWorkSlot();
   if (record == 0) {
     return;
   }

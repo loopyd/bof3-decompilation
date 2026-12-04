@@ -4,7 +4,7 @@
  *           nonzero; once the countdown has already reached zero it clears bit
  *           0x1C of the shared main-RAM flag bank at 0x80144F28 through the
  *           shared bit-clear service func_8015B5A8 and then clears the work-area
- *           flags through clearWorkFlags.
+ *           flags through stateClearWorkHead.
  * @source 0x8019AB5C
  * @status exact
  * @match 100.00
@@ -18,7 +18,7 @@ void stateFlagsCountdownExpires(void) {
   count = work->pad_09[0];
   if (count == 0) {
     func_8015B5A8(&D_80144F28, 0x1C);
-    clearWorkFlags();
+    stateClearWorkHead();
   } else {
     work->pad_09[0] = count - 1;
   }

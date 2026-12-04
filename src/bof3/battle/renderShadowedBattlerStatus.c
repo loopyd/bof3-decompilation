@@ -47,7 +47,7 @@ void renderShadowedBattlerStatus(s32 arg0, s32 arg1, s32 arg2) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
   index = arg2 - 3;
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   palette_offset = ((D_80144952 * 2) + 1) * 32;
   palette = *(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset);
   red = (palette & 0x1f) << 3;
@@ -57,7 +57,7 @@ void renderShadowedBattlerStatus(s32 arg0, s32 arg1, s32 arg2) {
   drawQuadTemplateColor((s16)(arg0 + 4), (s16)(arg1 + 6), 2, 1);
   drawQuadTemplateColor((s16)(arg0 + 4), (s16)(arg1 + 0x19), 3, 1);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   drawTableTilePrim((s16)arg0, (s16)(arg1 + 2), 8, 0);
   drawColorTilePrim((s16)(arg0 + 6), (s16)(arg1 + 0xb), 9, 0, 0);
   drawQuadTemplateColor((s16)arg0, (s16)arg1, 2, 0);

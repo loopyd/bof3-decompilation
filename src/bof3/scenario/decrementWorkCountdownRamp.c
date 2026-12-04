@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_801F6FF8(void);
-void stateActiveRecordsSix(
+void renderFullscreenColorTile(void);
+void stateActiveRecordsMatch(
     void);
 
 /* @source 0x801F6F24
@@ -22,9 +22,9 @@ void stateActiveRecordsSix(
  * own pointer load, and the 0x5F store sits in the `j` delay slot; when the byte
  * reads zero it instead stores 2 into the object's dispatch byte 0x01 (`sb` of
  * the constant the `beqz` delay slot loads), which hands the next frame to table
- * entry 2 (0x801F6FD0, callTwoHelpers). Both arms
- * rejoin at the two overlay helper calls func_801F6FF8 and
- * stateActiveRecordsSix, made
+ * entry 2 (0x801F6FD0, renderTileSweepRecords). Both arms
+ * rejoin at the two overlay helper calls renderFullscreenColorTile and
+ * stateActiveRecordsMatch, made
  * in that order with no arguments and with any result discarded, so the pair
  * runs on every call and their `jal` delay slots stay nops. The 0x18-byte frame
  * keeps only $ra at 0x10 across them, and the first pointer-cell load precedes
@@ -61,6 +61,6 @@ void decrementWorkCountdownRamp(void) {
   } else {
     work[1] = 2;
   }
-  func_801F6FF8();
-  stateActiveRecordsSix();
+  renderFullscreenColorTile();
+  stateActiveRecordsMatch();
 }

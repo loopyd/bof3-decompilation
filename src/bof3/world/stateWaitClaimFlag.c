@@ -36,7 +36,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * by the next, pointer-shaped table, so the span is exactly the status pair
  * selected by the gate byte. That gate polarity matches the sibling
  * stateStatusModeGate and
- * stateEntryZero2, which use
+ * setEntryGateClear, which use
  * the same shared status halfword and gate byte, so the name follows their
  * setStatus<values>ByGate grammar and adds the table source. The three calls
  * on the clear-gate arm are the shared flag test func_8015B5D4 (read with

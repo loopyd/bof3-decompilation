@@ -2,7 +2,7 @@
 
 /* @source 0x801DDFB0
  * @behavior draws a two-row shop value panel and submits its position: calls
- *           func_801DBF18 with the panel kind constants 7 and 4, emits the
+ *           renderPanelBacking with the panel kind constants 7 and 4, emits the
  *           16x16 icon through func_801644D8 at (x + 7, y + 5) with the
  *           constants 16, 16 and 128, resolves one of the two icon palette
  *           shades through func_801502D0 (0x1C normally, 0x1B when the variant
@@ -37,7 +37,7 @@ void drawShopValuePanel(s16 x, s16 y, u32 flags, u8 row, u8 variant) {
   u32 shade;
   u32 texture;
 
-  func_801DBF18(x, y, 7, 4);
+  renderPanelBacking(x, y, 7, 4);
   func_801644D8(20, (u16)(x + 7), (u16)(y + 5), 16, 16, 128);
   shade = 0x1C;
   if (variant == 0) {

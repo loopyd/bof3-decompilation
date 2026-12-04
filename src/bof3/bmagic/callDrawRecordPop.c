@@ -26,14 +26,14 @@ void func_800AF764(void);
 /* Pushes the GTE matrix stack and installs this overlay's work-record
  * transform: builds the record's translation and rotation and sets both GTE
  * matrices. Still an asm row in this target, so it keeps its raw name. */
-void func_801EF510(void);
+void installWorkTransform(void);
 
 /* Draws one band of the work-record effect from the arguments (band base,
  * band offset, band mask). Still an asm row in this target. */
 void func_801EF5C4(s32, s32, s32);
 
 /* Flushes the primitives the band calls have queued. Still an asm row. */
-void func_801F0568(void);
+void renderScaledLineCounted(void);
 
 /* Draws the eight-triangle translucent fan whose centre vertex is the work
  * record screen pair at halfwords 0x2E and 0x30, so the two calls below paint
@@ -73,14 +73,14 @@ void callDrawRecordPop(
   D_801F0AC4[g_battle_work[2]]();
   func_800AF764();
   if (g_battle_work[2] != 0 && g_battle_work[0] != 0) {
-    func_801EF510();
+    installWorkTransform();
     func_801EF5C4(12, 0x20, 7);
     g_battle_work[0xB] += 4;
     func_801EF5C4(12, 0x40, 0xF);
-    func_801F0568();
+    renderScaledLineCounted();
     g_battle_work[0xB] += 4;
     func_801EF5C4(12, 0x60, 0x1F);
-    func_801F0568();
+    renderScaledLineCounted();
     g_battle_work[0xB] -= 8;
     FIELD_REF(u16, g_battle_work, 0x2Eu) += 0x10;
     renderFanTintedJittered();

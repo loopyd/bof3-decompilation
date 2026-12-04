@@ -12,14 +12,14 @@ void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
 void func_80166C48(u8* row, u32 flag); /* @source 0x80166C48 */
 
 /* Shared main-executable palette upload helper, outside this payload; the
- * sibling lift func_80196B9C marks the current palette range's source colors
+ * sibling lift markPaletteHighBits marks the current palette range's source colors
  * as high-bit colors.
  */
-void func_80196B9C(void); /* @source 0x80196B9C */
+void markPaletteHighBits(void); /* @source 0x80196B9C */
 
 /* @source 0x801E7634
  * @behavior Handler 3 of the five-entry battle-mode table at 0x801D0F58, which
- *           dispatchModeFiveTable indexes with scratchpad work byte +0x01. While
+ *           callModePhaseHandler indexes with scratchpad work byte +0x01. While
  *           the loader is not ready the body returns with no side effect.
  *           Otherwise it publishes the work record at D_801EB4E0 as the current
  *           scratchpad work, keeps the previous pointer cell value in a saved
@@ -30,7 +30,7 @@ void func_80196B9C(void); /* @source 0x80196B9C */
  *           passes the 0x80035600 palette block row at (work byte +0x05 << 6) to
  *           func_80166C48 with mode zero, submits the +0x80 halfword of the
  *           selected record as the positional effect mask, and uploads the
- *           palette through func_80196B9C. It then clears bit 0 of the +0x128
+ *           palette through markPaletteHighBits. It then clears bit 0 of the +0x128
  *           word of the record named by 0x80146250 and rebuilds the local work
  *           bands from the field records, restores the previous scratchpad work
  *           pointer, and advances byte +0x01 of that restored work, the byte the
@@ -59,8 +59,8 @@ void refreshSelectedBattlerSaved(void) {
   func_8014D6B8((u8)(work->unk_08 + 4));
   func_80196718(&D_80145E90[D_1F800044->unk_05]);
   func_80166C48((u8*)(0x80035600u + (D_1F800044->unk_05 << 6)), 0);
-  submitPositionalEffectBit80(D_80145E90[D_1F800044->unk_05].unk_80);
-  func_80196B9C();
+  submitMaskedEffect(D_80145E90[D_1F800044->unk_05].unk_80);
+  markPaletteHighBits();
   D_80146250->unk_128 &= ~1u;
   rebuildLocalBandsField();
   D_1F800044 = saved;

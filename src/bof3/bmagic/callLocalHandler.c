@@ -5,7 +5,7 @@ typedef void (*BmagicMagic05203Handler)(void);
 /* The single handler this dispatcher seeds is 0x801EEEE0, the following
  * function of this overlay: it copies the three-word code pointer table at
  * 0x801EEC10 into its own frame and dispatches on work byte 2. */
-void func_801EEEE0(void);
+void callDispatchFlagService(void);
 
 /* @source 0x801EEE94
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once,
@@ -26,6 +26,6 @@ void func_801EEEE0(void);
 void callLocalHandler(void) {
   BmagicMagic05203Handler handlers[2];
 
-  handlers[0] = func_801EEEE0;
+  handlers[0] = callDispatchFlagService;
   handlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

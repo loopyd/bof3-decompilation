@@ -35,11 +35,11 @@ segments:
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once, seeds 0x801EEC90 into entry 0 and 0x801EEDA4 into entry 1 of a two-entry local handler array in its own 0x20-byte frame, and invokes the entry selected by the work object''s unsigned byte at offset 1 with no arguments. The index is unchecked, and the frame only keeps $ra at 0x18 across the indirect call.'
   - - 144
     - asm
-    - func_801EEC90
+    - setupActionSlotPool
   - - 420
     - c
-    - forwardBattleRaiseFlag
-    - '@source: src/bof3/bmagic/forwardBattleRaiseFlag.c'
+    - forwardBattleIdleFlag
+    - '@source: src/bof3/bmagic/forwardBattleIdleFlag7.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and returns immediately when the work-object byte at offset 0xB is non-zero. Otherwise it loads the shared battle byte at 0x80146384 unsigned and passes it to the shared helper func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and then invokes the shared helper func_801E5988. It takes no arguments, returns nothing and writes no other state; the 0x18-byte frame only keeps the return address at 0x10 across the two calls.'
   - - 516
     - c
@@ -50,7 +50,7 @@ segments:
     - T_801EEE48
   - - 592
     - asm
-    - func_801EEE50
+    - dispatchStepTableRender
   - - 808
     - c
     - decrementDirectionAngleRearm
@@ -63,21 +63,21 @@ segments:
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and advances the work object word at offset 0x14 by 0x80 with the store written in the taken/not-taken branch delay slot, then decrements the unsigned byte at offset 9 and returns while that new count is non-zero. On zero it re-reads the cell to set byte 9 from the unsigned byte at offset 0xB plus 0xC and increments byte 2 through a third cell read. Entry index 1 of the thirteen-word handler run 0x801EEC04..0x801EEC34 that the overlay frame loop indexes with work byte 2; no jal in the payload targets this body, it takes no arguments, returns nothing and keeps no frame.'
   - - 1208
     - asm
-    - func_801EF0B8
+    - stateCountdownStep
   - - 1304
     - asm
-    - func_801EF118
+    - stateAimRecordHeading
   - - 1688
     - c
-    - queueEightSlotsPointer
-    - '@source: src/bof3/bmagic/queueEightSlotsPointer.c'
+    - stateQueueActionSlots
+    - '@source: src/bof3/bmagic/stateQueueActionSlots.c'
   - - 2076
     - c
-    - mathDecrementGlobalHelper
-    - '@source: src/bof3/bmagic/mathDecrementGlobalHelper.c'
+    - stateCountdownGlobalStep
+    - '@source: src/bof3/bmagic/stateCountdownGlobalStep12.c'
   - - 2168
     - asm
-    - func_801EF478
+    - renderTranslucentQuadFan
   - - 3948
     - c
     - renderGradedDarkBlue
@@ -90,7 +90,7 @@ segments:
     - '@behavior: Copies the three words at 0x801EEC1C into its own frame and invokes the copy selected by the work object byte at offset 2, then, when that byte at offset 0 and the byte at offset 2 are both non-zero, calls the helper at 0x800AF764 and the draw routine at 0x801F0308. Takes no arguments, returns nothing and keeps a 0x28-byte frame.'
   - - 5376
     - asm
-    - func_801F0100
+    - stateCountdownAimPosition
   - - 5644
     - c
     - incrementByteFrameParity
@@ -106,13 +106,7 @@ segments:
     - '@behavior: Publishes the work object byte 0x9, byte 0xA and halfwords 0x2E and 0x30 into the scratchpad cells 0x1F800004, 0x1F800006, 0x1F800000 and 0x1F800002, picks the draw-mode page 0xA5 while the shared graphic type is 1 or 2 and 0x35 otherwise, links a 0xC-byte draw-mode packet at g_PrimCursor, and emits one semi-transparent gouraud quad around the published halfword pair with half extents taken from the two published bytes and a black-to-dark-blue gradient, then links the 0x24-byte quad. Takes no arguments, returns nothing and keeps a 0x20-byte frame.'
   - - 6388
     - asm
-    - func_801F04F4
-  - - 6484
-    - textbin
-    - T_801F0554
-  - - 6548
-    - asm
-    - func_801F0594
+    - dispatchStepDrawFan
   - - 6564
     - c
     - copyRecordWordTriplet
@@ -123,19 +117,19 @@ segments:
     - '@source: src/bof3/bmagic/addByteReachAdvance.c'
   - - 6724
     - c
-    - incrementByteWhenOne
-    - '@source: src/bof3/bmagic/incrementByteWhenOne.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex10.c'
   - - 6788
     - asm
-    - func_801F0684
+    - stateCountdownGlobalStep2
   - - 6880
     - c
-    - installZeroShiftMatrix
-    - '@source: src/bof3/bmagic/installZeroShiftMatrix.c'
+    - renderWorkObjectMatrix
+    - '@source: src/bof3/bmagic/renderWorkObjectMatrix.c'
   - - 7056
     - c
-    - renderSixteenOriginWeighted
-    - '@source: src/bof3/bmagic/renderSixteenOriginWeighted.c'
+    - renderRadialFanDisc
+    - '@source: src/bof3/bmagic/renderRadialFanDisc.c'
     - '@behavior: Emits a translucent radial fan of sixteen gouraud triangles from the scratchpad origin at the fixed radius 0x100, tinted by the work object byte 0x9 at the weights eight, two and one. It opens and closes the fan with two SetDrawMode packets under ordering-table slot 5, selecting texture page 0xA5 before and 0x25 after when GetGraphType returns 1 or 2 and 0x35 and 0x15 otherwise, and it runs sixteen passes whose phase advances by 0x100, carrying the previous pass sample pair into the second vertex of the next triangle. No payload word names 0x801F0790 as a call, jump or pointer target, so the overlay loader entry is its only route; it takes no arguments, returns nothing and keeps a 0x48-byte frame.'
   - - 7716
     - textbin

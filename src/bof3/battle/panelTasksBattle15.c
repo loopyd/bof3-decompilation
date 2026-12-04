@@ -21,7 +21,7 @@ PANEL_ADVANCE_X(advancePanelXTo17, 17)
  * @residual none
  */
 
-PANEL_ADVANCE_X(advancePanelXTo320, 320)
+PANEL_ADVANCE_X(advancePanelXClamp, 320)
 
 /* @source 0x800B22AC
  * @behavior Adds 32 to 16-bit panel x; signed results above 320 clamp to 320 and clear state.
@@ -30,7 +30,7 @@ PANEL_ADVANCE_X(advancePanelXTo320, 320)
  * @residual none
  */
 
-PANEL_ADVANCE_X(statePanelXTo320, 320)
+PANEL_ADVANCE_X(advancePanelXClamp2, 320)
 
 /* @source 0x800B250C
  * @behavior Adds 32 to 16-bit panel x; signed results above 320 clamp to 320 and clear state.
@@ -39,7 +39,7 @@ PANEL_ADVANCE_X(statePanelXTo320, 320)
  * @residual none
  */
 
-PANEL_ADVANCE_X(statePanelXTo3202, 320)
+PANEL_ADVANCE_X(advancePanelXClamp3, 320)
 
 /* @source 0x800B20D4
  * @behavior UNKNOWN: exact behavior is not yet documented.

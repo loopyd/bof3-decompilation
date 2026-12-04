@@ -15,7 +15,7 @@ void countdownWorkByte9Submit(void)
     countdown = work->unk_09;
     if (countdown == 0) {
         if (BATTLE_GLOBAL_BYTE_62EA != 0) {
-            submitEffectUnlessNeg1(battleCurrentEnemyWork->unk_e8[1]);
+            submitEffectUnlessUnset(battleCurrentEnemyWork->unk_e8[1]);
         } else {
             func_8015DF18((battleCurrentEnemyWork->unk_e0 << 1) | 0x601);
         }

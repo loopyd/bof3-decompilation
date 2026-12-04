@@ -25,8 +25,8 @@ void func_80155A08(s32 x, s32 y, s32 kind, s32 size);
 /* Shared helper called while the work object is active, followed by this
  * overlay's own two draw passes. */
 void func_800AF764(void);
-void func_801EFEA8(void);
-void renderRadiiTwentySigned(void);
+void renderTintedDiscFan(void);
+void renderTintedQuadRing(void);
 
 /* @source 0x801EF8EC
  * @behavior Entry 0 of the overlay's work-byte-1 table at 0x801F04A0 and one
@@ -64,8 +64,8 @@ void callGraphTypeModes(void) {
                   0xC);
     if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
         func_800AF764();
-        func_801EFEA8();
-        renderRadiiTwentySigned();
+        renderTintedDiscFan();
+        renderTintedQuadRing();
     }
     if (GetGraphType() == 1 || GetGraphType() == 2) {
         mode = 0x25;

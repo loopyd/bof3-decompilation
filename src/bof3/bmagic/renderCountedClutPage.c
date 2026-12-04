@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
- * row g_battle_work. The record walker func_801EEC14 repoints the cell at one of
+ * row g_battle_work. The record walker dispatchActiveRecordRender repoints the cell at one of
  * the 64 records of the 0x78-byte pool at 0x801F00A0 before it runs the record
  * state handler and this body, then restores the saved cell, so every read here
  * sees that one record. Each read re-materialises the cell with its own
@@ -25,7 +25,7 @@ extern u8 D_801F0080[]; /* @source 0x801F0080 @kind unknown */
 extern u8 D_801F0081[]; /* @source 0x801F0081 @kind unknown */
 
 /* @source 0x801EFCF0
- * @behavior Sprite pass of the record walker func_801EEC14: the body it calls
+ * @behavior Sprite pass of the record walker dispatchActiveRecordRender: the body it calls
  *   through the jal at 0x801EECD0 after the record state handler
  *   callStateTable0074, with the scratchpad
  *   work-object cell 0x1F800044 repointed at the record under test, so the work

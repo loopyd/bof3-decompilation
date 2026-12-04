@@ -12,6 +12,6 @@ void func_801C24D0(void) {
 
   if (g_game_work->field_05 == 0 &&
       ((D_80146258 | D_8014625A) & 8u) == 0) {
-    func_801C2710();
+    scaleEntityView();
   }
 }

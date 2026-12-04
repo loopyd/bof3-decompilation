@@ -345,7 +345,7 @@ extern u8                           D_80146329; /* @source 0x80146329 @kind unkn
 extern u8                           D_80146854;
 /* Shared front-selector primary state byte (0x80146874) and secondary
  * sub-state byte (0x80146875) of the main-RAM front-end state machine; written
- * by this target's battle hook requestFrontSelectorState1.
+ * by this target's battle hook requestFrontSelector.
  * @source 0x80146874 @kind unknown
  */
 extern u8                           D_80146874;
@@ -462,7 +462,7 @@ extern u8*          g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern u8           D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
 extern const char   D_801D0C70[]; /* @source 0x801D0C70 @kind rodata */
 extern const char   D_801D0C74[]; /* @source 0x801D0C74 @kind unknown */
-extern const char   minimumWidthThreeDecimal[]; /* @source 0x801D0C78 @kind rodata */
+extern const char   textDecimalWidthFormat[]; /* @source 0x801D0C78 @kind rodata */
 extern Battle03FiveDispatchTable D_801D0C84; /* @source 0x801D0C84 @kind table */
 extern u8           D_801462E1[]; /* @source 0x801462E1 @kind unknown */
 extern const u8     D_801EAF88[][6]; /* @source 0x801EAF88 */
@@ -518,7 +518,7 @@ extern Battle03FiveDispatchTable     D_801D0EF4; /* @source 0x801D0EF4 @kind tab
 extern u8                           D_801462EC; /* @source 0x801462EC @kind unknown */
 extern Battle03SeventyDispatchTable D_801D0D1C; /* @source 0x801D0D1C @kind unknown */
 
-void integrateMotionOrSet2(void);
+void integrateMotionVector(void);
 extern Battle03EightDispatchTable   D_801D0F80; /* @source 0x801D0F80 @kind unknown */
 extern Battle03FiveDispatchTable   D_801D0F44; /* @source 0x801D0F44 @kind unknown */
 extern Battle03FiveDispatchTable    D_801D0F58; /* @source 0x801D0F58 @kind unknown */
@@ -673,7 +673,7 @@ extern u8           func_8017E3D4(void);
 void func_8014D290(void);
 void func_8014D4E0(void);
 void dispatchByte1PairTable(void);
-void dispatchModeFiveTable(void);
+void callModePhaseHandler(void);
 void copyQueuedScratchRun(void);
 void func_8014D5F0(u8 arg0, u32 arg1, s32 arg2);
 u16  func_8017A620(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -692,7 +692,7 @@ void func_80158E20(void);
 void func_80158E50(void);
 u8   func_8014D978(void);
 u8   func_8014DAEC(void);
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 /* @behavior draws the submitted text at the given signed coordinates with the
  * justification argument and the string passed as the last argument; the body
@@ -703,8 +703,8 @@ u32  func_8014D8D4(u8 arg0);
 u8   checkBattlerInactiveFlag4000(u8 arg0);
 s32  testFlag400WhenEligible(u8 arg0);
 u8   func_800A9304(u8 arg0);
-u8   func_800A94A8(void);
-u8   func_800A955C(void);
+u8   pickRandomLocalId(void);
+u8   pickRandomEnemyId(void);
 void stateClearStatusBits(u32 arg0, u32 arg1);
 s16  mathSumElementResistance(u8 battler_index, u16 element_mask);
 u8   func_800A3DF8(u32 arg0, u32 arg1);
@@ -736,7 +736,7 @@ u8   func_800A8F58(void);
  * the first parameter is the zero-extended battle byte D_80146384. */
 void func_800A9820(u8 arg0);
 /* Shared front-end startup helper run by this target's battle hook
- * requestFrontSelectorState1 (and by the sibling scenario, ui and
+ * requestFrontSelector (and by the sibling scenario, ui and
  * world targets); the sibling targets declare the same prototype. */
 void func_8015C088(void);
 /* Frontend cue dispatcher reached from startScratchWorkTransform with the
@@ -771,10 +771,10 @@ void initDeferredBattlerCountdown(u32 arg0);
 u32  func_801502D0(u32 arg0);
 void func_801501E4(void* arg0, u32 arg1, u32 arg2);
 void func_80150098(s16 arg0, s16 arg1, u32 arg2, void* arg3);
-u32  func_801E590C(u32 arg0, u32 arg1);
+u32  claimFreeActionSlot(u32 arg0, u32 arg1);
 void copySelectedWorkQueued(void);
 void submitRolledEffectAdvance(void);
-u8   func_801E2E30(void);
+u8   pickWeightedLocalSlot(void);
 s16  func_8015477C(s32 arg0, s32 arg1);
 
 void setupAllLocalWork(void);
@@ -786,12 +786,12 @@ void storeLocalReady2Result(void);
 void resetScratchWorkRecord(void);
 void forwardSelectedPresentationOffset(void);
 void forwardSelectedEffectId(void);
-void resetReadyAdvanceByte1(void);
+void advanceLocalReadyState(void);
 void callNextLocalHandler(void);
 void armScratchTimerPair(void);
 void callLocalSubmitRolled(void);
 void copyScratchLocalWork(void);
-void waitReadyAdvanceSubstate3(void);
+void advanceSubstateAndForward(void);
 extern Battle03Handler D_801EB1E0[]; /* @source 0x801EB1E0 @kind unknown */
 
 void dispatchLocalSubstate3Table(void);
@@ -809,7 +809,7 @@ void dispatchDefaultClassTable(void);
 void dispatchEnemyModeHandlers(void);
 void stateEnemyTargetPublish(u8 arg0);
 void pickTargetStoreGlobal(u8 arg0);
-void initUiBundleMode1(u8 arg0);
+void setupUiBundleSlot(u8 arg0);
 u8   resolveKindResultMode(void);
 void statePendingPairsExcept(void);
 void initUiBundleSlot2(u8 arg0);
@@ -843,7 +843,7 @@ void drawDecimalGlyphRun(s16 arg0, s16 arg1, u8 arg2, u16 arg3);
  * renderRollDigitRun) sign-extend it in the original binary (`lh`) and the callee
  * stores only its low half, so the declaration stays signed to reproduce that
  * caller-side extension. */
-void renderDecimalGlyphRun8(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
+void renderDecimalDigits(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
 extern s8  D_80144952; /* @source 0x80144952 @kind unknown */
 extern u16 D_80033A08[]; /* @source 0x80033A08 @kind table */
 extern u16 D_801EAD30[]; /* @source 0x801EAD30 @kind table */
@@ -880,7 +880,7 @@ extern s8  D_801EAEA4; /* @source 0x801EAEA4 @kind unknown */
 extern s8  D_801EAEA6; /* @source 0x801EAEA6 @kind unknown */
 extern u8  D_801EAF27[]; /* @source 0x801EAF27 @kind unknown */
 /* @source 0x801EAF2C @kind unknown — 4-byte texture-window rows {u, v, du, dv}
- * that renderSpritePrimFt4 selects with the low byte of its arg2; the row is
+ * that renderSpriteQuad selects with the low byte of its arg2; the row is
  * reached once per field at the byte displacements +0x2c..+0x2f of the same
  * base, and the four rows of this overlay's table hold the signed texel offsets
  * {0x34, 0xf4, 4, 4}, {0x37, 0xf4, 0xfc, 4}, {0x34, 0xf7, 4, 0xfc} and
@@ -917,18 +917,18 @@ u32  resolveDamageNegation(s16 arg0, u32 arg1, u32 arg2);
 u32  computeAverageLocalValue(void);
 u32  applyDamageVarianceModifiers(u32 arg0, u8 arg1, s32 arg2);
 s32  resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask);
-u32  func_801DCAD8(u8 arg0, u8 arg1, s8 arg2);
+u32  mathBaseDamageAmount(u8 arg0, u8 arg1, s8 arg2);
 u32  resolveEnemyTargetDamage(s16 arg0, u8 arg1, u8 arg2);
 s16  stateResolvedDamageTarget(u8 attacker, u8 target);
 void copyLocalTemplates(void);
 void clearBattlerActionFlags(u8 arg0);
 void consumePendingGroupQueue(void);
-void transformFirstPointPair(s32 arg0);
-void rotateSecondPointPair(s32 arg0);
+void transformMotionPair(s32 arg0);
+void transformPositionPair(s32 arg0);
 u8   checkLocalQueuedBranch(void);
 void submitCurrentWorkEffect(u32 arg0);
 void copyCurrentVisibleTemplate(u32 arg0);
-void submitPositionalEffectBit80(u32 arg0);
+void submitMaskedEffect(u32 arg0);
 void copyCurrentBattlerQueued(void);
 void advanceOscillatorByte(void);
 u8   advanceCounterStorePacked(u32 arg0, u32 arg1);
@@ -938,8 +938,8 @@ void advanceRankedLocalCounter(u32 arg0);
 void clearPendingBit(u32 arg0);
 void copyActiveBattlerRecords(void);
 void overwriteEventSlot(u32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u32 arg5);
-void stubHandlerE690(void);
-void stubHandlerE7fc(void);
+void noopHandler(void);
+void noopHandler2(void);
 void deactivateBattleDispatchSlots(void);
 u8   queuedSlotKindAbsent(s8 arg0);
 void pushUiRingTriple(s8 arg0, s8 arg1, u32 arg2);
@@ -949,16 +949,16 @@ void queueActiveBattlerSnapshots(void);
 u8   allLocalRecordsReady(void);
 void selectLocalCleanupSubstate(void);
 void rebuildLocalBandsField(void);
-void stateScratchGlobalBit4(void);
+void stateResetLocalGated(void);
 void resetLocalWorkState(void);
 u8   enemyReadyOrHelper2(void);
 u8   checkEnemyQueuedPredicate(void);
 void stateDeriveScriptFlag(u32 arg0);
 void setupEnemyCueLoader(void);
-void stateEnemyScratchBit4(void);
+void stateResetEnemyGated(void);
 void initializeFlippedWorkDecay(void);
 void collectRandomEnemyEntries(void);
-void submitEffectUnlessNeg1(u16 arg0);
+void submitEffectUnlessUnset(u16 arg0);
 void countdownWorkByte9Submit(void);
 void decrementWorkByte9Submit(void);
 void applyGravityOrReset(void);
@@ -966,7 +966,7 @@ void accumulateEnemyHalfwordsReset(void);
 void resetEnemyScratchState(void);
 void raiseBit80AllocSlot(void);
 void clearQueuedSlotBytes(void);
-void requestFrontSelectorState1(void);
+void requestFrontSelector(void);
 void enterFrontendMode(void);
 void resetAllQueuedSlots(void);
 void renderRollDigitRun(u8 arg0);
@@ -977,7 +977,7 @@ void computePanelRatioByte(void);
 void renderPanelActivateTask(void);
 void queueModeDependentEvent(void);
 void queueScriptEvent(u32 arg0, u32 arg1);
-void drawIconStrip24x8(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
+void renderIconCell(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
 void drawFullscreenFadeTile(void);
 void drawScratchColorTile(s16 arg0, s16 arg1, s32 arg2);
 void drawSpriteAbrHalf(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u8 arg5,
@@ -985,7 +985,7 @@ void drawSpriteAbrHalf(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u8 arg5,
 void drawSpriteAbrFull(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u8 arg5,
                    u8 arg6);
 void renderSpritePrim8X8(u16 arg0, u16 arg1, u8 arg2, u8 arg3, u8 arg4);
-void renderSpritePrimFt4(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
+void renderSpriteQuad(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
 u8   pickRandomUnblockedId(u8 arg0);
 u8   selectEnemyResultByte(u8 arg0);
 u8   pickLowestEnemyId(void);
@@ -993,14 +993,14 @@ u8   pickTargetByMode(u8 arg0);
 u8   pickLowestLocalSlot(void);
 u8   enemyReadyOrHelper1(void);
 u8   pickTargetOrFf(u8 arg0);
-void dispatchPresentationState1(void);
-void dispatchPresentationByte3(void);
+void dispatchFrontScriptTable(void);
+void dispatchMotionTable(void);
 extern Battle03Handler D_801EB454[]; /* @source 0x801EB454 @kind unknown */
 
 void dispatchResultSubstateTable(void);
 void callSlotByte5Short(void);
 void runQueuedSlotHandlers(void);
-void dispatchByte1FiveTable(void);
+void callGroupPhaseHandler(void);
 void dispatchPreviewResult(void);
 void callStateByte2Table(void);
 void stateClampPanelState(void);

@@ -38,7 +38,7 @@ segments:
     - func_801EED18
   - - 844
     - asm
-    - func_801EEF4C
+    - decrementRaiseTargetZero2
   - - 948
     - asm
     - func_801EEFB4
@@ -48,26 +48,26 @@ segments:
     - '@source: src/bof3/bmagic/magic22303DispatchTables.c'
   - - 1104
     - c
-    - dispatchQuadByte0Set
-    - '@source: src/bof3/bmagic/dispatchQuadByte0Set.c'
+    - dispatchStepDrawRecord
+    - '@source: src/bof3/bmagic/dispatchStepDrawRecord3.c'
     - '@behavior: Overlay work step reached as entry 0 of the nine-word handler run at 0x801EFC2C: reads the scratchpad work-object pointer cell at 0x1F800044, calls the handler pointer at work byte 2 of the table based at 0x801EFC30, then re-reads the cell and, when work byte 0 is set, calls the fullscreen quad drawer at 0x801EF1E8. Takes no arguments and returns nothing.'
   - - 1208
     - c
-    - clearByte9AndAdvance
-    - '@source: src/bof3/bmagic/clearByte9AndAdvance.c'
+    - stateSeedStepAdvance
+    - '@source: src/bof3/bmagic/stateSeedStepAdvance.c'
   - - 1272
     - c
-    - incrementByte9Advance2
-    - '@source: src/bof3/bmagic/incrementByte9Advance2.c'
+    - stateIncrementStepAdvance
+    - '@source: src/bof3/bmagic/stateIncrementStepAdvance9.c'
     - '@behavior: Per-frame overlay work-step handler reached as entry 2 of the nine-word handler run at 0x801EFC2C: advances work-object byte 9 through the scratchpad pointer cell at 0x1F800044 and, when the stored byte equals 0x10, re-reads the cell and increments work-object byte 2, with no frame, arguments or return value.'
   - - 1352
     - c
-    - incrementByteBLow
-    - '@source: src/bof3/bmagic/incrementByteBLow.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex5.c'
     - '@behavior: Battle work step reached as word 3 of the nine-word handler table based at 0x801EFC2C that increments the scratchpad work object''s byte 2 when byte 0xB of the shared record at 0x801EB4E0 is below two, with no frame, arguments or return value.'
   - - 1420
     - asm
-    - func_801EF18C
+    - stateCountdownGlobalStep
   - - 1512
     - c
     - renderFullscreenVerticesMirrored
@@ -96,13 +96,13 @@ segments:
     - renderTexturedQuadPacket
   - - 3960
     - c
-    - reserveFirstFreeRecord
-    - '@source: src/bof3/bmagic/reserveFirstFreeRecord11.c'
+    - resourceClaimFreeRecord
+    - '@source: src/bof3/bmagic/resourceClaimFreeRecord4.c'
     - '@behavior: Reserves the first free record among 64 records of stride 0x78 in the pool at 0x801EFC60, sets that record''s flags bit 0 and returns its index, or returns 0xFF when every record is occupied.'
   - - 4060
     - c
-    - stateWorkBytes0Through4
-    - '@source: src/bof3/bmagic/stateWorkBytes0Through4.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead17.c'
   - - 4140
     - textbin
     - workByte1HandlerTable

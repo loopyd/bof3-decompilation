@@ -4,7 +4,7 @@
  * with its own `lui` before each of the three reads, so the source keeps the
  * named symbol form rather than SPAD_PTR_SLOT, whose bare constant address is
  * hoisted once into a base register. The exact sibling
- * dropFrontSelectionBack2
+ * stateDropSelectionBack
  * binds the same cell the same way.
  * @source 0x1F800044 @kind data
  */
@@ -16,11 +16,11 @@ extern u8* D_1F800044;
  * the two layer bases at 0x80181BAC/0x80181BB0 and 0x80181BBC/0x80181BC0, and
  * clears work byte 0x2B when a layer sits in front. Its Splat row is a `c` row
  * of this payload, lifted as
- * claimWorkTwoLayer;
+ * claimLayerProbe;
  * the original calls it through a plain `jal` with nothing set up in the
  * argument registers and reads no result from $v0. The exact PLP016 sibling
  * calls the same routine at its own overlay-local address 0x801D0444. */
-void claimWorkTwoLayer(
+void claimLayerProbe(
     void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The ui
@@ -35,7 +35,7 @@ u32 func_8014D8D4(u8 arg0);
  *           handler run based at 0x801D0AA8, the word at 0x801D0AA8 inside this
  *           payload's thirty-word code-pointer run at 0x801D0A54, so it is the
  *           handler the byte-3 dispatcher
- *           dispatchByte3Table0aa8 selects while the
+ *           dispatchWorkStep7 selects while the
  *           work record's dispatch byte 3 reads zero, and it advances that byte
  *           to 1, the step-1 entry
  *           selectSequenceReadyWork.
@@ -67,7 +67,7 @@ u32 func_8014D8D4(u8 arg0);
  */
 void refreshSelectSequence(
     void) {
-  claimWorkTwoLayer();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xA] = 0xB;
   D_1F800044[3] = 1;

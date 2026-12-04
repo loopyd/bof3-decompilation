@@ -32,10 +32,10 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 2. It loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay handler run based at 0x801D02F4 with no arguments, discarding any result, and it does not bound the index before the scaled table load. It reads no other state and writes none. The pointer-cell load precedes frame creation, the 0x18-byte frame only keeps the return address at 0x10 across the indirect call, and the slot after the index byte and the slot after the table load stay nops. No jal in this payload targets the body; its address appears once, as the word 0x801CE404 at 0x801D034C, entry 22 of the run, which is also the base the sibling halfword dispatcher callWorkTable034 indexes, so that dispatcher reaches the body as its entry 0 while the overlays enter the body itself from outside the payload. It takes no arguments and returns no value.'
   - - 72
     - asm
-    - func_801CE448
+    - chooseScanSignChosen
   - - 552
     - asm
-    - func_801CE628
+    - requestRouteResource
   - - 812
     - c
     - callWorkTable0300
@@ -43,22 +43,22 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 2 from the interior base 0x801D0300, entry 3 of the twenty-eight-word handler run at 0x801D02F4. It loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of the run based at 0x801D0300 with no arguments, discarding any result, and it does not bound the index before the scaled table load. It reads no other state and writes none. The pointer-cell load precedes frame creation, the 0x18-byte frame only keeps the return address at 0x10 across the indirect call, and the slot after the index byte and the slot after the table load stay nops. No jal in this payload names the body; its address appears once, as the word 0x801CE72C at 0x801D0358, entry 25 of the run and index 22 of the run based at 0x801D0300, and the sibling halfword dispatcher callWorkHalfword2Table0358 indexes that interior word with the work halfword at offset 0x2C, so that dispatcher reaches the body as its entry 0 while the overlays enter the body itself from outside the payload. It takes no arguments and returns no value.'
   - - 880
     - asm
-    - func_801CE770
+    - routeSampleProbeSequence
   - - 1684
     - asm
-    - func_801CEA94
+    - markAnimationBitExpires
   - - 2096
     - asm
-    - func_801CEC30
+    - stepClearReportsDone
   - - 2332
     - asm
-    - func_801CED1C
+    - claimMapCellRecord
   - - 2836
     - asm
-    - func_801CEF14
+    - claimRecordDistance
   - - 3064
     - asm
-    - func_801CEFF8
+    - checkProjectedMapCode
   - - 3372
     - c
     - callWorkTable030
@@ -66,10 +66,10 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 2 from the interior base 0x801D030C, entry 6 of the twenty-eight-word handler run at 0x801D02F4. It loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of the run based at 0x801D030C with no arguments, discarding any result, and it does not bound the index before the scaled table load. It reads no other state and writes none. The pointer-cell load precedes frame creation, the 0x18-byte frame only keeps the return address at 0x10 across the indirect call, and the slot after the index byte and the slot after the table load stay nops. No jal in this payload names the body; its address appears once, as the word 0x801CF12C at 0x801D0350, entry 23 of the run and index 17 of the run based at 0x801D030C, so the byte-2 dispatch reaches the body itself as its own table entry while the overlays enter the body from outside the payload. The 68-byte span is byte-equal to this payload own 0x801CE404 dispatcher in sixteen of seventeen words, the low half of the scaled table load being the only difference. It takes no arguments and returns no value.'
   - - 3440
     - asm
-    - func_801CF170
+    - pickNearerSignChosen
   - - 3644
     - asm
-    - func_801CF23C
+    - selectArrivalRouteReached
   - - 3896
     - c
     - callWorkTable0318
@@ -83,7 +83,7 @@ segments:
     - c
     - probeNeighbourCueSign
     - '@source: src/bof3/plchar/probeNeighbourCueSign.c'
-    - '@behavior: Overlay step reached through the code-pointer word 0x801CF3C0 at 0x801D0320, entry 11 of this overlay handler run at 0x801D02F4 and index 0 of the run based at 0x801D0320 that the byte-3 dispatcher callWorkTable0320 indexes from that base with work byte 3 scaled by four. It settles the work record byte 8, the index the payload probe checkAgainstMapProjected uses to pick the two-word neighbour offset it adds to record words 0x34 and 0x38: when that byte reads even it stores byte 8 minus one masked to three bits, calls the probe, and only while the probe answer reads zero stores byte 8 plus two masked the same way, calls the probe again, and only while that answer reads zero stores that value minus two, restoring the minus-one candidate. It then queues the cue taken from record unsigned halfword 0x2C plus 0x100 through func_8015DF18, selects the shared work sequence ((record byte 8 - 1) / 2 + 0x42) truncated to a byte through func_8014D8D4, clears the step-sign byte 0x0B and the front-end record selection byte 6, arms the countdown byte 0x0A with 8 and sets dispatch byte 3 to 1. No jal in this payload names it, it takes no arguments and returns nothing, and the 0x18-byte frame only keeps the return address at 0x10 across its four calls.'
+    - '@behavior: Overlay step reached through the code-pointer word 0x801CF3C0 at 0x801D0320, entry 11 of this overlay handler run at 0x801D02F4 and index 0 of the run based at 0x801D0320 that the byte-3 dispatcher callWorkTable0320 indexes from that base with work byte 3 scaled by four. It settles the work record byte 8, the index the payload probe checkProjectedMapCodes uses to pick the two-word neighbour offset it adds to record words 0x34 and 0x38: when that byte reads even it stores byte 8 minus one masked to three bits, calls the probe, and only while the probe answer reads zero stores byte 8 plus two masked the same way, calls the probe again, and only while that answer reads zero stores that value minus two, restoring the minus-one candidate. It then queues the cue taken from record unsigned halfword 0x2C plus 0x100 through func_8015DF18, selects the shared work sequence ((record byte 8 - 1) / 2 + 0x42) truncated to a byte through func_8014D8D4, clears the step-sign byte 0x0B and the front-end record selection byte 6, arms the countdown byte 0x0A with 8 and sets dispatch byte 3 to 1. No jal in this payload names it, it takes no arguments and returns nothing, and the 0x18-byte frame only keeps the return address at 0x10 across its four calls.'
   - - 4320
     - c
     - tickFoundSearchMark
@@ -94,21 +94,21 @@ segments:
     - func_801CF71C
   - - 5196
     - c
-    - requestResourceHelperAdvance
-    - '@source: src/bof3/plchar/requestResourceHelperAdvance.c'
+    - requestResourceHelperReady
+    - '@source: src/bof3/plchar/requestResourceHelperReady2.c'
     - '@behavior: Overlay step reached through the code-pointer word 0x801CF84C at 0x801D032C, entry 14 of this overlay''s twenty-eight-word handler run at 0x801D02F4 that the byte-3 dispatcher callWorkTable0320 indexes from its base word 0x801D0320 with work-record byte 3 scaled by four, so the body runs as that dispatcher''s step 3; no jal in this payload names it, so it is reached through the run alone. It calls the shared readiness helper func_8014DAEC and keeps only that helper''s returned byte as a ready test, so while the helper reports not ready the handler writes nothing. Once ready it passes the work record''s unsigned byte 8 to the shared main-executable resource request helper func_8014D6B8, then re-loads the scratchpad pointer cell 0x1F800044 and advances the record''s unsigned byte 3, the work-step index, by one, so the next dispatch reaches the word 0x801CF8AC at 0x801D0330. Takes no arguments and returns nothing, reads or writes no other state, and the 0x18-byte frame only keeps the return address at 0x10 across its two calls. The roles of record byte 8 and of the requested resource are not established here, so the name describes the effect.'
   - - 5292
     - c
-    - dropEndSelectionBack2
-    - '@source: src/bof3/plchar/dropEndSelectionBack2.c'
+    - stateDropSelectionBack
+    - '@source: src/bof3/plchar/stateDropSelectionBack3.c'
     - '@behavior: Drops the front-end record selection the scratchpad work record at the pointer cell 0x1F800044 carries. It reads work byte 6 as the index of the shared 0x74-byte front-end record table at 0x80143FC8 and, when the selected row reads free at row byte 0 or already at row byte 1 value 1 and the shared gate byte 0x80149332 reads zero, stores zero in work byte 6 and then re-loads the pointer cell and steps the work byte 3 dispatch index back by two. Its address is published at the pointer word 0x801D0330 of the code-pointer run based at 0x801D02F4.'
   - - 5440
     - asm
     - func_801CF940
   - - 5964
     - c
-    - claimStoreDistanceFront
-    - '@source: src/bof3/plchar/claimStoreDistanceFront.c'
+    - claimRecordDistanceMarked
+    - '@source: src/bof3/plchar/claimRecordDistanceMarked3.c'
     - '@behavior: Claims one free front-end record and seeds it from a caller-supplied position pair. It asks the shared main-executable allocator func_8019601C for a row index, masks the answer to a byte and, unless that byte is 0xFF, scales it by the 0x74-byte row stride and seeds the row of the shared front-end record table at 0x80143FC8: row byte 0 takes the occupancy flag 1, row byte 5 takes the handler selector 0x34, row byte 1 takes the caller state byte, row word 0x34 takes the first coordinate shifted left 16 and row word 0x38 takes the second the same way, so the pair lands in signed 16.16 form. It then re-reads row word 0x34 and passes it with the shifted second coordinate to the shared distance helper func_8015477C, stores that answer plus 0x200 in row halfword 0x3E, and writes 1 into row byte 0x0B, while a full table leaves every row untouched. No jal in this payload and no word of its twenty-eight-word code-pointer run at 0x801D02F4 holds 0x801CFB4C, so the body is an overlay entry reached from outside every extracted payload and its three argument roles stay structural. The roles of row byte 0x0B, of the plus 0x200 bias and of the caller state byte are not established, so the name describes the effect.'
   - - 6200
     - c
@@ -129,8 +129,8 @@ segments:
     - '@behavior: Overlay step reached from outside this payload at the pointer word 0x801D033C of the twenty-eight-word code-pointer run based at 0x801D02F4, index 2 of the run based at 0x801D0334 that callWorkTable0334 indexes from work byte 3. It reads work byte 0x0B of the record published at the scratchpad pointer cell 0x1F800044 as the index of the shared 0x74-byte front-end record table at 0x80143FC8 and, when the selected row reads free at row byte 0 or already at row byte 1 value 1 and the shared gate byte 0x80149332 reads zero, clears the state byte 0x12B of the record published at 0x80146250, and both paths then run the shared no-argument update helper func_8014D978.'
   - - 6828
     - c
-    - checkAgainstMapProjected
-    - '@source: src/bof3/plchar/checkAgainstMapProjected.c'
+    - checkProjectedMapCodes
+    - '@source: src/bof3/plchar/checkProjectedMapCodes3.c'
     - '@behavior: Step test of the front-end work object read through the scratchpad pointer cell 0x1F800044, run by this payload step handler 0x801CF3C0 with work byte 8 moved one back and again with it moved two forward. It projects the work position by adding the doubled movement offsets of 0x80181B94 and 0x80181B98 selected by the work route byte 0x08 to the work words 0x34 and 0x38, and hands that pair to the slot search func_801BDE14 at range 0, so the answer starts at one when the search reports any slot rather than -1. The no-argument test func_801B5AE4 raises that answer to one again when it reports anything other than -1. The body then probes the map code of the projected cell through func_80166CB0 and raises the answer to one when a code reads 0xF0, 0xF1, 0xF4, 0xF6 or 0xF7: the projected cell always, the cell one column further whenever the low half of the first projected word is nonzero, and the cell one row further whenever the low half of the second projected word is nonzero. It returns that answer as an unsigned byte and takes no arguments.'
   - - 7248
     - c

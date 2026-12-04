@@ -9,6 +9,7 @@ load_address = 0x801F2C00
 
 sources = []
 support_sources = [
+    "src/bof3/support/world04_area165_13_symbols.c",
     "src/bof3/support/area165_13_psyq.c",
     "src/bof3/world/area16513DispatchTables.c",
     "src/bof3/world/queryRowResetFields.c",

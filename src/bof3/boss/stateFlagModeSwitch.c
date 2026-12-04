@@ -17,7 +17,7 @@ void initModeTuple520(void); /* @source 0x801DDF00 */
  * this overlay at 0x800C19F4 materializes this function's address and stores it
  * into the shared battle hook slot 0x801463A4, beside
  * noopHandler7 into 0x801463A8 and
- * zeroResult into 0x801463AC; no jal in this payload
+ * noopStub into 0x801463AC; no jal in this payload
  * reaches it, so the main program calls it through that slot, and the installer
  * published by publishLateHooks later replaces the same
  * three slots with the 0x26 mode-transition handler. Its body is the same shape

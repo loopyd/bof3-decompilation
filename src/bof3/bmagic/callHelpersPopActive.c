@@ -30,7 +30,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * File-local prototypes: this overlay's three draw helpers. None of them pops
  * the matrix it draws under, so the pop stays in this dispatcher.
  */
-void func_801EF9F4(void);
+void renderWorkObjectMatrix(void);
 void func_801EFAA4(void);
 void func_801F0054(void);
 
@@ -59,7 +59,7 @@ void callHelpersPopActive(
   handlers = D_801EEC10;
   handlers.handlers[g_battle_work[2]]();
   if ((g_battle_work[0] & 1u) && (g_battle_work[2] != 0u)) {
-    func_801EF9F4();
+    renderWorkObjectMatrix();
     func_801EFAA4();
     func_801F0054();
     PopMatrix();

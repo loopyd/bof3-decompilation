@@ -16,7 +16,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * setupBattleWorkRecordBossBoss02213_800C1ABC declares the same one-argument
  * prototypes for both: 0x8014DD3C applies a main lookup record and 0x8014D6B8
  * requests a resource id. */
-extern void func_8014DD3C(s32 entry);   /* @source 0x8014DD3C */
+extern void applyMainLookupRecord(s32 entry);   /* @source 0x8014DD3C */
 extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
 
 /* Shared two-argument distance helper of the main executable; it measures the
@@ -37,7 +37,7 @@ extern s16 func_8015477C(s32 x, s32 z); /* @source 0x8015477C */
  *           It clears the work record published through the scratchpad pointer
  *           cell 0x1F800044 at bytes 0x24, 0x2A and 0x48, sets the same
  *           record's byte 0x29 to 5, applies main lookup record 0x15C through
- *           func_8014DD3C and requests resource 6 through func_8014D6B8. Each
+ *           applyMainLookupRecord and requests resource 6 through func_8014D6B8. Each
  *           clear and the byte 0x29 store re-reads the cell, since a store
  *           through the loaded pointer may alias it; the 5 constant is loaded
  *           into $v0 before the first call and that store fills the call's
@@ -73,7 +73,7 @@ void stateApplyCopyDistance(
   boss028CurrentRecordState[0x2A] = 0;
   boss028CurrentRecordState[0x48] = 0;
   boss028CurrentRecordState[0x29] = 5;
-  func_8014DD3C(0x15C);
+  applyMainLookupRecord(0x15C);
   func_8014D6B8(6);
   record = D_801EB4E0;
   work = boss028CurrentRecordState;

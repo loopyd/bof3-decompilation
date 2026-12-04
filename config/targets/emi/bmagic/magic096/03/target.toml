@@ -9,13 +9,14 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/workMatchesTableEntry.c",
-    "src/bof3/bmagic/callWorkByte1Handler24.c",
-    "src/bof3/bmagic/decrementWorkAdvanceZero.c",
-    "src/bof3/bmagic/decrementByteAdvanceZero2.c",
-    "src/bof3/bmagic/renderSevenNineRim.c",
-    "src/bof3/bmagic/renderEightStepRing.c",
+    "src/bof3/bmagic/dispatchWorkStep26.c",
+    "src/bof3/bmagic/decrementCountdownAdvanceStep.c",
+    "src/bof3/bmagic/stateCountdownExpireAdvance3.c",
+    "src/bof3/bmagic/renderScaledRadiusFan.c",
+    "src/bof3/bmagic/renderScaledRadiiRing.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic096_03_symbols.c",
     "src/bof3/support/magic096_03_psyq.c",
     "src/bof3/bmagic/magic09603DispatchTables.c",
 ]

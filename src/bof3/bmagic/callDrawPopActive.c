@@ -8,7 +8,7 @@ extern void func_800AF764(void);
 /* @source 0x801EF1B0 */
 extern void installWorkTransform(void);
 /* @source 0x801EF8F0 */
-extern void func_801EF8F0(s32, s32, s32);
+extern void renderJitteredQuadRibbon(s32, s32, s32);
 
 /* @source 0x801EF264
  * @behavior Call the handler indexed by work byte 2 in the table at
@@ -27,7 +27,7 @@ void callDrawPopActive(void) {
     func_800AF764();
     if (g_battle_work[2] != 0) {
         installWorkTransform();
-        func_801EF8F0(0x60, 0x20, 7);
+        renderJitteredQuadRibbon(0x60, 0x20, 7);
         PopMatrix();
     }
 }

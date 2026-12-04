@@ -6,7 +6,7 @@
  * slot. Both live in the main executable, outside every EMI payload, and no
  * word of this payload names them. */
 extern void func_8017A954(void *prim); /* @source 0x8017A954 */
-extern void func_8014E5A0(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
 extern u8 *g_PrimCursor; /* @source 0x8014598C @kind bss */
@@ -22,7 +22,7 @@ extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
  *           (x - 4, y - 4) and (x + 4, y - 4) as the six halfwords at offsets
  *           0x08 to 0x12, writes 0 to the tint bytes at offsets 0x04 and 0x06
  *           with the green byte at 0x05, then appends the 0x14-byte packet
- *           through func_8014E5A0 with size class 1. A nonzero third byte
+ *           through appendRenderPrim with size class 1. A nonzero third byte
  *           forces the green byte to the full 0xFF; a zero third byte takes
  *           bits 1 and 2 of the shared frame counter 0x80143E6C, scaled by 32
  *           and offset by 0x3F, inverted while bit 3 of that counter is clear,
@@ -59,5 +59,5 @@ void renderMarkerTriangle2(s32 x, s16 y, u8 selected) {
   *(u8 *)(prim + 4) = 0;
   *(u8 *)(prim + 5) = color;
   *(u8 *)(prim + 6) = 0;
-  func_8014E5A0(1, 0x14);
+  appendRenderPrim(1, 0x14);
 }

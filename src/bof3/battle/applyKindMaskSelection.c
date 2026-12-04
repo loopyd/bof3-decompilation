@@ -18,6 +18,6 @@ void applyKindMaskSelection(void) {
   arg0 = D_80146374;
   mask = D_801CA71C[index].mask & 0x1FFu;
   arg1 = D_80146394;
-  result = func_801DC044(arg0, arg1, mask);
+  result = resolveBattlerDamageAmount(arg0, arg1, mask);
   D_8014639C.record[2] = result;
 }

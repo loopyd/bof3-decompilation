@@ -28,7 +28,7 @@ typedef struct {
  * byte is the left texture column and that byte plus 4 the right one, while the
  * entry's high nibble becomes clut bits 0-5 above the 0x7800 base. The local
  * GetGraphType probe is kept as the original wrote it, and the finished
- * primitive is handed to func_8014E5A0 at 0x28 bytes. Takes a width and a
+ * primitive is handed to appendRenderPrim at 0x28 bytes. Takes a width and a
  * palette index and returns nothing.
  * @status exact
  * @match 100.00
@@ -70,5 +70,5 @@ void emitMeterBarPalette(s32 width, s32 palette) {
   prim->b0 = 0x80;
   prim->v2 = prim->v0 + 8;
   prim->v3 = prim->v2;
-  func_8014E5A0(2, 0x28);
+  appendRenderPrim(2, 0x28);
 }

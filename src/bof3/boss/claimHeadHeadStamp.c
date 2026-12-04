@@ -5,7 +5,7 @@
  * index of the entry it claimed in its low byte, or 0xFF when the pool holds no
  * free entry. This body never tests that failure code, so the declaration keeps
  * the raw argument order and the full returned word. */
-u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared 0x74-byte work head at 0x801EB630 that this body copies into the
  * claimed entry. Only its base and its end (base + 0x70) are used, and the
@@ -37,7 +37,7 @@ typedef struct {
  * @behavior Overlay slot-store helper, reached from
  *           queueSlotRaisePending with both of its
  *           arguments masked to bytes. It claims an action-slot entry through
- *           the main-executable allocator func_801E590C(3, 5) and uses the low
+ *           the main-executable allocator claimFreeActionSlot(3, 5) and uses the low
  *           byte of the returned word as the slot index without testing the
  *           0xFF no-free-entry code. It then scales that index by the 0x78-byte
  *           D_801EC330 stride, copies the 0x74-byte work head at D_801EB630
@@ -46,7 +46,7 @@ typedef struct {
  *           and stamps the entry bytes +0x01 = arg0, +0x02 = 0, +0x05 = 5,
  *           +0x06 = 3, +0x09 = 0 and +0x29 = arg1. Bytes +0x05 and +0x06 repeat
  *           the two allocator arguments in the order every other caller of
- *           func_801E590C in this tree records them (the battle-side
+ *           claimFreeActionSlot in this tree records them (the battle-side
  *           copySelectedWorkToQueuedSlot claims with (0, 0xF) and stamps 0xF at
  *           +0x05, 0 at +0x06), so they are the claimed entry's mode and kind
  *           bytes. The roles of the copied head, of entry byte +0x01 and of the
@@ -63,7 +63,7 @@ void claimHeadHeadStamp(
   u8 slot;
   u32 *dst;
 
-  slot = (u8)func_801E590C(3u, 5u);
+  slot = (u8)claimFreeActionSlot(3u, 5u);
   dst = (u32 *)(D_801EC330 + slot * 0x78);
   *(Boss05516WorkHead *)dst = *(Boss05516WorkHead *)D_801EB630;
   D_801EC336[slot * 0x78] = 3;

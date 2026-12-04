@@ -37,7 +37,7 @@ void drawBattleCommandStrip(u32 arg0) {
   s32 blue;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   offset = (arg0 & 0xFF) << 3;
   x = *(s16*)(D_801EAEE8 + offset);
   palette_offset = ((D_80144952 * 2) + 1) * 32;

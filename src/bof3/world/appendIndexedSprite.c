@@ -25,6 +25,6 @@ u8* appendIndexedSprite(s32 spriteIndex, s32 drawMode, s16 x, s16 y) {
   primitive->h = D_801E2424[(u8)spriteIndex].height;
   primitive->u0 = D_801E2424[(u8)spriteIndex].u;
   primitive->v0 = D_801E2424[(u8)spriteIndex].v;
-  func_8014E5A0((u8)drawMode, 0x14);
+  appendRenderPrim((u8)drawMode, 0x14);
   return (u8*)primitive;
 }

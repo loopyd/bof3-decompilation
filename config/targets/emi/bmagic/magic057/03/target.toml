@@ -8,26 +8,27 @@ splat = "config/targets/emi/bmagic/magic057/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/dispatchWorkByte1Stage.c",
-    "src/bof3/bmagic/dispatchWorkByte2Turn.c",
-    "src/bof3/bmagic/dispatchWorkByte2Stage.c",
+    "src/bof3/bmagic/dispatchWorkStep18.c",
+    "src/bof3/bmagic/func_801EF55C.c",
+    "src/bof3/bmagic/dispatchWorkHandler5.c",
     "src/bof3/bmagic/incrementNegativeOtherwiseDecrement.c",
-    "src/bof3/bmagic/incrementGlobalByteCall.c",
+    "src/bof3/bmagic/incrementGlobalStateFlush.c",
     "src/bof3/bmagic/publishSavedReadinessStage.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/invokeSharedHelper18.c",
-    "src/bof3/bmagic/invokeSharedHelper17.c",
+    "src/bof3/support/bmagic_magic057_03_symbols.c",
+    "src/bof3/bmagic/callSharedRoutine24.c",
+    "src/bof3/bmagic/callSharedRoutine14.c",
     "src/bof3/support/magic057_03_psyq.c",
     "src/bof3/bmagic/stateObjectDecrementedDistance.c",
-    "src/bof3/bmagic/dispatchWorkByte1Shift.c",
+    "src/bof3/bmagic/dispatchWorkStep22.c",
     "src/bof3/bmagic/stateClearEqual.c",
     "src/bof3/bmagic/decrementAdvanceBelow.c",
     "src/bof3/bmagic/stateStageTableIncrement.c",
-    "src/bof3/bmagic/copyWordTripletGlobal.c",
+    "src/bof3/bmagic/stateCopyRecordTriplet3.c",
     "src/bof3/bmagic/copyDecrementedIsEven.c",
     "src/bof3/bmagic/callDispatchCountdownService.c",
-    "src/bof3/bmagic/queueEverySecondWhile.c",
+    "src/bof3/bmagic/stateParitySlotSpawn.c",
     "src/bof3/bmagic/callDownStageTimer.c",
     "src/bof3/bmagic/raiseForwardBattleHelper.c",
 ]

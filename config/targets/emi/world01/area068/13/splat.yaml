@@ -57,7 +57,7 @@ segments:
     - func_801F2E68
   - - 796
     - c
-    - noopOverlayHandler7
+    - noopHandler
   - - 804
     - c
     - stepPadCountersAttempt
@@ -68,19 +68,19 @@ segments:
     - func_801F2F98
   - - 1100
     - c
-    - noopOverlayHandler8
+    - noopHandler2
   - - 1108
     - c
-    - noopOverlayHandler9
+    - noopHandler3
   - - 1116
     - c
-    - noopOverlayHandler10
+    - noopHandler4
   - - 1124
     - c
-    - noopOverlayHandler11
+    - noopHandler5
   - - 1132
     - c
-    - noopOverlayHandler12
+    - noopHandler6
   - - 1140
     - c
     - armRecordedPadMatch
@@ -101,7 +101,7 @@ segments:
     - '@behavior: Overlay state handler at index 17 of the local handler table at 0x801F3FF4 and index 13 of the table at 0x801F4004, both selected with the work record byte at +1: it advances this overlay''s own pan-frame byte D_801F4E10 and, while the truncated new value is below 8, repeats the pan direction cached in D_801F4E14 by the entry handler at 0x801F30B0 - republishing D_80145E90 as both D_80146250 and the scratchpad work cursor at 0x1F800044, stepping the party coordinate pair D_80145EC4/D_80145EC8 by 0x800 in that direction with every direction inverted from that handler, restoring the previously published cursor and arming the record byte at +1 with 0xB, index 11 of the 0x801F4004 table, the pan handler itself. Once the frame byte reaches 8 it instead masks the low twelve bits off both party coordinates, clearing their low bits to a 0x1000 boundary, clears the pad-match counter D_801F4E04 and the frame byte D_801F4E10, and arms that record byte with 0xF, index 15 of the 0x801F4004 table, the pad-count step at 0x801F3538, returning without the pan store. Leaf, no frame.'
   - - 2352
     - c
-    - noopOverlayHandler13
+    - noopHandler7
   - - 2360
     - c
     - incrementPadMatchCount
@@ -124,7 +124,7 @@ segments:
     - '@behavior: Counts the overlay gate byte 0x801F4E00 down by one, writes the truncated byte back, then selects the state byte at +1 of the work record at the scratchpad pointer cell 0x1F800044: 0x14 when the countdown reaches zero (and clears the gate byte), 0x10 when the shared pad halfword 0x80145AA8 reads 0x40 while advancing the overlay counter 0x801F4E04 by one and clearing 0x801F4E0C, and 0x11 otherwise. Leaf, no frame.'
   - - 2908
     - c
-    - noopOverlayHandler14
+    - noopHandler8
   - - 2916
     - c
     - armLiveWithinRecorded
@@ -153,10 +153,10 @@ segments:
     - '@behavior: Publishes the shared status halfword 0x801490A8 and the shared mode index byte 0x801D4285: while the gate byte 0x801490C7 is nonzero it stores 0x84 into the status and 6 into the mode index; otherwise it takes the main-executable lookup 0x80166438 of index 1 and stores 0x83 into the status and 6 into the mode index when that byte is below 0xF, or 0x82 into the status alone when it is 0xF or above. The 0x18-byte frame only keeps $ra across the lookup call.'
   - - 3376
     - c
-    - stateHandler3Gate
+    - setHandlerIndex3Gate
   - - 3424
     - c
-    - stateHandler5Gate
+    - setHandlerIndex5Gate
   - - 3472
     - c
     - stateStatus84ModeGate
@@ -198,8 +198,8 @@ segments:
     - '@behavior: Overlay step dispatch through the byte-4 handler table at 0x801F4DE4, whose index 0 names the phase armer at 0x801F3C70 and index 1 the phase mover at 0x801F3CB0: reads the work record published at the scratchpad pointer cell 0x1F800044, takes its byte at 0x04 as the table index, scales that byte by four and calls the resulting table entry with no arguments, reaching the handler only through the indexed pointer word. Keeps a 0x18 frame to hold $ra across that call, takes no arguments and returns nothing, so the value left in $v0 comes from that callee. The payload publishes this routine itself as entry 4 of the eight-entry step pointer run at 0x801F4D3C.'
   - - 4208
     - c
-    - armConsumeSharedCountdown1
-    - '@source: src/bof3/world/armConsumeSharedCountdown1.c'
+    - armConsumeSharedCountdown2
+    - '@source: src/bof3/world/armConsumeSharedCountdown2.c'
     - '@behavior: Entry handler at index 0 of the byte-4 dispatch table at 0x801F4DE4, whose index 1 names the phase mover at 0x801F3CB0 and which the local dispatcher at 0x801F3C2C selects from with the work record byte at 0x04: it reads the work record published at the scratchpad pointer cell 0x1F800044 once per store without keeping a base in a local, stores 0x10 into the record phase byte at 0x0A and then 1 into that record byte at 0x04, so the next dispatch of the same table reaches the phase mover. Finally it reads the shared work record published at 0x80146250 and subtracts two units from its halfword at 0x122. Takes no arguments, makes no call, keeps no frame and returns nothing; the value left in $v0 is the halfword it just stored as a side effect.'
   - - 4272
     - c
@@ -215,7 +215,7 @@ segments:
     - '@source: src/bof3/world/publishThirdKind1.c'
   - - 4672
     - c
-    - noopOverlayHandler15
+    - noopHandler9
   - - 4680
     - asm
     - func_801F3E48

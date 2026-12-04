@@ -30,46 +30,46 @@ segments:
   subsegments:
   - - 24
     - asm
-    - func_801EEC18
+    - dispatchWorkByte1Matrix
   - - 156
     - c
-    - copyFieldsTwelveDescending
+    - stateSeedActionSlots
   - - 608
     - asm
-    - func_801EEE60
+    - stateCounterSubmitBattler
   - - 868
     - asm
-    - func_801EEF64
+    - stateRampInvokeAdvance
   - - 1020
     - asm
-    - func_801EEFFC
+    - stateCountdownDrawAdvance
   - - 1136
     - asm
-    - func_801EF070
+    - stateReleaseSubmitBattler
   - - 1356
     - asm
-    - func_801EF14C
+    - renderWorkObjectMatrix
   - - 1532
     - asm
-    - func_801EF1FC
+    - renderRingParityQuads
   - - 3076
     - c
     - renderRecedingRingsAlpha
   - - 4572
     - c
-    - renderSixteenEightRim
+    - renderStepDiscFan
   - - 5144
     - asm
-    - func_801F0018
+    - dispatchCountdownMatrix
   - - 5232
     - c
-    - decrementGlobalAdvanceZero
+    - stateGuardedCountdownAdvance
   - - 5336
     - asm
-    - func_801F00D8
+    - stateDrawCountdownRelease
   - - 5420
     - asm
-    - func_801F012C
+    - renderJitterTriangleBands
   - - 6700
     - textbin
     - D_801F062C

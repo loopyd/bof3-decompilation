@@ -36,7 +36,7 @@ extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
  *           address appears in exactly one word of the payload, 0x800C31EC,
  *           the last word of the five-word group 0x800C31DC..0x800C31EC whose
  *           previous word is the exact noop handler
- *           noopHandler98; that word lies inside the record
+ *           noopHandler; that word lies inside the record
  *           template blob the setup sibling func_800C1BB0 publishes into +0xEC
  *           of the overlay work record, and no `jal` or `jalr` in the payload
  *           reaches it, so the main program reaches it through that run rather

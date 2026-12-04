@@ -25,7 +25,7 @@ void drawTrailGouraudRing(s16 arg0) {
 
   SetDrawMode((DR_MODE*)WORLD00_AREA028_PRIMITIVE_PTR, 0, 1,
               GetTPage(0, 2, 0x3C0, 0), 0);
-  func_8014E5A0(3, 0x0C);
+  appendRenderPrim(3, 0x0C);
   func_801AFE18(scratch);
 
   point.vx = D_1F800044->unk_34;
@@ -71,6 +71,6 @@ void drawTrailGouraudRing(s16 arg0) {
     prim->g2 = 0;
     prim->b2 = 0;
 
-    func_8014E5A0(3, 0x1C);
+    appendRenderPrim(3, 0x1C);
   }
 }

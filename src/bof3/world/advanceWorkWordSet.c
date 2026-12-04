@@ -13,7 +13,7 @@ extern u8 D_80146888[];
  * with mode 5 selected. The state byte it arms is the byte the exact
  * same-target siblings
  * stateScratchPadMatches,
- * resetScratchStateMode1 and
+ * stateRearmRecordMode12 and
  * countdownScratchStateMode15 arm, and the byte the
  * dispatchStateByte1Table* siblings dispatch through; 5 is decimal here. The
  * record base 0x80146888 is the shared 0x98-byte work-record table this overlay

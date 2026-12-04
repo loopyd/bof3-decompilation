@@ -18,7 +18,7 @@ extern void func_80196070(void);
 /* @source 0x8019A194 */
 extern u8 func_8019A194(void);
 /* @source 0x8014DD3C */
-extern void func_8014DD3C(u16 entry);
+extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
 /* @source 0x8014D6B8 */
 extern void func_8014D6B8(u32 flag);
 
@@ -60,7 +60,7 @@ void initializeWorkStampMap(void) {
   }
 
   func_8019A194();
-  func_8014DD3C(0x205);
+  applyMainLookupRecord(0x205);
   workRecordCursor1F800044[0x48] = 0;
   FIELD_REF(u8, workRecordCursor1F800044, 0x24u) = 0;
   FIELD_REF(u8, workRecordCursor1F800044, 0x2Au) = 0;

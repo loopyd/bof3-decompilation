@@ -21,5 +21,5 @@ void appendDimTile(void) {
   primitive->y0 = 0;
   primitive->h = 0xf0;
   SetSemiTrans(primitive, 1);
-  func_8014E5A0(2, 0x10);
+  appendRenderPrim(2, 0x10);
 }

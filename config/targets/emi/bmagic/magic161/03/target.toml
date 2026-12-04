@@ -9,18 +9,19 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/stateSeedWorkBattle.c",
-    "src/bof3/bmagic/raiseFlag4InvokeHelper3.c",
+    "src/bof3/bmagic/stateRaiseFlagCall15.c",
     "src/bof3/bmagic/stateClearRecordFlag.c",
-    "src/bof3/bmagic/seedWorkByte9From.c",
-    "src/bof3/bmagic/mathByteBCountdown.c",
-    "src/bof3/bmagic/callWorkByte2Service.c",
-    "src/bof3/bmagic/callReadinessHelpersZero.c",
+    "src/bof3/bmagic/stateSeedWorkReturn4.c",
+    "src/bof3/bmagic/decrementGlobalHelperReady2.c",
+    "src/bof3/bmagic/callWorkStepGuarded3.c",
+    "src/bof3/bmagic/stateReadinessCountdownAdvance.c",
     "src/bof3/bmagic/renderGradedDarkType.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic161_03_symbols.c",
     "src/bof3/bmagic/callHelperDrawRun.c",
-    "src/bof3/bmagic/invokeHelper2.c",
-    "src/bof3/bmagic/dispatchWorkByte1Handler3.c",
+    "src/bof3/bmagic/callSharedRoutine25.c",
+    "src/bof3/bmagic/dispatchWorkStep40.c",
     "src/bof3/bmagic/magic16103DispatchTables.c",
     "src/bof3/support/magic161_03_psyq.c",
 ]

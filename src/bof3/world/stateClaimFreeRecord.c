@@ -25,7 +25,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *           that record's life pair: the same pass subtracts 1 from byte 2 and
  *           0x10 from the halfword at 0x14 on every active record, so the 0x10
  *           and the 0x100 written here expire together after 0x10 frames.
- *           Bytes 0x16 and 0x17 are read by the render pass func_801F53BC,
+ *           Bytes 0x16 and 0x17 are read by the render pass renderConvertedCentreRim,
  *           which that same walk calls with the record pointer, so they stay
  *           described by offset here. The role of byte 1 is not localised by
  *           this payload either.

@@ -89,7 +89,7 @@ segments:
     - '@behavior: Call local helper 0x801F8534, then add the low byte of rand() to work halfword 0x58 modulo 65536 and advance work halfword 0x2C when the low two bits of work halfword 0x5A are clear. Reload the scratchpad work pointer at 0x1F800044, advance work halfword 0x32 by 1 and decrement work halfword 0x5A modulo 65536; when that countdown reaches zero reload it with 0x2D and increment work byte 1 modulo 256. Takes no arguments and returns nothing. The neighbour at 0x801F7164 has the same shape and re-arms 0x5A with 0x96 instead, so only that stored literal separates the two; the local helper''s wider role and the work fields'' meanings remain unknown.'
   - - 2428
     - c
-    - randomByteWorkAdvance
+    - randomByteAdvance2
   - - 2532
     - c
     - randomTickResetFlags
@@ -130,8 +130,8 @@ segments:
     - func_801F79EC
   - - 3740
     - c
-    - stateFlagsZeroRefresh
-    - '@source: src/bof3/scenario/stateFlagsZeroRefresh.c'
+    - stateIdleFlagReset
+    - '@source: src/bof3/scenario/stateIdleFlagReset.c'
     - '@behavior: Overlay-local conditional work-flag reset: calls the table-refresh helper at 0x801F8BF8, which walks the 0x8 entries of the 0x1C-byte-stride record table at 0x800E4800 and leaves a flag word in its return register, masks that result to its low byte and calls the shared work-area reset helper at 0x80196070 only when that low byte is zero; takes no arguments and returns nothing.'
   - - 3792
     - c
@@ -215,8 +215,8 @@ segments:
     - '@behavior: Clears the lead byte of each of the 0x8 entries of the 0x1C-byte-stride record table at 0x800E4800 in a bottom-tested unsigned-byte loop; takes no arguments and returns nothing.'
   - - 7956
     - c
-    - querySharedWorkSlot
-    - '@source: src/bof3/scenario/querySharedWorkSlot.c'
+    - querySharedWorkSlot2
+    - '@source: src/bof3/scenario/querySharedWorkSlot22.c'
     - '@behavior: Work-record claim scan: walks the 0x8 entries of the 0x1C-byte-stride record table at 0x800E4800 with an unsigned byte counter and returns the address of the first entry whose lead byte reads zero, or zero when all 0x8 entries are claimed; reads only each entry lead byte, makes no call and has no frame.'
   - - 8016
     - c
@@ -235,8 +235,8 @@ segments:
     - '@behavior: Overlay per-frame handler: decrements the countdown byte at offset 2 of the object it receives in $a0, advances the object byte at offset 3 by 6 unconditionally, and only when the decremented countdown reads zero re-arms that countdown from the object byte at offset 4 and increments the object state byte at offset 1. It is entry 6 of the sub-run at 0x801FE8E4 of the 51-entry per-frame handler run at 0x801FE894, reads and writes no other memory and makes no call.'
   - - 8472
     - c
-    - tickCountdownAdvanceState
-    - '@source: src/bof3/scenario/tickCountdownAdvanceState.c'
+    - countdownAdvanceHandler
+    - '@source: src/bof3/scenario/countdownAdvanceHandler2.c'
     - '@behavior: Overlay per-frame handler: decrements the countdown byte at offset 2 of the object it receives in $a0; when that byte reaches zero it re-arms it to 0x20 and increments the object state byte at offset 1, otherwise it leaves the decremented byte standing. It is entry 27 of the 51-entry per-frame handler run at 0x801FE894, reads and writes no other memory and makes no call.'
   - - 8524
     - c
@@ -273,7 +273,7 @@ segments:
     - '@behavior: Calls the overlay-local helper at 0x801F9688, then increments unsigned work byte 1 through scratchpad pointer slot 0x44 modulo 256 unless the unsigned halfword at 0x80143F00 equals 2; takes no arguments and returns no value.'
   - - 10856
     - c
-    - callOverlayHelper6
+    - callWorkReset
   - - 10888
     - c
     - renderFadingBlackWhite
@@ -286,7 +286,7 @@ segments:
     - '@behavior: Work-byte-1 dispatcher of this overlay: it reads the work-object pointer through the scratchpad pointer slot at 0x1F800044, takes that object''s unsigned byte at offset 1, scales it by four and invokes that entry of the overlay-local handler-pointer table D_801FE910 with no arguments. D_801FE910 is entry 31 of the 51-entry in-image code-pointer run that begins at 0x801FE894 (0x801FE894 + 31 * 4 = 0x801FE910) and ends before the zero word at 0x801FE960, so the work byte selects one of that run''s entries from index 31 on. The words from that entry to the run''s last are 0x801F98B0, 0x801F98E0, 0x801F995C, 0x801F9A10, 0x801F9AC0, 0x801F9B68, 0x801F9C00, 0x801F9C58, 0x801F9CE0, 0x801F9D30, 0x801F9E00, 0x801F9E50, 0x801F9EC4, 0x801F9F2C, 0x801F9F4C, 0x801F9F6C, 0x801FA294, 0x801FE018, 0x801FE170 and 0x801FE2A0. It reads no other state and writes none: the pointer slot is loaded before the 0x18-byte frame is created, and that frame only keeps ra across the indirect call while the callee''s result in v0 is discarded. The 0x44-byte body is byte-identical to the same overlay''s other work-byte-1 dispatchers apart from the loaded table word, which names a different entry of the same run in the same 0x8000 page: 0x801F6F48 (0x801FE894, entry 0), 0x801F707C (0x801FE8A0, entry 3), 0x801F7928 (0x801FE8D0, entry 15), callByte1RunHandler4 (0x801FE908, entry 29) and callByte1RunHandler6 (0x801FE938, entry 41). No word inside this overlay''s payload names 0x801F986C; its only reference outside it is the shared handler-pointer word 0x801C7DEC in the concurrently loaded etc/game overlay (BIN/ETC/GAME.EMI#0, load 0x80195800), payload offset 0x325EC, eight words after the word there that names this overlay''s 0x801F95D4 dispatcher.'
   - - 11440
     - c
-    - incrementSetCountdown
+    - setWorkByte9Advance
   - - 11488
     - c
     - tickSeedWordsQueue
@@ -354,13 +354,13 @@ segments:
     - '@behavior: Subtract 0x20000 from work word 0x0C, call the overlay helper at 0x801FA19C with work addresses 0x34 and 0x0C, then reload the work pointer and increment byte 1 if word 0x0C equals 0x98000.'
   - - 13100
     - c
-    - incrementWorkByte1
+    - stateAdvanceDispatch
   - - 13132
     - c
-    - incrementWorkByte12
+    - stateAdvanceDispatch2
   - - 13164
     - c
-    - callOverlayHelper7
+    - callWorkReset2
   - - 13196
     - asm
     - func_801F9F8C
@@ -388,7 +388,7 @@ segments:
     - callProgressHandler2
   - - 16280
     - c
-    - noopProgressHandler
+    - noopHandler
   - - 16288
     - asm
     - func_801FABA0
@@ -487,7 +487,7 @@ segments:
     - '@behavior: Clears bit 0 at D_8014496F plus 0xA4 times the unsigned index D_80181B1A, clears work-record count D_80146254, then calls func_801C187C with id 7. Ignores callback arguments; the indexed byte role is unknown.'
   - - 31552
     - c
-    - callHelperArg
+    - tearEffectId4
   - - 31584
     - c
     - armGroupRecordsSlots

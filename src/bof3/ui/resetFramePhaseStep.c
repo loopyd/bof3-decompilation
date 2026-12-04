@@ -2,7 +2,7 @@
 
 /* @source 0x801D4614
  * @behavior phase handler of the D_801E530C family: emits the shop panel strip
- *           through this EMI's panel strip emitter drawShopPanelFrame with the fixed
+ *           through this EMI's panel strip emitter renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
  *           CLUT-bank byte D_80144952 as the fifth argument, then resets the
  *           frame timer phaseTimer and the UI sub-step byte D_80148652 to zero
@@ -17,7 +17,7 @@
 void resetFramePhaseStep(void) {
   u8 phase;
 
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   /* The original reads the work-block byte at +5 with a signed byte load (lb),
    * while the work-block scanner tickPhaseTimerAdvance reads the
    * same byte with lbu, so the byte is viewed here through an explicit signed

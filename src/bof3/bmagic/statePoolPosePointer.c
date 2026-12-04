@@ -19,7 +19,7 @@ extern u8 D_801F0FD4[]; /* @source 0x801F0FD4 @kind data */
 /* Battle record pointer published by the main executable at 0x801EB4E0,
  * outside this overlay image and already bound by this target's generated
  * undefined_syms_auto.txt. The exact sibling
- * stateWordTripletWord
+ * stateSeedBattlePosition
  * copies the same record byte 0x08 and the same record word triplet into the
  * work object, so this is a repeat of an established copy. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
@@ -33,19 +33,19 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Byte 1 and word 0x74 of the 0x78-byte-stride queued action slot store based
  * at 0x801EC330 in main RAM, reached here through one flat symbol per field
  * exactly as the sibling init-stage lifts of the other bmagic targets reach
- * them. The slot allocator func_801E590C hands back the index of the entry it
+ * them. The slot allocator claimFreeActionSlot hands back the index of the entry it
  * claimed; byte 1 and word 0x74 are the only two fields this body writes. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
 
 /* Queued action slot allocator of the shared main executable at 0x801E590C,
- * outside this overlay image and lifted at src/bof3/battle/func_801E590C.c:
+ * outside this overlay image and lifted at src/bof3/battle/claimFreeActionSlot.c:
  * it scans the first 0x30 entries of the D_801EC330 store for the first entry
  * whose byte 0 has bit 0 clear, sets that bit, stores its two arguments into
  * slot bytes 6 and 5 and returns the entry index, or 0xFF when every entry is
  * taken. This body calls it once with 1 and 0x3F and scales the low byte of
  * the answer by the 0x78-byte stride. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Main-executable helper at 0x8015D71C, outside this overlay image, called
  * with 0x100 and with no part of an answer used. The bmagic siblings of other
@@ -71,7 +71,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           0x0B is cleared between the word 0x38 and word 0x3C stores, the cell
  *           is read once more after that clear and work byte 0x01 is advanced by
  *           one. It then claims one entry of the queued action slot store
- *           through the shared allocator func_801E590C, called with the selector
+ *           through the shared allocator claimFreeActionSlot, called with the selector
  *           1 and 0x3F, takes the zero-extended low byte of the answer as the
  *           entry index, and uses the index scaled by the 0x78-byte stride to
  *           clear slot byte 0x01. The cell is read again for the work byte 0x0B
@@ -124,7 +124,7 @@ void statePoolPosePointer(
   *(u32 *)(work + 0x3C) = value;
   next[1]++;
 
-  index = (u8)func_801E590C(1u, 0x3Fu);
+  index = (u8)claimFreeActionSlot(1u, 0x3Fu);
   published = g_battle_work;
   D_801EC331[index * 0x78u] = 0;
   queued = g_battle_work;

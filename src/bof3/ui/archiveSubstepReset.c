@@ -3,7 +3,7 @@
 /* @source 0x801D472C
  * @behavior sub-step handler of the phase table D_801E530C: clears the
  *           overlay-local byte D_801E6110 and arms D_801E60EC with 0x17, emits
- *           the shop panel strip through drawShopPanelFrame with the fixed panel
+ *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
  *           D_80144952 as the fifth argument, clears D_801E6080, archives the
  *           sub-step byte D_80148652 incremented by one into D_801E6094, then
@@ -18,7 +18,7 @@ void archiveSubstepReset(void) {
 
   D_801E6110 = 0;
   D_801E60EC = 0x17;
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   D_801E6080 = 0;
   previous = *step;
   *step = 0x13;

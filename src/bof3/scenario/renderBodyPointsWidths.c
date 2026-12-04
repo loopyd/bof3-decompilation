@@ -2,7 +2,7 @@
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 s32 func_801782FC(s32 arg0);
 s32 func_801783C8(s32 arg0);
 
@@ -89,12 +89,12 @@ void renderBodyPointsWidths(
   prim->r3 = 0;
   prim->g3 = 0;
   prim->b3 = 0;
-  func_8014E5A0(3, 0x24);
+  appendRenderPrim(3, 0x24);
   prim++;
   *prim = prim[-1];
   prim->x2 = x + ((half_width1 * func_801783C8(angle1 + 0x800)) >> 12);
   prim->y2 = y + ((half_width1 * func_801782FC(angle1 + 0x800)) >> 12);
   prim->x3 = x1 + ((half_width2 * func_801783C8(angle2)) >> 12);
   prim->y3 = y1 + ((half_width2 * func_801782FC(angle2)) >> 12);
-  func_8014E5A0(3, 0x24);
+  appendRenderPrim(3, 0x24);
 }

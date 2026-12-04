@@ -36,7 +36,7 @@ void func_8017AA30(void* arg0);
  * the OT slot and the primitive size as its two byte arguments, and the exact
  * lift drawRedGradientBandCenteredOnWorkEntryHalfwordWithFrameParityHalfHeightScenarioSce15ef200_801D1414
  * declares the same pair. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801D34F0
  * @behavior Blinking effect-record pass of this overlay: it first sets bit 6 of
@@ -51,7 +51,7 @@ void func_8014E5A0(u8 arg0, u8 arg1);
  *           and 10, expands the packed colour halfword 2 into cursor bytes 4, 5
  *           and 6 by shifting each five-bit channel left by three (mask 0x1F,
  *           0x3E0 and 0x7C00) and submits the 0xC-byte primitive under OT slot 2
- *           through func_8014E5A0. Every record, drawn or not, has its blink flag
+ *           through appendRenderPrim. Every record, drawn or not, has its blink flag
  *           complemented, so a record is drawn on alternate passes. The body then
  *           ticks work countdown byte 9 down by one and, when it reaches zero,
  *           stores progress 0x2B into the shared byte 0x80146864 and advances
@@ -105,7 +105,7 @@ void renderBlinkingTintedVelocity(void) {
       prim[4] = (record[2] & 0x1F) << 3;
       prim[5] = (*(u16*)(record + 2) & 0x3E0) >> 2;
       prim[6] = (*(u16*)(record + 2) & 0x7C00) >> 7;
-      func_8014E5A0(2, 0xC);
+      appendRenderPrim(2, 0xC);
     }
     record[0] = record[0] ^ 1;
   }

@@ -5,7 +5,7 @@
  * and reads no state. It first publishes the draw mode GetTPage(0, 2, 0x3C0,
  * 0x100) at the primitive cursor through SetDrawMode with dfe 0, dtd 1 and a
  * null texture window, and appends that 0x0C-byte draw-mode packet through
- * func_8014E5A0 under allocation class 1. It then runs sixteen iterations of
+ * appendRenderPrim under allocation class 1. It then runs sixteen iterations of
  * one semi-transparent POLY_G4 emission: each iteration re-reads g_PrimCursor,
  * stamps the packet through SetPolyG4 and marks it translucent, and writes a
  * quad that spans the ring band between two samples of the turn. The first
@@ -19,7 +19,7 @@
  * with the signed sampler result shifted right twelve, the fixed-point scale
  * those helpers carry. The first and third vertices carry black and the second
  * and fourth carry white, so the band fades from black at the inner rim to
- * white at the outer rim. Each quad is appended through func_8014E5A0 under
+ * white at the outer rim. Each quad is appended through appendRenderPrim under
  * allocation class 1 with the 0x24-byte POLY_G4 size. The 0x40-byte frame
  * keeps ra and s0-s4 across the sampler calls plus the two 8-byte corner pairs,
  * and the 0x18-byte outgoing-argument area is what puts the first pair at
@@ -71,7 +71,7 @@ void renderFadingBlackWhite(
 
   tpage = GetTPage(0, 2, 0x3C0, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(1, 0xC);
+  appendRenderPrim(1, 0xC);
   inner[0] = 0xF0;
   inner[1] = 0x78;
   outer[0] = 0x190;
@@ -108,7 +108,7 @@ void renderFadingBlackWhite(
     prim->r3 = 0xFF;
     prim->g3 = 0xFF;
     prim->b3 = 0xFF;
-    func_8014E5A0(1, 0x24);
+    appendRenderPrim(1, 0x24);
     i++;
   } while (i < 16);
 }

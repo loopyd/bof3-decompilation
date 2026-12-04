@@ -6,7 +6,7 @@ extern u8 D_80143BB0;
 extern u16 D_80143F10;
 
 /* Local seed at 0x801F3334: writes 0xA0 and 0x50 to the work halfwords. */
-void stateSeedWorkHalfwords(void);
+void stateSeedWorkDefaults(void);
 
 /* Shared per-frame helper at 0x8014D4E0: the call site passes nothing and
  * consumes no result. */
@@ -37,7 +37,7 @@ void stateSeedHalfwordsMode5(
     void) {
   u8* record;
 
-  stateSeedWorkHalfwords();
+  stateSeedWorkDefaults();
   if (D_80143B90 != 1) {
     record = D_1F800044;
     if (record[0x0B] != record[0x07] || D_80143BB0 == 5 ||

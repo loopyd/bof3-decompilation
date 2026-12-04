@@ -1,3 +1,3 @@
 stateWorldRecordUnless = 0x801F2C04;
 stateBy9WorkNot2 = 0x801F2C68;
-func_801F2CA8 = 0x801F2CA8;
+queueUiBlockCells = 0x801F2CA8;

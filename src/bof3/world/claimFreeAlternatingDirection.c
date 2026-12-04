@@ -43,7 +43,7 @@ typedef struct Area12013EffectRecord {
  *           $v0; the payload's only call sites, the four consecutive jal
  *           instructions at 0x801F2CBC, 0x801F2CC4, 0x801F2CCC and 0x801F2CD4
  *           inside
- *           step1FourSweepExpiry,
+ *           claimSweepArmCountdown,
  *           read no result, so the body returns nothing.
  * @status exact
  * @match 100.00

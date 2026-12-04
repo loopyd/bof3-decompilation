@@ -35,7 +35,7 @@ void drawBattlerStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
   index = arg2 - 3;
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   palette_offset = ((D_80144952 * 2) + 1) * 32;
   palette = *(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset);
   red = (palette & 0x1f) << 3;

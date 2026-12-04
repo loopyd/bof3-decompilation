@@ -63,7 +63,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * rotator the exact same-target sibling advanceWorkByteAStepWorkPositionPairBy
  * AngleWord0CAddWord20ToWord14AccumulateIntoHalfword3ECountdownWorkByte9
  * AdvanceWorkByte2OnZeroAndDrawSpriteMode1BmagicMagic01200_801EF3C4 calls. */
-u8 func_801DB524(u8 arg0);
+u8 checkBattlerInactiveFlag4000(u8 arg0);
 void func_800AF3A0(s32 x, s32 y, s32 z, s32 depth, s32 size);
 u32 func_800AF66C(u8 *record, u32 size);
 void func_800A9820(u8 arg0);
@@ -150,7 +150,7 @@ void renderSnapUnavailableHit(void) {
   point[1] = (*(s32 *)(record + 0x38) >> 9) - 0x4000;
   point[2] = (*(s16 *)(record + 0x3E) + 0xC0) >> 1;
 
-  if (func_801DB524(g_battle_work[3])) {
+  if (checkBattlerInactiveFlag4000(g_battle_work[3])) {
     work = g_battle_work;
     *(s32 *)(work + 0xC) = (*(s32 *)(record + 0x34) >> 9) - 0x4000;
     *(s32 *)(work + 0x10) = (*(s32 *)(record + 0x38) >> 9) - 0x4000;

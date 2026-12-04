@@ -28,10 +28,10 @@ extern void statePublishEnemyWork(u8 index, u8 arg1); /* @source 0x801E257C @kin
  * @behavior Per-frame step handler of this overlay's work-byte-2 run: word 6 of
  *           the ten-word code pointer table at 0x801EEC10, stored at
  *           0x801EEC28, holds this function's address, and the run dispatcher
- *           func_801EF058 copies that table into its frame and indexes it with
+ *           dispatchWorkStepsProject copies that table into its frame and indexes it with
  *           scratchpad work-object byte 2, so the body runs while work byte 2 is
  *           6. That dispatcher is the single entry of the byte-1 run at
- *           0x801EF990 which dispatchWorkByte1Index
+ *           0x801EF990 which callWorkStepTable
  *           selects, and no jal in this payload names this function, so the
  *           table word is its only incoming path. It decrements the work
  *           object's unsigned countdown byte 9 in place (lbu / addiu -1 / sb /

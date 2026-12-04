@@ -9,18 +9,19 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/decrementClearingStampingPublishing.c",
-    "src/bof3/bmagic/renderGreyTwelveRim.c",
-    "src/bof3/bmagic/decrementZeroByteZero.c",
-    "src/bof3/bmagic/reserveFirstFreeRecord7.c",
-    "src/bof3/bmagic/raiseFlag4InvokeHelper4.c",
+    "src/bof3/bmagic/renderTintedDiscFan.c",
+    "src/bof3/bmagic/stateCountdownWorkStep.c",
+    "src/bof3/bmagic/resourceReserveFreeRecord4.c",
+    "src/bof3/bmagic/stateRaiseFlagCall16.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/mathGrowPositionWord.c",
+    "src/bof3/support/bmagic_magic169_03_symbols.c",
+    "src/bof3/bmagic/growProjectDecayAccumulate2.c",
     "src/bof3/bmagic/decrementSubmitIndexedStore.c",
-    "src/bof3/bmagic/incrementCountersCountdownZero.c",
-    "src/bof3/bmagic/stateSetByte9Second.c",
-    "src/bof3/bmagic/stateWorkBytes.c",
-    "src/bof3/bmagic/callWorkByte2Steps.c",
+    "src/bof3/bmagic/stateIncrementCountersInvoke.c",
+    "src/bof3/bmagic/stateSeedCountdownAdvance5.c",
+    "src/bof3/bmagic/stateClearWorkHead14.c",
+    "src/bof3/bmagic/dispatchWorkHandler8.c",
     "src/bof3/support/magic169_03_psyq.c",
     "src/bof3/bmagic/magic16903DispatchTables.c",
     "src/bof3/bmagic/stateResetRecordPool.c",

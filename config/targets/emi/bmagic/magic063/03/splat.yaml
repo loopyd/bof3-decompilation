@@ -39,7 +39,7 @@ segments:
     - '@source: src/bof3/bmagic/statePoolPerEligible.c'
   - - 740
     - asm
-    - raiseInvokeHelperZero4
+    - stateRaiseFlagInvoke
   - - 816
     - c
     - callStateTable0400
@@ -60,8 +60,8 @@ segments:
     - '@behavior: Work byte 2 entry 1 of the five-word handler run at 0x801EEC04: reads the scratchpad work-object pointer cell at 0x1F800044 and decrements the work object byte 9 at byte width, returning at once while that countdown stays nonzero; when it reaches zero the pass reads the shared battle work pointer at 0x801EB4E0 and tests its byte 0xB against one, and on equality re-reads the cell and stores three into work byte 2, otherwise stores the decremented 0xB back into that shared record, re-reads the cell and advances work byte 2 by one. No frame, no arguments, nothing returned.'
   - - 1424
     - c
-    - call801ByteIsZero
-    - '@source: src/bof3/bmagic/call801ByteIsZero.c'
+    - callGateWorkClear
+    - '@source: src/bof3/bmagic/callGateWorkClear.c'
     - '@behavior: Work byte 2 entry 2 of the five-entry code pointer run this overlay''s leading data block holds at 0x801EEC04: reads the scratchpad work-object pointer cell at 0x1F800044 once, before its 0x18-byte frame is created, tests the work object byte 0xB, and only when that byte is zero falls through to the main-executable helper at 0x801E5988 with no arguments; it stores nothing, returns nothing and leaves through the jr $ra at 0x801EF1C0 with only $ra kept at 0x10.'
   - - 1480
     - c
@@ -70,8 +70,8 @@ segments:
     - '@behavior: Work byte 2 entry 3 of the five-word handler run at 0x801EEC04: reads the scratchpad work-object pointer cell at 0x1F800044 before its 0x20-byte frame and returns at once unless work byte 0xB is zero; the pass then claims pool records at 0x801F0454 through resourceReserveFreeRecord3 0x5C times, and for each claim clears the record byte 1, writes the pass counter into byte 4, stores the work-object pointer in the record word 0x1C, seeds record byte 0x0A with one plus the low four bits of rand() added to the counter halved and masked with 0x70 and record byte 8 with 0x40 minus that value, and increments work byte 0xB through a fresh cell read; it then invokes the shared helper at 0x8015D71C with 0x101 and 0x102 and advances work byte 2, all in a 0x20-byte frame that keeps $ra, $s1 and $s0.'
   - - 1764
     - c
-    - callIsZeroGlobal
-    - '@source: src/bof3/bmagic/callIsZeroGlobal.c'
+    - stateGateCountdownDecrement
+    - '@source: src/bof3/bmagic/stateGateCountdownDecrement.c'
     - '@behavior: Step handler entry 4 of the five-word code pointer run at 0x801EEC04, invoked with no arguments by the dispatcher at 0x801EEF74. It reads the scratchpad work-object pointer cell at 0x1F800044 once, before its 0x18-byte frame, and tests that object unsigned byte 0x0B; only when that byte is zero does it pass the object unsigned byte 0x04 to the main-executable helper at 0x800A9820, load the shared battle work record pointer at 0x801EB4E0, decrement that record byte 0x0B by one at byte width and invoke the shared helper at 0x801E5988 with the store filling the call delay slot.'
   - - 1856
     - c
@@ -80,20 +80,20 @@ segments:
     - '@behavior: Reads the work-record pointer cell at 0x801F1054, scales that record''s unsigned byte at offset 1 by four, and invokes the selected entry of the code-pointer table based at 0x801F0404 with no arguments; it keeps only $ra in a 0x18-byte frame and writes no state.'
   - - 1924
     - asm
-    - func_801EF384
+    - callRecordStepRender
   - - 2060
     - asm
-    - func_801EF40C
+    - setupDelayedPhaseSeed
   - - 2508
     - asm
-    - func_801EF5CC
+    - stepRadiusShrinkProject
   - - 2820
     - c
     - stepAngleProjectRamp
     - '@source: src/bof3/bmagic/stepAngleProjectRamp.c'
   - - 3200
     - asm
-    - func_801EF880
+    - stepAngleSpinLifetime
   - - 3476
     - c
     - stateProjectTransform
@@ -106,18 +106,18 @@ segments:
     - '@behavior: Battle-magic drawing step of the record published through the pointer cell at 0x801F1054; its jal sites at 0x801EF3EC and 0x801EFDE4 reach it inside an installed transform. It picks the draw-mode tpage 0xA5 when GetGraphType returns 1 or 2 and 0x35 otherwise, seeds SetDrawMode at g_PrimCursor with dfe 0 and dtd 1, links the 0xC-byte cell at the record words 0x10 and 0x14 with kind 2, publishes the products of record bytes 0x05, 0x06 and 0x07 with byte 0x09 into the scratchpad colour triplet at 0x1F80000A, and fills the scalar block at 0x1F800000 from the four halfword phase tables plus record byte 0x0B jittered by the 0x801F043C byte table, masked to four bits and shifted left eight. Four iterations each take a fresh g_PrimCursor primitive, seed it through 0x8017A97C, mark it semi-transparent, fill two vertices from the 0x801782FC and 0x801783C8 samples of the phase cells scaled by the radius cells and shifted right 12 with a shared z shifted right 7, project through RotTransPers3 into the primitive vertex pairs at 0x08, 0x10 and 0x18, write the colour bytes in b/g/r order for the first vertex and r/g/b for the two later ones, and link the 0x1C-byte cell at the same record words.'
   - - 4476
     - asm
-    - func_801EFD7C
+    - callRecordStepRender2
   - - 4612
     - asm
-    - func_801EFE04
+    - setupPositionTintSeed
   - - 4888
     - c
-    - stepAngleProjectSixteen
-    - '@source: src/bof3/bmagic/stepAngleProjectSixteen.c'
+    - stepAngleProjectCounters
+    - '@source: src/bof3/bmagic/stepAngleProjectCounters.c'
     - '@behavior: Step handler of the bmagic effect record published through the pointer cell at 0x801F1054: it adds 0x20 to the record 12-bit halfword angle at offset 0x0E inside 0x1000, stores that sum back, hands it to the shared rotator at 0x801782FC and stores the shared battle word at D_801EB4E0 offset 0x34 plus that rotator result shifted left five into the record word at offset 0x10; the second shared rotator at 0x801783C8 receives the record signed halfword at offset 0x0E and its result shifted left five is added to the shared battle word at offset 0x38 and stored in the record word at offset 0x14; it then adds two to the record byte at offset 0x09, adds one to the record byte at offset 0x0B and when the byte at offset 0x09 totals 0x10 advances the record step byte at offset 0x02, all in a 0x18-byte frame that keeps only $ra.'
   - - 5096
     - asm
-    - func_801EFFE8
+    - stepAngleCountdownReload
   - - 5360
     - asm
     - func_801F00F0
@@ -133,8 +133,8 @@ segments:
     - '@behavior: Scans the 0x60 records of the pool at 0x801F0454, whose stride is 0x20, sets bit 0 of the first record whose flags byte has that bit clear and returns its index, or returns 0xFF once every record is occupied; the original keeps the mask-free counter and its byte-masked copy in separate registers, scales the masked copy once per iteration and reuses it for the load and the store, re-materializes the pool address for each access, and runs in no stack frame.'
   - - 6064
     - c
-    - stateRecordBytes0Through4
-    - '@source: src/bof3/bmagic/stateRecordBytes0Through4.c'
+    - stateClearRecordHead
+    - '@source: src/bof3/bmagic/stateClearRecordHead3.c'
     - '@behavior: Clears work-record bytes 0x00 through 0x04 of the record published through the pointer cell at 0x801F1054 with one sb per byte, re-materializing the cell address and reloading the record pointer before each store; takes no arguments, returns nothing and writes no other state.'
   - - 6144
     - textbin

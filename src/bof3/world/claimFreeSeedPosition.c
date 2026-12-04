@@ -14,7 +14,7 @@ extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
  * Otherwise it seeds that record from the work object published at the
  * scratchpad pointer cell 0x1F800044: the record's lead byte at offset 0 takes
  * the published record's byte at offset 0x06 - the step stamp this overlay's
- * stateFirstStampCount
+ * stateArmStampCountdown
  * writes there, and the lead byte is the claim flag the scan tests - its bytes
  * at 0x01 and 0x02 are cleared, its byte at 0x03 takes 0x80 and its halfword at
  * 0x04 takes 0x80, then the cell is read again and the record's word at 0x08

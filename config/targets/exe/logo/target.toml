@@ -9,7 +9,7 @@ load_address = 0x801ce000
 psyq_source = "src/bof3/support/logo_psyq.c"
 
 sources = [
-    "src/bof3/boot/func_801CE758.c",
+    "src/bof3/boot/noopHandler.c",
     "src/bof3/boot/bootInitSubsystems.c",
     "src/bof3/boot/setupStreamDisplay.c",
     "src/bof3/boot/rampCdMixDown.c",

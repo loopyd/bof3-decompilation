@@ -16,7 +16,7 @@ void func_801AFE18(void* arg0);
 
 /* In-payload draw helper at 0x801D1B10: it takes the record base in $a0 and
  * emits the record's quad strip from the halfword at record +0x14. */
-void func_801D1B10(u8* record);
+void renderConvertedCentreRim(u8* record);
 
 /* @source 0x801D1A60
  * @behavior Per-frame pass over this overlay's 0x10 work records (the
@@ -77,7 +77,7 @@ u32 stepClaimedLifeExpired(
       if (--FIELD_REF(u8, record, 0x2) == 0) {
         *record = 0;
       }
-      func_801D1B10(record);
+      renderConvertedCentreRim(record);
     }
     record += 0x18;
     index += 1u;

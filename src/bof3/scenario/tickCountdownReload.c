@@ -27,7 +27,7 @@
  * Name evidence: "tickCountdown" is this target's accepted wording for the
  * `(u8)(object[2] - 1)` countdown chain followed by a zero test of the masked
  * byte, taken from its exact siblings at 0x801F8D18
- * (tickCountdownAdvanceState) and at 0x801F8D4C
+ * (countdownAdvanceHandler) and at 0x801F8D4C
  * (tickCountdownClear);
  * "AdvanceWorkByte3" names the evidenced unconditional `+= 6` on byte 3 in the
  * offset-anchored wording this repository keeps where a field role is not

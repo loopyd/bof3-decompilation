@@ -8,10 +8,10 @@ splat = "config/targets/emi/boss/boss024/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = [
-    "src/bof3/boss/callStateByte1Table523.c",
+    "src/bof3/boss/callWorkStepTable9.c",
     "src/bof3/boss/dispatchIndexedHandler6.c",
     "src/bof3/boss/callIndexedHandler26.c",
-    "src/bof3/boss/callStateByte1Table8.c",
+    "src/bof3/boss/callWorkStepTable25.c",
     "src/bof3/boss/publishWorkStepHandler5.c",
     "src/bof3/boss/publishWorkStepFlag8.c",
 ]
@@ -19,15 +19,15 @@ support_sources = [
     "src/bof3/boss/publishBattleHooks17.c",
     "src/bof3/boss/publishBattleHooks25.c",
     "src/bof3/boss/invokeHelperArg1.c",
-    "src/bof3/boss/noopHandler75.c",
-    "src/bof3/boss/zeroResult32.c",
-    "src/bof3/boss/zeroResult31.c",
-    "src/bof3/boss/noopHandler126.c",
-    "src/bof3/boss/noopHandler88.c",
     "src/bof3/boss/noopHandler72.c",
-    "src/bof3/boss/noopHandler152.c",
-    "src/bof3/boss/noopHandler69.c",
-    "src/bof3/boss/noopHandler151.c",
+    "src/bof3/boss/noopStub24.c",
+    "src/bof3/boss/noopStub12.c",
+    "src/bof3/boss/noopHandler62.c",
+    "src/bof3/boss/noopHandler53.c",
+    "src/bof3/boss/noopHandler48.c",
+    "src/bof3/boss/noopHandler318.c",
+    "src/bof3/boss/noopHandler218.c",
+    "src/bof3/boss/noopHandler47.c",
     "src/bof3/support/boss024_16_psyq.c",
 ]
 psyq_source = "src/bof3/support/boss024_16_psyq.c"

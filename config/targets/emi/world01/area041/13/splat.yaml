@@ -68,8 +68,8 @@ segments:
     - func_801F3400
   - - 2220
     - c
-    - renderSevenSizedAfter
-    - '@source: src/bof3/world/renderSevenSizedAfter.c'
+    - renderTickQuadSpread
+    - '@source: src/bof3/world/renderTickQuadSpread.c'
     - '@behavior: indexes the local byte table 0x801F4334 with the work record''s tick byte at 0x09 and calls the local rotated quad helper 0x801F387C with that byte shifted left four when the entry is nonzero, otherwise the local three-by-two grid drawer 0x801F3704; then draws seven textured quads whose corners are the projected record position at 0x34/0x38 plus the 0x801F4344/0x801F4345 cell bytes times 128 plus the 0x801F4354/0x801F4355 signed spread bytes times the tick byte times eight, each quad sized by the tick byte and queued through 0x80155560 and 0x80155A08; afterwards increments the tick byte and bumps the state byte at 0x02 once the tick reaches 0x0E.'
   - - 2820
     - c
@@ -91,8 +91,8 @@ segments:
     - '@behavior: latches 0xFFFF into the shared status halfword D_801490A8, then reads the shared gate byte D_801490C7: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 3 and yields 0x1E, and once the gate byte is set it runs the same helper with 4, clears the byte the work-record pointer cell D_80148208 addresses and yields 0x28; both arms converge on one sb of that value to the shared area status byte D_80146865.'
   - - 3848
     - c
-    - stateEntryZero2
-    - '@source: src/bof3/world/stateEntryZero2.c'
+    - setEntryGateClear
+    - '@source: src/bof3/world/setEntryGateClear6.c'
     - '@behavior: stores 0xFFFF into the shared status halfword D_801490A8 on every path; when the shared gate byte D_801490C7 is zero it writes the state-entry tuple D_801448EB = 0x0A, D_801448EC = 0 and D_801448ED = 0xFF.'
   - - 3912
     - c
@@ -104,13 +104,13 @@ segments:
     - func_801F3BCC
   - - 4308
     - c
-    - stateGateThree
-    - '@source: src/bof3/world/stateGateThree.c'
+    - setHandlerIndex3Gate
+    - '@source: src/bof3/world/setHandlerIndex3Gate5.c'
     - '@behavior: loads the shared gate byte D_801490C7; while that byte is nonzero it sets the handler index byte at 0x801D4286 to 3, and it then stores 0xFFFF into the shared status halfword D_801490A8 on every path.'
   - - 4356
     - c
-    - stateGateFive
-    - '@source: src/bof3/world/stateGateFive.c'
+    - setHandlerIndex5Gate
+    - '@source: src/bof3/world/setHandlerIndex5Gate6.c'
     - '@behavior: loads the shared gate byte D_801490C7; while that byte is nonzero it sets the handler index byte at 0x801D4286 to 5, and it then stores 0xFFFF into the shared status halfword D_801490A8 on every path.'
   - - 4404
     - c
@@ -124,17 +124,17 @@ segments:
     - '@behavior: loads the shared gate byte D_801490C7; while that byte is nonzero it stores 0x64 into the shared status halfword D_801490A8 and 6 into the shared mode index byte at 0x801D4285, and when the gate byte is zero it stores 0xFFFF into D_801490A8 instead.'
   - - 4540
     - c
-    - stateEntryFive2
-    - '@source: src/bof3/world/stateEntryFive2.c'
+    - setProgress5GateClear
+    - '@source: src/bof3/world/setProgress5GateClear7.c'
     - '@behavior: stores 0xFFFF into the shared status halfword 0x801490A8 on every path and, while the shared gate byte 0x801490C7 is zero, writes 0x0A, 5 and 0xFF into the shared state-entry bytes 0x801448EB, 0x801448EC and 0x801448ED.'
   - - 4608
     - c
-    - statePresetChannel
-    - '@source: src/bof3/world/statePresetChannel.c'
+    - statePresetHalfwordStatus
+    - '@source: src/bof3/world/statePresetHalfwordStatus2.c'
     - '@behavior: stores the signed halfword -0x100 (0xFF00) into 0x8014932C and then the constant 0x02 into the byte at 0x80149333.'
   - - 4640
     - c
-    - stateCounterClearTwo
+    - stateCounterReset
   - - 4668
     - c
     - callStateByte4Table567
@@ -147,8 +147,8 @@ segments:
     - '@behavior: stores 0x4000 into the work-record step word at 0x0C of the record published at the scratchpad pointer cell 0x1F800044, runs the shared accumulator step at 0x801F4118, arms the countdown byte at 0x0A with 7 and the state byte at 0x04 with 1, then consumes two units of the halfword at 0x122 of the record published through 0x80146250.'
   - - 4836
     - c
-    - stateAccumulatorEnterTwo
-    - '@source: src/bof3/world/stateAccumulatorEnterTwo.c'
+    - stateAccumulatorStepConsume
+    - '@source: src/bof3/world/stateAccumulatorStepConsume.c'
     - '@behavior: Overlay work-record handler, entry 1 of the state-byte-4 handler table based at 0x801F567C: runs the shared accumulator step at 0x801F4118 so that the record step word at 0x0C lands in the accumulator word at 0x34 and the shared counter triple advances by 2, then decrements the countdown byte at 0x0A of the record published at the scratchpad pointer cell 0x1F800044; when that countdown byte reads zero it re-arms it with 8 and stores 2, the index of the next handler in that table, into the record state byte at 0x04. Both paths then consume two units of the halfword at 0x122 of the record published through the global pointer cell 0x80146250.'
   - - 4968
     - c
@@ -172,11 +172,11 @@ segments:
     - '@behavior: queues the two shared UI elements at x = 0x40 with y = 0x28 and then 0x27, both at size 0, through the shared marker queue at 0x801A4BC0.'
   - - 5680
     - c
-    - callResetSelectorEight
+    - callOverlayWindowReset
   - - 5712
     - c
-    - setupFrontendStateTen
-    - '@source: src/bof3/world/setupFrontendStateTen.c'
+    - setupFrontendCursorRow
+    - '@source: src/bof3/world/setupFrontendCursorRow.c'
     - '@behavior: runs the shared front-end startup helper 0x8015C088 then writes 4 into the shared front-end state selector byte 0x801448EB and 0x0A into the shared second state byte 0x801448ED, leaving 0x801448EC untouched; takes no arguments and returns 0, and no in-image jal or pointer word addresses the span.'
   - - 5768
     - asm

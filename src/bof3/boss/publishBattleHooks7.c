@@ -11,8 +11,8 @@ typedef void (*Boss01416Handler)(void);
  * calls the helper at 0x800AC934 with argument zero. The third returns a zero
  * result, which the void slot type drops. */
 void func_800C1A28(void);
-void invokeZeroArgOverlay(void);
-s32  zeroResult5(void);
+void callOwnerRecordHead(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -27,9 +27,9 @@ extern Boss01416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * 0x80146328 and, while it is set, stores 0xC into the shared scenario progress
  * byte 0x80146864 and runs initModeTuple510, and otherwise runs
  * initModeTuple520) into 0x801463A4, the thin wrapper
- * invokeZeroArgOverlay (calls the helper at 0x800AC934 with
+ * callOwnerRecordHead (calls the helper at 0x800AC934 with
  * argument zero) into 0x801463A8, and the zero-result accessor
- * zeroResult5 into 0x801463AC; the accessor's s32 result is
+ * noopStub into 0x801463AC; the accessor's s32 result is
  * dropped by the void slot type. Each slot is built as an address pair and
  * stored through $at, so the body keeps no frame, touches no memory but those
  * three words and returns through $ra. No word of this payload holds this
@@ -45,6 +45,6 @@ extern Boss01416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishBattleHooks7(void) {
   D_801463A4 = func_800C1A28;
-  D_801463A8 = invokeZeroArgOverlay;
-  D_801463AC = (Boss01416Handler)zeroResult5;
+  D_801463A8 = callOwnerRecordHead;
+  D_801463AC = (Boss01416Handler)noopStub;
 }

@@ -30,7 +30,7 @@ extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
  * copyRecordWordPairAdd2000ToWord34Add100ToHalfword3EThenSetDirectionTowardSlot
  * RecordFromByteAStoreWord14ClearByte9AndAdvanceWorkByte2BmagicMagic08103_801EF
  * 39C declares the fields 0x801EC364 and 0x801EC368 of the same record. This
- * body clears byte 1, while the unfused sibling func_801EF0B8 sets it to 1, so
+ * body clears byte 1, while the unfused sibling setupPoseClaimSlot sets it to 1, so
  * the role of that byte is not established beyond the value written here and
  * the address stays address-anchored. This target's generated
  * undefined_syms_auto.txt carries both addresses. */
@@ -44,7 +44,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * queueSlotPerEligibleEnemyAndPartyBattlerSetByte1To2OrdinalByte4SelectorByteB
  * AndRecordPointerBmagicMagic06903_801F0274 records both facts. Bound by this
  * target's generated undefined_funcs_auto.txt row. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Readiness poll helper of the shared EXE image at 0x8014DAEC, outside this
  * overlay's image. The bmagic siblings declare the zero-extended byte
@@ -54,10 +54,10 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EEEDC
  * @behavior Word 2 of the four-word handler pointer run at 0x801EEC04 that the
- *           frame dispatcher func_801EEC30 copies to its frame and calls
+ *           frame dispatcher runEachOccupiedStep copies to its frame and calls
  *           through work-object byte 1 scaled by four, so no jal in the payload
  *           names it. It claims one entry of the action-slot store through the
- *           shared allocator func_801E590C, called with selector 1 and 0x42, and
+ *           shared allocator claimFreeActionSlot, called with selector 1 and 0x42, and
  *           takes the zero-extended low byte of the answer as the entry index.
  *           The index is scaled by the 0x78-byte record stride and reaches two
  *           fields of the claimed entry: record byte 1 is cleared, and record
@@ -91,7 +91,7 @@ void claimPointerSavedPointer(
   u8 *record;
   u8 *saved;
 
-  index = (u8)func_801E590C(1, 0x42);
+  index = (u8)claimFreeActionSlot(1, 0x42);
   offset = index * 0x78;
   published = g_battle_work;
   D_801EC331[offset] = 0;

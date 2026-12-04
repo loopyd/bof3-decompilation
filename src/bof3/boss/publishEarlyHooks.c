@@ -9,7 +9,7 @@ typedef void (*Boss04016Handler)(void);
  * overlay. The third returns a zero result, which the void slot type drops. */
 void stateFlagModeSwitch(void);
 void noopHandler7(void);
-s32  zeroResult(void);
+s32  noopStub(void);
 
 /* Shared hook slots, the same trio the later installer of this overlay at
  * 0x800C1A88 overwrites. 0x801463A4/0x801463A8 are the battle hooks the battle
@@ -26,7 +26,7 @@ extern Boss04016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * D_80146328 and, when it is set, stores 5 into D_80146875 and runs
  * initModeTuple510, and otherwise runs initModeTuple520) into 0x801463A4, the
  * inert handler noopHandler7 into 0x801463A8, and the
- * zero-result accessor zeroResult into 0x801463AC. Each
+ * zero-result accessor noopStub into 0x801463AC. Each
  * value is materialized with a lui/addiu address pair and stored through a
  * lui base, so the body returns without reading any state of its own. The later
  * installer of this overlay at 0x800C1A88 replaces the same three slots in the
@@ -41,5 +41,5 @@ extern Boss04016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 void publishEarlyHooks(void) {
   D_801463A4 = stateFlagModeSwitch;
   D_801463A8 = noopHandler7;
-  D_801463AC = (Boss04016Handler)zeroResult;
+  D_801463AC = (Boss04016Handler)noopStub;
 }

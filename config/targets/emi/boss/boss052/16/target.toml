@@ -8,17 +8,18 @@ splat = "config/targets/emi/boss/boss052/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = [
-    "src/bof3/boss/callStateByte2Table4.c",
-    "src/bof3/boss/callStateByte1Table5.c",
+    "src/bof3/boss/callSecondaryHandler12.c",
+    "src/bof3/boss/callWorkStepTable30.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss052_16_symbols.c",
     "src/bof3/boss/callIndexedHandler36.c",
-    "src/bof3/boss/callStateByte1Table6.c",
+    "src/bof3/boss/callWorkStepTable210.c",
     "src/bof3/boss/publishBattleHooks26.c",
-    "src/bof3/boss/invokeSharedHelper3.c",
+    "src/bof3/boss/callSharedRoutine.c",
     "src/bof3/boss/stateClassRowRequest.c",
-    "src/bof3/boss/zeroResult27.c",
-    "src/bof3/boss/noopHandler127.c",
+    "src/bof3/boss/noopStub35.c",
+    "src/bof3/boss/noopHandler233.c",
     "src/bof3/boss/noopHandler120.c",
     "src/bof3/support/boss052_16_psyq.c",
 ]

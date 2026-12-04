@@ -19,7 +19,7 @@ void setupActionTargetSlot(s16 target_index, u8 battler_index) {
   u8  target_flags;
   u32 enemy;
 
-  action_slot = (u8)func_801E590C(0u, 1u);
+  action_slot = (u8)claimFreeActionSlot(0u, 1u);
 
   D_801EC33B[action_slot * 0x78] = 1u;
 

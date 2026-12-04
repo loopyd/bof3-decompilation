@@ -9,7 +9,8 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
-    "src/bof3/bmagic/statePoseNineSlots.c",
+    "src/bof3/support/bmagic_magic099_03_symbols.c",
+    "src/bof3/bmagic/setupPoseActionSlots.c",
     "src/bof3/bmagic/incrementProjectSubtractSource.c",
     "src/bof3/bmagic/incrementCountDownSource.c",
     "src/bof3/bmagic/incrementProjectCountDown.c",
@@ -18,9 +19,9 @@ support_sources = [
     "src/bof3/bmagic/stateRandomCopyTriplet.c",
     "src/bof3/support/magic099_03_psyq.c",
     "src/bof3/bmagic/magic09903DispatchTables.c",
-    "src/bof3/bmagic/callWorkByte1Handler25.c",
-    "src/bof3/bmagic/incrementByteDecrementZero.c",
-    "src/bof3/bmagic/stateIncrementByteNonzero.c",
-    "src/bof3/bmagic/incrementCountersDecrementZero2.c",
+    "src/bof3/bmagic/dispatchWorkStep8.c",
+    "src/bof3/bmagic/stateCountdownExpireAdvance.c",
+    "src/bof3/bmagic/stateFlagCountdownAdvance.c",
+    "src/bof3/bmagic/stateCounterRecordAdvance5.c",
 ]
 psyq_source = "src/bof3/support/magic099_03_psyq.c"

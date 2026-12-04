@@ -15,7 +15,7 @@ void func_8017AA94(void* arg0);
  * this overlay's movement handlers hand over. It first publishes the draw mode
  * GetTPage(0, 1, 0x3C0, 0x100) at the primitive cursor 0x8014598C through
  * SetDrawMode with both dither fields clear and a null texture window, queues
- * that 0x0C-byte draw-mode packet under OT slot 1 with func_8014E5A0, and
+ * that 0x0C-byte draw-mode packet under OT slot 1 with appendRenderPrim, and
  * re-reads the cursor as the LINE_G2 packet the body then fills: func_8017AA94
  * stamps it, SetSemiTrans marks it translucent, and func_801AFE18 fills the
  * 0x20-byte projection scratch in the same 0x50-byte frame. Both arguments are
@@ -51,7 +51,7 @@ void renderTranslucentLineBetween(
   u8       scratch[0x20];
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3C0, 0x100), 0);
-  func_8014E5A0(1, 0xC);
+  appendRenderPrim(1, 0xC);
 
   line = (LINE_G2*)g_PrimCursor;
   func_8017AA94(line);
@@ -70,5 +70,5 @@ void renderTranslucentLineBetween(
   line->r1 = 0;
   line->g1 = 0;
   line->b1 = 0;
-  func_8014E5A0(1, 0x14);
+  appendRenderPrim(1, 0x14);
 }

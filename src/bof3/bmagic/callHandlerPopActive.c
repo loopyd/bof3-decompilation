@@ -8,9 +8,9 @@ extern void func_800AF764(void);
 /* @source 0x801EF1B0 */
 extern void installWorkTransform(void);
 /* @source 0x801F043C */
-extern void func_801F043C(void);
+extern void renderGouraudBandOver(void);
 /* @source 0x801F070C */
-extern void func_801F070C(void);
+extern void renderFanTintedJittered(void);
 
 /* @source 0x801F0008
  * @behavior Call the handler indexed by work byte 2 in the table at
@@ -28,8 +28,8 @@ void callHandlerPopActive(void) {
     func_800AF764();
     if (g_battle_work[2] != 0) {
         installWorkTransform();
-        func_801F043C();
-        func_801F070C();
+        renderGouraudBandOver();
+        renderFanTintedJittered();
         PopMatrix();
     }
 }

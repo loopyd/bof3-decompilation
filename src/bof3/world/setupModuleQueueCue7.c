@@ -12,7 +12,7 @@ extern s8 D_80146870; /* @source 0x80146870 @kind data */
 extern u8 D_80143F03;
 
 /* Byte cleared unconditionally on every entry. This payload's own handler
- * func_801F33E4 (0x801F33E4, still an `asm` range) sets it to 1 when the
+ * requestContextOnceZone (0x801F33E4, still an `asm` range) sets it to 1 when the
  * incoming coordinate pair leaves the 0x41..0x44 / 0x14..0x17 window and
  * consumes it when a later pair enters that window, so the byte is a pending
  * area-transition flag, but no target map, source or annotation names it; the
@@ -44,7 +44,7 @@ void func_8015DF18(u16 arg0);
  *   entry the world-map overlays call from outside the payload. The two gated
  *   steps are the whole body: the progress-gated setup call and the front-cue
  *   request. The gate byte 0x801455C7 is only ever set and consumed by the
- *   neighbouring handler func_801F33E4 and carries no reviewed name, so the
+ *   neighbouring handler requestContextOnceZone and carries no reviewed name, so the
  *   function name describes the entry role and keeps that byte unnamed beyond
  *   its clear.
  *

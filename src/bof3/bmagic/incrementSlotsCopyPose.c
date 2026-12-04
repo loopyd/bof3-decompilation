@@ -11,7 +11,7 @@ extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36E[]; /* @source 0x801EC36E @kind data */
 extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
 
 /* @source 0x801EEE24
@@ -40,7 +40,7 @@ void incrementSlotsCopyPose(void) {
     work = g_battle_work;
     work[9]++;
     if (work[9] == 16) {
-        index = (u8)func_801E590C(1, 3) * 0x78;
+        index = (u8)claimFreeActionSlot(1, 3) * 0x78;
         slotWork = g_battle_work;
         D_801EC331[index] = 0;
         D_801EC33B[index] = 0;
@@ -54,7 +54,7 @@ void incrementSlotsCopyPose(void) {
         *(u32 *)&D_801EC364[index] = *(u32 *)(firstPose + 0x34);
         *(u32 *)&D_801EC368[index] = *(u32 *)(firstPose + 0x38);
         *(u16 *)&D_801EC36E[index] = *(u16 *)(firstPose + 0x3E);
-        index = (u8)func_801E590C(1, 3) * 0x78;
+        index = (u8)claimFreeActionSlot(1, 3) * 0x78;
         slotWork = g_battle_work;
         D_801EC331[index] = 0;
         D_801EC33B[index] = 1;

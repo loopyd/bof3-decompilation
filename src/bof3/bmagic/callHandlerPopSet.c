@@ -12,7 +12,7 @@ extern void (*workPopHandlerTable[])(void); /* @source 0x801F1C24 @kind data */
 /* In-payload helpers called once work byte 0 and work byte 2 are both set.
  * 0x801F0DF4 draws the sixteen-quad translucent grey textured ring band of the
  * transform 0x801F0D44 installs. */
-extern void func_801F0D44(void);
+extern void renderWorkObjectMatrix2(void);
 extern void
     renderGreyTexPage(
         void);
@@ -33,7 +33,7 @@ extern void
 void callHandlerPopSet(void) {
     workPopHandlerTable[g_battle_work[2]]();
     if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
-        func_801F0D44();
+        renderWorkObjectMatrix2();
         renderGreyTexPage();
         PopMatrix();
     }

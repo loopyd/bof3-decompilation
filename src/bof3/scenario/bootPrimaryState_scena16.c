@@ -14,7 +14,7 @@ extern u8  D_8014832E;
  * @residual none
  */
 void bootPrimaryState(void) {
-  func_801C1DF0(0u);
+  dispatchSceneHandler(0u);
   D_8014832E = 0x1fu;
   func_8019FA28(4u, 0x1a0000u, 0x88000u, 5u);
   D_801448FC = 4u;

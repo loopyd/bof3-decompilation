@@ -2,7 +2,7 @@
 
 /*
  * @behavior Runs func_801527E4, func_8015A758, func_801BDAB8,
- * stateActiveGameRecords, func_8019A0E4 and func_8014BA54 in order, then
+ * stateActiveGameRecords, publishActiveWorkRecord and func_8014BA54 in order, then
  * calls func_80158C80 and dispatchShopUiState. Takes no arguments and returns no
  * value.
  * @source 0x80199398
@@ -16,7 +16,7 @@ void runFrameServices(void)
     func_8015A758();
     func_801BDAB8();
     stateActiveGameRecords();
-    func_8019A0E4();
+    publishActiveWorkRecord();
     func_8014BA54();
     func_80158C80();
     dispatchShopUiState();

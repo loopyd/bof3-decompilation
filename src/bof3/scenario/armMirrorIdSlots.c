@@ -40,7 +40,7 @@ extern u8 D_80146254;
  *           so the overlay selects this entry for the record kind 0x10. Its
  *           statement order, operand forms and declaration style come from the
  *           exact neighbour
- *           stateArmEffect728Tail
+ *           armEffectGroupGroup
  *           (0x801FC074), which runs the same arm, clear, three teardowns and
  *           helper tail for the fixed ids 7, 2 and 8; this body differs by
  *           taking its third arm id and third teardown id from the mirror slot

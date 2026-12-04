@@ -60,7 +60,7 @@ void func_800A9820(u8 arg0);
  *           entry of the run. The 0x18-byte frame only keeps $ra at 0x10 across
  *           the calls; the function takes no arguments, returns nothing and
  *           reads or writes no other state. The body repeats byte for byte at
- *           0x801F1804, entry 1, 4 and 7 of the nine-entry run at 0x801EECC8
+ *           0x801F1804, entry 1, 4 and 7 of the ten-entry run at 0x801EECC8
  *           that the dispatcher at 0x801F1708 copies the same way, so that
  *           unlifted twin supplies shape only and this lift keeps its own
  *           literals, statement order and symbol bindings; one scan of the

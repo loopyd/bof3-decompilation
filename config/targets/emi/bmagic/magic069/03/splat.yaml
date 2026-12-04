@@ -32,28 +32,28 @@ segments:
     - '@behavior: Overlay step dispatcher: reads the scratchpad work-object pointer cell at 0x1F800044 once, seeds 0x801EEC5C into entry 0 and 0x801EEE30 into entry 1 of a two-entry local handler array in its own 0x20-byte frame, and invokes the entry selected by the work object''s unsigned byte at offset 1 with no arguments. The index is unchecked and the body reads no other state; the frame only keeps $ra across the indirect call.'
   - - 92
     - asm
-    - func_801EEC5C
+    - setupActionSlotsBands
   - - 560
     - c
-    - callForwardRaiseFlag4
-    - '@source: src/bof3/bmagic/callForwardRaiseFlag4.c'
+    - forwardBattleIdleFlag
+    - '@source: src/bof3/bmagic/forwardBattleIdleFlag11.c'
   - - 656
     - c
-    - dispatchStateByte1Table04
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic06903DispatchTables.c'
   - - 724
     - asm
-    - func_801EEED4
+    - dispatchDrawArcCross
   - - 1076
     - c
-    - decrementSeedHalfwordsWord
-    - '@source: src/bof3/bmagic/decrementSeedHalfwordsWord.c'
+    - stateSeedMotionRaise
+    - '@source: src/bof3/bmagic/stateSeedMotionRaise.c'
   - - 1220
     - asm
-    - func_801EF0C4
+    - stateCountdownSubtractCall
   - - 1372
     - asm
-    - func_801EF15C
+    - stateCountdownQueueOrdinal
   - - 1488
     - c
     - oscillateUsingDirectionIs
@@ -61,20 +61,20 @@ segments:
     - '@behavior: Work-byte-1 state 6 handler: branches on the scratchpad work object byte 0x0B and, while that direction flag is set, adds four to work byte 0x09 and clears the flag when the stored byte reaches 0x10, otherwise subtracts two from work byte 0x09 and sets the flag when the stored byte reaches zero; when the shared battle record byte 0x0B is one it invokes the helper at 0x8015D71C with 0x101, stores 0x10 into work byte 0x09 and advances work byte 2.'
   - - 1708
     - c
-    - decrementTwoGlobalEight
-    - '@source: src/bof3/bmagic/decrementTwoGlobalEight.c'
+    - decrementGlobalRecordCall
+    - '@source: src/bof3/bmagic/decrementGlobalRecordCall2.c'
   - - 1804
     - asm
-    - func_801EF30C
+    - dispatchDrawArc
   - - 2096
     - c
-    - decrementSubtractHalfwordsWord
-    - '@source: src/bof3/bmagic/decrementSubtractHalfwordsWord.c'
+    - stateSeedMotionLower
+    - '@source: src/bof3/bmagic/stateSeedMotionLower.c'
     - '@behavior: Work-byte-1 state 8 handler: decrements the scratchpad work countdown byte 9 and, on zero, stores 0xB into work word 0xC, seeds work halfwords 0x2E and 0x30 from the shared battle record less 0x37 and 0x10, clears byte 9, sets byte 0xA to 0x20 and advances work byte 2.'
   - - 2240
     - c
-    - stateCountdownGlobalZero
-    - '@source: src/bof3/bmagic/stateCountdownGlobalZero.c'
+    - stateCountdownAccumulateCall
+    - '@source: src/bof3/bmagic/stateCountdownAccumulateCall.c'
     - '@behavior: Work-byte-1 state 9 handler: loads the scratchpad work object, decrements its countdown word 0xC, adds the decremented word into halfword 0x2E, and only when that word reached zero decrements the shared battle record byte 0x0B and invokes the helper at 0x801E5988.'
   - - 2336
     - c
@@ -87,35 +87,35 @@ segments:
     - '@behavior: Work-byte-2 state 0 handler: selects the 0x140-stride party work record at 0x80145E90 or the 0x118-stride enemy work record at 0x801EB2E8 by the work object byte 0xB, submits it through 0x80196718 and its 0/0/0/1 positional effect through 0x8019651C, stores the returned effect value in work byte 0xA, seeds work halfwords 0x2E and 0x30 from the record halfwords less 0x20 and 0xC, reduces 0x30 by the 0x801EB108/0x801EB109 party byte pair selected by record byte 0x79 when record byte 0x08 is below two or by the 0x800E40CB class row of the 0x801EB710 enemy class byte otherwise, then clears work byte 9 and advances work byte 2.'
   - - 2852
     - c
-    - incrementByteCountersCounter
-    - '@source: src/bof3/bmagic/incrementByteCountersCounter.c'
+    - incrementRecordCounters
+    - '@source: src/bof3/bmagic/incrementRecordCounters.c'
     - '@behavior: Per-frame handler: reads the scratchpad work-object pointer cell at 0x1F800044 once per counter group, scales the work object unsigned byte 0xA by the 12-byte stride of the 0x80145BD6 counter table and increments the selected record''s bytes 0x0/0x1/0x2 with byte-width read-modify-writes, then re-reads the cell and that work byte and, when the selected record byte 0 read through the signed view equals 0x10, increments the work object byte 2 to advance the work byte 2 dispatcher. Leaf with no frame, no saved registers and no calls.'
   - - 3124
     - asm
-    - func_801EF834
+    - decrementCounterRecordSubmit
   - - 3524
     - asm
-    - func_801EF9C4
+    - renderGreyQuadRamp
   - - 3664
     - asm
-    - func_801EFA50
+    - decrementGlobalWorkByte
   - - 3716
     - c
     - renderGreyTexturedQuad
     - '@source: src/bof3/bmagic/renderGreyTexturedQuad.c'
   - - 4096
     - asm
-    - func_801EFC00
+    - renderStarTriangles
   - - 4884
     - c
     - renderDashedCircleArcs
     - '@source: src/bof3/bmagic/renderDashedCircleArcs.c'
-    - '@behavior: Ring emitter of the MAGIC069 work object, reached by the jal at 0x801EEF88 inside the per-frame draw function func_801EEED4 and by the jal at 0x801EF3C0 inside the state-7 frame function func_801EF30C, both guarded by work byte 0 bit 0 and work byte 2 non-zero and both followed by the sibling draw routine func_801EFC00. It takes no arguments and returns nothing. It seeds the scratchpad radius cell 0x1F800000 from work byte 0x0A, the centre cells 0x1F80000C and 0x1F80000E from work halfwords 0x2E and 0x30 and the shade cell 0x1F800006 with 0x80 - 0x30 * work byte 0x0B while work byte 0x02 is below 2 and with 0x80 otherwise, then walks one full 0x1000 turn in 64 steps of 0x40 and emits a segment only when (phase & 0xC) is 4 or 8, so the drawn phases form four 45-degree arcs separated by four 45-degree gaps. A segment is one semi-transparent flat 0x10-byte primitive from g_PrimCursor, initialised by func_8017AA80 and SetSemiTrans with 1 and queued with GpuAppendPrim(3, 0x10); its corners are the scratchpad centre plus the rotator samples func_801782FC and func_801783C8 of the current and next segment angle times the signed radius shifted right 12, and its three colour bytes are reads of the shade cell, so the ring is a dashed grey circle around the cached work screen pair.'
+    - '@behavior: Ring emitter of the MAGIC069 work object, reached by the jal at 0x801EEF88 inside the per-frame draw function dispatchDrawArcCross and by the jal at 0x801EF3C0 inside the state-7 frame function dispatchDrawArc, both guarded by work byte 0 bit 0 and work byte 2 non-zero and both followed by the sibling draw routine renderStarTriangles. It takes no arguments and returns nothing. It seeds the scratchpad radius cell 0x1F800000 from work byte 0x0A, the centre cells 0x1F80000C and 0x1F80000E from work halfwords 0x2E and 0x30 and the shade cell 0x1F800006 with 0x80 - 0x30 * work byte 0x0B while work byte 0x02 is below 2 and with 0x80 otherwise, then walks one full 0x1000 turn in 64 steps of 0x40 and emits a segment only when (phase & 0xC) is 4 or 8, so the drawn phases form four 45-degree arcs separated by four 45-degree gaps. A segment is one semi-transparent flat 0x10-byte primitive from g_PrimCursor, initialised by func_8017AA80 and SetSemiTrans with 1 and queued with GpuAppendPrim(3, 0x10); its corners are the scratchpad centre plus the rotator samples func_801782FC and func_801783C8 of the current and next segment angle times the signed radius shifted right 12, and its three colour bytes are reads of the shade cell, so the ring is a dashed grey circle around the cached work screen pair.'
   - - 5380
     - c
     - renderGreyCrossLines
     - '@source: src/bof3/bmagic/renderGreyCrossLines.c'
-    - '@behavior: Draw routine of the MAGIC069 work object, reached by the jal at 0x801EEFCC inside this overlay function func_801EEED4 when work byte 0 has bit 0 set and work byte 2 is at least 3. It takes no arguments and returns nothing. The body publishes 0x80 into the scratchpad shade halfword 0x1F800006 and copies the work object halfwords 0x2E and 0x30 into the scratchpad centre pair 0x1F80000C and 0x1F80000E, then emits two semi-transparent flat 0x10-byte line primitives through g_PrimCursor, each initialised by func_8017AA80 and SetSemiTrans with 1 and each queued with GpuAppendPrim(3, 0x10). The first line runs from (centre x - 4, centre y) to (centre x + 4, centre y) and the second from (centre x, centre y + 4) to (centre x, centre y - 4), so the pair draws one grey cross of four-pixel arms around the cached work screen pair. Takes no arguments and returns nothing.'
+    - '@behavior: Draw routine of the MAGIC069 work object, reached by the jal at 0x801EEFCC inside this overlay function dispatchDrawArcCross when work byte 0 has bit 0 set and work byte 2 is at least 3. It takes no arguments and returns nothing. The body publishes 0x80 into the scratchpad shade halfword 0x1F800006 and copies the work object halfwords 0x2E and 0x30 into the scratchpad centre pair 0x1F80000C and 0x1F80000E, then emits two semi-transparent flat 0x10-byte line primitives through g_PrimCursor, each initialised by func_8017AA80 and SetSemiTrans with 1 and each queued with GpuAppendPrim(3, 0x10). The first line runs from (centre x - 4, centre y) to (centre x + 4, centre y) and the second from (centre x, centre y + 4) to (centre x, centre y - 4), so the pair draws one grey cross of four-pixel arms around the cached work screen pair. Takes no arguments and returns nothing.'
   - - 5748
     - c
     - queuePerEligibleOrdinal

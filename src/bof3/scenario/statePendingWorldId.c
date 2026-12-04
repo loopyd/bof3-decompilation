@@ -33,8 +33,8 @@ extern u8 D_80146872;
 
 /* Shared scenario handler dispatchers of the shared EXE image: each runs one
  * indexed handler of the active scenario's own handler table. */
-void func_801C1E3C(u8 index);
-void func_801C1DF0(u8 index);
+void runSceneHandler(u8 index);
+void dispatchSceneHandler(u8 index);
 
 /* Shared flag tester of the shared EXE image: nonzero when the bit is set. */
 s32 func_8015B5D4(u32 flags, u32 bit);
@@ -67,9 +67,9 @@ u8 func_8019601C(void);
  * phase byte D_80145024 (0x80145024) through the twelve-word absolute jump
  * table at 0x801F6C04 in this payload leading table data: phases 7, 8, 9, 10,
  * 13, 14, 15, 16 and 18 dispatch the active scenario's own handlers through
- * func_801C1E3C and func_801C1DF0 with ids 0, 1 and 2, phases 11, 12 and 17 are
+ * runSceneHandler and dispatchSceneHandler with ids 0, 1 and 2, phases 11, 12 and 17 are
  * the table words that point at the body exit, and phases 7, 9 and 14 run two
- * func_801C1E3C handlers before the func_801C1DF0 pair. World 0x79 clears D_8014832E when the
+ * runSceneHandler handlers before the dispatchSceneHandler pair. World 0x79 clears D_8014832E when the
  * state byte reads 1, world 0x82 arms it with 0x1F on that same state, world
  * 0x83 dispatches cue 0x498 through func_80154FD8 and stores 2 in D_80149333 on
  * state 1, arms D_8014832E with 0x1F and sets bit 0x16 of the shared mode
@@ -124,43 +124,43 @@ void statePendingWorldId(void) {
       D_80146874 = 8;
       switch (D_80145024 & 0x7F) {
       case 7:
-        func_801C1E3C(1);
-        func_801C1E3C(0);
-        func_801C1DF0(0);
+        runSceneHandler(1);
+        runSceneHandler(0);
+        dispatchSceneHandler(0);
         break;
       case 8:
-        func_801C1E3C(1);
-        func_801C1DF0(1);
+        runSceneHandler(1);
+        dispatchSceneHandler(1);
         break;
       case 9:
-        func_801C1E3C(1);
-        func_801C1E3C(2);
-        func_801C1DF0(0);
+        runSceneHandler(1);
+        runSceneHandler(2);
+        dispatchSceneHandler(0);
         break;
       case 10:
-        func_801C1E3C(1);
-        func_801C1DF0(2);
+        runSceneHandler(1);
+        dispatchSceneHandler(2);
         break;
       case 13:
-        func_801C1E3C(0);
-        func_801C1DF0(1);
+        runSceneHandler(0);
+        dispatchSceneHandler(1);
         break;
       case 14:
-        func_801C1E3C(0);
-        func_801C1E3C(2);
-        func_801C1DF0(0);
+        runSceneHandler(0);
+        runSceneHandler(2);
+        dispatchSceneHandler(0);
         break;
       case 15:
-        func_801C1E3C(0);
-        func_801C1DF0(2);
+        runSceneHandler(0);
+        dispatchSceneHandler(2);
         break;
       case 16:
-        func_801C1E3C(2);
-        func_801C1DF0(1);
+        runSceneHandler(2);
+        dispatchSceneHandler(1);
         break;
       case 18:
-        func_801C1E3C(2);
-        func_801C1DF0(2);
+        runSceneHandler(2);
+        dispatchSceneHandler(2);
         break;
       }
       break;
@@ -225,7 +225,7 @@ void statePendingWorldId(void) {
     case 0:
       break;
     case 1:
-      func_801C1E3C(3);
+      runSceneHandler(3);
       break;
     case 2:
       func_80154FD8(0x200);

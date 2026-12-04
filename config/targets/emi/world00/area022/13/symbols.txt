@@ -1,4 +1,4 @@
 stateProgress1eGate = 0x801F2C04;
 stateProgress3cGate = 0x801F2C44;
 stateProgress0bGate = 0x801F2C84;
-queueWorldMarkerZero = 0x801F2CC4;
+queueUiBlock = 0x801F2CC4;

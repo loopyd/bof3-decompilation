@@ -8,15 +8,16 @@ splat = "config/targets/emi/bmagic/magic219/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/reserveFirstFreeRecord9.c",
-    "src/bof3/bmagic/decrementWorkByteCount.c",
+    "src/bof3/bmagic/resourceReserveFreeRecord13.c",
+    "src/bof3/bmagic/stateDecrementCountdownClear.c",
     "src/bof3/bmagic/decrementInvokeRaiseTarget.c",
     "src/bof3/bmagic/checkShiftHitBand.c",
     "src/bof3/bmagic/renderProjectRecord.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic219_03_symbols.c",
     "src/bof3/support/magic219_03_psyq.c",
     "src/bof3/bmagic/magic21903DispatchTables.c",
-    "src/bof3/bmagic/stateWorkThrough4.c",
+    "src/bof3/bmagic/stateClearWorkHead16.c",
 ]
 psyq_source = "src/bof3/support/magic219_03_psyq.c"

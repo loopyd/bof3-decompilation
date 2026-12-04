@@ -13,7 +13,7 @@ sources = [
     "src/bof3/scenario/snapshotPartyPartyMirror.c",
     "src/bof3/scenario/stateArmEffect784Tail.c",
     "src/bof3/scenario/stateArmEffect726Tail.c",
-    "src/bof3/scenario/stateArmEffect728Tail.c",
+    "src/bof3/scenario/armEffectGroupGroup2.c",
     "src/bof3/scenario/armMirrorIdSlots.c",
     "src/bof3/scenario/armSlotsPartyIds.c",
     "src/bof3/scenario/stateIndexedGroupSlots.c",
@@ -26,9 +26,10 @@ sources = [
     "src/bof3/scenario/statePrimary6Steps.c",
 ]
 support_sources = [
-    "src/bof3/scenario/stateChainStart2.c",
-    "src/bof3/scenario/noopPrimaryStateLast.c",
-    "src/bof3/scenario/noopPrimaryState2.c",
+    "src/bof3/support/scenario_scena14_00_symbols.c",
+    "src/bof3/scenario/stateSeedState14.c",
+    "src/bof3/scenario/noopHandler212.c",
+    "src/bof3/scenario/noopHandler18.c",
     "src/bof3/support/scena14_00_psyq.c",
     "src/bof3/scenario/callStateHandler4.c",
     "src/bof3/scenario/requestPrimaryState5Substate5.c",

@@ -5,7 +5,7 @@
  * dispatcher indexes it from 0x8011819C, so the base is entry 4 and the nine
  * reachable entries begin with
  * raiseFlagReseedRecords,
- * followed by claimEveryFourthFrame, lowerMirrorEveryFourth,
+ * followed by claimFixedSpawn, claimDescendSpawn,
  * stateResetClearFlag,
  * mathRedBlueHalf, func_80117ACC, func_80117C38, func_80117C58 and
  * stateFramesComplementShade, the last word of the run. The run stays one row, so this

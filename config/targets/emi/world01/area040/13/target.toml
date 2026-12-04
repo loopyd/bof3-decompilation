@@ -13,10 +13,10 @@ support_sources = [
     "src/bof3/world/stateUiBlocksModes.c",
     "src/bof3/world/queueSharedUiMode.c",
     "src/bof3/world/renderPulsingQuadsBlock.c",
-    "src/bof3/world/queueUiBlockSixteen.c",
-    "src/bof3/world/stateEntryFive.c",
+    "src/bof3/world/queueUiBlockFill.c",
+    "src/bof3/world/setProgress5GateClear6.c",
     "src/bof3/world/queueShiftedInsideBlock.c",
     "src/bof3/support/area040_13_psyq.c",
-    "src/bof3/world/stateEntryZero.c",
+    "src/bof3/world/setEntryGateClear5.c",
 ]
 psyq_source = "src/bof3/support/area040_13_psyq.c"

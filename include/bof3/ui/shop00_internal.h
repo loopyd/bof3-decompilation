@@ -313,7 +313,7 @@ extern volatile u16 D_801490A4;
  * renderStripSubmitTexture, which calls the selected handler with no
  * arguments (framed jalr) and then draws the panel strip and this panel task's
  * texture. The three pointer entries present in the shipped payload are
- * panelNoop (0x801E2800), retreatPanelField6Neg20 (0x801E2948) and
+ * noopHandler (0x801E2800), retreatPanelField6Neg20 (0x801E2948) and
  * advancePanelField6To16 (0x801E2988); the table ends 0xC bytes in, where the
  * pointer table D_801E5DC0 starts.
  * @source 0x801E5DB4
@@ -327,7 +327,7 @@ extern void (*panelField6HandlerTable[])(void);
  * root's x/field-6 coordinates, bytes 0xA/0xB and the constant 0 through
  * drawShopCommandRow. The three pointer entries present in the shipped payload
  * are
- * panelNoop (0x801E2800), retreatPanelField6ToNeg20B (0x801E2A30) and
+ * noopHandler (0x801E2800), retreatPanelField6ToNeg20B (0x801E2A30) and
  * advancePanelField6To38 (0x801E2A70); the table ends 0xC bytes in, where the
  * pointer table D_801E5DCC starts.
  * @source 0x801E5DC0
@@ -339,8 +339,8 @@ extern void (*D_801E5DC0[])(void);
  * sibling dispatcher dispatchMoneyPanelState, which calls the selected handler with no
  * arguments (framed jalr) and then draws the panel at the same task root's
  * x/field-6 coordinates through drawShopMoneyPanel. The three pointer entries
- * present in the shipped payload are panelNoop (0x801E2800),
- * retreatPanelField6ToNeg20C (0x801E2B14) and statePanelField6To38
+ * present in the shipped payload are noopHandler (0x801E2800),
+ * retreatPanelField6ToNeg20C (0x801E2B14) and advancePanelField6To382
  * (0x801E2B54); the table ends 0xC bytes in, where the u16 table D_801E5DD8
  * starts.
  * @source 0x801E5DCC
@@ -360,7 +360,7 @@ extern u16 D_801E5DD8[];
  * the same task root's x and field-6 halfwords, the field-record index
  * D_80181B10[D_80144F5A[task byte 0xA]], task byte 0xB and task byte 0xC to
  * the field-record panel drawShopParameterPanel. The five pointer entries
- * present in the shipped payload are panelNoop (0x801E2800),
+ * present in the shipped payload are noopHandler (0x801E2800),
  * retreatPanelXNeg150 (0x801E2C9C), advancePanelXTo17 (0x801E2CDC),
  * retreatPanelField6To62 (0x801E2D1C) and advancePanelFieldStep; the table starts one
  * word past the u16 D_801E5DD8 and ends where the pointer table D_801E5DF0
@@ -376,7 +376,7 @@ extern void (*D_801E5DDC[])(void);
  * drawShopEquipPanel with the same task root's x and field-6 halfwords and the
  * byte
  * D_80181B10[D_80144F5A[task byte 0xA]]. The three pointer entries present in
- * the shipped payload are panelNoop (0x801E2800), retreatPanelNeg150B
+ * the shipped payload are noopHandler (0x801E2800), retreatPanelXNeg1502
  * (0x801E2E30) and advancePanelXTo15 (0x801E2E70); the table ends 0xC bytes
  * in, where the pointer table D_801E5DFC starts.
  * @source 0x801E5DF0
@@ -387,7 +387,7 @@ extern void (*D_801E5DF0[])(void);
  * (panelTaskRoot->state, the shared panelTaskRoot cell); dispatched by
  * dispatchPriceListState, which calls the selected handler with no arguments and then
  * steps the same task through drawShopPriceListPanel. The four entries present
- * in the shipped image are panelNoop, advancePanelXTo320, retreatPanelXTo132
+ * in the shipped image are noopHandler, advancePanelXClamp, retreatPanelXTo132
  * and retreatPanelXTo70.
  * @source 0x801E5DFC
  * @kind table */
@@ -407,7 +407,7 @@ extern u8 D_801E5E0C[];
  * (panelTaskRoot->state); dispatched by the sibling dispatcher dispatchPanelState1,
  * which calls the selected handler with no arguments and then forwards the
  * same task root to func_801DC6FC. The three pointer entries present in the
- * shipped payload are panelNoop (0x801E2800), statePanelXTo320
+ * shipped payload are noopHandler (0x801E2800), advancePanelXClamp2
  * (0x801E3774) and retreatPanelXTo75 (0x801E37B4).
  * @source 0x801E5E2C
  * @kind table */
@@ -417,11 +417,11 @@ extern void (*D_801E5E2C[])(void);
  * (panelTaskRoot->state); dispatched by the sibling dispatcher dispatchPanelState2,
  * which calls the selected handler with no arguments and then forwards the
  * same task root to the shop panel step func_801E112C. The five pointer
- * entries present in the shipped payload are panelNoop (0x801E2800),
- * advancePanel320C (0x801E3BF8), retreatPanelXTo150 (0x801E3C38),
+ * entries present in the shipped payload are noopHandler (0x801E2800),
+ * advancePanelXClamp3 (0x801E3BF8), retreatPanelXTo150 (0x801E3C38),
  * advancePanelXTo40 (0x801E3C78) and retreatPanelXNeg170 (0x801E3CB8);
  * the payload's code-pointer run continues in the adjacent table below, and
- * each per-panel table starts with the panelNoop idle handler.
+ * each per-panel table starts with the noopHandler idle handler.
  * @source 0x801E5E48
  * @kind table */
 extern void (*D_801E5E48[])(void);
@@ -430,8 +430,8 @@ extern void (*D_801E5E48[])(void);
  * (panelTaskRoot->state); dispatched by the sibling dispatcher dispatchPanelState3,
  * which calls the selected handler with no arguments (framed jalr) and then
  * forwards the same task root to the shop panel step func_801E1710. The five
- * pointer entries present in the shipped payload are panelNoop (0x801E2800),
- * advancePanel320D (0x801E3D4C), retreatPanel150B (0x801E3D8C),
+ * pointer entries present in the shipped payload are noopHandler (0x801E2800),
+ * advancePanelXClamp4 (0x801E3D4C), retreatPanelXTo1502 (0x801E3D8C),
  * retreatPanelXTo17 (0x801E3DCC) and advancePanelXTo150 (0x801E3E0C).
  * @source 0x801E5E5C
  * @kind table */
@@ -443,8 +443,8 @@ extern void (*D_801E5E5C[])(void);
  * arguments (framed jalr) and then forwards the same task root's x and field-6
  * halfwords, byte 0xA and the constants 0 and 0 to the shop field-list emitter
  * func_801D826C. The three pointer entries present in the shipped payload are
- * panelNoop (0x801E2800), retreatPanelNeg150C (0x801E3EB4) and
- * statePanelXTo17 (0x801E3EF4); the table ends 0xC bytes in, where the
+ * noopHandler (0x801E2800), retreatPanelXNeg1503 (0x801E3EB4) and
+ * advancePanelXTo172 (0x801E3EF4); the table ends 0xC bytes in, where the
  * following pointer-free word starts.
  * @source 0x801E5E70
  * @kind table */
@@ -455,10 +455,10 @@ extern void (*D_801E5E70[])(void);
  * sibling dispatcher dispatchListBuildState, which calls the selected handler with no
  * arguments (framed jalr) and then forwards the same task root to the shop
  * panel step func_801E45C0. The thirteen pointer entries present in the
- * shipped payload alternate the panelNoop (0x801E2800) idle handler with the
+ * shipped payload alternate the noopHandler (0x801E2800) idle handler with the
  * shop panel tweens retreatPanelXNeg120, advancePanelXTo100,
- * retreatPanelXTo17B, advancePanel320E, retreatPanelXTo140,
- * advancePanelField6To240, retreatPanelField6To128, advancePanel320F and
+ * retreatPanelXTo17B, advancePanelXClamp5, retreatPanelXTo140,
+ * advancePanelField6To240, retreatPanelField6To128, advancePanelXClamp6 and
  * retreatPanelXTo210; the table ends where the following pointer-free word
  * starts.
  * @source 0x801E5F14
@@ -470,10 +470,10 @@ extern void (*D_801E5F14[])(void);
  * sibling dispatcher dispatchPanelFrameState, which calls the selected handler with no
  * arguments (framed jalr) and then forwards the same task root to the shop
  * panel emitter drawShopTexturePanel. The nine pointer entries present in the shipped
- * payload are panelNoop (0x801E2800), advancePanel320E (0x801E438C),
- * retreatPanelXTo140 (0x801E43CC), panelNoop, advancePanelField6To240
- * (0x801E4460), retreatPanelField6To128 (0x801E44A0), panelNoop,
- * advancePanel320F (0x801E4540) and retreatPanelXTo210 (0x801E4580); the
+ * payload are noopHandler (0x801E2800), advancePanelXClamp5 (0x801E438C),
+ * retreatPanelXTo140 (0x801E43CC), noopHandler, advancePanelField6To240
+ * (0x801E4460), retreatPanelField6To128 (0x801E44A0), noopHandler,
+ * advancePanelXClamp6 (0x801E4540) and retreatPanelXTo210 (0x801E4580); the
  * window starts 0x10 bytes into the pointer run declared by D_801E5F14 and
  * ends where the following pointer-free word starts.
  * @source 0x801E5F24
@@ -485,8 +485,8 @@ extern void (*D_801E5F24[])(void);
  * sibling dispatcher dispatchFieldIconState, which calls the selected handler with no
  * arguments (framed jalr) and then forwards the same task root to the shop
  * panel emitter drawFieldGridPanel. The six pointer entries present in the shipped
- * payload are panelNoop (0x801E2800), advancePanelField6To240 (0x801E4460),
- * retreatPanelField6To128 (0x801E44A0), panelNoop, advancePanel320F
+ * payload are noopHandler (0x801E2800), advancePanelField6To240 (0x801E4460),
+ * retreatPanelField6To128 (0x801E44A0), noopHandler, advancePanelXClamp6
  * (0x801E4540) and retreatPanelXTo210 (0x801E4580); the window starts 0x1C
  * bytes into the pointer run declared by D_801E5F14 and ends where the
  * following pointer-free word starts.
@@ -499,8 +499,8 @@ extern void (*D_801E5F30[])(void);
  * sibling dispatcher dispatchInkPanelState, which calls the selected handler with no
  * arguments (framed jalr) and then draws the panel at the same task root's
  * x/field-6 coordinates through drawShopInkPanel. The three pointer entries
- * present in the shipped payload are panelNoop (0x801E2800),
- * advancePanel320F (0x801E4540) and retreatPanelXTo210 (0x801E4580); the
+ * present in the shipped payload are noopHandler (0x801E2800),
+ * advancePanelXClamp6 (0x801E4540) and retreatPanelXTo210 (0x801E4580); the
  * window starts 0x28 bytes into the pointer run declared by D_801E5F14 and
  * ends where the following pointer-free word starts.
  * @source 0x801E5F3C
@@ -904,12 +904,12 @@ extern u16 D_8014625A;
  * 0xF0000 and 0x3C0000 into it): the shop phase step
  * stateUpRowsTriples copies
  * the player position words D_80145EC4 and D_80145EC8 into it right before it
- * resets the overlay through func_80153DE8. copiedPositionFirstWord is not owned by the
+ * resets the overlay through func_80153DE8. playerPositionWord is not owned by the
  * shared map, so this target declares it locally and adds a target-map row,
  * while the shared map config/targets/shared/symbols.txt already binds the
  * second word D_8014930C.
  * @source 0x80149308 @kind unknown */
-extern u32 copiedPositionFirstWord;
+extern u32 playerPositionWord;
 /* @source 0x8014930C @kind unknown */
 extern u32 D_8014930C;
 
@@ -960,7 +960,7 @@ void func_801C1254(u8 arg0, u8 arg1);
  * @source 0x8014D6B8 */
 void func_8014D6B8(u32 resource);
 /* Shared overlay reset: the shop phase step runs it with no arguments after it
- * publishes the position pair copiedPositionFirstWord/D_8014930C, and the world dispatch step
+ * publishes the position pair playerPositionWord/D_8014930C, and the world dispatch step
  * seedChannelPairAndAdvanceWorkDispatchWorld00Area03004_801DC74C and the
  * scenario state sequences reset the overlay through it the same way.
  * @source 0x80153DE8 */
@@ -1034,7 +1034,7 @@ extern const char D_801D0E88[];
  * recovered callee contract.
  * @source 0x801DB9F0 */
 void drawShopParameterPanel(u16 x, u16 y, u8 index, u8 mode, u8 arg4);
-void func_801DBF18(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
+void renderPanelBacking(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
 /* Shop icon sprite emitter of this EMI (lifted: src/bof3/ui/
  * emitShopIconSprite.c); the wrapper mapShopIconKind calls it with two
  * coordinates, an icon kind byte and a mode byte. It stores both coordinates as
@@ -1266,11 +1266,11 @@ void func_8016620C(u32 arg0, u32 arg1, u32 arg2);
  * those call sites, not a recovered callee contract.
  * @source 0x80150284 */
 void func_80150284(u32 arg0);
-/* Byte-pair swap of this EMI (lifted: src/bof3/ui/swapBytesC.c) called by the
+/* Byte-pair swap of this EMI (lifted: src/bof3/ui/swapSelectionIdSlot.c) called by the
  * selection swap swapSelectionIds with two addresses inside the id list its
  * kind byte selects; it exchanges the two bytes in place.
  * @source 0x801DF464 */
-void swapBytesC(u8* arg0, u8* arg1);
+void swapSelectionIdSlot(u8* arg0, u8* arg1);
 void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 void func_801647C4(u16 arg0, u16 arg1, s32 arg2);
 void func_801636A0(u32 arg0, u32 arg1);
@@ -1472,7 +1472,7 @@ void drawFieldGridPanel(PanelTask* task);
 void emitShopFieldIcon(u16 arg0, u16 arg1, u8 arg2, u8 arg3);
 
 /* Main-exe panel frame drawer called by this EMI's panel emitters
- * renderThreeRowSelector, renderShopPriceList, drawShopPriceListPanel,
+ * renderRowSelectorPanel, renderShopPriceList, drawShopPriceListPanel,
  * drawShopTexturePanel and
  * drawFieldGridPanel with two sign-extended task halfwords (`lh`) and two small
  * constants. The widths below are the widths observed at those call sites, not
@@ -1525,7 +1525,7 @@ void drawShopValuePanel(s16 arg0, s16 arg1, u32 arg2, u8 arg3, u8 arg4);
  * with the fixed panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
  * CLUT-bank byte D_80144952 as the fifth argument.
  * @source 0x801DAB90 */
-void drawShopPanelFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
+void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
 
 /* Shop panel prompt helper in this EMI (lifted:
  * src/bof3/ui/renderOptionPromptChoice.c); the sub-step handler
@@ -1554,7 +1554,7 @@ s32 renderOptionPromptChoice(void);
 void func_801D67B0(s16 arg0, s32 arg1, s32 arg2);
 
 /* Shop three-row selector panel drawer (lifted:
- * src/bof3/ui/renderThreeRowSelector.c); the phase steps
+ * src/bof3/ui/renderRowSelectorPanel.c); the phase steps
  * retreatShopUiSubstep,
  * stepChargePriceSubstep,
  * renderShopPanelsSubstep, selectorPanelPhaseStep and dispatchUiSubTable1 call
@@ -1568,7 +1568,7 @@ void func_801D67B0(s16 arg0, s32 arg1, s32 arg2);
  * func_801DD350 with 16-bit sign extensions (`sll`/`sra`), while
  * func_801AE3F0 receives the same arguments truncated with `andi 0xFFFF`.
  * @source 0x801D6D6C */
-void renderThreeRowSelector(s32 arg0, s32 arg1);
+void renderRowSelectorPanel(s32 arg0, s32 arg1);
 
 /* @source 0x801E5D2C
  * @kind table — shop command handler pointers (this EMI, text blob
@@ -1698,7 +1698,7 @@ extern void (*D_801E5D50[])(void);
 extern void (*D_801E5D5C[])(void);
 
 /* @source 0x801E5D68
- * @kind table — handler pointers (this EMI); dispatched by callPanelByteTable
+ * @kind table — handler pointers (this EMI); dispatched by dispatchPanelTaskHandler
  * with panel task byte 2 (panelTaskRoot->unk_00[2]) as index. */
 extern void (*D_801E5D68[])(void);
 
@@ -1750,11 +1750,14 @@ void initializeShopUiState(void);
  * @source 0x801DBD24 */
 void renderBackgroundTilesKind(u32 kind);
 
-/* Byte-swap helper in this EMI (already lifted); called by the skill-notes
- * scanner normalizeSkillBankPairs with the two addresses of an adjacent zero/non-zero
- * byte pair inside the 128-slot main-RAM bank D_8014546C.
+/* Byte-swap helper in this EMI (already lifted); it exchanges two u8 values in
+ * place and is called with two addresses inside the 128-slot main-RAM
+ * skill-notes bank D_8014546C by the scanner normalizeSkillBankPairs (adjacent
+ * zero/non-zero byte pair) and by the cost sorters sortSkillNotesCost and
+ * orderSkillNotesCost (the entry pair their swap decides on). Its body is
+ * byte-identical to swapSelectionIdSlot and swapCellPair.
  * @source 0x801E1BB8 */
-void swapBytes(u8* arg0, u8* arg1);
+void swapSkillNoteEntries(u8* arg0, u8* arg1);
 
 /* Skill-notes bank normalizer in this EMI (already lifted): it walks the
  * 128-slot main-RAM bank D_8014546C and swaps adjacent byte pairs whose first
@@ -1767,7 +1770,7 @@ void normalizeSkillBankPairs(void);
  * 0x801DEE64); called by the phase step refreshListBackgroundStep with no arguments. It
  * reads phaseTimer and the value tables through func_801D826C/sprintf/
  * func_80150098, then emits the slidable off-screen slot region through
- * func_801DF00C and the shop panel strip through drawShopPanelFrame.
+ * func_801DF00C and the shop panel strip through renderPanelStrip.
  * @source 0x801DEE64 */
 void renderNumberedShopStrip(void);
 
@@ -1884,7 +1887,7 @@ extern u16 D_801C98B8[];
 extern u16 D_801C9E8E[];
 
 /* Main-RAM CLUT-bank byte read as the fifth argument of the shop panel strip
- * emitter drawShopPanelFrame by the phase step advancePanelSubstep; the same address is
+ * emitter renderPanelStrip by the phase step advancePanelSubstep; the same address is
  * declared as D_80144952 by emi/etc/sisyou/00.
  * @source 0x80144952 @kind unknown */
 extern u8 D_80144952;

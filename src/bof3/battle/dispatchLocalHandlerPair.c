@@ -7,7 +7,7 @@
  * @residual none
  */
 void dispatchLocalHandlerPair(void) {
-  BattleSelectionHandler handlers[2] = { setWorkByte9Advance, func_800AE09C };
+  BattleSelectionHandler handlers[2] = { setWorkByte9Advance, stateCountdownApplyPending };
 
   handlers[BATTLE_SCRATCHPAD_PTR[1]]();
 }

@@ -48,11 +48,11 @@ segments:
     - func_801F2D40
   - - 796
     - asm
-    - func_801F2F1C
+    - initWorkEntry
   - - 968
     - c
-    - stateSixteenWorkRecords
-    - '@source: src/bof3/world/stateSixteenWorkRecords.c'
+    - stateSeedWorkRecords
+    - '@source: src/bof3/world/stateSeedWorkRecords.c'
     - '@behavior: publishes the main-RAM work-table base 0x800E4800 into the record cursor cell at 0x801F63EC and seeds the table by calling the per-record initialiser at 0x801F2F1C for each of its 16 records of 0x28-byte stride, advancing the published cursor by one stride after every call.'
   - - 1076
     - asm
@@ -69,8 +69,8 @@ segments:
     - '@behavior: adds the delta words at +0x14, +0x18 and +0x1C of the work record published at pointer cell 0x801F63EC into its position words at +0x04, +0x08 and +0x0C, decrements its countdown bytes at +0x03 and +0x02, and clears the record active byte at +0x00 when the +0x02 countdown reaches zero.'
   - - 1564
     - c
-    - initializeFiftyFiveMotion
-    - '@source: src/bof3/world/initializeFiftyFiveMotion.c'
+    - setupQuadMotionRecords
+    - '@source: src/bof3/world/setupQuadMotionRecords.c'
     - '@behavior: Copies 55 quad records, derives their centers and velocities, clears rotation halfwords and recenters their four corners.'
   - - 2232
     - asm
@@ -109,7 +109,7 @@ segments:
     - func_801F3B18
   - - 4000
     - asm
-    - func_801F3BA0
+    - renderFullscreenColorTile
   - - 4228
     - c
     - stateEveryLiveLocal
@@ -117,7 +117,7 @@ segments:
     - '@behavior: Overlay work-record sweep run by the byte-1 steps 0x801F3920, 0x801F3A14 and 0x801F3A6C with no arguments: it reads the scratchpad pointer cell 0x1F800044 once and keeps the incoming value, walks the 30 shared 0x98-byte work records based at 0x80146888 publishing each through the cell and, for a record whose byte 0 has bit 0 set, storing 5 into its state byte 0x29 and running the shared service 0x8014D290 with no argument set, then walks the live local records counted by the shared byte 0x80146254 with a 0x140-byte stride from the base 0x80145E90 and publishes, marks and submits every one of them the same way, and finally restores the incoming cell value.'
   - - 4496
     - asm
-    - func_801F3D90
+    - renderGouraudFanTriangles
   - - 4916
     - asm
     - func_801F3F34
@@ -127,7 +127,7 @@ segments:
     - '@source: src/bof3/world/area10814DispatchTables.c'
   - - 5180
     - c
-    - stateIncrementByte2A
+    - incrementWorkByte2
   - - 5212
     - c
     - renderQuadSharedProgress
@@ -135,7 +135,7 @@ segments:
     - '@behavior: runs only while the shared scenario progress byte at 0x80146864 reads 0x0E; passes work byte +0x09 of the record published through scratchpad pointer cell 0x1F800044 twice to the overlay quad helper at 0x801F4160, advances that byte by one, and once it reaches 0x6D stores 1 into the shared overlay state byte 0x8014933B, advances the progress byte to 0x0F and increments the record dispatch byte +0x02.'
   - - 5384
     - c
-    - stateIncrementByte2B
+    - incrementWorkByte22
   - - 5416
     - c
     - stateSharedClearFlags
@@ -153,12 +153,12 @@ segments:
     - '@behavior: Overlay state setter, entry 0 of the in-image code-pointer run based at 0x801F62DC: reads the shared gate byte at 0x801490C7 signed and stores 0xFFFF into the shared status halfword at 0x801490A8 on every path; gate 0 or 1 then writes 3 or 2 into the shared state-entry byte at 0x801448ED, sets flag bit 0x1E or 0x1F of the shared flag block at 0x80144F28 through the shared bit-set helper 0x8015B580 using that byte''s own address advanced by 0x63B, and both handled arms reach the closing store of 5 into the shared frontend state byte at 0x801448EB, the front-end selector that the front-end dispatcher 0x801A7CAC indexes its handler table with; any other gate value returns before it.'
   - - 5920
     - c
-    - stateSetEntryFourth
-    - '@source: src/bof3/world/stateSetEntryFourth.c'
+    - stateStatusGateEntry
+    - '@source: src/bof3/world/stateStatusGateEntry.c'
   - - 5984
     - c
-    - stateSetEntryFf
-    - '@source: src/bof3/world/stateSetEntryFf.c'
+    - setProgress5GateClear
+    - '@source: src/bof3/world/setProgress5GateClear8.c'
   - - 6052
     - c
     - stateSharedByteBit
@@ -217,17 +217,17 @@ segments:
     - func_801F4DC8
   - - 8860
     - c
-    - stateWorkByte24Bit4
-    - '@source: src/bof3/world/stateWorkByte24Bit4.c'
+    - stateByte24Bit4Set
+    - '@source: src/bof3/world/stateByte24Bit4Set2.c'
   - - 8892
     - c
-    - callHelperByteArg
-    - '@source: src/bof3/world/callHelperByteArg.c'
+    - callHelperWithByte
+    - '@source: src/bof3/world/callHelperWithByte3.c'
     - '@behavior: Thin overlay wrapper: reads the shared main-RAM byte 0x80145029 unsigned and passes it as the single argument of the shared helper at 0x80161D20, which it calls once and whose result it discards; the byte load is materialised ahead of the 0x18-byte frame because the argument is its only consumer.'
   - - 8932
     - c
-    - invokeHelperByteArg
-    - '@source: src/bof3/world/invokeHelperByteArg.c'
+    - callHelperByteArg3
+    - '@source: src/bof3/world/callHelperByteArg32.c'
     - '@behavior: Thin overlay wrapper: reads the shared main-RAM byte 0x80145029 unsigned and passes it as the single argument of the shared helper at 0x80161D74, which it calls once and whose result it discards; the byte load is materialised ahead of the 0x18-byte frame because the argument is its only consumer.'
   - - 8972
     - c

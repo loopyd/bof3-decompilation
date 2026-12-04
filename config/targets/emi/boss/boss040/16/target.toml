@@ -8,18 +8,18 @@ splat = "config/targets/emi/boss/boss040/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = [
-    "src/bof3/boss/dispatchWorkByte1Table3.c",
-    "src/bof3/boss/dispatchWorkByte1Table4.c",
+    "src/bof3/boss/callWorkStepTable18.c",
+    "src/bof3/boss/callWorkStepTable27.c",
     "src/bof3/boss/publishStepSetup3.c",
     "src/bof3/boss/publishStepSetup4.c",
 ]
 support_sources = [
     "src/bof3/boss/publishEarlyHooks.c",
     "src/bof3/boss/stateFlagModeSwitch.c",
-    "src/bof3/boss/noopHandler43.c",
-    "src/bof3/boss/zeroResult12.c",
+    "src/bof3/boss/noopHandler84.c",
+    "src/bof3/boss/noopStub27.c",
     "src/bof3/boss/noopHandler710.c",
-    "src/bof3/boss/zeroResult20.c",
+    "src/bof3/boss/noopStub33.c",
     "src/bof3/boss/noopHandler611.c",
     "src/bof3/boss/noopHandler511.c",
     "src/bof3/boss/noopHandler412.c",

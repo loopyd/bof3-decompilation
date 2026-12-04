@@ -9,7 +9,7 @@ load_address = 0x800C1800
 
 sources = [
     "src/bof3/boss/checkDownExpiryAction.c",
-    "src/bof3/boss/setupFlagBitTwo.c",
+    "src/bof3/boss/setupBattleModeTuple.c",
     "src/bof3/boss/workAccumulatePreviousAbove.c",
     "src/bof3/boss/workPreviousAboveRemeasured.c",
     "src/bof3/boss/stateApplyCopyDistance.c",
@@ -27,13 +27,13 @@ sources = [
 ]
 support_sources = [
     "src/bof3/boss/callIndexedHandler32.c",
-    "src/bof3/boss/invokeZeroArgOverlay2.c",
-    "src/bof3/boss/invokeHelperOverlay2.c",
-    "src/bof3/boss/zeroResult33.c",
-    "src/bof3/boss/noopHandler141.c",
-    "src/bof3/boss/noopHandler82.c",
-    "src/bof3/boss/noopHandler114.c",
-    "src/bof3/boss/noopHandler140.c",
+    "src/bof3/boss/callOwnerRecordHead3.c",
+    "src/bof3/boss/callSharedRoutine2.c",
+    "src/bof3/boss/noopStub13.c",
+    "src/bof3/boss/noopHandler418.c",
+    "src/bof3/boss/noopHandler320.c",
+    "src/bof3/boss/noopHandler220.c",
+    "src/bof3/boss/noopHandler51.c",
     "src/bof3/boss/publishBattleHooks20.c",
     "src/bof3/boss/dispatchWorkStep.c",
     "src/bof3/support/boss028_16_psyq.c",

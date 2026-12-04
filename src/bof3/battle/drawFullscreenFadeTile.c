@@ -10,7 +10,7 @@ void drawFullscreenFadeTile(void) {
   TILE* tile;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 2, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   tile = (TILE*)g_PrimCursor;
   SetTile(tile);
   tile->w = 0x3c0;
@@ -21,5 +21,5 @@ void drawFullscreenFadeTile(void) {
   tile->g0 = 0x28;
   tile->b0 = 0x28;
   SetSemiTrans(tile, 1);
-  func_8014E5A0(1, 0x10);
+  appendRenderPrim(1, 0x10);
 }

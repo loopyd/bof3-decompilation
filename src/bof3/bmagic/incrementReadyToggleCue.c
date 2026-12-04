@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
-extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 extern void func_8014D6B8(u32 selector); /* @source 0x8014D6B8 @kind function */
 extern void func_8014D290(void); /* @source 0x8014D290 @kind function */
 extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 @kind function */
@@ -34,7 +34,7 @@ void incrementReadyToggleCue(void) {
         if (work[9] >= 3) {
             globalWork = D_801EB4E0;
             globalWork[0xB]++;
-            func_801E5988();
+            clearQueuedSlotBytes();
         } else {
             toggle = g_battle_work;
             toggle[0x2A] = (toggle[0x2A] + 1) & 1;

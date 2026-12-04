@@ -52,7 +52,7 @@ void renderEffectRecords(void);
  * spelling, the frame-tick local and the claim cadence are copied from it. The
  * countdown arm through a fresh cell load and the sound-cue dispatch that
  * follows the state-byte increment are the pairing the exact sibling
- * stateHeadXYWords
+ * stateHeadXYReset
  * (0x801D2BA8, entry 6 of the ten-word run at 0x801D3954) makes with cue 0x208
  * and countdown 0x14. This function's own offsets, countdown value and cue id
  * come from its original bytes: an increment carried in its own local and

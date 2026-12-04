@@ -1004,11 +1004,14 @@ def test_declared_globals_classify_symbols_without_cross_target_leakage(
             (TARGET, collision),
         )
     manifest = load_target_manifests(tmp_path)[TARGET]
+    from harness.domain.layout import parse_splat_layout
+
+    layout = parse_splat_layout(tmp_path / manifest.splat, manifest.load_address)
     if collision:
         with pytest.raises(ValueError, match="conflicting function/global"):
-            insert_symbols(connection, tmp_path, TARGET, manifest)
+            insert_symbols(connection, tmp_path, TARGET, manifest, layout=layout)
         return
-    insert_symbols(connection, tmp_path, TARGET, manifest)
+    insert_symbols(connection, tmp_path, TARGET, manifest, layout=layout)
     assert variables_payload(connection, "g_battle_work", limit=0) == [
         {"target_id": TARGET, "address": "0x1F800044", "name": "g_battle_work"}
     ]
@@ -1016,7 +1019,7 @@ def test_declared_globals_classify_symbols_without_cross_target_leakage(
     assert not variables_payload(connection, "unclassified", limit=0)
     connection.execute("DELETE FROM symbols")
     connection.execute("UPDATE type_usages SET target_id = '__shared__'")
-    insert_symbols(connection, tmp_path, TARGET, manifest)
+    insert_symbols(connection, tmp_path, TARGET, manifest, layout=layout)
     assert not variables_payload(connection, "g_battle_work", limit=0)
 
 

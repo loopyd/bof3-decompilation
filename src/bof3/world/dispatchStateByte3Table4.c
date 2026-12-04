@@ -5,7 +5,7 @@
  * is entry 11 of that data and its reachable entries are 0x801F3594, 0x801F3614,
  * 0x801F36EC and 0x801F37EC. Its own address is not a word of the run: the only
  * in-image reference to it is the `jal` at 0x801F3374 inside
- * invokeTwoHelpers, which calls it after the byte-2
+ * dispatchAdvanceStates, which calls it after the byte-2
  * dispatcher. */
 extern void (*D_801F4D84[])(void); /* @source 0x801F4D84 @kind data */
 

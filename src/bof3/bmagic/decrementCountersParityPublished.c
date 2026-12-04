@@ -16,7 +16,7 @@ void func_800AF814(u8 arg0);
  * byte is decremented. The exact target sibling
  * decrementWorkByte9ThenDecrementGlobalWorkByteBAndInvokeHelperWhenZeroBmagic
  * Magic06000_801F00D0 declares and calls it the same way. */
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Shared frame counter in main RAM, outside this overlay image. The exact
  * target sibling
@@ -104,7 +104,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  *           and submits it through func_80196718, passes the shared battle byte
  *           at 0x80146384 to func_800AF814, then re-reads the shared battle work
  *           pointer, decrements that record byte at offset 0xB by one and
- *           invokes the shared helper func_801E5988, the store filling the call
+ *           invokes the shared helper clearQueuedSlotBytes, the store filling the call
  *           delay slot. The 0x18-byte frame keeps only the return address at
  *           0x10 because of those calls. Takes no arguments, returns nothing
  *           and reads or writes no other state.
@@ -144,6 +144,6 @@ void decrementCountersParityPublished(void) {
     func_80196718(D_8014638C);
     func_800AF814(D_80146384);
     D_801EB4E0[0xB] -= 1;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

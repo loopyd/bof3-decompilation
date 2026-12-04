@@ -30,16 +30,16 @@ segments:
     - stepHandlerTable
   - - 16
     - c
-    - callStateByte1Table5
-    - '@source: src/bof3/boss/callStateByte1Table5.c'
-    - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay handler run based at 0x800C1F50 with no arguments, without bounding the index before the scaled table load; the 0x18-byte frame only keeps the return address and the epilogue leaves the selected entry result in the return register, so this shim returns whatever that entry returns. The twelve bytes immediately before this row, 0x800C1804 through 0x800C180F, are the reviewed textbin row stepHandlerTable holding this overlay three-entry step-handler table 0x800C1DF8, 0x800C1E7C and 0x800C1F1C, which the still unlifted step dispatcher func_800C1D98 copies whole into its frame and indexes by work-record byte 2. No word of the payload holds 0x800C1810 and no jal names it, so the overlay loader is the caller.'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable30.c'
+    - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay handler run based at 0x800C1F50 with no arguments, without bounding the index before the scaled table load; the 0x18-byte frame only keeps the return address and the epilogue leaves the selected entry result in the return register, so this shim returns whatever that entry returns. The twelve bytes immediately before this row, 0x800C1804 through 0x800C180F, are the reviewed textbin row stepHandlerTable holding this overlay three-entry step-handler table 0x800C1DF8, 0x800C1E7C and 0x800C1F1C, which the still unlifted step dispatcher dispatchWorkByte2Slot copies whole into its frame and indexes by work-record byte 2. No word of the payload holds 0x800C1810 and no jal names it, so the overlay loader is the caller.'
   - - 84
     - asm
     - func_800C1854
   - - 184
     - c
-    - callStateByte2Table4
-    - '@source: src/bof3/boss/callStateByte2Table4.c'
+    - callSecondaryHandler
+    - '@source: src/bof3/boss/callSecondaryHandler12.c'
     - '@behavior: Overlay step dispatcher on work-record byte 2: takes the scratchpad work-record pointer published at 0x1F800044, reads that record byte 0x02, and calls the handler at that index of the local handler table based at 0x800C1F80 in the 0x800C1F3C textbin code-pointer run, so the handler result stays in the return register. The payload names this address only at 0x800C1F68, word 6 of that same run.'
   - - 252
     - asm
@@ -54,7 +54,7 @@ segments:
     - noopHandler
   - - 452
     - c
-    - noopHandler127
+    - noopHandler2
   - - 460
     - asm
     - func_800C19CC
@@ -63,7 +63,7 @@ segments:
     - publishBattleHooks26
   - - 836
     - c
-    - zeroResult
+    - noopStub
   - - 844
     - asm
     - func_800C1B4C
@@ -72,11 +72,11 @@ segments:
     - func_800C1D14
   - - 1364
     - c
-    - callStateByte1Table6
-    - '@source: src/bof3/boss/callStateByte1Table6.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/boss/callWorkStepTable210.c'
   - - 1432
     - asm
-    - func_800C1D98
+    - dispatchWorkByte2Slot
   - - 1528
     - c
     - stateClassRowRequest
@@ -87,7 +87,7 @@ segments:
     - func_800C1E7C
   - - 1820
     - c
-    - invokeSharedHelper3
+    - callSharedRoutine
   - - 1852
     - textbin
     - D_800C1F3C

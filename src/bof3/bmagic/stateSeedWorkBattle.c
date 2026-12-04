@@ -7,7 +7,7 @@
  * increment - because a store through the pointer it supplied may alias the
  * cell. The body therefore reads the cell as a plain expression at each site;
  * the same declaration spells it this way in the exact sibling
- * callWorkByte2Service
+ * callWorkStepGuarded
  * of this target. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
@@ -60,7 +60,7 @@ extern void func_800AEF98(s32 event, s32 value); /* @source 0x800AEF98 */
  * that bit and returns the entry index, or 0xFF when every entry is already
  * active. This body uses the zero-extended low byte of the answer as the index
  * it scales by the 0x78-byte stride and does not test the failure code. */
-extern u32 func_801E590C(u32 mode0, u32 mode1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C */
 
 /* The 0x74-byte record head this body moves from a battler record into the
  * claimed slot entry. The original moves it as one block, 28 words in a
@@ -141,7 +141,7 @@ void stateSeedWorkBattle(
   *(u32 *)(work + 0x3C) = value;
   next[1]++;
   func_800AEF98(0xC, 2);
-  slot = func_801E590C(1, 0x54);
+  slot = claimFreeActionSlot(1, 0x54);
   selector = D_80146374;
   if (selector < 3) {
     BmagicMagic16103QueuedRecordHead *src =

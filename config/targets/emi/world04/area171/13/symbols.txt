@@ -1,4 +1,5 @@
 D_1F800044 = 0x1F800044;
+scaleEntityView = 0x801C2710;
 dispatchStateByte2Table3 = 0x801F2C5C;
 func_801F2CA0 = 0x801F2CA0;
 func_801F2E1C = 0x801F2E1C;
@@ -6,7 +7,7 @@ stateAdvanceHalfwordDraw = 0x801F2F00;
 advanceRecordCoordinateWindow = 0x801F2F5C;
 decrementByte2To1Draw = 0x801F3000;
 func_801F3070 = 0x801F3070;
-stateFullSteppingEighth = 0x801F33D8;
+renderScreenTintFrame = 0x801F33D8;
 stateSubstateStartFrontend = 0x801F34F8;
 stateSizeBumpStart = 0x801F3558;
 func_801F3650 = 0x801F3650;

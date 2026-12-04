@@ -24,7 +24,7 @@ void func_8015D404(u32 arg0, s32 arg1);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
-void func_801C1E3C(u8 index);
+void runSceneHandler(u8 index);
 void func_801C601C(u32 arg0);
 u8 func_8019601C(void);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
@@ -55,7 +55,7 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  *   to 5 and raises mode bit 0x80 of D_80146258. Sub-state 5, on progress 0x71,
  *   runs func_801C601C(1) and advances to 6. Sub-state 6, on progress 0x7E,
  *   clears the effect-bank byte D_80146866, flips mode bit 8, runs
- *   func_801C1E3C(0), advances to 7, flips mode bit 0x80 and seeds the front
+ *   runSceneHandler(0), advances to 7, flips mode bit 0x80 and seeds the front
  *   selector context func_8019FA28(0x1B, 0x220000, 0x260000, 0x80). Sub-state
  *   7 sets flag bits 0x3F of D_8014686C through func_8015B580, releases the
  *   overlay through func_8015C058, stores 1 in D_80146866 and returns the
@@ -180,7 +180,7 @@ void runLadderRowsToggle(void) {
     if (g_ScenarioProgress == 0x7Eu) {
       D_80146866 = 0;
       D_80146258 ^= 8;
-      func_801C1E3C(0);
+      runSceneHandler(0);
       D_80146875 = 7u;
       D_80146258 ^= 0x80;
       func_8019FA28(0x1B, 0x220000, 0x260000, 0x80);

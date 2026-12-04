@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map already binds the address because
- * the remaining assembly spans func_801EEC94, func_801EF740 and func_801EF8F8
+ * the remaining assembly spans statePoolPointerHalfwords, stateRandomNearRelease and func_801EF8F8
  * load it, so the name needs no map row, and the access here is byte-addressed,
  * so the local declaration keeps the byte view only. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */

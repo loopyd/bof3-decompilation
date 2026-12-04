@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable availability test: nonzero means inactive or flagged
  * 0x4000. The caller passes an unsigned byte and consumes an unsigned byte. */
-extern u8 func_801DB524(u8 selector); /* @source 0x801DB524 */
+extern u8 checkBattlerInactiveFlag4000(u8 selector); /* @source 0x801DB524 */
 
 /* @source 0x801EF404
  * @behavior Sets byte 0x29 of the record at 0x8014637C to 2. If bit 0x40
@@ -34,7 +34,7 @@ void stateEligibleBattlerInitialize(void) {
   if ((D_80146384 & 0x40) != 0) {
     index = 0;
     do {
-      if (func_801DB524((u8)(index + 3)) == 0) {
+      if (checkBattlerInactiveFlag4000((u8)(index + 3)) == 0) {
         offset = index * 0x118;
         D_801EB659[offset] = 2;
       }
@@ -43,7 +43,7 @@ void stateEligibleBattlerInitialize(void) {
   } else {
     index = 0;
     do {
-      if (func_801DB524(index) == 0) {
+      if (checkBattlerInactiveFlag4000(index) == 0) {
         offset = index * 0x140;
         D_80145EB9[offset] = 2;
       }

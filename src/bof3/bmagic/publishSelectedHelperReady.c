@@ -39,7 +39,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
  *           writes 0x10 into that object's byte 9. The restore store is
  *           duplicated on both arms, so the original stores the cell once per
  *           path, and the not-ready constant 0x10 is materialised into the
- *           branch delay slot. The same target's func_801EF570 shows this body
+ *           branch delay slot. The same target's stateAwaitHelperAdvance shows this body
  *           with the not-ready arm empty, which places the restore store and
  *           the byte-2 advance on the ready path at the same offsets. Takes no
  *           arguments and returns nothing; the 0x18-byte frame keeps the return

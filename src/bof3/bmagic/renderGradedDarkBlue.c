@@ -59,7 +59,7 @@ s32 func_801783C8(s32 arg0);
 s32 GetGraphType(void);
 
 /* Shape and naming evidence: this body is the fixed-radius member of the same
- * drawing family as func_801EF478 at 0x801EF478, which walks the shared radius
+ * drawing family as renderTranslucentQuadFan at 0x801EF478, which walks the shared radius
  * table at 0x801F0A30 in a loop and stays assembly, and of the two exact lifts
  * named above, which publish the same work halfwords 0x2E and 0x30 into the
  * same scratchpad centre cells. Its only twin search covered every payload
@@ -71,10 +71,10 @@ s32 GetGraphType(void);
  * a 0x24-byte gouraud quad after the vertex and colour stores. */
 /* @source 0x801EFB6C
  * @behavior Draw routine of this overlay's work-byte-2 handler group. Its only
- *           in-image reference is the jal at 0x801EEF00 inside func_801EEE50,
+ *           in-image reference is the jal at 0x801EEF00 inside dispatchStepTableRender,
  *           taken after the shared helper at 0x800AF764 while the work object's
  *           bytes 0, 2 and 0xB are all non-zero; the same block calls
- *           func_801EF478 instead when byte 0xB is zero, so that byte selects
+ *           renderTranslucentQuadFan instead when byte 0xB is zero, so that byte selects
  *           between the two draw variants. The body reads no incoming register,
  *           so it takes no arguments and returns nothing.
  *           It opens the draw-mode selection: 0xA5 when GetGraphType returns 1

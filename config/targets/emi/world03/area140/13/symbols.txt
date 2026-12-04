@@ -1,4 +1,5 @@
 scratchpadWorkRecord = 0x1F800044;
+checkRouteMovement = 0x801A1AE4;
 callDrawStepTable = 0x801F2C34;
 func_801F2C78 = 0x801F2C78;
 func_801F2D80 = 0x801F2D80;

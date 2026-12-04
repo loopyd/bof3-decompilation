@@ -11,8 +11,8 @@ sources = []
 support_sources = [
     "src/bof3/world/renderPartsCountdownExpiry.c",
     "src/bof3/world/dispatchSharedModeByte.c",
-    "src/bof3/world/zeroStepClearFlags.c",
-    "src/bof3/world/invokeHelper.c",
+    "src/bof3/world/stateClearStepGate.c",
+    "src/bof3/world/callWorkReset3.c",
     "src/bof3/world/copySharedWord7To7.c",
     "src/bof3/world/stateStatusRequestPrimary.c",
     "src/bof3/world/area11113DispatchTables.c",

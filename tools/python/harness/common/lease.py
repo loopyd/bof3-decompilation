@@ -5,6 +5,7 @@ from __future__ import annotations
 import fcntl
 import os
 import stat
+import time
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -17,6 +18,9 @@ from harness.common.paths import leaf_stat
 from harness.common.root import root_fd
 
 LOCK_PATH = "out/reviews/evidence/transaction.lock"
+BUSY_MESSAGE = "another source transaction holds the writer lease"
+WAIT_SECONDS = 120.0
+WAIT_POLL_SECONDS = 0.02
 Parameters = ParamSpec("Parameters")
 Result = TypeVar("Result")
 
@@ -32,6 +36,7 @@ class WriterLease:
 ACTIVE_WRITER: ContextVar[WriterLease | None] = ContextVar(
     "active_writer", default=None
 )
+WAIT_FOR_LEASE: ContextVar[bool] = ContextVar("wait_for_lease", default=False)
 
 
 def _verify_lease(lease: WriterLease, root: Path) -> None:
@@ -66,6 +71,35 @@ def require_writer(root: Path) -> None:
     if lease is None:
         raise RuntimeError("native writer operation requires an active writer lease")
     _verify_lease(lease, root)
+
+
+@contextmanager
+def wait_for_writer() -> Iterator[None]:
+    """Queue for the writer lease instead of reporting its holder as a failure."""
+    token = WAIT_FOR_LEASE.set(True)
+    try:
+        yield
+    finally:
+        WAIT_FOR_LEASE.reset(token)
+
+
+def _take_lease(descriptor: int) -> None:
+    """Take the lease fail-fast, or bounded-wait when the caller queued for it."""
+    if not WAIT_FOR_LEASE.get():
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise RuntimeError(BUSY_MESSAGE) from error
+        return
+    deadline = time.monotonic() + WAIT_SECONDS
+    while True:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            if time.monotonic() >= deadline:
+                raise RuntimeError(BUSY_MESSAGE)
+            time.sleep(WAIT_POLL_SECONDS)
 
 
 def _open_lease(root: Path) -> int:
@@ -108,12 +142,7 @@ def acquire_writer(root: Path) -> Iterator[None]:
                 os.getpid(),
             )
             _verify_lease(lease, root)
-            try:
-                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError as error:
-                raise RuntimeError(
-                    "another source transaction holds the writer lease"
-                ) from error
+            _take_lease(descriptor)
             _verify_lease(lease, root)
             token = ACTIVE_WRITER.set(lease)
             try:

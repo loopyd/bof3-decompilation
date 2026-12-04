@@ -30,40 +30,40 @@ segments:
   subsegments:
   - - 28
     - c
-    - callWorkByte1Handler23
-    - '@source: src/bof3/bmagic/callWorkByte1Handler23.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep25.c'
   - - 148
     - asm
     - func_801EEC94
   - - 580
     - asm
-    - func_801EEE44
+    - stateSubmitRecordEffect
   - - 736
     - asm
-    - func_801EEEE0
+    - stateCounterRecordAdvance
   - - 1008
     - c
-    - incrementWorkWorkByte
-    - '@source: src/bof3/bmagic/incrementWorkWorkByte.c'
+    - incrementWorkStep
+    - '@source: src/bof3/bmagic/incrementWorkStep2.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and tests the work object''s byte at offset 0xB against two; only when that byte equals 2 it increments the work byte at offset 0x1 by one at byte width through the same base. It is the handler the overlay entry point at 0x801EEC1C selects with the work byte at offset 0x1, takes no arguments, returns nothing and keeps no frame.'
   - - 1060
     - asm
     - func_801EF024
   - - 1384
     - c
-    - stateForwardBattleFF
-    - '@source: src/bof3/bmagic/stateForwardBattleFF.c'
+    - forwardBattleRaiseIs
+    - '@source: src/bof3/bmagic/forwardBattleRaiseIs2.c'
     - '@behavior: When scratchpad work byte B is FF, forward the shared battle byte, set mask 0x4 in the shared battle halfword and invoke the shared helper.'
   - - 1480
     - asm
-    - applyWorkProjectedTransform
+    - renderWorkObjectMatrix
   - - 1656
     - c
     - callStateTable0354
     - '@source: src/bof3/bmagic/magic08603DispatchTables.c'
   - - 1724
     - asm
-    - func_801EF2BC
+    - callByte2DrawFan
   - - 1844
     - c
     - stateIncrementPairAdvance
@@ -71,8 +71,8 @@ segments:
     # @behavior Increment work bytes 9 and A, then advance byte 2 when byte 9 is 0x10.
   - - 1952
     - c
-    - stateIncrementOnTwo
-    - '@source: src/bof3/bmagic/stateIncrementOnTwo.c'
+    - stateFlagGatedAdvance
+    - '@source: src/bof3/bmagic/stateFlagGatedAdvance.c'
     - '@behavior: Reads the shared battle work pointer at 0x801EB4E0 once and tests its byte at offset 0xB against two; only when that byte equals 2 it loads the scratchpad work-object pointer cell at 0x1F800044 with its own lui/lw pair and increments that object''s byte at offset 0x2 at byte width. Takes no arguments, returns nothing, keeps no frame and writes no other state.'
   - - 2016
     - c
@@ -81,19 +81,19 @@ segments:
     - '@behavior: Decrement work byte 9 and invoke the shared helper at 0x801E5988 when the stored byte reaches zero.'
   - - 2084
     - asm
-    - func_801EF424
+    - renderFanTrianglesTinted
   - - 2828
     - asm
-    - func_801EF70C
+    - callByte2DrawSegments
   - - 2948
     - c
-    - stateIncrementByteAdvance3
-    - '@source: src/bof3/bmagic/stateIncrementByteAdvance3.c'
+    - stateIncrementStepAdvance
+    - '@source: src/bof3/bmagic/stateIncrementStepAdvance5.c'
     - '@behavior: Increment scratchpad work-object byte 9 and, when the value just stored equals 0x10, re-read the pointer cell and increment byte 2.'
   - - 3028
     - c
-    - incrementBytesGlobalOne
-    - '@source: src/bof3/bmagic/incrementBytesGlobalOne.c'
+    - stateCounterLimitFlag
+    - '@source: src/bof3/bmagic/stateCounterLimitFlag.c'
     - '@behavior: Increment work byte A then byte 9; when the stored byte 9 equals 0x18, set global work byte B to one and advance work byte 2.'
   - - 3152
     - c
@@ -102,18 +102,18 @@ segments:
     - '@behavior: Per-step handler of the work-object state machine published at the scratchpad pointer cell 0x1F800044. It loads that cell once, increments the object byte at offset 0xA by one at byte width and compares the truncated stored value with 0x16; only when that byte equals 0x16 it re-materializes the cell with its own lui/lw pair and increments the object byte at offset 0x2 by one at byte width. Takes no arguments, returns nothing and keeps no frame; the pointer word at 0x801F0374 in tableHandlerByte2B is its only in-image reference.'
   - - 3232
     - c
-    - decrementByteIncrementZero
-    - '@source: src/bof3/bmagic/decrementByteIncrementZero.c'
+    - stateCountdownExpireAdvance
+    - '@source: src/bof3/bmagic/stateCountdownExpireAdvance2.c'
     - '@behavior: Per-frame countdown step of the work object published at the scratchpad pointer cell 0x1F800044. It loads that cell once, decrements the object byte at offset 0xB by one at byte width and compares the truncated stored value with zero; only when that byte reaches zero it re-materializes the cell with its own lui/lw pair and increments the object byte at offset 0x2 by one at byte width. Takes no arguments, returns nothing, keeps no frame and writes no other state; no in-image pointer run, table or jal in the payload references this entry.'
   - - 3308
     - c
-    - decrementSetGlobalByte
-    - '@source: src/bof3/bmagic/decrementSetGlobalByte.c'
+    - stateDecrementPairFlag
+    - '@source: src/bof3/bmagic/stateDecrementPairFlag.c'
     - '@behavior: Decrement work bytes 9 then A; when byte 9 equals 0x10, set global work byte B to two and advance work byte 2.'
   - - 3444
     - c
-    - decrementNonZeroGlobal
-    - '@source: src/bof3/bmagic/decrementNonZeroGlobal.c'
+    - stateCountdownClearRecord
+    - '@source: src/bof3/bmagic/stateCountdownClearRecord.c'
     - '@behavior: Decrement work byte 9 if nonzero, then byte A; at zero set global work byte B to FF and invoke the shared helper.'
   - - 3552
     - c
@@ -122,18 +122,18 @@ segments:
     - '@behavior: Draw sixty-four Gouraud quads with frame-selected flat segments and oscillating depth.'
   - - 5176
     - c
-    - callByte2ProjectDraw
-    - '@source: src/bof3/bmagic/callByte2ProjectDraw.c'
+    - callProjectDrawPop
+    - '@source: src/bof3/bmagic/callProjectDrawPop2.c'
     - '@behavior: Dispatch the handler indexed by work byte 2, re-read the scratchpad work pointer and, when work bytes 0 and 2 are nonzero, invoke the local transform and draw helpers followed by PopMatrix.'
   - - 5312
     - c
-    - stateIncrementOnOne
-    - '@source: src/bof3/bmagic/stateIncrementOnOne.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex12.c'
     - '@behavior: Reads the shared battle work pointer at 0x801EB4E0 once, tests that record''s byte at offset 0xB against one and, only when it equals 1, loads the scratchpad work-object pointer cell at 0x1F800044 with its own lui/lw pair and increments that object''s byte at offset 0x2 at byte width. Takes no arguments, returns nothing, keeps no frame and writes no other state; the table entry at 0x801F0384 is its only in-image reference.'
   - - 5376
     - c
-    - decrementSeedZero
-    - '@source: src/bof3/bmagic/decrementSeedZero.c'
+    - stateCountdownSeedTimer
+    - '@source: src/bof3/bmagic/stateCountdownSeedTimer.c'
     - '@behavior: Countdown step of the work object published at the scratchpad pointer cell 0x1F800044: decrement work byte 0x9 and, only when the stored value reaches zero, re-materialize the cell, seed work word 0x14 with 0x20, seed work word 0x20 with -1 and advance work byte 0x2.'
   - - 5460
     - c

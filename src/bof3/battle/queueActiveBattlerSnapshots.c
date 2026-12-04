@@ -19,7 +19,7 @@ void queueActiveBattlerSnapshots(void) {
       BATTLE_LOCAL_WORK_PTR = battle_work;
       copyCurrentBattlerQueued();
     } else {
-      func_801E590C(0u, 0u);
+      claimFreeActionSlot(0u, 0u);
     }
     index += 1u;
   }
@@ -33,7 +33,7 @@ void queueActiveBattlerSnapshots(void) {
       BATTLE_CURRENT_ENEMY_PTR = battle_work;
       copyCurrentBattlerQueued();
     } else {
-      func_801E590C(0u, 0u);
+      claimFreeActionSlot(0u, 0u);
     }
     index += 1u;
   }

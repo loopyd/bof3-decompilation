@@ -22,5 +22,5 @@ void stateSaveWorkCoordinates(void) {
   coord_6C = &(*coord_6C);
   D_801492DC = *coord_6C;
   *scenario_flag &= 0xDF;
-  clearWorkFlags();
+  stateClearWorkHead();
 }

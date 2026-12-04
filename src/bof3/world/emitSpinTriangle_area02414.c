@@ -14,7 +14,7 @@
  * @match 100.00
  * @residual none
  */
-void func_801F3944(World00Area024SpinWork* work) {
+void emitFlatTriangle(World00Area024SpinWork* work) {
   POLY_G3* primitive;
   VECTOR   point;
   s16      alpha;
@@ -71,5 +71,5 @@ void func_801F3944(World00Area024SpinWork* work) {
   primitive->r2 = 0;
   primitive->g2 = 0;
   primitive->b2 = 0;
-  func_8014E5A0(1, 0x1C);
+  appendRenderPrim(1, 0x1C);
 }

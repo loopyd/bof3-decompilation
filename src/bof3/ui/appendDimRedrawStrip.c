@@ -8,7 +8,7 @@
  *           appendFullscreenDimTile and then advances the UI sub-step byte by
  *           one. When the gate is set and the saved-state byte D_8014865C is
  *           not the -1 sentinel, it re-emits the shop panel strip through
- *           drawShopPanelFrame with the fixed panel arguments (0x14, 0x12, 0x118,
+ *           renderPanelStrip with the fixed panel arguments (0x14, 0x12, 0x118,
  *           0x13) and the main-RAM CLUT-bank byte D_80144952 as the fifth
  *           argument, then submits the texture row 0x1C at row 0x16 through
  *           func_8014F800 with the value returned by func_801502D0(0xA4).
@@ -39,7 +39,7 @@ void appendDimRedrawStrip(void) {
     subStep = &D_80148652;
     *subStep += 1;
   } else if (D_8014865C != -1) {
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA4));
   }
 }

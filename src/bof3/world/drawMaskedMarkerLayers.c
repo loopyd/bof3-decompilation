@@ -19,7 +19,7 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
               GetGraphType() == 1 ? 0x22c
                                   : (GetGraphType() == 2 ? 0x22c : 0x9c),
               0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   emitSemiTransparentSprite((s16)arg0, (s16)arg1, 0);
 
   marker = func_80166CB0(PSX_REF(s16, 0x8014930au),
@@ -72,5 +72,5 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
       (D_80146258 & 0x4000)) {
     emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)(arg1 + 0x18), 3);
   }
-  appendTransformedG4Panel((s16)(arg0 + 0x18), (s16)(arg1 + 0x18));
+  renderAnchorQuadPanel((s16)(arg0 + 0x18), (s16)(arg1 + 0x18));
 }

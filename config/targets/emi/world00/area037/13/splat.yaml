@@ -43,13 +43,13 @@ segments:
     - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is zero, stores 0x5E into the shared status halfword D_801490A8; while the gate byte is nonzero it stores 0x60 into D_801490A8 and then 6 into the shared mode byte at 0x801D4285.'
   - - 2216
     - c
-    - stateStatusHandler3Gate
-    - '@source: src/bof3/world/stateStatusHandler3Gate.c'
+    - setHandlerIndex3Gate
+    - '@source: src/bof3/world/setHandlerIndex3Gate4.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 3 into the handler index byte at 0x801D4286; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
   - - 2264
     - c
-    - stateStatusHandler5Gate
-    - '@source: src/bof3/world/stateStatusHandler5Gate.c'
+    - setHandlerIndex5Gate
+    - '@source: src/bof3/world/setHandlerIndex5Gate5.c'
     - '@behavior: Loads the shared gate byte D_801490C7; while that byte is nonzero the handler index byte at 0x801D4286 is set to 5, and the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
   - - 2312
     - c

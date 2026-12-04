@@ -16,7 +16,7 @@ void decrementWorkByte9Submit(void)
     work = D_1F800044;
     if (--work->unk_09 == 0) {
         if (BATTLE_GLOBAL_BYTE_62EA != 0) {
-            submitEffectUnlessNeg1(battleCurrentEnemyWork->unk_e8[0]);
+            submitEffectUnlessUnset(battleCurrentEnemyWork->unk_e8[0]);
         } else {
             func_8015DF18((battleCurrentEnemyWork->unk_e0 << 1) | 0x600);
         }

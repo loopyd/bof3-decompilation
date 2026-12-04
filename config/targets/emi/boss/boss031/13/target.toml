@@ -9,17 +9,17 @@ load_address = 0x800C1800
 
 sources = [
     "src/bof3/boss/publishHooksOwnerRequest.c",
-    "src/bof3/boss/dispatchByte1Table1acc.c",
-    "src/bof3/boss/dispatchByte2Table1afc.c",
+    "src/bof3/boss/callWorkStepTable14.c",
+    "src/bof3/boss/callSecondaryHandler9.c",
     "src/bof3/boss/publishWorkStepHandler.c",
 ]
 support_sources = [
-    "src/bof3/boss/zeroResult35.c",
-    "src/bof3/boss/noopHandler160.c",
-    "src/bof3/boss/noopHandler159.c",
-    "src/bof3/boss/noopHandler158.c",
+    "src/bof3/boss/noopStub16.c",
+    "src/bof3/boss/noopHandler323.c",
+    "src/bof3/boss/noopHandler223.c",
+    "src/bof3/boss/noopHandler59.c",
     "src/bof3/support/boss031_13_psyq.c",
     "src/bof3/boss/publishOwnerRequestResource.c",
-    "src/bof3/boss/dispatchIndexTable1b14.c",
+    "src/bof3/boss/callIndexedHandler39.c",
 ]
 psyq_source = "src/bof3/support/boss031_13_psyq.c"

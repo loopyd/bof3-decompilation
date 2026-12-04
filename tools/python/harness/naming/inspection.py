@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from pathlib import Path
 import re
 
+from harness.common.lease import wait_for_writer
 from harness.decomp import metadata
-from harness.decomp.consumers import identifier_consumers
+from harness.decomp.consumers import SourceScan, identifier_consumers
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.manifests import load_target_manifests
@@ -15,7 +17,7 @@ from harness.domain.symbols import load_map, map_path
 
 from .debt import collect_naming_debt, collect_symbol_debt
 from .map_checks import symbol_findings
-from .schema import name_report, token_index
+from .schema import name_report, token_index, size_words
 from .source_identifiers import collect_source_identifiers
 from harness.common.lexicon import mask_c_text
 
@@ -55,17 +57,28 @@ def _locations(root: Path, manifest, names: set[str]) -> list[dict]:
     return rows
 
 
-def check_batch(root: Path, targets: list[str]) -> list[dict]:
-    """Check several targets against one manifest generation.
+def check_batch(
+    root: Path, targets: list[str], *, wait_for_lease: bool = False
+) -> list[dict]:
+    """Check several targets against one manifest generation and source scan.
 
-    A repository-wide sweep otherwise pays for the claim walk and the toolchain
-    handshake once per target; the rows themselves are unchanged.
+    A repository-wide sweep otherwise pays for the claim walk, the toolchain
+    handshake and a full source scan once per target; the rows themselves are
+    unchanged. Concurrent workers share one writer lease, so a sweep queues for
+    it rather than reporting a companion's compile as this target's failure.
     """
     root = root.resolve()
     manifests = load_target_manifests(root)
+    scan = SourceScan(root)
+    tokens = token_index(manifests)
     reports = []
-    for target in targets:
-        reports.append(check_report(root, target, (), manifests=manifests))
+    with wait_for_writer() if wait_for_lease else nullcontext():
+        for target in targets:
+            reports.append(
+                check_report(
+                    root, target, (), manifests=manifests, scan=scan, tokens=tokens
+                )
+            )
     return reports
 
 
@@ -93,7 +106,7 @@ def list_report(
                 debt_kind = (
                     "function" if key in functions else "data" if key in data else None
                 )
-                if kind == "debt" and debt_kind is None:
+                if kind == "debt" and debt_kind is None and not size_words(symbol.name):
                     continue
                 report = name_report(
                     symbol.name,
@@ -168,6 +181,8 @@ def check_report(
     selectors: tuple[str, ...] = (),
     *,
     manifests=None,
+    scan: SourceScan | None = None,
+    tokens: dict[str, tuple[str, ...]] | None = None,
 ) -> dict:
     root = root.resolve()
     target, manifest, manifests = _target(root, target, manifests)
@@ -190,7 +205,9 @@ def check_report(
             names = {
                 symbol.canonical_name for symbol in load_map(map_path(root, target))
             }
-        discovered, coverage_findings = identifier_consumers(root, target, names)
+        discovered, coverage_findings = identifier_consumers(
+            root, target, names, manifests=manifests, scan=scan
+        )
         consumers.update(discovered)
     except (OSError, UnicodeError, RuntimeError, ValueError) as error:
         coverage_findings.append(
@@ -208,7 +225,7 @@ def check_report(
     result["scope"]["selectors"] = sorted(str(value) for value in selected)
     result["scope"]["whole_target"] = not bool(selected)
     try:
-        errors = symbol_findings(root, target, reviewed=True)
+        errors = symbol_findings(root, target, reviewed=True, manifests=manifests)
         result["findings"].extend(
             {"status": "failed", "code": "symbols", "message": error}
             for error in errors
@@ -217,7 +234,11 @@ def check_report(
         result["findings"].append(
             {"status": "unavailable", "code": "symbols", "message": str(error)}
         )
-    result["findings"].extend(_schema_findings(root, target, manifest, names))
+    result["findings"].extend(
+        _schema_findings(
+            root, target, manifest, names, manifests=manifests, tokens=tokens
+        )
+    )
     result["incomplete"] = any(
         row["status"] == "unavailable" for row in result["findings"]
     )
@@ -225,9 +246,19 @@ def check_report(
     return result
 
 
-def _schema_findings(root: Path, target: str, manifest, names) -> list[dict]:
+def _schema_findings(
+    root: Path,
+    target: str,
+    manifest,
+    names,
+    *,
+    manifests=None,
+    tokens: dict[str, tuple[str, ...]] | None = None,
+) -> list[dict]:
     """Report every semantic name that breaks the naming grammar."""
-    tokens_by_target = token_index(load_target_manifests(root))
+    tokens_by_target = (
+        token_index(load_target_manifests(root)) if tokens is None else tokens
+    )
     try:
         functions, data = collect_symbol_debt(root, {target: manifest})
     except (OSError, ValueError):

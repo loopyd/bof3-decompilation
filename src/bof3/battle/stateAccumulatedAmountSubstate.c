@@ -40,8 +40,8 @@ s32 func_801DD59C(s32 arg0); /* @source 0x801DD59C */
  * dispatchers scale into the handler runs based at 0x801F0CA4/0x801F0CB8.
  * The amount at 0x8014632C is the pool accumulateEnemyHalfwordsAndResetScratch
  * accumulates the enemy work halfwords +0x86 and +0x84 into and
- * func_801EECD0 divides by countEligibleBattlers; the step at
- * 0x801463B0 is what the entry before this one, func_801EEE4C, publishes as
+ * stateAverageAccumulatedAmount divides by countEligibleBattlers; the step at
+ * 0x801463B0 is what the entry before this one, statePublishAmountStep, publishes as
  * that amount divided by 0x1E with a floor of one.
  */
 void stateAccumulatedAmountSubstate(void) {

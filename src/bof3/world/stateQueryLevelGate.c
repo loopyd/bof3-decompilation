@@ -1,7 +1,7 @@
 #include "bof3/world/area03213_internal.h"
 
 /* @source 0x801F378C
- * @behavior Queries the cursor level state through func_801C29A0(8): when the
+ * @behavior Queries the cursor level state through offsetTintChannels(8): when the
  * query reports non-zero it clears byte 4 of the scratch cursor record at
  * 0x1F800044, otherwise it consumes two units of the shared countdown word at
  * 0x122 of the current work record and advances the cursor record 0x34
@@ -19,7 +19,7 @@
 void stateQueryLevelGate(void) {
   u8* record;
 
-  if (!(u8)func_801C29A0(8)) {
+  if (!(u8)offsetTintChannels(8)) {
     record = D_1F800044;
     *(u16*)(D_80146250 + 0x122) -= 2;
     *(s32*)(record + 0x34) += *(s32*)(record + 0x0c);

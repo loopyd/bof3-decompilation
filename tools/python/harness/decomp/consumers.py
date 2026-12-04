@@ -9,13 +9,56 @@ from harness.common.lexicon import mask_c_text
 from harness.domain.claims import manifest_source_paths
 from harness.domain.functions import collect_lift_metadata
 from harness.domain.includes import local_include_files, parse_literal_includes
-from harness.domain.manifests import load_target_manifests
+from harness.domain.manifests import TargetManifest, load_target_manifests
 
 _IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 
 
+class SourceScan:
+    """One repository pass over claimed sources, shared by separate checks.
+
+    A whole-repository sweep reads and tokenizes every lifted source once per
+    target, so a batch hands one scan to all of its targets.
+    """
+
+    def __init__(self, root: Path) -> None:
+        self._root = root
+        self._tokens: dict[Path, set[str]] = {}
+        self._owned: dict[str, set[str]] = {}
+
+    def text(self, path: Path) -> str:
+        return path.read_text(encoding="utf-8")
+
+    def tokens(self, path: Path) -> set[str]:
+        """Tokenize one source once; a malformed literal include still fails here."""
+        if path not in self._tokens:
+            body = self.text(path)
+            parse_literal_includes(body, source=str(path))
+            self._tokens[path] = set(_IDENTIFIER.findall(mask_c_text(body)))
+        return self._tokens[path]
+
+    def owned_names(self, owner: str) -> set[str]:
+        """Names the target defines itself; its own definitions are not consumers."""
+        if owner not in self._owned:
+            path = self._root / "config" / "targets" / owner / "symbols.txt"
+            names_here: set[str] = set()
+            if path.is_file():
+                for line in path.read_text(encoding="utf-8").splitlines():
+                    name, _, address = line.partition("=")
+                    if address.strip():
+                        names_here.add(name.strip())
+            self._owned[owner] = names_here
+        return self._owned[owner]
+
+
 def identifier_consumers(
-    root: Path, target: str, names: set[str], *, include_dependencies: bool = False
+    root: Path,
+    target: str,
+    names: set[str],
+    *,
+    include_dependencies: bool = False,
+    manifests: dict[str, TargetManifest] | None = None,
+    scan: SourceScan | None = None,
 ) -> tuple[set[str], list[dict]]:
     """Return local selectors and explicit foreign/unresolved coverage findings.
 
@@ -24,36 +67,16 @@ def identifier_consumers(
     """
     selectors: set[str] = set()
     findings: list[dict] = []
-    text_cache: dict[Path, str] = {}
-    token_cache: dict[Path, set[str]] = {}
-    owned_names: dict[str, set[str]] = {}
+    current = SourceScan(root) if scan is None else scan
 
-    def own_names(owner: str) -> set[str]:
-        """Names the target defines itself; its own definitions are not consumers."""
-        if owner not in owned_names:
-            path = root / "config" / "targets" / owner / "symbols.txt"
-            names_here: set[str] = set()
-            if path.is_file():
-                for line in path.read_text(encoding="utf-8").splitlines():
-                    name, _, address = line.partition("=")
-                    if address.strip():
-                        names_here.add(name.strip())
-            owned_names[owner] = names_here
-        return owned_names[owner]
-
-    def text(path: Path) -> str:
-        if path not in text_cache:
-            text_cache[path] = path.read_text(encoding="utf-8")
-            parse_literal_includes(text_cache[path], source=str(path))
-            token_cache[path] = set(_IDENTIFIER.findall(mask_c_text(text_cache[path])))
-        return text_cache[path]
-
-    for owner, manifest in sorted(load_target_manifests(root).items()):
+    for owner, manifest in sorted(
+        (load_target_manifests(root) if manifests is None else manifests).items()
+    ):
         for source in manifest_source_paths(root, manifest):
             if source.suffix != ".c":
                 continue
             try:
-                body = text(source)
+                current.tokens(source)
                 dependencies = (
                     local_include_files(
                         root,
@@ -61,26 +84,25 @@ def identifier_consumers(
                         include_angle=True,
                         strict=True,
                         require_literal=True,
-                        read_source=text,
+                        read_source=current.text,
                     )
                     if include_dependencies
                     else []
                 )
-                for path in dependencies:
-                    text(path)
                 matched = {
                     name
                     for path in [source, *dependencies]
-                    for name in names & token_cache[path]
+                    for name in names & current.tokens(path)
                 }
                 if not matched:
                     continue
+                body = current.text(source)
                 addresses = collect_lift_metadata(body)
                 if owner != target:
                     # A duplicated function carries the same name in several
                     # targets; where the other target defines that name itself,
                     # the mention is its own definition rather than our consumer.
-                    if matched and matched <= own_names(owner):
+                    if matched and matched <= current.owned_names(owner):
                         continue
                     findings.append(
                         {

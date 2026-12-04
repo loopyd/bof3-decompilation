@@ -12,6 +12,7 @@ sources = [
     "src/bof3/world/setFromGateRow.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area166_13_symbols.c",
     "src/bof3/support/area166_13_psyq.c",
     "src/bof3/world/area16613DispatchTables.c",
     "src/bof3/world/setEntryGateClear2.c",

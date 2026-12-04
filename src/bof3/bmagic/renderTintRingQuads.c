@@ -38,7 +38,7 @@ extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
  *           ring between work byte 0xB and twice that radius.
  *           Its only in-image reference is the jal at 0x801EF144 inside the
  *           handler at 0x801EF0A8, taken while the work object's byte 0 is odd
- *           and its byte 2 holds a value below four, between func_801EF7E0 and
+ *           and its byte 2 holds a value below four, between renderScaledQuadRing and
  *           PopMatrix. The body reads no incoming register, so it takes no
  *           arguments and returns nothing.
  *           It picks the draw-mode texture page, 0x125 when GetGraphType

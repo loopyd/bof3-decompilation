@@ -5,7 +5,7 @@
  * WEAK_SYMBOL_AT binding is needed. The sibling bmagic lifts read the same
  * record: stateMotionFieldsGlobal
  * guards on its byte 0xB and
- * stateWordsCopyRecord
+ * stateSeedWorkRecord
  * copies its byte 0x27. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 

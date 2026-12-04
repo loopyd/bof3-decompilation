@@ -9,14 +9,15 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic225_03_symbols.c",
     "src/bof3/bmagic/checkDownHeadingHeader.c",
     "src/bof3/bmagic/stepPositionPairGrow.c",
     "src/bof3/bmagic/stateEligibleBattlerInitialize.c",
-    "src/bof3/bmagic/callStateByte2Table03.c",
-    "src/bof3/bmagic/reserveFirstFreeRecord12.c",
-    "src/bof3/bmagic/clearWorkBytes3.c",
+    "src/bof3/bmagic/callDispatchIndexService4.c",
+    "src/bof3/bmagic/resourceClaimFreeRecord5.c",
+    "src/bof3/bmagic/stateClearWorkHead19.c",
     "src/bof3/support/magic225_03_psyq.c",
     "src/bof3/bmagic/magic22503DispatchTables.c",
-    "src/bof3/bmagic/stateByteOneGlobal.c",
+    "src/bof3/bmagic/stateArmStepAdvance.c",
 ]
 psyq_source = "src/bof3/support/magic225_03_psyq.c"

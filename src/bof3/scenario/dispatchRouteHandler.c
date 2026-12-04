@@ -3,7 +3,7 @@
 extern u16 D_80143F00;
 
 s32 requestPrimaryPackedMatch(s32 arg0, s32 arg1);
-s32 requestRoute29State3(s32 arg0, s32 arg1);
+s32 requestPrimaryPackedState(s32 arg0, s32 arg1);
 s32 requestPrimaryQueueEnd(s32 arg0, s32 arg1);
 s32 requestPrimaryFrontEnd(s32 arg0, s32 arg1);
 s32 requestRoute63FrontEnd(s32 arg0, s32 arg1);
@@ -14,7 +14,7 @@ s32 requestRoute32FrontEnd(s32 arg0, s32 arg1);
  * route word D_80143F00 and, for the six route values 0x25, 0x29, 0x32, 0x33,
  * 0x45 and 0x63, runs the matching overlay route handler — 0x25 runs
  * requestPrimaryQueueEnd, 0x29 runs
- * requestRoute29State3, 0x32 runs
+ * requestPrimaryPackedState, 0x32 runs
  * requestRoute32FrontEnd,
  * 0x33 runs
  * requestPrimaryPackedMatch, 0x45 runs
@@ -44,7 +44,7 @@ s32 dispatchRouteHandler(s32 arg0, s32 arg1) {
     return (s8)requestPrimaryQueueEnd(arg0, arg1);
 
   case 0x29:
-    return (s8)requestRoute29State3(arg0, arg1);
+    return (s8)requestPrimaryPackedState(arg0, arg1);
 
   case 0x32:
     return (s8)requestRoute32FrontEnd(arg0, arg1);

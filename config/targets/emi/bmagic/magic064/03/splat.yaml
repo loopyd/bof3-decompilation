@@ -30,18 +30,18 @@ segments:
   subsegments:
   - - 124
     - c
-    - callWorkByte1Handler17
-    - '@source: src/bof3/bmagic/callWorkByte1Handler17.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep20.c'
     - '@behavior: Dispatches one frame of the overlay work handler from the scratchpad work object: the work-object pointer cell at 0x1F800044 is read before frame creation, its work byte at offset 1 selects an entry of the three-entry code pointer run at 0x801EEC04 (0x801EECDC, 0x801EECFC, 0x801EF69C), and that entry is invoked with no arguments. The three table words are copied into the function''s own 0x28-byte frame first, so the call target is read back from the copy and the selector is not bounds-checked. Reads no other state and writes none.'
   - - 220
     - c
-    - incrementWorkByte1
+    - stateAdvanceDispatch
   - - 252
     - asm
-    - func_801EECFC
+    - dispatchWorkByte2Run
   - - 380
     - asm
-    - func_801EED7C
+    - statePublishRecordCue
   - - 540
     - c
     - publishSelectedHelperReady
@@ -49,22 +49,22 @@ segments:
     - '@behavior: Publishes the selected local work record as the scratchpad work object, polls the shared readiness helper against it, then restores the previous work object and steps the overlay handler state. Reads the battle selection byte at 0x80146374 unsigned, keeps the work-object pointer cell 0x1F800044 in a saved register, and stores the address of the 0x140-byte-stride record at that index of the D_80145E90 table into the cell. While that record is published it calls the shared readiness helper func_8014DAEC and keeps only the returned byte: a non-zero result restores the previous work object and advances its unsigned byte 2 by one, while a zero result restores it and writes 0x10 into byte 9. Takes no arguments and returns nothing; the 0x18-byte frame keeps the return address at 0x14 and the saved pointer at 0x10, and no other state is read or written.'
   - - 680
     - asm
-    - func_801EEEA8
+    - stateApplyRecordView
   - - 1016
     - asm
-    - func_801EEFF8
+    - stateQueueSlotCue
   - - 1240
     - c
-    - noopHandlerOne
+    - noopHandler
   - - 1248
     - asm
-    - func_801EF0E0
+    - stateQueueRecordCopy
   - - 1548
     - asm
-    - func_801EF20C
+    - stateRaiseRecordFlag
   - - 1692
     - c
-    - noopHandlerTwo
+    - noopHandler2
   - - 1700
     - c
     - publishLevelPiecesStream
@@ -72,16 +72,16 @@ segments:
     - '@behavior: Publishes the selected local work record as the scratchpad work object, re-levels the four sprite pieces that draw it by the previous work object byte 9 through the sprite-piece drawer at 0x801F0EEC, then starts the EMI stream slot the shared battle record selects and advances work byte 2. Reads the battle selection byte at 0x80146374 unsigned, keeps the work-object pointer cell 0x1F800044 in a saved register and stores the address of the 0x140-byte-stride record at that index of the D_80145E90 table into the cell. Pieces 1 and 2 take 0x80 minus the saved object byte 9 and pieces 0 and 3 take that byte unchanged, with the constant 0x80 materialised once into a saved register. Reads the shared battle record pointer at 0x801EB4E0, keeps its halfword 0x2C, restores the saved work object through the pointer cell and calls func_80161FDC with 0x240, 0x242, 0x241 or 0x243: the halfword being zero selects the 0x240/0x242 pair, a non-zero value the 0x241/0x243 pair, and the record unsigned byte 8 below 2 selects the even value of the pair. Finally re-reads the pointer cell and increments the restored work object byte 2. Takes no arguments and returns nothing; the 0x20-byte frame keeps the return address at 0x18, the saved pointer at 0x14 and the 0x80 constant at 0x10.'
   - - 1992
     - asm
-    - func_801EF3C8
+    - stateRampPieceLevel
   - - 2416
     - asm
-    - func_801EF570
+    - stateAwaitHelperAdvance
   - - 2556
     - asm
-    - func_801EF5FC
+    - stateRestoreSavedView
   - - 2716
     - asm
-    - func_801EF69C
+    - stateReleaseQueuedSlots
   - - 2956
     - c
     - callDispatchWorkHandler
@@ -89,25 +89,25 @@ segments:
     - '@behavior: Dispatches one frame of the overlay work handler: reads the scratchpad work-object pointer cell at 0x1F800044, copies the four-entry code pointer table at 0x801EEC40 (0x801EF7F8, 0x801F009C, 0x801F0C38, 0x801F0D64) into its own 0x28-byte frame, and invokes the entry selected by the work-object byte at offset 1 with no arguments. Reads no other state and writes none; the frame only keeps $ra across the indirect call.'
   - - 3064
     - asm
-    - func_801EF7F8
+    - callDispatchPieceStage
   - - 3196
     - c
-    - stateAdvanceWorkStep
+    - incrementWorkByte2
   - - 3228
     - c
     - callWorkByte3Handler
   - - 3316
     - asm
-    - func_801EF8F4
+    - setupBattlerPieces
   - - 5148
     - asm
-    - func_801F001C
+    - stateAdvanceSharedRecord
   - - 5244
     - c
-    - callHelper
+    - callSharedRoutine
   - - 5276
     - asm
-    - func_801F009C
+    - stateUpdateWorkRecords
   - - 5572
     - c
     - stateByteInvokeHelper
@@ -115,7 +115,7 @@ segments:
     # @behavior Clears work byte B, sets byte 9 to 64, invokes the local helper, then advances byte 2.
   - - 5652
     - c
-    - callHelperDecrementZero
+    - callClaimCountdownStep
     # @source 0x801F0214
     # @behavior Calls the local helper, decrements work byte 9, then advances work byte 2 on zero.
   - - 5752
@@ -148,21 +148,21 @@ segments:
     - '@behavior: Entry 0 of the two-entry handler table that 0x801F0448 selects with the unsigned record byte at offset 1. Seeds the current bmagic work record: halfword 0x2 from rand() & 0xFFF, words 0xC and 0x10 from the shared work-object byte 0xB lifted into 16.16 form, words 0x18 and 0x14 from the constant velocities 0x19800 and 0x32000, and words 0x4 and 0x8 from a halfword of the acting battler 0x140-byte party record plus the signed offset pair selected from the 0x801F138C table by that record byte at offset 0. Increments the record handler byte at offset 1 so the next dispatch reaches entry 1. The 0x18-byte frame only keeps $ra across the rand call.'
   - - 6564
     - asm
-    - func_801F05A4
+    - stateAdvanceRecordMotion
   - - 8076
     - asm
-    - func_801F0B8C
+    - renderGouraudLine
   - - 8248
     - c
-    - callDispatchSharedByte0
-    - '@source: src/bof3/bmagic/callDispatchSharedByte0.c'
+    - dispatchWorkHandlerService
+    - '@source: src/bof3/bmagic/dispatchWorkHandlerService4.c'
     - '@behavior: Dispatches one frame of the overlay work handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044 before creating the 0x28-byte frame, copies the three-entry work byte 2 handler table at 0x801EEC70 (0x801F0CBC, 0x801F0D14, 0x801F0D34) into the frame at 0x10, and invokes the entry selected by the unsigned work-object byte at offset 2 with no arguments and no bounds test. After the handler returns it re-reads the pointer cell and, when the work-object byte at offset 0 is non-zero, invokes the shared main-executable service func_8014D290. The frame keeps $ra at 0x20; it reads and writes no other state.'
   - - 8380
     - asm
-    - func_801F0CBC
+    - stateAwaitSequenceReady
   - - 8468
     - c
-    - stateIncrementByte2
+    - incrementWorkByte22
   - - 8500
     - c
     - submitObjectInvokeHelper
@@ -170,13 +170,13 @@ segments:
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and passes that work object to the shared function at 0x80196718, then invokes the shared helper at 0x801E5988 with no arguments. Reads and writes no other state; the work-object load is issued before the 0x18-byte frame is created and that frame only keeps $ra across the two calls, each of which has a nop delay slot.'
   - - 8548
     - c
-    - callWorkByte2Handler
+    - callSubstepHandler
     - '@source: src/bof3/bmagic/magic06403DispatchTables.c'
     - '@behavior: Overlay per-frame handler dispatcher: reads the scratchpad work object from the pointer cell at 0x1F800044, takes that object''s unsigned byte at offset 0x2, scales it by four and invokes the selected entry of the four-word in-image handler run based at 0x801F1394 (0x801F0DA8, 0x801F0DD8, 0x801F0E50, 0x801F0E90) with no arguments. Reads no other state and writes none; the work-object pointer is loaded before the 0x18-byte frame is created and that frame only keeps $ra across the indirect call, whose index load is followed by a load-delay nop.'
   - - 8616
     - c
-    - clearWorkByte9Increment
-    - '@source: src/bof3/bmagic/clearWorkByte9Increment2.c'
+    - clearCountdownAdvance
+    - '@source: src/bof3/bmagic/clearCountdownAdvance2.c'
     - '@behavior: Clears the scratchpad work-object byte at offset 0x9 with sb $zero and then increments the work-object byte at offset 0x2 with a byte-width add (lbu, addiu $v0,$v0,1, sb scheduled into the $ra delay slot). The pointer cell at 0x1F800044 is re-materialized and reloaded once per access, so the original keeps two separate lui $vN,0x1F80 / lw $vN,0x44($vN) pairs. Reads and writes no other state and the function has no frame.'
   - - 8664
     - c
@@ -190,10 +190,10 @@ segments:
     - '@behavior: One handler step reached as entry 2 of the four-word handler run at 0x801F1394 that the dispatcher at 0x801F0D64 selects with the scratchpad work object''s byte 0x2. Reads the shared battle work record pointer at 0x801EB4E0 once and, only while that record''s byte at offset 0x2 equals 0xA, reads the scratchpad work-object pointer cell at 0x1F800044 and increments the work object''s byte at offset 0x2 with a byte-width add (lbu, addiu $v0,$v0,1, sb through the same base). The compare constant is materialized in $v0 after the record-byte load, so that load delay stays a nop, and the cell is only touched on the taken path. Leaf with no frame; takes no arguments, returns nothing and reads or writes no other state.'
   - - 8848
     - asm
-    - func_801F0E90
+    - stateAdvancePhaseInvoke
   - - 8940
     - asm
-    - func_801F0EEC
+    - renderSpritePiece
   - - 9276
     - c
     - initializeViewBuildReverse

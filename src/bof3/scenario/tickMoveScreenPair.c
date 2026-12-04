@@ -31,7 +31,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * selector, so the pair moved here is that same projected screen pair.
  *
  * Shape: the guard-and-reload tail repeats the exact lift
- * workWordTickCountdown
+ * tickCountdownGrowExtent
  * of this target instruction for instruction, with the two halfword moves in
  * place of its word move and 0x5A in place of its 0x20. The 0x6C-byte body has
  * no byte-identical sibling in this repository's exported asm, so the span is

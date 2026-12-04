@@ -9,6 +9,7 @@ load_address = 0x801D0C00
 
 sources = []
 support_sources = [
+    "src/bof3/support/etc_commu04_06_symbols.c",
     "src/bof3/ui/menuBankSelectHandler.c",
     "src/bof3/ui/audioFairyUnlessFrontend.c",
     "src/bof3/ui/stateFairyUnlessFrontend.c",

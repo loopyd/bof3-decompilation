@@ -33,7 +33,7 @@ segments:
     - func_801EEC5C
   - - 312
     - asm
-    - func_801EED38
+    - forwardBattleIdleFlag
   - - 408
     - c
     - callStateTable02
@@ -60,30 +60,30 @@ segments:
     - func_801EF048
   - - 1192
     - asm
-    - func_801EF0A8
+    - callDispatchCountdownStage
   - - 1328
     - asm
-    - func_801EF130
+    - stateCountdownCopyTriplet
   - - 1500
     - c
-    - decrementDistanceResetZero
-    - '@source: src/bof3/bmagic/decrementDistanceResetZero.c'
+    - stateCountdownDistanceDecay
+    - '@source: src/bof3/bmagic/stateCountdownDistanceDecay.c'
   - - 1596
     - asm
-    - func_801EF23C
+    - stateRampCountdownRearm
   - - 1724
     - c
-    - decrementIncrementByteGlobal
-    - '@source: src/bof3/bmagic/decrementIncrementByteGlobal.c'
+    - stateRampGlobalDecrement
+    - '@source: src/bof3/bmagic/stateRampGlobalDecrement.c'
     - '@behavior: Decrements the scratchpad work object byte at 0x9 while it is not zero, then re-reads the pointer cell 0x1F800044 to increment work byte 0xA and tests the truncated byte it just stored against 0xA0, and only at 0xA0 decrements byte 0xB of the shared battle work record at 0x801EB4E0 and increments work byte 0x2.'
   - - 1864
     - c
-    - incrementDecrementHelperZero
-    - '@source: src/bof3/bmagic/incrementDecrementHelperZero.c'
+    - stateCountdownExpireInvoke
+    - '@source: src/bof3/bmagic/stateCountdownExpireInvoke.c'
     - '@behavior: Increments the scratchpad work object byte at 0xA, re-reads the pointer cell 0x1F800044 and decrements work byte 0xB, then invokes the shared helper at 0x801E5988 only when the truncated byte it just stored is zero.'
   - - 1960
     - asm
-    - func_801EF3A8
+    - renderWorkObjectMatrix
   - - 2136
     - c
     - renderRibbonDepthForty
@@ -91,15 +91,15 @@ segments:
     - '@behavior: Opens the draw mode with tpage 0x25 for graphic types 1 and 2 and 0x15 otherwise, seeds the scratchpad ring angle, seam and spread from the frame counter and the two shade ramps, then emits twenty-four layers of eight Gouraud quads whose near and far corners take the current and previous shade, stepping the near depth by minus forty per layer.'
   - - 4076
     - asm
-    - func_801EFBEC
+    - callDispatchDecrementStage
   - - 4212
     - c
-    - copyWordTripletSet
-    - '@source: src/bof3/bmagic/copyWordTripletSet.c'
+    - copyRecordTripletSeed
+    - '@source: src/bof3/bmagic/copyRecordTripletSeed.c'
   - - 4316
     - c
-    - mathIncrementByte9At16
-    - '@source: src/bof3/bmagic/mathIncrementByte9At16.c'
+    - stateIncrementStepAdvance
+    - '@source: src/bof3/bmagic/stateIncrementStepAdvance3.c'
     - '@behavior: Advances the scratchpad work object byte at 0x9 by one through one load of the pointer cell 0x1F800044, tests the truncated byte it just stored against 0x10, and only then re-reads the cell and increments work byte 0x2.'
   - - 4396
     - c
@@ -108,22 +108,22 @@ segments:
     - '@behavior: Decrements the scratchpad work object byte at 0xA through one load of the pointer cell 0x1F800044, then re-reads that cell to test work byte 0x1 against byte 0xB of the shared battle work record published at 0x801EB4E0 and increments work byte 0x2 only when the two are equal.'
   - - 4484
     - asm
-    - func_801EFD84
+    - stateCountdownClearSlot
   - - 4608
     - asm
-    - func_801EFE00
+    - callDispatchIncrementStage
   - - 4744
     - c
-    - stateCopyWordTriplet
-    - '@source: src/bof3/bmagic/stateCopyWordTriplet.c'
+    - stateCountdownReloadTriplet
+    - '@source: src/bof3/bmagic/stateCountdownReloadTriplet.c'
   - - 4872
     - c
-    - mathIncrementSecondStep
-    - '@source: src/bof3/bmagic/mathIncrementSecondStep.c'
+    - stateIncrementStepAdvance2
+    - '@source: src/bof3/bmagic/stateIncrementStepAdvance22.c'
   - - 4952
     - c
-    - incrementByteGlobalMatches
-    - '@source: src/bof3/bmagic/incrementByteGlobalMatches.c'
+    - incrementGlobalMatches
+    - '@source: src/bof3/bmagic/incrementGlobalMatches.c'
     - '@behavior: Increments the scratchpad work object byte at 0xA through one load of the pointer cell 0x1F800044, then re-reads that cell to test work byte 0x1 against byte 0xB of the shared battle work pointer at 0x801EB4E0 and increments work byte 0x2 only when the two match.'
   - - 5040
     - c
@@ -131,8 +131,8 @@ segments:
     - '@source: src/bof3/bmagic/incrementDecrementDecrementGlobal.c'
   - - 5164
     - c
-    - renderShadeLowNibble
-    - '@source: src/bof3/bmagic/renderShadeLowNibble.c'
+    - renderShadeRampFan
+    - '@source: src/bof3/bmagic/renderShadeRampFan.c'
   - - 5796
     - textbin
     - D_801F02A4

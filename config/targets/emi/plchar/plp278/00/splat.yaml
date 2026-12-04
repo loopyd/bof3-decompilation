@@ -32,10 +32,10 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 2. It loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CFCB4 with no arguments, discarding any result. The original does not bound the index before the scaled table load, so it continues into the payload''s last six words at 0x801CFCF4 for indices 16 through 21. It reads no other state and writes none, and the 0x18-byte frame only keeps the return address at 0x10 across the indirect call. Its only in-image reference is the word 0x801CE404 at 0x801CFCF4, entry 0 of the payload''s last six words, so the overlay loader that steps that run enters it.'
   - - 72
     - asm
-    - func_801CE448
+    - pickNearerRouteSign
   - - 276
     - asm
-    - func_801CE514
+    - selectArrivalRouteReached
   - - 528
     - c
     - callWorkTablefcc0
@@ -43,19 +43,19 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 2. It loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CFCC0 with no arguments, discarding any result. The original does not bound the index before the scaled table load, so it reads from entry 3 of the run at 0x801CFCB4 onwards, through the payload''s last six words at 0x801CFCF4 and past the payload end above 0x801CFD08. It reads no other state and writes none, and the 0x18-byte frame only keeps the return address at 0x10 across the indirect call. Its only in-image reference is the word 0x801CE610 at 0x801CFD00, entry 3 of the payload''s last six words, so the overlay loader that steps that run enters it.'
   - - 596
     - asm
-    - func_801CE654
+    - commitProjectedCueSlot
   - - 1084
     - asm
-    - func_801CE83C
+    - tickCountdownClearFlag
   - - 1196
     - asm
-    - func_801CE8AC
+    - queryIndexProjectedFront
   - - 1552
     - asm
-    - func_801CEA10
+    - checkRecordWorkBounds
   - - 1760
     - asm
-    - func_801CEAE0
+    - checkProjectedWorkRecords
   - - 2044
     - c
     - callWorkTablefcc8
@@ -63,32 +63,32 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 2. It loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CFCC8 with no arguments, discarding any result. The original does not bound the index before the scaled table load, so it reads from entry 5 of the run at 0x801CFCB4 onwards, through the payload''s six trailing words at 0x801CFCF4 and past the payload end above 0x801CFD08. It reads no other state and writes none, and the 0x18-byte frame only keeps the return address at 0x10 across the indirect call. Its only in-image reference is the word 0x801CEBFC at 0x801CFCF8, entry 1 of the payload''s last six words, so the overlay loader that steps that run enters it.'
   - - 2112
     - asm
-    - func_801CEC40
+    - statePickNearerState
   - - 2356
     - asm
-    - func_801CED34
+    - selectRouteArrivalStep
   - - 2608
     - c
     - callWorkTablefcd4
     - '@source: src/bof3/plchar/callWorkTablefcd4.c'
   - - 2676
     - asm
-    - func_801CEE74
+    - adjustEvenProbeLayers5
   - - 3520
     - asm
-    - func_801CF1C0
+    - markAnimationProjectedExpires4
   - - 3932
     - asm
-    - func_801CF35C
+    - stepClearReportsDone3
   - - 4168
     - asm
-    - func_801CF448
+    - claimSizeItemName3
   - - 4672
     - asm
-    - func_801CF640
+    - claimRecordDistance
   - - 4900
     - asm
-    - func_801CF724
+    - checkProjectedMapCode
   - - 5208
     - c
     - callWorkTablefce0
@@ -108,11 +108,11 @@ segments:
     - '@source: src/bof3/plchar/callWorkTablefcec.c'
   - - 5800
     - asm
-    - func_801CFAA8
+    - adjustEvenSequenceCue
   - - 6080
     - c
-    - stateSelectedUnseededB
-    - '@source: src/bof3/plchar/stateSelectedUnseededB.c'
+    - clearFreeRowState
+    - '@source: src/bof3/plchar/clearFreeRowState3.c'
     - '@behavior: Overlay entry over the front-end work object read through the scratchpad pointer cell 0x1F800044, reached from outside this payload because no word or jump of the payload names it. It reads the front-end record index from work byte 0x0B and looks that row up in the shared 0x74-byte front-end record table at 0x80143FC8. When the selected row byte 0 reads 0, the record still being free, it clears the state byte at 0x12B of the record published at 0x80146250. Both paths then run the shared no-argument update helper func_8014D978. It takes no arguments, returns nothing and writes no other state, and the 0x18-byte frame only keeps the return address at 0x10 across the call.'
   - - 6188
     - c

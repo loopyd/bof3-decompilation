@@ -31,7 +31,7 @@ extern u32 resolveEnemyTargetDamage(s16 damage, u8 attacker,
  *   accumulator 0x801EC30C by the attacker's guard byte +0x138 (adding half of
  *   the product for a party attacker, storing only half of it for an enemy
  *   attacker), clears that guard byte and clears the flag. The base amount
- *   comes from func_801DCAD8 with the zero damage mode; a party attacker then
+ *   comes from mathBaseDamageAmount with the zero damage mode; a party attacker then
  *   doubles it when its kind byte is 0x13, 0x17 or 0x33 and the enemy target's
  *   kind byte +0x7D is 4, and again when its kind byte is 0x16, 0x35 or 0x40
  *   and that byte is 1. The target's status halfword (local +0x80, enemy +0x82)
@@ -44,7 +44,7 @@ extern u32 resolveEnemyTargetDamage(s16 damage, u8 attacker,
  *   target guard byte carrying bit 0x02 rolls the frame band by rand() % 8 and
  *   keeps rand()'s percentage of the amount. While 0x801462E8 carries bit 0x80
  *   the amount grows to twice itself plus a quarter of the second
- *   func_801DCAD8 answer (mode 1). A party target subtracts a quarter of itself
+ *   mathBaseDamageAmount answer (mode 1). A party target subtracts a quarter of itself
  *   while 0x80144F58 reads 2, and target status bit 0x80 subtracts the same
  *   quarter; bits 0x60 and the full-damage flag each raise a zero amount to
  *   one. Finally the target's guard word at +0x124 (party) or +0x100 (enemy)
@@ -99,7 +99,7 @@ s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
     }
   }
 
-  damage = func_801DCAD8(attacker, target, 0);
+  damage = mathBaseDamageAmount(attacker, target, 0);
 
   if (attacker < 3u) {
     if (target >= 3u) {
@@ -171,7 +171,7 @@ s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
   }
 
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x80u) != 0u) {
-    damage = damage * 2 + (s16)func_801DCAD8(attacker, target, 1) / 4;
+    damage = damage * 2 + (s16)mathBaseDamageAmount(attacker, target, 1) / 4;
   }
 
   if ((target < 3u) && (PSX_REF(u8, 0x80144f58u) == 2u)) {

@@ -3,7 +3,7 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 s32 func_801782FC(s32 arg0);
 s32 func_801783C8(s32 arg0);
 void func_8017A97C(void* arg0);
@@ -26,7 +26,7 @@ typedef struct ScenarioSce15ef000ScreenPoint {
  * It arms the primitive list exactly as this overlay's other fan and fill
  * emitters do: GetTPage(0, 1, 0x2C0, 0x100) yields the texture page,
  * SetDrawMode installs that page on the packet published at g_PrimCursor with
- * dfe 0 and dtd 1, func_8014E5A0 queues the 0xC-byte DR_MODE under OT slot 2,
+ * dfe 0 and dtd 1, appendRenderPrim queues the 0xC-byte DR_MODE under OT slot 2,
  * and func_801AFE18 initialises the 0x20-byte sort scratch at sp+0x38. It then
  * projects the caller's point into the first screen entry through
  * func_801AFF04, copies the caller's signed halfword into both halves of the
@@ -54,7 +54,7 @@ typedef struct ScenarioSce15ef000ScreenPoint {
  * each low bit the caller's mask sets, red for bit 2, green for bit 1 and blue
  * for bit 0, and its other two triplets stay black, so the fan is lit only at
  * the shared centre. Each packet is appended under OT slot 2 with the 0x1C-byte
- * POLY_G3 size through func_8014E5A0.
+ * POLY_G3 size through appendRenderPrim.
  *
  * Evidence: the only in-payload `jal` sites of this address are the seven work
  * handlers at 0x801D0D40, 0x801D0DE0, 0x801D0ED8, 0x801D0FA8, 0x801D104C,
@@ -120,7 +120,7 @@ void renderTranslucentSectorFan(
 
   tpage = GetTPage(0, 1, 0x2C0, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(2, 0xC);
+  appendRenderPrim(2, 0xC);
   func_801AFE18(scratch);
   func_801AFF04(origin, &screen[0]);
   screen[2].y = extent;
@@ -161,6 +161,6 @@ void renderTranslucentSectorFan(
     prim->g2 = 0;
     prim->b2 = 0;
     i++;
-    func_8014E5A0(2, 0x1C);
+    appendRenderPrim(2, 0x1C);
   } while (i < 0x20);
 }

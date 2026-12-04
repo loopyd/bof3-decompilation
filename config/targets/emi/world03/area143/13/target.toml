@@ -16,12 +16,13 @@ sources = [
     "src/bof3/world/stateCoordsInitializeRecords.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area143_13_symbols.c",
     "src/bof3/world/draw32TexturedRingStrips.c",
     "src/bof3/world/spawnPairsActiveCountdowns.c",
     "src/bof3/world/initialize16RecordsSignedPairs.c",
     "src/bof3/world/selectOr4GateClear.c",
     "src/bof3/world/stateFlagsTableIdle.c",
-    "src/bof3/world/clearWorkByte48Submit2.c",
+    "src/bof3/world/stateClearByteSubmit6.c",
     "src/bof3/world/drawWorkCursorQuad2.c",
     "src/bof3/world/selectStatus525354Mode6.c",
     "src/bof3/world/requestFrontSelectorContext2.c",

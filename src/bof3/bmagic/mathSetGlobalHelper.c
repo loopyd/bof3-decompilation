@@ -2,10 +2,10 @@
 
 /* Shared overlay helper invoked once the work-object script/state countdown
  * reaches zero; the same extern address is called by the exact sibling
- * incrementByteInvokeHelper of this
+ * stateRampQueueClear of this
  * target. The call takes no arguments in the original (jal with no argument
  * setup). */
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
  * This target's map binds it at 0x1F800044 as g_battle_work, the same binding
@@ -17,7 +17,7 @@ void func_801E5988(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work-record pointer in main RAM, outside this overlay's image.
- * The remaining asm spans func_801EEF28 and func_801EF1CC still reference the
+ * The remaining asm spans renderPhasedRecordStage and func_801EF1CC still reference the
  * address, so Splat's generated undefined_syms_auto.txt binds it as
  * D_801EB4E0 and the byte-addressed store below needs the byte view only. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
@@ -63,6 +63,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void mathSetGlobalHelper(void) {
   if (--g_battle_work[9] == 0) {
     D_801EB4E0[0xB] = 0xFF;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

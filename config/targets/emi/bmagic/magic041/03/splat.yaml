@@ -30,8 +30,8 @@ segments:
   subsegments:
   - - 56
     - c
-    - dispatchWorkByte1Prefix
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Prefix.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep13.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044, copies the six leading words of the code pointer run at 0x801EEC04 (0x801EECB0, 0x801EEE14, 0x801EEEB4, 0x801EEFC4, 0x801EEFF8, 0x801EF130) into its own 0x30-byte frame, and invokes the copy selected by the work object''s state byte at offset 0x1 with no arguments. It reads no other state and writes none.'
   - - 176
     - c
@@ -45,12 +45,12 @@ segments:
     - '@behavior: Decrements the scratchpad work object byte at offset 0x9 at byte width and returns while the stored value stays non-zero; only on zero it submits the battle record published at 0x8014638C through func_80196718, stores the low return byte of func_8019651C called with the 0/0/0 offsets and mode 1 back into work byte 0x9, then advances the work object state byte at offset 0x1. Reached through word 1 of the overlay pointer run at 0x801EEC04.'
   - - 692
     - c
-    - incrementCountersByteByte
-    - '@source: src/bof3/bmagic/incrementCountersByteByte.c'
+    - incrementCountersRecord
+    - '@source: src/bof3/bmagic/incrementCountersRecord.c'
   - - 964
     - c
-    - incrementWorkByte
-    - '@source: src/bof3/bmagic/incrementWorkByte.c'
+    - incrementWorkStep
+    - '@source: src/bof3/bmagic/incrementWorkStep.c'
   - - 1016
     - c
     - decrementCountersForwardReaches
@@ -58,8 +58,8 @@ segments:
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044, takes the work object byte at offset 0x9 as the index into the 12-byte counter records at 0x80145BD6 and subtracts 2 from the selected record byte 0x0, then re-reads the cell and the index byte for each of the remaining two counters and subtracts 1 from the selected record byte 0x1 and byte 0x2. Finally it re-reads the cell, decrements work object byte 0xA, zero-extends the stored byte and returns through the shared epilogue while the value stays non-zero; only on zero does it submit the battle record published at 0x8014638C through func_80196718, pass the shared battle byte at 0x80146384 to func_800AF814 and advance the work object state byte at offset 0x1. The 0x18-byte frame keeps only $ra across the two calls. Reached through word 4 of the overlay code pointer run at 0x801EEC04.'
   - - 1328
     - c
-    - forwardBattleRaiseZero
-    - '@source: src/bof3/bmagic/forwardBattleRaiseZero.c'
+    - forwardBattleIdleFlag
+    - '@source: src/bof3/bmagic/forwardBattleIdleFlag8.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and returns immediately when the work object''s byte at offset 0xB is non-zero. Otherwise it loads the shared battle byte at 0x80146384 unsigned and passes it to the shared helper func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes the shared helper func_801E5988. The 0x18-byte frame keeps only $ra across the two calls. Reached through word 5 of the overlay code pointer run at 0x801EEC04.'
   - - 1424
     - c
@@ -71,42 +71,42 @@ segments:
     - '@source: src/bof3/bmagic/dispatchProjectDrawPop.c'
   - - 1660
     - c
-    - decrementCopyWordTriplet
-    - '@source: src/bof3/bmagic/decrementCopyWordTriplet.c'
+    - decrementCopyTriplet
+    - '@source: src/bof3/bmagic/decrementCopyTriplet.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044, decrements the work object byte at offset 0x9 at byte width and returns while the stored value stays non-zero; only on zero it copies the shared battle record words 0x34, 0x38 and 0x3C read through 0x801EB4E0 into the work object, clears work bytes 9 and 0xA, and advances the work object byte at offset 0x2. The byte 9 clear shares the triplet pointer load while the byte 0xA clear and the byte 2 advance each reload the cell. Reached through word 6 of the overlay pointer run at 0x801EEC04.'
   - - 1800
     - c
-    - stateWorkByteAdvance
-    - '@source: src/bof3/bmagic/stateWorkByteAdvance.c'
+    - stateWorkCountAdvance
+    - '@source: src/bof3/bmagic/stateWorkCountAdvance.c'
   - - 1880
     - c
-    - workDecrementGlobalZero
-    - '@source: src/bof3/bmagic/workDecrementGlobalZero.c'
+    - stateCountdownRecordCall
+    - '@source: src/bof3/bmagic/stateCountdownRecordCall.c'
   - - 2000
     - c
     - callProjectTrianglesPop
     - '@source: src/bof3/bmagic/callProjectTrianglesPop.c'
   - - 2180
     - c
-    - copyWorkWordTriplet
-    - '@source: src/bof3/bmagic/copyWorkWordTriplet.c'
+    - copyWorkTriplet
+    - '@source: src/bof3/bmagic/copyWorkTriplet.c'
   - - 2260
     - c
-    - addByteTallyAdvance
-    - '@source: src/bof3/bmagic/addByteTallyAdvance.c'
+    - workAdvanceAt10
+    - '@source: src/bof3/bmagic/workAdvanceAt104.c'
   - - 2340
     - c
-    - incrementByteAtOne
-    - '@source: src/bof3/bmagic/incrementByteAtOne.c'
+    - stateIncrementStepIndex
+    - '@source: src/bof3/bmagic/stateIncrementStepIndex11.c'
   - - 2404
     - c
-    - stateCountdownTwiceCall
-    - '@source: src/bof3/bmagic/stateCountdownTwiceCall.c'
+    - stateCountdownGlobalStep
+    - '@source: src/bof3/bmagic/stateCountdownGlobalStep2.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 before the frame is set up, decrements the work object byte at offset 0x9 at byte width and returns while the stored value stays non-zero; only on zero it reads the shared battle record pointer at 0x801EB4E0, decrements that record byte 0xB at byte width and invokes func_801E5988 with no arguments, the byte store filling the call delay slot. The 0x18-byte frame keeps only $ra. Reached through word 12 of the overlay code pointer run at 0x801EEC04.'
   - - 2496
     - c
-    - installZeroSpinMatrix
-    - '@source: src/bof3/bmagic/installZeroSpinMatrix.c'
+    - renderWorkObjectMatrix
+    - '@source: src/bof3/bmagic/renderWorkObjectMatrix2.c'
     - '@behavior: Pushes the GTE matrix stack with PushMatrix inside a 0x50-byte frame that keeps $ra at 0x4C and $s0 at 0x48, loads the scratchpad work-record pointer cell at 0x1F800044 once, and zeroes the halfword triplet at 0x18..0x1D. The three halfwords at 0x10..0x15 are built from that record: word 0x34 and word 0x38 each shifted right by nine and biased by minus 0x4000, and half the negated signed halfword 0x3E, negated and halved through the signed divide-by-two fixup sequence. RotTrans projects that triplet through the matrices the caller left installed, writing the result vector into the translation field of the 0x20-byte scratch matrix at 0x20 and a flag word at 0x40; RotMatrix turns the zeroed triplet into an identity rotation in that same matrix; MulMatrix2 composes the shared screen matrix at 0x801492E8 under it; and the composed matrix is published through SetRotMatrix and SetTransMatrix. It pops no matrix of its own, so both callers run PopMatrix after their draw pass. Takes no arguments, returns nothing, and its only in-image references are the jal words at 0x801EF254 and 0x801EF45C.'
   - - 2672
     - c
@@ -119,6 +119,6 @@ segments:
     - '@source: src/bof3/bmagic/renderGradedWhiteWeighted.c'
     - '@behavior: Second draw pass of the overlay work-record frame driver, run from the jal word at 0x801EF464 in dispatchWorkByte2FourEntryHandlerThenProjectWorkRecordAndDrawTrianglesAndPopWhenWorkByte0Bit0AndWorkByte2Set while work byte 0 bit 0 is set and work byte 2 is non-zero, between the transform installer and PopMatrix, so it pops no matrix of its own and takes no arguments. It picks the draw-mode texture page 0xA5 when GetGraphType returns 1 or 2 and 0x35 otherwise, arms SetDrawMode on g_PrimCursor with dfe 0, dtd 1 and a null RECT, links that 0xC-byte packet under slot 5, reads the work pointer cell at 0x1F800044 once and publishes 0x88 into the scratchpad radius halfword 0x1F800000 and work byte 9 shifted left three into the tint halfword 0x1F800006. It seeds the fan at phase zero through func_801782FC and func_801783C8 scaled by the signed radius and shifted right twelve, clears the three z halfwords, then runs sixteen passes advancing the phase by 0x100 each, projecting three vertices through RotTransPers3 into the primitive vertex pairs at 0x08, 0x10 and 0x18 and tinting the origin vertex 1/1/1, the rim red with the published tint and the rim green and blue with one quarter of it, each a fresh read of the tint cell, before linking each 0x1C-byte POLY_G3 packet under slot 5. After the loop it selects 0x25 when GetGraphType returns 1 or 2 and 0x15 otherwise, re-arms SetDrawMode and links a second 0xC-byte packet under slot 5. The 0x40-byte frame keeps $ra, $s4, $s3, $s2, $s1 and $s0.'
   - - 4492
-    - asm
-    - func_801EFD8C
+    - textbin
+    - workStepHandlerTable
 - - 4500

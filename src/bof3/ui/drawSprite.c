@@ -1,7 +1,7 @@
 #include "bof3/ui/game00_internal.h"
 
 extern u8*  getSpriteRectEntry(u8 sprite_id, u8 flags);
-extern void func_8014E5A0(u8 arg0, u8 arg1);
+extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind data */
 
 /* @behavior draws one sprite by filling a GT quad primitive from a rect-table
  * entry, selecting CLUT by the bit-1 flag, then appending to the OT.
@@ -37,5 +37,5 @@ void drawSprite(s16 x, s16 y, u8 sprite_id, u8 flags) {
   packet[4] = 128;
   packet[5] = 128;
   packet[6] = 128;
-  func_8014E5A0(1, 20);
+  appendRenderPrim(1, 20);
 }

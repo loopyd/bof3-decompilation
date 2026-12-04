@@ -18,18 +18,18 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F0A1C[])(void); /* @source 0x801F0A1C @kind data */
 
 /* Overlay drawing routines this dispatcher picks between once the work object
- * is active: func_801EF4E0 while work byte 4 is non-zero and
+ * is active: renderBandQuadTurn while work byte 4 is non-zero and
  * drawTranslucentGouraudBandAlongRowRecordsFromWorkByteBToByteAOffsetByQuarter
  * TurnRadiusTwelveBmagicMagic04403_801EFA4C while it is zero. Both call
  * GetGraphType, SetDrawMode and g_PrimCursor primitives, so both bodies draw.
- * func_801EF4E0 is unlifted and keeps its raw name. */
-void func_801EF4E0(void);
-void renderAlongQuarterTwelve(
+ * renderBandQuadTurn is unlifted and keeps its raw name. */
+void renderBandQuadTurn(void);
+void renderShadedBandQuad(
     void);
 
 /* @source 0x801EEE44
  * @behavior Entry 0 of the six-word handler run at 0x801F0A14 that this
- * overlay's byte 1 dispatcher callStateByte1Table0
+ * overlay's byte 1 dispatcher callWorkStepTable
  * indexes, so it is entered with no arguments and no jal in this payload
  * targets it. It reads the scratchpad work-object pointer cell at 0x1F800044
  * before it creates its frame, takes the work object's unsigned byte 2, scales
@@ -37,7 +37,7 @@ void renderAlongQuarterTwelve(
  * 0x801F0A1C with no arguments; the original does not check the index. When
  * that handler returns the cell is read again in a second load, because the
  * dispatched handler may republish it, and the work object's byte 4 selects the
- * drawing path: a non-zero byte 4 calls func_801EF4E0, a zero byte 4 calls
+ * drawing path: a non-zero byte 4 calls renderBandQuadTurn, a zero byte 4 calls
  * drawTranslucentGouraudBandAlongRowRecordsFromWorkByteBToByteAOffsetByQuarter
  * TurnRadiusTwelveBmagicMagic04403_801EFA4C. Each path runs only while the work
  * object's byte 0 and byte 2 are both non-zero, and the two gate tests branch to
@@ -58,9 +58,9 @@ void callHandlerDraw(void) {
   drawWork = g_battle_work;
   if (drawWork[4] != 0) {
     if (drawWork[0] != 0 && drawWork[2] != 0) {
-      func_801EF4E0();
+      renderBandQuadTurn();
     }
   } else if (drawWork[0] != 0 && drawWork[2] != 0) {
-    renderAlongQuarterTwelve();
+    renderShadedBandQuad();
   }
 }

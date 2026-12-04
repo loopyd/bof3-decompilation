@@ -60,7 +60,7 @@ extern void func_8017AA80(void* arg0);
 
 /* @source 0x8014E5A0 - engine primitive-append helper, shared with the sibling
  * emitters of this overlay; takes the size class and the allocated size. */
-extern void func_8014E5A0(u32 sizeClass, u32 primitiveSize);
+extern void appendRenderPrim(u32 sizeClass, u32 primitiveSize); /* @source 0x8014E5A0 @kind data */
 
 /* Rotated end-square emitter at 0x801F3274, unlifted in this overlay. Its own
  * bytes stamp a four-corner packet through the shared stamper at 0x8017A97C,
@@ -122,7 +122,7 @@ void renderPointsSquaresConnector(
 
   tpage = GetTPage(0, 1, 0x3C0, 0);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(3, 0xC);
+  appendRenderPrim(3, 0xC);
   func_801AFE18(scratch);
   line = (LINE_F2*)g_PrimCursor;
   func_8017AA80(line);
@@ -132,7 +132,7 @@ void renderPointsSquaresConnector(
   line->r0 = tableLineColors[workRecordCursor1F800044[6]].r;
   line->g0 = tableLineColors[workRecordCursor1F800044[6]].g;
   line->b0 = tableLineColors[workRecordCursor1F800044[6]].b;
-  func_8014E5A0(3, 0x10);
+  appendRenderPrim(3, 0x10);
 
   heading = func_8017A138(line->y1 - line->y0, line->x1 - line->x0);
   size.x = 0x40;

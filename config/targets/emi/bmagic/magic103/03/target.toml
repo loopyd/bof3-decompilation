@@ -8,24 +8,25 @@ splat = "config/targets/emi/bmagic/magic103/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/callWorkHandlerTableec04.c",
-    "src/bof3/bmagic/raiseFlag4InvokeHelper2.c",
-    "src/bof3/bmagic/callForwardBattleAdvance.c",
+    "src/bof3/bmagic/dispatchWorkStep27.c",
+    "src/bof3/bmagic/stateRaiseFlagCall11.c",
+    "src/bof3/bmagic/forwardBattleAdvance2.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/renderEightBandsThirty.c",
+    "src/bof3/support/bmagic_magic103_03_symbols.c",
+    "src/bof3/bmagic/renderFadeTexturedQuads.c",
     "src/bof3/bmagic/callHandlerPopSet2.c",
-    "src/bof3/bmagic/incrementUpGlobalZero2.c",
-    "src/bof3/bmagic/stateScratchPlusBytes.c",
-    "src/bof3/bmagic/callIncrementTwoIncrement.c",
+    "src/bof3/bmagic/stateTimerClampAdvance2.c",
+    "src/bof3/bmagic/publishScaledCounterExpire2.c",
+    "src/bof3/bmagic/callAdvancePairedCounters.c",
     "src/bof3/bmagic/callSubtractHalfPrevious.c",
     "src/bof3/bmagic/callWorkHandlerSet2.c",
     "src/bof3/bmagic/decrementIndexedTripletClear.c",
     "src/bof3/support/magic103_03_psyq.c",
     "src/bof3/bmagic/magic10303DispatchTables.c",
-    "src/bof3/bmagic/copyWordPairHalfword.c",
-    "src/bof3/bmagic/copyWordTripletClear2.c",
-    "src/bof3/bmagic/incrementWorkAdvanceWork2.c",
-    "src/bof3/bmagic/incrementByteTwoAdvance.c",
+    "src/bof3/bmagic/copyRotationTriplet.c",
+    "src/bof3/bmagic/copyTripletClear3.c",
+    "src/bof3/bmagic/mathIncrementWorkAdvance2.c",
+    "src/bof3/bmagic/stateAdvancePairedCounters3.c",
 ]
 psyq_source = "src/bof3/support/magic103_03_psyq.c"

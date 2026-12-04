@@ -28,8 +28,8 @@ segments:
     - T_801F2C00
   - - 4
     - c
-    - stateGateSelectMode
-    - '@source: src/bof3/world/stateGateSelectMode.c'
+    - stateStatusResetGate
+    - '@source: src/bof3/world/stateStatusResetGate3.c'
     - '@behavior: writes 2 to the shared mode byte at 0x801448EC when the shared gate byte at 0x801490C7 is zero, and stores -1 into the shared status halfword at 0x801490A8 on every path.'
   - - 56
     - c
@@ -68,8 +68,8 @@ segments:
     - '@behavior: seeds the shared scratch defaults, decrements the scratch counter byte at offset 0x09 and retreats the scratch word at offset 0x40 by 0x2000, then, once that counter reaches zero, calls the shared 0x80196070 helper when the shared mode byte at 0x80143BB0 is 5 and otherwise clears the scratch byte at offset 0x48 and sets the mode byte at offset 0x01 to 1, while a still-non-zero counter calls the shared 0x8014D4E0 helper instead.'
   - - 2048
     - c
-    - seedScratchDefaults
-    - '@source: src/bof3/world/seedScratchDefaults.c'
+    - stateSeedWorkDefaults
+    - '@source: src/bof3/world/stateSeedWorkDefaults.c'
     - '@behavior: seeds the local scratchpad halfwords at offsets 0x2e and 0x30 with the fixed area defaults 0xA0 and 0x50.'
   - - 2076
     - c
@@ -78,8 +78,8 @@ segments:
     - '@behavior: dispatches the scratch mode byte at offset 1 through the local four-entry handler table.'
   - - 2144
     - c
-    - resetAdvanceScratchState
-    - '@source: src/bof3/world/resetAdvanceScratchState.c'
+    - stateAdvanceScratchClone
+    - '@source: src/bof3/world/stateAdvanceScratchClone.c'
     - '@behavior: clears scratch-state offsets 0x09 and 0x0b, then increments offset 0x01.'
   - - 2208
     - c
@@ -93,8 +93,8 @@ segments:
     - '@behavior: dispatches the scratchpad state byte at offset 0x02 through the local handler table at 0x801F511C.'
   - - 2316
     - c
-    - armScratchHeightState02
-    - '@source: src/bof3/world/armScratchHeightState02.c'
+    - stateArmGatedRecord
+    - '@source: src/bof3/world/stateArmGatedRecord.c'
     - '@behavior: advances the scratch state when the global mode and input flag permit it.'
   - - 2396
     - c
@@ -118,8 +118,8 @@ segments:
     - '@behavior: dispatches the scratchpad state byte at offset 0x03 through the local handler table at 0x801F512C.'
   - - 2768
     - c
-    - resetScratchHeightState03
-    - '@source: src/bof3/world/resetScratchHeightState03.c'
+    - stateArmGatedDraw
+    - '@source: src/bof3/world/stateArmGatedDraw.c'
     - '@behavior: resets the scratch height at 0x30 to 0xF0 and advances the local state byte at 0x03 when the shared mode bytes permit it.'
   - - 2896
     - c
@@ -148,8 +148,8 @@ segments:
     - '@behavior: returns immediately unless any bit of the shared mask 0x8014832E in 0x1B is set; otherwise it selects the tpage draw mode, draws the local marker sprite layers chosen by the shared probes 0x8014930A/0x8014930E and the shared mask words 0x80145AB4/0x80145AC0 through the local table 0x801F5194, adds the third marker layer when the shared 0x80145024/0x80146258/0x8014625A conditions hold, and appends the transformed G4 panel.'
   - - 4812
     - c
-    - appendTransformedG4Panel
-    - '@source: src/bof3/world/appendTransformedG4Panel.c'
+    - renderAnchorQuadPanel
+    - '@source: src/bof3/world/renderAnchorQuadPanel.c'
     - '@behavior: pushes the GTE matrix stack, builds a zeroed transfer matrix from the shared rotation seed 0x801492D8, fills the four scratchpad vertices at 0x1F800014 with the -10/4/10 and -4/4 local quad corners, projects them through RotTransPers4 into the current primitive read from 0x8014598C, sets the Gouraud shading bytes (0x80 red/blue for every corner, 0xFF red at vertex 0 and 0xFF blue at vertex 3 and zero for the remaining channels), biases the projected halfwords of each corner by the supplied screen anchor minus 0x9E (x) and 0x76 (y), then requests 0x24 through func_8014E5A0 and pops the matrix stack.'
   - - 5316
     - c
@@ -188,8 +188,8 @@ segments:
     - '@behavior: when the shared byte at 0x8014496D is 9, or bit 0 of the shared byte at 0x80146871 is set, calls the shared 0x80196070 helper and returns; otherwise it calls the shared 0x8019A194 helper, requests resource 0x205 through the shared func_8014DD3C helper, clears the scratch bytes at offsets 0x48, 0x24, 0x2A and 0x5D..0x5F, stamps 0xA0 into the map byte at the column and row held by the four-byte record at 0x801F4DA0 selected by the scratch byte at offset 0x0B (0x8014931C + row * 0x80104000 + column), calls the shared func_8014D6B8 helper with 0 and sets the mode byte at offset 0x01 to 1.'
   - - 6976
     - c
-    - callTwoSharedHelpers
-    - '@source: src/bof3/world/callTwoSharedHelpers.c'
+    - callSharedRoutinePair
+    - '@source: src/bof3/world/callSharedRoutinePair3.c'
     - '@behavior: calls the shared helpers func_8014D978 and func_8014D260 with no arguments in that order, ignores both results, and returns.'
   - - 7016
     - c

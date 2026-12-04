@@ -62,7 +62,7 @@ extern void func_800AEF98(s32 event, s32 value); /* @source 0x800AEF98 @kind fun
  * entry index, or 0xFF when every entry is already active. This body uses the
  * low byte of the returned word on every pass without testing that failure
  * code. */
-extern u32 func_801E590C(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
+extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
 
 /* Main-executable helpers at 0x800AFB48 and 0x800AF8F0, outside this overlay's
  * image. Both read the shared battle work record at bytes 0x28, 0x27 and 0x24,
@@ -91,7 +91,7 @@ typedef struct BmagicMagic00800QueuedRecordHead {
  *           invokes the shared battle helper at 0x800AEF98 with the event
  *           selector 0xC and the value 2. It then makes three passes over the
  *           queued slot store: each pass claims a slot through
- *           func_801E590C(1, 0x1F), selects the acting battler's record by the
+ *           claimFreeActionSlot(1, 0x1F), selects the acting battler's record by the
  *           selector byte at 0x80146374 - party records at 0x80145E90 with the
  *           0x140-byte party stride for selectors 0 to 2, enemy records at
  *           0x801EB630 with the 0x118-byte enemy stride for selector 3 and above
@@ -146,7 +146,7 @@ void stateActingOrdinalStat(
   g_battle_work[1] += 1;
   func_800AEF98(0xC, 2);
   for (i = 0; i < 3; i++) {
-    slot = func_801E590C(1, 0x1F);
+    slot = claimFreeActionSlot(1, 0x1F);
     selector = D_80146374;
     if (selector < 3) {
       BmagicMagic00800QueuedRecordHead *src =

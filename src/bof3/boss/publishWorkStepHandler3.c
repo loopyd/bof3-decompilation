@@ -34,7 +34,7 @@ void func_8014D978(void);
  * state byte at +1 of the work record the main program publishes at the
  * scratchpad pointer cell 0x1F800044 and calls func_8014D978, the store sitting
  * in that call's delay slot. The state byte is the value the payload's own
- * callByte1Table1aac indexes its handler run at
+ * callWorkStepTable indexes its handler run at
  * 0x800C1AAC by, and word 0 of that run is this function's address, so writing
  * 2 makes the next dispatch select the main-executable handler 0x801E35D8
  * (word 2) instead of re-entering this installer. That run word is this

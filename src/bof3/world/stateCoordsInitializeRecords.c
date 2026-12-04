@@ -5,7 +5,7 @@
  * each access re-materialises the cell address with its own lui, which is what
  * the original does before and after the two calls; the exact target siblings
  * stateByteAdvanceOverlay
- * and clearWorkByte48Submit declare the same
+ * and stateClearByteSubmit declare the same
  * cell this way. */
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 

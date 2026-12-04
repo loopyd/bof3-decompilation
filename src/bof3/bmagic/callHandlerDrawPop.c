@@ -27,7 +27,7 @@ extern void projectInstallTransformAngle(
 
 /* Draws the work record's geometry under the transform installed by the
  * projection at 0x801F00A8, choosing the draw mode from GetGraphType. */
-extern void func_801F0164(void);
+extern void renderFlatTriangleTint(void);
 
 /* @source 0x801EFDF8
  * @behavior Dispatches one step of the overlay work handler and then draws the
@@ -57,7 +57,7 @@ void callHandlerDrawPop(
   draw_record = g_battle_work;
   if (draw_record[0] != 0 && draw_record[9] != 0) {
     projectInstallTransformAngle();
-    func_801F0164();
+    renderFlatTriangleTint();
     PopMatrix();
   }
 }

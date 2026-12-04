@@ -39,7 +39,7 @@ typedef struct ShopPriceListTask {
  *           D_80144952 as the trailing argument, then one row per entry of the
  *           count-prefixed list the task holds at +0x20. Every entry is a
  *           (kind, index) pair: the row value is lookupShopValueRecord(kind, index)
- *           scaled by task byte 0xB through scaleByPercentFloor1 and formatted
+ *           scaled by task byte 0xB through scaleByPercentFloor and formatted
  *           into the shared text buffer D_80145AD4 with the "%6dZ" string
  *           D_801D0E88. The row draws the icon cell
  *           D_801E5E0C[func_80165E04(kind, index) & 0xFF] through func_801AEA80
@@ -84,7 +84,7 @@ void drawShopPriceList(PanelTask* task) {
     kind = list->rows[i].kind;
     index = list->rows[i].index;
     base = lookupShopValueRecord(kind, index);
-    value = scaleByPercentFloor1(base, view->unk_0B);
+    value = scaleByPercentFloor(base, view->unk_0B);
     icon = func_80165E04(kind, index);
     record = func_80165D48(kind, index);
     if (view->unk_0A != 0 || (u32)D_80144F50 < value) {

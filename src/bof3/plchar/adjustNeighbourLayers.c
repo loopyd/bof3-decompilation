@@ -14,7 +14,7 @@ extern u8* D_1F800044;
  * the step test row at 0x801CF99C was still `asm`; that row's own lift declares
  * the same prototype.
  */
-u8 checkAgainstMapPosition(
+u8 checkProjectedMapCodes(
     void);
 
 /* Layer refresh of this payload. The original calls it through a plain `jal`
@@ -25,7 +25,7 @@ u8 checkAgainstMapPosition(
  * above 64 and beyond the reference; its own row here is still `asm`, and the
  * exact sibling step handler at 0x801CF75C of this payload calls the same body.
  */
-void func_801CFB40(void);
+void claimLayerProbe(void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * sibling step handlers at 0x801D0060 (PLP016), 0x801D0288 (PLP056) and
@@ -72,16 +72,16 @@ void adjustNeighbourLayers(
     void) {
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (checkAgainstMapPosition() ==
+    if (checkProjectedMapCodes() ==
         0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (checkAgainstMapPosition() ==
+      if (checkProjectedMapCodes() ==
           0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }
     }
   }
-  func_801CFB40();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xB] = 0;
   D_1F800044[0xA] = 0xB;

@@ -46,6 +46,16 @@ check: venv
     @{{ root }}/bin/harness source symbols check
     @PYTHONPATH={{ pythonpath }} {{ python }} -m harness.commands.validate_sources
 
+# Skips the Rust text build, the text corpus round-trips and the texture
+# toolchain; `check` stays the delivery gate. For one target,
+# `bin/harness source symbols check TARGET` takes seconds, not minutes.
+# Early gate for lifts, names, maps and layouts.
+check-source: venv
+    @PYTHONPATH={{ pythonpath }} {{ python }} -m ruff check tools/python
+    @{{ root }}/bin/harness source docs
+    @{{ root }}/bin/harness source symbols check
+    @PYTHONPATH={{ pythonpath }} {{ python }} -m harness.commands.validate_sources
+
 # Check the texture component with its installed pinned toolchain.
 check-textures: venv
     @rustup run 1.98.1 cargo fmt --manifest-path tools/rust/bof3-textures/Cargo.toml -- --check

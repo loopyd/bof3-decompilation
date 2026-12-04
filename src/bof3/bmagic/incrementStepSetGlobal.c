@@ -18,7 +18,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper in the main executable, outside this overlay's image; the
  * target's generated undefined-funcs map binds the address. */
-extern void func_801E5988(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF3C4
  * @behavior Frame step of the overlay work object, entry 6 of this overlay's
@@ -63,6 +63,6 @@ void incrementStepSetGlobal(void) {
   if ((g_battle_work[0x09] += 1) == 0x88) {
     record = D_801EB4E0;
     record[0x0B] = 0xFF;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

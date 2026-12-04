@@ -19,7 +19,7 @@ void func_800C236C(u8 scale); /* @source 0x800C236C */
  * main lookup record whose id matches its argument to the active work record, so
  * the argument here is a record id. This target's generated
  * undefined_funcs_auto row binds the address-anchored name. */
-void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Resource request helper of the main executable, reached through the same
  * generated undefined_funcs_auto row; the sibling boss lifts declare the same
@@ -65,7 +65,7 @@ void shrinkScaleHandOff(
   func_800C236C(D_1F800044[9]);
   if (D_1F800044[9] == 0) {
     D_1F800044[0x48] = 0;
-    func_8014DD3C(0x83);
+    applyMainLookupRecord(0x83);
     func_8014D6B8(0);
     accumulateEnemyHalfwordsScratch();
     D_1F800044[0] &= 0xBF;

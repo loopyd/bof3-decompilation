@@ -2,7 +2,7 @@
 
 /* Primitive append helper of the engine: appends the packet the shared cursor
  * holds to the given ordering-table slot with the given byte size. */
-extern void func_8014E5A0(s32 ot_index,
+extern void appendRenderPrim(s32 ot_index,
                           s32 packet_size); /* @source 0x8014E5A0 */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
@@ -58,5 +58,5 @@ void renderOpaqueSpriteSheet(s16 x, s16 y, u8 sprite) {
   primitive->u0 = spriteSheetEntryTable[offset + 0];
   primitive->v0 = spriteSheetEntryTable[offset + 1];
   primitive->clut = 0x7887;
-  func_8014E5A0(1, 0x14);
+  appendRenderPrim(1, 0x14);
 }

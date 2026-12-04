@@ -8,18 +8,19 @@ splat = "config/targets/emi/bmagic/magic162/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/callWorkByte1Records.c",
-    "src/bof3/bmagic/stateSetByte9Advance.c",
-    "src/bof3/bmagic/incrementWorkByteRecord.c",
+    "src/bof3/bmagic/bootDriveActiveRecords.c",
+    "src/bof3/bmagic/stateFlagCountdownAdvance7.c",
+    "src/bof3/bmagic/stateCounterRecordAdvance6.c",
     "src/bof3/bmagic/callRecordDrawStep.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic162_03_symbols.c",
     "src/bof3/support/magic162_03_psyq.c",
-    "src/bof3/bmagic/dispatchRecordByte.c",
+    "src/bof3/bmagic/callWorkStepTable11.c",
     "src/bof3/bmagic/stateClearRecordHead.c",
-    "src/bof3/bmagic/reserveFirstFreeRecord4.c",
+    "src/bof3/bmagic/reserveFreeRecord2.c",
     "src/bof3/bmagic/stateSampleIntoLimit.c",
-    "src/bof3/bmagic/mathByte9EffectSubmit.c",
+    "src/bof3/bmagic/stateCountdownSubmitEffect2.c",
     "src/bof3/bmagic/mathRecordMotionStep.c",
     "src/bof3/bmagic/renderRotatedPublishedCenter.c",
     "src/bof3/bmagic/renderRotatedSpokesCenter.c",

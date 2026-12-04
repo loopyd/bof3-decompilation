@@ -9,7 +9,7 @@
 extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Original callee returns a table-selected byte and consumes no arguments. */
-u8 func_800AFF98(void);
+u8 lookupParticipantByte(void);
 
 /* @source 0x801F037C
  * @behavior Per-frame motion step of work byte 0x2 state 1 of this overlay: it
@@ -50,7 +50,7 @@ void decrementMotionMotionPair(void) {
   *(s32*)(work + 0x40) = word40;
   *(s32*)(work + 0x44) = word44;
   if (counter == 0) {
-    g_battle_work[9] = func_800AFF98();
+    g_battle_work[9] = lookupParticipantByte();
     g_battle_work[2]++;
   }
 }

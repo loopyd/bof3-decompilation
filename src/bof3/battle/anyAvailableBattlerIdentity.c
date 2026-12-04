@@ -22,12 +22,12 @@ extern BatlEndIdentityPair D_80145F16[]; /* @source 0x80145F16 @kind unknown */
  * isBattlerInactiveOrFlag4000 in the battle/03 target): it reports nonzero
  * when the slot is inactive or carries the 0x4000 rejection flag. Outside this
  * overlay, so it is declared here for its address. */
-extern u8 func_801DB524(u8 arg0);
+extern u8 checkBattlerInactiveFlag4000(u8 arg0);
 
 /* @source 0x801EF6C0
  * @behavior Reports whether any available local battler carries identity value
  *   seven: walks the slots below the volatile count byte at 0x801462F0, skips
- *   each slot whose availability test func_801DB524 reports nonzero, and
+ *   each slot whose availability test checkBattlerInactiveFlag4000 reports nonzero, and
  *   returns 1 as soon as identity byte +0x86 or +0x87 of that slot's 0x140-byte
  *   work record reads 7. Returns 0 when the count byte is zero or when no
  *   walked slot matches. The count byte is re-read on every loop test, the
@@ -49,7 +49,7 @@ u8 anyAvailableBattlerIdentity(void) {
   index = 0;
   if (localBattlerCount != 0) {
     do {
-      if (func_801DB524(index) == 0) {
+      if (checkBattlerInactiveFlag4000(index) == 0) {
         if (D_80145F16[index].identity_86 == 7) {
           return 1;
         }

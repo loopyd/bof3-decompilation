@@ -10,8 +10,8 @@ extern BmagicMagic00100Byte2DispatchTable D_801EEC48; /* @source 0x801EEC48 @kin
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 extern void func_8014D290(void); /* @source 0x8014D290 @kind function */
-extern void func_801F014C(void); /* @source 0x801F014C @kind function */
-extern void func_801F0238(void); /* @source 0x801F0238 @kind function */
+extern void renderSetupViewMatrix(void); /* @source 0x801F014C @kind function */
+extern void renderTranslucentDiscFan(void); /* @source 0x801F0238 @kind function */
 
 /* @source 0x801EFAFC
  * @behavior Copies the seven handler pointers at 0x801EEC48 into a local
@@ -36,8 +36,8 @@ void callInvokeHelpersActive(void) {
   if (work[0] != 0 && work[2] != 0) {
     func_8014D290();
     if (D_1F800044[2] < 5u) {
-      func_801F014C();
-      func_801F0238();
+      renderSetupViewMatrix();
+      renderTranslucentDiscFan();
       PopMatrix();
     }
   }

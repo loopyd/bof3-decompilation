@@ -6,7 +6,7 @@
 /* @source 0x8017AA80 */
 extern void func_8017AA80(u32 arg0);
 /* @source 0x8014E5A0 */
-extern void func_8014E5A0(u8 arg0, u8 arg1);
+extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind data */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
 /* @source 0x8014598C @kind bss */
@@ -18,7 +18,7 @@ extern u8* g_PrimCursor;
  *           0x8017AA80 and passes the semi-transparency flag to SetSemiTrans,
  *           writes the two corner points as the four halfwords at offsets
  *           0x08, 0x0A, 0x0C and 0x0E and the three tint bytes at offsets 0x04,
- *           0x05 and 0x06, then appends the primitive through func_8014E5A0
+ *           0x05 and 0x06, then appends the primitive through appendRenderPrim
  *           with class 2 and size 0x10. Takes the two corners, the r/g/b tint
  *           and the semi-transparency flag by value and returns nothing.
  * @status exact
@@ -56,5 +56,5 @@ void renderTransFlatLine(
   *(u8*)(prim + 4) = color0;
   *(u8*)(prim + 5) = color1;
   *(u8*)(prim + 6) = color2;
-  func_8014E5A0(2u, 0x10u);
+  appendRenderPrim(2u, 0x10u);
 }

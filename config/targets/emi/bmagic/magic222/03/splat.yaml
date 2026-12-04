@@ -30,21 +30,21 @@ segments:
   subsegments:
   - - 16
     - c
-    - dispatchWorkByte1Handler
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Handler5.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep43.c'
     - '@behavior: Dispatches one frame of the overlay work handler from the scratchpad work object: the work-object pointer cell at 0x1F800044 is read before the frame is created, its state byte at offset 1 selects an entry of the three-entry code pointer table at 0x801EEC04 (0x801EEC70, 0x801EEE20, 0x801EEE80), and that entry is invoked with no arguments. The three table words are copied into its own 0x28-byte frame first, so the call target is read back from the copy; the index is not bounds-checked, it reads no other state and writes none.'
   - - 112
     - asm
     - func_801EEC70
   - - 544
     - asm
-    - func_801EEE20
+    - decrementCallAdvance
   - - 640
     - asm
-    - func_801EEE80
+    - forwardBattleIdleFlag
   - - 736
     - c
-    - dispatchStateByte1Table0
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic22203DispatchTables.c'
   - - 804
     - asm
@@ -82,25 +82,25 @@ segments:
     - func_801EF624
   - - 2612
     - c
-    - decrementWorkByte9Copy
-    - '@source: src/bof3/bmagic/decrementWorkByte9Copy.c'
+    - stateCountdownCopyTriplet
+    - '@source: src/bof3/bmagic/stateCountdownCopyTriplet.c'
   - - 2760
     - c
-    - incrementAdvanceWord6
-    - '@source: src/bof3/bmagic/incrementAdvanceWord6.c'
+    - incrementPairReachLimit
+    - '@source: src/bof3/bmagic/incrementPairReachLimit5.c'
   - - 2852
     - c
-    - decrementWorkByteAdvance
-    - '@source: src/bof3/bmagic/decrementWorkByteAdvance.c'
-    - '@behavior: Work-object handler step, entry 12 of the sixteen-word handler-pointer run at 0x801F0D54 whose word at 0x801F0D84 holds this function address, so the byte-1 dispatcher dispatchStateByte1Table0 reaches it while work object byte 1 is 12 and no jal in this payload targets the span. It reads the scratchpad work object through the pointer cell at 0x1F800044 and decrements its unsigned byte 0xA with a byte-width read-modify-write (lbu / addiu -1 / sb), comparing the stored byte with zero (andi 0xFF / bnez). Only when that byte reaches zero it re-reads the cell and increments the object byte 2 with a byte-width add, which moves the byte-2 dispatcher to its next sub-step. The second read of the cell is required because the store through the loaded work pointer may alias the cell. The 0x4C-byte body is byte-identical to the exact sibling decrementWorkByteAAndAdvanceWorkByte2OnZeroBmagicMagic11103_801EF288. Takes no arguments, returns nothing, keeps no frame and reads or writes no other state.'
+    - stateCountdownAdvance
+    - '@source: src/bof3/bmagic/stateCountdownAdvance7.c'
+    - '@behavior: Work-object handler step, entry 12 of the sixteen-word handler-pointer run at 0x801F0D54 whose word at 0x801F0D84 holds this function address, so the byte-1 dispatcher callWorkStepTable reaches it while work object byte 1 is 12 and no jal in this payload targets the span. It reads the scratchpad work object through the pointer cell at 0x1F800044 and decrements its unsigned byte 0xA with a byte-width read-modify-write (lbu / addiu -1 / sb), comparing the stored byte with zero (andi 0xFF / bnez). Only when that byte reaches zero it re-reads the cell and increments the object byte 2 with a byte-width add, which moves the byte-2 dispatcher to its next sub-step. The second read of the cell is required because the store through the loaded work pointer may alias the cell. The 0x4C-byte body is byte-identical to the exact sibling decrementWorkByteAAndAdvanceWorkByte2OnZeroBmagicMagic11103_801EF288. Takes no arguments, returns nothing, keeps no frame and reads or writes no other state.'
   - - 2928
     - c
-    - decrementInvokeHelperZero
-    - '@source: src/bof3/bmagic/decrementInvokeHelperZero2.c'
+    - stateCountdownGlobalStep
+    - '@source: src/bof3/bmagic/stateCountdownGlobalStep11.c'
     - '@behavior: Work-byte-1 handler, entry 13 of the sixteen-word handler-pointer run at 0x801F0D54. Reads the scratchpad work object through the pointer cell at 0x1F800044 and decrements its unsigned byte 9 in place, so the rest of the body runs only when that countdown reaches zero. On zero it reads the shared battle work record pointer at 0x801EB4E0, decrements that record byte 0xB by one and invokes the shared helper at 0x801E5988, the store filling the call delay slot. Takes no arguments, returns nothing and reads or writes no other state.'
   - - 3020
     - asm
-    - func_801EF7CC
+    - renderWorkObjectMatrix
   - - 3196
     - asm
     - func_801EF87C
@@ -111,11 +111,11 @@ segments:
     - c
     - callDrawTransformedPop
     - '@source: src/bof3/bmagic/callDrawTransformedPop.c'
-    - '@behavior: Per-frame work-handler step, entry 2 of the sixteen-word code pointer run at 0x801F0D54 whose word at 0x801F0D5C holds this function address, so the byte-1 dispatcher dispatchStateByte1Table0 selects it while work object byte 1 is 2 and no jal in this payload targets this address. It reads the scratchpad work object through the pointer cell at 0x1F800044 before it creates its frame, takes work byte 2, scales it by four and calls that entry of the eight-entry handler table based at 0x801F0D8C (0x801EFE74, 0x801EFF7C, 0x801F0070, 0x801F0584, 0x801F061C, 0x801F066C, 0x801F06C8, 0x801F0730) with no arguments. When that handler returns it re-reads the cell once for both gate bytes, and when work byte 0 and work byte 2 are both non-zero it calls this overlay matrix-setup routine func_801F0168, which pushes the GTE matrix stack and installs the object transform, then this overlay drawing routine func_801F0218, then PopMatrix. The 0x18-byte frame keeps only $ra at 0x10; it takes no arguments, returns nothing, makes no object stores and reads or writes no other state.'
+    - '@behavior: Per-frame work-handler step, entry 2 of the sixteen-word code pointer run at 0x801F0D54 whose word at 0x801F0D5C holds this function address, so the byte-1 dispatcher callWorkStepTable selects it while work object byte 1 is 2 and no jal in this payload targets this address. It reads the scratchpad work object through the pointer cell at 0x1F800044 before it creates its frame, takes work byte 2, scales it by four and calls that entry of the eight-entry handler table based at 0x801F0D8C (0x801EFE74, 0x801EFF7C, 0x801F0070, 0x801F0584, 0x801F061C, 0x801F066C, 0x801F06C8, 0x801F0730) with no arguments. When that handler returns it re-reads the cell once for both gate bytes, and when work byte 0 and work byte 2 are both non-zero it calls this overlay matrix-setup routine renderWorkObjectMatrix2, which pushes the GTE matrix stack and installs the object transform, then this overlay drawing routine func_801F0218, then PopMatrix. The 0x18-byte frame keeps only $ra at 0x10; it takes no arguments, returns nothing, makes no object stores and reads or writes no other state.'
   - - 4724
     - c
-    - stateScaleFifteenAngle
-    - '@source: src/bof3/bmagic/stateScaleFifteenAngle.c'
+    - stateSeedRandomScale
+    - '@source: src/bof3/bmagic/stateSeedRandomScale2.c'
     - '@behavior: Per-frame work-handler step, entry 0 of the eight-entry handler table based at 0x801F0D8C whose own word at 0x801F0D8C holds this function address, so the byte-1 dispatcher callDrawTransformedPop reaches it as work record byte 0x02 while that record byte 0x01 is 2, and no jal in this payload addresses this span. It reads the scratchpad work object through the pointer cell at 0x1F800044, stores (rand() & 7) + 8 into work word 0x0C, takes work byte 0xB shifted left nine into the scratchpad halfword at 0x1F800004 and calls that entry of the rotation pair func_801782FC with the same signed halfword. It re-reads the cell and stores shared record word 0x34 plus that sample times work word 0x0C into work word 0x34, samples func_801783C8 at the scratchpad halfword, and re-reads the cell to store shared record word 0x38 plus that sample times work word 0x0C into work word 0x38 and to copy shared record word 0x3C into work word 0x3C. The closing group sets work byte 9 to 8, work byte 0xA to 0x10 and adds one to work byte 2 over two further cell reads, which moves the byte-2 dispatcher to the next step. The 0x18-byte frame keeps only $ra and $s0; it takes no arguments, returns nothing and reads or writes no other state.'
   - - 4988
     - c
@@ -127,7 +127,7 @@ segments:
     - func_801F0070
   - - 5480
     - asm
-    - func_801F0168
+    - renderWorkObjectMatrix2
   - - 5656
     - asm
     - func_801F0218
@@ -138,8 +138,8 @@ segments:
     - '@behavior: Per-frame work-handler step, entry 3 of the sixteen-word code pointer run at 0x801F0D54 whose word at 0x801F0D60 holds this function address: it reads the scratchpad work object through the pointer cell at 0x1F800044 before it creates its frame, takes that object unsigned byte 2, scales it by four and calls that entry of the five-entry handler table at 0x801F0D98 (0x801F0584, 0x801F061C, 0x801F066C, 0x801F06C8, 0x801F0730) with no arguments. When that handler returns it re-reads the cell once for both gate bytes and, when work byte 0 and work byte 2 are both non-zero, calls this overlay drawing routine func_801F07A8 twice. The frame keeps only $ra; it takes no arguments, returns nothing and reads or writes no other state.'
   - - 6532
     - c
-    - stateHalfwordRaiseRearm
-    - '@source: src/bof3/bmagic/stateHalfwordRaiseRearm.c'
+    - stateRaiseFlagRearm
+    - '@source: src/bof3/bmagic/stateRaiseFlagRearm.c'
     - '@behavior: Per-frame work-handler step, entry 0 of the five-entry handler table at 0x801F0D98 that the byte-1 dispatcher callDrawTwiceActive indexes with the scratchpad work object byte 0x2. It seeds the work object halfword pair 0x2E/0x30 from the same halfwords of the shared battle record read through 0x801EB4E0, taking the record pointer and the work pointer through 0x1F800044 before it creates its 0x18-byte frame and storing both halves through that one work base. It then calls func_800A9610 with the shared battle target byte at 0x80146384 and the battler status flag 0x10. After the call it re-reads the cell before each store group to set work byte 0xB to 8, work byte 0x9 to 0 and work byte 0xA to 4, and re-reads it once more to advance work byte 0x2 by one, which selects table entry 1 (0x801F061C). It takes no arguments, returns nothing and reads or writes no other state.'
   - - 6684
     - c
@@ -147,17 +147,17 @@ segments:
     - '@source: src/bof3/bmagic/workAdvanceAt102.c'
   - - 6764
     - c
-    - decrementByteRearmZero
-    - '@source: src/bof3/bmagic/decrementByteRearmZero.c'
+    - stateCountdownRearmAdvance
+    - '@source: src/bof3/bmagic/stateCountdownRearmAdvance2.c'
     - '@behavior: Per-frame work-handler step, entry 5 of the eight-word code pointer run based at 0x801F0D8C whose word at 0x801F0DA0 holds this function address, so the byte-1 dispatcher callDrawTransformedPop selects it while work object byte 1 is 2 and work object byte 2 is 5, and no jal in this payload targets this address. It reads the scratchpad work object through the pointer cell at 0x1F800044, decrements its unsigned byte 0xA in place with a byte-width add (lbu / addiu -1 / sb) and tests the stored byte (andi 0xFF / bnez), so the countdown wraps modulo 256. When that byte reaches zero it re-reads the cell to store 0x10 into byte 0xA - a constant the original materialises in the branch delay slot - and re-reads the cell once more to increment byte 0x2 with a byte-width add, which moves the byte-2 dispatcher to the next handler step. The function is a leaf with no frame; it takes no arguments, returns nothing and reads or writes no other state.'
   - - 6856
     - c
-    - workByteDecrementZero
-    - '@source: src/bof3/bmagic/workByteDecrementZero.c'
+    - stateCountdownRadiusAdvance
+    - '@source: src/bof3/bmagic/stateCountdownRadiusAdvance.c'
   - - 6960
     - c
-    - workGlobalInvokeZero
-    - '@source: src/bof3/bmagic/workGlobalInvokeZero.c'
+    - stateCountdownRadiusGlobal
+    - '@source: src/bof3/bmagic/stateCountdownRadiusGlobal.c'
     - '@behavior: Work-byte-2 handler, entry 4 of the five-entry table at 0x801F0D98. Adds four to work byte 0xB, re-reads the scratchpad work pointer and decrements unsigned work byte 9. When the stored byte reaches zero, decrements byte 0xB of the shared record addressed by 0x801EB4E0 and calls the helper at 0x801E5988. Takes no arguments and returns nothing.'
   - - 7080
     - c
@@ -169,5 +169,5 @@ segments:
     - func_801F0D54
   - - 8596
     - textbin
-    - T_801F0D94
+    - workByte2HandlerTable
 - - 8620

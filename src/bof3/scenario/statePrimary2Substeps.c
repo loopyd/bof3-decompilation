@@ -38,7 +38,7 @@ void func_8015C058(void);
 u8 func_8019601C(void);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-void func_801C1DF0(u32 arg0);
+void dispatchSceneHandler(u32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
 void func_801C16B8(void);
@@ -71,7 +71,7 @@ void func_801C16B8(void);
  * func_8014ECAC, clears the progress byte and advances to 8. Sub-state 8 waits
  * for the gate halfword D_80143C40 to clear, arms the countdown D_80146876 with
  * 0x78, clears the effect-bank byte D_8014832E and advances to 9. Sub-state 9
- * decrements that countdown and, when it reaches zero, runs func_801C1DF0(3),
+ * decrements that countdown and, when it reaches zero, runs dispatchSceneHandler(3),
  * func_801636A0(0, 1), sets bit 5 of D_8014686C through func_8015B580 and
  * advances to 10. Sub-state 10, once the record-state query func_80163EA0
  * answers a nonzero low byte, runs func_801C16B8, requests front selector
@@ -241,7 +241,7 @@ void statePrimary2Substeps(void) {
       break;
     }
 
-    func_801C1DF0(3u);
+    dispatchSceneHandler(3u);
     func_801636A0(0u, 1u);
     func_8015B580(D_8014686C, 5);
     D_80146875 = 0xau;

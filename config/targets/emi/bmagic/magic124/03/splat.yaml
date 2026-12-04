@@ -30,37 +30,37 @@ segments:
   subsegments:
   - - 20
     - asm
-    - func_801EEC14
+    - dispatchWorkByte1Render
   - - 472
     - asm
-    - func_801EEDD8
+    - stateSpawnPoolRecords
   - - 904
     - asm
-    - func_801EEF88
+    - decrementRaiseTargetZero2
   - - 1008
     - asm
-    - func_801EEFF0
+    - stateCountdownScaleFade
   - - 1104
     - c
-    - forwardRaiseInvokeZero
-    - '@source: src/bof3/bmagic/forwardRaiseInvokeZero.c'
+    - forwardBattleIdleFlag
+    - '@source: src/bof3/bmagic/forwardBattleIdleFlag14.c'
     - '@behavior: When work byte 0xB is zero, forwards battle byte 0x80146384, sets mask 0x4 in battle halfword 0x801462E8, and invokes helper 0x801E5988.'
   - - 1200
     - c
-    - renderAroundJitteredFifteen
-    - '@source: src/bof3/bmagic/renderAroundJitteredFifteen.c'
+    - renderJitteredTriangleFan
+    - '@source: src/bof3/bmagic/renderJitteredTriangleFan.c'
     - '@behavior: Emits eight translucent Gouraud triangles around the work screen pair, with jittered radius and centre tint from work byte 0xA times fifteen.'
   - - 1640
     - c
-    - noopStepEntry
+    - noopHandler
   - - 1648
     - c
-    - dispatchStateByte1Table08
+    - callWorkStepTable
     - '@source: src/bof3/bmagic/magic12403DispatchTables.c'
   - - 1716
     - c
-    - callUpdateEveryFourth
-    - '@source: src/bof3/bmagic/callUpdateEveryFourth.c'
+    - dispatchFrameReserveRecord
+    - '@source: src/bof3/bmagic/dispatchFrameReserveRecord.c'
     - '@behavior: Dispatches work byte 2, updates active work through the local helper, and queues a record every fourth work-byte-0xB tick while work byte 2 is 1 and byte 0xA is nonzero.'
   - - 2044
     - c
@@ -69,38 +69,38 @@ segments:
     - '@behavior: Counts down work byte 9, copies the record halfword pair, sets a jittered heading, rearms work and advances byte 2.'
   - - 2440
     - c
-    - mathAdvanceByteAt16
-    - '@source: src/bof3/bmagic/mathAdvanceByteAt16.c'
+    - stateSubstepRampAdvance
+    - '@source: src/bof3/bmagic/stateSubstepRampAdvance5.c'
     - '@behavior: Advances the scratchpad work-object byte at offset 0xA by four modulo 256 through one load of the pointer cell at 0x1F800044, then tests the truncated byte it just stored against 0x10 by equality; only when that byte equals 0x10 does it re-read the pointer cell and increment the object byte at offset 0x2, the overlay work byte 2 handler step.'
   - - 2520
     - asm
-    - func_801EF5D8
+    - statePhaseScaleAdvance
   - - 2644
     - asm
-    - func_801EF654
+    - statePhaseScaleRelease
   - - 2792
     - asm
     - renderGouraudQuadBand
   - - 5644
     - asm
-    - func_801F020C
+    - dispatchByte2DrawFans
   - - 5772
     - c
     - stateTintTripletCountdown
     - '@source: src/bof3/bmagic/stateTintTripletCountdown.c'
   - - 5884
     - c
-    - workByteAdvanceThreshold
-    - '@source: src/bof3/bmagic/workByteAdvanceThreshold.c'
+    - stateAdvancePairedCounters
+    - '@source: src/bof3/bmagic/stateAdvancePairedCounters4.c'
     - '@behavior: Adds two to work byte 0xA and four to work byte 9, then advances work byte 2 when byte 9 equals 0x10.'
   - - 5992
     - c
-    - incrementWorkByteSubtract4
-    - '@source: src/bof3/bmagic/incrementWorkByteSubtract4.c'
+    - stateAdvanceCountdownClear
+    - '@source: src/bof3/bmagic/stateAdvanceCountdownClear3.c'
     - '@behavior: Increments work byte 0xA and subtracts four from byte 9, then on zero decrements global work byte 0xB and clears work bytes 0 through 4.'
   - - 6112
     - asm
-    - func_801F03E0
+    - renderTintTripletFan
   - - 6580
     - c
     - renderQuadsScaledRadii
@@ -113,7 +113,7 @@ segments:
     # @behavior Reserves the first free record flag among 64 records of stride 0x78, or returns 0xFF.
   - - 7308
     - c
-    - stateWorkBytes4
+    - stateClearWorkHead
   - - 7388
     - textbin
     - workByte1HandlerTable

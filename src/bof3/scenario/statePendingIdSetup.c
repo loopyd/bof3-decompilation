@@ -51,8 +51,8 @@ void func_8015C058(void);
 /* Shared scenario handler dispatchers: each runs one indexed handler of the
  * active scenario handler table, the first without and the second with the
  * overlay's own phase handover. */
-void func_801C1E3C(u8 index);
-void func_801C1DF0(u8 index);
+void runSceneHandler(u8 index);
+void dispatchSceneHandler(u8 index);
 
 /* Shared world and position helper of the shared main image. */
 void func_801A78F8(void);
@@ -81,13 +81,13 @@ void func_801FCD38(void);
  * D_80181B16 (0x80181B16), phase 1 clears slots D_80181B16 and D_80181B12
  * (0x80181B12) in that order, phase 2 clears slots D_80181B12 and D_80181B15,
  * and every phase then dispatches scenario handler 0, 1 or 2 through
- * func_801C1E3C, the record byte being bit 0 of the +7 byte of the 164-byte
+ * runSceneHandler, the record byte being bit 0 of the +7 byte of the 164-byte
  * records at 0x80144968. World 0x2E requires flag 0xB set and flag 0x3C clear,
  * then clears D_8014832E (0x8014832E), requests primary state 0x11 through the
  * progress helpers (func_8015C088, the four cleared state bytes and
  * D_80146874), sets flag 0x3C, and on the same phase byte dispatches handler 6
  * or 4 followed by handler 7 (phases 1 and 2), 8 (phases 3 and 4) or 9 (phase
- * 6) through func_801C1E3C and func_801C1DF0, phases 0 and 5 dispatching
+ * 6) through runSceneHandler and dispatchSceneHandler, phases 0 and 5 dispatching
  * nothing. World 0x35 dispatches handler 0 and clears g_ScenarioProgress with
  * 0x80146865..0x80146867 when flag 0xB reads clear, and when flag 0xE reads set
  * while flag 0x11 reads clear arms D_8014832E with 0x1F and runs func_801FCD38.
@@ -135,17 +135,17 @@ void statePendingIdSetup(void) {
       case 0:
         D_8014496F[D_80181B15][0] &= 0xFE;
         D_8014496F[D_80181B16][0] &= 0xFE;
-        func_801C1E3C(0);
+        runSceneHandler(0);
         break;
       case 1:
         D_8014496F[D_80181B16][0] &= 0xFE;
         D_8014496F[D_80181B12][0] &= 0xFE;
-        func_801C1E3C(1);
+        runSceneHandler(1);
         break;
       case 2:
         D_8014496F[D_80181B12][0] &= 0xFE;
         D_8014496F[D_80181B15][0] &= 0xFE;
-        func_801C1E3C(2);
+        runSceneHandler(2);
         break;
       }
     }
@@ -160,33 +160,33 @@ void statePendingIdSetup(void) {
       case 0:
         break;
       case 1:
-        func_801C1E3C(6);
-        func_801C1DF0(7);
+        runSceneHandler(6);
+        dispatchSceneHandler(7);
         break;
       case 2:
-        func_801C1E3C(4);
-        func_801C1DF0(7);
+        runSceneHandler(4);
+        dispatchSceneHandler(7);
         break;
       case 3:
-        func_801C1E3C(6);
-        func_801C1DF0(8);
+        runSceneHandler(6);
+        dispatchSceneHandler(8);
         break;
       case 4:
-        func_801C1E3C(4);
-        func_801C1DF0(8);
+        runSceneHandler(4);
+        dispatchSceneHandler(8);
         break;
       case 5:
         break;
       case 6:
-        func_801C1E3C(7);
-        func_801C1DF0(9);
+        runSceneHandler(7);
+        dispatchSceneHandler(9);
         break;
       }
     }
   }
   if (D_80143F00 == 0x35) {
     if (func_8015B5D4(D_8014686C, 0xB) == 0) {
-      func_801C1DF0(0);
+      dispatchSceneHandler(0);
       g_ScenarioProgress = 0;
       D_80146865 = 0;
       D_80146866 = 0;

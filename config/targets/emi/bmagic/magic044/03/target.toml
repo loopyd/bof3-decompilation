@@ -9,18 +9,19 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
+    "src/bof3/support/bmagic_magic044_03_symbols.c",
     "src/bof3/support/magic044_03_psyq.c",
     "src/bof3/bmagic/magic04403DispatchTables.c",
     "src/bof3/bmagic/insertEmptyShiftUp.c",
-    "src/bof3/bmagic/dispatchByte2DrawActive.c",
+    "src/bof3/bmagic/dispatchSubstepDraw.c",
     "src/bof3/bmagic/callHandlerDraw.c",
     "src/bof3/bmagic/consumeRandomDecay.c",
-    "src/bof3/bmagic/forwardBattleFlagZero.c",
-    "src/bof3/bmagic/decrementTwoOneGlobal.c",
-    "src/bof3/bmagic/queueEveryFourthWhile.c",
+    "src/bof3/bmagic/forwardBattleIdleFlag9.c",
+    "src/bof3/bmagic/decrementGlobalCountdown.c",
+    "src/bof3/bmagic/queueActionSlotFill.c",
     "src/bof3/bmagic/stateBattlerClassHeading.c",
     "src/bof3/bmagic/callSeedRandomReset.c",
     "src/bof3/bmagic/renderTexturedScaledTimes.c",
-    "src/bof3/bmagic/renderAlongQuarterTwelve.c",
+    "src/bof3/bmagic/renderShadedBandQuad.c",
 ]
 psyq_source = "src/bof3/support/magic044_03_psyq.c"

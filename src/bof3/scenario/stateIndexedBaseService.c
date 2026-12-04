@@ -40,7 +40,7 @@ extern u8* D_1F800044;
  *           stateTintRampStep,
  *           0x801F742C inside the still-unlifted func_801F735C, and 0x801F746C
  *           inside stateAreaTwoHelpers,
- *           which runs it after func_801F7484. It takes no arguments and
+ *           which runs it after renderFullscreenColorTile2. It takes no arguments and
  *           returns nothing.
  *
  *           It first reads the scratchpad pointer cell 0x1F800044 once

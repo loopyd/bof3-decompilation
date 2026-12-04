@@ -31,8 +31,8 @@ segments:
     - stateStepHandlerTable
   - - 20
     - c
-    - callStateByte1Table11
-    - '@source: src/bof3/boss/callStateByte1Table11.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable29.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer from the scratchpad cell 0x1F800044, takes its unsigned byte at offset 1, scales it by four and calls that entry of the handler table based at 0x800C1DC4, word 5 of the reviewed textbin row stateDispatchTable, with no arguments. It bounds nothing before the scaled load, reads no other state and writes none; the 0x18-byte frame only keeps $ra at 0x10 and the epilogue leaves the selected handler''s $v0 untouched. No word of the payload holds 0x800C1814 and no jal names it, so the overlay loader enters it after the sixteen-byte handler table at 0x800C1804.'
   - - 88
     - c
@@ -41,16 +41,16 @@ segments:
     - '@behavior: Publishes three words into the current enemy work record loaded from 0x801EB4E8: the data row pointer 0x800C1DB0 into +0xEC, the byte-indexed dispatcher 0x800C19C4 into +0xE4 and the in-row word 0x800C1DBC into +0xE8. Then it raises bit 0x8 of the record +0x104 flag word, stores 2 into the state byte at +1 of the record published at scratchpad cell 0x1F800044 and calls func_8014D978. No jal names 0x800C1858: its only in-image reference is the word 0x800C1DC4, entry 0 of the state table the payload dispatcher at 0x800C1814 indexes with that same state byte, so writing 2 moves the next dispatch to entry 2, the shared handler 0x801E35D8. The 0x18-byte frame only keeps $ra at 0x10 across the helper call; it reads no other state, writes none and returns nothing.'
   - - 188
     - c
-    - callStateByte2Table8
-    - '@source: src/bof3/boss/callStateByte2Table8.c'
+    - callSecondaryHandler
+    - '@source: src/bof3/boss/callSecondaryHandler11.c'
   - - 256
     - c
     - armClassSlotPointer
     - '@source: src/bof3/boss/armClassSlotPointer.c'
-    - '@behavior: Entry 0 of this overlay byte-2 step run, the code pointer run the payload places at 0x800C1DF4 that the dispatcher callStateByte2Table8 indexes with work byte +2 of the scratch work record at 0x1F800044: loads the current enemy work record pointer from 0x801EB4E8, takes its unsigned byte +0xE0, scales it by the 0x88-byte class-row stride and stores the class-row byte at 0x800E40CE into scratch work byte +0x09, claims an action slot of the 0x78-byte pool through func_801E590C(3, 7), truncates the returned index to a byte, scales it by that stride and publishes the work record pointer it re-reads from the scratchpad cell into the claimed slot word at 0x801EC3A4, then advances scratch work byte +0x02 by one, which moves the dispatcher to run word 1, the inert handler 0x800C1984. The body has no branch and never distinguishes the 0xFF pool-full answer; the record pointer load precedes frame creation, the class-row store fills the call delay slot, and the 0x18-byte frame only keeps $ra at 0x10 across that single call. No jal names 0x800C1900: its only in-image reference is the run word at 0x800C1DF4.'
+    - '@behavior: Entry 0 of this overlay byte-2 step run, the code pointer run the payload places at 0x800C1DF4 that the dispatcher callSecondaryHandler indexes with work byte +2 of the scratch work record at 0x1F800044: loads the current enemy work record pointer from 0x801EB4E8, takes its unsigned byte +0xE0, scales it by the 0x88-byte class-row stride and stores the class-row byte at 0x800E40CE into scratch work byte +0x09, claims an action slot of the 0x78-byte pool through func_801E590C(3, 7), truncates the returned index to a byte, scales it by that stride and publishes the work record pointer it re-reads from the scratchpad cell into the claimed slot word at 0x801EC3A4, then advances scratch work byte +0x02 by one, which moves the dispatcher to run word 1, the inert handler 0x800C1984. The body has no branch and never distinguishes the 0xFF pool-full answer; the record pointer load precedes frame creation, the class-row store fills the call delay slot, and the 0x18-byte frame only keeps $ra at 0x10 across that single call. No jal names 0x800C1900: its only in-image reference is the run word at 0x800C1DF4.'
   - - 388
     - c
-    - noopHandler80
+    - noopHandler2
   - - 396
     - c
     - callSlotAllocatorReset
@@ -63,13 +63,13 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the three-word run based at 0x800C1DFC, the 0x4C-byte offset of the payload-final textbin row stateDispatchTable whose three words are the inert handlers 0x800C19FC, 0x800C1A04 and 0x800C1A0C. The original bounds nothing before the scaled table load and the selected handler result stays in the return register; the 0x18-byte frame only keeps $ra at 0x10 across the indirect call. No jal names 0x800C19C4: the step-setup publisher at 0x800C1858 materializes the address and stores it into +0xE4 of the current enemy work record, so whoever calls that stored slot supplies the index.'
   - - 508
     - c
-    - noopHandler67
+    - noopHandler3
   - - 516
     - c
-    - noopHandler68
+    - noopHandler4
   - - 524
     - c
-    - noopHandler
+    - noopHandler5
   - - 532
     - c
     - publishBattleHooks11
@@ -77,13 +77,13 @@ segments:
     - '@behavior: Publishes this overlay''s handler trio into the shared hook slots: the state switch 0x800C1A54 into 0x801463A4, the inert handler 0x800C1AA0 into 0x801463A8 and the zero-result accessor 0x800C1A4C into 0x801463AC. It writes no other state and returns nothing; no jal immediate and no pointer word of this payload names 0x800C1A14, so the main program reaches it through the overlay entry point.'
   - - 588
     - c
-    - zeroResult
+    - noopStub
   - - 596
     - asm
     - func_800C1A54
   - - 672
     - c
-    - noopHandler86
+    - noopHandler6
   - - 680
     - c
     - callStateTable1804Boss
@@ -101,8 +101,8 @@ segments:
     - '@source: src/bof3/boss/pollBattleReadyRequest.c'
   - - 1404
     - c
-    - raiseInvokeHelperBoss
-    - '@source: src/bof3/boss/raiseInvokeHelperBoss2.c'
+    - stateRaiseFlagCall
+    - '@source: src/bof3/boss/stateRaiseFlagCall2.c'
     - '@behavior: Raises bit 0x4 of the shared battle global halfword at 0x801462E8 and then invokes the shared helper at 0x801E5988 with no arguments, unconditionally. This entry is the fourth code pointer of the boss step table at 0x800C1804 (0x800C1B14, 0x800C1BF0, 0x800C1CE4, 0x800C1D7C), which the neighbouring dispatcher copies into its frame and indexes by the work record byte 1, so no jal reaches it. The 0x18-byte frame only keeps $ra at 0x10 across the helper call; it reads and writes no other state and returns nothing.'
   - - 1456
     - textbin

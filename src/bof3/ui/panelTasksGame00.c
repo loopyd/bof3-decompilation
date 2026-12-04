@@ -25,7 +25,7 @@ PANEL_ADVANCE_X(advancePanelXTo17, 17)
  * @match 100.00
  * @residual none
  */
-PANEL_ADVANCE_X(advancePanelXTo320, 320)
+PANEL_ADVANCE_X(advancePanelXClamp, 320)
 
 /* @source 0x80199638
  * @behavior advances the panel x coordinate by 32 and stops at 80.

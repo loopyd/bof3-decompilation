@@ -5,7 +5,7 @@
  * precedes the second group goes through the pointer the cell supplied, so the
  * original re-materializes `lui $v1,0x1F80` / `lw $v1,0x44($v1)` exactly twice.
  * Declaration style follows the exact same-target sibling
- * mathIncrementByteAdvance. */
+ * incrementReachA02. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * D_<address> form, so the binding needs no map row. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
-void stateClearWorkBytes(void);
+void stateClearWorkHead(void);
 
 /* @source 0x801F012C
  * @behavior Per-frame handler of the battle work object published at the
@@ -56,6 +56,6 @@ void mathIncrementGlobalClear(void) {
   work[0x0A] = counter;
   if (counter == 0) {
     D_801EB4E0[0x0B] -= 1;
-    stateClearWorkBytes();
+    stateClearWorkHead();
   }
 }

@@ -13,6 +13,7 @@ sources = [
     "src/bof3/boss/callStateTable21Boss.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss001_13_symbols.c",
     "src/bof3/boss/callStateTable2264Boss.c",
     "src/bof3/boss/publishBattleHooks.c",
     "src/bof3/boss/invokeSharedHelper2.c",
@@ -27,6 +28,6 @@ support_sources = [
     "src/bof3/boss/callStateTable224Boss.c",
     "src/bof3/support/boss001_13_psyq.c",
     "src/bof3/boss/callIndexedHandler.c",
-    "src/bof3/boss/callStateByte2Table1.c",
+    "src/bof3/boss/callSecondaryHandler.c",
 ]
 psyq_source = "src/bof3/support/boss001_13_psyq.c"

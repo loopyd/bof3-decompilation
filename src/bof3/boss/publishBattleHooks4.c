@@ -6,9 +6,9 @@ typedef void (*Boss00816Handler)(void);
  * the third is the overlay's zero-result accessor. */
 void initModeProgress44(
     void);
-void setupOwnerThreeHalfword(
+void setupOwner3RecordCopy(
     void);
-s32  zeroResult6(void);
+s32  noopStub4(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -33,6 +33,6 @@ void publishBattleHooks4(void) {
   D_801463A4 =
       initModeProgress44;
   D_801463A8 =
-      setupOwnerThreeHalfword;
-  D_801463AC = (Boss00816Handler)zeroResult6;
+      setupOwner3RecordCopy;
+  D_801463AC = (Boss00816Handler)noopStub4;
 }

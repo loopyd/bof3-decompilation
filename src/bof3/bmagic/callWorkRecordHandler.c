@@ -3,7 +3,7 @@
 typedef void (*BmagicMagic06403Handler)(void);
 
 extern void stateRecordMotionRecord(void); /* @source 0x801F04A0 @kind function */
-void func_801F05A4(void);
+void stateAdvanceRecordMotion(void);
 
 /* Pointer cell at 0x801F28B4 holding the bmagic work record that is being
  * stepped: 0x801F009C stores &D_801F13B4[index * 0x1C] into the cell and calls
@@ -28,7 +28,7 @@ extern u8 *D_801F28B4; /* @source 0x801F28B4 @kind data */
  * @residual none
  */
 void callWorkRecordHandler(void) {
-  BmagicMagic06403Handler handlers[2] = { stateRecordMotionRecord, func_801F05A4 };
+  BmagicMagic06403Handler handlers[2] = { stateRecordMotionRecord, stateAdvanceRecordMotion };
 
   handlers[D_801F28B4[1]]();
 }

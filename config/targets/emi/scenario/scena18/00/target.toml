@@ -8,16 +8,16 @@ splat = "config/targets/emi/scenario/scena18/00/splat.yaml"
 load_address = 0x801F6C00
 
 sources = [
-    "src/bof3/scenario/noopProgressSlot.c",
+    "src/bof3/scenario/noopHandler310.c",
     "src/bof3/scenario/stateResetWorkRecords.c",
-    "src/bof3/scenario/noopZeroResult3.c",
-    "src/bof3/scenario/noopZeroResult2.c",
-    "src/bof3/scenario/noopRecordSlot.c",
+    "src/bof3/scenario/noopStub23.c",
+    "src/bof3/scenario/noopStub10.c",
+    "src/bof3/scenario/noopHandler215.c",
     "src/bof3/scenario/dispatchRecordCallback_scena18.c",
-    "src/bof3/scenario/noopProgressHandler_scena18.c",
+    "src/bof3/scenario/noopHandler21.c",
     "src/bof3/scenario/callProgressHandler6.c",
-    "src/bof3/scenario/stateProgressTwo.c",
-    "src/bof3/scenario/stateProgressOne2.c",
+    "src/bof3/scenario/stateAdvanceProgress.c",
+    "src/bof3/scenario/stateSeedState16.c",
     "src/bof3/scenario/dispatchProgressHandler_scena18.c",
 ]
 support_sources = [

@@ -107,8 +107,8 @@ segments:
     - '@behavior: when the EXE-side flag helper func_8015B5D4 reports the D_8014554F byte flag as set, stores mode index 5; otherwise, when masterIndex is 9, starts action 46 through func_80150224, writes the phase byte D_80143BB0 as 2 and stores mode index 6; every other master index stores mode index 1.'
   - - 6792
     - c
-    - dispatchModeOneStep
-    - '@source: src/bof3/ui/dispatchModeOneStep.c'
+    - dispatchMasterBaseStep
+    - '@source: src/bof3/ui/dispatchMasterBaseStep.c'
     - '@behavior: dispatches the handler selected by D_801D4286 through the D_801D41FC function-pointer table.'
   - - 6852
     - c
@@ -122,8 +122,8 @@ segments:
     - '@behavior: when the phase byte D_80143BB0 is not 2, passes D_8014554F and masterIndex to the EXE-side flag helper func_8015B580, sets modeIndex to 3, then clears the handler index D_801D4286.'
   - - 7052
     - c
-    - dispatchModeTwoStep
-    - '@source: src/bof3/ui/dispatchModeTwoStep.c'
+    - dispatchEntryActionRun
+    - '@source: src/bof3/ui/dispatchEntryActionRun.c'
     - '@behavior: dispatches the handler selected by D_801D4286 through the D_801D4204 function-pointer table.'
   - - 7112
     - c
@@ -157,8 +157,8 @@ segments:
     - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +4 action through func_80150224, writes the phase byte as 2, sets the mode index to 6, and clears the handler index D_801D4286.'
   - - 8168
     - c
-    - dispatchModeThreeStep
-    - '@source: src/bof3/ui/dispatchModeThreeStep.c'
+    - dispatchEntryClaimRun
+    - '@source: src/bof3/ui/dispatchEntryClaimRun.c'
     - '@behavior: dispatches the handler selected by D_801D4286 through the D_801D421C function-pointer table.'
   - - 8228
     - c
@@ -177,8 +177,8 @@ segments:
     - '@behavior: when the D_801D4284 byte is set, starts the selected master''s +4 action through func_80150224, writes the phase byte D_80143BB0 as 2, sets modeIndex to 6 and clears the handler index D_801D4286; otherwise copies the first five bytes of the record selected by the D_801D428A step through D_80145FCC into the D_801490D8 work buffer and clears its terminator, sets that record''s owner byte D_80144983 to masterIndex, copies that record''s own byte +6 into record offset 0x84, copies the six per-master bytes D_801D4154[masterIndex*6 .. +5] into record offsets 0x85..0x8A, then starts the selected master''s +0xA action through func_80150224, writes the phase byte as 2 and advances the handler index.'
   - - 9412
     - c
-    - startEntryActionEleven
-    - '@source: src/bof3/ui/startEntryActionEleven.c'
+    - startEntryClaimAction
+    - '@source: src/bof3/ui/startEntryClaimAction.c'
     - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +0xB action through func_80150224, writes the phase byte as 2, then advances the handler index D_801D4286.'
   - - 9544
     - c
@@ -192,8 +192,8 @@ segments:
     - '@behavior: starts the selected entry''s +4 action unless the local state is already two.'
   - - 9940
     - c
-    - dispatchModeFourStep
-    - '@source: src/bof3/ui/dispatchModeFourStep.c'
+    - dispatchEntryReleaseStep
+    - '@source: src/bof3/ui/dispatchEntryReleaseStep.c'
     - '@behavior: dispatches the handler selected by D_801D4286 from the D_801D4240 table.'
   - - 10000
     - c
@@ -202,8 +202,8 @@ segments:
     - '@behavior: starts the selected master''s +0x10 action through updateEntrySelectPanel, passing a nonzero second argument.'
   - - 10064
     - c
-    - dispatchEntryActionMode1
-    - '@source: src/bof3/ui/dispatchEntryActionMode1.c'
+    - dispatchEntryActionMode02
+    - '@source: src/bof3/ui/dispatchEntryActionMode02.c'
     - '@behavior: dispatches the selected entry''s +0x11 action.'
   - - 10128
     - c
@@ -212,8 +212,8 @@ segments:
     - '@behavior: when the D_801D4284 byte is set, starts the selected master''s +4 action through func_80150224, writes the phase byte D_80143BB0 as 2, sets modeIndex to 6 and clears the handler index D_801D4286; otherwise copies the first five bytes of the record selected by the D_801D428A step through D_80145FCC into the D_801490D8 work buffer and clears its terminator, sets that record''s owner byte D_80144983 to 0xFF and clears the seven bytes at record offsets 0x84..0x8A, then starts the selected master''s +0xC action through func_80150224, writes the phase byte as 2 and advances the handler index.'
   - - 11028
     - c
-    - startEntryActionThirteen
-    - '@source: src/bof3/ui/startEntryActionThirteen.c'
+    - startEntryReleaseAction
+    - '@source: src/bof3/ui/startEntryReleaseAction.c'
     - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +0xD action through func_80150224, writes the phase byte as 2, then advances the handler index D_801D4286.'
   - - 11160
     - c
@@ -222,18 +222,18 @@ segments:
     - '@behavior: when the phase byte D_80143BB0 is not 2, scans the D_80146254 0x140-byte-stride records at D_80145FCC and clears the handler index D_801D4286 as soon as one of them selects a 164-byte record whose owner byte in D_80144983 equals masterIndex; only when no visible record belongs to the selected master does it start that master''s +9 action through func_80150224, write the phase byte as 2 and advance the handler index.'
   - - 11432
     - c
-    - startEntryActionMode1
-    - '@source: src/bof3/ui/startEntryActionMode1.c'
+    - startEntryActionMode02
+    - '@source: src/bof3/ui/startEntryActionMode02.c'
     - '@behavior: starts the selected entry''s +4 action unless the local state is already two.'
   - - 11556
     - c
-    - dispatchModeFiveStep
-    - '@source: src/bof3/ui/dispatchModeFiveStep.c'
+    - dispatchEntryConfirmStep
+    - '@source: src/bof3/ui/dispatchEntryConfirmStep.c'
     - '@behavior: dispatches the handler selected by D_801D4286 from the D_801D4264 table.'
   - - 11616
     - c
-    - restartEntryActionFive
-    - '@source: src/bof3/ui/restartEntryActionFive.c'
+    - restartEntryCursorStep
+    - '@source: src/bof3/ui/restartEntryCursorStep.c'
     - '@behavior: starts the selected master''s +5 action through func_80150224, writes the phase byte at 0x80143BB0 as 2, clears the 0x801D428A step byte, then advances the handler index.'
   - - 11724
     - c

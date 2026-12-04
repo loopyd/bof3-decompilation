@@ -20,7 +20,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
 /* This payload's byte-indexed handler dispatcher: the C source that defines it
  * carries 0x800C1978 as its origin, and the field this function writes holds
  * the address it publishes. */
-void dispatchIndexTable1b14(u8 index);
+void callIndexedHandler(u8 index);
 
 /* Shared main-program helper the boss archive family calls at the end of its
  * step setup, reached here through one jal at 0x800C1888. */
@@ -60,7 +60,7 @@ void publishWorkStepHandler(void) {
 
   FIELD_REF(void *, work, 0xECu) = &D_800C1AB8;
   FIELD_REF(Boss03113StepHandler, work, 0xE4u) =
-      dispatchIndexTable1b14;
+      callIndexedHandler;
   FIELD_REF(void *, work, 0xE8u) = &D_800C1AC4;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
   func_8014D978();

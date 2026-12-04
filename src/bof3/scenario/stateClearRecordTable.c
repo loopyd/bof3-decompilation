@@ -10,7 +10,7 @@
  * the scratchpad work object, clears its +0x9 byte, empties this table and then
  * advances the work byte at +0x1; the table's lead byte is the active flag read
  * by the sweep at 0x801D2634, which walks the same 16 6-byte entries and calls
- * func_801D2424 for each active one.
+ * renderRedCenteredHeight for each active one.
  * The 44-byte instruction shape (bottom-tested stride clear with an unsigned
  * byte counter) is already exact in this tree as
  * clearWorkTableAt800E4800ScenarioScena0100_801F7AB8 (0x801F7AB8, base

@@ -130,7 +130,7 @@ void countActiveRecords(u8 arg0, s32* counter);
 void advanceUnclaimedSlotCounter(u8 arg0);
 void markPaletteRowEntries(void);
 void func_801C2538(void);
-void func_801C2710(void);
+void scaleEntityView(void);
 /* Shared tint-fade step of this overlay: the three signed tint channels of the
  * scratchpad work record (0x5D-0x5F) are ramped by the signed byte argument,
  * clamped at -0x40, and a non-zero byte result reports the completed fade, at
@@ -138,7 +138,7 @@ void func_801C2710(void);
  * restored and the tint is cleared. */
 u8 func_801C27E0(s8 arg0);
 int func_801C5474(void);
-void selectWorkSequenceRoute7(void);
+void selectWorkSequence(void);
 void func_801C4D58(void);
 u8 func_801C4E14(void);
 u8 func_801C4EC4(void);
@@ -169,10 +169,10 @@ void func_801AD3B4(void);
 void stateHandlerIndexReady(void);
 /* Publishes handler index 3 into the work-area handler index at 0x03 once the
  * shared work-area service func_801C4EC4 reports success. */
-void publishHandlerIndexThree(void);
+void stateHandlerIndexTurn(void);
 /* Publishes handler index 4 into the work-area handler index at 0x03 once the
  * shared work-area service func_801C4F88 reports success. */
-void publishHandlerIndexFour(void);
+void stateHandlerIndexCue(void);
 /* Publishes state 2 into the work-area byte at 0x02, the index of the
  * D_801CD130 dispatch table, and clears the work-area handler index at 0x03
  * once the shared work-area service func_801C4FE0 reports success; the closing
@@ -181,23 +181,23 @@ void stateResetHandlerIndex(void);
 /* Publishes handler index 2 into the work-area handler index at 0x03 once the
  * shared work-area service func_801C520C reports success; the second of the
  * two pad_03 dispatch chains (D_801CD154). */
-void publishHandlerIndexTwo(void);
+void stateHandlerIndexArrival(void);
 /* Publishes handler index 2 into the work-area handler index at 0x04, the
  * index of the D_801CD330 work-state table, once the shared work-area service
  * func_801C4E14 reports success. */
-void publishWorkIndexTwo(void);
+void advanceWorkOnCountdown(void);
 /* Publishes handler index 3 into the work-area handler index at 0x04, the
  * index of the D_801CD330 work-state table, once the shared work-area service
  * func_801C4EC4 reports success. */
-void publishWorkIndexThree(void);
+void advanceWorkOnRamp(void);
 /* Publishes handler index 4 into the work-area handler index at 0x04, the
  * index of the D_801CD330 work-state table, once the shared work-area service
  * func_801C4F88 reports success. */
-void publishWorkIndexFour(void);
+void advanceWorkOnReady(void);
 /* Publishes handler index 5 into the work-area handler index at 0x04, the
  * index of the D_801CD330 work-state table, once the shared work-area service
  * func_801C4FE0 reports success. */
-void publishWorkIndexFive(void);
+void advanceWorkOnGeometry(void);
 
 /* Shared signed tint step of this overlay, the -0x80-floor counterpart of the
  * tint-fade ramp func_801C27E0: the signed byte argument is subtracted from
@@ -206,7 +206,7 @@ void publishWorkIndexFive(void);
  * updated channel is clamped to at least -0x80, and the byte result reports
  * whether all three channels are at that floor. Callers mask the result with
  * 0xFF before testing it. */
-s32 func_801C29A0(s8 delta);
+s32 offsetTintChannels(s8 delta);
 
 u8 func_801C3A18(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
 u8 func_801C3B78(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
@@ -389,7 +389,7 @@ extern GameEntry0StateHandler* D_801CD510[];
 extern u8          D_801CD4AC[];
 /* @source 0x801CD4C0 @kind table */
 extern GameEntry0StateHandler* D_801CD4C0[];
-/* @behavior four-entry work-flag handler table dispatched by dispatchWorkByte2Ready: the
+/* @behavior four-entry work-flag handler table dispatched by dispatchWorkReady: the
  * byte at work+0x02 selects the handler, whose entries are the sibling update
  * routines 0x801B2DDC, 0x801B2FC8, 0x801B315C and 0x801B31F0. */
 /* @source 0x801CD120 @kind table */
@@ -501,7 +501,7 @@ typedef struct GameInputRecord {
 /* @source 0x80144974 @kind unknown */
 extern GameInputRecord D_80144974[];
 /* @behavior learned-ability level halfword of the 0xA4-byte-stride character
- * record selected by the mapped character index; func_801AF5B0 compares it
+ * record selected by the mapped character index; checkAbilitySelectable compares it
  * against the required level reported by func_80166A10. */
 /* @source 0x8014497E @kind table */
 extern u8 D_8014497E[];
@@ -564,7 +564,7 @@ u8 queryCurrentWorldIndex(void);
 /* @behavior world/front flags: bit0=scenario pending, bit3=alt front mode */
 /* @source 0x80143F02 @kind unknown */
 extern volatile u8 D_80143F02;
-/* @behavior pad state word whose bits 12-13 and 14-15 publishSharedFrontendWord swaps when
+/* @behavior pad state word whose bits 12-13 and 14-15 publishFrontendRoute swaps when
  * any visible input record carries flag bit 5. */
 /* @source 0x80145AA4 @kind unknown */
 extern u16 D_80145AA4;
@@ -660,7 +660,7 @@ extern u16 D_8003963E[];
 extern u16         D_80146258;
 /* @source 0x8014625A @kind unknown */
 extern u16         D_8014625A;
-/* @behavior published derivative of D_80145AA4 written by publishSharedFrontendWord: the
+/* @behavior published derivative of D_80145AA4 written by publishFrontendRoute: the
  * same word with bits 12-13 and 14-15 swapped when a visible input record was
  * found, otherwise the raw word. */
 /* @source 0x8014625C @kind unknown */
@@ -683,15 +683,15 @@ extern u32         D_80146268;
 /* @source 0x80145F00 @kind table */
 extern u8          D_80145F00[];
 /* @behavior flags halfword of every 0x140-byte-stride character record read by
- * func_801AF5B0: bit 4 marks the character element-locked. */
+ * checkAbilitySelectable: bit 4 marks the character element-locked. */
 /* @source 0x80145F10 @kind table */
 extern u8          D_80145F10[];
 /* @behavior learned-ability level halfword of every 0x140-byte-stride character
- * record read by func_801AF5B0. */
+ * record read by checkAbilitySelectable. */
 /* @source 0x80145F1A @kind table */
 extern u8          D_80145F1A[];
 /* @behavior level byte of every 0x140-byte-stride character record; read by
- * func_801AF5B0 for ability kind 20. */
+ * checkAbilitySelectable for ability kind 20. */
 /* @source 0x80145F1E @kind table */
 extern u8          D_80145F1E[];
 /* @behavior leading byte of each D_80146254-entry, 0x140-byte-stride record;
@@ -703,7 +703,7 @@ extern u8          D_80145FBB[];
 extern u8          D_80145FBC[];
 /* @behavior leading byte of each D_80146254-entry, 0x140-byte-stride record;
  * selects the 164-byte game input record in D_80144974 whose flags bit 5 marks
- * the record as visible to publishSharedFrontendWord. */
+ * the record as visible to publishFrontendRoute. */
 /* @source 0x80145FCC @kind table */
 extern u8          D_80145FCC[];
 /* @source 0x80146256 @kind unknown */
@@ -1008,8 +1008,8 @@ void clearResetRecord(GameResetRecord* record);
  */
 void clearRecord(u8 record_index);
 
-void clearWorkFlags(void);
-void resetWork2(void);
+void stateClearWorkHead(void);
+void callWorkReset2(void);
 void func_801D0D80(void);
 void func_801D0D9C(void);
 /* Original SHOP entry 0, reached after the Game00 loader/state path.
@@ -1080,7 +1080,7 @@ void func_801527E4(void);
 void func_8015A758(void);
 void func_801BDAB8(void);
 void runFrameFinalizationServices(void);
-void func_8019A0E4(void);
+void publishActiveWorkRecord(void);
 void stateSaveWorkCoordinates(void);
 void func_8014BA54(void);
 
@@ -1153,7 +1153,7 @@ void clearAllRecords(void);
 void renderPaletteWorkRecords(void);
 u8   queryPaletteMapRange(u8 mode);
 u8   locatePaletteColor(u8 value);
-void func_80196B9C(void);
+void markPaletteHighBits(void);
 u8   allocPaletteSlot(u8* owner, u8* source_table);
 void advanceEntrySerial(void);
 void selectionMainLoop(void);
@@ -1236,7 +1236,7 @@ void func_801A0380(s32 x, s32 y, u32 selector);
  */
 void stateActiveGameRecords(void);
 void func_801B3CCC(u32 arg0);
-void advancePanelXTo320(void);
+void advancePanelXClamp(void);
 void retreatPanelXNeg170(void);
 void retreatPanelXNeg1702(void);
 void advancePanelXTo17(void);

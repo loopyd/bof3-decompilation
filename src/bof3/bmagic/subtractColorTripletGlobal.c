@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801E5988(void);
+void clearQueuedSlotBytes(void);
 
 /* Scratchpad work-object pointer cell, shared by this overlay's dispatchers and
  * handlers. Declared as the same volatile u8 pointer the exact sibling
@@ -43,6 +43,6 @@ void subtractColorTripletGlobal(void) {
   g_battle_work[0x5F] -= 3;
   if (--g_battle_work[9] == 0) {
     D_801EB4E0[0xB] = 0xFF;
-    func_801E5988();
+    clearQueuedSlotBytes();
   }
 }

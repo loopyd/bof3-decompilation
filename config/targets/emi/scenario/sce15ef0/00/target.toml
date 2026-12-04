@@ -12,9 +12,10 @@ sources = [
     "src/bof3/scenario/stateOriginTripleAngle.c",
 ]
 support_sources = [
+    "src/bof3/support/scenario_sce15ef0_00_symbols.c",
     "src/bof3/scenario/brightenGreenWrapPrimitives.c",
     "src/bof3/support/sce15ef0_00_psyq.c",
-    "src/bof3/scenario/renderZigzagFiveSegments.c",
+    "src/bof3/scenario/renderZigzagSegmentChain.c",
     "src/bof3/scenario/renderOriginPrimitivesGreen.c",
     "src/bof3/scenario/dimGreenPrimitivesZigzag.c",
     "src/bof3/scenario/decayBandsPrimitivesZigzag.c",

@@ -33,7 +33,7 @@ void func_8015C058(void);
 /* @source 0x801F88B0
  * @behavior Overlay secondary-state handler: it is the word at 0x801FD1C8,
  * entry 1 of the ten-word handler table at 0x801FD1C4 that
- * callSecondLevelState (0x801F886C) indexes with
+ * callStateByteHandler (0x801F886C) indexes with
  * the signed shared state byte D_80146874, so it runs while that byte reads 1;
  * the table word is the only image reference to this address, and no jal or j
  * in the payload reaches it. It steps the shared sub-state byte D_80146875

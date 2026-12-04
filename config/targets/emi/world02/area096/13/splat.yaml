@@ -53,7 +53,7 @@ segments:
     - '@source: src/bof3/world/stateFixedPendingBump.c'
   - - 1788
     - asm
-    - func_801F32FC
+    - setupApproachStep
   - - 2016
     - asm
     - func_801F33E0
@@ -65,8 +65,8 @@ segments:
     - func_801F3534
   - - 2432
     - c
-    - stateWorkWhen7Else7
-    - '@source: src/bof3/world/stateWorkWhen7Else7.c'
+    - stateToggleWorkByte8
+    - '@source: src/bof3/world/stateToggleWorkByte82.c'
   - - 2472
     - c
     - publishPairDistanceEqual

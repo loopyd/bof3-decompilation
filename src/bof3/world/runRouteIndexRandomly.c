@@ -6,7 +6,7 @@
  * stateTripleWhileActive and runs
  * func_8014D978, and the same pair closes every other path except the entry
  * request below. Otherwise it first consults the shared entry gate
- * checkEntrySelectOne and, when that reports
+ * checkEntrySelect and, when that reports
  * a match, sets the work-record handler byte 0x01 to 3 and leaves through that
  * pair. With the gate clear it rolls rand() once and reuses the single roll.
  * While the entry latch D_801E3200 is clear, the record signed counter 0x3E is
@@ -57,7 +57,7 @@ void runRouteIndexRandomly(
 
   timer = D_1F800044;
   if (timer[9] == 0) {
-    if (checkEntrySelectOne()) {
+    if (checkEntrySelect()) {
       u8 nextHandler;
       do {
         nextHandler = 3;

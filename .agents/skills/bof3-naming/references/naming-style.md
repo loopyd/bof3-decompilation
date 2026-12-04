@@ -1,8 +1,8 @@
 # Naming and origin rules
 
 Evidence first; raw `func_*`/`D_*` goes directly to reviewed semantic name, no
-compatibility aliases. Never overlay-prefix raw name; choose a different name or a
-suffix such as `D_80146864_BYTE`. Data camelCase with role suffix
+compatibility aliases. Never overlay-prefix a raw name or append a storage-width
+suffix. Keep the raw placeholder until its role is proven. Data camelCase with role suffix
 `Table|Strings|State`. Locals/fields camelCase, types PascalCase, macros upper
 snake case. Exact C symbols and schema literals retain case even when reference
 filenames are lowercase.
@@ -19,7 +19,13 @@ vocabulary; another word is legal when it names the work better. `func`,
 Identity belongs to the address, the map row and the layout, so a name never
 carries the target's composed token (`BmagicMagic00100`, `World02Area10814`,
 `PlcharPlp46700`), another target's token, or a trailing `_801CE404`. A record
-offset or width belongs to the typed view, not to the name. A raw placeholder
+offset or width belongs to the typed view, not to the name. All symbol names,
+including functions and data, must omit the size words `quadword`, `qword`,
+`halfword`, `word`, `byte`, `nybble` and `nibble`. The ban also covers plural,
+uppercase, snake_case and numbered tokens, such as `Halfwords`, `BYTE` and `Byte2`.
+Use the evidenced role instead. There is no shape licence or data exception for
+size words. The harness reports `size-word` and inventories existing violations
+under `size_word_symbols`; affected semantic filenames are debt too. A raw placeholder
 (`func_801CE404`, `D_801CE404`) is not a semantic name and stays as it is; an
 unevidenced role keeps that placeholder rather than an address-anchored spelling.
 
@@ -37,8 +43,23 @@ object word (`renderDrawQuadBand` / `renderDrawQuadRow`). An ordinal is the last
 resort and is licensed only when the bodies it separates have no evidence
 separating their roles *and* their instructions agree apart from an immediate
 address or constant - a table base, a passed constant, a carried pointer - or the
-bodies are byte-identical. `bin/harness naming check` proves that shape and reports
+bodies are byte-identical. `bin/harness naming check TARGET` and
+`bin/harness source symbols check TARGET` both check that shape and report
 `ordinal without shape licence` when a sibling with the same stem differs.
+The lift gate includes the target symbol check, so an unlicensed ordinal fails
+that stage even when the compiled bytes match.
+A position spelled as a word (`EntryTwo`, `TwentyFive`, `LastStep`) or as a Roman
+numeral (`phaseIV`) is refused outright. Neither carries a licence, both count as
+naming debt under `ordinal_names`, and filenames carrying one are invalid semantic
+filenames. A trailing digit run or a single trailing capital letter is the same
+claim in shorter form: it says "the next one with this shape" and nothing else.
+Both are refused until the sibling shape check licenses them, and the licence is
+read the same way for either, so `stateCountdownAdvanceB` and `noopStub2` owe the
+same evidence. When no evidence separates two members and the tail earns no
+licence, the rows keep their `func_` placeholders as debt. A lone `I`, `V`, `X`,
+`C`, `D`, `L` or `M` inside a name is a coordinate, index or size in this corpus
+and stays readable, but as the *last* token it is a marked position like any other
+and needs the same licence.
 `bin/harness naming list/check` report and enforce these rules.
 
 Use `s8/u8/s16/u16/s32/u32/f32`, hex addresses/offsets/masks/encoded values, decimal

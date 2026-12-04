@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 1752
     - asm
-    - func_801F32D8
+    - setupModuleQueueCue
   - - 1832
     - c
     - invokeHelperArg
@@ -41,10 +41,10 @@ segments:
     - '@behavior: Loads the shared X channel D_80149308 and, while it is at most 0x2E0000, stores it into the X field at offset 0x34 of the work record reached through the pointer slot at 0x1F800044.'
   - - 1912
     - asm
-    - func_801F3378
+    - selectStateMatchedArguments
   - - 2020
     - asm
-    - func_801F33E4
+    - requestContextOnceZone
   - - 2164
     - asm
     - func_801F3474

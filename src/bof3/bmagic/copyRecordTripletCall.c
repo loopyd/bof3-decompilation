@@ -2,7 +2,7 @@
 
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_801EF430(void); /* @source 0x801EF430 @kind function */
+extern void stateApplyPositionOffset(void); /* @source 0x801EF430 @kind function */
 
 /* @source 0x801EF074
  * @behavior Copies byte 8 and words at offsets 0x34, 0x38 and 0x3C from the
@@ -25,7 +25,7 @@ void copyRecordTripletCall(void) {
   dst[13] = src[13];
   dst[14] = src[14];
   dst[15] = src[15];
-  func_801EF430();
+  stateApplyPositionOffset();
   g_battle_work[9] = 0;
   g_battle_work[10] = 0;
   g_battle_work[2]++;

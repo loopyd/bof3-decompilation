@@ -27,10 +27,10 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - dispatchWorkByte1Pair
   - - 92
     - asm
-    - func_801EEC5C
+    - stateSeedWorkPosition
   - - 352
     - c
     - copyIntoBattlerForward
@@ -53,7 +53,7 @@ segments:
     - '@behavior: Ramps the scratchpad work object byte 0xA and then byte 9 and, only when the truncated byte 9 reaches 0x10, selects the battler record of the shared target byte at 0x80146384 (0x140-byte party entries at 0x80145E90 below three, 0x118-byte enemy entries at 0x801EB2E8 otherwise), submits it through func_80196718 and its positional effect through func_8019651C with the offsets 6, 4, 8 and 0, then clears work byte 9 and advances work byte 1, re-reading the work pointer cell at 0x1F800044 for each store group; takes no arguments and returns nothing.'
   - - 1144
     - asm
-    - func_801EF078
+    - stateClampedRampCycle
   - - 1276
     - c
     - stateSetGlobalCall
@@ -71,7 +71,7 @@ segments:
     - '@behavior: Transform step of this overlay work step, called by the per-frame dispatcher at 0x801EEE4C between PushMatrix and PopMatrix. It reads the scratchpad work-object pointer cell at 0x1F800044 once, fills a halfword triplet whose first two elements are zero and whose third is the work object byte 0xA shifted left by four, and builds a second triplet from the work object words 0x34 and 0x38 shifted right by nine and biased by minus 0x4000 plus half the negated signed halfword 0x3E. RotTrans projects that second triplet into the translation field of a 0x20-byte scratch matrix while storing a flag word beside it, RotMatrix turns the zero-and-ramp triplet into that matrix, MulMatrix2 composes the shared matrix at 0x801492E8 under it, and SetRotMatrix and SetTransMatrix publish it. Takes no arguments and returns nothing, and the 0x50-byte frame keeps the return address and one saved register across the two matrix calls.'
   - - 2832
     - asm
-    - func_801EF710
+    - renderRingQuadSweep
   - - 3464
     - textbin
     - workByte1HandlerTable

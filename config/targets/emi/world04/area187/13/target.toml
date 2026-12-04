@@ -9,8 +9,8 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/setFromGateRow2.c",
-    "src/bof3/world/setIfGateClear3.c",
-    "src/bof3/world/releaseOverlayClearShared.c",
+    "src/bof3/world/stateStatusResetGate10.c",
+    "src/bof3/world/clearUiSelectionState2.c",
 ]
 support_sources = [
     "src/bof3/world/setSharedByte1d.c",

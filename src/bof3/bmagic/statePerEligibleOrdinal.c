@@ -53,13 +53,13 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * whether one battler slot is unusable, so a zero answer means the slot is
  * eligible; the same test gates the claims of the sibling lifts of this family.
  * Its nonzero answer is used only as the skip guard. */
-extern u32 func_801DB524(u32 arg0); /* @source 0x801DB524 */
+extern u32 checkBattlerInactiveFlag4000(u32 arg0); /* @source 0x801DB524 */
 
 /* Action-slot allocator of the shared main executable at 0x801E590C, outside
  * this overlay image. This body passes selector 1 and the request class 0x26
  * and uses the zero-extended low byte of the answer as the index of the slot it
  * claimed, the same two-step use the sibling lifts record for this allocator. */
-extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
+extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Main-executable helper at 0x8015D71C, outside this overlay image and bound
  * through this target's generated undefined_funcs_auto.txt. The bmagic siblings
@@ -81,11 +81,11 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           battle target byte at 0x80146384 and, with bit 0x40 set, walks the
  *           eight enemy selectors 3 through 10, otherwise the three party
  *           selectors 0 through 2. A selector is skipped when the shared status
- *           helper func_801DB524 reports its slot unusable, called with the
+ *           helper checkBattlerInactiveFlag4000 reports its slot unusable, called with the
  *           ordinal plus three masked to a byte on the enemy walk and with the
  *           ordinal itself masked to a byte on the party walk. Every other one
  *           claims an action slot through the shared allocator
- *           func_801E590C(1, 0x26), whose zero-extended low byte scaled by the
+ *           claimFreeActionSlot(1, 0x26), whose zero-extended low byte scaled by the
  *           0x78-byte stride reaches slot byte 0x01, slot byte 0x04, slot byte
  *           0x09 and slot word 0x74: byte 0x01 is cleared, byte 0x04 receives
  *           the selector, byte 0x09 receives the running count of claimed slots
@@ -133,8 +133,8 @@ void statePerEligibleOrdinal(
 
   if (D_80146384 & 0x40) {
     for (index = 0; index < 8; index++) {
-      if ((u8)func_801DB524((u8)(index + 3)) == 0) {
-        slot = (u8)func_801E590C(1u, 0x26u);
+      if ((u8)checkBattlerInactiveFlag4000((u8)(index + 3)) == 0) {
+        slot = (u8)claimFreeActionSlot(1u, 0x26u);
         slotOffset = slot << 4;
         slotOffset -= slot;
         slotOffset <<= 3;
@@ -150,8 +150,8 @@ void statePerEligibleOrdinal(
     }
   } else {
     for (index = 0; index < 3; index++) {
-      if ((u8)func_801DB524(index) == 0) {
-        slot = (u8)func_801E590C(1u, 0x26u);
+      if ((u8)checkBattlerInactiveFlag4000(index) == 0) {
+        slot = (u8)claimFreeActionSlot(1u, 0x26u);
         slotOffset = slot << 4;
         slotOffset -= slot;
         slotOffset <<= 3;

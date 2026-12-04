@@ -16,7 +16,7 @@ void retreatWorkRamp(void) {
   World00Area016Scratch* scratch;
   World00Area016Scratch* state;
 
-  seedScratchDefaults();
+  stateSeedWorkDefaults();
   scratch = D_1F800044;
   scratch->unk_04[5]--;
   scratch->unk_40 -= 0x2000;

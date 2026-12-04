@@ -10,7 +10,7 @@ void renderTranslucentSectorFan(
     const void* origin, s16 extent, s32 channel_mask);
 void renderSliversSteppedSegments(
     u8* origin, u8* tint, u8 red);
-void renderZigzagFiveSegments(s16 level);
+void renderZigzagSegmentChain(s16 level);
 
 /* @source 0x801D0F44
  * @behavior Entry 4 of the overlay's step-handler run at 0x801D1F88, which the
@@ -31,7 +31,7 @@ void renderZigzagFiveSegments(s16 level);
  * block at +0xC and the tint byte at +0x5D, then the sector fan (0x801D1A20)
  * with the block at +0x34, the signed halfword at +0x2E and the mode constant 2.
  * It then draws the five-segment zigzag through
- * renderZigzagFiveSegments with the fixed
+ * renderZigzagSegmentChain with the fixed
  * level 0x40. Finally it ticks the work object's countdown byte at +0x9 down by
  * one and, when that byte reaches zero, re-arms it to 0x3C (60) and advances the
  * work byte at +0x1 by one, so the next frame dispatches run entry 5. Its
@@ -63,7 +63,7 @@ void dimGreenPrimitivesZigzag(void) {
       D_1F800044 + 0x34, D_1F800044 + 0xC, D_1F800044[0x5D]);
   renderTranslucentSectorFan(
       D_1F800044 + 0x34, *(s16*)(D_1F800044 + 0x2E), 2);
-  renderZigzagFiveSegments(0x40);
+  renderZigzagSegmentChain(0x40);
   if (--D_1F800044[9] == 0) {
     D_1F800044[9] = 0x3C;
     D_1F800044[1]++;

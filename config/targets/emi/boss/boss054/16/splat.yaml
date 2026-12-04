@@ -48,16 +48,16 @@ segments:
     - noopHandler
   - - 288
     - c
-    - noopHandler60
+    - noopHandler2
   - - 296
     - c
-    - noopHandler61
+    - noopHandler3
   - - 304
     - c
     - publishBattleHooks27
   - - 360
     - c
-    - zeroResult
+    - noopStub
   - - 368
     - c
     - initModeProgress32
@@ -65,7 +65,7 @@ segments:
     - '@behavior: Battle-flag state switch of this overlay work state machine: loads the shared battle flag byte 0x80146328 once, tests bit 0x2 and, while it is set, stores 0x32 into the shared scenario progress byte 0x80146864 and runs the mode-tuple service 0x801DDED8, otherwise running the mode-tuple service 0x801DDF00, in a 0x18-byte frame that keeps the return address at 0x10 across the chosen call.'
   - - 444
     - c
-    - noopHandler106
+    - noopHandler4
   - - 452
     - c
     - callStateTableFrame
@@ -90,8 +90,8 @@ segments:
     - func_800C1C18
   - - 1276
     - c
-    - raiseInvokeHelperBoss
-    - '@source: src/bof3/boss/raiseInvokeHelperBoss.c'
+    - stateRaiseFlagCall
+    - '@source: src/bof3/boss/stateRaiseFlagCall.c'
     - '@behavior: Step handler of this overlay handler run: raises bit 0x4 of the shared battle global halfword 0x801462E8 with a halfword read-modify-write through one address register whose store fills the call delay slot, then calls the shared helper 0x801E5988 with no arguments inside a 0x18-byte frame that keeps the return address at 0x10; it returns nothing. Its address is entry 9 of the thirteen-word code pointer run 0x800C1804 through 0x800C1834, held by the word at 0x800C1824 and the last of the ten entries that callStateTableFrame copies into its frame, so no jal names it.'
   - - 1328
     - c

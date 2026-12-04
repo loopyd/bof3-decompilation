@@ -30,7 +30,7 @@ void renderSlotTileSlot(void) {
   work = D_801EC2E0;
   D_8014932C = (u16)(D_8014932C + work->unk_0c);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, level, 0), 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   if (BATTLE_GLOBAL_BYTE_6374 < 3u) {
     level = D_801EC2E0->unk_10;
     drawColorTilePrim(0, 0, 0x0b, (u16)((level << 10) + (level << 5) + level),

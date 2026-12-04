@@ -16,7 +16,7 @@
  *           y slot * 54 + 0x43 with the alignment constant 0. Afterwards it
  *           emits the slidable off-screen slot region through func_801DF00C at
  *           (0x96 + phaseTimer * 45) masked to 0xFFFF with the y constant 0x3B
- *           and the shop panel strip through drawShopPanelFrame with the fixed panel
+ *           and the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments 0x14, (0x12 - phaseTimer * 8) & 0xFFFE, 0x118 and 0x13
  *           plus the main-RAM CLUT-bank byte D_80144952.
  * @status exact
@@ -58,6 +58,6 @@ void renderNumberedShopStrip(void) {
   }
   tailTimer = &phaseTimer;
   func_801DF00C((u16)(*tailTimer * 45 + 0x96), 0x3B);
-  drawShopPanelFrame(0x14, (0x12 - *tailTimer * 8) & 0xFFFE, 0x118, 0x13,
+  renderPanelStrip(0x14, (0x12 - *tailTimer * 8) & 0xFFFE, 0x118, 0x13,
                 D_80144952);
 }

@@ -5,7 +5,7 @@ typedef void (*ScenarioScena0800WorkRecordHandler)(u8* record);
 extern ScenarioScena0800WorkRecordHandler D_801FE8FC[];
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void func_801AFE18(void* arg0);
 void renderDiscAroundPoint(
     u8* record);
@@ -15,7 +15,7 @@ void renderDiscAroundPoint(
  * 0x1C-byte-stride table at 0x800E4800): it first arms the sprite draw mode
  * for the records - GetTPage(0, 1, 0x3C0, 0) yields the texture page, that page
  * is handed to SetDrawMode with the primitive published at g_PrimCursor, and
- * func_8014E5A0 queues the 0x0C-byte DR_MODE packet - then fills the 0x20-byte
+ * appendRenderPrim queues the 0x0C-byte DR_MODE packet - then fills the 0x20-byte
  * projection scratch through func_801AFE18. It sweeps the table with an
  * unsigned byte counter, and for each record whose claim byte at offset 0 reads
  * non-zero it invokes that record's work-state handler, taken from the
@@ -51,7 +51,7 @@ u32 tickRenderActiveRecords(void) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
   record = PSX_PTR(u8, 0x800E4800u);
   index = 0u;
-  func_8014E5A0(1, 0xC);
+  appendRenderPrim(1, 0xC);
   func_801AFE18(scratch);
   do {
     if (*record != 0) {

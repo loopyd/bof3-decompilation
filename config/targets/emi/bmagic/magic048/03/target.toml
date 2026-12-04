@@ -9,9 +9,10 @@ load_address = 0x801EEC00
 
 sources = []
 support_sources = [
-    "src/bof3/bmagic/dispatchWorkByte1Trio.c",
+    "src/bof3/support/bmagic_magic048_03_symbols.c",
+    "src/bof3/bmagic/dispatchWorkStep15.c",
     "src/bof3/bmagic/decrementCallAdvance.c",
-    "src/bof3/bmagic/forwardBattleFlagCall.c",
+    "src/bof3/bmagic/forwardBattleIdleFlag10.c",
     "src/bof3/support/magic048_03_psyq.c",
     "src/bof3/bmagic/magic04803DispatchTables.c",
     "src/bof3/bmagic/projectInstallTransformHeading.c",

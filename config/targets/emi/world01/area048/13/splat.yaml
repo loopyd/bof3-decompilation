@@ -40,8 +40,8 @@ segments:
     - func_801F2D64
   - - 672
     - c
-    - callSharedHelper
-    - '@source: src/bof3/world/callSharedHelper.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset.c'
   - - 704
     - asm
     - func_801F2EC0
@@ -108,8 +108,8 @@ segments:
     - '@behavior: entry 3 of the six-handler work-byte-+0x02 run based at 0x801F4E54; while the scratch work record''s signed halfword +0x36 is zero and bit 0xD of the shared main-RAM flag bank 0x80144F28 reads clear through the shared tester 0x8015B5D4, or while that halfword is nonzero and the shared mode byte 0x8014686B is zero, clears work byte +0x09 and advances the record dispatch state byte +0x02 by one; then, on every call, increments work byte +0x09 and, once it reaches 0x41, clears it and, when the low bit of the PsyQ rand at 0x8017E3D4 is set, stores 5 into that dispatch state byte, before passing the halfword +0x36 to the row draw routine at 0x801F4258.'
   - - 5300
     - c
-    - renderMoveBlockThird
-    - '@source: src/bof3/world/renderMoveBlockThird.c'
+    - renderMoveBlockStep
+    - '@source: src/bof3/world/renderMoveBlockStep.c'
     - '@behavior: draws one 8 by 0x78 move block through the emitter at 0x801F41F0 using the record halfword +0x36 and the column byte that the table at 0x801F4E70 holds for the work byte +0x09 divided by three, then advances that byte and, once it reaches 4, stores 1 into the record''s dispatch state byte +0x02.'
   - - 5448
     - c

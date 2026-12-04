@@ -30,8 +30,8 @@ segments:
     - D_800C1804
   - - 28
     - c
-    - dispatchByte1Table26cc
-    - '@source: src/bof3/boss/dispatchByte1Table26cc.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable15.c'
     - '@behavior: Overlay step dispatch on work-record byte 1: loads the work-record pointer published at the non-volatile scratchpad pointer cell 0x1F800044, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay handler run based at the interior word 0x800C26CC with no arguments. The index is bounded only by the zero-extended byte, never compared against the run length. No word or jal in this payload names 0x800C181C and it is no entry of the handler row either, so the overlay loader is what calls it.'
   - - 96
     - c
@@ -40,8 +40,8 @@ segments:
     - '@behavior: Step-0 setup of this overlay work state machine. Loads the current enemy work record from 0x801EB4E8 and publishes three words into it: the data row pointer 0x800C26B8 into +0xEC, the byte-indexed handler dispatcher 0x800C1D60 into +0xE4 and the in-row data word 0x800C26C4 into +0xE8. It then loads the work record the main program publishes at the scratchpad pointer cell 0x1F800044, stores 2 into that record state byte at offset 1 and calls func_8014D978. That state byte is the value this overlay byte-1 dispatcher 0x800C181C scales by four against the handler run at the 0x800C26CC interior word of the reviewed row stateStepDataTable, and that run entry 0 is this function itself, so writing 2 moves the next dispatch off this installer to 0x801E35D8, a main-program handler. No jal names 0x800C1860; the run word at 0x800C26CC is its only in-image reference, so the overlay entry calls it.'
   - - 184
     - c
-    - dispatchByte2Table26fc
-    - '@source: src/bof3/boss/dispatchByte2Table26fc.c'
+    - callSecondaryHandler
+    - '@source: src/bof3/boss/callSecondaryHandler10.c'
     - '@behavior: Overlay state dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay handler run based at the interior word 0x800C26FC of the reviewed row stateStepDataTable, with no arguments. The payload holds no jal naming 0x800C18B8; the one pointer word that names it is the run entry at 0x800C26E4.'
   - - 252
     - c
@@ -72,19 +72,19 @@ segments:
     - func_800C1CBC
   - - 1344
     - c
-    - callSharedTrampoline
+    - invokeSharedHelper
   - - 1376
     - c
     - callIndexedHandler37
   - - 1432
     - c
-    - noopHandler65
+    - noopHandler
   - - 1440
     - c
-    - noopHandler129
+    - noopHandler2
   - - 1448
     - c
-    - noopHandler70
+    - noopHandler3
   - - 1456
     - c
     - callStateTable273Boss
@@ -102,13 +102,13 @@ segments:
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C276C handler table, so the selected handler''s result stays in the return register'
   - - 1680
     - c
-    - noopHandler118
+    - noopHandler4
   - - 1688
     - c
-    - noopHandler144
+    - noopHandler5
   - - 1696
     - c
-    - noopHandler71
+    - noopHandler6
   - - 1704
     - c
     - stateMatchingHookTrio
@@ -127,10 +127,10 @@ segments:
     - c
     - publishBattleHooks22
     - '@source: src/bof3/boss/publishBattleHooks22.c'
-    - '@behavior: Publishes this overlay''s handler trio into the shared hook slots: the mode-transition handler setupModeTupleFlag into 0x801463A4, the inert handler noopHandler167 into 0x801463A8, and the zero-result accessor zeroResult25 into 0x801463AC'
+    - '@behavior: Publishes this overlay''s handler trio into the shared hook slots: the mode-transition handler setupModeTupleFlag into 0x801463A4, the inert handler noopHandler7 into 0x801463A8, and the zero-result accessor noopStub into 0x801463AC'
   - - 2936
     - c
-    - zeroResult25
+    - noopStub
   - - 2944
     - c
     - setupModeTupleFlag
@@ -138,7 +138,7 @@ segments:
     - '@behavior: Overlay mode-transition handler: while the 0x2 bit of the shared battle flag byte D_80146328 is set it stores 5 into the shared mode byte D_80146875 and runs initModeTuple510, and otherwise it runs initModeTuple520'
   - - 3020
     - c
-    - noopHandler167
+    - noopHandler7
   - - 3028
     - asm
     - renderSpinQuad

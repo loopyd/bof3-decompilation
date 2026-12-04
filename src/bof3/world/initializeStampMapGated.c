@@ -15,7 +15,7 @@ extern const u8 D_801F591C[][4];
 
 u8 func_8019A194(void);
 void func_80196070(void);
-void func_8014DD3C(u16 entry);
+void applyMainLookupRecord(u16 entry);
 void func_8014D6B8(u32 flag);
 
 /* @source 0x801F5170
@@ -56,7 +56,7 @@ void initializeStampMapGated(void) {
   }
 
   func_8019A194();
-  func_8014DD3C(0x205);
+  applyMainLookupRecord(0x205);
   scratchpadWorkRecord[0x48] = 0;
   FIELD_REF(u8, scratchpadWorkRecord, 0x24u) = 0;
   FIELD_REF(u8, scratchpadWorkRecord, 0x2Au) = 0;

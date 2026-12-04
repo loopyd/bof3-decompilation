@@ -17,7 +17,7 @@ void drawScratchColorTile(s16 arg0, s16 arg1, s32 arg2) {
   u8* packet;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 2, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0xc);
+  appendRenderPrim(1, 0xc);
   packet = g_PrimCursor;
   SetTile((TILE*)packet);
   x = arg0;
@@ -29,5 +29,5 @@ void drawScratchColorTile(s16 arg0, s16 arg1, s32 arg2) {
   packet[5] = SPAD_REF(u8, 1);
   packet[6] = SPAD_REF(u8, 2);
   SetSemiTrans((TILE*)packet, 1);
-  func_8014E5A0(1, 0x10);
+  appendRenderPrim(1, 0x10);
 }

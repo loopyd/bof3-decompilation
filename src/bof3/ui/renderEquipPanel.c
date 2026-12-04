@@ -27,7 +27,7 @@ extern u8 D_801D8B40[];
 
 /* Panel backing drawer of this overlay: fills the panel anchored at the two
  * signed coordinates with the size pair its last two arguments carry. This
- * payload's other call to it, in renderTwoRowPanel,
+ * payload's other call to it, in drawValueRowPanel,
  * passes the same wide form, and the widths below are the widths observed at
  * these call sites rather than a recovered callee contract.
  * @source 0x801D6470 @kind unknown */

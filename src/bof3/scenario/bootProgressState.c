@@ -4,7 +4,7 @@ extern u8 D_80144E90;
 extern u8 g_ScenarioProgress;
 extern s8 D_80146872;
 
-void func_801C1DF0(u8 index);
+void dispatchSceneHandler(u8 index);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
@@ -13,7 +13,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * first word at 0x801FE29C) of the overlay's 24-entry handler table that
  * callProgressTableHandler indexes with the shared
  * scenario progress byte D_80146872, so no in-image jal targets it. It runs the
- * active scenario's own handler 0 through func_801C1DF0(0), seeds the front
+ * active scenario's own handler 0 through dispatchSceneHandler(0), seeds the front
  * selector/context bundle func_8019FA28(9, 0x570000, 0x40000, 7) - selection
  * seed 9, the channel pair 0x570000/0x40000 and kind 7 - then clears the shared
  * main-RAM byte D_80144E90 and the scenario progress word at 0x80146864 (the
@@ -29,7 +29,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * @residual none
  */
 void bootProgressState(void) {
-  func_801C1DF0(0u);
+  dispatchSceneHandler(0u);
   func_8019FA28(9u, 0x570000u, 0x40000u, 7u);
   D_80144E90 = 0u;
   *(u32 *)&g_ScenarioProgress = 0u;

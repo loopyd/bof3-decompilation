@@ -3,7 +3,7 @@
 extern u8 *D_1F800044;
 void setupVerticesCentreAngles(
     u8 *work);
-void renderTranslucentTrianglesFour(
+void renderTranslucentGouraudQuad(
     u8 *work);
 void func_80196070(void);
 
@@ -35,7 +35,7 @@ void subtract8ResetNegative(void) {
   helper_work = work + 0x0C;
   setupVerticesCentreAngles(
       helper_work);
-  renderTranslucentTrianglesFour(
+  renderTranslucentGouraudQuad(
       helper_work);
   halfword = *(u16 *)(work + 0x58) - 8;
   *(u16 *)(work + 0x58) = halfword;

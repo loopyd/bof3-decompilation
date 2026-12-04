@@ -10,4 +10,4 @@ audioFairyUnlessFrontend = 0x801D1568;
 audioAction63SetFrontend = 0x801D1628;
 stateFairyUnlessFrontend = 0x801D1670;
 initializeUiWorkBlock = 0x801D16A4;
-T_801D1750 = 0x801D1750;
+frontendHandlerTable = 0x801D1750;

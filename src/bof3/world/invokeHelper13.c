@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void activateSixCodeBank(
+void stateActivateRecordBank(
     void);
 
 /* @source 0x801F3424
@@ -10,5 +10,5 @@ void activateSixCodeBank(
  * @residual none
  */
 void invokeHelper(void) {
-  activateSixCodeBank();
+  stateActivateRecordBank();
 }

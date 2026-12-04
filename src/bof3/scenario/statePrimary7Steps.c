@@ -172,7 +172,8 @@ void func_801636A0(u32 arg0, u32 arg1);
 void func_80166180(s32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
+void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind function */
 void func_8019FA28(s32 arg0, u32 arg1, u32 arg2, s32 arg3);
 void func_801A78F8(void);
 
@@ -210,7 +211,7 @@ void func_801A78F8(void);
  *           func_8015477C reports; 0x12 starts the 0x78-frame beat. Sub-state
  *           0x14 starts action 0x22 once the shared flag halfword D_80143C40 is
  *           clear and publishes front-end phase 2; 0x15 hands 0x0B and 1 to
- *           func_801C1DF0 and yieldCallbackSlotScheduler and publishes phase 6; 0x16 raises
+ *           dispatchSceneHandler and yieldCallbackSlotScheduler and publishes phase 6; 0x16 raises
  *           phase 1 with the surface flag D_80148660. Sub-state 0x17 publishes
  *           phase 2, clears the status bytes, stages 0x258000/0x278000 through
  *           func_801BFE34, walks the eight 0xA4-byte effect rows from scratchpad
@@ -414,7 +415,7 @@ void statePrimary7Steps(void) {
     if (*phase == 2) {
       return;
     }
-    func_801C1DF0(0x0B);
+    dispatchSceneHandler(0x0B);
     yieldCallbackSlotScheduler(1);
     *phase = 6;
     D_80146875 = 0x16;

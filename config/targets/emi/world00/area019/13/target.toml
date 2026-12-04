@@ -12,10 +12,11 @@ sources = [
     "src/bof3/world/audioStopSelectionEffect.c",
 ]
 support_sources = [
+    "src/bof3/support/world00_area019_13_symbols.c",
     "src/bof3/world/callWindowReset4.c",
-    "src/bof3/world/callWindowReset3.c",
-    "src/bof3/world/callWindowReset2.c",
-    "src/bof3/world/callWindowReset1.c",
+    "src/bof3/world/callResetSelector32.c",
+    "src/bof3/world/callResetSelector22.c",
+    "src/bof3/world/callResetSelector12.c",
     "src/bof3/world/stateRetreatChannel.c",
     "src/bof3/support/area019_13_psyq.c",
 ]

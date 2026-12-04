@@ -9,15 +9,16 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/reservePool32.c",
-    "src/bof3/bmagic/clearWorkHeadFive.c",
-    "src/bof3/bmagic/decrementGlobalOnZero.c",
-    "src/bof3/bmagic/decrementTwoNonReady.c",
-    "src/bof3/bmagic/dispatchByte2PopPair.c",
-    "src/bof3/bmagic/stateScaleEightFifteen.c",
-    "src/bof3/bmagic/stepEightSpawnPool.c",
+    "src/bof3/bmagic/stateClearWorkHead4.c",
+    "src/bof3/bmagic/stateGatedGlobalDecrement.c",
+    "src/bof3/bmagic/stateDecrementReadyAdvance.c",
+    "src/bof3/bmagic/dispatchHandlerPairPop.c",
+    "src/bof3/bmagic/stateSeedRandomScale.c",
+    "src/bof3/bmagic/stateSpawnPoolRecords.c",
     "src/bof3/bmagic/renderTintRingQuads.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic053_03_symbols.c",
     "src/bof3/support/emi_bmagic_magic053_03_symbols.c",
     "src/bof3/support/magic053_03_psyq.c",
     "src/bof3/bmagic/magic05303DispatchTables.c",

@@ -75,7 +75,7 @@ s32 GetGraphType(void);
  *           only in-image reference is the jal at 0x801EF048 inside
  *           dispatchWorkByte2HandlerThenInvokeDrawHelpersAndPopWhenActive
  *           BmagicMagic03903_801EEFA8, taken while the work object's byte 0 is
- *           odd and its byte 2 is non-zero, between func_801EF9F4 and
+ *           odd and its byte 2 is non-zero, between renderWorkObjectMatrix and
  *           func_801F0054; the body reads no incoming register, so it takes no
  *           arguments and returns nothing.
  *           It publishes the work record's unsigned byte 0x0A into the

@@ -112,7 +112,7 @@ void stateUpRowsTriples(void) {
       scratchpadWorkRecordState[3] = 0;
       scratchpadWorkRecordState[4] = 0;
     }
-    copiedPositionFirstWord = D_80145EC4;
+    playerPositionWord = D_80145EC4;
     D_8014930C = D_80145EC8;
     func_80153DE8();
     func_801A3E50(*(u32*)selectedRecordPointerTable[D_80143F00]);

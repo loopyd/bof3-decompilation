@@ -6,7 +6,7 @@ typedef void (*ScenarioScena0400CoordinateLookupHandler)(void);
  * coordinate, as shown by its entry masks at 0x801A7AF4 and 0x801A7AF8.
  * @source 0x801A7AD8
  */
-extern s32 func_801A7AD8(u8 *records, s32 count, u16 coordA, u16 coordB);
+extern s32 findPendingWorldRecord(u8 *records, s32 count, u16 coordA, u16 coordB); /* @source 0x801A7AD8 @kind data */
 
 /* One five-byte lookup record at 0x801FA228, inside the overlay data blob
  * workByte1StepTable: route key 0x30, coordinates 0x83 and 0x06, flags 0x05 (raised-span
@@ -28,7 +28,7 @@ extern ScenarioScena0400CoordinateLookupHandler coordinateSlotsTable[];
  * It takes the two unsigned halfword coordinates its caller forwards (the two
  * `andi ...,0xFFFF` at 0x801FA018 and 0x801FA01C move $a0 and $a1 into $a2 and
  * $a3) and passes them with the overlay's single five-byte lookup record at
- * 0x801FA228 and the length 1 to the resident helper func_801A7AD8 (0x801A7AD8),
+ * 0x801FA228 and the length 1 to the resident helper findPendingWorldRecord (0x801A7AD8),
  * which matches that record against the shared route word D_80143F00 and the
  * coordinate pair. A negative sign-extended byte answer returns -1 without
  * touching any other state; otherwise it scales that index by four in the
@@ -55,7 +55,7 @@ extern ScenarioScena0400CoordinateLookupHandler coordinateSlotsTable[];
 s32 callCoordinateLookupHandler(u16 coordA, u16 coordB) {
   s8 index;
 
-  index = func_801A7AD8(coordinateLookupRecord, 1, coordA, coordB);
+  index = findPendingWorldRecord(coordinateLookupRecord, 1, coordA, coordB);
   if (index < 0) {
     return -1;
   }

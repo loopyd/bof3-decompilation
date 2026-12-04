@@ -68,7 +68,7 @@ void func_800AEF98(s32 event, s32 value);
  * entry of the 0x30-entry queued slot store whose byte +0x00 has bit 0 clear,
  * sets that bit, stores the two mode bytes at +0x06 and +0x05 and returns the
  * entry index, or 0xFF when every entry is already active. */
-u32 func_801E590C(u32 arg0, u32 arg1);
+u32 claimFreeActionSlot(u32 arg0, u32 arg1);
 
 /* Main-executable helpers at 0x800AFB48 and 0x800AF8F0, outside this overlay
  * image. Both read the record they are handed at bytes 0x28, 0x27 and 0x24, the
@@ -105,7 +105,7 @@ typedef struct Magic01703SlotBody {
  *           byte 1 and invokes the shared dispatcher at 0x800AEF98 with the
  *           event selector 0xC and the value 0. It then makes six passes over
  *           the queued slot store: each pass claims a slot through
- *           func_801E590C(1, 0x21), selects the acting battler's record by the
+ *           claimFreeActionSlot(1, 0x21), selects the acting battler's record by the
  *           selector byte at 0x80146374 - party records at 0x80145E90 with the
  *           0x140-byte party stride for selectors 0 to 2, enemy records at
  *           0x801EB630 with the 0x118-byte enemy stride for selector 3 and above
@@ -155,7 +155,7 @@ void copyActingOrdinalStat(
   D_1F800044[1] += 1;
   func_800AEF98(0xC, 0);
   for (i = 0; i < 6; i++) {
-    slot = func_801E590C(1, 0x21);
+    slot = claimFreeActionSlot(1, 0x21);
     sel = D_80146374;
     if (sel < 3) {
       Magic01703SlotBody *src =

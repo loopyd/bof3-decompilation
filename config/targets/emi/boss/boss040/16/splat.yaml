@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchWorkByte1Table3
-    - '@source: src/bof3/boss/dispatchWorkByte1Table3.c'
+    - callWorkStepTable
+    - '@source: src/bof3/boss/callWorkStepTable18.c'
     - '@behavior: Overlay state dispatch on work-record byte 1, the first code word after this payload four-byte entry header: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of the code pointer run based at 0x800C1B30 with no arguments. It writes no state and returns whatever the called handler leaves in the return register, so the overlay loader enters it from outside the payload'
   - - 72
     - c
@@ -49,8 +49,8 @@ segments:
     - noopHandler3
   - - 252
     - c
-    - dispatchWorkByte1Table4
-    - '@source: src/bof3/boss/dispatchWorkByte1Table4.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/boss/callWorkStepTable27.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 1, scales it by four and calls the matching entry of the twelve-pointer handler run based at 0x800C1B6C with no arguments. The original does not bound the index before the scaled table load, and the slots after the index byte, after the table load and in the return delay slot stay nops. It writes no state and returns whatever the called handler leaves in $v0; the pointer-cell load precedes frame creation and the 0x18-byte frame only keeps $ra at 0x10 across the indirect call. Entry 0 of that run is the installer at 0x800C1940 and the following eleven entries are main-executable handlers. No word of this payload holds 0x800C18FC, no jal reaches it and no lui/addiu pair materializes its address, so the overlay loader enters it from outside the payload'
   - - 320
     - c
@@ -75,10 +75,10 @@ segments:
     - c
     - publishEarlyHooks
     - '@source: src/bof3/boss/publishEarlyHooks.c'
-    - '@behavior: Overlay early battle-hook installer. It materializes three entrypoint addresses with lui/addiu pairs and stores them through lui bases into the shared battle hook slots: the mode-transition handler stateFlagModeSwitch into 0x801463A4, the inert handler noopHandler7 into 0x801463A8 and the zero-result accessor zeroResult into 0x801463AC, then returns without reading any state. The later installer at 0x800C1A88 overwrites the same three slots with the 0x26 mode-transition handler and the closing handlers of this overlay; no jal in this payload reaches this function, so the main program calls it through its overlay entry point'
+    - '@behavior: Overlay early battle-hook installer. It materializes three entrypoint addresses with lui/addiu pairs and stores them through lui bases into the shared battle hook slots: the mode-transition handler stateFlagModeSwitch into 0x801463A4, the inert handler noopHandler7 into 0x801463A8 and the zero-result accessor noopStub into 0x801463AC, then returns without reading any state. The later installer at 0x800C1A88 overwrites the same three slots with the 0x26 mode-transition handler and the closing handlers of this overlay; no jal in this payload reaches this function, so the main program calls it through its overlay entry point'
   - - 556
     - c
-    - zeroResult
+    - noopStub
   - - 564
     - c
     - stateFlagModeSwitch
@@ -91,16 +91,16 @@ segments:
     - c
     - publishLateHooks
     - '@source: src/bof3/boss/publishLateHooks.c'
-    - '@behavior: Publishes this overlay late-phase handler trio into the shared battle hook slots: func_800C1AC8 (mode-transition handler: tests the 0x2 bit of D_80146328 and, while it is set, stores 0x26 into D_80146875 and calls func_801DDED8, and otherwise calls func_801DDF00) into 0x801463A4, the inert handler noopHandler43 into 0x801463A8 and the zero-result accessor zeroResult12 into 0x801463AC'
+    - '@behavior: Publishes this overlay late-phase handler trio into the shared battle hook slots: func_800C1AC8 (mode-transition handler: tests the 0x2 bit of D_80146328 and, while it is set, stores 0x26 into D_80146875 and calls func_801DDED8, and otherwise calls func_801DDF00) into 0x801463A4, the inert handler noopHandler8 into 0x801463A8 and the zero-result accessor noopStub2 into 0x801463AC'
   - - 704
     - c
-    - zeroResult12
+    - noopStub2
   - - 712
     - asm
     - func_800C1AC8
   - - 788
     - c
-    - noopHandler43
+    - noopHandler8
   - - 796
     - textbin
     - stateHandlerPointerTable

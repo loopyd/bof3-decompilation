@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 20
     - asm
-    - func_801EEC14
+    - dispatchActiveRecordRender
   - - 284
     - c
     - statePoseDirectionSetting
@@ -38,7 +38,7 @@ segments:
     - '@behavior: Clears bytes 0 to 2 of all 64 records of the 0x78-byte pool at 0x801F00A0, seeds work words 0x0C and 0x10, projects work words 0x34 and 0x38 from the shared pair at 0x80149308 and 0x8014930C and stores the direction back into word 0x0C, claims seven action slots publishing the work pointer, copies 16 halfwords with bit 15 set, sets byte 0x80145988 to 1, invokes helper 0x8015D71C with 0x100 and advances work byte 1.'
   - - 792
     - asm
-    - func_801EEF18
+    - forwardBattleIdleFlag
   - - 888
     - c
     - callStateTable0048
@@ -54,34 +54,34 @@ segments:
     - '@source: src/bof3/bmagic/copyTripletOffsetPair.c'
   - - 1316
     - asm
-    - func_801EF124
+    - stateSpawnRecordAdvance
   - - 1616
     - c
-    - incrementWorkByteAdvance
-    - '@source: src/bof3/bmagic/incrementWorkByteAdvance.c'
+    - stateCounterLimitAdvance
+    - '@source: src/bof3/bmagic/stateCounterLimitAdvance2.c'
   - - 1696
     - asm
-    - func_801EF2A0
+    - checkCountdownGlobalStep
   - - 1776
     - asm
     - renderProjectRecordPosition
   - - 1952
     - asm
-    - func_801EF3A0
+    - renderChainedQuadStrip
   - - 3200
     - c
     - callStateTable0074
     - '@source: src/bof3/bmagic/magic10503DispatchTables.c'
   - - 3268
     - asm
-    - func_801EF8C4
+    - callStateByte2Service
   - - 3376
     - asm
-    - func_801EF930
+    - stateSeedRenderBlock
   - - 3944
     - c
-    - stateSampleWordsBelow
-    - '@source: src/bof3/bmagic/stateSampleWordsBelow.c'
+    - stateAccumulatePhasePosition
+    - '@source: src/bof3/bmagic/stateAccumulatePhasePosition.c'
     - '@behavior: Advances work byte 0xA, accumulates the two rotator samples into position words 0x34 and 0x38, subtracts 8 from halfword 0x3E, then decrements global work byte 0xB and clears work bytes 0, 1 and 2 when the readiness helper reports ready or halfword 0x3E falls below word 0x14.'
   - - 4236
     - c

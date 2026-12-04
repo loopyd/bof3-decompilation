@@ -27,10 +27,10 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - selectWeightedWorkRecord
   - - 300
     - c
-    - callOverlayEntry1
+    - invokeHelper
     - func_801F2D2C
   - - 332
     - rodata

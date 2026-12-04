@@ -8,17 +8,18 @@ splat = "config/targets/emi/bmagic/magic013/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/incrementByteUnderTwo.c",
+    "src/bof3/bmagic/stateIncrementHandlerIndex5.c",
     "src/bof3/bmagic/runEachOccupiedStep.c",
-    "src/bof3/bmagic/raiseFlag4WhenZero.c",
+    "src/bof3/bmagic/stateRaiseFlagInvoke3.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/renderSixteenAlternatingZ.c",
+    "src/bof3/support/bmagic_magic013_03_symbols.c",
+    "src/bof3/bmagic/renderRadialTranslucentQuads.c",
     "src/bof3/support/magic013_03_psyq.c",
     "src/bof3/bmagic/magic01303DispatchTables.c",
-    "src/bof3/bmagic/addByteReachTen.c",
+    "src/bof3/bmagic/stateSubstepRampAdvance.c",
     "src/bof3/bmagic/callHandlerDrawPop.c",
-    "src/bof3/bmagic/reserveFirstFreeFlag.c",
+    "src/bof3/bmagic/resourceClaimFreeRecord.c",
     "src/bof3/bmagic/checkHalvedRotatorRand.c",
     "src/bof3/bmagic/projectInstallTransformAngle.c",
     "src/bof3/bmagic/projectInstallTransformAxis.c",

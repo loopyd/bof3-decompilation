@@ -7,7 +7,7 @@
 /* @source 0x8017A954 */
 extern void func_8017A954(u32 arg0);
 /* @source 0x8014E5A0 */
-extern void func_8014E5A0(u8 arg0, u8 arg1);
+extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind data */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
 /* @source 0x8014598C @kind bss */
@@ -20,7 +20,7 @@ extern u8* g_PrimCursor;
  *           writes the three corners as the six halfwords at offsets 0x08,
  *           0x0A, 0x0C, 0x0E, 0x10 and 0x12 and the three tint bytes at
  *           offsets 0x04, 0x05 and 0x06, then appends the primitive through
- *           func_8014E5A0 with class 2 and size 0x14. Takes the three corners,
+ *           appendRenderPrim with class 2 and size 0x14. Takes the three corners,
  *           the r/g/b tint and the semi-transparency flag by value and returns
  *           nothing; the 0x48-byte frame keeps ra at 0x44 and spills the two
  *           corners that arrive in the second and third argument registers.
@@ -65,5 +65,5 @@ void renderTransFlatTriangle(
   *(u8*)(prim + 4) = color0;
   *(u8*)(prim + 5) = color1;
   *(u8*)(prim + 6) = color2;
-  func_8014E5A0(2u, 0x14u);
+  appendRenderPrim(2u, 0x14u);
 }

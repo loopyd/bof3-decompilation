@@ -15,7 +15,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
  * 0x800C35F8, so its base is entry 9 (0x800C2728), and the entries it can reach
  * inside the run are entries 9 through 15: 0x800C2728, 0x800C2888, 0x800C29E8,
  * 0x800C2B48, 0x800C2CD4, 0x800C2E74 and 0x800C2FFC. The Splat `textbin` row
- * T_800C35D4 places the words, so the run is only referenced here. The
+ * workStepHandlerTable places the words, so the run is only referenced here. The
  * neighbouring base 0x800C35EC (entry 6) belongs to the sibling dispatcher
  * callIndexedHandler31, which indexes the same run.
  */

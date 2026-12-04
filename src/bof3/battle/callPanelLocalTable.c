@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 /* Battle-end panel handler this shim selects: the overlay's next function at
  * 0x801EFE5C, which drives the panel through renderPanelFrame,
- * func_801EF928 and the overlay's 0x801EEC40 string run. Still an
+ * queryBattlerStatValue and the overlay's 0x801EEC40 string run. Still an
  * address-anchored asm function, so it is declared here rather than renamed. */
-extern void func_801EFE5C(void);
+extern void renderBattlerParameterPanel(void);
 
 /* @source 0x801EFE10
  * @behavior Battle-end panel state dispatch through a local handler table:
@@ -11,7 +11,7 @@ extern void func_801EFE5C(void);
  *   PanelTask state field of include/panel/task.h, the same byte
  *   advanceTaskState increments), scales it by four and
  *   calls the entry at that index of the two-word table built on the stack,
- *   with no arguments. Only entry 0 is seeded (with func_801EFE5C); the index
+ *   with no arguments. Only entry 0 is seeded (with renderBattlerParameterPanel); the index
  *   is not bounded, exactly as in the original. The 0x20-byte frame holds the
  *   table at 0x10($sp) and $ra at 0x18($sp), and the selected handler's $v0 is
  *   left in place by the epilogue, so this shim's result is whatever that
@@ -23,6 +23,6 @@ extern void func_801EFE5C(void);
 void callPanelLocalTable(void) {
   void (*table[2])(void);
 
-  table[0] = func_801EFE5C;
+  table[0] = renderBattlerParameterPanel;
   table[((u8 *)panelTaskRoot)[3]]();
 }

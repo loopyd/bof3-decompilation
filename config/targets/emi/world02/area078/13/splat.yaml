@@ -30,10 +30,10 @@ segments:
     - func_801F2C04
   - - 104
     - c
-    - noopOverlayHandler16
+    - noopHandler
   - - 112
     - c
-    - noopOverlayHandler17
+    - noopHandler2
   - - 120
     - c
     - stateStatusProgress2Gate

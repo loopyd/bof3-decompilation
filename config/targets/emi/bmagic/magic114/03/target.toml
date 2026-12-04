@@ -8,23 +8,24 @@ splat = "config/targets/emi/bmagic/magic114/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/incrementByteClear.c",
+    "src/bof3/bmagic/incrementCounterAdvanceClear.c",
     "src/bof3/bmagic/incrementAdvanceClear.c",
-    "src/bof3/bmagic/decrementWorkZero.c",
+    "src/bof3/bmagic/stateCountdownOffsetInvoke.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic114_03_symbols.c",
     "src/bof3/bmagic/renderGouraudQuadOffsets.c",
     "src/bof3/bmagic/stateAxisQuarterTurn.c",
-    "src/bof3/bmagic/renderEightScaledEndpoint.c",
+    "src/bof3/bmagic/renderEdgeTriangleRing.c",
     "src/bof3/bmagic/call801ReadyOtherwise.c",
     "src/bof3/bmagic/stateHeaderSelectParity.c",
     "src/bof3/bmagic/decrementWorkAdvanceWork.c",
     "src/bof3/bmagic/decrementOffsetChannelRearm.c",
     "src/bof3/bmagic/callHandlerSet.c",
-    "src/bof3/bmagic/decrementZeroOtherwise.c",
+    "src/bof3/bmagic/stateCountdownRedrawTile.c",
     "src/bof3/bmagic/callDispatchPublish.c",
     "src/bof3/support/magic114_03_psyq.c",
     "src/bof3/bmagic/magic11403DispatchTables.c",
-    "src/bof3/bmagic/decrementByteSetZero.c",
+    "src/bof3/bmagic/stateCountdownAdvanceReload.c",
 ]
 psyq_source = "src/bof3/support/magic114_03_psyq.c"

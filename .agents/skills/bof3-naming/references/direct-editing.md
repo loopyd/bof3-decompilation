@@ -55,6 +55,24 @@ that breaks the [name schema](naming-style.md), a composed-map collision, a
 `config/targets/shared/symbols.txt` claim, or a consumer outside the owning
 target. Fan-out is a parent decision, not a rename.
 
+A reference row needs a proven supplier. Equal overlay addresses, lexical callers
+and successful links do not establish which module is loaded. Foreign propagation
+requires identical complete reviewed carve bytes in an explicitly selected consumer,
+or a reviewed
+executable supplier with no other payload covering the address. An external overlay
+reference without residency evidence is refused as `foreign-ownership`; a conflicting
+foreign map is refused as `foreign-conflict`. Keep the raw reference when ownership
+is unresolved.
+
+Inspect `foreign`, `inserts` and the complete `edits` list in the dry run.
+`refused_foreign` lists blocked consumers separately; those paths are not planned
+edits. A foreign target with its own Splat boundary must join an explicit rename
+group so its label cannot be left behind. Widening
+`--max-files N --max-targets N` changes only the transaction size limit, never the
+ownership requirement. These options apply to single and `--with` renames; batch
+commands keep the default limits. Once the supplier is proven, migrate its consumers
+together without introducing alternate spellings.
+
 `--apply` holds the writer lease and proves the rename by measuring the source
 before and after: an exact body stays exact, a partial keeps its own score. A
 refused proof restores the previous spelling and names the selector. A rejected

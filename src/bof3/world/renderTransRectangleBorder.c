@@ -18,7 +18,7 @@ extern u16 D_80033A08[];
  *           sides of the rectangle. The trailing byte selects the texture-page
  *           draw mode of the first line, 7 when it is set and 6 when it is
  *           clear, and the opposite mode for the second line; each 0x18-byte
- *           packet is queued through func_8014E5A0(2, 0x18).
+ *           packet is queued through appendRenderPrim(2, 0x18).
  * @status exact
  * @match 100.00
  * @residual none
@@ -54,7 +54,7 @@ void renderTransRectangleBorder(u16 x, u16 y, u16 w, u16 h, u8 mode) {
   line->g0 = g;
   line->b0 = b;
   SetSemiTrans(line, 1);
-  func_8014E5A0(2, 0x18);
+  appendRenderPrim(2, 0x18);
 
   if (mode != 0) {
     submitTpageDrawMode(6, 2);
@@ -73,5 +73,5 @@ void renderTransRectangleBorder(u16 x, u16 y, u16 w, u16 h, u8 mode) {
   line->g0 = g;
   line->b0 = b;
   SetSemiTrans(line, 1);
-  func_8014E5A0(2, 0x18);
+  appendRenderPrim(2, 0x18);
 }

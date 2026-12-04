@@ -8,16 +8,17 @@ splat = "config/targets/emi/bmagic/magic045/00/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/raiseFlag4IfZero.c",
+    "src/bof3/bmagic/stateRaiseFlagInvoke5.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/decrementGlobalCall2.c",
-    "src/bof3/bmagic/dispatchWorkByte1Seeded.c",
+    "src/bof3/support/bmagic_magic045_00_symbols.c",
+    "src/bof3/bmagic/decrementGlobalStateFlush4.c",
+    "src/bof3/bmagic/dispatchLocalHandlers2.c",
     "src/bof3/bmagic/publishDispatchService.c",
     "src/bof3/bmagic/stateObjectBattleRecord.c",
     "src/bof3/bmagic/copyQueuedDistanceIs.c",
     "src/bof3/bmagic/workAngleAccumulateInto.c",
-    "src/bof3/bmagic/decrementGlobalCall3.c",
+    "src/bof3/bmagic/decrementGlobalStateFlush22.c",
     "src/bof3/support/magic045_00_psyq.c",
     "src/bof3/bmagic/magic04500DispatchTables.c",
 ]

@@ -2,7 +2,7 @@
 
 /* @source 0x801D60B0
  * @behavior shop phase step: emits the shop panel strip through the panel strip
- *           emitter drawShopPanelFrame with the panel x constant 0x14, the
+ *           emitter renderPanelStrip with the panel x constant 0x14, the
  *           phase-relative second argument (0x12 - phaseTimer * 20) masked with
  *           0xFFFE, the height constant 0x118, the constant 0x13 and the
  *           main-RAM CLUT-bank byte D_80144952 as the fifth argument. It then
@@ -23,7 +23,7 @@ void advancePanelStripStep(void) {
    * the strip-coordinate load, the advance load and the advance store
    * (lui+addiu / lbu / sb through one callee-saved register). */
   timer = &phaseTimer;
-  drawShopPanelFrame(0x14, (0x12 - *timer * 20) & 0xFFFE, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, (0x12 - *timer * 20) & 0xFFFE, 0x118, 0x13, D_80144952);
   next = *timer + 1;
   *timer = next;
   if (next == 5) {

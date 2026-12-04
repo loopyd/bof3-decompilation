@@ -148,7 +148,7 @@ extern u8 D_801490D8[];
 /* @source 0x801490E4 @kind unknown */
 extern u8 D_801490E4[];
 /* @source 0x801492D8 @kind unknown — rotation seed handed to `RotMatrix` by
- * appendTransformedG4Panel. Declared as a named object so the address is
+ * renderAnchorQuadPanel. Declared as a named object so the address is
  * expanded through the shared map symbol, as the original does. */
 extern SVECTOR D_801492D8;
 /* @source 0x8014930A @kind unknown */
@@ -184,8 +184,8 @@ void func_8014D290(void);
 void func_8014D4E0(void);
 void func_8014D6B8(u32 flag);
 u8   func_8014D978(void);
-void func_8014DD3C(s32 arg0);
-void func_8014E5A0(u8 arg0, u8 arg1);
+void applyMainLookupRecord(s32 arg0);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 s32  func_80166CB0(s16 arg0, s16 arg1);
 void func_80150224(s32 arg0);
@@ -202,20 +202,20 @@ s16  func_8015477C(s32 arg0, s32 arg1);
 /* @source 0x8019A194 */
 u8   queryWorldSlotIndex(void);
 
-void stateGateSelectMode(void);
-void seedScratchDefaults(void);
+void stateStatusResetGate(void);
+void stateSeedWorkDefaults(void);
 void dispatchState02(void);
 void advanceScratchHeightState02(void);
 void advanceState02Step(void);
 void retreatScratchHeightState02(void);
 void dispatchState03(void);
-void resetScratchHeightState03(void);
+void stateArmGatedDraw(void);
 void lowerScratchHeightState03(void);
 void holdScratchHeightState03(void);
 void liftScratchHeightState03(void);
 void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2);
 void drawMaskedMarkerLayers(s16 arg0, s16 arg1);
-void appendTransformedG4Panel(s16 arg0, s16 arg1);
+void renderAnchorQuadPanel(s16 arg0, s16 arg1);
 void emitMarkerSpritePair(s16 arg0, s16 arg1);
 void dispatchScratchModeSelect(void);
 void dispatchGridMode(void);

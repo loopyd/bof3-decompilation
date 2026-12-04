@@ -9,7 +9,7 @@ typedef void (*Boss02316Handler)(void);
  * 0x800AC934; the third returns a zero result, which the void slot type drops. */
 void func_800C19C4(void);
 void stateOwnerRecordHeads(void);
-s32  zeroResult13(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4 and 0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -43,5 +43,5 @@ extern Boss02316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 void publishBattleHooks19(void) {
   D_801463A4 = func_800C19C4;
   D_801463A8 = stateOwnerRecordHeads;
-  D_801463AC = (Boss02316Handler)zeroResult13;
+  D_801463AC = (Boss02316Handler)noopStub;
 }

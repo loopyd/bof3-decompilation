@@ -14,7 +14,7 @@ extern u8* scratchWorkPointerAt1; /* @source 0x1F800044 @kind data */
  * argument with andi 0x4, andi 0x2 and andi 0x1 into the shifts 5, 6 and 7, so
  * its three roles are block base, signed halfword and channel mask rather than
  * a count. */
-void func_801F46EC(u8* block, s16 value, s32 channel_mask);
+void renderTranslucentSectorFan(u8* block, s16 value, s32 channel_mask);
 
 /* @source 0x801F3910
  * @behavior Overlay progress step handler, entry 2 of the handler row based at
@@ -85,7 +85,7 @@ void callBlockTickCountdown(void) {
   u8* work;
 
   work = scratchWorkPointerAt1;
-  func_801F46EC(work + 0x64, *(s16*)(work + 0x2E), 6);
+  renderTranslucentSectorFan(work + 0x64, *(s16*)(work + 0x2E), 6);
   if (--scratchWorkPointerAt1[9] == 0) {
     scratchWorkPointerAt1[9] = 0x20;
     scratchWorkPointerAt1[1]++;

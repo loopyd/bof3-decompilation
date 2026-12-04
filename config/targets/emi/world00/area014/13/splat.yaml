@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - invokeZeroArgShared
+    - callResetSelectorInitial
   - - 36
     - textbin
     - D_801F2C24

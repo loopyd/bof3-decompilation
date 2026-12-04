@@ -13,11 +13,11 @@ sources = [
     "src/bof3/world/dispatchWorkByte4Handler.c",
 ]
 support_sources = [
-    "src/bof3/world/stateCounterResetTwo.c",
+    "src/bof3/world/stateClearCounter4.c",
     "src/bof3/world/selectSequenceFrameParity.c",
     "src/bof3/world/stateStoreByte1F.c",
-    "src/bof3/world/stateRetreatCounter20.c",
-    "src/bof3/world/stateCounterAdvance14.c",
+    "src/bof3/world/retreatCounter22.c",
+    "src/bof3/world/advanceCounter22.c",
     "src/bof3/world/stateStatusOr65Gate.c",
     "src/bof3/support/area015_13_psyq.c",
 ]

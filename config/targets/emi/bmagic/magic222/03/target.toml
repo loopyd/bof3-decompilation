@@ -8,26 +8,27 @@ splat = "config/targets/emi/bmagic/magic222/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/dispatchWorkByte1Handler5.c",
+    "src/bof3/bmagic/dispatchWorkStep43.c",
     "src/bof3/bmagic/callDrawTransformedPop.c",
     "src/bof3/bmagic/incrementProjectPairAngle.c",
     "src/bof3/bmagic/renderMirroredRibbonInner.c",
-    "src/bof3/bmagic/stateScaleFifteenAngle.c",
-    "src/bof3/bmagic/decrementWorkByteAdvance.c",
-    "src/bof3/bmagic/decrementByteRearmZero.c",
+    "src/bof3/bmagic/stateSeedRandomScale2.c",
+    "src/bof3/bmagic/stateCountdownAdvance7.c",
+    "src/bof3/bmagic/stateCountdownRearmAdvance2.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic222_03_symbols.c",
     "src/bof3/support/magic222_03_psyq.c",
-    "src/bof3/bmagic/workGlobalInvokeZero.c",
+    "src/bof3/bmagic/stateCountdownRadiusGlobal.c",
     "src/bof3/bmagic/magic22203DispatchTables.c",
     "src/bof3/bmagic/workAdvanceAt102.c",
-    "src/bof3/bmagic/incrementAdvanceWord6.c",
-    "src/bof3/bmagic/workByteDecrementZero.c",
-    "src/bof3/bmagic/decrementWorkByte9Copy.c",
+    "src/bof3/bmagic/incrementPairReachLimit5.c",
+    "src/bof3/bmagic/stateCountdownRadiusAdvance.c",
+    "src/bof3/bmagic/stateCountdownCopyTriplet.c",
     "src/bof3/bmagic/decrementClearTintTriplet.c",
     "src/bof3/bmagic/stepLowBitSeed.c",
     "src/bof3/bmagic/callDrawTwiceActive.c",
-    "src/bof3/bmagic/stateHalfwordRaiseRearm.c",
-    "src/bof3/bmagic/decrementInvokeHelperZero2.c",
+    "src/bof3/bmagic/stateRaiseFlagRearm.c",
+    "src/bof3/bmagic/stateCountdownGlobalStep11.c",
 ]
 psyq_source = "src/bof3/support/magic222_03_psyq.c"

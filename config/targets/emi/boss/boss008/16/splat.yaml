@@ -45,14 +45,14 @@ segments:
     - '@behavior: Overlay step dispatcher and the handler this overlay work state machine reaches at index 4 of the fifteen-word byte-2 run based at 0x800C2690: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 3, scales it by four and calls the matching entry of this payload handler run based at 0x800C26A8 with no arguments, discarding any result, and does not bound the index before the scaled table load.'
   - - 296
     - c
-    - callWorkByte4State
-    - '@source: src/bof3/boss/callWorkByte4State.c'
+    - callWorkStateStep
+    - '@source: src/bof3/boss/callWorkStateStep.c'
     - '@behavior: Step dispatcher of this overlay that indexes the handler run based at 0x800C26B0 with work record byte 4: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 4, scales it by four and calls the matching entry of the run with no arguments, and does not bound the index before the scaled table load. The only in-image word that names it is 0x800C26A8, index 0 of the nine-word run callStateTable26Boss indexes with work byte 3.'
   - - 364
     - c
     - stateScaleThresholdQueue
     - '@source: src/bof3/boss/stateScaleThresholdQueue.c'
-    - '@behavior: Entry 0 of the nine-word handler run based at 0x800C26B0, which callWorkByte4State indexes with work record byte 4, and the only in-image word that names this function. It seeds two bytes of the work record published at the scratchpad pointer cell 0x1F800044: byte 9, which the ring renderer at 0x800C236C takes as its scale, and byte 0x0A, the threshold the next entry of that run compares byte 9 against and halves each time the two meet. Both take 0x40. It then plays sound cue 0x601 through func_8015DF18 and increments work byte 4, which hands the record to entry 1 of the same run at 0x800C19C0. The body re-reads the pointer cell for the second byte store and once more after the call.'
+    - '@behavior: Entry 0 of the nine-word handler run based at 0x800C26B0, which callWorkStateStep indexes with work record byte 4, and the only in-image word that names this function. It seeds two bytes of the work record published at the scratchpad pointer cell 0x1F800044: byte 9, which the ring renderer at 0x800C236C takes as its scale, and byte 0x0A, the threshold the next entry of that run compares byte 9 against and halves each time the two meet. Both take 0x40. It then plays sound cue 0x601 through func_8015DF18 and increments work byte 4, which hands the record to entry 1 of the same run at 0x800C19C0. The body re-reads the pointer cell for the second byte store and once more after the call.'
   - - 448
     - asm
     - func_800C19C0
@@ -66,22 +66,22 @@ segments:
     - '@behavior: Per-frame handler of this overlay work state machine, entry 11 of the fifteen-word run based at 0x800C2690 that callStateTable2690Boss indexes with work byte 2: runs the overlay ring renderer at 0x800C236C with work byte 9 as its scale, subtracts 4 from that byte and 0x2000 from each of the words at 0x40 and 0x44, clamping a word that is not positive to 0; once work byte 9 reaches 0 it clears work byte 0x48, applies main lookup record 0x83, requests resource 0, runs the shared accumulation pass at 0x801E54EC, clears bit 0x40 of work byte 0, stores 6 into work byte 1 and 4 into work byte 2, which hand the record to this overlay byte-2 dispatcher 0x800C18A0 and its handler 0x800C18E4, and advances work byte 3 to 1 while clearing work byte 4.'
   - - 1128
     - c
-    - invokeHelperOverlay
+    - invokeSharedHelper
   - - 1160
     - c
-    - callIndexedTable26c0
+    - callIndexedStepHandler
   - - 1216
     - c
-    - noopHandler27
+    - noopHandler
   - - 1224
     - c
-    - noopHandler28
+    - noopHandler2
   - - 1232
     - c
-    - noopHandler29
+    - noopHandler3
   - - 1240
     - c
-    - callByte1Table26cc
+    - callStepHandlerTable
     - '@source: src/bof3/boss/boss00816DispatchTables.c'
   - - 1308
     - c
@@ -93,13 +93,13 @@ segments:
     - callIndexedTable26fc
   - - 1452
     - c
-    - noopHandler30
+    - noopHandler4
   - - 1460
     - c
-    - noopHandler31
+    - noopHandler5
   - - 1468
     - c
-    - noopHandler32
+    - noopHandler6
   - - 1476
     - c
     - callStateTable2708Boss
@@ -114,13 +114,13 @@ segments:
     - callIndexedHandler3
   - - 1688
     - c
-    - noopHandler33
+    - noopHandler7
   - - 1696
     - c
     - noopHandler8
   - - 1704
     - c
-    - noopHandler34
+    - noopHandler9
   - - 1712
     - c
     - callStateTable2744Boss
@@ -147,7 +147,7 @@ segments:
     - publishBattleHooks14
   - - 2004
     - c
-    - zeroResult4
+    - noopStub
   - - 2012
     - c
     - initModeProgress11
@@ -155,19 +155,19 @@ segments:
     - '@behavior: Battle-flag state switch this overlay publishes into the shared battle-hook slot 0x801463A4: loads the shared battle flag byte 0x80146328 once and tests bit 0x2, and while the bit is set stores 0x11 into the shared scenario progress byte 0x80146864 and calls func_801DDED8, and otherwise calls func_801DDF00.'
   - - 2088
     - c
-    - setupOwnerCopyHalfword
-    - '@source: src/bof3/boss/setupOwnerCopyHalfword.c'
+    - setupOwnerRecordCopy
+    - '@source: src/bof3/boss/setupOwnerRecordCopy.c'
     - '@behavior: Battle setup hook this overlay publishes into the shared battle-hook slot 0x801463A8: clears the 0x40 flag of owner record 0, publishes that record base into the scratchpad work-record cursor 0x1F800044, applies main lookup record 0x83 and requests resource 0, then copies the adjacent halfword pair 0x801EB688/0x801EB68A into the published record at +0x58 and +0x5A.'
   - - 2184
     - c
     - publishBattleHooks5
   - - 2240
     - c
-    - zeroResult19
+    - noopStub2
   - - 2248
     - c
-    - setupModeSecondTuple
-    - '@source: src/bof3/boss/setupModeSecondTuple.c'
+    - initModeProgress20
+    - '@source: src/bof3/boss/initModeProgress20.c'
     - '@behavior: Battle-flag state switch of this overlay and first member of the second hook trio its installer publishBattleHooks5 writes into the shared battle-hook slot 0x801463A4: loads the shared battle flag byte 0x80146328 once and tests bit 0x2, and while the bit is set stores 0x20 into the shared scenario progress byte 0x80146864 and calls initModeTuple510, and otherwise calls initModeTuple520.'
   - - 2324
     - asm
@@ -177,7 +177,7 @@ segments:
     - publishBattleHooksMode30
   - - 2492
     - c
-    - zeroResult3
+    - noopStub3
   - - 2500
     - c
     - initModeProgress30
@@ -185,15 +185,15 @@ segments:
     - '@behavior: Battle-flag state switch of this overlay and first member of the third hook trio its installer publishBattleHooksMode30 writes into the shared battle-hook slot 0x801463A4: loads the shared battle flag byte 0x80146328 once and tests bit 0x2, and while the bit is set stores 0x30 into the shared scenario progress byte 0x80146864 and calls initModeTuple510, and otherwise calls initModeTuple520.'
   - - 2576
     - c
-    - setupOwnerTwoHalfword
-    - '@source: src/bof3/boss/setupOwnerTwoHalfword.c'
+    - setupOwner2RecordCopy
+    - '@source: src/bof3/boss/setupOwner2RecordCopy.c'
     - '@behavior: Battle setup hook of this overlay for owner record 2, installed into the shared battle hook slot 0x801463A8 by the exact installer publishBattleHooksMode30: clears the 0x40 flag of owner record 2 through func_800AC844, looks the same record up through func_800AC754 and publishes it into the scratchpad work-record cursor 0x1F800044, applies main lookup record 0x83 through func_8014DD3C, marks the published record by storing 1 into its byte 0x2A, requests resource 0 through func_8014D6B8, and then copies the adjacent halfword pair D_801EB688/D_801EB68A into that record at 0x58 and 0x5A.'
   - - 2688
     - c
     - publishBattleHooks4
   - - 2744
     - c
-    - zeroResult6
+    - noopStub4
   - - 2752
     - c
     - initModeProgress44
@@ -201,8 +201,8 @@ segments:
     - '@behavior: Battle-flag state switch of this overlay and first member of the fourth hook trio its installer publishBattleHooks4 writes into shared battle-hook slot 0x801463A4: loads the shared battle flag byte 0x80146328 once and tests bit 0x2, and while the bit is set stores 0x44 into the shared scenario progress byte 0x80146864 and calls initModeTuple510, and otherwise calls initModeTuple520.'
   - - 2828
     - c
-    - setupOwnerThreeHalfword
-    - '@source: src/bof3/boss/setupOwnerThreeHalfword.c'
+    - setupOwner3RecordCopy
+    - '@source: src/bof3/boss/setupOwner3RecordCopy.c'
     - '@behavior: Battle setup hook of this overlay and second member of the fourth hook trio its installer publishBattleHooks4 writes into shared battle-hook slot 0x801463A8: clears the 0x40 flag of owner record 3 through func_800AC844, publishes the record func_800AC754 returns for the same owner id into the scratchpad work-record cursor 0x1F800044, applies main lookup record 0x83 through func_8014DD3C, requests resource 0 through func_8014D6B8, and then copies the adjacent halfword pair D_801EB688/D_801EB68A into that published record at +0x58 and +0x5A.'
   - - 2924
     - asm

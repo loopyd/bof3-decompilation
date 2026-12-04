@@ -190,8 +190,8 @@ segments:
     - '@behavior: decrements the shared 32-bit work counter at 0x80146954 by 0x800'
   - - 6264
     - c
-    - audioSelectionEffectOne
-    - '@source: src/bof3/world/audioSelectionEffectOne.c'
+    - audioStopSelectionEffect
+    - '@source: src/bof3/world/audioStopSelectionEffect4.c'
     - '@behavior: stops the selection-specific frontend effect pair (group 0, id 1) through the executable-side helper at 0x8015D404 and returns'
   - - 6300
     - asm
@@ -203,8 +203,8 @@ segments:
     - '@behavior: clears bit 0 of the byte at offset 0x74 of the work record published at 0x80146884 and, when the party byte of local work record 0 at 0x80145F09 holds 6, runs the shared front-end startup helper 0x8015C088, clears the shared scenario progress byte 0x80146864 with the shared state bytes 0x80146865 to 0x80146867 and then requests primary state 4 with substate 0 through 0x80146874 and 0x80146875'
   - - 6588
     - c
-    - queueSharedUiX
-    - '@source: src/bof3/world/queueSharedUiX.c'
+    - queueSharedUiCell
+    - '@source: src/bof3/world/queueSharedUiCell.c'
     - '@behavior: queues the shared UI element at (0x25, 0xB) with size 0 through the shared marker queue func_801A4BC0'
   - - 6628
     - c

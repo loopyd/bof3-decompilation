@@ -24,14 +24,14 @@ extern void (*D_801F24FC[])(void); /* @source 0x801F24FC @kind data */
  * rotation triplet third element set to a 0x400 quarter turn when work byte 0x08
  * has bit 0 set. It is lifted beside this caller, so the declaration carries its
  * evidenced name instead of a raw boundary spelling. */
-void projectInstallQuarterTurn(
+void projectTransformQuarterTurn(
     void);
 
 /* Tinted four-layer quad ribbon of this overlay: it seeds the scratchpad band
  * block from work bytes 0x0A and 0x0B and its three arguments, then walks
  * seventeen passes that each project and link four translucent Gouraud quads
  * with RotTransPers4. Each call here passes its own three constant arguments. */
-void renderSeventeenSlicesThirteen(
+void renderTintedQuadRibbon(
     s32 arg0, u16 arg1, s32 arg2);
 
 /* @source 0x801F10E8
@@ -46,7 +46,7 @@ void renderSeventeenSlicesThirteen(
  *           run: the work-object transform installer of this overlay pushes the
  *           GTE matrix stack and installs the object transform, then work byte
  *           0xB is raised by four through its own cell read and
- *           renderSeventeenSlicesThirteen
+ *           renderTintedQuadRibbon
  *           draws the seventeen-pass four-layer quad ribbon, the byte is raised
  *           by four again through
  *           another cell read before the second draw, lowered by eight through a
@@ -73,16 +73,16 @@ void callTintedTriplePop(
   func_800AF764();
   gate = g_battle_work;
   if (gate[2] != 0 && gate[0] != 0) {
-    projectInstallQuarterTurn();
-    renderSeventeenSlicesThirteen(
+    projectTransformQuarterTurn();
+    renderTintedQuadRibbon(
         0x20, 0x20, 0x7);
     first_tint = g_battle_work;
     first_tint[0xB] += 4;
-    renderSeventeenSlicesThirteen(
+    renderTintedQuadRibbon(
         0x10, 0x40, 0xF);
     second_tint = g_battle_work;
     second_tint[0xB] += 4;
-    renderSeventeenSlicesThirteen(
+    renderTintedQuadRibbon(
         0x10, 0x60, 0x1F);
     final_tint = g_battle_work;
     final_tint[0xB] -= 8;

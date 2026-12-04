@@ -46,8 +46,8 @@ s32 GetGraphType(void);
 /* @source 0x801EFA78
  * @behavior Translucent Gouraud quad-ring emitter of this overlay step group,
  *           the narrower and coarser companion of the one at 0x801EF74C. The
- *           step handler func_801EEF74 calls it between the work-record
- *           transform it installs through func_801EF69C and its PopMatrix, so
+ *           step handler dispatchDrawStage calls it between the work-record
+ *           transform it installs through renderWorkObjectMatrix and its PopMatrix, so
  *           the ring is drawn under that matrix. It first scales a tint
  *           halfword into the cell 0x1F800004 from the work object byte at
  *           0x0A times six, then seeds two radius halfwords from the work

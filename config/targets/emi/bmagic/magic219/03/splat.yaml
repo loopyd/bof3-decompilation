@@ -44,7 +44,7 @@ segments:
     - '@behavior: Counts down scratchpad work byte 0x9 and, at zero, invokes the main-executable helper at 0x8015D71C with selector 0x101, raises battler flag 0x10 on the shared target byte at 0x80146384 through func_800A9610 and increments work byte 0x1.'
   - - 964
     - asm
-    - func_801EEFC4
+    - forwardBattleIdleFlag
   - - 1060
     - c
     - callStateTablefa00
@@ -65,8 +65,8 @@ segments:
     - func_801EF530
   - - 2524
     - c
-    - decrementWorkByteCount
-    - '@source: src/bof3/bmagic/decrementWorkByteCount.c'
+    - stateDecrementCountdownClear
+    - '@source: src/bof3/bmagic/stateDecrementCountdownClear.c'
     - '@behavior: Calls the shared readiness helper, decrements work byte 0x0A while nonzero, counts down work byte 0x09 and, at zero, decrements byte 0x0B of the record at 0x801EB4E0 and clears work bytes 0x00-0x04.'
   - - 2660
     - c
@@ -78,12 +78,12 @@ segments:
     - func_801EF71C
   - - 3380
     - c
-    - reserveFirstFreeRecord
-    - '@source: src/bof3/bmagic/reserveFirstFreeRecord9.c'
+    - resourceReserveFreeRecord
+    - '@source: src/bof3/bmagic/resourceReserveFreeRecord13.c'
   - - 3480
     - c
-    - stateWorkThrough4
-    - '@source: src/bof3/bmagic/stateWorkThrough4.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead16.c'
   - - 3560
     - textbin
     - D_801EF9E8

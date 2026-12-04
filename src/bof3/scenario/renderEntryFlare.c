@@ -15,7 +15,7 @@
  * the primitive's three colour triples are written with the fixed bytes 0x28 at
  * 0x04/0x05/0x06, 0x6E at 0x0C/0x0D/0x0E and 0x64 at 0x14/0x15/0x16, the
  * primitive is marked semi-transparent and appended through
- * func_8014E5A0(object byte 0x29, 0x1C); the saved vector is written back to the
+ * appendRenderPrim(object byte 0x29, 0x1C); the saved vector is written back to the
  * object's words at 0x64/0x68/0x6C/0x70 last. Takes the flare radius plus the
  * temporary origin words and returns nothing.
  * @status exact
@@ -77,7 +77,7 @@ void renderEntryFlare(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
   prim->g2 = 0x64;
   prim->b2 = 0x64;
   SetSemiTrans(prim, 1);
-  func_8014E5A0(D_1F800044[0x29], 0x1C);
+  appendRenderPrim(D_1F800044[0x29], 0x1C);
   PopMatrix();
 
   *(VECTOR*)(D_1F800044 + 0x64) = origin;

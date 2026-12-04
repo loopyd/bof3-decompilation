@@ -49,20 +49,20 @@ segments:
     - '@behavior: Entry 3 of the work-byte-1 handler table 0x801F58DC that the overlay step dispatch 0x801F2C04 indexes with work byte 0x01: rebuilds the 0x800E4800 trail buffer through the overlay walk at 0x801F2F28, renders it through 0x801F3258, shrinks the trail size seed halfword at 0x800E4B3E - the element 0x1F of the size run the walk copies into every record, seeded with 0x60 by entry 0 at 0x801F2C48 - by 6, then decrements work-record byte 0x09 modulo 256 and, when it reads zero, advances work byte 0x01 by one without the 0x10 rearm entry 2 writes.'
   - - 648
     - c
-    - stateIncrementStateByte
+    - stateAdvanceDispatch
   - - 680
     - c
-    - stateIncrementStateByte2
+    - stateAdvanceDispatch2
   - - 712
     - c
-    - stateIncrementStateByte3
+    - stateAdvanceDispatch3
   - - 744
     - c
-    - stateIncrementStateByte4
+    - stateAdvanceDispatch4
   - - 776
     - c
-    - stateWorkReset
-    - '@source: src/bof3/world/stateWorkReset.c'
+    - callWorkReset
+    - '@source: src/bof3/world/callWorkReset12.c'
   - - 808
     - c
     - stateHeadingsAverageAngles
@@ -82,8 +82,8 @@ segments:
     - '@behavior: Eight-iteration translucent POLY_G3 fan emitter. Each iteration re-reads the primitive published at g_PrimCursor, stamps it through 0x8017A97C, marks it semi-transparent through SetSemiTrans with one, and writes the caller centre pair (two unsigned halfwords read through the first argument pointer) into the first vertex at +0x08 and +0x0A; the second vertex pair at +0x10 and +0x12 is that centre offset by the radius-scaled samples of the running phase, x through 0x801783C8 and y through 0x801782FC, each product with the signed halfword scale shifted right 12, and the third pair at +0x18 and +0x1A repeats it with the phase advanced by 0x100, so neighbouring triangles share a rim sample and the eight span 0x800 of the 0x1000 phase circle. The centre vertex carries the tint byte in all three channels and both arc vertices carry black. Each 0x1C-byte packet is appended through 0x8014E5A0 with allocation class 1; the body keeps a 0x30-byte frame and returns nothing.'
   - - 2916
     - c
-    - stateStatusResetGate2
-    - '@source: src/bof3/world/stateStatusResetGate2.c'
+    - stateStatusResetGate
+    - '@source: src/bof3/world/stateStatusResetGate7.c'
     - '@behavior: Reads the shared gate byte 0x801490C7 with a signed byte load and, when that byte is zero, writes 2 to the shared mode byte 0x801448EC before storing 0xFFFF into the shared status halfword 0x801490A8; the 0xFFFF store sits on both arms, so the status halfword is written on every path and the gate byte only decides the mode write. The body is a leaf with no frame and no call, and the 0xFFFF constant is materialised in the branch delay slot and again after the mode store.'
   - - 2968
     - asm
@@ -114,7 +114,7 @@ segments:
     - func_801F3EC4
   - - 4964
     - c
-    - stateSeedHalfwordGauges2
+    - stateSeedWorkDefaults
     - '@source: src/bof3/world/area08813_work_state.c'
   - - 4992
     - c
@@ -133,8 +133,8 @@ segments:
     - '@source: src/bof3/world/area08813DispatchTables.c'
   - - 5232
     - c
-    - stateHalfword2eArm2
-    - '@source: src/bof3/world/stateHalfword2eArm2.c'
+    - stateArmGatedRecord
+    - '@source: src/bof3/world/stateArmGatedRecord6.c'
   - - 5312
     - c
     - stateAdvanceHalfword2e3
@@ -155,8 +155,8 @@ segments:
     - '@source: src/bof3/world/callStateByte3Table61.c'
   - - 5684
     - c
-    - stateHalfword30Arm2
-    - '@source: src/bof3/world/stateHalfword30Arm2.c'
+    - stateArmGatedDraw
+    - '@source: src/bof3/world/stateArmGatedDraw5.c'
   - - 5812
     - c
     - decrementBelowGatedDraw
@@ -182,8 +182,8 @@ segments:
     - '@behavior: returns immediately unless the shared byte 0x8014832E has any of the bits 0x1B set; then picks tpage 0x22C when the graph type reads 1 or 2 and 0x9C otherwise, opens that drawing mode on the primitive cursor, reserves twelve bytes and draws the first sprite layer at the two signed arguments; unless the map byte probed at the shared coordinates 0x8014930A and 0x8014930E reads 0xA0, 0xA1 or 0xAE or bit 0x1000 of the shared halfword 0x8014625A is set, it also draws a second layer 0x30 to the right with the incremented record index, while those three cases take the plain index; the same split repeats for a third layer 0x10 below over eight entries against the shared mask 0x80145AC0, all layers walking the local four-byte table at 0x801F6234 with the shared mask word 0x80145AB4 for the first pair; a fourth layer 0x30 right and 0x18 below follows when the map probe still reads zero or bit 0x1000 of 0x8014625A, the masked byte 0x80145024 equal to 0x0C or bit 0x4000 of 0x80146258 is set, and the local panel 0x801F4A30 is always appended from 0x18 right and 0x18 below.'
   - - 7728
     - c
-    - appendTransformedPanel
-    - '@source: src/bof3/world/appendTransformedPanel.c'
+    - renderAnchorQuadPanel
+    - '@source: src/bof3/world/renderAnchorQuadPanel2.c'
     - '@behavior: pushes the GTE matrix stack and composes a rotation-only matrix from the shared angle triplet 0x801492D8 with the translation field cleared, installing it through SetRotMatrix and SetTransMatrix; seeds the four eight-byte scratchpad vertices at 0x1F800014 with the cross offsets (-10,0,0), (0,-4,0), (0,4,0) and (10,0,0), opens the four-corner Gouraud quad on the primitive cursor cell 0x8014598C, and projects those vertices into its corners with RotTransPers4, homing the depth and flag words in the frame; paints corner 0 (0xFF,0,0), corners 1 and 2 (0x80,0,0x80) and corner 3 (0,0,0xFF), then moves every projected coordinate by minus 0x9E horizontally and 0x76 vertically and adds the two signed arguments, so the panel lands at the point they name; queues the 0x24-byte primitive through the shared append helper under ordering-table index 1 and pops the matrix stack.'
   - - 8232
     - asm
@@ -209,7 +209,7 @@ segments:
     - '@behavior: Overlay state handler 2 of the local state-1 handler table 0x801F624C, selected by the dispatcher 0x801F4CD8 through work byte 0x01; reads the work record published at the scratchpad pointer cell 0x1F800044, calls the shared 0x80196070 helper and returns while work byte 0x0B is non-zero and bit 0x80 of work byte 0x00 is set, stores 1 in work byte 0x0B while that byte is zero and the bit is clear, then reads the cell again and adds work word 0x0C to the word at 0x34 and work word 0x10 to the word at 0x38 before calling the shared 0x8014D978 and 0x8014D290 helpers in that order.'
   - - 9516
     - c
-    - callStateTable6270World
+    - dispatchByte1Table6270
     - '@source: src/bof3/world/area08813DispatchTables.c'
   - - 9584
     - c
@@ -218,7 +218,7 @@ segments:
     - '@behavior: State handler 0 of the two-word handler table 0x801F6270 that the local dispatcher 0x801F512C reads by work byte 0x01; calls the shared 0x80196070 helper and returns when shared byte 0x8014496D reads 9 or bit 0 of shared byte 0x80146871 is set, otherwise calls the shared 0x8019A194 helper, requests resource 0x205 through the shared 0x8014DD3C helper, clears work bytes 0x48, 0x24, 0x2A and 0x5D through 0x5F of the record published at the scratchpad pointer cell 0x1F800044 through a fresh read of that cell per store, stamps 0xA0 into the map byte at map base word 0x8014931C plus the row times width byte 0x80104000 plus the column held by the four-byte record at 0x801F591C that work byte 0x0B selects, calls the shared 0x8014D6B8 helper with 0 and sets work byte 0x01 to 1.'
   - - 9888
     - c
-    - callSharedRoutinePair2
+    - callSharedRoutinePair
   - - 9928
     - c
     - renderPulsingCellGrid

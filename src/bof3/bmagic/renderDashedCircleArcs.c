@@ -49,9 +49,9 @@ s32 func_801783C8(s32 angle);
 /* @source 0x801EFF14
  * @behavior Ring emitter of the MAGIC069 work object. Its only in-image
  *    references are the jal at 0x801EEF88 inside this overlay's per-frame draw
- *    function func_801EEED4 and the jal at 0x801EF3C0 inside the state-7 frame
- *    function func_801EF30C; both guard it with work byte 0 bit 0 set and work
- *    byte 2 non-zero, both follow it with the sibling draw routine func_801EFC00
+ *    function dispatchDrawArcCross and the jal at 0x801EF3C0 inside the state-7 frame
+ *    function dispatchDrawArc; both guard it with work byte 0 bit 0 set and work
+ *    byte 2 non-zero, both follow it with the sibling draw routine renderStarTriangles
  *    and both run it between the two draw-mode packets of the frame. It reads no
  *    incoming register, so it takes no arguments and returns nothing, and the
  *    0x28-byte frame keeps $ra at 0x24 and $s0..$s4 at 0x10..0x20 ($s0 the

@@ -30,7 +30,7 @@ extern u8* D_1F800044;
  * which republishes the 0x800E4800 table in workRecordCursor and rewrites all sixteen
  * of its records from the work object, and then arms that object's countdown
  * byte at offset 9 to 0xB4, the 180 the next handler
- * claimEveryFourthFrame counts down before it re-arms the byte to 0x40. Finally it
+ * claimFixedSpawn counts down before it re-arms the byte to 0x40. Finally it
  * re-reads the pointer cell and increments the object byte at 1 by one, so the
  * next state of the overlay runs from the following frame. The flag halfword is
  * read before the frame is created, the pointer cell is loaded once per store

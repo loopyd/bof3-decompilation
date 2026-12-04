@@ -60,7 +60,7 @@ extern u8 D_801F4298[]; /* @source 0x801F4298 @kind data */
  * the given size; the append service takes the same size with kind 3. */
 extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2,
                           s32 arg3); /* @source 0x80155A08 */
-extern void func_8014E5A0(s32 arg0, s32 arg1); /* @source 0x8014E5A0 */
+extern void appendRenderPrim(s32 arg0, s32 arg1); /* @source 0x8014E5A0 */
 
 /* Texture-state filler of the main executable: it writes the packed texture
  * page, texture window and colour lookup word into the packet at the cursor and
@@ -93,7 +93,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2); /* @source 0x80155560
  *           word 1 with texture-state argument 1.
  *           The record byte 0, doubled and stepped by one when work byte 2 is
  *           2, indexes the signed shade table at 0x801F4240; a negative entry
- *           appends the 0x28-byte primitive through func_8014E5A0 with kind 3,
+ *           appends the 0x28-byte primitive through appendRenderPrim with kind 3,
  *           and every other entry links it through func_80155A08 with that
  *           byte as the kind and the record's column and row cells as the
  *           16.16 position pair. Takes no arguments and returns nothing: the
@@ -163,7 +163,7 @@ corner_loop:
       func_80155560(*(u32*)(D_801F4298 + off), (void*)prim, 1);
       shade = D_801F4240[(*(u32*)rec & 0xFF) * 2 + (D_1F800044[2] == 2)];
       if (shade < 0) {
-        func_8014E5A0(3, 0x28);
+        appendRenderPrim(3, 0x28);
       } else {
         func_80155A08((*(u32*)rec >> 8) & 0xFF0000, *(u32*)rec & 0xFF0000, shade,
                       0x28);

@@ -15,7 +15,7 @@ extern u8* g_PrimCursor;
 /* Fixed-address main-executable helpers: the primitive texture-state filler and
  * the output-slot appender. */
 void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x80155560 */
-void func_8014E5A0(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
 
 /* @source 0x801F4160
  * @behavior Overlay quad helper. It seeds the shared primitive cursor
@@ -31,7 +31,7 @@ void func_8014E5A0(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
  *           pairs, func_80155560 fills the packet's texture state from
  *           0x25100100 plus the second argument's 5-bit page field shifted left
  *           by sixteen, and the 0x28-byte packet is linked into output slot 5
- *           through func_8014E5A0. Its only caller is this target's progress
+ *           through appendRenderPrim. Its only caller is this target's progress
  *           handler 0x801F405C, which passes the same work byte twice as the
  *           extent and the page field. Takes the extent and the page field,
  *           returns nothing.
@@ -92,5 +92,5 @@ void renderSizedCenterPage(s32 size, s32 page) {
                 (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
 
   func_80155560(((page & 0xF8) << 16) + 0x25100100, (void*)prim, 1);
-  func_8014E5A0(5, 0x28);
+  appendRenderPrim(5, 0x28);
 }

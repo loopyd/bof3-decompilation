@@ -67,7 +67,7 @@ void renderScrolledBackgroundTiled(
               GetGraphType() == 1 ? 0x229
                                   : (GetGraphType() == 2 ? 0x229 : 0x99),
               win);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
 
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
@@ -91,7 +91,7 @@ void renderScrolledBackgroundTiled(
   prim->tpage =
       GetGraphType() == 1 ? 0x229 : (GetGraphType() == 2 ? 0x229 : 0x99);
   prim->clut = 0x79C0;
-  func_8014E5A0(7, 0x28);
+  appendRenderPrim(7, 0x28);
 
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
@@ -115,7 +115,7 @@ void renderScrolledBackgroundTiled(
   prim->tpage =
       GetGraphType() == 1 ? 0x229 : (GetGraphType() == 2 ? 0x229 : 0x99);
   prim->clut = 0x79C0;
-  func_8014E5A0(7, 0x28);
+  appendRenderPrim(7, 0x28);
 
   win = (RECT*)g_PrimCursor;
   g_PrimCursor = (u8*)win + 8;
@@ -127,7 +127,7 @@ void renderScrolledBackgroundTiled(
               GetGraphType() == 1 ? 0x229
                                   : (GetGraphType() == 2 ? 0x229 : 0x99),
               win);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
 
   cell = (s32)D_801F44DC;
   i = 0;
@@ -159,7 +159,7 @@ next_band:
                    ? ((((*(u8*)cell << 7) + 0x140) & 0x3FF) >> 6) | 0x220
                    : ((((*(u8*)cell << 7) + 0x140) & 0x3FF) >> 6) | 0x90);
     prim->clut = (*(u8*)cell + 0x1E5) << 6;
-    func_8014E5A0(7, 0x28);
+    appendRenderPrim(7, 0x28);
     cell += 0xE;
     i += 0xE;
   }

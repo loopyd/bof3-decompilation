@@ -44,7 +44,7 @@ extern const World02Area08713MarkerEntry D_801F57C8[];
 void func_801F3A0C(s16 arg0, s16 arg1, u8 arg2);
 
 /* Local panel the last layer is followed by. */
-void func_801F3F00(s16 arg0, s16 arg1);
+void renderAnchorQuadPanel(s16 arg0, s16 arg1);
 
 /* Resident map probe returning the map byte under the given coordinates. */
 s32 func_80166CB0(s16 arg0, s16 arg1);
@@ -53,7 +53,7 @@ s32 func_80166CB0(s16 arg0, s16 arg1);
 u8 func_801B6610(s16 arg0, s16 arg1);
 
 /* Primitive append helper that reserves the given size on the cursor. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801F3B34
  * @behavior Returns immediately unless the shared byte 0x8014832E has any of
@@ -104,7 +104,7 @@ void renderMapMarkerLayers(
               GetGraphType() == 1 ? 0x22c
                                   : (GetGraphType() == 2 ? 0x22c : 0x9c),
               0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   func_801F3A0C((s16)arg0, (s16)arg1, 0);
 
   marker = func_80166CB0(PSX_REF(s16, 0x8014930au),
@@ -155,5 +155,5 @@ void renderMapMarkerLayers(
       (D_80146258 & 0x4000)) {
     func_801F3A0C((s16)(arg0 + 0x30), (s16)(arg1 + 0x18), 3);
   }
-  func_801F3F00((s16)(arg0 + 0x18), (s16)(arg1 + 0x18));
+  renderAnchorQuadPanel((s16)(arg0 + 0x18), (s16)(arg1 + 0x18));
 }

@@ -41,7 +41,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * D_80146876 = 0x10, "SetFlagBit3" covers the func_8015B580(D_8014686C, 3) call
  * that the exact scena08 siblings describe as a scenario flag bit, and
  * "ResetHandler" covers the closing D_80146874 = 0 that reselects entry 0
- * (noopProgressHandler) plus the D_80146875 clear.
+ * (noopHandler) plus the D_80146875 clear.
  * @status exact
  * @match 100.00
  * @residual none

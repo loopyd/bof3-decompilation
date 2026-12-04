@@ -10,7 +10,7 @@ extern void projectStoreScreenPair(void);
 
 /* Draws the eight-step effect of the active work record. */
 extern void
-    renderPlusFourteenPlus(
+    renderShadedTriangleFan(
         void);
 
 /* @source 0x801F14A0
@@ -42,6 +42,6 @@ void callDecrementCountdownActive(void) {
         *(s16 *)(countdown_record + 0x26) = countdown - 1;
     } else if (countdown_record[0] != 0 && countdown_record[2] != 0) {
         projectStoreScreenPair();
-        renderPlusFourteenPlus();
+        renderShadedTriangleFan();
     }
 }

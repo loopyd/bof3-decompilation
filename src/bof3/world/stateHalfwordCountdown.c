@@ -14,7 +14,7 @@ typedef struct Area06513WorkRecord {
 /* @source 0x1F800044 @kind unknown */
 extern Area06513WorkRecord* stateWorkCursor;
 
-void stateWorkHalfwords(void);
+void stateSeedWorkDefaults(void);
 void func_8014D4E0(void);
 
 /* @source 0x801F325C
@@ -34,7 +34,7 @@ void stateHalfwordCountdown(
   Area06513WorkRecord* work;
   Area06513WorkRecord* state;
 
-  stateWorkHalfwords();
+  stateSeedWorkDefaults();
   work = stateWorkCursor;
   work->unk_09--;
   work->unk_40 += 0x2000;

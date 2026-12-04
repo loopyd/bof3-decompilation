@@ -201,7 +201,7 @@ segments:
     - '@behavior: adds 0x2000 to work word +0x38 and 0x10 to halfword +0x3E; increments byte +2 when word +0x38 reaches 0x350000, then calls the local helper at 0x801F54B8.'
   - - 10268
     - c
-    - incrementStepStateZero
+    - incrementStepCueClear
   - - 10340
     - c
     - decrementFieldsResetStep
@@ -226,13 +226,13 @@ segments:
     - '@behavior: tests flag 7 of the main-RAM flag bank 0x80144F28 through the shared flag tester func_8015B5D4 and, when it reports the flag set, increments work byte +2 through the scratchpad work pointer cell 0x1F800044.'
   - - 11024
     - c
-    - cycleTwoPaletteBlocks
-    - '@source: src/bof3/world/cycleTwoPaletteBlocks.c'
+    - cyclePaletteHalfBlocks
+    - '@source: src/bof3/world/cyclePaletteHalfBlocks.c'
     - '@behavior: copies two palette blocks selected by half of work byte +9, increments that byte and advances byte +2 when the updated byte is at least 6.'
   - - 11196
     - c
-    - cycleThreePaletteBlocks
-    - '@source: src/bof3/world/cycleThreePaletteBlocks.c'
+    - cyclePalettePairBlocks
+    - '@source: src/bof3/world/cyclePalettePairBlocks.c'
     - '@behavior: copies three palette blocks selected by work byte +9 modulo four, then increments that byte.'
   - - 11392
     - c
@@ -298,11 +298,11 @@ segments:
     - '@behavior: reads the shared halfword counter at 0x8014932A, sets the shared area status byte at 0x80149333 to 2, retreats that counter by 0x14 and then queues the fixed cue 0x200 through the main-exe cue dispatcher at 0x8015DF18.'
   - - 12736
     - c
-    - advanceCounter20State
-    - '@source: src/bof3/world/advanceCounter20State.c'
+    - advanceCounter2
+    - '@source: src/bof3/world/advanceCounter25.c'
   - - 12776
     - c
-    - resetCounterSet2
+    - stateClearCounter
   - - 12804
     - c
     - publishSecondKind4Party
@@ -341,7 +341,7 @@ segments:
     - '@behavior: state handler reached only through the code pointer word at 0x801F6AC8 of the payload textbin run; selects the world record table entry 0x8017F974[0x80143F00], indexes that record''s offset-0x10 pointer table with work byte 0x03 of the record published at pointer cell 0x80148210, offsets by that record''s halfword 0x0A, reads the byte at plus 0x02 as an index into the twelve signed-byte offset pairs at 0x801F6B60, dispatches the pair with attribute 0x40 and fixed arguments (-0x400, 4, 0) through the resident dispatcher 0x801FD34C, and then steps the halfword 0x0A back by two on a nonzero answer or forward by one otherwise, storing the func_8015477C distance between the scratch work position words at 0x34/0x38 into halfword 0x3E and queueing id 0 through func_8014D6B8 when the selected entry index is 4.'
   - - 13788
     - c
-    - stateOverlayTwo
+    - stateSharedMode2
   - - 13808
     - c
     - markSelectedActiveValue

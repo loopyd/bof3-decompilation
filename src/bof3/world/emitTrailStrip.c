@@ -19,7 +19,7 @@ void emitTrailStrip(const void* arg0) {
 
   SetDrawMode((DR_MODE*)WORLD00_AREA027_PRIMITIVE_PTR, 0, 0,
               GetTPage(0, 1, 0x380, 0x100), 0);
-  func_8014E5A0(1u, 0x0cu);
+  appendRenderPrim(1u, 0x0cu);
 
   i = 0u;
   do {
@@ -46,7 +46,7 @@ void emitTrailStrip(const void* arg0) {
       red = 0xffu;
     }
     setRGB1(line, red, 0u, 0u);
-    func_8014E5A0(1u, 0x14u);
+    appendRenderPrim(1u, 0x14u);
 
     i += 1u;
   } while (i < 0x1fu);

@@ -35,8 +35,8 @@ segments:
     - '@behavior: Dispatches the byte-1 state handler of the work object from the in-image table at 0x801F0AD8, then publishes each occupied record and runs its byte-1 step.'
   - - 276
     - c
-    - stateMotionPairBytes
-    - '@source: src/bof3/bmagic/stateMotionPairBytes.c'
+    - stateResetRecordPool
+    - '@source: src/bof3/bmagic/stateResetRecordPool2.c'
   - - 428
     - c
     - runDecrementAdvance
@@ -49,7 +49,7 @@ segments:
     - '@behavior: Calls both overlay helpers with 2, decrements work byte 9 and rearms it to 10 while advancing byte 1 on zero.'
   - - 676
     - asm
-    - func_801EEEA4
+    - stateRerollGlyphAdvance
   - - 844
     - c
     - renderGlyphMatchDpad
@@ -67,21 +67,21 @@ segments:
     - '@behavior: Calls overlay helper 0x801F07B0 with 0, draws work byte 0xA as a grey decimal pair through the scratchpad pointer cell at 0x1F800044, calls overlay helper 0x801F0164 with 0, then decrements work byte 9 and advances work byte 1 when it reaches zero.'
   - - 1324
     - asm
-    - func_801EF12C
+    - stateSeedLaunchSlots
   - - 1532
     - c
-    - stateInvokeHelperZero
-    - '@source: src/bof3/bmagic/stateInvokeHelperZero.c'
+    - callClearFlagAdvance
+    - '@source: src/bof3/bmagic/callClearFlagAdvance.c'
     - '@behavior: When work byte B is zero, clears record flag 40, calls helper 0x800AEF98 with 4 and 0, then reloads the work pointer and increments byte 1.'
   - - 1640
     - asm
-    - func_801EF268
+    - statePublishFlagClear
   - - 1740
     - c
     - dispatchWorkByte1Local
   - - 1828
     - asm
-    - func_801EF324
+    - dispatchStepTable
   - - 1992
     - c
     - decrementMotionTripletRearm
@@ -89,21 +89,21 @@ segments:
     - '@behavior: Decrements work byte 9 and on zero seeds motion words, copies the word triplet, invokes helpers, rearms byte 9 and advances byte 2.'
   - - 2168
     - asm
-    - func_801EF478
+    - integrateMotionAtGoal
   - - 2424
     - asm
-    - func_801EF578
+    - stateCountdownSeedMotion
   - - 2628
     - asm
-    - func_801EF644
+    - integratePairAtGoal
   - - 2764
     - c
-    - decrementBelowTwoCall
-    - '@source: src/bof3/bmagic/decrementBelowTwoCall.c'
+    - stateDecrementCountdownCall
+    - '@source: src/bof3/bmagic/stateDecrementCountdownCall.c'
     - '@behavior: Decrements shared work byte B and invokes helper 0x801E5988 only when the byte is below 2.'
   - - 2824
     - asm
-    - func_801EF708
+    - dispatchCompactStepTable
   - - 2984
     - c
     - decrementMotionTripletSubmit
@@ -116,21 +116,21 @@ segments:
     # @behavior Step work word triplet and word 0x14, invoke helper, and advance byte 2 at word 0x44.
   - - 3500
     - c
-    - stateWordInvokeHelpers
-    - '@source: src/bof3/bmagic/stateWordInvokeHelpers.c'
+    - stateSeedHeadingPair
+    - '@source: src/bof3/bmagic/stateSeedHeadingPair.c'
     - '@behavior: Seeds work word C with -0x2000, clears word 10, invokes both helpers, reloads the work pointer and increments byte 2.'
   - - 3580
     - c
-    - stepWordSubmitTarget
-    - '@source: src/bof3/bmagic/stepWordSubmitTarget.c'
+    - integrateHeadingSubmit
+    - '@source: src/bof3/bmagic/integrateHeadingSubmit.c'
     - '@behavior: Steps work words 0x34 and 0x38; at their targets submits the work record, decrements shared work byte B and invokes helper 0x801E5988.'
   - - 3740
     - c
-    - dispatchWorkByte1Scaled
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Scaled.c'
+    - dispatchRecordStep
+    - '@source: src/bof3/bmagic/dispatchRecordStep.c'
   - - 3808
     - asm
-    - func_801EFAE0
+    - dispatchCallbackPair
   - - 3980
     - c
     - decrementCopyHeaderResource
@@ -143,7 +143,7 @@ segments:
     - '@behavior: Calls helper 0x8014DAEC twice, then decrements shared work byte B and clears scratchpad work bytes 0 through 4 when the second returned byte is nonzero.'
   - - 4428
     - asm
-    - func_801EFD4C
+    - claimSlotCopyRecord
   - - 4808
     - c
     - queueActingHeadOrdinal
@@ -177,7 +177,7 @@ segments:
     - reserveFreeRecordSlot
   - - 7720
     - c
-    - clearWorkHead
+    - stateClearWorkHead
   - - 7800
     - textbin
     - offsetTripletTable

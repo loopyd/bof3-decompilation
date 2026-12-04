@@ -9,24 +9,24 @@
 extern u8* D_1F800044;
 
 /* Step test of this payload, lifted exact at 0x801CF7A0 as
- * checkProjectedAgainstCodes:
+ * checkProjectedMapCodes:
  * it reads work byte 8, takes that entry of the direction-vector word tables at
  * 0x80181B94/0x80181B98, offsets the record position held at work +0x34/+0x38 by
  * the entry and classifies the tile the step lands on. This caller reads that
  * answer as an unsigned byte.
  */
-u8 checkProjectedAgainstCodes(
+u8 checkProjectedMapCodes(
     void);
 
 /* Position refresh of this payload, lifted exact at 0x801CF944 as
- * claimItBeyondReference2
+ * claimLayerProbe
  * when this declaration was re-pointed: it claims work byte 0x2B, offsets the
  * work position held at +0x34/+0x38 by the deltas at 0x80181BAC/0x80181BB0 and
  * re-projects that position through func_80154F78. The original calls it
  * through a plain `jal` with nothing set up in the argument registers, so it
  * takes no arguments and this caller reads no result from $v0.
  */
-void claimItBeyondReference2(
+void claimLayerProbe(
     void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. Splat
@@ -69,16 +69,16 @@ void adjustEvenNeighbourReads(
     void) {
   if (!(D_1F800044[8] & 1)) {
     D_1F800044[8] = (D_1F800044[8] - 1) & 7;
-    if (checkProjectedAgainstCodes() ==
+    if (checkProjectedMapCodes() ==
         0) {
       D_1F800044[8] = (D_1F800044[8] + 2) & 7;
-      if (checkProjectedAgainstCodes() ==
+      if (checkProjectedMapCodes() ==
           0) {
         D_1F800044[8] = (D_1F800044[8] - 2) & 7;
       }
     }
   }
-  claimItBeyondReference2();
+  claimLayerProbe();
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xB] = 0;
   D_1F800044[0xA] = 0xB;

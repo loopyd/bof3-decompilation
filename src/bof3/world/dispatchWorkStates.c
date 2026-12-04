@@ -1,6 +1,6 @@
 #include "bof3/world/area02414_internal.h"
 
-/* @behavior called from the overlay frame entry func_801F2D5C: walks the local
+/* @behavior called from the overlay frame entry runOverlayFrame: walks the local
  * eight-entry work array, runs the state handler selected
  * by byte `+0x01` for each active entry, then draws the entry and returns
  * whether any active work was processed.
@@ -23,7 +23,7 @@ s32 dispatchWorkStates(void) {
   do {
     if (workCursor[0] != 0u) {
       stateTable[workCursor[1]]();
-      func_801F2DF8(workCursor);
+      projectSpriteEffect(workCursor);
       result = 1;
     }
 

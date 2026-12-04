@@ -103,7 +103,7 @@ extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
 /* Primitive-append helper of the main executable: the ordering-table slot and
  * the size of the primitive at g_PrimCursor.
  * @source 0x8014E5A0 */
-extern void func_8014E5A0(u32 ot_index, u32 primitive_size);
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind data */
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries. This payload only
@@ -129,7 +129,7 @@ extern void func_8017A97C(void *arg0);
  * already lifted exact in this target. The original zero-extends both icon
  * coordinates, so this call site keeps the unsigned coordinates the template's
  * signed ones are widened from. */
-void emitPanelIconPrimitive(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
+void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
                                       u16 arg4, u8 arg5);
 
 /* @source 0x801D3E18
@@ -152,7 +152,7 @@ void emitPanelIconPrimitive(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
  *           the rotated offsets, the red and green bytes of each vertex set to
  *           that vertex's rotated y shifted left by three and biased by -0x61,
  *           the blue bytes zero, and the 0x1C-byte packet appended at slot 1
- *           through func_8014E5A0. It then fills one colour byte per slot from
+ *           through appendRenderPrim. It then fills one colour byte per slot from
  *           the low bits of the colour-enable argument: a set bit takes the flat
  *           colour 0x3F | (((D_80143E6C & 8) ? (D_80143E6C & 6) :
  *           (~D_80143E6C & 6)) << 5) and a clear bit the grey 0x70. In the same
@@ -160,7 +160,7 @@ void emitPanelIconPrimitive(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
  *           into D_801D8F30 with the same two shifts, then sorts the slots by
  *           their rotated y with a bubble sort that swaps the rotated pair, the
  *           icon kind and the colour through signed-byte temporaries. Finally it
- *           emits one 16x16 icon per slot through emitPanelIconPrimitive
+ *           emits one 16x16 icon per slot through emitPanelIconPrim
  *           at (x + 0x27 + slot x - 4, y + 0x17 + slot y - 8) with the icon kind
  *           plus 3, the 0x1E texture row, the clut GetClut(0x10, 0x1E0) and the
  *           slot's colour byte, and submits the three sprite streams D_801D8898
@@ -250,7 +250,7 @@ void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
     shade = (D_801D8F18[2].y << 3) - 0x61;
     marker->b2 = 0;
     marker->r2 = marker->g2 = shade;
-    func_8014E5A0(1, 0x1C);
+    appendRenderPrim(1, 0x1C);
     bit = 1;
     for (i = 0; i < count; i++) {
         lit = bit & mask;
@@ -289,7 +289,7 @@ void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
         }
     }
     for (i = 0; i < count; i++) {
-        emitPanelIconPrimitive(
+        emitPanelIconPrim(
             (u16)(x + 0x27 + D_801D8F30[i].x - 4),
             (u16)(y + 0x17 + D_801D8F30[i].y - 8), (u8)(iconId.kind[i] + 3), 0x1E,
             (u16)GetClut(0x10, 0x1E0), channels[i]);

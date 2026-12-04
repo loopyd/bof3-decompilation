@@ -27,16 +27,16 @@ segments:
   subsegments:
   - - 4
     - c
-    - stateStatusMode2Gate
-    - '@source: src/bof3/world/stateStatusMode2Gate.c'
+    - stateStatusResetGate
+    - '@source: src/bof3/world/stateStatusResetGate4.c'
     - '@behavior: Stores 0xFFFF into the shared status halfword D_801490A8 on every path, and first writes 2 to the shared mode byte D_801448EC when the shared gate byte D_801490C7 is zero.'
   - - 56
     - asm
     - func_801F2C38
   - - 208
     - c
-    - queueUiTripleZero
-    - '@source: src/bof3/world/queueUiTripleZero.c'
+    - queueUiCornerBlock
+    - '@source: src/bof3/world/queueUiCornerBlock.c'
     - '@behavior: Queues shared UI elements at (0x11, 0x15), (0x11, 0x16) and (0x12, 0x16), all with size zero, through func_801A4BC0.'
   - - 280
     - asm
@@ -46,8 +46,8 @@ segments:
     - func_801F2E20
   - - 916
     - c
-    - statePrepareRecord15
-    - '@source: src/bof3/world/statePrepareRecord15.c'
+    - initializeWorkCycle
+    - '@source: src/bof3/world/initializeWorkCycle2.c'
     - '@behavior: State-handler word 0 of the handler run at 0x801F4F64 that the overlay update 0x801F2E20 indexes with work byte 0x01. Stores 0x80 in work byte 0x24, applies main lookup entry 0xF through the shared 0x8014DD3C helper, stores 5 in work byte 0x29, clears work bytes 0x2A and 0x5D..0x5F, and arms work byte 0x01 with 1, re-reading the scratchpad cell 0x1F800044 before every store.'
   - - 1056
     - asm
@@ -68,7 +68,7 @@ segments:
     - '@behavior: Seeds the work halfwords through the local 0x801F3334 helper, which writes 0xA0 to work offset 0x2E and 0x50 to offset 0x30, then decrements the countdown byte at 0x09 of the record published at scratchpad pointer cell 0x1F800044 and retreats the word at 0x40 by 0x2000. Once the countdown reads zero it calls the shared work-area reset 0x80196070 when the shared mode byte 0x80143BB0 reads 5, and otherwise clears work byte 0x48 and writes 1 to the work mode byte 0x01 through a third read of the cell. While the countdown is still running it calls the shared per-frame helper 0x8014D4E0 instead. Takes no arguments and returns nothing.'
   - - 1844
     - c
-    - stateSeedWorkHalfwords
+    - stateSeedWorkDefaults
     - '@source: src/bof3/world/area03313_work_state.c'
   - - 1872
     - c
@@ -87,8 +87,8 @@ segments:
     - '@source: src/bof3/world/area03313DispatchTables.c'
   - - 2112
     - c
-    - stateHalfword2eAdvance
-    - '@source: src/bof3/world/stateHalfword2eAdvance.c'
+    - stateArmGatedRecord
+    - '@source: src/bof3/world/stateArmGatedRecord2.c'
     - '@behavior: Entry 0 of the work-byte-2 handler run based at 0x801F4F80 in this overlay, and entry 2 of the work-byte-1 run based at 0x801F4F78. Returns when the shared mode byte 0x801454F2 reads 2 or bit 0x100 of halfword 0x80146258 is set. Otherwise writes -0x30 to halfword 0x2E of the work record published at the scratchpad pointer cell 0x1F800044 and increments that record state byte 0x02.'
   - - 2192
     - c
@@ -111,8 +111,8 @@ segments:
     - '@source: src/bof3/world/dispatchWorkStep3Handler.c'
   - - 2564
     - c
-    - stateSetHalfword30
-    - '@source: src/bof3/world/stateSetHalfword30.c'
+    - stateArmGatedDraw
+    - '@source: src/bof3/world/stateArmGatedDraw2.c'
   - - 2692
     - c
     - stateDecrementHalfword30
@@ -138,7 +138,7 @@ segments:
     - func_801F3A34
   - - 4608
     - asm
-    - func_801F3E00
+    - renderAnchorQuadPanel
   - - 5112
     - asm
     - func_801F3FF8
@@ -166,7 +166,7 @@ segments:
     - func_801F4544
   - - 6772
     - c
-    - invokeSharedRoutinePair
+    - callSharedRoutinePair
   - - 6812
     - c
     - renderScrollingNearFocus

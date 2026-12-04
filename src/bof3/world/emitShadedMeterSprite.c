@@ -41,7 +41,7 @@ void emitShadedMeterSprite(s32 x, s32 y, s32 shade) {
 
   row = (u8)shade;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_8014E5A0(2, 0xc);
+  appendRenderPrim(2, 0xc);
 
   prim = (SPRT*)g_PrimCursor;
   SetSprt(prim);
@@ -53,5 +53,5 @@ void emitShadedMeterSprite(s32 x, s32 y, s32 shade) {
   prim->u0 = 0;
   prim->v0 = (row << 5) + 0x78;
   setRGB0(prim, 0x80, 0x80, 0x80);
-  func_8014E5A0(2, 0x14);
+  appendRenderPrim(2, 0x14);
 }

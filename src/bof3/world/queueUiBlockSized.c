@@ -27,7 +27,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * two-column block, x = 0x55 covering y = 0x1C to 0x1D at one size and x = 0x54
  * covering the same rows at another, emitted column by column, so the name
  * follows the block grammar of the neighbouring
- * queueUiBlockZero
+ * queueUiBlock
  * with a size per column in the form
  * queueSharedUiElementBlock1CTo1Dx3SizeC0And20x15To16SizeA1World04Area18813_801F4A54
  * uses.

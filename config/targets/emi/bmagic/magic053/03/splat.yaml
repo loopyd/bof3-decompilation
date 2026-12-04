@@ -30,48 +30,48 @@ segments:
   subsegments:
   - - 16
     - asm
-    - func_801EEC10
+    - dispatchOccupiedRecordStep
   - - 280
     - asm
-    - func_801EED18
+    - setupPoolSlotsHalfwords
   - - 924
     - asm
-    - func_801EEF9C
+    - decrementRaiseTargetZero2
   - - 1028
     - asm
-    - func_801EF004
+    - forwardBattleIdleFlag
   - - 1124
     - c
     - callStateTable0550
     - '@source: src/bof3/bmagic/magic05303DispatchTables.c'
   - - 1192
     - asm
-    - func_801EF0A8
+    - dispatchHandlerRunDraw
   - - 1396
     - asm
-    - func_801EF174
+    - setupRotatorMotionFields
   - - 2080
     - c
-    - stepEightSpawnPool
-    - '@source: src/bof3/bmagic/stepEightSpawnPool.c'
+    - stateSpawnPoolRecords
+    - '@source: src/bof3/bmagic/stateSpawnPoolRecords.c'
     - '@behavior: Step the work position pair and word 0x3C, add 8 to work byte 0xB, then on the work byte 9 countdown expiry invoke the main-executable helper with 0x100 or 0x101, spawn up to eight free records of the 0x801F0578 pool, step the shared halfword at 0x801492D8 by 0x14, set work byte 9 to 4 and advance work byte 2.'
   - - 2496
     - asm
-    - func_801EF5C0
+    - stateParityOffsetHalfword
   - - 2676
     - c
-    - decrementTwoNonReady
-    - '@source: src/bof3/bmagic/decrementTwoNonReady.c'
+    - stateDecrementReadyAdvance
+    - '@source: src/bof3/bmagic/stateDecrementReadyAdvance.c'
   - - 2776
     - c
-    - decrementGlobalOnZero
-    - '@source: src/bof3/bmagic/decrementGlobalOnZero.c'
+    - stateGatedGlobalDecrement
+    - '@source: src/bof3/bmagic/stateGatedGlobalDecrement.c'
   - - 2856
     - asm
-    - func_801EF728
+    - renderProjectRecord
   - - 3040
     - asm
-    - func_801EF7E0
+    - renderScaledQuadRing
   - - 3632
     - c
     - renderTintRingQuads
@@ -83,34 +83,34 @@ segments:
     - '@source: src/bof3/bmagic/magic05303DispatchTables.c'
   - - 4500
     - c
-    - dispatchByte2PopPair
-    - '@source: src/bof3/bmagic/dispatchByte2PopPair.c'
+    - dispatchHandlerPairPop
+    - '@source: src/bof3/bmagic/dispatchHandlerPairPop.c'
     - '@behavior: Dispatch work byte 2, then invoke 0x801F0110, 0x801F01C0 and PopMatrix when work bytes 0 and 2 are nonzero.'
   - - 4636
     - c
-    - stateScaleEightFifteen
-    - '@source: src/bof3/bmagic/stateScaleEightFifteen.c'
+    - stateSeedRandomScale
+    - '@source: src/bof3/bmagic/stateSeedRandomScale.c'
     - '@behavior: Seed work word 0xC with (rand() & 7) + 8 and publish work byte 0xB shifted left nine to the scratchpad halfword at 0x1F800004, then add the two rotator samples 0x801782FC and 0x801783C8 of that halfword, each multiplied by work word 0xC, to the shared record words 0x34 and 0x38 into work words 0x34 and 0x38, copy shared record word 0x3C into work word 0x3C, set work byte 9 to 8 and work byte 0xA to 0x10, and advance work byte 2 by one so the byte 2 dispatcher 0x801EFD94 leaves this handler for the next entry of the run based at 0x801F056C.'
   - - 4900
     - asm
-    - func_801EFF24
+    - stateRampRotatorAdvance
   - - 5144
     - asm
-    - func_801F0018
+    - stateRampRotatorRelease
   - - 5392
     - asm
-    - func_801F0110
+    - renderWorkObjectMatrix
   - - 5568
     - asm
-    - func_801F01C0
+    - renderScaledRotatedQuad
   - - 6292
     - c
     - reservePool32
     - '@source: src/bof3/bmagic/reservePool32.c'
   - - 6392
     - c
-    - clearWorkHeadFive
-    - '@source: src/bof3/bmagic/clearWorkHeadFive.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead4.c'
   - - 6472
     - textbin
     - D_801F0548

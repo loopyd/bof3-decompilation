@@ -8,16 +8,17 @@ splat = "config/targets/emi/bmagic/magic106/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/stateBytesThroughFour.c",
+    "src/bof3/bmagic/stateClearRecordHead9.c",
     "src/bof3/bmagic/callLocalHandlersActive.c",
 ]
 support_sources = [
+    "src/bof3/support/bmagic_magic106_03_symbols.c",
     "src/bof3/bmagic/checkDownRadiusAngle.c",
-    "src/bof3/bmagic/dispatchInlineByte1.c",
+    "src/bof3/bmagic/callWorkStepTable9.c",
     "src/bof3/bmagic/dispatchDrawPop.c",
     "src/bof3/bmagic/renderPhasedTrianglesLifetime.c",
     "src/bof3/support/magic106_03_psyq.c",
-    "src/bof3/bmagic/forwardBattleRaise.c",
+    "src/bof3/bmagic/forwardBattleIdleFlag13.c",
     "src/bof3/bmagic/projectRecordTransform.c",
     "src/bof3/bmagic/resourceReserveFreeRecord8.c",
     "src/bof3/bmagic/stepAngleDownParity.c",

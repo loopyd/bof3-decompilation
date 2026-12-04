@@ -14,7 +14,7 @@ void func_8015DF18(u16 cue);
 
 /* Local drawing routine of this overlay (still an `asm` span of this target).
  * It reads the work record's halfword at +0x30 as a sprite screen offset. */
-void func_801F30D4(void);
+void renderRecordTexturedQuad(void);
 
 /* @source 0x801F3518
  * @behavior Byte-2 state handler, entry 2 of the four-entry handler table based
@@ -52,5 +52,5 @@ void decrementWorkByte2Draw(
     work = D_1F800044;
     work[2]++;
   }
-  func_801F30D4();
+  renderRecordTexturedQuad();
 }

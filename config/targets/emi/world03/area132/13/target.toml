@@ -10,10 +10,10 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/stateTableClaimBytes.c",
     "src/bof3/world/findFreeWorkRecord.c",
-    "src/bof3/world/claimEveryFourthPass.c",
+    "src/bof3/world/claimRecordCountdownPass.c",
     "src/bof3/world/stateTableArmQueue.c",
     "src/bof3/world/stateFlagsNoDrawn.c",
-    "src/bof3/world/clearWorkFlagsNo.c",
+    "src/bof3/world/stateFlagsNoDrawn2.c",
     "src/bof3/world/requestResource40PerWork.c",
 ]
 support_sources = [
@@ -25,7 +25,7 @@ support_sources = [
     "src/bof3/world/stateWorkDispatchAdvance.c",
     "src/bof3/world/tickDrawActiveRecords.c",
     "src/bof3/world/renderRibbonAlongSpan.c",
-    "src/bof3/world/stateWorkCountdownSelect.c",
+    "src/bof3/world/resetScratchSelectMode12.c",
     "src/bof3/support/area132_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area132_13_psyq.c"

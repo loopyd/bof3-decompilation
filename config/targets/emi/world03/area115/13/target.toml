@@ -11,12 +11,13 @@ sources = [
     "src/bof3/world/prepareWorkRecordArm.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area115_13_symbols.c",
     "src/bof3/world/area11513_work_state.c",
-    "src/bof3/world/stateStatusSelectGate.c",
+    "src/bof3/world/stateStatusResetGate2.c",
     "src/bof3/world/area11513DispatchTables.c",
-    "src/bof3/world/callTwoSharedHelpers2.c",
-    "src/bof3/world/invokeTwoHelpers.c",
-    "src/bof3/world/stateAdvanceUnlessGated.c",
+    "src/bof3/world/callSharedRoutinePair2.c",
+    "src/bof3/world/callStateDispatchPair.c",
+    "src/bof3/world/stateArmGatedRecord7.c",
     "src/bof3/world/stateBy10AdvanceDraw.c",
     "src/bof3/world/stateWorkWhen454Draw.c",
     "src/bof3/world/decrementSetBelowDraw.c",
@@ -28,9 +29,9 @@ support_sources = [
     "src/bof3/world/projectScrollIntoScratch.c",
     "src/bof3/world/emitSemiTransSprite.c",
     "src/bof3/world/renderMarkerLayersAppend.c",
-    "src/bof3/world/appendTransformedPanel2.c",
+    "src/bof3/world/renderAnchorQuadPanel3.c",
     "src/bof3/world/callStateByte3Table4.c",
-    "src/bof3/world/setState3UnlessGated.c",
+    "src/bof3/world/stateArmGatedDraw6.c",
     "src/bof3/world/stateUnlessGatedDraw.c",
 ]
 psyq_source = "src/bof3/support/area115_13_psyq.c"

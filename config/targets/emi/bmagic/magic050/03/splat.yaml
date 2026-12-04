@@ -30,18 +30,18 @@ segments:
   subsegments:
   - - 16
     - c
-    - dispatchWorkByte1Triplet
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Triplet.c'
+    - dispatchWorkStep
+    - '@source: src/bof3/bmagic/dispatchWorkStep16.c'
     - '@behavior: Dispatches one frame of the overlay work handler from the scratchpad work object: the work-object pointer cell at 0x1F800044 is read, its state byte at offset 1 selects an entry of the three-entry code pointer table at 0x801EEC04 (0x801EEC70, 0x801EEDF8, 0x801EEEA8), and that entry is invoked with no arguments. The table words are copied into this dispatcher''s own 0x28-byte frame and the call target is read back from that copy; it reads no other state and writes none.'
   - - 112
     - asm
-    - func_801EEC70
+    - stateInitWorkPool
   - - 504
     - asm
-    - func_801EEDF8
+    - incrementCallAdvance
   - - 680
     - asm
-    - func_801EEEA8
+    - forwardBattleIdleFlag
   - - 776
     - c
     - callStateTablefa9
@@ -50,22 +50,22 @@ segments:
     - c
     - callUpdatePasses
     - '@source: src/bof3/bmagic/callUpdatePasses.c'
-    - '@behavior: Handler installed as entry 0 of the byte-1 dispatch table at 0x801EFA9C: reads the work-record pointer from the scratchpad cell at 0x1F800044, calls the step handler that the record byte at offset 2 selects from the three-entry table at 0x801EFAF0 (0x801EEFDC, 0x801EF0E8, 0x801EF138), re-reads the work-record pointer after that call, and calls func_800AF764, func_801EF1B0, func_801EF4C4 and renderPrimitivesSwappingOrder in that order when the record byte at offset 2 and the record byte at offset 0 are both nonzero. Takes no arguments and returns nothing.'
+    - '@behavior: Handler installed as entry 0 of the byte-1 dispatch table at 0x801EFA9C: reads the work-record pointer from the scratchpad cell at 0x1F800044, calls the step handler that the record byte at offset 2 selects from the three-entry table at 0x801EFAF0 (0x801EEFDC, 0x801EF0E8, 0x801EF138), re-reads the work-record pointer after that call, and calls func_800AF764, renderScaledGridCells, renderRingQuadBand and renderPrimitivesSwappingOrder in that order when the record byte at offset 2 and the record byte at offset 0 are both nonzero. Takes no arguments and returns nothing.'
   - - 988
     - asm
-    - func_801EEFDC
+    - stateSeedDeltaAdvance
   - - 1256
     - asm
-    - func_801EF0E8
+    - workByteAdvanceDeadline
   - - 1336
     - asm
-    - func_801EF138
+    - decrementReleaseSlot
   - - 1456
     - asm
-    - func_801EF1B0
+    - renderScaledGridCells
   - - 2244
     - asm
-    - func_801EF4C4
+    - renderRingQuadBand
   - - 3224
     - c
     - renderPrimitivesSwappingOrder

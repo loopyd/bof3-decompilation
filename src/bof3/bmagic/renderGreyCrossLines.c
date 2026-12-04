@@ -48,7 +48,7 @@ void func_8017AA80(void *primitive);
  * The cell reads must stay volatile for the reason recorded above. */
 /* @source 0x801F0104
  * @behavior Draw routine of the MAGIC069 work object, reached by the jal at
- *   0x801EEFCC inside this overlay's per-frame function func_801EEED4 when work
+ *   0x801EEFCC inside this overlay's per-frame function dispatchDrawArcCross when work
  *   byte 0 has bit 0 set and work byte 2 is at least 3. It takes no arguments,
  *   reads no incoming register and returns nothing.
  *   The body publishes 0x80 into the scratchpad shade halfword 0x1F800006, so

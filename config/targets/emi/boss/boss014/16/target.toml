@@ -8,20 +8,20 @@ splat = "config/targets/emi/boss/boss014/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = [
-    "src/bof3/boss/callByte1Table1b44.c",
-    "src/bof3/boss/callStateByte1Table3.c",
+    "src/bof3/boss/callWorkStepTable4.c",
+    "src/bof3/boss/callWorkStepTable22.c",
 ]
 support_sources = [
-    "src/bof3/boss/invokeZeroArgOverlay.c",
-    "src/bof3/boss/noopHandler48.c",
-    "src/bof3/boss/zeroResult10.c",
-    "src/bof3/boss/zeroResult5.c",
-    "src/bof3/boss/noopHandler47.c",
-    "src/bof3/boss/noopHandler46.c",
-    "src/bof3/boss/noopHandler45.c",
-    "src/bof3/boss/noopHandler44.c",
-    "src/bof3/boss/noopHandler89.c",
+    "src/bof3/boss/callOwnerRecordHead2.c",
+    "src/bof3/boss/noopHandler712.c",
+    "src/bof3/boss/noopStub23.c",
+    "src/bof3/boss/noopStub7.c",
+    "src/bof3/boss/noopHandler614.c",
+    "src/bof3/boss/noopHandler515.c",
     "src/bof3/boss/noopHandler42.c",
+    "src/bof3/boss/noopHandler34.c",
+    "src/bof3/boss/noopHandler26.c",
+    "src/bof3/boss/noopHandler18.c",
     "src/bof3/boss/callIndexedHandler9.c",
     "src/bof3/boss/publishBattleHooks8.c",
     "src/bof3/boss/initModeByFlag.c",

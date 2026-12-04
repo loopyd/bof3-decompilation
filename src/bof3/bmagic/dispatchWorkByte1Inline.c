@@ -13,8 +13,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x801EEC38 (the 13-word code-pointer run at 0x801EEC04..0x801EEC34 never
  * holds it), so the overlay loader is the only caller of this body and both
  * handler roles stay structural. */
-void func_801EEC90(void);
-void forwardBattleRaiseFlag(
+void setupActionSlotPool(void);
+void forwardBattleIdleFlag(
     void);
 
 /* @source 0x801EEC38
@@ -34,8 +34,8 @@ void forwardBattleRaiseFlag(
  */
 void dispatchWorkByte1Inline(void) {
   void (*handlers[2])(void) = {
-      func_801EEC90,
-      forwardBattleRaiseFlag};
+      setupActionSlotPool,
+      forwardBattleIdleFlag};
 
   handlers[g_battle_work[1]]();
 }

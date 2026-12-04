@@ -26,14 +26,14 @@ void func_800AF764(void);
 
 /* This overlay's own translucent Gouraud fan draw pass at 0x801F04BC, lifted
  * exact as
- * renderAroundRadiusTen:
+ * renderJitteredScreenFan:
  * it seeds a random radius from rand, selects a draw mode from GetGraphType,
  * installs it with SetDrawMode on the primitive cursor and emits eight
  * semi-transparent triangles through SetSemiTrans, reading the work record
  * halfwords 0x2E and 0x30 as the position pair. This body is its only in-image
  * caller, and it takes no arguments and returns nothing. */
 void
-renderAroundRadiusTen(void);
+renderJitteredScreenFan(void);
 
 /* @source 0x801F0260
  * @behavior Entry 6 of the fifteen non-zero words of the in-image
@@ -49,7 +49,7 @@ renderAroundRadiusTen(void);
  *   moves the unsigned halfword at offset 0x2E by minus 0x10 when the record
  *   byte at offset 0xB equals 1 and by plus 0x10 otherwise, subtracts 0xC from
  *   the unsigned halfword at offset 0x30 and then calls this overlay's draw pass
- *   renderAroundRadiusTen with the 0x30 store filling that call delay
+ *   renderJitteredScreenFan with the 0x30 store filling that call delay
  *   slot. The 0x18-byte
  *   frame keeps only the return address at 0x10 and the cell load precedes frame
  *   creation; the 0xC0-byte span takes no arguments and returns nothing through
@@ -87,6 +87,6 @@ void callInvokeUpdateShift(
     y -= 0xC;
     *(u16 *)(shiftWork + 0x2E) = x;
     *(u16 *)(shiftWork + 0x30) = y;
-    renderAroundRadiusTen();
+    renderJitteredScreenFan();
   }
 }

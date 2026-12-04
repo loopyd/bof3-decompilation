@@ -9,7 +9,7 @@ extern s8 D_80146872;
  * state-0 handler that writes 1 to that byte), entry 1 is 0x801F8E00 and entry
  * 2 is 0x801F92F4. It sits at the end of the data run that the
  * func_801FCF24 boundary still covers and ends immediately before the
- * noopPrimarySlot pointer word at 0x801FCFE0.
+ * noopHandler pointer word at 0x801FCFE0.
  * @source 0x801FCFD4 @kind table
  */
 extern void (*D_801FCFD4[])(void);

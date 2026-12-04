@@ -10,7 +10,7 @@ void func_8014D6B8(u8 request); /* @source 0x8014D6B8 */
  * published local work record D_80146250: flag 0x4000 of halfword +0x80 is
  * cleared and halfword +0x88 and byte +0x8C take the values of halfword +0x90
  * and byte +0x9E. It then allocates a queued slot store through
- * func_801E590C(0, 1) and marks that entry with byte +0x07 = 2, byte +0x27 = 6
+ * claimFreeActionSlot(0, 1) and marks that entry with byte +0x07 = 2, byte +0x27 = 6
  * and the scratch work pointer in +0x74, requests resource scratch byte +0x08
  * plus 4 through func_8014D6B8 and func_8015D71C(0x206), and while the
  * dispatched-handler gate byte D_80146329 is clear it initializes the UI bundle
@@ -49,7 +49,7 @@ void countdownIdentityQueueEvent(void) {
   work->unk_88 = work->unk_90;
   work->unk_8c = work->unk_9e;
 
-  slot = (u8)func_801E590C(0u, 1u);
+  slot = (u8)claimFreeActionSlot(0u, 1u);
   queued_work = D_1F800044;
   D_801EC330[slot].pad_07[0] = 2;
   FIELD_REF(u8, &D_801EC330[slot], 0x27) = 6;

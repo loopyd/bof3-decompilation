@@ -3,7 +3,7 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;   /* shared frame counter */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void func_8017AA30(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
@@ -97,7 +97,7 @@ void renderSliversSteppedSegments(
 
   tpage = GetTPage(0, 1, 0x2C0, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(2, 0xC);
+  appendRenderPrim(2, 0xC);
 
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
@@ -124,7 +124,7 @@ void renderSliversSteppedSegments(
   prim->r3 = level;
   prim->g3 = level;
   prim->b3 = 0;
-  func_8014E5A0(2, 0x24);
+  appendRenderPrim(2, 0x24);
 
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
@@ -151,7 +151,7 @@ void renderSliversSteppedSegments(
   prim->r3 = 0;
   prim->g3 = 0;
   prim->b3 = 0;
-  func_8014E5A0(2, 0x24);
+  appendRenderPrim(2, 0x24);
 
   step.vx = (arg1->vx - arg0->vx) >> 6;
   step.vy = (arg1->vy - arg0->vy) >> 6;
@@ -173,7 +173,7 @@ void renderSliversSteppedSegments(
     segment[4] = 0;
     segment[5] = level;
     segment[6] = 0;
-    func_8014E5A0(2, 0xC);
+    appendRenderPrim(2, 0xC);
     current.vx += step.vx * 8;
     current.vy += step.vy * 8;
     current.vz += step.vz * 8;

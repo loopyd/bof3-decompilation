@@ -2,9 +2,9 @@
 
 /* @source 0x801D408C
  * @behavior phase step sibling of func_801D4CF0: draws the phase-relative
- *           three-row selector panel through renderThreeRowSelector at
+ *           three-row selector panel through renderRowSelectorPanel at
  *           x = phaseTimer * 48 + 0x6E with the y constant 0x4C, emits the shop
- *           panel strip through drawShopPanelFrame with the fixed panel arguments
+ *           panel strip through renderPanelStrip with the fixed panel arguments
  *           (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
  *           D_80144952 as the fifth argument, draws the money panel through
  *           drawShopMoneyPanel at (0x62, 0x28) with the constant 0 and the
@@ -34,8 +34,8 @@ void selectorPanelPhaseStep(void) {
    * unchanged; the qualified declaration in the shared header belongs to the
    * other shop phase steps). */
   timer = (u8*)&phaseTimer;
-  renderThreeRowSelector((*timer * 48) + 0x6E, 0x4C);
-  drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderRowSelectorPanel((*timer * 48) + 0x6E, 0x4C);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
   if (D_8014865C != -1) {
     drawShopMoneyPanel(0x62, 0x28, 0, D_80144F50);
   }

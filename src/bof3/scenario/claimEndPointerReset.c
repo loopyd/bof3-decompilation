@@ -19,7 +19,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * matches its argument to the active work record, so the argument here is a
  * record id. This target's generated undefined_funcs_auto.txt row binds the
  * address-anchored name. */
-void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Resource request helper of the main executable, reached through the same
  * generated undefined_funcs_auto.txt row; the sibling boss and bmagic lifts
@@ -32,7 +32,7 @@ void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
  *           over the shared table D_80143FC8 (0x80143FC8), and publishes
  *           that record pointer into the scratchpad pointer cell 0x1F800044,
  *           which this overlay's dispatchers read as the work record. It then
- *           runs the shared lookup helper func_8014DD3C with record id 0x18 and
+ *           runs the shared lookup helper applyMainLookupRecord with record id 0x18 and
  *           resets the claimed record: byte 0x24 = 0, byte 0x2A = 0, byte 0x2B
  *           advanced by one, byte 0x48 = 0, the signed tint triplet at bytes
  *           0x5D..0x5F cleared, word 0x14 = 0 and word 0x20 = -8. One cell load
@@ -87,7 +87,7 @@ void claimEndPointerReset(
   u8* next;
 
   D_1F800044 = D_80143FC8 + index * 0x74u;
-  func_8014DD3C(0x18);
+  applyMainLookupRecord(0x18);
   D_1F800044[0x24] = 0;
   D_1F800044[0x2A] = 0;
   D_1F800044[0x2B] += 1;

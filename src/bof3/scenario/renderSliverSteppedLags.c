@@ -13,7 +13,7 @@ extern s32 D_80143E6C;
 
 /* Primitive submit helper of the shared main executable: it takes the ordering
  * table slot and the primitive size as its two byte arguments. */
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Segment stamper of the shared main executable, called on the fresh cursor
  * primitive before each trail pass writes its own fields. */
@@ -31,7 +31,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * point pair widened by (+1,-1) and that pair plain, vertices 2 and 3 take the
  * trail point pair widened by (+1,-1) and that pair plain, the first and third colour
  * triples stay black while the second and fourth carry the intensity byte in
- * red and green with blue zero, and func_8014E5A0 appends the packet under OT
+ * red and green with blue zero, and appendRenderPrim appends the packet under OT
  * slot 2 at its 0x24-byte size. A second quad repeats that stamp on the freshly
  * reloaded cursor, projects the head point for vertices 0 and 1, which take the
  * plain pair and that pair widened by (-1,+1), and the trail point for vertices
@@ -121,7 +121,7 @@ void renderSliverSteppedLags(
   prim->r3 = intensity;
   prim->g3 = intensity;
   prim->b3 = 0;
-  func_8014E5A0(2, 0x24);
+  appendRenderPrim(2, 0x24);
 
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
@@ -148,7 +148,7 @@ void renderSliverSteppedLags(
   prim->r3 = 0;
   prim->g3 = 0;
   prim->b3 = 0;
-  func_8014E5A0(2, 0x24);
+  appendRenderPrim(2, 0x24);
 
   step.vx = *(s32*)(D_1F800044 + 0x64);
   step.vy = *(s32*)(D_1F800044 + 0x68);
@@ -167,7 +167,7 @@ void renderSliverSteppedLags(
     segment[4] = intensity;
     segment[5] = intensity;
     segment[6] = 0;
-    func_8014E5A0(2, 0xC);
+    appendRenderPrim(2, 0xC);
     current.vx += *(s32*)(D_1F800044 + 0x64) << 4;
     current.vy += *(s32*)(D_1F800044 + 0x68) << 4;
     current.vz += *(s32*)(D_1F800044 + 0x6C) << 4;

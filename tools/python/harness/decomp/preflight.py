@@ -188,6 +188,8 @@ def _build_preflight(
     root: Path,
     manifests: Iterable[tuple[str, TargetManifest]],
     cache: MatchStatusCache | None,
+    *,
+    all_manifests: dict[str, TargetManifest] | None = None,
 ) -> tuple[list[_Record], dict[str, list[_WorkItem]]]:
     """
     Phase 2.3.1 — separate audit discovery from comparison.
@@ -205,7 +207,9 @@ def _build_preflight(
     checked: set[Path] = set()
     # One manifest generation for the whole pass: reloading it per grouped source
     # re-read and re-hashed every claim file, which dominated `source validate`.
-    current_manifests = load_target_manifests(root)
+    current_manifests = (
+        load_target_manifests(root) if all_manifests is None else all_manifests
+    )
 
     for target, manifest in manifests:
         source_dir = root / manifest.source_dir

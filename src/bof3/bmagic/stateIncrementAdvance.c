@@ -31,7 +31,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *   only hit is this span at its own offset 0xC50), so the body is written
  *   from its own bytes, taking statement order, operand forms and cell
  *   spelling from the exact sibling
- *   stateIncrementByteAdvance3, whose
+ *   stateIncrementStepAdvance, whose
  *   80 bytes differ only in the byte-0xA offset and the 0x16 comparison
  *   constant this span carries.
  * @status exact

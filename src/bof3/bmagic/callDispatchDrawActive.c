@@ -19,7 +19,7 @@ extern void (*D_801F0BBC[])(void); /* @source 0x801F0BBC @kind data */
  * active: it calls GetGraphType, then SetDrawMode and SetTile through
  * g_PrimCursor plus the graph helper func_8014E5A0. It was still unlifted when
  * this body was seeded and keeps its raw name. */
-extern void func_801F012C(void);
+extern void renderScreenTintFill(void);
 
 /* @source 0x801EFF88
  * @behavior Index 0 of the handler table at 0x801F0BB0 that the work-byte-1
@@ -30,7 +30,7 @@ extern void func_801F012C(void);
  * which it calls with no arguments. The original does not check the index. When
  * the handler returns the pointer cell is read again in a second load; if the
  * work object's byte at offset 0x0 and its byte at offset 0x2 are both non-zero
- * it calls this overlay's drawing routine func_801F012C. The two pointer reads
+ * it calls this overlay's drawing routine renderScreenTintFill. The two pointer reads
  * are separate locals because the original materializes the cell twice, before
  * and after the indirect call, and the intervening call is what invalidates the
  * first value. The two guards are one conjunction: both tests branch to the
@@ -48,6 +48,6 @@ void callDispatchDrawActive(void) {
   D_801F0BBC[stepWork[2]]();
   gateWork = g_battle_work;
   if (gateWork[0] != 0 && gateWork[2] != 0) {
-    func_801F012C();
+    renderScreenTintFill();
   }
 }

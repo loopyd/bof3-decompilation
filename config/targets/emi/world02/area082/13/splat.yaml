@@ -99,8 +99,8 @@ segments:
     - func_801F387C
   - - 3344
     - c
-    - stateWorkTableClear
-    - '@source: src/bof3/world/stateWorkTableClear.c'
+    - stateClearWorkTable128
+    - '@source: src/bof3/world/stateClearWorkTable128.c'
     - '@behavior: clears the lead byte of each of the 0x80 entries of the 0x14-byte-stride work table at 0x800E4800, walking the table with an unsigned byte counter in a bottom-tested loop; takes no arguments and returns nothing.'
   - - 3388
     - asm

@@ -27,34 +27,34 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte2Tablef900
-    - '@source: src/bof3/plchar/dispatchByte2Tablef900.c'
+    - callWorkTablef900
+    - '@source: src/bof3/plchar/callWorkTablef9002.c'
     - '@behavior: Overlay step dispatch on work-record byte 2 from the first word of this target''s twenty-one-entry handler run at 0x801CF900: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of the run based at 0x801CF900 with no arguments, discarding any result. The original does not bound the index before the scaled table load. It reads no other state and writes none; the 0x18-byte frame only keeps the return address across the indirect call, and the slot after the index byte and the slot after the table load stay nops. Its only in-image reference is the word 0x801CE404 at 0x801CF93C, entry 15 of the twenty-one-entry run, so the overlay loader that steps that run enters it.'
   - - 72
     - c
-    - pickNearerSignChosen7
-    - '@source: src/bof3/plchar/pickNearerSignChosen7.c'
+    - pickNearerRouteSign
+    - '@source: src/bof3/plchar/pickNearerRouteSign3.c'
     - '@behavior: Overlay step of the front-end work object read through the scratchpad pointer cell 0x1F800044, reached as the first word of this overlay''s handler run at 0x801CF900. It takes the unsigned route index byte 0x08 and compares its distance from the two candidate route indices 3 and 5: when the distance to 5 is the smaller one it asks the shared route step-sign helper func_801B2D00 for the sign towards 5 and stores that answer in byte 0x0B, otherwise it asks for the sign towards 3 and stores that, and both paths then store the chosen candidate index in byte 0x03. The body closes by setting the countdown byte 0x09 to 2 and incrementing the step counter byte 0x02, which re-arms the work object for the selected route. It takes no arguments, returns nothing and answers no value; the route byte is loaded once, the pointer cell is re-read before every store, the first pointer load precedes frame creation and the 0x18-byte frame only keeps $ra at 0x10 across the calls. Its only in-image reference is the word 0x801CE448 at 0x801CF900, entry 0 of the twenty-one-word run the overlay loader steps, so it has no jal caller and takes no arguments.'
   - - 276
     - c
-    - selectArrivalFiveReached7
-    - '@source: src/bof3/plchar/selectArrivalFiveReached7.c'
+    - stateRouteWalkAdvance
+    - '@source: src/bof3/plchar/stateRouteWalkAdvance.c'
     - '@behavior: Overlay step of the front-end work object read through the scratchpad pointer cell 0x1F800044, reached from outside this payload as word 0x801CF904, entry 1 of the twenty-one-word handler run based at 0x801CF900, which this payload''s byte-2 dispatcher 0x801CE404 enters at its own byte-2 index 1. When the current route index byte 0x08 equals the chosen index byte 0x03 it selects arrival sequence 0x40 for route 3 and 0x41 for route 5 and advances the step byte 0x02, else it ticks the countdown byte 0x09 and, when that expires, re-arms it to 2 and steps the route index byte 0x08 by the sign byte 0x0B masked to the eight-entry window before reselecting.'
   - - 528
     - c
-    - queryClear7
+    - queryClearRow
   - - 544
     - c
-    - dispatchByte2Tablef90c
-    - '@source: src/bof3/plchar/dispatchByte2Tablef90c.c'
+    - callWorkTablef90
+    - '@source: src/bof3/plchar/callWorkTablef902.c'
     - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CF90C with no arguments, discarding any result. The original does not bound the index before the scaled table load. It reads no other state and writes none; the pointer-cell load precedes frame creation, the 0x18-byte frame only keeps $ra at 0x10 across the indirect call, and the slot after the index byte and the slot after the table load stay nops. Its only in-image reference is the word 0x801CE620 at 0x801CF940, entry 13 of this table and entry 16 of the twenty-one-entry run at 0x801CF900, so the overlay loader that steps that run enters it: it has no jal caller and takes no arguments.'
   - - 612
     - c
     - pickNearerSignChosen6
   - - 816
     - c
-    - selectArrivalFiveReached5
-    - '@source: src/bof3/plchar/selectArrivalFiveReached5.c'
+    - stateRouteWalkInverted
+    - '@source: src/bof3/plchar/stateRouteWalkInverted2.c'
     - '@behavior: Overlay step of the front-end work object: when the current route index byte 0x08 equals the chosen index byte 0x03 it selects arrival sequence 0x40 for route 3 and 0x41 for route 5 and advances the step byte 0x02, else it ticks the countdown byte 0x09 and, when that expires, re-arms it to 2 and steps the route index byte 0x08 by the sign byte 0x0B masked to the eight-entry window before reselecting.'
   - - 1068
     - c
@@ -63,13 +63,13 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CF918 with no arguments, discarding any result. The original does not bound the index before the scaled table load. Its only in-image reference is the word 0x801CE82C at 0x801CF94C, entry 13 of that run and entry 19 of the twenty-one-entry code-pointer run at 0x801CF900, so the overlay loader that steps that run enters it.'
   - - 1136
     - c
-    - stepBackPlusHalf3
-    - '@source: src/bof3/plchar/stepBackPlusHalf3.c'
+    - stateLayerProbeStep
+    - '@source: src/bof3/plchar/stateLayerProbeStep5.c'
     - '@behavior: Sixth entry of the front-end work handler run based at 0x801CF900, the word at 0x801CF918 and the only word of this payload that names the span, which no jal of the payload reaches. Overlay step of the front-end work object read through the scratchpad pointer cell 0x1F800044: byte 0x08 is the route index of the eight-entry route window, byte 0x2B the claim byte, byte 0x02 the step counter, halfword 0x3E the reference sample and words 0x34 and 0x38 the work position. While the route index is even the body steps it one back inside the window by storing ((index - 1) & 7), stores 1 into the claim byte and probes two candidate layer positions: it adds the layer offsets 0x80181BAC and 0x80181BB0 to the work position and asks the route-parameterised position routine func_80154F78 for that point with route 3, then does the same with 0x80181BBC and 0x80181BC0 and route 5. For each probe, while the scratchpad gate byte 0x1F800000 reads nonzero and the narrowed sample is at least 0x41, it asks the screen-space routine func_80154F28 for the same point and clears the claim byte when the signed reference halfword 0x3E is below that answer, so the two probes only ever clear it. It finishes by selecting the shared work sequence 0x42 plus the route index halved, truncated to a byte, through func_8014D8D4, and increments the step counter byte 0x02.'
   - - 1596
     - c
-    - claimFrontEndPlus
-    - '@source: src/bof3/plchar/claimFrontEndPlus.c'
+    - claimFrontRecordRow
+    - '@source: src/bof3/plchar/claimFrontRecordRow5.c'
     - '@behavior: Overlay step of the front-end work object read through the scratchpad pointer cell 0x1F800044, reached from outside this payload as word 0x801CF91C, index 7 of the sixteen-word handler run based at 0x801CF900: it runs the shared update helper func_8014D978 and returns while the work halfword 0x58 does not read 0x0A, and when it does it claims a front-end record through the allocator func_8019601C, stores the answer in work byte 0x0B and, unless that byte reads 0xFF, seeds the 0x74-byte row at 0x80143FC8 the byte indexes with the occupancy flag 1 in row byte 0 and the handler selector 0x3A in row byte 5, then hands the cue id 0x100 plus the work halfword 0x2C to the cue dispatcher func_8015DF18, clears work byte 0x07 and increments the work step counter byte 0x02'
   - - 1864
     - c
@@ -87,8 +87,8 @@ segments:
     - '@source: src/bof3/plchar/statePickNearerRearm3.c'
   - - 2388
     - c
-    - selectArrivalFiveReached6
-    - '@source: src/bof3/plchar/selectArrivalFiveReached6.c'
+    - stateRouteWalkAdvance2
+    - '@source: src/bof3/plchar/stateRouteWalkAdvance22.c'
     - '@behavior: Overlay step of the front-end work object: when the current route index byte 0x08 equals the chosen index byte 0x03 it selects arrival sequence 0x40 for route 3 and 0x41 for route 5 through the shared selector and advances the step byte 0x02, else it ticks the countdown byte 0x09 and, when that expires, re-arms it to 2 and steps the route index byte 0x08 by the sign byte 0x0B masked to the eight-entry window before reselecting.'
   - - 2640
     - c
@@ -117,10 +117,10 @@ segments:
     - '@behavior: Map cell claim of the plp457 front-end payload, reached from the step body 0x801CF1E0 of the same payload as its own claim handler for a projected point. The body narrows both arguments to the signed cell pair and asks the shared map probe func_80166CB0 for the byte code of that cell. For the code 0xF2 it asks the shared record allocator func_8019601C for a free front-end record and, unless the answer is 0xFF, claims one record with state 0 at the cell through the own record claim 0x801CF660, rolls rand() and keeps the low four bits: a roll below 0xD stops there, and from 0xD on the size starts at 5 and drops to 2 for the rolls 0xD and 0xE only. When flag bits 1 and 2 of 0x80143F02 are set, a second rand() masked to two bits expands that size to twenty times its truncated byte on a zero answer. It hands the size to func_801B5E58 and claims a second record with state 1 at the same cell, then stores 1 into work byte 0xB. For the code 0xF8 it claims one record with state 0 at the cell, copies the twelve-byte name that func_80165D48 answers for entry 0 of stream 0x56 into 0x801490D8, clears the terminator byte 0x801490E4, takes the cue selector 2 when func_801650B4 reports entry 0 of stream 0x56 as set, after queueing cue 0x106 through func_8015DF18, and the selector 3 otherwise, dispatches that selector through func_80150284, marks the local state byte 0x80143BB0 busy with 2 and stores 1 into the work byte 0xB. Any other cell code returns 0 without touching state. Both claiming paths hand the original pair to func_801553B8 and return 1, so the caller only runs its second attempt when no record was claimed. Roles of the codes 0xF2 and 0xF8, of the size value, of the work byte 0xB and of the shared helpers are not established here, so the behaviour keeps both codes and the address.'
   - - 4704
     - c
-    - claimStoreDistanceRow8
+    - claimRecordDistance
   - - 4932
     - c
-    - checkProjectedAgainstCode3
+    - checkProjectedMapCode
   - - 5240
     - c
     - callWorkTablef93

@@ -44,11 +44,11 @@ void func_800AFC98(s32 arg0, s32 arg1);
 /* @source 0x801EF5FC
  * @behavior Step handler of this overlay's work-byte-2 handler run: the word at
  *           0x801EEC20 holds this function's address, index 4 of the ten words
- *           the run dispatcher func_801EF058 copies from 0x801EEC10 into its
+ *           the run dispatcher dispatchWorkStepsProject copies from 0x801EEC10 into its
  *           frame and indexes with scratchpad work-object byte 2, so the body
  *           runs while work byte 2 is 4. That dispatcher is the single entry of
  *           the run selected by
- *           dispatchWorkByte1Index, and no jal in
+ *           callWorkStepTable, and no jal in
  *           this payload names this function, so the table word is its only
  *           incoming path. It first reads the shared battle work record pointer
  *           at 0x801EB4E0 once, ahead of frame creation, and compares that

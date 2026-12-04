@@ -4,7 +4,7 @@ typedef s32 (*ScenarioScena0500LookupHandler)(void);
 
 /* Word argument view: the resident helper consumes the low byte of each
  * coordinate, as shown by its entry masks at 0x801A7AF4 and 0x801A7AF8. */
-s32 func_801A7AD8(u8 *records, s32 count, u16 coordA, u16 coordB);
+s32 findPendingWorldRecord(u8 *records, s32 count, u16 coordA, u16 coordB);
 
 /* The overlay's textbin row at 0x801FD668 begins with the two five-byte lookup
  * records this selector scans: key byte 0x34 with base coordinate 0x84 and
@@ -35,7 +35,7 @@ extern ScenarioScena0500LookupHandler D_801FD674[];
  * outer-state row at 0x801FD5DC: it passes the two unsigned halfword
  * coordinates its own argument registers hold and the two five-byte lookup
  * records at 0x801FD668, with the length 2, to the resident helper
- * func_801A7AD8 (0x801A7AD8), which matches a record's key byte against the
+ * findPendingWorldRecord (0x801A7AD8), which matches a record's key byte against the
  * shared world byte D_80143F00, its coordinate span against those coordinates
  * and its low-nibble category against the shared record byte at 0x80145E98. It
  * reads that answer as a signed byte, returns -1 when the index is negative and
@@ -64,7 +64,7 @@ extern ScenarioScena0500LookupHandler D_801FD674[];
 s32 dispatchCoordinateLookupHandler(u16 coordA, u16 coordB) {
   s8 index;
 
-  index = func_801A7AD8(coordinateScanRecords, 2, coordA, coordB);
+  index = findPendingWorldRecord(coordinateScanRecords, 2, coordA, coordB);
   if (index < 0) {
     return -1;
   }

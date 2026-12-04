@@ -11,7 +11,7 @@ extern u16 D_801F532C[][2];
 /* @source 0x801F533C @kind table */
 extern u8 D_801F533C[][2];
 
-void func_8014DD3C(u16 entry);
+void applyMainLookupRecord(u16 entry);
 void func_8014D6B8(u32 resource);
 void func_8014D290(void);
 
@@ -44,7 +44,7 @@ void stateSeedFacingRequest(
   u8* record;
   s16 stepped;
 
-  func_8014DD3C(0x46);
+  applyMainLookupRecord(0x46);
   stateWorkCursor[0x48] = 0;
   stateWorkCursor[0x24] = 0;
   stateWorkCursor[0x29] = 5;

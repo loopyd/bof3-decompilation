@@ -7,7 +7,7 @@
  *           declare-only header include/bof3/world/area13113_internal.h names
  *           both cells. The decoded bytes at 0x801F2E2C are
  *           `addiu $v0, $v0, -0x1E`, so the step is -0x1E and the decimal
- *           counter-step naming family (retreatCounter2By10/By15/By20) makes it
+ *           counter-step naming family (stateCounterRetreat0a/By15/By20) makes it
  *           By30. The body equals the same-target advance sibling at
  *           0x801F2E40 word for word except that one immediate (0x1E versus
  *           -0x1E), and the retreat-direction sibling at 0x801F2D78 supplies the

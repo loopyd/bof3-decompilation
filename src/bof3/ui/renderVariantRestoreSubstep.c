@@ -6,7 +6,7 @@
  *           sub-step byte D_80148652 as index: it switches on the overlay-local
  *           transition variant byte D_801E60EC, and every arm first emits the
  *           shop panel strip through this EMI's panel strip emitter
- *           drawShopPanelFrame with the fixed panel arguments (0x14, 0x12, 0x118,
+ *           renderPanelStrip with the fixed panel arguments (0x14, 0x12, 0x118,
  *           0x13) and the main-RAM CLUT-bank byte D_80144952 as the fifth
  *           argument. Variant 0x17 alone submits the texture row 0x1C at row
  *           0x16 through func_8014F800 with the value returned by
@@ -37,20 +37,20 @@ void renderVariantRestoreSubstep(void) {
    * block, which the manifest placement for this function supplies. */
   switch (D_801E60EC) {
   case 0x17:
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x9C));
     break;
   case 0x14:
   case 0x16:
   case 0x18:
   default:
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(D_801E60EC + 0x85));
     func_801D67B0(0x20, 0x30, 0);
     break;
   case 0x15:
   case 0x19:
-    drawShopPanelFrame(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
     func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(D_801E60EC + 0x85));
     drawShopValuePanel(0x62, 0x4C, D_801E60F8, D_8018E260, 1);
     break;

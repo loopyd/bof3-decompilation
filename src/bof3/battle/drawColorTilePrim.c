@@ -38,5 +38,5 @@ void drawColorTilePrim(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4) {
   tile->g0 = (color >> 2) & 0xF8;
   tile->b0 = (arg3 & 0x1F) << 3;
   SetSemiTrans(tile, arg4);
-  func_8014E5A0(1, 0x10);
+  appendRenderPrim(1, 0x10);
 }

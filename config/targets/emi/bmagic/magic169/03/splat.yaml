@@ -41,13 +41,13 @@ segments:
     - func_801EEEB0
   - - 992
     - c
-    - decrementZeroByteZero
-    - '@source: src/bof3/bmagic/decrementZeroByteZero.c'
+    - stateCountdownWorkStep
+    - '@source: src/bof3/bmagic/stateCountdownWorkStep.c'
     - '@behavior: Step index 2 of this overlay: returns immediately when work byte 0xB is non-zero, otherwise decrements work byte 9 and, when the stored byte reaches zero, reloads the scratchpad work pointer at 0x1F800044 and advances work byte 1.'
   - - 1084
     - c
-    - raiseFlag4InvokeHelper
-    - '@source: src/bof3/bmagic/raiseFlag4InvokeHelper4.c'
+    - stateRaiseFlagCall
+    - '@source: src/bof3/bmagic/stateRaiseFlagCall16.c'
     - '@behavior: Entry stage 3 of this overlay: raises bit 0x4 of the shared battle global halfword at 0x801462E8 with an unsigned halfword read-modify-write and invokes the shared helper at 0x801E5988 with no arguments.'
   - - 1136
     - asm
@@ -58,8 +58,8 @@ segments:
     - '@source: src/bof3/bmagic/magic16903DispatchTables.c'
   - - 1620
     - c
-    - callWorkByte2Steps
-    - '@source: src/bof3/bmagic/callWorkByte2Steps.c'
+    - dispatchWorkHandler
+    - '@source: src/bof3/bmagic/dispatchWorkHandler8.c'
   - - 1740
     - c
     - decrementClearingStampingPublishing
@@ -72,13 +72,13 @@ segments:
     - '@behavior: Decrement work byte 9; on zero submit the indexed record, store effect byte A, reset countdown to 8 and advance work byte 2.'
   - - 2300
     - c
-    - incrementCountersCountdownZero
-    - '@source: src/bof3/bmagic/incrementCountersCountdownZero.c'
+    - stateIncrementCountersInvoke
+    - '@source: src/bof3/bmagic/stateIncrementCountersInvoke.c'
     - '@behavior: Increment the stride-12 counters selected by work byte 0xA; on countdown zero invoke helper 0x8015D71C and advance work byte 2.'
   - - 2624
     - c
-    - stateSetByte9Second
-    - '@source: src/bof3/bmagic/stateSetByte9Second.c'
+    - stateSeedCountdownAdvance
+    - '@source: src/bof3/bmagic/stateSeedCountdownAdvance5.c'
     - '@behavior: If work byte 0xB is below five, sets work byte 9 to 8 and increments handler byte 2.'
   - - 2696
     - asm
@@ -98,29 +98,29 @@ segments:
     - func_801EFA18
   - - 4036
     - c
-    - mathGrowPositionWord
-    - '@source: src/bof3/bmagic/mathGrowPositionWord.c'
+    - growProjectDecayAccumulate
+    - '@source: src/bof3/bmagic/growProjectDecayAccumulate2.c'
     - '@behavior: Advances a staged rotation: adds two to work word 0x0C, publishes (work byte 0xB and 15) shifted left eight to scratchpad halfword 4, accumulates two 0x801782FC/0x801783C8 samples times work word 0x0C onto shared record words 0x34 and 0x38 into work words 0x34 and 0x38, subtracts work word 0x20 from word 0x14 and accumulates the remainder into word 0x3C when word 0x14 is larger, then adds two to work byte 9 and advances work byte 2 when byte 9 reaches 16.'
   - - 4340
     - asm
     - func_801EFCF4
   - - 4668
     - c
-    - renderGreyTwelveRim
-    - '@source: src/bof3/bmagic/renderGreyTwelveRim.c'
+    - renderTintedDiscFan
+    - '@source: src/bof3/bmagic/renderTintedDiscFan.c'
     - '@behavior: Publishes radius 8 into scratchpad halfword 0 and four tint halfwords from work byte 9 and the signed work bytes 0x5D to 0x5F, then emits eight translucent POLY_G3 fan triangles of that radius around work halfwords 0x2E and 0x30, tinted grey at the centre and with the signed-byte tint at the rim, linking each at work words 0x34 and 0x38 with kind 2.'
   - - 5264
     - asm
-    - func_801F0090
+    - renderTintedQuadRing
   - - 5992
     - c
-    - reserveFirstFreeRecord
-    - '@source: src/bof3/bmagic/reserveFirstFreeRecord7.c'
+    - resourceReserveFreeRecord
+    - '@source: src/bof3/bmagic/resourceReserveFreeRecord4.c'
     - '@behavior: Reserves the first of the 80 stride-0x78 records at 0x801F0424 whose flags byte has bit 0 clear by setting that bit and returning the record index, or returns 0xFF when every record is occupied.'
   - - 6092
     - c
-    - stateWorkBytes
-    - '@source: src/bof3/bmagic/stateWorkBytes.c'
+    - stateClearWorkHead
+    - '@source: src/bof3/bmagic/stateClearWorkHead14.c'
   - - 6172
     - textbin
     - workByte1HandlerTable

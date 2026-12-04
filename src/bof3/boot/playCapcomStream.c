@@ -15,7 +15,7 @@ void playCapcomStream(void) {
   int         stream_finished;
 
   (void)scratch;
-  func_801CE758();
+  noopHandler();
   CdInit();
   bootInitSubsystems((void*)0x8003b800, capcomStrLba);
   do {

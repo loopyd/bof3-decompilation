@@ -5,8 +5,8 @@ typedef void (*Boss00816Handler)(void);
 /* Overlay entrypoints this installer publishes; the first two return void,
  * the third is the overlay's zero-result accessor. */
 void initModeProgress11(void);
-void setupOwnerCopyHalfword(void);
-s32  zeroResult4(void);
+void setupOwnerRecordCopy(void);
+s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -19,7 +19,7 @@ extern Boss00816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
  * the progress-mode switch 0x800C1FDC (writes scenario progress 0x11) into
  * 0x801463A4, the setup routine 0x800C2028
- * (setupOwnerCopyHalfword,
+ * (setupOwnerRecordCopy,
  * copies the halfword pair 0x801EB688/0x801EB68A into owner record 0 at
  * +0x58/+0x5A) into 0x801463A8, and the zero-result accessor 0x800C1FD4 into
  * 0x801463AC; the accessor is stored through the slot type, so its s32 result
@@ -31,6 +31,6 @@ extern Boss00816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishBattleHooks14(void) {
   D_801463A4 = initModeProgress11;
-  D_801463A8 = setupOwnerCopyHalfword;
-  D_801463AC = (Boss00816Handler)zeroResult4;
+  D_801463A8 = setupOwnerRecordCopy;
+  D_801463AC = (Boss00816Handler)noopStub;
 }

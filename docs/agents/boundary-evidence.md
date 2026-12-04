@@ -9,8 +9,8 @@ Splat and original bytes directly; it never opens or repairs the index.
 bin/harness analysis boundary --json
 # Research one mapped address, even when it is not a conflict.
 bin/harness analysis boundary emi/etc/commu00/00@0x801F24FC --json
-# Compare isolated before/after splits; retain a new JSON report.
-bin/harness analysis boundary emi/etc/commu00/00 emi/scenario/scena00/00 emi/world00/area026/13 --probe-textbin -o out/campaign/boundary-review.json
+# Probe one explicitly selected range; retain a new JSON report.
+bin/harness analysis boundary TARGET@0xADDRESS --probe-textbin -o out/campaign/boundary-review.json
 ```
 
 A target selector lists its conflicts; `TARGET@0xADDRESS` selects that exact mapped
@@ -23,11 +23,15 @@ exhaustive index preflight, an atomic snapshot or reviewed classification.
 
 ## Isolated `textbin` probe
 
-For a finite, unclaimed `asm` range whose only function evidence is its reviewed
-boundary and which has a parsed global declaration, `--probe-textbin` tests
-`asm → textbin`. The pinned Splat implementation emits a raw `.incbin` in `.text`;
-the harness does not classify `textbin` as a function. Unlike moving a range to
-`rodata`, this can preserve its section ordering without new harness policy.
+`--probe-textbin` tests `asm` to `textbin` for an explicitly selected finite,
+unclaimed range without a competing prototype or declaration diagnostic. A raw
+`func_` map label does not prevent this research probe. Target-wide selectors
+retain the narrower declaration-conflict path, where the reviewed boundary is
+the only function evidence. Neither path classifies the bytes as data.
+
+The pinned Splat implementation emits a raw `.incbin` in `.text`; the harness
+does not classify `textbin` as a function. Unlike moving a range to `rodata`, this
+can preserve section ordering without changing live layout.
 
 The probe copies inputs into a unique `out/boundary-probes/probe-*` workspace,
 redirects generated outputs and runs two bounded Splat splits. It retains configs,
@@ -53,9 +57,9 @@ and refuses overwrite. Keep referenced probe workspaces with the report.
 Review original consumers and the full range before accepting a representation.
 If the candidate is justified, apply the minimal target-owned change through the
 [matching contract](matching.md), regenerate Splat and run applicable native gates.
-Then run `bin/harness analysis index` and `just index`; the first regenerates any
-stale snapshot itself, and only their actual success satisfies index freshness. This command never waives that prerequisite
-or resumes a blocked campaign.
+Then run `bin/harness analysis index` and `just index`. The first regenerates
+stale snapshots; both commands must succeed to establish index freshness. The
+boundary command never waives that prerequisite or resumes a blocked campaign.
 
 Implementation: `harness.analysis.boundary` collects evidence,
 `harness.analysis.probe` owns isolated experiments, and

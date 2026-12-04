@@ -9,15 +9,16 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/callDispatchBattleUpdate.c",
-    "src/bof3/bmagic/statePoseHalfwordsPointer.c",
+    "src/bof3/bmagic/statePoseTableAdvance.c",
     "src/bof3/bmagic/stateDeltaTablesHeader.c",
 ]
 support_sources = [
-    "src/bof3/bmagic/callWorkByte1Entry.c",
-    "src/bof3/bmagic/callQueuedSlotReset.c",
+    "src/bof3/support/bmagic_magic138_03_symbols.c",
+    "src/bof3/bmagic/dispatchWorkStep36.c",
+    "src/bof3/bmagic/callSharedRoutine20.c",
     "src/bof3/bmagic/magic13803DispatchTables.c",
     "src/bof3/support/magic138_03_psyq.c",
-    "src/bof3/bmagic/stateDecrementGlobalDirect.c",
+    "src/bof3/bmagic/decrementGlobalStateFlush9.c",
     "src/bof3/bmagic/stateHeaderSelectorParity.c",
     "src/bof3/bmagic/publishPointerUpdateForward.c",
     "src/bof3/bmagic/callDispatchFlagService.c",
