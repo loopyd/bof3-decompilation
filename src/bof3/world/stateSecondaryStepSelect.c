@@ -9,7 +9,7 @@
  * @match 100.00
  * @residual none
  */
-void stateSecondaryByteSelect(void)
+void stateSecondaryStepSelect(void)
 {
   s32 state;
 

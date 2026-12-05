@@ -14,7 +14,7 @@ extern void func_8015DF18(u16 cue);
  * @match 100.00
  * @residual none
  */
-void stateCueSelectMode7(void) {
+void stateCueSelect(void) {
   volatile World00Area008State* previous;
 
   g_areaWork->unk_09 = 0;

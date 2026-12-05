@@ -16,7 +16,7 @@ extern void func_8014D6B8(u32 flag);
  * @match 100.00
  * @residual none
  */
-void armCountdownSelectMode8(void) {
+void armCountdownSelect(void) {
   volatile World00Area008State* previous;
 
   if ((D_80146867 & 0x80u) != 0u) {

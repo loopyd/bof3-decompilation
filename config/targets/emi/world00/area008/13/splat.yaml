@@ -35,13 +35,13 @@ segments:
     - '@behavior: dispatches the current scratchpad mode through the local handler table.'
   - - 92
     - c
-    - resetStateSelectMode1
-    - '@source: src/bof3/world/resetStateSelectMode1.c'
+    - resetStateCountdown
+    - '@source: src/bof3/world/resetStateCountdown.c'
     - '@behavior: Clears scratch byte 9 and local state, then enables scratch byte 1.'
   - - 136
     - c
-    - loadResourceSelectMode2
-    - '@source: src/bof3/world/loadResourceSelectMode2.c'
+    - loadResourceSelect
+    - '@source: src/bof3/world/loadResourceSelect.c'
     - '@behavior: Selects disabled mode when the shared high-bit flag is set; otherwise installs and enables the area resource, then selects mode 2.'
   - - 292
     - c
@@ -55,8 +55,8 @@ segments:
     - '@behavior: mode-3 handler of the scratchpad mode dispatch table (modeHandlerTable entry 3, dispatched by dispatchMode): selects area mode 9 when the shared high-bit flag is set; selects mode 6 and restarts the shared secondary state bytes when the shared state byte 0x80146865 reads 1; otherwise decrements the shared countdown byte and, when the decremented value is below 2, clears the shared secondary state byte, installs the local area state as both the current state and the scratchpad state, requests the shared area resource selector with argument 1, stores the random countdown-table byte into the shared countdown, restores the previous scratchpad state pointer and selects mode 4 on it.'
   - - 804
     - c
-    - stateSecondaryByteSelect
-    - '@source: src/bof3/world/stateSecondaryByteSelect.c'
+    - stateSecondaryStepSelect
+    - '@source: src/bof3/world/stateSecondaryStepSelect.c'
     - '@behavior: mode-4 handler of the scratchpad mode dispatch table (modeHandlerTable entry 4, dispatched by dispatchMode): selects area mode 9 when the shared high-bit flag byte 0x80146867 is set; otherwise selects mode 5 when the neighbouring shared byte 0x80146866 reads 3.'
   - - 888
     - c
@@ -65,18 +65,18 @@ segments:
     - '@behavior: selects area mode 9 when the shared high-bit flag is set; otherwise clears the shared secondary state byte, clears the shared halfword counter with a countdown restart of 2 when it reads 0xFF, decrements the shared countdown byte, and when the decremented value is below 2 clears the shared scenario-progress neighbour byte and selects area mode 1.'
   - - 1040
     - c
-    - stateCueSelectMode7
-    - '@source: src/bof3/world/stateCueSelectMode7.c'
+    - stateCueSelect
+    - '@source: src/bof3/world/stateCueSelect.c'
     - '@behavior: clears scratch byte 9, selects area mode 9 when the shared high-bit flag is set; otherwise installs the local area state as both the current state and the scratchpad state, sets bit 0x40 in the shared state byte 0x801460E8, dispatches the shared cues 0x20E and 0x57, restores the previous scratchpad state pointer and selects mode 7 on it.'
   - - 1208
     - c
-    - armCountdownSelectMode8
-    - '@source: src/bof3/world/armCountdownSelectMode8.c'
+    - armCountdownSelect
+    - '@source: src/bof3/world/armCountdownSelect.c'
     - '@behavior: selects area mode 9 when the shared high-bit flag is set; otherwise installs the local area state as both the current state and the scratchpad state and, when the shared area state halfword reads 8 while the shared state byte 0x8014601A reads 1, requests the shared area resource selector with argument 1, stores the random mode-table byte into the shared countdown, restores the previous scratchpad state pointer and selects mode 8 on it.'
   - - 1404
     - c
-    - stateSecondaryByteSelect2
-    - '@source: src/bof3/world/stateSecondaryByteSelect2.c'
+    - stateSecondaryStepSelect2
+    - '@source: src/bof3/world/stateSecondaryStepSelect2.c'
     - '@behavior: selects area mode 9 when the shared high-bit flag byte 0x80146867 is set; otherwise selects mode 5 when the neighbouring shared byte 0x80146866 reads 3.'
   - - 1488
     - c

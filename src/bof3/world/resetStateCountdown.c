@@ -6,7 +6,7 @@
  * @match 100.00
  * @residual none
  */
-void resetStateSelectMode1(void) {
+void resetStateCountdown(void) {
   g_areaWork->unk_09 = 0u;
   countdown = 0u;
   g_areaWork->mode = 1u;
