@@ -10,8 +10,8 @@ load_address = 0x801F6C00
 headers = ["include/bof3/scenario/scena11_state.h"]
 
 sources = [
-    "src/bof3/scenario/waitBytesPrimaryFlag.c",
-    "src/bof3/scenario/requestProgressClearState11.c",
+    "src/bof3/scenario/requestPrimary2Reset.c",
+    "src/bof3/scenario/requestProgressClear.c",
     "src/bof3/scenario/claimEndPointerReset.c",
     "src/bof3/scenario/raisePanelUntilSelect.c",
     "src/bof3/scenario/armUnlessWaitFlag.c",
@@ -59,10 +59,10 @@ support_sources = [
     "src/bof3/scenario/armEffect785Helper8Plus52.c",
     "src/bof3/scenario/callHandlerPublish.c",
     "src/bof3/scenario/statePanelAccumulatorsSelect.c",
-    "src/bof3/scenario/requestPrimary9Sub5.c",
-    "src/bof3/scenario/requestPrimaryASub14.c",
-    "src/bof3/scenario/requestState11Substate20.c",
-    "src/bof3/scenario/requestPrimary5Sub28.c",
+    "src/bof3/scenario/requestPrimarySubstate.c",
+    "src/bof3/scenario/requestPrimarySubstate2.c",
+    "src/bof3/scenario/requestPrimarySubstate3.c",
+    "src/bof3/scenario/requestPrimarySubstate4.c",
     "src/bof3/scenario/statePrimary9Stages.c",
     "src/bof3/scenario/statePrimary3Stages.c",
 ]

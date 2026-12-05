@@ -43,7 +43,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void waitBytesPrimaryFlag(void) {
+void requestPrimary2Reset(void) {
   if (func_8015B5D4(D_8014686C, 5) == 0) {
     func_8015C088();
     D_80146865 = 0;

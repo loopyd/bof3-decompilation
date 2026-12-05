@@ -39,7 +39,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void requestProgressClearState11(void) {
+void requestProgressClear(void) {
   func_8015C088();
   D_80146875 = 2;
   g_ScenarioProgress = 0;

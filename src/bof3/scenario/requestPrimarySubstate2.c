@@ -25,7 +25,7 @@ void func_8015C088(void);
  * (0x801FA5B8) indexes with a record byte field at offset 0x7A, so a record byte
  * reading 9 selects this handler. A payload comparison of the 80 bytes here
  * against the span of the exact sibling
- * requestPrimary9Sub5
+ * requestPrimarySubstate
  * (0x801FA840) found every word equal except the two addiu immediates that
  * materialise 0x14 and 0xA here against 5 and 9 there, so that sibling supplied
  * the statement order, operand forms and declaration style while both constants
@@ -35,7 +35,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void requestPrimaryASub14(void) {
+void requestPrimarySubstate2(void) {
   func_8015C088();
   D_80146875 = 0x14;
   D_80146865 = 0;
