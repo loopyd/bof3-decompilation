@@ -19,7 +19,7 @@ void func_801C187C(s32 arg0);
  * materialised in $a0 inside its own jal's delay slot. No in-image jal reaches
  * the address; its only image word is 0x801FC488, entry 8 of the
  * twenty-two-word overlay callback run at 0x801FC468 (0x801FC468 through
- * 0x801FC4BC) that callRecordCallbackByte73
+ * 0x801FC4BC) that callRecordCallback
  * (0x801FB37C) indexes with the unsigned record byte at offset 0x7A, so the
  * overlay selects this entry for the record kind 8. Its immediate neighbours
  * 0x801FBD78 and 0x801FBDC4 are the same arm-clear-teardown shape for the id

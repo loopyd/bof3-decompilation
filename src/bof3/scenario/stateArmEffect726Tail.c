@@ -20,7 +20,7 @@ void func_801C1630(void);
  * its own jal's delay slot and the func_801C1630 call's delay slot carries the
  * nop. No in-image jal reaches the address; its only image word is 0x801FC4A0,
  * entry 14 of the twenty-two-word overlay callback run at 0x801FC468 (0x801FC468
- * through 0x801FC4BC) that callRecordCallbackByte73
+ * through 0x801FC4BC) that callRecordCallback
  * (0x801FB37C) indexes with the unsigned record byte at offset 0x7A, so the
  * overlay selects this entry for the record kind 0x0E. Its statement order,
  * operand forms and frame come from the exact neighbour

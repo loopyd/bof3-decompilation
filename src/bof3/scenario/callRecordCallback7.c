@@ -6,7 +6,7 @@ typedef void (*ScenarioScena1400RecordCallback)(u8 *record, u32 arg1);
  * unsigned byte field at offset 0x7A: its twenty-two code-pointer words run
  * from func_801FB3BC (0x801FB3BC, word 0) through func_801FC328 (0x801FC328,
  * word 21), word 5 being
- * requestPrimaryState5Substate5 (0x801FB574) and
+ * requestPrimaryStateSubstate (0x801FB574) and
  * word 8 being func_801FBD2C (0x801FBD2C). It begins immediately after the
  * seven data words at 0x801FC44C and ends immediately before the zero word at
  * 0x801FC4C0.
@@ -34,14 +34,13 @@ extern u32 D_8014686C;
  * (callStateHandler4 / 0x801FB37C /
  * func_801FB648 / func_801FB84C / 0), which no code in this target reaches
  * directly. Its 64 bytes are instruction-for-instruction identical to the
- * exact record-callback dispatchers
- * dispatchRecordCallbackByByte7AScenarioScena0700_801FD3BC (0x801FD3BC) and
- * dispatchRecordCallbackByByte7AScenarioScena1200_801FC574 (0x801FC574),
- * differing only in the table symbol immediate.
+ * exact record-callback dispatchers dispatchRecordCallback (0x801FD3BC,
+ * emi/scenario/scena07/00) and callRecordCallback (0x801FC574,
+ * emi/scenario/scena12/00), differing only in the table symbol immediate.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callRecordCallbackByte73(u8 *record) {
+void callRecordCallback(u8 *record) {
   D_801FC468[record[0x7A]](record, D_8014686C);
 }

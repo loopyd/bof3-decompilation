@@ -19,7 +19,7 @@ extern void func_80150224(s32 action_id); /* @source 0x80150224 */
  * conversion and the one sra sits in the requester delay slot. No in-image jal
  * targets the address; its only image word is 0x801FC470, entry 2 of the
  * twenty-two-word callback run at 0x801FC468 that
- * callRecordCallbackByte73 (0x801FB37C)
+ * callRecordCallback (0x801FB37C)
  * selects with the unsigned record byte at offset 0x7A. The body equals the
  * one at 0x801FB3BC word for word except the two lookup immediates here, which
  * are 2 where that span passes 8.

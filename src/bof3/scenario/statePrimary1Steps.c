@@ -142,13 +142,16 @@ void func_801F7A18(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
  *           0x18 and the two outgoing argument words of the move helper at
  *           0x10 and 0x14, and no callee-saved register is used.
  *
- * Name evidence: the body is entry 1 of the reviewed primary-state handler
- * table at 0x801FC424, the byte it switches on is the shared secondary
- * sub-state byte D_80146875 that this target's other sources name as the
- * second member of the front-end state tuple, and 0x801F6C04 is the leading
- * table-data base of this payload, so the family form of
- * dispatchSharedModeByteTable2C04World04Area16813_801F4A0C names this body
- * dispatchSubStateByteTable6C04ScenarioScena1400.
+ * Name evidence: the body is entry 1 of the reviewed ten-word primary-state
+ * handler table at 0x801FC424, whose word 0x801FC428 holds 0x801F7BA0 and
+ * which callPrimaryStateHandler4 indexes with the shared primary state byte
+ * D_80146874, so a primary state reading 1 runs it; the byte it switches on is
+ * the shared secondary sub-state byte D_80146875, the second member of the
+ * front-end state tuple, and it dispatches through the 26-slot jump table at
+ * the payload's leading table-data base 0x801F6C04. This target's accepted
+ * primary-state handlers carry the family spelling statePrimary<N>Steps keyed
+ * by that table index (statePrimary4Steps at entry 4 through statePrimary7Steps
+ * at entry 7), so entry 1 is statePrimary1Steps.
  *
  * Shape: the payload holds no byte-identical copy of this 0x418-byte span -
  * a scan of the 396 extracted payloads finds none, and the span names the
@@ -181,7 +184,7 @@ void func_801F7A18(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
  * @match 100.00
  * @residual none
  */
-void callSubByte(void) {
+void statePrimary1Steps(void) {
   u8* front;
   u8 flag;
   u8 copied;

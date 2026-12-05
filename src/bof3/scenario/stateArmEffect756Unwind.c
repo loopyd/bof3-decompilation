@@ -8,7 +8,7 @@ void func_801C187C(s32 arg0);
 /* @source 0x801FBDC4
  * @behavior Overlay per-record callback (entry 10 of the twenty-two-word
  * callback run at 0x801FC468, 0x801FC468 through 0x801FC4BC, which
- * callRecordCallbackByte73 selects with the
+ * callRecordCallback selects with the
  * unsigned record byte at offset 0x7A; the word at 0x801FC490 holds this
  * address, its only image word). It re-arms the three-entry overlay effect
  * group for ids 7, 5 and 6 through func_80166E88(7, 5, 6, 0), clears the

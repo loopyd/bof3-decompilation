@@ -21,7 +21,7 @@ void func_801C1630(void);
  * carries the nop. No in-image jal reaches the address; its only image word is
  * 0x801FC4B4, entry 19 of the twenty-two-word overlay callback run at
  * 0x801FC468 (0x801FC468 through 0x801FC4BC) that
- * callRecordCallbackByte73 (0x801FB37C)
+ * callRecordCallback (0x801FB37C)
  * indexes with the unsigned record byte at offset 0x7A, so the overlay selects
  * this entry for the record kind 0x13. Its statement order, operand forms and
  * frame come from the exact neighbour

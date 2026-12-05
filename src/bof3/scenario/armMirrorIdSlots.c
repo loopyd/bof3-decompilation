@@ -35,7 +35,7 @@ extern u8 D_80146254;
  *           j reaches the address; its only image word is 0x801FC4A8, entry 16
  *           of the twenty-two-word overlay callback run at 0x801FC468
  *           (0x801FC468 through 0x801FC4BC) that
- *           callRecordCallbackByte73
+ *           callRecordCallback
  *           (0x801FB37C) indexes with the unsigned record byte at offset 0x7A,
  *           so the overlay selects this entry for the record kind 0x10. Its
  *           statement order, operand forms and declaration style come from the

@@ -9,7 +9,7 @@ extern void func_80150224(s32 action_id); /* @source 0x80150224 */
 /* @source 0x801FB51C
  * @behavior Overlay per-record callback (entry 4 of the twenty-two-word
  * callback run at 0x801FC468, which
- * callRecordCallbackByte73 (0x801FB37C)
+ * callRecordCallback (0x801FB37C)
  * selects with the unsigned record byte at offset 0x7A; the word at 0x801FC478
  * holds this address, its only image word). It reads the shared halfword
  * D_80143F00, compares it with 0xC0, and takes the code-6 row answer from

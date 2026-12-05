@@ -21,7 +21,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void requestPrimaryState5Substate5(void) {
+void requestPrimaryStateSubstate(void) {
   func_8015C088();
   D_80146874 = 5;
   D_80146875 = 5;

@@ -222,12 +222,14 @@ void signedTableStepScaled(
  *           matching section-placement row for the .rodata section at
  *           0x801F6C6C.
  *
- * Name evidence: the body is entry 2 of the reviewed primary-state handler
- * table at 0x801FC424, it switches on the shared secondary sub-state byte
- * D_80146875 exactly as the three other handlers of this overlay do, and
- * 0x801F6C6C is the table-data base it dispatches through, so the family form
- * of callSubByte names this body
- * dispatchSubStateByteTable6C6CScenarioScena1400.
+ * Name evidence: the body is entry 2 of the reviewed ten-word primary-state
+ * handler table at 0x801FC424, whose word 0x801FC42C holds 0x801F7FB8, so a
+ * primary state reading 2 runs it; it switches on the shared secondary
+ * sub-state byte D_80146875 exactly as the other handlers of this overlay do
+ * and dispatches through the 37-slot jump table at 0x801F6C6C. This target's
+ * accepted primary-state handlers carry the family spelling
+ * statePrimary<N>Steps keyed by that table index (statePrimary4Steps through
+ * statePrimary7Steps), so entry 2 is statePrimary2Steps.
  *
  * Shape: the payload holds no byte-identical copy of this 0x848-byte span - a
  * scan of the 396 extracted payloads finds none, and the span names the
@@ -258,7 +260,7 @@ void signedTableStepScaled(
  * @match 100.00
  * @residual none
  */
-void callSubStateByte(void) {
+void statePrimary2Steps(void) {
   switch (D_80146875) {
   case 0:
     if (g_ScenarioProgress != 2) {

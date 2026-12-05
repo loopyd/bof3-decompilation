@@ -20,9 +20,9 @@ sources = [
     "src/bof3/scenario/selectMirrorIdOther.c",
     "src/bof3/scenario/requestWorldCodeNeighbour.c",
     "src/bof3/scenario/requestWorldSideZone.c",
-    "src/bof3/scenario/callSubByte.c",
+    "src/bof3/scenario/statePrimary1Steps.c",
     "src/bof3/scenario/statePrimary4Steps.c",
-    "src/bof3/scenario/callSubStateByte.c",
+    "src/bof3/scenario/statePrimary2Steps.c",
     "src/bof3/scenario/statePrimary6Steps.c",
 ]
 support_sources = [
@@ -32,9 +32,9 @@ support_sources = [
     "src/bof3/scenario/noopHandler18.c",
     "src/bof3/support/scena14_00_psyq.c",
     "src/bof3/scenario/callStateHandler4.c",
-    "src/bof3/scenario/requestPrimaryState5Substate5.c",
+    "src/bof3/scenario/requestPrimaryStateSubstate3.c",
     "src/bof3/scenario/callPrimaryStateHandler4.c",
-    "src/bof3/scenario/callRecordCallbackByte73.c",
+    "src/bof3/scenario/callRecordCallback7.c",
     "src/bof3/scenario/stateArmEffect784Unwind.c",
     "src/bof3/scenario/armGroupRecordsSlot.c",
     "src/bof3/scenario/stateArmEffect746Unwind.c",
