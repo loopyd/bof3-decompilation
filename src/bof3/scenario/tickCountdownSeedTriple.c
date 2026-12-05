@@ -20,7 +20,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * @match 100.00
  * @residual none
  */
-void tickSeedWordsQueue(
+void tickCountdownSeedTriple(
     void) {
   u8* work;
   u8* next;

@@ -7,7 +7,7 @@ void func_80196070(void);
 /* @source 0x801F9D30
  * @behavior Per-frame work-state handler for work byte 1 == 11: it is entry 11
  * of the overlay handler sub-table at 0x801FE908 that
- * callByte1RunHandler4 indexes with that byte
+ * callWorkStateHandler3 indexes with that byte
  * (entry 40 of the handler run at 0x801FE894). It adds 0x10000 to work word
  * 0x38, adds work word 0x14 into work word 0x3C, subtracts 0x200000 from word
  * 0x14, and calls the overlay effect helper at 0x801F9F8C with work address

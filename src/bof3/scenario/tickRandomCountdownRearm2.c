@@ -16,7 +16,7 @@ void projectScreenSpriteRing(void);
  * @match 100.00
  * @residual none
  */
-void randomByteAdvance2(void) {
+void tickRandomCountdownRearm2(void) {
   s32 random;
   u8* work;
 

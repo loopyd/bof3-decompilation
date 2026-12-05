@@ -16,7 +16,7 @@ extern ScenarioScena0800WorkStateHandler D_801FE8A0[];
  * the 0x18-byte frame is created, and that frame only keeps $ra across the
  * indirect call while the callee's return value in $v0 is discarded. The bytes
  * are the exact twin of the same overlay's first-entry dispatcher at 0x801F6F48
- * (callByte1RunHandler), which reaches run entry
+ * (dispatchWorkStateHandler), which reaches run entry
  * 0 through the same work byte, and of the scena15/00 continuation dispatcher at
  * 0x801F77F8. No code or pointer word inside this overlay addresses 0x801F707C
  * or 0x801F7928; the only in-image references to either lie outside it, in the
@@ -27,6 +27,6 @@ extern ScenarioScena0800WorkStateHandler D_801FE8A0[];
  * @match 100.00
  * @residual none
  */
-void callByte1RunHandler2(void) {
+void callWorkStateHandler(void) {
   D_801FE8A0[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 840
     - c
-    - callByte1RunHandler
+    - dispatchWorkStateHandler
   - - 908
     - asm
     - func_801F6F8C
@@ -46,8 +46,8 @@ segments:
     - '@behavior: Overlay-local conditional work-flag reset: calls the table-refresh helper at 0x801F7E14, which walks the 0x40 entries of the 0x28-byte-stride record table at 0x800E4800 and leaves a flag word in its return register, masks that result to its low byte and calls the shared work-area reset helper at 0x80196070 only when that low byte is non-zero; takes no arguments and returns nothing.'
   - - 1148
     - c
-    - callByte1RunHandler2
-    - '@source: src/bof3/scenario/callByte1RunHandler2.c'
+    - callWorkStateHandler
+    - '@source: src/bof3/scenario/callWorkStateHandler2.c'
     - '@behavior: Overlay work-byte-1 dispatcher: takes the scratchpad work object reached through pointer slot 0x1F800044, reads its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler-pointer table at 0x801FE8A0 (twelve in-image code pointers, entry 0 = 0x801F70C0, entry 11 = 0x801F774C, which is the continuation of the 51-entry handler run starting at 0x801FE894 at its entry 3) with no arguments; reads no other state, writes none, and the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 1216
     - c
@@ -56,18 +56,18 @@ segments:
     - '@behavior: Overlay work-state handler, entry 0 of the twelve-entry handler-pointer table at 0x801FE8A0 that the work-byte-1 dispatcher at 0x801F707C selects with unsigned byte 1 of the scratchpad work object reached through pointer slot 0x1F800044: it arms the work countdown halfword 0x5A with 0x20, clears the work halfwords 0x32 and 0x58 and then runs 0x40 passes that add (rand() & 0xFF) to halfword 0x58 modulo 65536 and shift that running total into the head of the overlay angle table at 0x801FE9EC, so the whole angle table is refilled with a random walk; it then clears halfword 0x2C, queues the front-end sound cue 0x208 and increments work byte 1 modulo 256 so the next frame dispatches entry 1 at 0x801F7164. Takes no arguments, returns nothing and keeps $ra across the two calls plus $s0 for the pass counter in its 0x18-byte frame. The neighbour at 0x801F743C has the identical body and queues cue 0x202 instead.'
   - - 1380
     - c
-    - randomByteTick
-    - '@source: src/bof3/scenario/randomByteTick.c'
+    - tickRandomCountdownExpire
+    - '@source: src/bof3/scenario/tickRandomCountdownExpire.c'
     - '@behavior: Call local helper 0x801F8534, then add the low byte of rand() to work halfword 0x58 modulo 65536 and advance work halfword 0x2C when the low two bits of work halfword 0x5A are clear. Reload the scratchpad work pointer at 0x1F800044, advance work halfword 0x32 by 1 and decrement work halfword 0x5A modulo 65536; when that countdown reaches zero reload it with 0x96 and increment work byte 1 modulo 256.'
   - - 1536
     - c
-    - randomByteAdvance
-    - '@source: src/bof3/scenario/randomByteAdvance.c'
+    - tickRandomCountdownRearm
+    - '@source: src/bof3/scenario/tickRandomCountdownRearm.c'
     - '@behavior: Call helper 0x801F8534 and add the low byte of rand() to work halfword 0x58. At scenario progress 11, set work halfword 0x5A to 32 and increment work byte 1.'
   - - 1640
     - c
-    - randomByteQueueTick
-    - '@source: src/bof3/scenario/randomByteQueueTick.c'
+    - tickRandomCountdownCue
+    - '@source: src/bof3/scenario/tickRandomCountdownCue.c'
     - '@behavior: Overlay work-state handler, entry 6 of the 51-entry per-frame handler run at 0x801FE894 and entry 3 of the twelve-entry sub-table at 0x801FE8A0 that the work-byte-1 dispatcher at 0x801F707C selects with unsigned byte 1 of the scratchpad work object: it projects and draws through the overlay helper at 0x801F8534, adds the low byte of rand() to work halfword 0x58 modulo 65536 and, when the low two bits of work halfword 0x5A are clear, decrements work halfword 0x2C modulo 65536. It then reloads the scratchpad work pointer at 0x1F800044 and queues the front-end sound cue 0x20C when the 0x5A countdown reads exactly 2, reloads the work pointer once more, decrements that countdown modulo 65536 and, when it reaches zero, re-arms it with 0x40 and increments work byte 1 modulo 256. Takes no arguments and returns nothing; the 0x18-byte frame only keeps $ra across its three calls.'
   - - 1824
     - c
@@ -84,12 +84,12 @@ segments:
     - func_801F743C
   - - 2272
     - c
-    - randomByteWorkTick
-    - '@source: src/bof3/scenario/randomByteWorkTick.c'
+    - tickRandomCountdownExpire2
+    - '@source: src/bof3/scenario/tickRandomCountdownExpire2.c'
     - '@behavior: Call local helper 0x801F8534, then add the low byte of rand() to work halfword 0x58 modulo 65536 and advance work halfword 0x2C when the low two bits of work halfword 0x5A are clear. Reload the scratchpad work pointer at 0x1F800044, advance work halfword 0x32 by 1 and decrement work halfword 0x5A modulo 65536; when that countdown reaches zero reload it with 0x2D and increment work byte 1 modulo 256. Takes no arguments and returns nothing. The neighbour at 0x801F7164 has the same shape and re-arms 0x5A with 0x96 instead, so only that stored literal separates the two; the local helper''s wider role and the work fields'' meanings remain unknown.'
   - - 2428
     - c
-    - randomByteAdvance2
+    - tickRandomCountdownRearm2
   - - 2532
     - c
     - randomTickResetFlags
@@ -112,13 +112,13 @@ segments:
     - '@behavior: Emits one screen-space translucent textured quad centred on the record point the only caller, the table-refresh helper 0x801F7E14 that walks the 0x40-entry table at 0x800E4800, hands over. It initialises the shared primitive cursor 0x8014598C with SetPolyFT4 and SetSemiTrans(prim, 1), writes the record word at +0x24 shifted right by 6 into the first halfword of its local screen pair, copies the record words at +0x04..+0x13 into a local point, shifts that point''s third word left by 8, converts that pair for the point through func_801AFFD8 into the scratch''s second entry and projects the point through func_801AFF04 over the first. The four corners are the projected pair plus and minus the converted size halfword on both axes, so each corner pair repeats one stored value and the size halfword at +0x00 of the second entry serves both axes. Texels are the 0x20 by 0x20 cell at (0xE0, 0x30), the CLUT is GetClut(0xA0, 0x1E3) and the texture page GetTPage(0, 1, 0x2C0, 0x100); the record byte at +0x03 is stored as red with green and blue cleared. It queues the primitive through func_8014E5A0 with OT index 1 and size 0x28, takes the record pointer as its only argument, returns nothing, and keeps a 0x40-byte frame for $ra and $s0..$s2 over the 0x20-byte scratch at 0x10..0x2F. The record''s remaining fields stay unknown; the shape follows the exact sibling drawWorkRecordSemiTransparentQuadWorld03Area12513_801F2FC4.'
   - - 3368
     - c
-    - callByte1RunHandler3
-    - '@source: src/bof3/scenario/callByte1RunHandler3.c'
+    - callWorkStateHandler2
+    - '@source: src/bof3/scenario/callWorkStateHandler22.c'
     - '@behavior: Overlay work-byte-1 dispatcher: takes the scratchpad work object reached through pointer slot 0x1F800044, reads its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler-pointer table at 0x801FE8D0 (two in-image code pointers, entry 0 = 0x801F796C, entry 1 = 0x801F7AD0, which is a continuation of the 51-entry handler run starting at 0x801FE894 at its entry 15) with no arguments; reads no other state, writes none, and the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 3436
     - c
-    - callWorkByte2Handler
-    - '@source: src/bof3/scenario/callWorkByte2Handler.c'
+    - callWorkSubState
+    - '@source: src/bof3/scenario/callWorkSubState11.c'
     - '@behavior: Overlay work-byte-2 dispatcher: takes the scratchpad work object reached through pointer slot 0x1F800044, reads its unsigned byte at offset 2, scales it by four and calls that entry of the overlay-local handler-pointer table at 0x801FE8D8 (entry 17 of the 51-entry run at 0x801FE894, holding 0x801F79B0 and 0x801F79EC) with no arguments; reads no other state, writes none, and the 0x18-byte frame only keeps $ra across the indirect call. It is itself entry 0 of the two-entry sub-table 0x801FE8D0 (run entry 15) that 0x801F7928 indexes on work byte 1.'
   - - 3504
     - c
@@ -169,8 +169,8 @@ segments:
     - '@behavior: Work-record claim scan: walks the 0x40 entries of the 0x28-byte-stride record table at 0x800E4800 with an unsigned byte counter and returns the address of the first entry whose lead byte reads zero, or zero when all 0x40 entries are claimed; reads only each entry lead byte, makes no call and has no frame.'
   - - 4584
     - c
-    - clearWorkTableStride28
-    - '@source: src/bof3/scenario/clearWorkTableStride28.c'
+    - stateClearWorkTable2
+    - '@source: src/bof3/scenario/stateClearWorkTable2.c'
     - '@behavior: Clears the lead byte of each of the 0x40 entries of the 0x28-byte-stride record table at 0x800E4800 in a bottom-tested unsigned-byte loop; takes no arguments and returns nothing.'
   - - 4628
     - asm
@@ -263,8 +263,8 @@ segments:
     - '@behavior: Eight-iteration translucent Gouraud fan emitter. Each iteration re-reads the primitive published at g_PrimCursor, stamps it through func_8017A97C, marks it semi-transparent through SetSemiTrans with one, and writes the caller centre pair (read as two unsigned halfwords through the first argument pointer) into the first vertex at +0x08 and +0x0A. The second vertex pair at +0x10 and +0x12 is that centre offset by the radius-scaled samples of the running phase: x takes func_801783C8 and y takes func_801782FC, each product with the signed halfword scale shifted right 12, and the third pair at +0x18 and +0x1A repeats it with the phase advanced by 0x100, so the triangles of neighbouring iterations meet at the shared sample and the eight of them span 0x800 of the 0x1000 phase circle. The first vertex carries the tint byte in all three channels and both arc vertices carry black, so the fan fades from the tint at the centre to the rim. The packet is then appended through func_8014E5A0 with size class 0x1C, the POLY_G3 length, and allocation class 1. It takes the centre pointer, a signed scale, a signed start phase and an unsigned tint byte, returns nothing, and keeps a 0x30-byte frame for ra and s0-s6 across the sampler calls.'
   - - 10708
     - c
-    - callByte1RunHandler4
-    - '@source: src/bof3/scenario/callByte1RunHandler4.c'
+    - callWorkStateHandler3
+    - '@source: src/bof3/scenario/callWorkStateHandler3.c'
     - '@behavior: Overlay work-byte-1 dispatcher: takes the scratchpad work object reached through pointer slot 0x1F800044, reads its unsigned byte at offset 1, scales it by four and calls that entry of the overlay-local handler-pointer table at 0x801FE908 (entry 29 of the 51-entry run at 0x801FE894, holding 0x801F9618, 0x801F9668, 0x801F98B0 and the rest of the run) with no arguments; reads no other state, writes none, and the 0x18-byte frame only keeps $ra across the indirect call. No word in this overlay stores its address; the in-image reference is the shared handler-pointer word 0x801C7DCC of the concurrently loaded etc/game overlay.'
   - - 10776
     - c
@@ -281,16 +281,16 @@ segments:
     - '@behavior: Translucent Gouraud ring emitter that takes no arguments, reads no state and writes none: it publishes GetTPage(0, 2, 0x3C0, 0x100) at the primitive cursor through SetDrawMode with dfe 0, dtd 1 and a null texture window, appends that 0x0C-byte draw-mode packet through func_8014E5A0 under allocation class 1, and then runs sixteen iterations of one semi-transparent POLY_G4 emission. Each iteration re-reads g_PrimCursor, stamps the packet through SetPolyG4, marks it translucent, writes the inner and outer corners the previous iteration left in the two local pairs into the first two vertex pairs, advances the phase by 0x100 of the 0x1000-unit turn, and writes the corners sampled at that new phase into the third and fourth vertex pairs, so neighbouring quads share their edges and the sixteen close one turn. The inner corner is the screen centre 0xA0/0x78 offset by the sampler result scaled by 0x50 in x and 0x3C in y, the outer corner by 0xF0 and 0xB4, each product shifted right twelve; the first and third vertices carry black and the second and fourth carry white, so the band fades from black at the inner rim to white at the outer rim. Each quad is appended through func_8014E5A0 under allocation class 1 with the 0x24-byte POLY_G4 size. The 0x40-byte frame keeps ra and s0-s4 across the sampler calls plus the two 8-byte corner pairs.'
   - - 11372
     - c
-    - callByte1RunHandler5
-    - '@source: src/bof3/scenario/callByte1RunHandler5.c'
-    - '@behavior: Work-byte-1 dispatcher of this overlay: it reads the work-object pointer through the scratchpad pointer slot at 0x1F800044, takes that object''s unsigned byte at offset 1, scales it by four and invokes that entry of the overlay-local handler-pointer table D_801FE910 with no arguments. D_801FE910 is entry 31 of the 51-entry in-image code-pointer run that begins at 0x801FE894 (0x801FE894 + 31 * 4 = 0x801FE910) and ends before the zero word at 0x801FE960, so the work byte selects one of that run''s entries from index 31 on. The words from that entry to the run''s last are 0x801F98B0, 0x801F98E0, 0x801F995C, 0x801F9A10, 0x801F9AC0, 0x801F9B68, 0x801F9C00, 0x801F9C58, 0x801F9CE0, 0x801F9D30, 0x801F9E00, 0x801F9E50, 0x801F9EC4, 0x801F9F2C, 0x801F9F4C, 0x801F9F6C, 0x801FA294, 0x801FE018, 0x801FE170 and 0x801FE2A0. It reads no other state and writes none: the pointer slot is loaded before the 0x18-byte frame is created, and that frame only keeps ra across the indirect call while the callee''s result in v0 is discarded. The 0x44-byte body is byte-identical to the same overlay''s other work-byte-1 dispatchers apart from the loaded table word, which names a different entry of the same run in the same 0x8000 page: 0x801F6F48 (0x801FE894, entry 0), 0x801F707C (0x801FE8A0, entry 3), 0x801F7928 (0x801FE8D0, entry 15), callByte1RunHandler4 (0x801FE908, entry 29) and callByte1RunHandler6 (0x801FE938, entry 41). No word inside this overlay''s payload names 0x801F986C; its only reference outside it is the shared handler-pointer word 0x801C7DEC in the concurrently loaded etc/game overlay (BIN/ETC/GAME.EMI#0, load 0x80195800), payload offset 0x325EC, eight words after the word there that names this overlay''s 0x801F95D4 dispatcher.'
+    - callWorkStateHandler4
+    - '@source: src/bof3/scenario/callWorkStateHandler4.c'
+    - '@behavior: Work-byte-1 dispatcher of this overlay: it reads the work-object pointer through the scratchpad pointer slot at 0x1F800044, takes that object''s unsigned byte at offset 1, scales it by four and invokes that entry of the overlay-local handler-pointer table D_801FE910 with no arguments. D_801FE910 is entry 31 of the 51-entry in-image code-pointer run that begins at 0x801FE894 (0x801FE894 + 31 * 4 = 0x801FE910) and ends before the zero word at 0x801FE960, so the work byte selects one of that run''s entries from index 31 on. The words from that entry to the run''s last are 0x801F98B0, 0x801F98E0, 0x801F995C, 0x801F9A10, 0x801F9AC0, 0x801F9B68, 0x801F9C00, 0x801F9C58, 0x801F9CE0, 0x801F9D30, 0x801F9E00, 0x801F9E50, 0x801F9EC4, 0x801F9F2C, 0x801F9F4C, 0x801F9F6C, 0x801FA294, 0x801FE018, 0x801FE170 and 0x801FE2A0. It reads no other state and writes none: the pointer slot is loaded before the 0x18-byte frame is created, and that frame only keeps ra across the indirect call while the callee''s result in v0 is discarded. The 0x44-byte body is byte-identical to the same overlay''s other work-byte-1 dispatchers apart from the loaded table word, which names a different entry of the same run in the same 0x8000 page: 0x801F6F48 (0x801FE894, entry 0), 0x801F707C (0x801FE8A0, entry 3), 0x801F7928 (0x801FE8D0, entry 15), callWorkStateHandler3 (0x801FE908, entry 29) and callWorkStateHandler5 (0x801FE938, entry 41). No word inside this overlay''s payload names 0x801F986C; its only reference outside it is the shared handler-pointer word 0x801C7DEC in the concurrently loaded etc/game overlay (BIN/ETC/GAME.EMI#0, load 0x80195800), payload offset 0x325EC, eight words after the word there that names this overlay''s 0x801F95D4 dispatcher.'
   - - 11440
     - c
-    - setWorkByte9Advance
+    - stateSeedCountdownAdvance
   - - 11488
     - c
-    - tickSeedWordsQueue
-    - '@source: src/bof3/scenario/tickSeedWordsQueue.c'
+    - tickCountdownSeedTriple
+    - '@source: src/bof3/scenario/tickCountdownSeedTriple.c'
     - '@behavior: Overlay per-frame work-state handler, entry 3 of the work-byte-1 handler sub-table at 0x801FE908 (entry 32 of the 51-entry run at 0x801FE894): decrement work byte 9 modulo 256 and, only when that countdown reaches zero, re-read the scratchpad work pointer from slot 0x44 and seed work words 0x34/0x38/0x3C with 0x510000/0x420000/0x2C00000, store 0x800000 in word 0x14, advance work byte 1 modulo 256 and queue the front-end cues 0x202 then 0x203. Takes no arguments, returns nothing and the 0x18-byte frame only keeps $ra across the two cue calls.'
   - - 11612
     - c
@@ -299,8 +299,8 @@ segments:
     - '@behavior: Per-frame work-state handler for work byte 1 == 4 (entry 4 of the 0x801FE908 handler sub-table, entry 33 of the 51-entry run at 0x801FE894): subtract 0x10000 from work word 0x34, add word 0x14 into word 0x3C, subtract 0x200000 from word 0x14, call the overlay effect helper at 0x801F9F8C with work address 0x34 and 0x20/8/0, then reload the work pointer and, when word 0x34 reads 0x490000, seed words 0x0C/0x10/0x14 with 0x38E3/0x10000/0xB8E38E, advance work byte 1 and queue the front-end cues 0x202 then 0x203.'
   - - 11792
     - c
-    - stateWordsAdvance
-    - '@source: src/bof3/scenario/stateWordsAdvance.c'
+    - stateAdvanceTripleArm
+    - '@source: src/bof3/scenario/stateAdvanceTripleArm.c'
     - '@behavior: Add work words 0x0C/0x10/0x14 to 0x34/0x38/0x3C, subtract 0x200000 from word 0x14, call helper 0x801F9F8C, and set countdown 60 and advance byte 1 when word 0x38 equals 0x4B0000.'
   - - 11968
     - c
@@ -309,13 +309,13 @@ segments:
     - '@behavior: Per-frame work-state handler for work byte 1 == 6 (entry 6 of the 0x801FE908 handler sub-table, entry 35 of the 51-entry run at 0x801FE894): decrement work byte 9 modulo 256 and, only when that countdown reaches zero, re-read the scratchpad work pointer from slot 0x44, seed work words 0x34/0x38 with 0x4B0000, publish the 0x8015477C distance of that pair scaled by 0x10000 in word 0x3C, seed words 0x0C/0x10/0x14 with 0xFFFF4925/0xFFFF0000/0x4C30C4, advance work byte 1 modulo 256 and queue the front-end cues 0x202 then 0x203.'
   - - 12136
     - c
-    - stateWordsClearFlags
-    - '@source: src/bof3/scenario/stateWordsClearFlags.c'
+    - stateAdvanceTripleReset
+    - '@source: src/bof3/scenario/stateAdvanceTripleReset.c'
     - '@behavior: Per-frame handler for work byte 1 == 7 (entry 7 of the 0x801FE908 sub-table, entry 36 of the 0x801FE894 run): add work word 0x0C to word 0x34, word 0x10 to word 0x38 and word 0x14 to word 0x3C, subtract 0x100000 from word 0x14, call the overlay effect helper at 0x801F9F8C with work address 0x34/0x20/8/0, then reload the scratchpad work pointer and call the shared work-flag reset helper at 0x80196070 when word 0x38 reads 0x360000.'
   - - 12288
     - c
-    - stateWordsQueue
-    - '@source: src/bof3/scenario/stateWordsQueue.c'
+    - stateSeedTripleQueue
+    - '@source: src/bof3/scenario/stateSeedTripleQueue.c'
     - '@behavior: Per-frame handler for work byte 1 == 8 (entry 8 of the 0x801FE908 handler sub-table, entry 37 of the 0x801FE894 run): seed work words 0x34/0x38/0x3C with 0x270000/0x80000/0x8000000, clear word 0x14, advance work byte 1 modulo 256 so the next frame dispatches entry 9 at 0x801F9C58, then queue the front-end cues 0x204 and 0x205.'
   - - 12376
     - c
@@ -324,8 +324,8 @@ segments:
     - '@behavior: Per-frame handler for work byte 1 == 9 (entry 9 of the 0x801FE908 handler sub-table, entry 38 of the 0x801FE894 run): add 0x10000 to work word 0x38, add word 0x14 into word 0x3C, subtract 0x200000 from word 0x14, call the overlay effect helper at 0x801F9F8C with work address 0x34/0x20/8/0, then reload the scratchpad work pointer and call the shared work-flag reset helper at 0x80196070 when word 0x34 reads 0xF0000.'
   - - 12512
     - c
-    - stateWordsAdvanceQueue
-    - '@source: src/bof3/scenario/stateWordsAdvanceQueue.c'
+    - stateSeedTripleCue
+    - '@source: src/bof3/scenario/stateSeedTripleCue.c'
     - '@behavior: Seed work words 0x34/0x38/0x3C, clear word 0x14, advance byte 1, and dispatch sound cue 0x20A.'
   - - 12592
     - c
@@ -334,8 +334,8 @@ segments:
     - '@behavior: Per-frame work-state handler for work byte 1 == 11 (entry 11 of the 0x801FE908 handler sub-table, entry 40 of the 0x801FE894 run): add 0x10000 to work word 0x38, add word 0x14 into word 0x3C, subtract 0x200000 from word 0x14, call the overlay effect helper at 0x801F9F8C with work address 0x34/0x20/8/4, then reload the scratchpad work pointer and call the shared work-flag reset helper at 0x80196070 when the signed word 0x38 reads above 0x18FFFF.'
   - - 12732
     - c
-    - callByte1RunHandler6
-    - '@source: src/bof3/scenario/callByte1RunHandler6.c'
+    - callWorkStateHandler5
+    - '@source: src/bof3/scenario/callWorkStateHandler5.c'
     - '@behavior: Overlay work-byte-1 dispatcher: takes the scratchpad work object reached through pointer slot 0x1F800044, reads its unsigned byte at offset 1, scales it by four and calls that entry of the overlay-local handler-pointer table at 0x801FE938 (entry 41 of the 51-entry run at 0x801FE894, holding 0x801F9E00, 0x801F9E50, 0x801F9EC4, 0x801F9F2C, 0x801F9F4C, 0x801F9F6C, 0x801FA19C, 0x801FE018, 0x801FE12C and 0x801FE170) with no arguments; reads no other state, writes none, and the 0x18-byte frame only keeps $ra across the indirect call. The 0x44 payload bytes are identical to this overlay''s work-byte-1 dispatchers at 0x801F6F48, 0x801F707C, 0x801F7928 and 0x801F95D4 apart from the loaded table word.'
   - - 12800
     - c
@@ -417,8 +417,8 @@ segments:
     - '@behavior: Entry 6 of the overlay progress-handler table at D_801FE970 that callProgressHandler2 indexes with the signed byte D_80146874: it drives the shared sub-state byte D_80146875 through the nine-entry absolute jump table at 0x801F6CBC in this payload leading table data. Sub-state 0 starts the front selection effect through func_8015D4F8 with the two 0x4-stride table bytes of the shared selection index D_80145029 (D_80181EBA and D_80181EBB) and the levels 0x64 and 0x20, then arms the shared countdown halfword D_80146876 with 0x20 and advances to 1. Sub-state 1 decrements that countdown and, when the value it replaced was zero, queues the front-end cue func_80161CD0(D_80145029, 0x64, 0x20), clears the shared scenario progress byte g_ScenarioProgress, runs func_801BE1B0(0) and advances to 2. Sub-state 2, at progress byte 1, asks func_8019601C for an object index, publishes it at D_801FEA6C and, unless that byte reads 0xFF, seeds that object row of the 0x74-byte table at D_80143FC8 (+0 = 1, +5 = 0x13, word -0x318 at +0x64, the signed halfword D_801492DA at +0x68, byte 0x1E at +9 and the signed halfword D_801492DC at +0x6C) before advancing to 3. Sub-state 3 returns while bit 0 of the published row flag byte at D_80143FC8 + D_801FEA6C * 0x74 is set; otherwise it claims a slot, publishes it at scratchpad 0x1F800000 and, unless that byte reads 0xFF, seeds that row (+0 = 1, +5 = 0x5F, +1 = 0), then claims a second slot, publishes it at D_801FEA6C and, unless it reads 0xFF, seeds that row (+0 = 1, +5 = 0x13, the signed halfword D_801492D8 at +0x64, word 0x1C at +0x6C, byte 0xB4 at +9 and the signed halfword D_801492DA at +0x68), and finally advances to 4 and raises the progress byte. Sub-state 4 returns while that published row flag bit is set; otherwise it claims a slot, publishes it at D_801FEA6C and, unless it reads 0xFF, seeds that row (+0 = 1, +5 = 0x13, word -0x2AA at +0x64, word 0x200 at +0x6C, word 0 at +0x68 and byte 0x5A at +9), then runs func_801BFE34(0x430000, 0x380000, 0x21), raises the progress byte, runs func_801BE1B0(1) and advances to 5. Sub-state 5 raises the progress byte and advances to 6 while that published row flag bit is clear. Sub-state 6, at progress byte 5, runs func_801C7A54(0x21) and advances to 7. Sub-state 7 does nothing. Sub-state 8 clears the progress byte, releases the shared selector through func_8015C058, sets scenario flag bit 3 through func_8015B580(D_8014686C, 8), returns the overlay to handler 0 by clearing D_80146874 and the sub-state byte and clears flag bit 3 of the shared mode halfword D_80146258. Any other sub-state value does nothing. It takes no arguments and returns nothing; the 0x18-byte frame keeps ra plus the s0 that holds the 0xFF the two index tests of sub-state 3 compare against.'
   - - 22044
     - c
-    - waitSelectorContextWords
-    - '@source: src/bof3/scenario/waitSelectorContextWords.c'
+    - waitSelectorContextStage
+    - '@source: src/bof3/scenario/waitSelectorContextStage.c'
     - '@behavior: Entry 7 of the overlay progress-handler table at D_801FE970 that callProgressHandler2 indexes with the signed byte D_80146874: it drives the shared sub-state byte D_80146875 through the sixteen-entry absolute jump table jtbl_801F6CE4_main at 0x801F6CE4, waiting out the shared halfword countdown D_80146876, seeding front selector context 0 through func_8019FA28(0, 0x5C0000, 0x498000, 0x86), stopping and finishing the shared front-end cue through func_80161D20 and func_80161D74 on the shared selection index byte D_80145029, arming the effect bank byte D_8014832E to 0x1F, and finally publishing byte 6 and words 0x18 and 0x1C of the record reached through the pointer cell D_80148208 before releasing the overlay back to handler 0 by clearing D_80146874 and the sub-state byte; sub-states 2 through 9 return without touching the tail.'
   - - 22620
     - asm

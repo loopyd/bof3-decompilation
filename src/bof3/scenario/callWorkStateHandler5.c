@@ -22,13 +22,13 @@ extern ScenarioScena0800WorkStateHandler D_801FE938[];
  * The 68 bytes are byte-identical to the same overlay's other work-byte-1
  * dispatchers apart from the loaded table word: 0x801F6F48 (0x801FE894, run
  * entry 0), 0x801F707C (0x801FE8A0, run entry 3), 0x801F7928 (0x801FE8D0, run
- * entry 15) and callByte1RunHandler4 (0x801FE908,
+ * entry 15) and callWorkStateHandler3 (0x801FE908,
  * run entry 29), all of which reach the same run through the same work-object
  * byte.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callByte1RunHandler6(void) {
+void callWorkStateHandler5(void) {
   D_801FE938[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

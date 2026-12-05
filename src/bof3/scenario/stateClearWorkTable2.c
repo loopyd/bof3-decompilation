@@ -18,7 +18,7 @@
  * @match 100.00
  * @residual none
  */
-void clearWorkTableStride28(void) {
+void stateClearWorkTable2(void) {
   u8* work;
   u8 i;
 

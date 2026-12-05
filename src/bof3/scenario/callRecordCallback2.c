@@ -20,7 +20,7 @@ extern u32 D_8014686C;
  * and the callback's return value in $v0 is discarded. This address is itself
  * entry 48 (the word reading 0x801FE018) of the 51-entry handler run at
  * 0x801FE894 that the work-object state dispatcher
- * callByte1RunHandler (0x801F6F48) indexes with
+ * dispatchWorkStateHandler (0x801F6F48) indexes with
  * the scratchpad work byte at 0x1F800045 (splat additionally splits that run at
  * 0x801FE938), and the SCENA08 twin of the exact scena15 dispatcher at
  * 0x801FDD80 (dispatchRecordCallbackScenarioScena1500_801FDD80), the exact

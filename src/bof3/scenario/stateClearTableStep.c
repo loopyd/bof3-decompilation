@@ -19,7 +19,7 @@ void stateClearWorkTable(void);
  * bytes and the call's delay slot stays a nop (nothing is live into it). The
  * address is entry 17 (work-object byte 1 = 0x11) of this overlay's 51-entry
  * per-frame handler run at 0x801FE894, the table that
- * callByte1RunHandler indexes with the scratch
+ * dispatchWorkStateHandler indexes with the scratch
  * work object's byte 1.
  * @status exact
  * @match 100.00

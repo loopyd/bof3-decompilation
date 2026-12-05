@@ -7,7 +7,7 @@ void func_80196070(void);
 /* @source 0x801F9B68
  * @behavior Per-frame work-state handler for work byte 1 == 7: it is entry 7
  * of the overlay handler sub-table at 0x801FE908 that
- * callByte1RunHandler4 indexes with that byte
+ * callWorkStateHandler3 indexes with that byte
  * (entry 36 of the 51-entry handler run at 0x801FE894). It adds work word 0x0C
  * to work word 0x34, work word 0x10 to work word 0x38 and work word 0x14 to
  * work word 0x3C, subtracts 0x100000 from word 0x14, and calls the overlay
@@ -20,7 +20,7 @@ void func_80196070(void);
  * @match 100.00
  * @residual none
  */
-void stateWordsClearFlags(void) {
+void stateAdvanceTripleReset(void) {
   u8* work;
   u8* nextWork;
   u32 first;

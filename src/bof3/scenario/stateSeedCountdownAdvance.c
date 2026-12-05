@@ -7,7 +7,7 @@
  * @match 100.00
  * @residual none
  */
-void setWorkByte9Advance(void) {
+void stateSeedCountdownAdvance(void) {
   u32 slot_offset;
 
   slot_offset = 0x44u;

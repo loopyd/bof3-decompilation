@@ -25,6 +25,6 @@ extern ScenarioScena0800WorkStateHandler D_801FE8D8[];
  * @match 100.00
  * @residual none
  */
-void callWorkByte2Handler(void) {
+void callWorkSubState(void) {
   D_801FE8D8[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

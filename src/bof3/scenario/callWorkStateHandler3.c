@@ -13,7 +13,7 @@ extern ScenarioScena0800WorkStateHandler D_801FE908[];
  * at 0x801FE894 (entries 0 through 50, ending at 0x801FE960), and its entries are
  * 0x801F9618, 0x801F9668
  * (callWorkReset) and
- * 0x801F98B0 (setWorkByte9Advance) followed
+ * 0x801F98B0 (stateSeedCountdownAdvance) followed
  * by the rest of the run. It reads no other state and writes none: the pointer
  * slot is loaded before the 0x18-byte frame is created, and that frame only keeps
  * $ra across the indirect call while the callee's return value in $v0 is
@@ -29,6 +29,6 @@ extern ScenarioScena0800WorkStateHandler D_801FE908[];
  * @match 100.00
  * @residual none
  */
-void callByte1RunHandler4(void) {
+void callWorkStateHandler3(void) {
   D_801FE908[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

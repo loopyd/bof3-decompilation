@@ -14,7 +14,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
 /* @source 0x801F9AC0
  * @behavior Per-frame work-state handler for work byte 1 == 6: entry 6 of the
  * overlay handler sub-table at 0x801FE908 that
- * callByte1RunHandler4 indexes with that byte
+ * callWorkStateHandler3 indexes with that byte
  * (entry 35 of the 51-entry handler run at 0x801FE894). It decrements work byte
  * 9 modulo 256 and returns while that countdown is non-zero; on expiry it
  * re-reads the scratchpad work pointer from slot 0x44, seeds work words 0x34 and

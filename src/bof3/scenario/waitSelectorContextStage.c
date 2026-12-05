@@ -78,7 +78,7 @@ void func_801C16B8(void);
  * @match 100.00
  * @residual none
  */
-void waitSelectorContextWords(
+void waitSelectorContextStage(
     void) {
   switch (D_80146875) {
   case 0: {

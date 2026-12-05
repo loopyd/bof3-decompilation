@@ -13,7 +13,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * @match 100.00
  * @residual none
  */
-void stateWordsAdvanceQueue(void) {
+void stateSeedTripleCue(void) {
   u8* work;
   u32 state;
 

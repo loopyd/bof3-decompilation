@@ -29,7 +29,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
  * `countdown = (u8)(work[9] - 1); work[9] = countdown;` chain followed by a
  * zero test of the masked byte, as in the exact siblings
  * tickCountdownSubtract
- * and tickSeedWordsQueue.
+ * and tickCountdownSeedTriple.
  * The expiry arm is the same statement sequence as the exact neighbour
  * stateDistancePairArm
  * and differs from it only in the two stored position words; the shared

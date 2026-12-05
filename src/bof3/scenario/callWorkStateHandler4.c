@@ -23,8 +23,8 @@ extern ScenarioScena0800WorkStateHandler D_801FE910[];
  * dispatchers apart from the loaded table word, which names a different entry
  * of the same run in the same 0x8000 page: 0x801F6F48 (0x801FE894, entry 0),
  * 0x801F707C (0x801FE8A0, entry 3), 0x801F7928 (0x801FE8D0, entry 15),
- * callByte1RunHandler4 (0x801FE908, entry 29)
- * and callByte1RunHandler6 (0x801FE938, entry
+ * callWorkStateHandler3 (0x801FE908, entry 29)
+ * and callWorkStateHandler5 (0x801FE938, entry
  * 41). No word inside this overlay's payload names 0x801F986C; its only
  * reference outside it is the shared handler-pointer word 0x801C7DEC in the
  * concurrently loaded etc/game overlay (BIN/ETC/GAME.EMI#0, load 0x80195800),
@@ -34,6 +34,6 @@ extern ScenarioScena0800WorkStateHandler D_801FE910[];
  * @match 100.00
  * @residual none
  */
-void callByte1RunHandler5(void) {
+void callWorkStateHandler4(void) {
   D_801FE910[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

@@ -28,7 +28,7 @@ void projectScreenSpriteRing(void);
  * @match 100.00
  * @residual none
  */
-void randomByteQueueTick(void) {
+void tickRandomCountdownCue(void) {
   s32 random;
   u8* work;
   u8* cue;

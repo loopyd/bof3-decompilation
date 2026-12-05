@@ -15,7 +15,7 @@ void func_801F9F8C(void* words, s32 unused, s32 offset, s32 mode);
  * @match 100.00
  * @residual none
  */
-void stateWordsAdvance(void) {
+void stateAdvanceTripleArm(void) {
   u8* work;
   u8* nextWork;
   u32 first;

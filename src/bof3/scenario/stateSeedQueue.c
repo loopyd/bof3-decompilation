@@ -10,7 +10,7 @@ extern void dispatchSoundCue(u32 cue_id);
 /* @source 0x801F995C
  * @behavior Per-frame work-state handler for work byte 1 == 4: it is entry 4 of
  * the overlay handler sub-table at 0x801FE908 that
- * callByte1RunHandler4 indexes with that byte
+ * callWorkStateHandler3 indexes with that byte
  * (entry 33 of the 51-entry handler run at 0x801FE894). It reads the work
  * pointer from scratchpad slot 0x44, subtracts 0x10000 from work word 0x34,
  * adds work word 0x14 into work word 0x3C, subtracts 0x200000 from word 0x14,
