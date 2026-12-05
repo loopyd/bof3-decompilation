@@ -3,7 +3,7 @@
 /* @source 0x801FD170
  * @behavior Word 11 of the overlay-local record callback table D_801FE42C
  * (0x801FE42C, pointer word at 0x801FE458), reached as (record, D_8014686C) by
- * dispatchRecordByte7A (0x801FCDD0); it reads
+ * dispatchRecordCallback (0x801FCDD0); it reads
  * neither argument. It runs the shared front-end startup helper func_8015C088
  * (0x8015C088), requests secondary sub-state 0xA in the shared sub-state byte
  * D_80146875, clears the shared progress byte g_ScenarioProgress (0x80146864)
@@ -17,13 +17,13 @@
  * g_ScenarioProgress, 0x80146865, 0x80146866, 0x80146867, D_80146874 is the
  * source statement order. No in-image jal targets the address. Its 0x58 bytes
  * are instruction-for-instruction identical to the exact sibling
- * stateRequestPrimary4Sub14
+ * stateEnterSubstate1
  * (0x801FD014 of this target), which differs only in the two stored constants.
  * The address anchor keeps the name target-qualified.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void stateRequestPrimary14Sub10(void) {
+void stateEnterSubstate3(void) {
   SCENA06_SET_SUBSTATE_RESET_PROGRESS_AND_REQUEST(0xA, 0xE);
 }

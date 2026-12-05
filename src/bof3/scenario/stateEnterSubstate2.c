@@ -7,7 +7,7 @@
  * and the shared bytes 0x80146865, 0x80146866 and 0x80146867, then requests
  * primary scene state 6 through D_80146874. Takes no arguments and returns
  * nothing: the record dispatcher
- * dispatchRecordByte7A (0x801FCDD0) invokes it as
+ * dispatchRecordCallback (0x801FCDD0) invokes it as
  * (record, D_8014686C) and both arguments are ignored. The 0x18-byte frame only
  * keeps $ra at 0x10($sp) across the call, every byte store materialises the
  * 0x8014 page in $at on its own, the constant 0x14 is materialised in $v0
@@ -21,7 +21,7 @@
  * the reset-then-request-0xA handler (0x801FD11C, word 10), and no in-image jal
  * or j targets it. One payload cmp of the two 0x58-byte spans shows this body
  * differs from that exact sibling
- * stateRequestPrimary4Sub14
+ * stateEnterSubstate1
  * (0x801FD014) in a single byte, the immediate of the store that requests the
  * primary state (6 here, 4 there), so the sibling supplied the statement order,
  * operand forms and declaration style while this body writes its own constants
@@ -31,6 +31,6 @@
  * @match 100.00
  * @residual none
  */
-void stateRequestPrimary6Sub14(void) {
+void stateEnterSubstate2(void) {
   SCENA06_SET_SUBSTATE_RESET_PROGRESS_AND_REQUEST(0x14, 6);
 }

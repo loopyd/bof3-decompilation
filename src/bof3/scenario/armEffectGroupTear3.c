@@ -27,7 +27,7 @@ void func_801C187C(s32 arg0);
  * @match 100.00
  * @residual none
  */
-void armGroup012Args12(void) {
+void armEffectGroupTear(void) {
   func_80166E88(0, 1, 2, 0);
   func_801C1400(0);
   func_801C187C(1);

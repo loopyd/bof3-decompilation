@@ -10,7 +10,7 @@ extern u32 D_8014686C;
  * 0) through func_801FD234 (0x801FD234, word 13, the last pointer word), and
  * the first non-pointer word, 0x181E3232, sits immediately after them at
  * 0x801FE464. Among the other words are the reviewed
- * stateFlagWordBit12 (0x801FCF98, word 5) and this
+ * stateSetFlag (0x801FCF98, word 5) and this
  * target's own record handlers func_801FCE18 (0x801FCE18, word 1) and
  * func_801FCE6C (0x801FCE6C, word 2). Every word is an overlay handler reached
  * only through this dispatcher.
@@ -45,6 +45,6 @@ extern ScenarioScena0600RecordCallback D_801FE42C[];
  * @match 100.00
  * @residual none
  */
-void dispatchRecordByte7A(u8 *record) {
+void dispatchRecordCallback(u8 *record) {
   D_801FE42C[record[0x7A]](record, D_8014686C);
 }

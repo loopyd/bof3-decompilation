@@ -25,7 +25,7 @@ extern ScenarioScena0600CoordinateLookupHandler coordinateHandlerTable[];
  * @behavior Overlay dispatch reached only indirectly: no in-image jal targets
  * the address, and its only image word is the pointer at 0x801FE3D4, word 4 of
  * the five-word code-pointer run 0x801FE3C4..0x801FE3D4 (0x801F7298,
- * dispatchRecordByte7A, 0x801FD800, 0x801FD294,
+ * dispatchRecordCallback, 0x801FD800, 0x801FD294,
  * this address). It forwards its two unsigned halfword coordinates and the four
  * five-byte lookup records at 0x801FE478 with the length 4 to the resident
  * helper findPendingWorldRecord (0x801A7AD8), which matches a record's key byte against

@@ -21,7 +21,7 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
  * merges into the single D_80146874 (0x80146874) store and epilogue after the
  * arm bodies. Its 0x18-byte frame only keeps $ra across the two calls, and each
  * byte store materialises the 0x8014 page in $at on its own. The following run
- * word waitFlag27RequestPrimary13
+ * word waitFlagRestartPrimary
  * (0x801FDE34) keeps the same startup-and-clear sequence for a flag-0x27 wait,
  * so it is shape evidence and not clone proof, and no other payload in the tree
  * carries these 0xB0 bytes. Seen with the mirrored guard (`!= 0` and the
@@ -34,7 +34,7 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
  * @match 100.00
  * @residual none
  */
-s32 mappedProgressBytesPrimary(void) {
+s32 stateMappedCodeSubstate(void) {
   if (func_8016628C(1, 0x47, 0) == 0) {
     SCENA06_RESET_PROGRESS_AND_REQUEST(0x0B);
     return 1;

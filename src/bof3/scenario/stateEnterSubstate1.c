@@ -3,7 +3,7 @@
 /* @source 0x801FD014
  * @behavior Word 7 of the overlay-local record callback table D_801FE42C
  * (0x801FE42C, pointer word at 0x801FE448), reached as (record, D_8014686C) by
- * dispatchRecordByte7A (0x801FCDD0); it reads
+ * dispatchRecordCallback (0x801FCDD0); it reads
  * neither argument. It runs the shared front-end startup helper func_8015C088
  * (0x8015C088), requests secondary sub-state 0x14 in the shared sub-state byte
  * D_80146875, clears the shared progress byte g_ScenarioProgress (0x80146864)
@@ -26,6 +26,6 @@
  * @match 100.00
  * @residual none
  */
-void stateRequestPrimary4Sub14(void) {
+void stateEnterSubstate1(void) {
   SCENA06_SET_SUBSTATE_RESET_PROGRESS_AND_REQUEST(0x14, 4);
 }

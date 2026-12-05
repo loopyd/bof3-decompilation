@@ -21,7 +21,7 @@ void func_8015C088(void);
  * to 1, clears the shared bytes 0x80146865, 0x80146866 and 0x80146867, clears
  * the secondary sub-state byte D_80146875, then requests primary state 6
  * through D_80146874. Takes no arguments and returns nothing: the record
- * dispatcher dispatchRecordByte7A (0x801FCDD0)
+ * dispatcher dispatchRecordCallback (0x801FCDD0)
  * invokes it as (record, D_8014686C) and both arguments are ignored. The
  * 0x18-byte frame only keeps $ra across the call, each byte store materialises
  * the 0x8014 page in $at on its own, and the constant 6 reaches $v0 right after
@@ -39,7 +39,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void stateRequestPrimary6Progress1(void) {
+void stateSeedProgressPrimary(void) {
   func_8015C088();
   g_ScenarioProgress = 1;
   D_80146865 = 0;

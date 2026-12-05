@@ -582,7 +582,7 @@ segments:
     - func_801FCD38
   - - 25040
     - c
-    - dispatchRecordByte7A
+    - dispatchRecordCallback
   - - 25104
     - c
     - noopHandler2
@@ -594,29 +594,29 @@ segments:
     - stateRequestPrimary2
   - - 25280
     - c
-    - waitProgressBytesPrimary
+    - waitFlagArmSubstate
   - - 25392
     - c
-    - stateProgressBytesFlag
+    - stateArmSubstateFlag
   - - 25496
     - c
-    - stateFlagWordBit12
+    - stateSetFlag
   - - 25536
     - c
     - stateRequestPrimary4
   - - 25620
     - c
-    - stateRequestPrimary4Sub14
+    - stateEnterSubstate1
   - - 25708
     - c
-    - stateRequestPrimary6Progress1
+    - stateSeedProgressPrimary
   - - 25796
     - c
-    - stateRequestPrimary6Sub14
-    - '@source: src/bof3/scenario/stateRequestPrimary6Sub14.c'
+    - stateEnterSubstate2
+    - '@source: src/bof3/scenario/stateEnterSubstate2.c'
     - '@behavior: Word 9 of the overlay-local record callback table D_801FE42C
       (0x801FE42C, pointer word at 0x801FE450), reached as (record,
-      D_8014686C) by dispatchRecordByte7A
+      D_8014686C) by dispatchRecordCallback
       (0x801FCDD0); it reads neither argument. It runs the shared front-end
       startup helper func_8015C088 (0x8015C088), requests secondary sub-state
       0x14 in the shared sub-state byte D_80146875, clears the shared progress
@@ -628,7 +628,7 @@ segments:
       0x80146867, D_80146874 is the source statement order, and the 0x18-byte
       frame only keeps $ra at 0x10($sp). Its 0x58 bytes differ from the exact
       sibling
-      stateRequestPrimary4Sub14
+      stateEnterSubstate1
       (0x801FD014) in one byte only, the immediate requesting the primary
       state.'
   - - 25884
@@ -636,7 +636,7 @@ segments:
     - stateRequestPrimary10
   - - 25968
     - c
-    - stateRequestPrimary14Sub10
+    - stateEnterSubstate3
   - - 26056
     - c
     - stateProgressWaitSubstate
@@ -693,8 +693,8 @@ segments:
     - dispatchCoordinateLookup
   - - 29052
     - c
-    - mappedProgressBytesPrimary
-    - '@source: src/bof3/scenario/mappedProgressBytesPrimary.c'
+    - stateMappedCodeSubstate
+    - '@source: src/bof3/scenario/stateMappedCodeSubstate.c'
     - '@behavior: Entry 0 (the word at 0x801FE48C) of the 22-word in-image
       code-pointer run 0x801FE48C..0x801FE4E4 that
       dispatchCoordinateLookup indexes with the
@@ -714,7 +714,7 @@ segments:
     - noopHandler3
   - - 29236
     - c
-    - waitFlag27RequestPrimary13
+    - waitFlagRestartPrimary
   - - 29348
     - c
     - waitMainRamProgress
@@ -749,8 +749,8 @@ segments:
     - armEffectThreeHelpers
   - - 29904
     - c
-    - armGroup015Args15
-    - '@source: src/bof3/scenario/armGroup015Args15.c'
+    - armEffectTearCommit
+    - '@source: src/bof3/scenario/armEffectTearCommit.c'
     - '@behavior: Word 7 (0-based) of the 22-word coordinate-lookup handler run
       at 0x801FE48C. Re-arms the overlay effect group for ids 0, 1 and 5, resets
       the entry-0 front script bank with the constant mode 0, invokes the per-id
@@ -781,7 +781,7 @@ segments:
     - armEffectGroup12
   - - 30224
     - c
-    - armGroup012Args12
+    - armEffectGroupTear
   - - 30292
     - c
     - callHelperArgs02Helper

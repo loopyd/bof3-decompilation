@@ -46,7 +46,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * materialised above the $ra save, and the 0x18-byte frame keeps $ra plus $s0,
  * which holds the D_80144F28 base across the two bank probes. The neighbouring
  * table words
- * waitFlag27RequestPrimary13
+ * waitFlagRestartPrimary
  * (0x801FDE34, word 2) and the flag-0x05 record callback at 0x801FCEC0 kept the
  * same wait-then-clear shape for primary states 0x0D and 0x02 when this body
  * was written, so they were shape evidence and not clone proof.

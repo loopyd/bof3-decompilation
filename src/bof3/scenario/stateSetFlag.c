@@ -12,6 +12,6 @@ void func_8015B580(u32 arg0, s32 arg1);
  * @match 100.00
  * @residual none
  */
-void stateFlagWordBit12(void) {
+void stateSetFlag(void) {
   func_8015B580(D_8014686C, 0x0C);
 }
