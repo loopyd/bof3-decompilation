@@ -45,7 +45,7 @@ extern u8 D_801FDD84[];
  * @behavior Entry 1 (the word at 0x801FDD74) of this overlay's three-entry
  * in-image code-pointer run based at 0x801FDD70 (0x801F7408 / this address /
  * stateTableIdle), which
- * callWorkByte2Step4 indexes with the work
+ * callWorkSubState4 indexes with the work
  * object's unsigned byte at offset 0x02; no in-image `jal` reaches the address
  * and that run word is the only image reference to it. It loads the scratchpad
  * work-object pointer cell at 0x1F800044 ahead of the frame reservation, reads

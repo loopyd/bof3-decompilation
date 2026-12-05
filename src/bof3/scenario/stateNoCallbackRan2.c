@@ -6,7 +6,7 @@ void func_80196070(void);
 /* @source 0x801F7B68
  * @behavior Entry 2 of this overlay's three-entry work-state handler table at
  * 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / this function), which the dispatcher
- * callWorkByte2Step7 indexes with the work-object byte at scratchpad pointer slot
+ * callWorkSubState7 indexes with the work-object byte at scratchpad pointer slot
  * 0x1F800044 + 0x02. It calls func_801F85D8, the sweeper over the eight
  * 0x1C-byte-stride entries of the 0x800E4800 work table that invokes each live
  * entry's callback from the pointer table at 0x8020DDF0 and returns 1 once at

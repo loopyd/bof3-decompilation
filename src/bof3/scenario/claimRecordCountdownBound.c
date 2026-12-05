@@ -10,7 +10,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * @behavior Entry 1, the middle entry of this overlay's three-entry work-state
  * handler run at 0x801FDDB4 (0x801F7A30 / this function /
  * stateNoCallbackRan2), which the
- * dispatcher callWorkByte2Step7 indexes with
+ * dispatcher callWorkSubState7 indexes with
  * the work-object byte at scratchpad pointer slot 0x1F800044 + 0x02.
  * It first hands the pointer read from the overlay cell 0x801FDFC0 - the cell
  * func_801F78B0 stores the shared 0x800E4C24 block's address into - to the

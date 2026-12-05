@@ -35,7 +35,7 @@ void func_801F8BE8(u8* buffer);
  * @source 0x801F7EF8
  * @behavior Overlay per-frame handler: entry 5 of the twelve-word in-image
  * code-pointer run based at 0x801FDDC0 (the word at 0x801FDDD4), which
- * callWorkByte2Step8 indexes with the
+ * callWorkSubState8 indexes with the
  * scratchpad work object's unsigned byte at offset 0x02, so this handler runs
  * while that byte reads 5. It runs the trail rebuild at 0x801F88B8 on the trail
  * buffer base 0x800E48E0, then the trail draw pass at 0x801F8BE8 on that same

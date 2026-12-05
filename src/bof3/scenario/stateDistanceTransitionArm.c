@@ -28,12 +28,12 @@ extern s32 func_8015477C(s32 x, s32 y);
 /* Table-clearing helper at 0x801F8358: it zeroes the lead byte of each of the
  * eight 0x1C-byte-stride records at 0x800E4800 and then the two flag bytes at
  * 0x801FDFC4 and 0x801FDFC8, and it takes no argument. */
-void stateTableFlagBytes(void);
+void stateClearClaimFlags(void);
 
 /* @source 0x801F7A30
  * @behavior One-shot overlay handler, word 0 of the three-word in-image
  * code-pointer run labelled workByte2HandlerTable at 0x801FDDB4, which
- * callWorkByte2Step7 indexes with the scratchpad work object's unsigned byte at
+ * callWorkSubState7 indexes with the scratchpad work object's unsigned byte at
  * offset 0x02, so it runs while that
  * byte reads 0. No in-image `jal` reaches the address and that run word is the
  * only image word naming it. It loads the work-object pointer cell at
@@ -98,7 +98,7 @@ void stateDistanceTransitionArm(
   pairA = *(volatile s32*)&work[0x34];
   *(s32*)&work[0x38] = pairB;
   *(s32*)&workPointerCell[0x3C] = func_8015477C(pairA, pairB) << 16;
-  stateTableFlagBytes();
+  stateClearClaimFlags();
   saved = workPointerCell;
   saved[6] = 1;
   advance = workPointerCell;

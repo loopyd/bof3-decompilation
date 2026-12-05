@@ -44,7 +44,7 @@ s32 func_801F97E0(u8* obj);
 /* @source 0x801F76D0
  * @behavior Per-frame tick of the shared effect object published at 0x801FDFBC
  * and word 1 of the four-word in-image code-pointer run labelled D_801FDD8C at
- * 0x801FDD8C, which callWorkByte2Step5 indexes
+ * 0x801FDD8C, which callWorkSubState5 indexes
  * with the scratchpad work object's unsigned byte at +0x02, so it runs while
  * that byte reads one. It loads the work-object pointer cell at 0x1F800044
  * before it creates its frame, reads that object's unsigned byte at +0x09 (the

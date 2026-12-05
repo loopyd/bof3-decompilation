@@ -13,6 +13,6 @@ void func_801C1ABC(s32 arg0);
  * @match 100.00
  * @residual none
  */
-void callHelperByteArg(void) {
+void callEffectTearShared(void) {
   func_801C1ABC(D_80146189);
 }

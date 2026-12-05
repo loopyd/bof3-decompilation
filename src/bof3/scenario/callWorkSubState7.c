@@ -30,21 +30,21 @@ extern ScenarioScena0700WorkSubStateHandler workByte2HandlerTable[]; /* @source 
  * entry 6 (the word at 0x801FDD2C) of the ten-word work-object byte-1 handler
  * run based at 0x801FDD14 and that word is the only image reference to the
  * address, so the byte-1 dispatcher
- * callWorkByte1Step selects it when the work
+ * callWorkStage selects it when the work
  * object's byte 1 is 6. The 68 bytes are instruction-for-instruction identical
  * to the byte-2 dispatchers of the already-exact siblings
- * callWorkByte2Step (table 0x801FDD3C),
- * callWorkByte2Step3 (table 0x801FDD50),
- * callWorkByte2Step4 (table 0x801FDD70),
- * callWorkByte2Step5 (table 0x801FDD8C),
- * callWorkByte2Step6 (table 0x801FDDAC) and
- * this lane's callWorkByte2Step8 (table
+ * callWorkSubState (table 0x801FDD3C),
+ * callWorkSubState3 (table 0x801FDD50),
+ * callWorkSubState4 (table 0x801FDD70),
+ * callWorkSubState5 (table 0x801FDD8C),
+ * callWorkSubState6 (table 0x801FDDAC) and
+ * this lane's callWorkSubState8 (table
  * 0x801FDDC0), differing only in instruction 9, the table-address immediate
  * word.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callWorkByte2Step7(void) {
+void callWorkSubState7(void) {
   workByte2HandlerTable[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

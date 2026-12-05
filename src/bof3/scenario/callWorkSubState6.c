@@ -7,7 +7,7 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
  * next data label workByte2HandlerTable closing the run at 0x801FDDB4. That
  * following label is a separate three-word code-pointer run (0x801F7A30,
  * 0x801F7AB0 and stateNoCallbackRan2) which entry 6 of
- * the same byte-1 run, callWorkByte2Step7, indexes; this dispatcher's run ends before
+ * the same byte-1 run, callWorkSubState7, indexes; this dispatcher's run ends before
  * it. The address sits inside the overlay's final Splat asm block (the
  * code-shaped boundary func_801FDD14), which defines the label; the target map
  * does not own it. */
@@ -27,18 +27,18 @@ extern ScenarioScena0700WorkSubStateHandler D_801FDDAC[];
  * 0x801F786C is entry 5 (the word at 0x801FDD28) of the ten-word work-object
  * byte-1 handler run based at 0x801FDD14 and that word is the only image
  * reference to the address, so the byte-1 dispatcher
- * callWorkByte1Step selects it when the work
+ * callWorkStage selects it when the work
  * object's byte 1 is 5. The 68 bytes are instruction-for-instruction identical
  * to the sibling byte-2 dispatchers
- * callWorkByte2Step (table 0x801FDD3C),
- * callWorkByte2Step3 (table 0x801FDD50),
- * callWorkByte2Step4 (table 0x801FDD70) and
- * callWorkByte2Step5 (table 0x801FDD8C),
+ * callWorkSubState (table 0x801FDD3C),
+ * callWorkSubState3 (table 0x801FDD50),
+ * callWorkSubState4 (table 0x801FDD70) and
+ * callWorkSubState5 (table 0x801FDD8C),
  * differing only in instruction 9, the table-address immediate word.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callWorkByte2Step6(void) {
+void callWorkSubState6(void) {
   D_801FDDAC[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

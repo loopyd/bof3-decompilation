@@ -30,7 +30,7 @@ extern ScenarioScena0700WorkSubStateHandler D_801FDD3C[];
  * indirect call, whose delay slot stays a nop, and the pointer-cell load
  * precedes frame creation. The only pointer word addressing 0x801F6E10 in this
  * payload is the run's own entry at 0x801FDD14, so the byte-1 dispatcher
- * callWorkByte1Step is the caller the overlay
+ * callWorkStage is the caller the overlay
  * records for it. The 68 bytes are instruction-for-instruction identical to the
  * byte-2 dispatcher of the already-exact sibling scena12/00 at 0x801F71B8
  * (dispatchWorkByte2HandlerScenarioScena1200_801F71B8) and to the byte-1
@@ -40,6 +40,6 @@ extern ScenarioScena0700WorkSubStateHandler D_801FDD3C[];
  * @match 100.00
  * @residual none
  */
-void callWorkByte2Step(void) {
+void callWorkSubState(void) {
   D_801FDD3C[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

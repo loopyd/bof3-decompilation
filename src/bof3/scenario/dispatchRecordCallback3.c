@@ -29,6 +29,6 @@ extern u32 D_8014686C;
  * @match 100.00
  * @residual none
  */
-void callRecordCallbackByte72(u8* record) {
+void dispatchRecordCallback(u8* record) {
   D_801FDF8C[record[0x7A]](record, D_8014686C);
 }

@@ -26,10 +26,10 @@ extern ScenarioScena0700WorkSubStateHandler D_801FDD70[];
  * slot stays a nop, and the pointer-cell load precedes frame creation. 0x801F73C4
  * is entry 3 (the word at 0x801FDD20) of the ten-word work-object byte-1 handler
  * run based at 0x801FDD14 whose entry 0 is the exact sibling byte-2 dispatcher
- * callWorkByte2Step and whose entry 2 is
- * callWorkByte2Step3, and that word is the only
+ * callWorkSubState and whose entry 2 is
+ * callWorkSubState3, and that word is the only
  * image reference to the address, so the byte-1 dispatcher
- * callWorkByte1Step selects it when the work
+ * callWorkStage selects it when the work
  * object's byte 1 is 3. The run it dispatches is independently recorded by the
  * exact sibling entry 2 of that table,
  * stateTableIdle, which states that
@@ -45,6 +45,6 @@ extern ScenarioScena0700WorkSubStateHandler D_801FDD70[];
  * @match 100.00
  * @residual none
  */
-void callWorkByte2Step4(void) {
+void callWorkSubState4(void) {
   D_801FDD70[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

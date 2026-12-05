@@ -14,7 +14,7 @@ extern s8 D_80146872;
  * @match 100.00
  * @residual none
  */
-void stateSharedByte(void) {
+void stateSeedSharedFrame(void) {
   D_80144EC0 = 0;
   D_80146872 = 1;
 }

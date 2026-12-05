@@ -37,10 +37,10 @@ extern void resetSlotAngleState(void);
 /* @source 0x801F7D6C
  * @behavior One-shot overlay handler, word 0 of the ten-word in-image
  * code-pointer run based at 0x801FDDC8 (the word at 0x801FDDC8), which
- * callWorkByte2Step9 indexes with the
+ * callWorkSubState9 indexes with the
  * scratchpad work object's unsigned byte at offset 0x02, so it runs while that
  * byte reads 0. The address is also word 2 of the twelve-word run based at
- * 0x801FDDC0 that callWorkByte2Step8 indexes;
+ * 0x801FDDC0 that callWorkSubState8 indexes;
  * no in-image `jal` reaches it and those two run words are the only image words
  * naming it. It loads the work-object pointer cell at 0x1F800044 before it
  * creates its frame, seeds that object's word at 0x34 from the shared

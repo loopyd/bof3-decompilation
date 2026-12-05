@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void stateTableFlagBytes(void);
+void stateClearClaimFlags(void);
 
 /* @source 0x801F6E54
  * @behavior Overlay work-state handler for scratch work-object byte 2 = 0: it
@@ -38,7 +38,7 @@ void stateTableFlagBytes(void);
 void stateTableIncrementCountdown(void) {
   u8* work;
 
-  stateTableFlagBytes();
+  stateClearClaimFlags();
   work = SPAD_PTR_SLOT(u8, 0x44);
   work[2]++;
   *(s32*)(work + 0xC) = 0x40;

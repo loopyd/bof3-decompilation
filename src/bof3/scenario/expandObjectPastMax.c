@@ -24,7 +24,7 @@ void func_80196070(void);
 /* @source 0x801F7810
  * @behavior Entry 3, the last word of the four-word in-image code-pointer run
  * labelled D_801FDD8C at 0x801FDD8C (0x801F7638 / 0x801F76D0 / 0x801F77AC /
- * this function), which callWorkByte2Step5
+ * this function), which callWorkSubState5
  * indexes with the scratchpad work object's unsigned byte at offset 0x02, so it
  * runs while that byte reads three; no in-image `jal` reaches the address and
  * that run word at 0x801FDD98 is the only image reference to it. It loads the

@@ -37,7 +37,7 @@ extern void setupBlockSlotBounds(u8* block);
 /* @source 0x801F7BE0
  * @behavior One-shot overlay handler, word 0 of the twelve-word in-image
  * code-pointer run based at 0x801FDDC0, which
- * callWorkByte2Step8 indexes with the scratchpad
+ * callWorkSubState8 indexes with the scratchpad
  * work object's unsigned byte at offset 0x02, so it runs while that byte reads
  * 0; that run word is the only image word naming the address and no in-image
  * `jal` reaches it. It loads the work-object pointer cell at 0x1F800044 before

@@ -27,18 +27,18 @@ extern ScenarioScena0700WorkSubStateHandler D_801FDD8C[];
  * 0x801F75F4 is entry 4 (the word at 0x801FDD24) of the ten-word work-object
  * byte-1 handler run based at 0x801FDD14 and that word is the only image
  * reference to the address, so the byte-1 dispatcher
- * callWorkByte1Step selects it when the work
+ * callWorkStage selects it when the work
  * object's byte 1 is 4. The 68 bytes are instruction-for-instruction identical
  * to the sibling byte-2 dispatchers
- * callWorkByte2Step (table 0x801FDD3C),
- * callWorkByte2Step3 (table 0x801FDD50) and
- * callWorkByte2Step4 (table 0x801FDD70), and to
- * callWorkByte2Step6 that follows it in the same
+ * callWorkSubState (table 0x801FDD3C),
+ * callWorkSubState3 (table 0x801FDD50) and
+ * callWorkSubState4 (table 0x801FDD70), and to
+ * callWorkSubState6 that follows it in the same
  * byte-1 run, differing only in instruction 9, the table-address immediate word.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callWorkByte2Step5(void) {
+void callWorkSubState5(void) {
   D_801FDD8C[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

@@ -4,8 +4,8 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
 
 /* Overlay-local run of eight in-image code pointers based at 0x801FDD50,
  * selected by the work object's byte at offset 0x02: 0x801F7050, 0x801F70F8,
- * 0x801F71C0, 0x801F724C, 0x801F72E0, incrementWorkByte2,
- * incrementWorkByte22 and
+ * 0x801F71C0, 0x801F724C, 0x801F72E0, stateAdvanceSubState,
+ * stateAdvanceSubState2 and
  * callWorkReset. The overlay's final Splat asm block
  * (the code-shaped boundary func_801FDD14) labels the run D_801FDD50 and emits
  * the next run D_801FDD70 immediately after it, so the target map does not own
@@ -26,14 +26,14 @@ extern ScenarioScena0700WorkSubStateHandler D_801FDD50[];
  * a nop, and the pointer-cell load precedes frame creation. 0x801F700C is entry
  * 2 (the word at 0x801FDD1C) of the ten-word work-object byte-1 handler run
  * based at 0x801FDD14 whose entry 0 is the exact sibling byte-2 dispatcher
- * callWorkByte2Step and whose entry 3 is
+ * callWorkSubState and whose entry 3 is
  * 0x801F73C4, and that word is the only image reference to the address, so the
- * byte-1 dispatcher callWorkByte1Step selects
+ * byte-1 dispatcher callWorkStage selects
  * it when the work object's byte 1 is 2. The 68 bytes are
  * instruction-for-instruction identical to that entry-0 sibling
- * (callWorkByte2Step, table 0x801FDD3C) and, in
+ * (callWorkSubState, table 0x801FDD3C) and, in
  * every instruction but the table-address immediate word, to the byte-1
- * dispatcher callWorkByte1Step, differing only
+ * dispatcher callWorkStage, differing only
  * in instruction 9, the table immediate. The name records the proven role (the
  * byte-offset-0x02 dispatcher the byte-1 run reaches at index 2) and the address
  * anchor keeps it target-qualified.
@@ -41,6 +41,6 @@ extern ScenarioScena0700WorkSubStateHandler D_801FDD50[];
  * @match 100.00
  * @residual none
  */
-void callWorkByte2Step3(void) {
+void callWorkSubState3(void) {
   D_801FDD50[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

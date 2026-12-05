@@ -26,7 +26,7 @@ void func_801F8BE8(u8* buffer);
 /* @source 0x801F805C
  * @behavior Overlay per-frame handler, entry 7 of the twelve-word in-image
  * code-pointer run based at 0x801FDDC0 (the word at 0x801FDDDC) that
- * callWorkByte2Step8 indexes with the work
+ * callWorkSubState8 indexes with the work
  * object's unsigned byte at +0x02, so it runs while that byte reads 7. It first
  * runs the trail rebuild at 0x801F88B8 on the trail buffer base 0x800E48E0,
  * then the trail draw pass at 0x801F8BE8 on that same base, discarding both

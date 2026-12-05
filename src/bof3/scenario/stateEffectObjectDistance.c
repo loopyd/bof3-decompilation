@@ -22,7 +22,7 @@ extern s32 func_8015477C(s32 x, s32 y);
 /* @source 0x801F7638
  * @behavior Overlay handler and word 0 of the four-word in-image code-pointer
  * run labelled D_801FDD8C at 0x801FDD8C, which
- * callWorkByte2Step5 indexes with the scratchpad
+ * callWorkSubState5 indexes with the scratchpad
  * work object's unsigned byte at offset 0x02, so it runs while that byte reads
  * zero; no in-image `jal` reaches the address and that run word is the only
  * image word naming it. It loads the work-object pointer cell at 0x1F800044
@@ -50,7 +50,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  * (0x801F7D6C) and stateDistanceTransitionArm
  * (0x801F7A30), which supplied the statement order, operand forms, offset
  * spelling and declaration style, and from the dispatcher
- * callWorkByte2Step5 for the run membership. The
+ * callWorkSubState5 for the run membership. The
  * clone lever was declined: a scan of the 398 payloads under out/binaries for
  * this 0x98-byte span matched the span itself only, so no byte-identical twin
  * exists anywhere. Probes before this gate, every one of them 152 bytes unless

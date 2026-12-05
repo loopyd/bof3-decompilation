@@ -35,7 +35,7 @@
  * @match 100.00
  * @residual none
  */
-void stateTableFlagBytes(
+void stateClearClaimFlags(
     void) {
   u8* work;
   u8 i;

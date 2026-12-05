@@ -8,7 +8,7 @@ typedef void (*ScenarioScena0700WorkStateHandler)(void);
  * records the object fields that entry advances) and its word 1 is 0x801F6FB0,
  * whose Splat row read asm when this body was written. The next data label
  * D_801FDD50 at 0x801FDD50 opens the eight-word run that
- * callWorkByte2Step3 indexes with the same work
+ * callWorkSubState3 indexes with the same work
  * byte. The address sits inside the textbin block at 0x801FDD14, whose
  * generated undefined-symbol row binds it; the target map does not own it. */
 extern ScenarioScena0700WorkStateHandler D_801FDD48[];
@@ -28,15 +28,15 @@ extern ScenarioScena0700WorkStateHandler D_801FDD48[];
  * whose delay slot stays a nop, and the pointer-cell load precedes frame
  * creation. The only word addressing 0x801F6F48 in this payload is the run
  * word at 0x801FDD18, entry 1 of the ten-word run that
- * callWorkByte1Step indexes with work byte 1,
+ * callWorkStage indexes with work byte 1,
  * so no in-image jal reaches the address. The 68 bytes are
- * instruction-for-instruction identical to callWorkByte2Step,
+ * instruction-for-instruction identical to callWorkSubState,
  * entry 0 of that same ten-word run, except for the table-address immediate word
  * (instruction 9), and that sibling's own gate measured it exact.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callWorkByte2Step2(void) {
+void callWorkSubState2(void) {
   D_801FDD48[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

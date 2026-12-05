@@ -35,7 +35,7 @@ s32 func_801F97E0(u8* obj);
  * nothing; its 0x18-byte frame only keeps $ra and its single jr $ra epilogue
  * has the usual nop delay slot. The address is entry 2 of the four-word
  * in-image code-pointer run labelled D_801FDD8C (0x801F7638 / 0x801F76D0 /
- * this function / 0x801F7810), which callWorkByte2Step5
+ * this function / 0x801F7810), which callWorkSubState5
  * indexes with the work object's byte at +0x02. No in-image jal reaches the
  * address; that run's word at 0x801FDD90 is the only image reference to it.
  * @status exact

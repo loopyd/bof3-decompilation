@@ -4,7 +4,7 @@ typedef void (*ScenarioScena0700WorkStateHandler)(void);
 
 /* Overlay-local run of in-image code pointers based at 0x801FDD14, ten words
  * (0x801FDD14..0x801FDD38) ending at the next data label 0x801FDD3C: entry 0 is
- * 0x801F6E10, the byte-2 dispatcher callWorkByte2Step,
+ * 0x801F6E10, the byte-2 dispatcher callWorkSubState,
  * and the run is the one this source selects with the work object's byte at
  * offset 1. The address is a code-shaped Splat boundary, so the reviewed
  * spelling is the raw map name. */
@@ -19,7 +19,7 @@ extern ScenarioScena0700WorkStateHandler func_801FDD14[];
  * run based at 0x801FDD14 (`lui $at,%hi` / `addu $at,$at,$v0` / `lw
  * $v0,%lo($at)` / `jalr $v0`) with no arguments and no result consumed. The run
  * is ten words long (entry 0 = 0x801F6E10, the byte-2 dispatcher
- * callWorkByte2Step, through 0x801F7E24 at
+ * callWorkSubState, through 0x801F7E24 at
  * 0x801FDD38) and the next data label 0x801FDD3C follows it. It reads no state
  * beyond that byte and writes none; its 0x18-byte frame exists only to keep $ra
  * across the indirect call, whose delay slot stays a nop, and the pointer-cell
@@ -34,6 +34,6 @@ extern ScenarioScena0700WorkStateHandler func_801FDD14[];
  * @match 100.00
  * @residual none
  */
-void callWorkByte1Step(void) {
+void callWorkStage(void) {
   func_801FDD14[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }
