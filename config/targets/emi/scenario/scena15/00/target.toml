@@ -8,14 +8,14 @@ splat = "config/targets/emi/scenario/scena15/00/splat.yaml"
 load_address = 0x801F6C00
 
 sources = [
-    "src/bof3/scenario/dispatchWorkByte1Handler5.c",
-    "src/bof3/scenario/dispatchWorkByte1Handler6.c",
+    "src/bof3/scenario/dispatchWorkStateHandler6.c",
+    "src/bof3/scenario/dispatchWorkStateHandler24.c",
     "src/bof3/scenario/stateClearWorkTable1282.c",
     "src/bof3/scenario/callHelperTwiceHelper.c",
     "src/bof3/scenario/stateNoEntryCleared.c",
     "src/bof3/scenario/callStartupIncrementRecord.c",
-    "src/bof3/scenario/dispatchWorkByte1Handler7.c",
-    "src/bof3/scenario/dispatchWorkByte1Handler8.c",
+    "src/bof3/scenario/dispatchWorkStateHandler33.c",
+    "src/bof3/scenario/dispatchWorkStateHandler42.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena15_00_symbols.c",
@@ -23,7 +23,7 @@ support_sources = [
     "src/bof3/scenario/callTwoHelpers2.c",
     "src/bof3/scenario/stateSeedState15.c",
     "src/bof3/scenario/callWorkReset12.c",
-    "src/bof3/scenario/callOverlayHelper9.c",
+    "src/bof3/scenario/renderSetupScreenQuad.c",
     "src/bof3/scenario/noopHandler39.c",
     "src/bof3/scenario/noopHandler213.c",
     "src/bof3/scenario/noopHandler19.c",

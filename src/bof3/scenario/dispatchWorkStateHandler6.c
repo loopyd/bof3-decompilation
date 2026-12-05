@@ -17,6 +17,6 @@ extern Scena1500FrameHandler func_801FE57C[];
  * @match 100.00
  * @residual none
  */
-void dispatchWorkByte1Handler5(void) {
+void dispatchWorkStateHandler(void) {
   func_801FE57C[D_1F800044[1]]();
 }

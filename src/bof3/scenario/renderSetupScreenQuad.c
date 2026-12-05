@@ -8,6 +8,6 @@ void func_801F79C4(void);
  * @match 100.00
  * @residual none
  */
-void callOverlayHelper9(void) {
+void renderSetupScreenQuad(void) {
   func_801F79C4();
 }

@@ -30,8 +30,8 @@ segments:
   subsegments:
   - - 824
     - c
-    - dispatchWorkByte1Handler5
-    - '@source: src/bof3/scenario/dispatchWorkByte1Handler5.c'
+    - dispatchWorkStateHandler
+    - '@source: src/bof3/scenario/dispatchWorkStateHandler6.c'
     - '@behavior: Dispatches the SCENA15 per-frame handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044, takes its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local 27-entry handler table at 0x801FE57C (entries 0..4 = 0x801F6F7C, 0x801F6FCC, 0x801F7078, 0x801F7100, 0x801F717C; entry 26 = 0x801F9000). It reads no other state and writes none; the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 892
     - asm
@@ -69,15 +69,15 @@ segments:
     - func_801F7748
   - - 3064
     - c
-    - dispatchWorkByte1Handler6
-    - '@source: src/bof3/scenario/dispatchWorkByte1Handler6.c'
+    - dispatchWorkStateHandler2
+    - '@source: src/bof3/scenario/dispatchWorkStateHandler24.c'
     - '@behavior: Dispatches the SCENA15 per-frame handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044, takes its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler table continuation at 0x801FE590 (entries 0..3 = 0x801F783C, 0x801F7900, 0x801F7920, 0x801F79BC). It reads no other state and writes none; the 0x18-byte frame only keeps $ra across the indirect call. The 0x801F6F38 dispatcher reads the same work byte through this table''s first five entries at 0x801FE57C.'
   - - 3132
     - asm
     - func_801F783C
   - - 3328
     - c
-    - callOverlayHelper9
+    - renderSetupScreenQuad
   - - 3360
     - asm
     - func_801F7920
@@ -89,8 +89,8 @@ segments:
     - func_801F79C4
   - - 3752
     - c
-    - dispatchWorkByte1Handler7
-    - '@source: src/bof3/scenario/dispatchWorkByte1Handler7.c'
+    - dispatchWorkStateHandler3
+    - '@source: src/bof3/scenario/dispatchWorkStateHandler33.c'
     - '@behavior: Dispatches the SCENA15 per-frame handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044 before the frame is created, takes its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler table continuation at 0x801FE5A0 (entry 9 of the 27-entry handler run at 0x801FE57C; the 18 in-image entries run from 0x801F7AEC to 0x801F9000). It reads no other state and writes none; the 0x18-byte frame only keeps $ra across the indirect call and the callee''s $v0 is discarded. The 0x801F6F38 and 0x801F77F8 dispatchers read the same work byte through the run''s earlier entries at 0x801FE57C and 0x801FE590. No word inside this overlay stores this address; the in-image reference is the shared handler-pointer word 0x801C7EE4 inside the data blob D_801C7C70 of the concurrently loaded etc/game overlay.'
   - - 3820
     - asm
@@ -115,8 +115,8 @@ segments:
     - func_801F83AC
   - - 6280
     - c
-    - dispatchWorkByte1Handler8
-    - '@source: src/bof3/scenario/dispatchWorkByte1Handler8.c'
+    - dispatchWorkStateHandler4
+    - '@source: src/bof3/scenario/dispatchWorkStateHandler42.c'
     - '@behavior: Dispatches the SCENA15 per-frame handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044 before the frame is created, takes its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler table continuation at 0x801FE5B0 (entry 13 of the 27-entry handler run at 0x801FE57C; the 14 in-image entries run from 0x801F84CC to 0x801F9000). It reads no other state and writes none; the 0x18-byte frame only keeps $ra across the indirect call and the callee''s $v0 is discarded. The 0x801F6F38, 0x801F77F8 and 0x801F7AA8 dispatchers read the same work byte through the run''s earlier entries at 0x801FE57C, 0x801FE590 and 0x801FE5A0. No word inside this overlay stores this address; the in-image reference is the shared handler-pointer word 0x801C7EEC inside the data blob D_801C7C70 of the concurrently loaded etc/game overlay.'
   - - 6348
     - asm

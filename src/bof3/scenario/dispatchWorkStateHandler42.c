@@ -25,4 +25,4 @@ extern Scena1500FrameHandler D_801FE5B0[];
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchWorkByte1Handler8, D_801FE5B0);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchWorkStateHandler4, D_801FE5B0);
