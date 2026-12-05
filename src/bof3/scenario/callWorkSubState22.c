@@ -21,18 +21,18 @@ extern ScenarioScena1200WorkSubStateHandler D_801FD190[];
  * / `addu $at, $at, index * 4` / `lw $v0, %lo(table)($at)`. The 68 bytes are
  * instruction-for-instruction identical to the byte-2 dispatchers at 0x801F71B8
  * (this overlay, table 0x801FD184, lifted as
- * callWorkByte2State, which records the same
+ * callWorkSubState, which records the same
  * identity for 0x801F6E10 and 0x801F6F48 of scena07/00 and 0x801F796C of
  * scena08/00), differing only in that table-address word. The only in-image
  * reference to 0x801F73CC is the pointer word at 0x801FD17C, entry 1 of the
  * byte-1 run at 0x801FD178 that
- * callWorkByte1State selects, so this is the
+ * dispatchWorkStateHandler selects, so this is the
  * frame handler for byte 1 == 1. The name records the proven role and the
  * address anchor keeps it target-qualified.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callWorkByte2State2(void) {
+void callWorkSubState2(void) {
   D_801FD190[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

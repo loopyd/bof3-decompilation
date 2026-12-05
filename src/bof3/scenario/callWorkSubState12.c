@@ -25,13 +25,13 @@ extern ScenarioScena1200WorkSubStateHandler D_801FD184[];
  * 0x801FD190), 0x801F6E10 and 0x801F6F48 (scena07/00) and 0x801F796C
  * (scena08/00), differing only in that table address word. The only in-image
  * reference to 0x801F71B8 is the pointer word at 0x801FD178, entry 0 of the
- * byte-1 run that callWorkByte1State selects,
+ * byte-1 run that dispatchWorkStateHandler selects,
  * so this is the frame handler for byte 1 == 0. The name records the proven
  * role and the address anchor keeps it target-qualified.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void callWorkByte2State(void) {
+void callWorkSubState(void) {
   D_801FD184[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

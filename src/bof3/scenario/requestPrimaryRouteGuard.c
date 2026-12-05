@@ -30,7 +30,7 @@ void func_8015C088(void);
 /* @source 0x801FC80C
  * @behavior Overlay per-frame work handler and the word at 0x801FD1B0, entry 14
  * of the code-pointer run based at 0x801FD178 that
- * callWorkByte1State (0x801F7174) selects with
+ * dispatchWorkStateHandler (0x801F7174) selects with
  * the work object's unsigned byte at offset 0x01 scaled by four, so it is the
  * handler for that byte reading 0x0E. The run's neighbour entries are 13
  * (0x801FD1AC, the raw-named func_801FC890) and 15 (0x801FD1B4,
@@ -65,7 +65,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-s32 requestPrimaryArgWord(
+s32 requestPrimaryRouteGuard(
     s32 arg0) {
   if (D_80143F00 == 0x79 && func_8015B5D4(D_8014686C, 0) != 0 && arg0 <= 0x160000) {
     func_8015C088();

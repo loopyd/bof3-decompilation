@@ -26,7 +26,7 @@ void func_8015C088(void);
  * D_80146874 is the source statement order. The only in-image reference to this
  * address is the word at 0x801FD214, entry 10 of that run, and no in-image jal
  * targets the address. Its 80 bytes are the shape of the exact sibling
- * requestState4Substate20
+ * requestPrimarySubstate2
  * (0x801FC640 of this target), which runs the same helper with the same five
  * stores in the same order and whose own live gate measured exact, differing only
  * in the one stored primary-state constant 4 there. The name records the proven
@@ -35,7 +35,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void requestState5Substate20(void) {
+void requestPrimarySubstate3(void) {
   func_8015C088();
   D_80146875 = 0x14;
   D_80146865 = 0;

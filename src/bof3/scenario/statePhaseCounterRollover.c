@@ -23,14 +23,14 @@ void func_80196070(void);
 /* @source 0x801F7410
  * @behavior Overlay per-frame work handler and entry 0 of the code-pointer run
  * based at 0x801FD190, the run the byte-2 dispatcher
- * callWorkByte2State2 selects with the work
+ * callWorkSubState2 selects with the work
  * object's unsigned byte at offset 0x02 scaled by four, so in that window it
  * runs while that byte reads 0; the neighbours of the same run are entry 1,
  * requestFlagUnless2,
  * and entry 2, stateFieldQueue.
  * The word at 0x801FD190 is the only little-endian word of the overlay payload
  * that holds 0x801F7410, and it is also index 3 of the preceding run based at
- * 0x801FD184 that callWorkByte2State selects,
+ * 0x801FD184 that callWorkSubState selects,
  * so that window reaches this same body with its byte at offset 0x02 reading 3.
  * It first returns after the shared work-area reset func_80196070 when the
  * shared scenario progress byte g_ScenarioProgress reads 1. Otherwise it reads

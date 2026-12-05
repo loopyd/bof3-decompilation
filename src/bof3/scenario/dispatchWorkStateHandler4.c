@@ -35,6 +35,6 @@ extern ScenarioScena1200WorkStateHandler stateFrameHandlerTable[];
  * @match 100.00
  * @residual none
  */
-void callWorkByte1State(void) {
+void dispatchWorkStateHandler(void) {
   stateFrameHandlerTable[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

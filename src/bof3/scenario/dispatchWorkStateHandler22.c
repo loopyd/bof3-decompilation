@@ -22,7 +22,7 @@ extern ScenarioScena1200WorkStateHandler D_801FD198[];
  * table address is built as `lui $at, %hi(table)` / `addu $at, $at, index * 4` /
  * `lw $v0, %lo(table)($at)`. The 68 bytes are instruction-for-instruction
  * identical to the byte-1 dispatchers at 0x801F7174
- * (callWorkByte1State, whose window is
+ * (dispatchWorkStateHandler, whose window is
  * 0x801FD178 and which reaches 0x801F7BEC as that window's entry 8, where the
  * byte moves from 8 to 9), 0x801F6F48 of emi/scenario/scena08/00 and 0x801F6F38
  * and 0x801F77F8 of emi/scenario/scena15/00, differing only in that
@@ -34,6 +34,6 @@ extern ScenarioScena1200WorkStateHandler D_801FD198[];
  * @match 100.00
  * @residual none
  */
-void callWorkByte1State2(void) {
+void dispatchWorkStateHandler2(void) {
   D_801FD198[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

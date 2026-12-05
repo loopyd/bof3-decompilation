@@ -30,14 +30,14 @@ void func_8015C088(void);
  * (0x801FD4EC of emi/scenario/scena02/00), which runs the same helper with the
  * same five stores and the same order, differing only in the two stored
  * constants (0x1E and 2 there); the neighbouring word 10 of the same run,
- * requestState5Substate20
+ * requestPrimarySubstate3
  * (0x801FC690), is the same shape with primary state 5. The name records the
  * proven behavior and the address anchor keeps it target-qualified.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void requestState4Substate20(void) {
+void requestPrimarySubstate2(void) {
   func_8015C088();
   D_80146875 = 0x14;
   D_80146865 = 0;

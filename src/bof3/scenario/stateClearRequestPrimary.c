@@ -35,7 +35,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void stateSharedBytesPrimary(void) {
+void stateClearRequestPrimary(void) {
   func_8015C088();
   D_80146865 = 0;
   D_80146866 = 0;

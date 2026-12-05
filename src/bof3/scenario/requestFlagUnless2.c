@@ -41,7 +41,7 @@ void func_80196070(void);
 /* @source 0x801F7518
  * @behavior Overlay per-frame work handler and the word at 0x801FD194, entry 1
  * of the code-pointer run based at 0x801FD190 that
- * callWorkByte2State2 (0x801F73CC) selects with
+ * callWorkSubState2 (0x801F73CC) selects with
  * the work object unsigned byte at offset 0x02 scaled by four, so it is the
  * handler for that byte reading 1; the neighbours in the same run are entry 0,
  * statePhaseCounterRollover

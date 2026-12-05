@@ -152,7 +152,7 @@ extern void func_8015C058(void);
 /* @source 0x801F9680
  * @behavior Overlay second-level state handler: it is the word at 0x801FD1D8,
  * entry 5 of the ten-word handler run at 0x801FD1C4 that
- * callStateByteHandler (0x801F886C) indexes with
+ * dispatchSecondaryState (0x801F886C) indexes with
  * the signed shared state byte D_80146874, so it runs while that byte reads 5.
  * That table word is the only image reference to this address: no jal or j of
  * the payload targets it. It switches on the shared sub-state byte D_80146875

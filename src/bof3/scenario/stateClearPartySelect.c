@@ -37,7 +37,7 @@ void func_8015C088(void);
  * the answer 1 in $v0, which the bne delay slot then carries. Its 0x7C bytes
  * keep the startup-then-clear-progress-and-request-state-5 shape of the exact
  * siblings
- * stateProgressBytesPrimary
+ * stateClearProgressPrimary
  * (0x801FC6E0) and
  * stateRequest30SubClear
  * (0x801FC784) of this overlay, and the party-test-then-request shape with the
@@ -64,7 +64,7 @@ void func_8015C088(void);
  * (beq, measured 25/31 instructions, 120 bytes, first difference +0x3C); the
  * guard form above matched all 31 instructions and all 124 bytes.
  */
-s32 stateProgressBytesParty(
+s32 stateClearPartySelect(
     void) {
   func_8015C088();
   g_ScenarioProgress = 0;

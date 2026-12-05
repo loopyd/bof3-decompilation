@@ -5,7 +5,7 @@ typedef void (*ScenarioScena1200RecordCallback)(u8 *record, u32 arg1);
 /* Overlay-local record-callback table, indexed by the record's unsigned byte
  * field at offset 0x7A: its fifteen code-pointer words run from the inert
  * noopHandler3 (0x801FC5B4) through
- * requestState1Substate10 (0x801FC7D4).
+ * requestPrimaryStateSubstate (0x801FC7D4).
  * @source 0x801FD1EC @kind table
  */
 extern ScenarioScena1200RecordCallback recordCallbackTable[];
@@ -20,7 +20,7 @@ extern u32 D_8014686C;
  * as the first argument and the shared word D_8014686C (0x8014686C, read with
  * `lw` into $a1) as the second. The fifteen table words run from the inert
  * noopHandler3 (0x801FC5B4, entry 0) through
- * requestState1Substate10 (0x801FC7D4). It
+ * requestPrimaryStateSubstate (0x801FC7D4). It
  * reads no other state and writes none; the 0x18-byte frame only keeps $ra
  * across the indirect call, and the word load of D_8014686C is scheduled
  * between the record byte load and the index shift, so the original bytes read

@@ -36,6 +36,6 @@ extern u32 stateByteHandlerTable[];
  * @match 100.00
  * @residual none
  */
-void callStateByteHandler(void) {
+void dispatchSecondaryState(void) {
   ((void (*)(void))stateByteHandlerTable[(s8)D_80146874])();
 }
