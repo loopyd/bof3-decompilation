@@ -159,7 +159,7 @@ extern void func_8015D554(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 /* @source 0x801FAE0C
  * @behavior Word 15 (the word stored at 0x801FE428) of the seventeen-word
  * in-image primary state table at 0x801FE3EC that
- * dispatchPrimaryStateByte (0x801F83D8) indexes
+ * dispatchPrimaryStateHandler (0x801F83D8) indexes
  * with the signed shared primary state byte D_80146874 and invokes with no
  * arguments, so no in-image jal targets 0x801FAE0C and that table word is its
  * only reference in this payload. It reads the shared sub-state byte D_80146875

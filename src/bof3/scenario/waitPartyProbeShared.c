@@ -45,7 +45,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @match 100.00
  * @residual none
  */
-s32 waitFlag0DParty5(void) {
+s32 waitPartyProbeShared(void) {
   if (D_80145F09 == 5) {
     if (func_8015B5D4(D_8014686C, 0x0D) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(2);

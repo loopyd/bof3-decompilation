@@ -32,7 +32,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void requestState0DSubstate5(
+void stateClearWorkRequest(
     void) {
   SPAD_PTR_SLOT(u8, 0x44u)[0] = 0;
   func_8015C088();

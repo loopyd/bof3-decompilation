@@ -145,7 +145,7 @@ extern void func_80150224(s32 action_id);
 /* @source 0x801F8770
  * @behavior Word 3 (the word stored at 0x801FE3F8) of the seventeen-word
  * in-image primary state table at 0x801FE3EC that
- * dispatchPrimaryStateByte (0x801F83D8) indexes
+ * dispatchPrimaryStateHandler (0x801F83D8) indexes
  * with the signed shared primary state byte D_80146874 and invokes with no
  * arguments, so no in-image jal targets 0x801F8770 and that table word is its
  * only reference in this payload. It switches on the shared sub-state byte

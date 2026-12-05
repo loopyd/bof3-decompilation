@@ -37,7 +37,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-s32 waitFlag2CSubstate14(void) {
+s32 waitRequestPrimarySingle(void) {
   if (func_8015B5D4(D_8014686C, 0x2C) == 0) {
     func_8015C088();
     D_80146875 = 0x14;

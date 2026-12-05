@@ -13,7 +13,7 @@ void func_801C1630(void);
  * 0x801FE4BC that is terminated by a null word at 0x801FE554, so the overlay
  * invokes it indirectly and no in-image jal targets it. The 48 bytes are the
  * same three-call shape as the adjacent exact entry 31
- * callHelperArgs2And8 (0x801FE1AC, arguments
+ * callPartyIdPair (0x801FE1AC, arguments
  * 2 and 8), from which they differ only in the first constant argument
  * (4 instead of 2).
  * @status exact

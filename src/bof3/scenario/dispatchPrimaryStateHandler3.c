@@ -37,6 +37,6 @@ extern void (*D_801FE3EC[])(void);
  * @match 100.00
  * @residual none
  */
-void dispatchPrimaryStateByte(void) {
+void dispatchPrimaryStateHandler(void) {
   D_801FE3EC[D_80146874]();
 }

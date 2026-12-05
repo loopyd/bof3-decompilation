@@ -30,7 +30,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void stateRequest5BothBytes(
+void stateClearProgressResume(
     void) {
   func_8015C088();
   g_ScenarioProgress = 0;

@@ -19,7 +19,7 @@ void func_801C1630(void);
  * @match 100.00
  * @residual none
  */
-void callEffectHelper6(void) {
+void callEffectCommit(void) {
   func_801C1400(0);
   func_801C187C(6);
   func_801C1630();

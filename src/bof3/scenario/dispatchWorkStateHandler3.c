@@ -37,6 +37,6 @@ extern ScenarioScena0900WorkStateHandler func_801FE384[];
  * @match 100.00
  * @residual none
  */
-void dispatchWorkObjectByte1(void) {
+void dispatchWorkStateHandler(void) {
   func_801FE384[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

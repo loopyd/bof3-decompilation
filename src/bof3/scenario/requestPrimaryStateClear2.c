@@ -17,13 +17,13 @@ void func_8015C088(void);
  * func_801FC5E4 indexes with byte 0x7A of a record (passing the shared scenario
  * flag word D_8014686C in the second argument register), so the overlay reaches
  * this handler only indirectly. Its 0x34 bytes are the same shape as the exact
- * sibling requestState0ASubstate0
+ * sibling requestPrimaryStateClear
  * (0x801FC6DC), which differs only in the state constant it stores.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void requestState0FSubstate0(void) {
+void requestPrimaryStateClear2(void) {
   func_8015C088();
   D_80146874 = 0xF;
   D_80146875 = 0;

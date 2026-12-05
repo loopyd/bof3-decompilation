@@ -34,7 +34,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
 /* @source 0x801F8504
  * @behavior Handler for primary state 2 of this overlay: word 2 (the word
  * stored at 0x801FE3F4) of the seventeen-word in-image primary state table at
- * 0x801FE3EC that dispatchPrimaryStateByte
+ * 0x801FE3EC that dispatchPrimaryStateHandler
  * (0x801F83D8) indexes with the signed shared primary state byte D_80146874 and
  * invokes with no arguments, so that table word is this address's only image
  * word and no in-image jal targets it. It switches on the shared sub-state byte

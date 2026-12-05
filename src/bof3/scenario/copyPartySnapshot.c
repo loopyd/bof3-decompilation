@@ -38,7 +38,7 @@ extern u8 D_80144908[];
  * (measured 54/54, 216 bytes, first mismatch none). The D_80144908 store keeps
  * its bare `i` subscript and already folds.
  */
-void copyPartyBytesHelper(void) {
+void copyPartySnapshot(void) {
   u8 slots[8];
   u8 i;
   u8 party;

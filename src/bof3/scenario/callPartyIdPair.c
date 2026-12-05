@@ -22,7 +22,7 @@ void func_801C1630(void);
  * @match 100.00
  * @residual none
  */
-void callHelperArgs2And8(void) {
+void callPartyIdPair(void) {
   func_801C1ABC(2);
   func_801C1ABC(8);
   func_801C1630();
