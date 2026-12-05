@@ -36,6 +36,6 @@ extern ScenarioScena1300WorkStateHandler D_801FBEF0[];
  * @match 100.00
  * @residual none
  */
-void dispatchWorkByte1Handler2(void) {
+void dispatchWorkStateHandler(void) {
   D_801FBEF0[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

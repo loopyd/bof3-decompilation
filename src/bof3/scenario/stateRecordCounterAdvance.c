@@ -9,6 +9,6 @@
  * @match 100.00
  * @residual none
  */
-void incrementWorkHalfword7(u8 *work) {
+void stateRecordCounterAdvance(u8 *work) {
   *(u16 *)(work + 0x7E) += 1;
 }

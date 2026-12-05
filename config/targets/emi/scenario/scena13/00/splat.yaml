@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 676
     - c
-    - dispatchWorkByte1Handler2
+    - dispatchWorkStateHandler
   - - 744
     - c
     - stateTintArmCountdown
@@ -50,8 +50,8 @@ segments:
     - '@behavior: Saves the scratchpad pointer cell 0x1F800044, walks the 30 shared 0x98-byte work records based at 0x80146888 with a byte-masked counter bounded by 0x1E, publishes each record through that cell, and for a record whose byte 0 has bit 0 set and whose byte 6 reads 6 stores 5 into the record byte 0x29 and calls the shared service func_8014D290 with no argument set, then restores the cell.'
   - - 1432
     - c
-    - dispatchWorkByte1Handler3
-    - '@source: src/bof3/scenario/dispatchWorkByte1Handler3.c'
+    - dispatchWorkStateHandler2
+    - '@source: src/bof3/scenario/dispatchWorkStateHandler23.c'
   - - 1500
     - c
     - stateTintQueueEnd
@@ -79,13 +79,13 @@ segments:
     - '@behavior: Two-step work-record publish of this overlay. It reads the work object at scratchpad cell 0x1F800044 once, indexes the shared 0x98-byte work-record table at 0x80146888 with that object byte 6, publishes the computed record through the cell and stores 2 into its byte 0x29 around a call of the shared service 0x8014D290; then publishes the base record at 0x80145E90 through the cell, stores 2 into its byte 0x29 at the absolute address 0x80145EB9 and calls the same service again; then restores the incoming cell value. It takes no arguments and returns nothing, and its 0x20-byte frame keeps $s1 at 0x14, $ra at 0x18 and $s0 at 0x10.'
   - - 2552
     - c
-    - dispatchWorkByte1Handler4
-    - '@source: src/bof3/scenario/dispatchWorkByte1Handler4.c'
+    - dispatchWorkStateHandler3
+    - '@source: src/bof3/scenario/dispatchWorkStateHandler32.c'
   - - 2620
     - c
     - claimActivateBothOpen
     - '@source: src/bof3/scenario/claimActivateBothOpen.c'
-    - '@behavior: Work-byte-1 handler of this overlay, entry 8 (the word at 0x801FBF10) of the twelve-word work-object handler table D_801FBEF0 that dispatchWorkByte1Handler2 indexes with the scratchpad work object byte 1. It asks the shared allocator func_8015CA48 for a free record identifier and stores it at cursor byte 3, returning when it is 0xFF, otherwise sets the flag byte of the 0x80146888 record it scales, asks for a second identifier at cursor byte 4 and clears that first flag byte again when the second is 0xFF. With two identifiers it sets the second record flag byte, publishes each identifier as the scratchpad halfword 0x1F800000 and hands the in-image entry at 0x801FBF20 to func_801A4D54 twice, republishing the work object at 0x1F800044. It then opens the 0x38 word of the two records by -0x10000 and +0x10000, sets bit 0x20 of both flag bytes, stores 1 into the 0x801468E4 byte of both records, submits both through func_8019651C with the 0xF mask and mode 1, and arms cursor byte 9 to 0x20 and cursor byte 1 to 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra at 0x30 and $s0 to $s3 at 0x20 to 0x2C.'
+    - '@behavior: Work-byte-1 handler of this overlay, entry 8 (the word at 0x801FBF10) of the twelve-word work-object handler table D_801FBEF0 that dispatchWorkStateHandler indexes with the scratchpad work object byte 1. It asks the shared allocator func_8015CA48 for a free record identifier and stores it at cursor byte 3, returning when it is 0xFF, otherwise sets the flag byte of the 0x80146888 record it scales, asks for a second identifier at cursor byte 4 and clears that first flag byte again when the second is 0xFF. With two identifiers it sets the second record flag byte, publishes each identifier as the scratchpad halfword 0x1F800000 and hands the in-image entry at 0x801FBF20 to func_801A4D54 twice, republishing the work object at 0x1F800044. It then opens the 0x38 word of the two records by -0x10000 and +0x10000, sets bit 0x20 of both flag bytes, stores 1 into the 0x801468E4 byte of both records, submits both through func_8019651C with the 0xF mask and mode 1, and arms cursor byte 9 to 0x20 and cursor byte 1 to 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra at 0x30 and $s0 to $s3 at 0x20 to 0x2C.'
   - - 3416
     - c
     - convergePairYOver
@@ -183,10 +183,10 @@ segments:
     - callRecordCallback4
   - - 18320
     - c
-    - incrementWorkHalfword7
+    - stateRecordCounterAdvance
   - - 18340
     - c
-    - requestPrimaryState3Substate5
+    - requestPrimaryStateSubstate
   - - 18396
     - c
     - requestPrimaryState6Substate19

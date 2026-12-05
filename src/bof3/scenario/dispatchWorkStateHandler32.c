@@ -24,11 +24,11 @@ extern ScenarioScena1300WorkStateHandler D_801FBF10[]; /* @source 0x801FBF10 @ki
  * 0x801F75F8, so nothing in the overlay invokes it directly; the word appears
  * once in the etc/game overlay payload (offset 0x32688). Its 68 bytes are
  * instruction-for-instruction identical to the byte-1 dispatchers of this overlay
- * at 0x801F6EA4 (dispatchWorkByte1Handler2) and
- * 0x801F7198 (dispatchWorkByte1Handler3), which differ
+ * at 0x801F6EA4 (dispatchWorkStateHandler) and
+ * 0x801F7198 (dispatchWorkStateHandler2), which differ
  * only in the table-address immediate word.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchWorkByte1Handler4, D_801FBF10);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchWorkStateHandler3, D_801FBF10);

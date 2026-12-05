@@ -24,7 +24,7 @@ extern ScenarioScena1300WorkStateHandler D_801FBEFC[];
  * call, whose delay slot stays a nop. No word in this payload addresses
  * 0x801F7198, so nothing in the overlay references it directly. Its 68 bytes are
  * instruction-for-instruction identical to the exact byte-1 dispatcher of this
- * overlay at 0x801F6EA4 (dispatchWorkByte1Handler2),
+ * overlay at 0x801F6EA4 (dispatchWorkStateHandler),
  * which indexes the run's base at 0x801FBEF0; the two differ only in the table
  * immediate word, and the same stream is the one the exact sibling scena15/00
  * dispatchers record at 0x801F77F8, 0x801F7AA8 and 0x801F8488.
@@ -32,4 +32,4 @@ extern ScenarioScena1300WorkStateHandler D_801FBEFC[];
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchWorkByte1Handler3, D_801FBEFC);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchWorkStateHandler2, D_801FBEFC);
