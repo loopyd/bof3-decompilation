@@ -34,6 +34,11 @@ once. If a required input is missing or contradicts the selected route, ask the
 parent before discovery. The worker handles audit/apply only; other rows describe
 skill operations for the owning session, not extra worker authority.
 
+If a read returns a shortened preview or retrieval pointer such as `ctx_search`,
+use bounded offset/limit reads of the same named file. If those remain unreadable,
+report the path and tool response to the parent. A shortened tool response is not
+evidence that repository files are damaged and does not call for directory probes.
+
 ## Audit and investigate
 
 1. For an audit, require exactly one selected skill, `bof3-naming`, in audit mode.
@@ -92,8 +97,9 @@ refresh request.
 6. Use caller artifact paths, otherwise a new lane-local directory under `out/`.
    Use `row-ADDRESS.preview.json`, `row-ADDRESS.apply.json`, `row-ADDRESS-pre`,
    `check.json`, `gate.stdout.log`, `gate.stderr.log` and `report.json` within it.
-   Create that artifact directory before the first receipt command. The CLI opens
-   `--output` exclusively but does not create its parent directory. Keep capture
+   Reuse a parent-created directory as supplied, without an existence listing.
+   Otherwise create that exact artifact directory before the first receipt command.
+   The CLI opens `--output` exclusively but does not create its parent directory. Keep capture
    directories absent for `--capture-pre` to create. Exclusive creation resolves
    output collisions. Hash known paths directly; use preview `renames`/`edits` as
    the allocated filename authority.
@@ -102,6 +108,13 @@ refresh request.
    informed of blockers rather than enlarging the write set.
 
 ## Rename identities
+
+Complete one row's dry run, inspection and apply before preparing the next row.
+Rows share target configuration, so an earlier apply invalidates later PRE captures
+made against that configuration. An invocation failure stops the sequence: send
+the exact failed command, error/receipt path and prior successful receipt paths to
+the parent. Further filesystem probes are not needed to request a continuation.
+Reads required by an explicitly authorized continuation still apply.
 
 1. Establish the selected live PRE and complete affected consumers. For a generic
    direct transaction, capture `bin/harness naming list TARGET --kind all --json`

@@ -43,7 +43,7 @@ extern s8 D_801F3DF8[]; /* @source 0x801F3DF8 @kind table */
  * are volatile; the record words and the shared record stay plain because the
  * original lets the scheduler interleave those accesses.
  */
-void stepWordPairPhase(void) {
+void stateAdvancePhaseDelta(void) {
   volatile u8* work;
   u8* shared;
   s32 step;
