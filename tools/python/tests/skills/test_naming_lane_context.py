@@ -79,6 +79,39 @@ def test_lane_route_and_packet_use_canonical_parsers_and_order(tmp_path):
     assert data["gaps"] == []
 
 
+@pytest.mark.parametrize(
+    ("first_word", "second_word", "matches"),
+    [
+        (0x90420001, 0x90420003, True),
+        (0x11000001, 0x11000002, False),
+        (0x90420001, 0x90620001, False),
+        (0x0C040000, 0x0C040100, True),
+    ],
+)
+def test_packet_shape_uses_ordinal_comparator(
+    tmp_path, first_word, second_word, matches
+):
+    selectors = fixture(tmp_path)
+    binary = b"\x00" * 4 + struct.pack("<IIII", first_word, 0, second_word, 0)
+    (tmp_path / "own.bin").write_bytes(binary)
+    splat = tmp_path / "config/targets" / TARGET / "splat.yaml"
+    lines = splat.read_text().splitlines()
+    lines[0] = "sha1: " + hashlib.sha1(binary).hexdigest()
+    splat.write_text("\n".join(lines) + "\n")
+    data = facts(naming_lane_sections(tmp_path, TARGET, selectors))
+    assert bool(data["shape_pairs"]) is matches
+    assert (
+        "another address in this target"
+        in data["ordinal_check_contract"]["eligible_siblings"]
+    )
+    if matches:
+        comparison = data["shape_pairs"][0]["comparisons"][0]
+        assert comparison["same_shape"] is True
+        assert comparison["different_words"] == [
+            {"offset": 0, "anchor": f"{first_word:08X}", "member": f"{second_word:08X}"}
+        ]
+
+
 def test_naming_route_uses_installed_layout_parser_without_changing_other_profiles(
     monkeypatch,
 ):

@@ -8,7 +8,7 @@ splat = "config/targets/emi/world01/area045/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/callStateByte3Table5364.c",
+    "src/bof3/world/callWorkStepTable3.c",
     "src/bof3/world/stateStatusResetGate5.c",
     "src/bof3/world/stateArmGatedRecord3.c",
     "src/bof3/world/stateArmGatedDraw3.c",

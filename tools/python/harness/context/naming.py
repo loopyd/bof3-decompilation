@@ -9,7 +9,8 @@ import re
 import struct
 
 from ..domain.ids import parse_function_id
-from ..domain.mips import data_references, normalized_instruction_stream, static_jals
+from ..domain.mips import data_references, static_jals
+from ..naming.shape import same_shape
 from ..domain.symbols import parse_map
 from .base import ContextSection
 from .headers import header_sections
@@ -316,13 +317,18 @@ def naming_lane_sections(
                     "kind": "lexical lead; distinguish comments from calls",
                 }
             )
-    shape_groups: dict[tuple[int, ...], list[tuple[str, bytes]]] = {}
+    shape_groups: list[list[tuple[str, bytes]]] = []
     for selector, data in streams:
-        shape_groups.setdefault(normalized_instruction_stream(data).words, []).append(
-            (selector, data)
+        group = next(
+            (members for members in shape_groups if same_shape(members[0][1], data)),
+            None,
         )
+        if group is None:
+            shape_groups.append([(selector, data)])
+        else:
+            group.append((selector, data))
     pairs = []
-    for members in shape_groups.values():
+    for members in shape_groups:
         if len(members) < 2:
             continue
         anchor, data = members[0]
@@ -332,13 +338,23 @@ def naming_lane_sections(
                 "comparisons": [
                     {
                         "selector": selector,
+                        "same_shape": same_shape(data, other),
                         "different_byte_offsets": [
                             i for i, (a, b) in enumerate(zip(data, other)) if a != b
+                        ],
+                        "different_words": [
+                            {
+                                "offset": offset,
+                                "anchor": f"{int.from_bytes(data[offset : offset + 4], 'little'):08X}",
+                                "member": f"{int.from_bytes(other[offset : offset + 4], 'little'):08X}",
+                            }
+                            for offset in range(0, len(data), 4)
+                            if data[offset : offset + 4] != other[offset : offset + 4]
                         ],
                     }
                     for selector, other in members[1:]
                 ],
-                "basis": "matching normalized instruction words; semantic same-role and finer-contrast review still required",
+                "basis": "harness.naming.shape.same_shape on complete owned spans; semantic same-role and finer-contrast review still required",
             }
         )
     group_members = [
@@ -392,6 +408,13 @@ def naming_lane_sections(
         "canonical_source_leads": canonical_leads,
         "owned_reference_leads": references,
         "shape_pairs": pairs,
+        "ordinal_check_contract": {
+            "mechanical_comparator": "harness.naming.shape.same_shape",
+            "eligible_siblings": "another address in this target, or another target sharing a claimed source parent; it must carry a name with the proposed stem, and the same address is not its own sibling",
+            "allowed_differences": "equal-length complete instruction streams with equal opcode/register operands and differences only in licensed immediate/address fields, including load/store record offsets and table bases",
+            "not_proven": "Mechanical shape is necessary but does not establish the same semantic role or absence of finer contrast. It does not authorize foreign-payload reads.",
+            "execution": "Use this owned-span comparison, named source leads and the rename dry run. A refusal or unresolved semantic question goes to the parent; do not inspect or recursively search checker internals.",
+        },
         "headers": header_inputs,
         "commands": {
             "inventory": f"bin/harness naming list {target} --json",

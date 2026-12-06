@@ -42,7 +42,14 @@ Prefer an established same-role name. A filename collision does not justify a ne
 synonym. If complete bodies have the same role and differ only in permitted
 immediates, compare the full spans and apply the ordinal rule. Different table
 bases do not require new semantic data names or layout edits before a function
-can be named. Shape normalization is a lead, not that semantic decision.
+can be named. The packet's `shape_pairs` uses the naming check's complete-span
+`same_shape` comparator and lists changed instruction words. A qualifying sibling
+must carry the proposed stem. Same-target addresses can license each other;
+family siblings in another target can also qualify. Record
+load/store offsets and table bases are permitted mechanical immediate differences,
+not automatically identical semantic roles. The packet's `ordinal_check_contract`
+states that boundary. Do not search checker implementation to reinterpret it;
+bring a refusal or unresolved contrast to the parent.
 
 An absent naming-list row does not cancel explicit selector authorization. A raw
 placeholder with an unknown role stays raw. A selected existing size-word name
@@ -52,7 +59,10 @@ left unchanged remains unresolved debt, not a completed row.
 
 Use the direct-editing contract. Before the first mutation, save full PRE bytes
 and file identities for the finite planned paths, including callers and moved
-files. Do not capture permission bits. Keep unchanged consumer hashes explicit.
+files. Use a new capture path for each attempt. If a capture is wrong, retain it
+and record a corrected capture separately; never delete or overwrite the first
+attempt. Copy bytes with OS-default creation, not `cp -p` or metadata-preserving
+copy helpers. Do not capture permission bits. Keep unchanged consumer hashes explicit.
 Use one small capture operation over the dry run's paths rather than repeatedly
 hashing or listing trees. Never present a later reconstruction as a PRE copy.
 

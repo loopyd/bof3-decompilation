@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_801F34C8(void);
-void callStateByte3Table5364(void);
+void callWorkStepTable2(void);
+void callWorkStepTable3(void);
 
 /* @source 0x801F34A0
  * @behavior Thin overlay wrapper: calls the helpers at 0x801F34C8 and 0x801F368C in sequence and returns.
@@ -10,6 +10,6 @@ void callStateByte3Table5364(void);
  * @residual none
  */
 void dispatchAdvanceStates(void) {
-  func_801F34C8();
-  callStateByte3Table5364();
+  callWorkStepTable2();
+  callWorkStepTable3();
 }
