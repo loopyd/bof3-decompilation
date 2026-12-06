@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte1Table6250
+    - callWorkStepTable
     - '@source: src/bof3/world/area07714DispatchTables.c'
   - - 72
     - asm
@@ -72,7 +72,7 @@ segments:
     - func_801F3BC4
   - - 4212
     - c
-    - dispatchByte1Table6260
+    - callWorkStepTable2
     - '@source: src/bof3/world/area07714DispatchTables.c'
   - - 4280
     - c
@@ -84,7 +84,7 @@ segments:
     - func_801F3D24
   - - 4612
     - c
-    - dispatchByte1Table6268
+    - callWorkStepTable3
     - '@source: src/bof3/world/area07714DispatchTables.c'
     - '@behavior: reads the non-volatile scratchpad work pointer cell 0x1F800044 and calls the handler at the record byte +0x01 index of the local handler table based at 0x801F6268.'
   - - 4680
@@ -97,7 +97,7 @@ segments:
     - '@behavior: entry 1 of the local handler table at 0x801F6268 draws the 32 entries of the 0x2C-byte-stride effect table at 0x800E5504 between a PushMatrix/PopMatrix pair, advancing each entry''s spin angle halfword +0x24 by 0x10 and raising its halfword +0x2A by 0x20 while work byte +0x09 is below 4 and lowering it by 2 otherwise, then increments the work frame counter word +0x0C and calls the shared work reset 0x80196070 once it reaches 185.'
   - - 5172
     - c
-    - dispatchByte1Table6270
+    - callWorkStepTable4
     - '@source: src/bof3/world/area07714DispatchTables.c'
     - '@behavior: reads the non-volatile scratchpad work pointer cell 0x1F800044 and calls the handler at the record byte +0x01 index of the local handler table based at 0x801F6270.'
   - - 5240
@@ -146,7 +146,7 @@ segments:
     - func_801F4B80
   - - 8412
     - c
-    - dispatchByte2Table6284
+    - callWorkStepTable5
     - '@source: src/bof3/world/area07714DispatchTables.c'
     - '@behavior: reads the non-volatile scratchpad work pointer cell 0x1F800044, takes the work record byte at +0x02 as an index and calls the handler pointer at that index of the local handler table based at 0x801F6284.'
   - - 8480
@@ -181,7 +181,7 @@ segments:
     - '@behavior: copies eight words forward within palette staging RAM at 0x80037800 using source and destination row/block coordinates with 0x200/0x20 byte strides, then sets the shared palette-stage byte at 0x80145988 to 1.'
   - - 9976
     - c
-    - dispatchByte2Table62a8
+    - callWorkStepTable6
     - '@source: src/bof3/world/area07714DispatchTables.c'
     - '@behavior: reads the non-volatile scratchpad work pointer cell 0x1F800044, takes the work record byte at +0x02 as an index and calls the handler pointer at that index of the local handler table based at 0x801F62A8.'
   - - 10044
@@ -214,7 +214,7 @@ segments:
     - '@behavior: reads the scratchpad work-record pointer cell 0x1F800044, shifts its word 0x34 and word 0x38 right by nine bits as the quad centre and takes its unsigned halfword 0x3E as the depth centre; stamps the shared cursor g_PrimCursor as a POLY_FT4 with the shade texture off, fills the four scratchpad vectors at 0x1F800014 with the corners (x lane word 0x34 less 0x4040 for the first and third vectors and less 0x3F40 for the second and fourth, y lane word 0x38 less 0x4030 and less 0x3FD0, z lane halfword 0x3E less 0x30 and plus 0x30), projects them with RotTransPers4 into the primitive vertex words at +0x08, +0x10, +0x18 and +0x20, then passes the packed texture state 0x21800133 through 0x80155560 with mode 1 and queues the primitive through 0x80155A08 at the fixed grid cell 0x5D by 0x34 with mode 0 and size 0x28.'
   - - 10760
     - c
-    - callWorkByte2Table1
+    - callWorkStepTable7
     - '@source: src/bof3/world/area07714DispatchTables.c'
   - - 10828
     - asm
@@ -254,10 +254,10 @@ segments:
     - '@behavior: resets the shared status halfword to 0xFFFF and maps shared mode 0/1 to scenario progress 1/0, leaving progress unchanged for other modes.'
   - - 11864
     - c
-    - stateOverlayCue202
+    - stateSetSharedCall
   - - 11908
     - c
-    - stateClearOverlayCue202
+    - stateClearSharedCall
   - - 11948
     - c
     - publishBaseSeedFront
@@ -270,9 +270,9 @@ segments:
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F6B30 and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 12204
     - c
-    - decrementCountdownId71Slot1
-    - '@source: src/bof3/world/decrementCountdownId71Slot1.c'
-    - '@behavior: asks the same-binary helper at 0x801665A0 for one unit of the shared countdown entry with identifier 71 (0x47) in slot 1, passing (1, 71, 1, 0) and discarding its status byte.'
+    - func_801F5BAC
+    - '@source: src/bof3/world/func_801F5BAC.c'
+    - '@behavior: calls external helper func_801665A0 with (1, 71, 1, 0), discarding its declared u8 result. Callee purpose and argument roles remain unverified in this payload; the wrapper retains its raw name.'
   - - 12248
     - c
     - stateSharedFlagBit4
@@ -293,9 +293,9 @@ segments:
     - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F6B48 (indexed by the third shared party-id byte D_80144F5C) and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 12672
     - c
-    - retreatCounterQueueCue200
-    - '@source: src/bof3/world/retreatCounterQueueCue200.c'
-    - '@behavior: reads the shared halfword counter at 0x8014932A, sets the shared area status byte at 0x80149333 to 2, retreats that counter by 0x14 and then queues the fixed cue 0x200 through the main-exe cue dispatcher at 0x8015DF18.'
+    - stateRetreatCounterCall
+    - '@source: src/bof3/world/stateRetreatCounterCall.c'
+    - '@behavior: reads the shared halfword counter at 0x8014932A, stores 2 in shared byte 0x80149333, subtracts 0x14 from the counter and calls func_8015DF18 with 0x200. The byte role and callee purpose remain unverified in this payload.'
   - - 12736
     - c
     - advanceCounter2
