@@ -8,6 +8,6 @@ extern u8 D_8014832E;
  * @match 100.00
  * @residual none
  */
-void stateStoreByte1F(void) {
+void stateArmEffectBank(void) {
   D_8014832E = 0x1F;
 }

@@ -9,13 +9,13 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateWorldFrontClear.c",
-    "src/bof3/world/callWorkByte4Table0.c",
-    "src/bof3/world/dispatchWorkByte4Handler.c",
+    "src/bof3/world/callStepTableHandler.c",
+    "src/bof3/world/callSequenceTableHandler.c",
 ]
 support_sources = [
     "src/bof3/world/stateClearCounter4.c",
     "src/bof3/world/selectSequenceFrameParity.c",
-    "src/bof3/world/stateStoreByte1F.c",
+    "src/bof3/world/stateArmEffectBank.c",
     "src/bof3/world/retreatCounter22.c",
     "src/bof3/world/advanceCounter22.c",
     "src/bof3/world/stateStatusOr65Gate.c",
