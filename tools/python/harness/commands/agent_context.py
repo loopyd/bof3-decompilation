@@ -163,6 +163,7 @@ def _documented_placeholder_usage(role: str) -> str:
             "relocate-batch TARGET CLASS SELECTOR...",
             "docs PATHS...",
             "audit-target TARGET",
+            "naming-lane TARGET SELECTOR...",
             "macro-opportunity TARGET ID",
             "type-opportunity TARGET ID",
             "naming-opportunity TARGET ID",

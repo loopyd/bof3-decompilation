@@ -1,0 +1,352 @@
+"""Read-only naming-lane facts from one target's explicit claims and own bytes."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import re
+import struct
+
+from ..domain.ids import parse_function_id
+from ..domain.mips import data_references, normalized_instruction_stream, static_jals
+from ..domain.symbols import parse_map
+from .base import ContextSection
+from .headers import header_sections
+from .stable import load_manifest
+
+
+_SOURCE = re.compile(r"@source\s+(0x[0-9A-Fa-f]+)")
+_DISPATCH = re.compile(r"EMI_DEFINE_DISPATCHER\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*\)")
+_MAX_SOURCE_BYTES = 48000
+_MAX_SPAN_BYTES = 4096
+
+
+def _pin(root: Path, path: Path) -> dict:
+    data = path.read_bytes()
+    return {
+        "path": path.relative_to(root).as_posix(),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data),
+    }
+
+
+def naming_lane_sections(
+    root: Path, target: str, selectors: tuple[str, ...]
+) -> list[ContextSection]:
+    """Prefill selected identities without compiling, mutating or reading foreign media."""
+    manifest = load_manifest(root, target)
+    if manifest is None:
+        raise ValueError(f"unknown naming target: {target}")
+    for relative in (
+        manifest.binary,
+        manifest.splat,
+        *manifest.sources,
+        *manifest.support_sources,
+        *manifest.headers,
+    ):
+        path = root / relative
+        if Path(relative).is_absolute() or not path.resolve().is_relative_to(
+            root.resolve()
+        ):
+            raise ValueError(f"naming context claim leaves repository: {relative}")
+    from ..domain.layout import parse_splat_layout
+
+    functions = tuple(
+        sorted(
+            (parse_function_id(value) for value in selectors),
+            key=lambda value: value.address,
+        )
+    )
+    if not functions or len({f.address for f in functions}) != len(functions):
+        raise ValueError("naming-lane requires distinct selectors")
+    if any(f.target.value != target for f in functions):
+        raise ValueError("naming-lane selectors must belong to TARGET")
+    config = root / "config/targets" / target
+    map_path, splat_path = config / "symbols.txt", root / manifest.splat
+    symbols = parse_map(map_path.read_text(), source=str(map_path))
+    names = {symbol.address: symbol.name for symbol in symbols}
+    aliases: dict[int, list[str]] = {}
+    for symbol in symbols:
+        aliases.setdefault(symbol.address, []).append(symbol.name)
+    splat_text = splat_path.read_text()
+    layout = parse_splat_layout(splat_path, manifest.load_address)
+    claimed = tuple(dict.fromkeys((*manifest.sources, *manifest.support_sources)))
+    texts = {
+        rel: (root / rel).read_text()
+        for rel in claimed
+        if rel != manifest.psyq_source
+        and Path(rel).suffix == ".c"
+        and (root / rel).is_file()
+    }
+    sources: dict[int, list[str]] = {}
+    for rel, text in texts.items():
+        for match in _SOURCE.finditer(text):
+            sources.setdefault(int(match[1], 0), []).append(rel)
+    binary = root / manifest.binary
+    payload = binary.read_bytes() if binary.is_file() else None
+    gaps = (
+        [] if payload is not None else [f"own payload unavailable: {manifest.binary}"]
+    )
+    # The boundary SHA-1 is an input identity, not a compiled-byte measurement.
+    sha1 = re.search(r"^\s*sha1:\s*['\"]?([0-9a-fA-F]{40})", splat_text, re.MULTILINE)
+    if (
+        payload is not None
+        and sha1
+        and hashlib.sha1(payload).hexdigest() != sha1[1].lower()
+    ):
+        raise ValueError("own payload does not match reviewed Splat SHA-1")
+    selected_sources: set[str] = set()
+    rows = []
+    streams: list[tuple[str, bytes]] = []
+    for function in functions:
+        address = function.address
+        owners = tuple(dict.fromkeys(sources.get(address, ())))
+        if len(owners) != 1:
+            gaps.append(f"{function}: expected one metadata owner, found {len(owners)}")
+        selected_sources.update(owners)
+        boundary = layout.find_boundary_at(address)
+        offset = (
+            boundary.file_start
+            if boundary is not None
+            else address - manifest.load_address
+        )
+        following = boundary.file_end if boundary is not None else None
+        row = {
+            "selector": str(function),
+            "address": f"0x{address:08X}",
+            "name": names.get(address),
+            "map_names": aliases.get(address, []),
+            "sources": list(owners),
+            "payload_offset": offset,
+            "next_reviewed_offset": following,
+        }
+        if (
+            payload is not None
+            and boundary is not None
+            and boundary.is_function
+            and following is not None
+            and 0 <= offset < following <= len(payload)
+        ):
+            span = payload[offset:following]
+            row["original_span"] = {
+                "bytes": len(span),
+                "sha256": hashlib.sha256(span).hexdigest(),
+            }
+            if len(span) % 4 == 0 and len(span) <= _MAX_SPAN_BYTES:
+                words = struct.unpack(f"<{len(span) // 4}I", span)
+                row["original_span"]["little_endian_words"] = [
+                    f"{word:08X}" for word in words
+                ]
+                row["direct_calls"] = [
+                    {
+                        "site": f"0x{site:08X}",
+                        "target": f"0x{dest:08X}",
+                        "local_name": names.get(dest),
+                    }
+                    for site, dest in static_jals(span, address)
+                ]
+                row["direct_data_references"] = [
+                    {
+                        "offset": off,
+                        "address": f"0x{dest:08X}",
+                        "kind": kind,
+                        "opcode": opcode,
+                        "local_name": names.get(dest),
+                    }
+                    for off, dest, kind, opcode in data_references(span)
+                ]
+                streams.append((str(function), span))
+                # Exact macro-shaped dispatcher facts, not a general disassembler.
+                if (
+                    len(words) == 17
+                    and words[4] & 0xFFFF0000 == 0x90420000
+                    and words[7] & 0xFFFF0000 == 0x3C010000
+                    and words[9] & 0xFFFF0000 == 0x8C220000
+                    and all(
+                        words[index] == expected
+                        for index, expected in {
+                            0: 0x3C021F80,
+                            1: 0x8C420044,
+                            2: 0x27BDFFE8,
+                            3: 0xAFBF0010,
+                            5: 0,
+                            6: 0x00021080,
+                            8: 0x00220821,
+                            10: 0,
+                            11: 0x0040F809,
+                            12: 0,
+                            13: 0x8FBF0010,
+                            14: 0x27BD0018,
+                            15: 0x03E00008,
+                            16: 0,
+                        }.items()
+                    )
+                ):
+                    low = words[9] & 0xFFFF
+                    table = ((words[7] & 0xFFFF) << 16) + (
+                        low - 0x10000 if low & 0x8000 else low
+                    )
+                    position = table - manifest.load_address
+                    members = []
+                    for index in range(16):
+                        pos = position + index * 4
+                        if not 0 <= pos <= len(payload) - 4:
+                            break
+                        value = struct.unpack_from("<I", payload, pos)[0]
+                        if (
+                            not manifest.load_address
+                            <= value
+                            < manifest.load_address + len(payload)
+                        ):
+                            break
+                        members.append(
+                            {
+                                "index": index,
+                                "address": f"0x{value:08X}",
+                                "name": names.get(value),
+                                "sources": sources.get(value, []),
+                            }
+                        )
+                    row["dispatcher"] = {
+                        "record_offset": words[4] & 0xFFFF,
+                        "table": f"0x{table:08X}",
+                        "table_window": members,
+                        "window_limit": 16,
+                        "runtime_bound": "not established; original index is unclamped",
+                    }
+            else:
+                gaps.append(
+                    f"{function}: span words omitted; request a bounded own-byte window if needed"
+                )
+        else:
+            gaps.append(f"{function}: complete reviewed byte interval unavailable")
+        rows.append(row)
+    selected_names = {row["name"] for row in rows if row["name"]}
+    raw_names = {f"func_{f.address:08X}" for f in functions}
+    references = []
+    local_dispatchers = []
+    for rel, text in texts.items():
+        for match in _DISPATCH.finditer(text):
+            local_dispatchers.append(
+                {
+                    "source": rel,
+                    "variant": match[1],
+                    "name": match[2],
+                    "table": match[3],
+                }
+            )
+        if rel in selected_sources:
+            continue
+        hits = [
+            f"{index}: {line}"
+            for index, line in enumerate(text.splitlines(), 1)
+            if any(
+                re.search(rf"\b{re.escape(name)}\b", line)
+                for name in selected_names | raw_names
+            )
+        ]
+        if hits:
+            references.append(
+                {
+                    "path": rel,
+                    "hits": hits,
+                    "kind": "lexical lead; distinguish comments from calls",
+                }
+            )
+    shape_groups: dict[tuple[int, ...], list[tuple[str, bytes]]] = {}
+    for selector, data in streams:
+        shape_groups.setdefault(normalized_instruction_stream(data).words, []).append(
+            (selector, data)
+        )
+    pairs = []
+    for members in shape_groups.values():
+        if len(members) < 2:
+            continue
+        anchor, data = members[0]
+        pairs.append(
+            {
+                "anchor": anchor,
+                "comparisons": [
+                    {
+                        "selector": selector,
+                        "different_byte_offsets": [
+                            i for i, (a, b) in enumerate(zip(data, other)) if a != b
+                        ],
+                    }
+                    for selector, other in members[1:]
+                ],
+                "basis": "matching normalized instruction words; semantic same-role and finer-contrast review still required",
+            }
+        )
+    group_members = [
+        {
+            "path": rel,
+            "members": [
+                {
+                    "address": f"0x{int(m[1], 0):08X}",
+                    "name": names.get(int(m[1], 0)),
+                    "selected": int(m[1], 0) in {f.address for f in functions},
+                }
+                for m in _SOURCE.finditer(texts[rel])
+            ],
+        }
+        for rel in sorted(selected_sources)
+    ]
+    sections = []
+    for rel in sorted(selected_sources):
+        text = texts[rel]
+        if len(text.encode()) > _MAX_SOURCE_BYTES:
+            gaps.append(
+                f"{rel}: full source exceeds {_MAX_SOURCE_BYTES} bytes; read its selected function ranges explicitly"
+            )
+        else:
+            sections.append(ContextSection(rel, text))
+    header_context, header_inputs, header_gaps = header_sections(
+        root, {rel: texts[rel] for rel in sorted(selected_sources)}, manifest.headers
+    )
+    sections.extend(header_context)
+    gaps.extend(header_gaps)
+    refs = " ".join(str(f) for f in functions)
+    facts = {
+        "target": target,
+        "selectors": rows,
+        "load_address": f"0x{manifest.load_address:08X}",
+        "inputs": [
+            _pin(root, config / "target.toml"),
+            _pin(root, map_path),
+            _pin(root, splat_path),
+        ],
+        "payload": _pin(root, binary)
+        if payload is not None
+        else {"path": manifest.binary, "available": False},
+        "source_members": group_members,
+        "local_dispatcher_name_leads": local_dispatchers,
+        "owned_reference_leads": references,
+        "shape_pairs": pairs,
+        "headers": header_inputs,
+        "commands": {
+            "inventory": f"bin/harness naming list {target} --json",
+            "dry": f"bin/harness naming rename {target} OLD NEW --json > UNIQUE.preview.json",
+            "apply": f"bin/harness naming rename {target} OLD NEW --apply --preview UNIQUE.preview.json --json",
+            "check": f"bin/harness naming check {target} {refs} --json",
+            "gate": f"bin/harness lift gate --target {target} {refs}",
+        },
+        "limits": [
+            "No compilation, mutation, analyzer/index access or foreign payload read.",
+            "This packet is not live measurement, a PRE snapshot, naming acceptance or a scope grant.",
+            "Metadata and canonical names are leads. Inspect original instructions and consumers before choosing names.",
+            "Shape normalization does not prove an ordinal licence. A table base alone need not distinguish roles.",
+            "Source-reference leads cover only this manifest's explicit claims, not a whole-repository absence proof.",
+            "Direct-call and data-reference lists are incomplete static leads, not negative coverage or ABI proof.",
+            "Splat intervals are reviewed layout inputs; confirm complete function and delay-slot coverage before naming.",
+            "Table windows stop at 16 entries and never establish runtime bounds.",
+        ],
+        "gaps": gaps,
+    }
+    return [
+        ContextSection(
+            "naming lane facts", json.dumps(facts, separators=(",", ":")) + "\n"
+        ),
+        *sections,
+    ]

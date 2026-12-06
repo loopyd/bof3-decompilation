@@ -9,6 +9,11 @@ Resolve the explicit target and authorized scope. Read the
 [target contract](../bof3-re/references/target-contract.md) and, before edits,
 [editing and recovery](../bof3-re/references/editing-recovery.md).
 
+For an already-exact naming lane, run once
+`bin/harness agent context cleanup naming-lane TARGET SELECTOR...` and follow its
+[lane playbook](references/lane-playbook.md). Reuse the supplied PRE measurement;
+the packet itself does not compile or establish exactness.
+
 1. Inspect `bin/harness naming list TARGET --json`. Select `--kind symbols`,
    `identifiers`, `references`, `files` or `all` as needed. Read
    [investigation](references/opportunities.md) before proposing a name.

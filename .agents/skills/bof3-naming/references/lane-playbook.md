@@ -1,0 +1,82 @@
+# Naming lane playbook
+
+## Start from one packet
+
+Run once and save the output:
+
+```sh
+bin/harness agent context cleanup naming-lane TARGET SELECTOR... > out/naming-context.md
+```
+
+Use a unique output path per lane. Read the packet once in bounded sections. It
+loads only the naming skill and its lane, style and editing references, then
+supplies selected sources, explicit target ownership, own-byte words, direct
+references, grouped members, shape-pair leads and exact commands. Header context
+follows literal local includes and emits used declarations and complete macro
+definitions with their dependencies. Conditional alternatives stay labelled;
+this lexical context does not establish which branch the compiler uses. Do not reread
+those files or probe `--help` unless a named gap requires it. The packet is not a
+live measurement, PRE snapshot, semantic approval or broader write authority.
+
+Use the supplied roster and live PRE check as the measurement baseline. If either
+is missing or stale, obtain it once through the supported CLI. Do not rebuild a
+parent-supplied baseline merely to discover its JSON keys. Listings use `records`;
+checks use `records`, `findings`, `consumers` and `scope`.
+
+## Resolve a finite evidence gap
+
+Start with the selected instructions and the packet's named owned consumers.
+Read one additional source, declaration, callee or bounded own-byte window only
+when it answers a specific question. Keep the unresolved question in the report.
+Do not search the repository root, generated/session trees or old campaign
+reports for a spelling, hash or precedent. Never read another payload without
+explicit authority. The rename dry run owns consumer discovery; do not recreate
+its census with recursive grep or filesystem walks.
+
+Prefer an established same-role name. A filename collision does not justify a new
+synonym. If complete bodies have the same role and differ only in permitted
+immediates, compare the full spans and apply the ordinal rule. Different table
+bases do not require new semantic data names or layout edits before a function
+can be named. Shape normalization is a lead, not that semantic decision.
+
+An absent naming-list row does not cancel explicit selector authorization. A raw
+placeholder with an unknown role stays raw. A selected existing size-word name
+left unchanged remains unresolved debt, not a completed row.
+
+## Apply and retain evidence
+
+Use the direct-editing contract. Before the first mutation, save full PRE bytes
+and file identities for the finite planned paths, including callers and moved
+files. Do not capture permission bits. Keep unchanged consumer hashes explicit.
+Use one small capture operation over the dry run's paths rather than repeatedly
+hashing or listing trees. Never present a later reconstruction as a PRE copy.
+
+For each row, save and inspect the complete JSON dry run, then apply the same
+names with `--apply --preview FILE`. Inspect the returned preview hash. A changed
+name or edit plan needs a fresh preview. Stop on a refusal or out-of-scope path;
+do not try another spelling, widen ownership or continue a batch past failure.
+Save each command's stdout and stderr separately under unique lane paths.
+
+Keep decisions in one row list. Derive report paths, hashes and actual command
+history from that list and the saved results. Do not write separate competing
+Markdown and JSON ledgers or report commands from intended names. A short Markdown
+pointer is enough when the caller requests one. Preserve failed attempts and
+superseded previews; do not overwrite them.
+
+## Verify once and hand off
+
+After all safe authorized edits, run one combined selected naming check and one
+required gate over every affected function, including grouped members and changed
+callers. Stop at the first failed required gate and retain the applied state for
+parent recovery. Do not restore or retry without the owning recovery decision.
+
+Report the actual top-level check status. Clean selected records can coexist with
+red excluded data debt. A byte gate does not validate semantic names or close a
+target. Parent whole-target comparison and independent review remain required.
+
+Return one JSON object with `lane`, `target`, `naming`, `gate`, `restored:false` and a
+`results` array containing every supplied selector's disposition, final source
+path, source SHA-256 and evidence. Do not put a count in `results`. Distinguish
+applied, unchanged, blocked and verification-only rows. Include report/receipt
+paths and unresolved gaps, not a second implementation diary. Do not invent a
+self-hash. Leave Git and publication to the parent.

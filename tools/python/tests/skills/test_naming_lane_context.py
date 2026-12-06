@@ -1,0 +1,150 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+import pytest
+
+from harness.context.bof3_cleanup import parse_cleanup_request
+from harness.context.naming import naming_lane_sections
+
+
+TARGET = "emi/test/sample/00"
+BASE = 0x80100000
+
+
+def fixture(root: Path, *, bad_hash: bool = False) -> tuple[str, str]:
+    config = root / "config/targets" / TARGET
+    config.mkdir(parents=True)
+    source = root / "src/unit.c"
+    source.parent.mkdir()
+    source.write_text(
+        "/* @source 0x80100004 */\nvoid first(void) {}\n/* @source 0x8010000C */\nvoid second(void) {}\n"
+    )
+    binary = b"\x00" * 4 + struct.pack("<IIII", 0x03E00008, 0, 0x03E00008, 0)
+    (root / "own.bin").write_bytes(binary)
+    (config / "target.toml").write_text(f'''id = "{TARGET}"
+source_dir = "src"
+binary = "own.bin"
+splat = "config/targets/{TARGET}/splat.yaml"
+load_address = {BASE}
+sources = ["src/unit.c"]
+''')
+    (config / "symbols.txt").write_text(
+        "first = 0x80100004;\nfirstRole = first;\nsecond = 0x8010000C;\n"
+    )
+    digest = "0" * 40 if bad_hash else hashlib.sha1(binary).hexdigest()
+    (config / "splat.yaml").write_text(f"""sha1: {digest}
+segments:
+  - [0, bin, header]
+  - name: code
+    type: code
+    start: 4
+    vram: {BASE + 4}
+    subsegments:
+      - [4, c, first]
+      - [12, c, second]
+  - [20]
+""")
+    return f"{TARGET}@0x80100004", f"{TARGET}@0x8010000C"
+
+
+def facts(sections):
+    return json.loads(sections[0].text)
+
+
+def test_lane_route_and_packet_use_canonical_parsers_and_order(tmp_path):
+    first, second = fixture(tmp_path)
+    request = parse_cleanup_request(
+        ("naming-lane", TARGET, second, first), root=tmp_path
+    )
+    assert request.selected_skill.name == "bof3-naming"
+    assert len(request.selected_skill.direct_references) == 3
+    packet = naming_lane_sections(tmp_path, TARGET, request.arguments)
+    reverse = naming_lane_sections(tmp_path, TARGET, (first, second))
+    assert packet == reverse
+    data = facts(packet)
+    assert [row["address"] for row in data["selectors"]] == ["0x80100004", "0x8010000C"]
+    assert data["selectors"][0]["map_names"] == ["first", "firstRole"]
+    assert data["selectors"][0]["name"] == "firstRole"
+    assert data["selectors"][0]["original_span"]["little_endian_words"] == [
+        "03E00008",
+        "00000000",
+    ]
+    assert data["selectors"][1]["original_span"]["bytes"] == 8
+    assert data["shape_pairs"][0]["comparisons"][0]["different_byte_offsets"] == []
+    assert len(data["source_members"][0]["members"]) == 2
+    assert data["gaps"] == []
+
+
+def test_naming_route_uses_installed_layout_parser_without_changing_other_profiles(
+    monkeypatch,
+):
+    from harness.commands import agent
+
+    commands = []
+    monkeypatch.setattr(
+        agent, "exec_tool", lambda executable, args: commands.append(args)
+    )
+    agent.main(["cleanup", "naming-lane", TARGET, f"{TARGET}@0x80100004"])
+    agent.main(["worker"])
+    assert commands[0][:2] == ["-m", "harness.commands.agent_context"]
+    assert commands[1][:3] == ["-S", "-m", "harness.commands.agent_context"]
+
+
+def test_packet_rejects_payload_identity_mismatch(tmp_path):
+    selectors = fixture(tmp_path, bad_hash=True)
+    with pytest.raises(ValueError, match="SHA-1"):
+        naming_lane_sections(tmp_path, TARGET, selectors)
+
+
+def test_packet_rejects_malformed_map_instead_of_dropping_it(tmp_path):
+    selectors = fixture(tmp_path)
+    path = tmp_path / "config/targets" / TARGET / "symbols.txt"
+    path.write_text("this is not a symbol row\n")
+    with pytest.raises(ValueError):
+        naming_lane_sections(tmp_path, TARGET, selectors)
+
+
+@pytest.mark.parametrize(
+    "tokens, message",
+    [
+        (
+            ("naming-lane", TARGET, "80100004"),
+            "naming-lane requires one target-qualified selector",
+        ),
+        (
+            ("naming-lane", TARGET, "emi/test/other/00@0x80100004"),
+            "target does not match",
+        ),
+        (
+            ("naming-lane", TARGET, f"{TARGET}@0x80100004", f"{TARGET}@0x80100004"),
+            "unique",
+        ),
+    ],
+)
+def test_lane_route_rejects_bad_scope(tmp_path, tokens, message):
+    fixture(tmp_path)
+    with pytest.raises(ValueError, match=message):
+        parse_cleanup_request(tokens, root=tmp_path)
+
+
+def test_packet_rejects_claims_outside_repository(tmp_path):
+    selectors = fixture(tmp_path)
+    path = tmp_path / "config/targets" / TARGET / "target.toml"
+    path.write_text(
+        path.read_text().replace('binary = "own.bin"', 'binary = "../foreign.bin"')
+    )
+    with pytest.raises(ValueError, match="leaves repository"):
+        naming_lane_sections(tmp_path, TARGET, selectors)
+
+
+def test_missing_payload_is_reported_without_native_or_foreign_fallback(tmp_path):
+    selectors = fixture(tmp_path)
+    (tmp_path / "own.bin").unlink()
+    packet = facts(naming_lane_sections(tmp_path, TARGET, selectors))
+    assert packet["payload"] == {"path": "own.bin", "available": False}
+    assert any("own payload unavailable" in gap for gap in packet["gaps"])
+    assert all("original_span" not in row for row in packet["selectors"])

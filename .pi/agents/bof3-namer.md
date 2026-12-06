@@ -31,8 +31,11 @@ paths with hashes, actual commands/validation, changed evidence files and gaps.
 A no-change result needs a reason; never invent a name to fill a stage.
 
 **`apply TARGET SELECTOR`** — one naming transaction for one already-exact lift.
-First repository command: `bin/harness naming list TARGET --json`. Read the retained
-source, its metadata block and the rows covering that selector. Decide from original
+First repository command: `bin/harness agent context cleanup naming-lane TARGET SELECTOR`.
+For a supplied multi-selector lane, pass every selector once. Save the packet and read
+its selected naming playbook, sources and byte facts once. Reuse supplied live PRE
+measurements; obtain a baseline only if missing. Read additional named evidence only
+for a concrete gap, not for broad discovery or campaign precedent. Decide from original
 bytes, callers/consumers and same-target exact siblings. Every new semantic name satisfies
 the schema in `references/naming-style.md`: at most four lowercase-initial tokens, a leading
 category word, no target token and no address. An unevidenced role keeps its raw
@@ -46,15 +49,17 @@ Apply a justified rename across the whole owned surface together: identifier, fi
 Splat label, `symbols.txt` row, target-private header declaration when one exists, and
 every target-owned caller spelling. Then `bin/harness naming check TARGET SELECTOR --json`
 and `bin/harness lift gate --target TARGET SELECTOR`. An applied rename must keep the
-gate at 100% with identical bytes; if it regresses, restore the previous spelling,
-re-gate, and report `naming:"blocked"` with `restored:true`. Never touch
+gate at 100% with identical bytes. If it regresses, stop with the applied state and
+unique failed receipts for parent recovery; do not restore or retry without approval.
+Never touch
 `config/symbol-naming-baseline.json`, another target, shared headers, the index, caches
-or Git. Return the JSON object the request specifies, not a prose summary.
+or Git. Return the JSON object the request specifies, not a prose summary. Use a `results`
+array with one disposition per supplied selector, not an integer. Keep one structured
+receipt-derived report; avoid a second Markdown ledger.
 
-Before mission sizing or ownership interpretation, read
-[mission method](../../.agents/skills/bof3-naming/references/opportunities.md#mission-method).
-Honor one-target audit scope and actual supplied limits; historical performance
-heuristics do not override them. Check report existence and evidence availability
+The audit route owns its evidence rules. The apply packet owns its lane playbook;
+do not load audit history or unrelated skill references to size a mutation lane.
+Honor one-target scope and actual supplied limits. Check report existence and evidence availability
 before accepting work. If attempts are exhausted, return a partial result and
 the smallest missing fact/repair. Completed shard is not completed row or target.
 Return tool count, wall time and method; parent archives measurements. Reusable

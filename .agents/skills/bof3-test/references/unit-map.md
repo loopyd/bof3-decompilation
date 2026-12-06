@@ -11,7 +11,7 @@ Contents: [analysis](#analysis-8---harnessanalysis),
 [decomp](#decomp-2---harnessdecomp), [domain](#domain-10---harnessdomain),
 [emi](#emi-2---harnessemi), [macros](#macros-3---harnessmacros),
 [naming](#naming-2---harnessnaming), [perf](#perf-2---cross-cutting-performance-budgets),
-[skills](#skills-3---skillagent-contracts--workflow-moderation),
+[skills](#skills-5---skillagent-contracts--workflow-moderation),
 [text](#text-1---text-harness-integration),
 [toolchain](#toolchain-9---harnesstoolchain--mediaaudio),
 [types](#types-2---harnesstypes), [fixtures](#shared-fixtures-keep-at-toolspythontests).
@@ -126,12 +126,14 @@ Run: `just check-unit perf`
 - `perf/test_p1_perf_budgets.py`
 - `perf/test_p2_performance.py`
 
-## skills (3) - skill/agent contracts + workflow moderation
+## skills (5) - skill/agent contracts + workflow moderation
 
 Run: `just check-unit skills`
 
 - `skills/test_bof3_cleanup_agent.py`
 - `skills/test_github_moderation_workflow.py`
+- `skills/test_naming_header_context.py`
+- `skills/test_naming_lane_context.py`
 - `skills/test_skill_status_manifest_loading.py`
 
 ## text (1) - text harness integration

@@ -30,6 +30,11 @@ _SKILL_REFERENCES = {
         "opportunity": (),
         "audit": ("references/opportunities.md",),
         "identity": ("references/direct-editing.md",),
+        "lane": (
+            "references/lane-playbook.md",
+            "references/naming-style.md",
+            "references/direct-editing.md",
+        ),
         "retained": (
             "references/direct-editing.md",
             "references/byte-safe-cosmetics.md",
@@ -51,6 +56,7 @@ _ROUTE = {
     "relocate-batch": ("bof3-naming", "relocation"),
     "docs": ("bof3-docs", "docs"),
     "audit-target": ("bof3-naming", "audit"),
+    "naming-lane": ("bof3-naming", "lane"),
     "macro-opportunity": ("bof3-macros", "opportunity"),
     "type-opportunity": ("bof3-types", "opportunity"),
     "naming-opportunity": ("bof3-naming", "opportunity"),
@@ -123,13 +129,11 @@ def _known_target(root: Path, value: str) -> str:
     return target
 
 
-def _selector(value: str, target: str) -> FunctionId:
+def _selector(value: str, target: str, *, mode: str = "retained-lift") -> FunctionId:
     try:
         selector = parse_function_id(value)
     except ValueError as error:
-        raise ValueError(
-            "retained-lift requires one target-qualified selector"
-        ) from error
+        raise ValueError(f"{mode} requires one target-qualified selector") from error
     if str(selector.target) != target:
         raise ValueError("cleanup selector target does not match TARGET")
     return selector
@@ -204,6 +208,18 @@ def parse_cleanup_request(
             _identifier(tokens[2], f"{mode} OLD"),
             _identifier(tokens[4], f"{mode} NEW"),
         )
+    elif mode == "naming-lane":
+        if len(tokens) < 3:
+            raise ValueError("naming-lane requires TARGET SELECTOR...")
+        from .stable import load_manifest
+
+        target = str(normalize_target_id(tokens[1]))
+        if load_manifest(root, target) is None:
+            raise ValueError(f"unknown cleanup target: {tokens[1]}")
+        selectors = tuple(_selector(value, target, mode=mode) for value in tokens[2:])
+        if len({value.address for value in selectors}) != len(selectors):
+            raise ValueError("naming-lane selectors must be unique")
+        values = tuple(str(value) for value in selectors)
     elif mode == "repair":
         if len(tokens) < 2:
             raise ValueError("repair requires TARGET [ROW...]")
@@ -279,6 +295,7 @@ def _canonical_tokens(cleanup: CleanupRequest) -> tuple[str, ...]:
         )
     if cleanup.mode in {
         "relocate-batch",
+        "naming-lane",
         "macro-opportunity",
         "type-opportunity",
         "naming-opportunity",
@@ -324,6 +341,12 @@ def cleanup_sections(
         )
     ]
     sections.extend(ContextSection(path, data.decode("utf-8")) for path, data in loaded)
+    if cleanup.mode == "naming-lane":
+        from .naming import naming_lane_sections
+
+        sections.extend(
+            naming_lane_sections(root, cleanup.target or "", cleanup.arguments)
+        )
     return sections
 
 
