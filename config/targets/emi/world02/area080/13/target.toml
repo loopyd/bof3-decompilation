@@ -11,20 +11,20 @@ sources = [
     "src/bof3/world/publishModeStatusTable4494.c",
     "src/bof3/world/publishModeStatusTable449.c",
     "src/bof3/world/publishModeStatusTable4498.c",
-    "src/bof3/world/seedPublishedRecordWords.c",
+    "src/bof3/world/seedPublishedRecord.c",
     "src/bof3/world/stateClaimFrontRecord2.c",
     "src/bof3/world/renderFacingAroundPoint.c",
     "src/bof3/world/claimRotationHeadingTrail.c",
     "src/bof3/world/advanceCounter26.c",
-    "src/bof3/world/publishAdvanceWorkByte1.c",
+    "src/bof3/world/stateInitWorkRecord.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area080_13_symbols.c",
     "src/bof3/world/stateClearCounter8.c",
     "src/bof3/world/retreatCounter25.c",
     "src/bof3/world/area08013DispatchTables.c",
-    "src/bof3/world/stateClearCursorByte.c",
-    "src/bof3/world/queryFreeRecordAt800.c",
+    "src/bof3/world/stateClearBaseRecord.c",
+    "src/bof3/world/queryFreeRecord.c",
     "src/bof3/support/area080_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area080_13_psyq.c"

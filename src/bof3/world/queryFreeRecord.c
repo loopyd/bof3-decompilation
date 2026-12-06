@@ -40,7 +40,7 @@ extern u8* D_801F44A4;
  * range and is not 0x28-stride aligned inside the 0x800E4800 work table, so it is
  * a distinct table here and the name stays anchored on its address.
  */
-u8* queryFreeRecordAt800(void) {
+u8* queryFreeRecord(void) {
   u8* record;
   u8 count;
 

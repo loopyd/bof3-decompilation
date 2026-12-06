@@ -22,12 +22,12 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * is zero until this initializer runs. */
 extern u8* D_801F44A0;
 
-void stateClearCursorByte(void);
+void stateClearBaseRecord(void);
 
 /* @source 0x801F2C48
  * @behavior Area initializer, entry 0 of the six-word handler run based at
  *           0x801F3DAC that this target dispatcher
- *           dispatchByte1Table3dac indexes with
+ *           callWorkStepTable indexes with
  *           the state byte at +1 of the work record published at the
  *           scratchpad pointer cell 0x1F800044. Copies the shared saved
  *           triplet D_80146954, D_80146958 and D_8014695C into the words at
@@ -48,10 +48,10 @@ void stateClearCursorByte(void);
  * Name evidence: the only in-image word naming 0x801F2C48 is entry 0 of the
  * pointer run at 0x801F3DAC, the table the exact dispatcher at 0x801F2C04
  * indexes with the work record state byte at +0x01. The exact sibling
- * stateClearCursorByte records
+ * stateClearBaseRecord records
  * this span as the area initializer that reaches it after priming the shared
  * work words at 0x800E4800 through 0x800E4823, and the exact entry 4 handler
- * seedPublishedRecordWords
+ * seedPublishedRecord
  * reads the D_801F44A0 base this body publishes. The seed, publish, countdown
  * and state-byte roles come from this body's own stores and offsets.
  *
@@ -82,7 +82,7 @@ void stateClearCursorByte(void);
  * @match 100.00
  * @residual none
  */
-void publishAdvanceWorkByte1(
+void stateInitWorkRecord(
     void) {
   u8* record;
   u8* work;
@@ -102,7 +102,7 @@ void publishAdvanceWorkByte1(
   PSX_REF(u8, 0x800E4822u) = 0x20;
   PSX_REF(u8, 0x800E4823u) = 0;
   PSX_REF(u16, 0x800E4820u) = 0;
-  stateClearCursorByte();
+  stateClearBaseRecord();
   work = D_1F800044;
   work[9] = 0x10;
   state = D_1F800044;

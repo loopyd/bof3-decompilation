@@ -39,7 +39,7 @@ extern u8* D_801F44A4;
  * references the literal, so the eight-entry 0x60-byte record table has no
  * cross-payload naming evidence and the name stays anchored on the address.
  */
-void stateClearCursorByte(void) {
+void stateClearBaseRecord(void) {
   u8 i;
 
   D_801F44A4 = PSX_PTR(u8, 0x800E486Cu);

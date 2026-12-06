@@ -113,7 +113,9 @@ Complete one row's dry run, inspection and apply before preparing the next row.
 Rows share target configuration, so an earlier apply invalidates later PRE captures
 made against that configuration. An invocation failure stops the sequence: send
 the exact failed command, error/receipt path and prior successful receipt paths to
-the parent. Further filesystem probes are not needed to request a continuation.
+the parent. While stopped, read only the exact failed receipt if needed, then
+contact the parent. Read-only help, listings and other diagnostics still need an
+explicit continuation decision; they are not exceptions to the stop.
 Reads required by an explicitly authorized continuation still apply.
 
 1. Establish the selected live PRE. For an exact lane, start from the packet's
@@ -196,6 +198,10 @@ needs a new preview under the owning continuation decision.
    not inside `naming`. `gate.verdict` is `"PASS"` or `"FAIL"`.
    Include every supplied selector, receipt paths, actual check status, commands,
    errors and unresolved gaps. Derive hashes and history from the saved artifacts.
+   Generate each final file's byte count and SHA-256 from the same current byte
+   read after all applies, not a PRE size paired with a POST digest. Keep PRE and
+   final facts labelled separately. For each canonical citation, name its target,
+   address and actual variant; a shared spelling does not make variants identical.
    Before writing a process claim such as "no search ran", compare it with actual
    commands already issued. Disclose a prohibited command even if its output was
    unused; a clean receipt cannot substantiate that negative process claim. If
