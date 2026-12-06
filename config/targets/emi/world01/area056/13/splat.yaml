@@ -84,8 +84,8 @@ segments:
     - '@source: src/bof3/world/stateStatusScrollFlag.c'
   - - 1668
     - c
-    - callWorkByte4Table3898
-    - '@source: src/bof3/world/callWorkByte4Table3898.c'
+    - callWorkHandlerTable
+    - '@source: src/bof3/world/callWorkHandlerTable4.c'
   - - 1736
     - c
     - stateSeedWorkMotion

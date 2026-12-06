@@ -18,7 +18,7 @@ support_sources = [
     "src/bof3/world/noopHandler16.c",
     "src/bof3/world/stateWorldFlagWork.c",
     "src/bof3/world/area05613_gate_status.c",
-    "src/bof3/world/callWorkByte4Table3898.c",
+    "src/bof3/world/callWorkHandlerTable4.c",
     "src/bof3/world/statePastHandConsume.c",
     "src/bof3/world/stateFlag6SetSet.c",
     "src/bof3/support/area056_13_psyq.c",
