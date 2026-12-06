@@ -22,7 +22,7 @@ renderMarkerLayers(
  * @match 100.00
  * @residual none
  */
-void stateHalfwordDecayDraw(
+void stateMarkerDecayDraw(
     void) {
   u8* record;
   u8* draw;

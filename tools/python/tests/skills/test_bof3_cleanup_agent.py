@@ -25,19 +25,19 @@ SELECTOR = "exe/logo@0x801CE758"
             ("symbol", "exe/logo", "old", "->", "new"),
             "symbol",
             "bof3-naming",
-            ("direct-editing.md",),
+            ("lane-playbook.md", "rules.md"),
         ),
         (
             ("type", "exe/logo", "old", "->", "new"),
             "type",
             "bof3-naming",
-            ("direct-editing.md",),
+            ("lane-playbook.md", "rules.md"),
         ),
         (
             ("repair", "exe/logo", "function:func_801CE758"),
             "repair",
             "bof3-naming",
-            ("direct-editing.md",),
+            ("lane-playbook.md", "rules.md"),
         ),
         (
             (
@@ -49,13 +49,13 @@ SELECTOR = "exe/logo@0x801CE758"
             ),
             "retained-lift",
             "bof3-naming",
-            ("direct-editing.md", "byte-safe-cosmetics.md"),
+            ("lane-playbook.md", "rules.md"),
         ),
         (
             ("relocate-batch", "exe/logo", "ui", SELECTOR),
             "relocate-batch",
             "bof3-naming",
-            ("source-relocation.md",),
+            ("lane-playbook.md", "rules.md"),
         ),
         (
             ("docs", "docs/agents/tool-usage.md"),
@@ -67,7 +67,7 @@ SELECTOR = "exe/logo@0x801CE758"
             ("audit-target", "exe/logo"),
             "audit-target",
             "bof3-naming",
-            ("opportunities.md",),
+            ("lane-playbook.md", "rules.md"),
         ),
     ),
 )

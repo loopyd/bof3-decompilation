@@ -76,7 +76,7 @@ function already matches, only its identity is open, so the lane runs one namer 
 lowest rung and no model rung is spent. Select those rows with
 `bin/harness naming list TARGET --json`, which reports each semantic name's token count,
 length and violations; the name must satisfy the schema in
-[naming style](../../bof3-naming/references/naming-style.md). A naming lane reports
+[naming style](../../bof3-naming/references/rules.md#name-schema). A naming lane reports
 `naming-applied`, `naming-no-change`, `naming-deferred` or `naming-blocked`; it prefers
 `bin/harness naming rename TARGET OLD NEW --json`, saving and reading the dry run
 before `--apply --preview FILE`. Apply must consume that exact preview; changed names
@@ -160,7 +160,7 @@ promotion nobody proved, and leave the boundary for a lane that can close it.
    Revisit eligibility only on new evidence.
 2. Prepare evidenced name/module plus filename/Splat/map/header/manifest agreement
    before first gate; the name must satisfy the schema in
-   [naming style](../../bof3-naming/references/naming-style.md). Unknown roles keep their raw
+   [naming style](../../bof3-naming/references/rules.md#name-schema). Unknown roles keep their raw
    `func_<ADDRESS>` placeholder with missing evidence.
 3. Batch edited selectors in one `bin/harness lift gate --target TARGET SELECTOR [...]`.
    One native measurement per selector yields instruction and byte comparisons;

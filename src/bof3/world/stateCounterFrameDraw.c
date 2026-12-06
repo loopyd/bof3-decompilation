@@ -28,7 +28,7 @@ void renderFrameMainRam(s16 arg0,
  * @match 100.00
  * @residual none
  */
-void stateByteCounterDraw(
+void stateCounterFrameDraw(
     void) {
   u8* record;
   u8* emitter;

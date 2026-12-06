@@ -48,8 +48,8 @@ segments:
     - func_801F3124
   - - 1628
     - c
-    - stateHalfwordCountdown
-    - '@source: src/bof3/world/stateHalfwordCountdown.c'
+    - stateCountdownTransition
+    - '@source: src/bof3/world/stateCountdownTransition.c'
     - '@behavior: Byte-1 work routine for the work record published at the scratchpad pointer cell 0x1F800044. It first calls the local helper at 0x801F3438, which writes 0xA0 to record halfword 0x2E and 0x50 to record halfword 0x30, then decrements record byte 0x09 and advances the word at record offset 0x40 by 0x2000. It reads the pointer cell again and, once byte 0x09 has reached zero, clears record byte 0x48 and writes 3 to the state byte at record offset 0x01 through a third read of the cell. Finally it calls the shared resident helper at 0x8014D4E0. Takes no arguments and returns nothing.'
   - - 1752
     - asm
@@ -63,7 +63,7 @@ segments:
     - '@source: src/bof3/world/area06513_work_state.c'
   - - 2132
     - c
-    - dispatchByte1Table5288
+    - callWorkStepTable
     - '@source: src/bof3/world/area06513DispatchTables.c'
   - - 2200
     - c
@@ -74,7 +74,7 @@ segments:
     - invokeStateHelperPair
   - - 2304
     - c
-    - dispatchByte2Table5290
+    - callWorkStepTable2
     - '@source: src/bof3/world/area06513DispatchTables.c'
   - - 2372
     - c
@@ -88,13 +88,13 @@ segments:
     - func_801F35F0
   - - 2624
     - c
-    - stateHalfwordDecayDraw
-    - '@source: src/bof3/world/stateHalfwordDecayDraw.c'
+    - stateMarkerDecayDraw
+    - '@source: src/bof3/world/stateMarkerDecayDraw.c'
     - '@behavior: Byte-2 state handler 3 of the byte-2 handler table 0x801F5290. Subtracts 0x10 from the signed halfword at record offset 0x2E of the work record published at scratchpad pointer cell 0x1F800044, clears state byte 0x02 while the stored value stays below -0x2F, writes 1 to state byte 0x02 through a second read of the cell unless the shared byte 0x801454F2 is 2, then reads the cell again and calls the local marker-sprite drawer at 0x801F3B38 with 0x10 and the signed halfword at offset 0x2E. Takes no arguments and returns nothing.'
   - - 2756
     - c
-    - callStateByte3Table52
-    - '@source: src/bof3/world/callStateByte3Table52.c'
+    - callWorkStepTable3
+    - '@source: src/bof3/world/callWorkStepTable33.c'
   - - 2824
     - asm
     - stateArmGatedDraw
@@ -103,8 +103,8 @@ segments:
     - func_801F3788
   - - 3168
     - c
-    - stateByteCounterDraw
-    - '@source: src/bof3/world/stateByteCounterDraw.c'
+    - stateCounterFrameDraw
+    - '@source: src/bof3/world/stateCounterFrameDraw.c'
     - '@behavior: Byte-2 state handler 6 of the eight-entry handler table 0x801F5290. While work byte 0x0B is still zero it increments work byte 0x09 and, once that stored byte reaches 0x5A, increments work byte 0x0B through a second read of the scratchpad pointer cell 0x1F800044. It then increments state byte 0x03 through another read of the cell when the shared byte 0x801454F2 is nonzero and work byte 0x0B is nonzero, or the byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set. Finally it reads the cell again and passes 0x5C and the signed halfword at offset 0x30 to the local emitter 0x801F40FC. Takes no arguments and returns nothing.'
   - - 3424
     - asm
@@ -129,7 +129,7 @@ segments:
     - '@behavior: Draws the AREA065 sprite frame and its main-RAM texture row unless the shared display-enable byte 0x8014832E holds none of bits 0x1B. Through the overlay sprite-record emitter 0x801F3A10 it queues entry 4 at (x, y) and entry 5 at (x + 0x80, y), then submits the texture whose handle is the 0x80010000 main-RAM base plus the offset-table halfword D_80010004, the third entry of that halfword table, at (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800. Both arguments are narrowed with sll/sra 16 in this body. The three state handlers that reach it pass x 0x5C and the animated work halfword 0x30 as y. Returns nothing.'
   - - 5552
     - c
-    - dispatchByte1Table5320
+    - callWorkStepTable4
     - '@source: src/bof3/world/area06513DispatchTables.c'
   - - 5620
     - c
@@ -148,7 +148,7 @@ segments:
     - '@behavior: Overlay state handler 2 of the local state-1 handler table 0x801F5320. It reads the work record published at the scratchpad pointer cell 0x1F800044 and, while work byte 0x0B is non-zero, calls the shared helper 0x80196070 and returns as soon as bit 0x80 of work byte 0x00 is set; while work byte 0x0B is zero it stores 1 there when that bit is clear. It then reads the cell again and adds the work word at 0x0C to the word at 0x34 and the work word at 0x10 to the word at 0x38, and finally calls the shared helpers 0x8014D978 and 0x8014D290 in that order. Takes no arguments and returns nothing.'
   - - 6660
     - c
-    - dispatchByte1Table5344
+    - callWorkStepTable5
     - '@source: src/bof3/world/area06513DispatchTables.c'
   - - 6728
     - c

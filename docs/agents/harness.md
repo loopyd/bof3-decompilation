@@ -80,7 +80,7 @@ surface it would rewrite (including the per-object compiler key in
 under the writer lease and proves each renamed selector against its prior
 measurement. It
 refuses a name that breaks the grammar in
-[naming style](../../.agents/skills/bof3-naming/references/naming-style.md), a
+[naming style](../../.agents/skills/bof3-naming/references/rules.md#name-schema), a
 composed-map collision, a shared-map claim and any consumer outside the owning
 target. Their concern skills own selection, semantic decisions, direct edits,
 independent review and restoration through the shared

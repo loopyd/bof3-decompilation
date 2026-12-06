@@ -58,5 +58,5 @@ recovery script is required. Frozen campaign membership, partial-result
 constraints, attempt limits and unfinished duties remain binding.
 
 For path-only batches, follow
-[source relocation](../bof3-naming/references/source-relocation.md) for shallow
+[source relocation](../bof3-naming/references/lane-playbook.md#source-relocation) for shallow
 source/include placement, build regeneration and empty-directory pruning.

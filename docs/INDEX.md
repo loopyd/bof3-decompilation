@@ -32,7 +32,7 @@ scoped documentation as maintenance/research input, not required runtime reading
 | Change planning or implementation | `openspec list` | `$openspec-propose`, `$openspec-update-change` or `$openspec-apply-change`; refresh live evidence before implementation |
 | Skill performance audit, converged directives, bundled harness improvements | [Observation folder](observations/INDEX.md) | The owning skill's ledger; directives stay in `.agents/skills/<skill>/` and its agent instructions |
 | Symbol/type/metadata identity maintenance | [Project context](agents/project-context.md) | `$bof3-naming` transaction mode |
-| Naming investigation and unresolved debt | [Naming audit contract](../.agents/skills/bof3-naming/references/opportunities.md) | `$bof3-naming` investigation |
+| Naming investigation and unresolved debt | [Naming audit contract](../.agents/skills/bof3-naming/references/lane-playbook.md#audit-and-investigate) | `$bof3-naming` investigation |
 | Markdown references, search, context, aggregation, edit, repair or compaction | [Documentation operations](agents/documentation.md) | `$bof3-docs`; [reference inspection](agents/documentation.md#reference-inspection), owning implementation/policy source before edits |
 | Runtime, format, target, or data research | [Specifications index](specs/INDEX.md) | Relevant spec and original evidence |
 | BOF3JS EU game knowledge, format or behavior leads | [EU knowledgebase](specs/bof3-eu/README.md) | Relevant chapter; verify regional differences against original US evidence |

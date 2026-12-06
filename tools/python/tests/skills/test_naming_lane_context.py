@@ -61,7 +61,7 @@ def test_lane_route_and_packet_use_canonical_parsers_and_order(tmp_path):
         ("naming-lane", TARGET, second, first), root=tmp_path
     )
     assert request.selected_skill.name == "bof3-naming"
-    assert len(request.selected_skill.direct_references) == 3
+    assert len(request.selected_skill.direct_references) == 2
     packet = naming_lane_sections(tmp_path, TARGET, request.arguments)
     reverse = naming_lane_sections(tmp_path, TARGET, (first, second))
     assert packet == reverse

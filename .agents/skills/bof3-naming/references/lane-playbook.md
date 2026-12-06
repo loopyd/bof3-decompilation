@@ -1,133 +1,264 @@
-# Naming lane playbook
+# Naming playbook
 
-## Start from one packet
+## Contents
 
-Run once and save the output:
+- [Choose a route](#choose-a-route)
+- [Audit and investigate](#audit-and-investigate)
+- [Apply an already-exact lane](#apply-an-already-exact-lane)
+- [Rename identities](#rename-identities)
+- [Verify and hand off](#verify-and-hand-off)
+- [Arguments and locals](#arguments-and-locals)
+- [Source relocation](#source-relocation)
+- [Retained-lift cosmetics](#retained-lift-cosmetics)
+- [Migration drafts and wider checks](#migration-drafts-and-wider-checks)
 
-```sh
-bin/harness agent context cleanup naming-lane TARGET SELECTOR... > out/naming-context.md
-```
+## Choose a route
 
-The parent supplies known canonical siblings as repeated `--lead SELECTOR` inputs.
-They add resolved source/map paths and hashes, not foreign payload bytes or semantic
-approval. If a sibling is mentioned only by name, request its selector; do not search
-the tree to discover its file. The workflow transports these as `namingLeads`.
+Read [rules](rules.md) before evidence or edits, plus the shared
+[target contract](../../bof3-re/references/target-contract.md) and
+[editing and recovery](../../bof3-re/references/editing-recovery.md).
 
-Use the caller's artifact paths when supplied. Otherwise create a new lane-local
-directory under `out/` and use the packet's `artifact_convention`: per-address
-preview/apply files and PRE directories, one check, separate gate logs and one
-structured report. Do not inspect another lane's receipt directory to infer a
-convention. An already-exact naming lane uses its supplied PRE measurements, not
-recovered lift ledgers or campaign history. If a generated brief requests history
-recovery, report the contradiction to the parent before discovery.
+| Request | First repository command and next step |
+| --- | --- |
+| Worker `audit-target TARGET` | Run `bin/harness agent context cleanup audit-target TARGET` once, then follow [audit](#audit-and-investigate). |
+| Worker `apply TARGET SELECTOR...`, or an already-exact naming lane | Run `bin/harness agent context cleanup naming-lane TARGET SELECTOR...` once, then follow [exact lane](#apply-an-already-exact-lane). |
+| Direct naming investigation | Run `bin/harness naming list TARGET --json`, then follow [investigation](#audit-and-investigate). |
+| Authorized symbol, type-name or repair transaction | Use its canonical cleanup request, then [rename identities](#rename-identities). Representation changes belong to types. |
+| Argument or local rename | Follow [arguments and locals](#arguments-and-locals). |
+| Explicit source move | Follow [source relocation](#source-relocation). |
+| Explicit retained-lift cosmetics | Follow [retained-lift cosmetics](#retained-lift-cosmetics). |
 
-Read the packet once in bounded sections. The packet loads only the naming skill
-and its lane, style and editing references, then
-supplies selected sources, explicit target ownership, own-byte words, direct
-references, grouped members, shape-pair leads and exact commands. Header context
-follows literal local includes and emits used declarations and complete macro
-definitions with their dependencies. Conditional alternatives stay labelled;
-this lexical context does not establish which branch the compiler uses. Do not reread
-those files or probe `--help` unless a named gap requires it. The packet is not a
-live measurement, PRE snapshot, semantic approval or broader write authority.
+For cleanup requests, copy the canonical mode, target, selectors and report path
+from the caller or router. Read the selected naming body and direct references
+once. If a required input is missing or contradicts the selected route, ask the
+parent before discovery. The worker handles audit/apply only; other rows describe
+skill operations for the owning session, not extra worker authority.
 
-Use the supplied roster and live PRE check as the measurement baseline. If either
-is missing or stale, obtain it once through the supported CLI. Do not rebuild a
-parent-supplied baseline merely to discover its JSON keys. Listings use `records`;
-checks use `records`, `findings`, `consumers` and `scope`.
+## Audit and investigate
 
-The parent owns dirty-tree reconciliation, HEAD and final cross-target scope
-checks. Reuse its supplied baseline; do not run worker Git status, diff, log or
-rev-parse commands to confirm it. A missing or inconsistent handoff goes to the
-parent, not to a replacement Git investigation.
+1. For an audit, require exactly one selected skill, `bof3-naming`, in audit mode.
+   Run `bin/harness naming evidence TARGET REPORT` with the target and report tokens
+   from the frozen request. Check freshness before reusing completed evidence.
+   Keep row limits, full-report validation and unresolved shards explicit.
+2. Inspect `bin/harness naming list TARGET --json`. `--limit` limits display only.
+   Use `--kind symbols`, `references`, `identifiers`, `files` or `all` for the
+   selected question. Unsupported syntax and missing inputs remain blockers.
+3. Resolve target-qualified metadata and reviewed boundaries. Trace original
+   instructions, branches, callers, fields and consumers. For data, establish
+   section, extent, element width, initializer/runtime use and ownership separately.
+   Record what each observation proves and what remains unknown.
+4. For authorized duplicate-set work, inspect `duplicate_groups` and
+   `duplicate_members` using `reviewed_sha256` and `reviewed_size`. Compare complete
+   reviewed bytes before adopting a named member's role. Give each affected target
+   its parent-pinned decision and verify each contribution; keep files separate.
+5. Return evidenced names or unresolved rows with the next bounded question.
+   Preserve queue order and deferral reasons in the owning change or campaign.
+   An audit reports audited/no-change/blocked, evidence paths/hashes, actual
+   validation, changed evidence files and gaps. It applies no identities.
 
-## Resolve a finite evidence gap
+Use `bin/harness analysis query` only for a named evidence gap with fresh inputs.
+Refresh an index only when authorized; a stale recipe is a blocker, not an implicit
+refresh request.
 
-Start with the selected instructions and the packet's named owned consumers.
-Read one additional source, declaration, callee or bounded own-byte window only
-when it answers a specific question. Keep the unresolved question in the report.
-Do not search the repository root, generated/session trees or old campaign
-reports for a spelling, hash or precedent. Never read another payload without
-explicit authority. The rename dry run owns consumer discovery; do not recreate
-its census with recursive grep or filesystem walks.
+## Apply an already-exact lane
 
-Prefer an established same-role name. A filename collision does not justify a new
-synonym. The dry run's `renames` and `edits` fields declare the exact allocated
-paths; apply must consume that plan. Verify those named files and hashes, not a
-listing of the source directory or another target's filename slots. If complete
-bodies have the same role and differ only in permitted immediates, compare the
-full spans and apply the ordinal rule. Different table bases do not require new
-semantic data names or layout edits before a function can be named. The packet's `shape_pairs` uses the naming check's complete-span
-`same_shape` comparator and lists changed instruction words. A qualifying sibling
-must carry the proposed stem. Same-target addresses can license each other;
-family siblings in another target can also qualify. Record
-load/store offsets and table bases are permitted mechanical immediate differences,
-not automatically identical semantic roles. The packet's `ordinal_check_contract`
-states that boundary. Do not search checker implementation to reinterpret it;
-bring a refusal or unresolved contrast to the parent.
+1. Run the naming-lane packet once with every supplied selector. Add each known
+   canonical sibling as `--lead SELECTOR`; the workflow field is `namingLeads`.
+   Save the packet to the caller's new path, for example:
 
-An absent naming-list row does not cancel explicit selector authorization. A raw
-placeholder with an unknown role stays raw. A selected existing size-word name
-left unchanged remains unresolved debt, not a completed row.
+   ```sh
+   bin/harness agent context cleanup naming-lane TARGET SELECTOR... > out/naming-context.md
+   ```
 
-## Apply and retain evidence
+2. Read the packet once in bounded sections. It supplies selected sources,
+   ownership/member facts, own-byte words, direct references, shape pairs and
+   commands. Header context follows literal local includes and emits declarations
+   and complete macros with dependencies. Conditional alternatives remain labelled;
+   the packet is lexical context, not a live measurement or semantic approval.
+3. Reuse the supplied roster and live PRE check. Listings expose `records`; checks
+   expose `records`, `findings`, `consumers` and `scope`. For a missing or stale
+   measurement on an otherwise unblocked row, obtain one supported live check.
+   A blocked alias/capture row stays stopped for the parent. Do not recover lift
+   ledgers or earlier campaign reports; report any brief requesting that recovery
+   as a contradiction before discovery.
+4. Classify every selector. Measured exact authored rows can proceed. Non-exact rows
+   remain blocked for the lift owner. Reference rows need their supplier and any
+   parent-approved fan-out. Missing naming-list debt does not cancel an explicitly
+   authorized selector.
+5. Prove each proposed name from the complete own span and named consumers.
+   Compare canonical source leads and licensed ordinal siblings. Read one additional
+   named source, declaration, callee or bounded own-byte window only for a concrete
+   gap. Request an unlisted sibling selector or unresolved contrast from the parent.
+6. Use caller artifact paths, otherwise a new lane-local directory under `out/`.
+   Use `row-ADDRESS.preview.json`, `row-ADDRESS.apply.json`, `row-ADDRESS-pre`,
+   `check.json`, `gate.stdout.log`, `gate.stderr.log` and `report.json` within it.
+   Exclusive creation resolves output collisions. Hash these known paths directly;
+   use preview `renames`/`edits` as the allocated filename authority.
+7. Follow [rename identities](#rename-identities) for each safe row, then run the
+   combined [verification](#verify-and-hand-off) once for the lane. Keep the parent
+   informed of blockers rather than enlarging the write set.
 
-Use the direct-editing contract. Before the first mutation, save full PRE bytes
-and file identities for the finite planned paths, including callers and moved
-files. Use a new capture path for each attempt. If a capture is wrong, retain it
-and record a corrected capture separately; never delete or overwrite the first
-attempt. Copy bytes with OS-default creation, not `cp -p` or metadata-preserving
-copy helpers. Do not capture permission bits. Keep unchanged consumer hashes explicit.
-Use one small capture operation over the dry run's paths rather than repeatedly
-hashing or listing trees. Never present a later reconstruction as a PRE copy.
+## Rename identities
 
-For each row, save and inspect the complete JSON dry run with
-`--capture-pre out/NEW_LANE/row-ADDRESS-pre --json --output out/NEW_LANE/row-ADDRESS.preview.json`, then
-apply the same names with `--apply --preview out/NEW_LANE/row-ADDRESS.preview.json --json
---output out/NEW_LANE/row-ADDRESS.apply.json`. Use the command's exclusive output option, not
-shell `>` redirection, for these receipts. An existing output is refused before
-work starts, so a repeat command cannot truncate its earlier preview. The capture saves only planned bytes, existence and safe
-file identities, omits permission bits, and refuses an existing destination. The
-apply validates those copies and live inputs before mutation. Do not write a
-replacement stat/copy script or add mode fields to the receipt. Inspect the returned preview hash and `owned_spelling_check`. That result checks
-old spellings only in the planned edit paths; it is not a whole-repository absence
-claim. If `checked` is false or `unreadable` is nonempty, preserve the receipt and
-ask the parent to resolve the missing coverage before acceptance. Use the dry run's ownership fields and this bounded result for closure. Its
-`files` rows explicitly include the planned map, Splat, manifest and source paths;
-do not run another scan merely to verify those config rows. The recursive-search
-restriction applies inside the target directory too. Do not use `grep -r` on a
-target path as a second residual gate. If a required path is missing from the
-receipt or caller coverage is uncertain, ask the parent instead of scanning. A changed
-name or edit plan needs a fresh preview. Stop on a refusal or out-of-scope path;
-do not try another spelling, widen ownership or continue a batch past failure.
-Save each command's stdout and stderr separately under unique lane paths.
+1. Establish the selected live PRE and complete affected consumers. For a generic
+   direct transaction, capture `bin/harness naming list TARGET --kind all --json`
+   and the selected/consumer checks. An exact lane reuses its supplied PRE instead.
+2. Save a new dry run with full planned PRE capture:
 
-Keep decisions in one row list. Derive report paths, hashes and actual command
-history from that list and the saved results. Do not write separate competing
-Markdown and JSON ledgers or report commands from intended names. A short Markdown
-pointer is enough when the caller requests one. Preserve failed attempts and
-superseded previews; do not overwrite them.
+   ```sh
+   bin/harness naming rename TARGET OLD NEW --capture-pre out/NEW_LANE/row-ADDRESS-pre --json --output out/NEW_LANE/row-ADDRESS.preview.json
+   ```
 
-## Verify once and hand off
+3. Inspect `foreign`, `refused_foreign`, `refusals`, `inserts`, `renames` and the
+   complete `edits` list. Account for identifiers, filenames, callers, declarations,
+   Splat labels/`@source`, map rows, manifest claims and per-object compiler keys.
+   A `BOF3_OBJFLAGS_` or `BOF3_OBJCOMPILER_` key must follow a moved file.
+   Confirm full PRE bytes and safe identities for every planned path. A known raw
+   caller alias missing from edits/PRE stops the row before apply. Ask the parent
+   for supported capture and transaction coverage; keep it blocked until supplied.
+4. Apply exactly that reviewed preview and name:
 
-After all safe authorized edits, save one combined selected naming check with
-`--json --output out/NEW_LANE/check.json`. Run the required gate with
-`--target TARGET --naming-check out/NEW_LANE/check.json`, without positional selectors.
-It takes every affected function record, including discovered callers, from the
-saved check rather than a hand-copied list. The gate is text-only and accepts
-neither `--json` nor `--output`; those options belong to naming receipts. Redirect
-the gate's stdout and stderr only to new, distinct log paths. Do not copy options
-from a naming command or use a `.json` output path for the gate. Verify its printed membership covers
-grouped members and changed callers. An incomplete or truncated check is refused. Stop at the first failed required gate and retain the applied state for
-parent recovery. Do not restore or retry without the owning recovery decision.
+   ```sh
+   bin/harness naming rename TARGET OLD NEW --apply --preview out/NEW_LANE/row-ADDRESS.preview.json --json --output out/NEW_LANE/row-ADDRESS.apply.json
+   ```
 
-Report the actual top-level check status. Clean selected records can coexist with
-red excluded data debt. A byte gate does not validate semantic names or close a
-target. Parent whole-target comparison and independent review remain required.
+5. Inspect the returned preview binding, proof and `owned_spelling_check`, including
+   every planned path's `files` entry. Resolve unreadable, unchecked, residual or
+   missing coverage through the parent. Record unchanged consumer hashes and
+   actual attempted commands. Keep every failed or superseded receipt distinct.
 
-Return one JSON object with `lane`, `target`, `naming`, `gate`, `restored:false` and a
-`results` array containing every supplied selector's disposition, final source
-path, source SHA-256 and evidence. Do not put a count in `results`. Distinguish
-applied, unchanged, blocked and verification-only rows. Include report/receipt
-paths and unresolved gaps, not a second implementation diary. Do not invent a
-self-hash. Leave Git and publication to the parent.
+For an explicitly approved shared spelling, add `--with TARGET=OLD ...`; a member
+already carrying the spelling is an anchor with no write. Inspect every member's
+ownership. `--max-files N --max-targets N` changes size limits for single/`--with`
+transactions only, not authority. Batch commands retain default limits.
+
+For an authorized batch, `bin/harness naming batch --plan ROWS --json` previews
+`TARGET<TAB>OLD<TAB>NEW` rows or JSON `{target, old, new}` rows. Shared rows can carry
+`new` and `members`. Save its output with the supported exclusive output option,
+inspect it, then apply with `--apply --preview FILE`. Each row is a transaction;
+inspect re-resolution after earlier rows and refusal codes. A changed row/plan
+needs a new preview under the owning continuation decision.
+
+## Verify and hand off
+
+1. After all safe lane edits, save one combined selected check:
+
+   ```sh
+   bin/harness naming check TARGET SELECTOR... --json --output out/NEW_LANE/check.json
+   ```
+
+2. Inspect actual affected consumers and top-level status. Resolve transitive
+   translation units for header edits and foreign consumers through their owners.
+   Require complete, untruncated coverage before the gate.
+3. Run the text-only gate from that check, with no positional selectors:
+
+   ```sh
+   bin/harness lift gate --target TARGET --naming-check out/NEW_LANE/check.json > out/NEW_LANE/gate.stdout.log 2> out/NEW_LANE/gate.stderr.log
+   ```
+
+   The gate takes all function records, including discovered callers. It accepts
+   neither `--json` nor `--output`. Check printed membership, unchanged bytes,
+   exactness and metadata comparison status. Retain stderr notices for disposition.
+   Grouped metadata skipped by the gate needs address-scoped inspection.
+4. If the naming-after-lift route makes no changes, reuse that still-current lift
+   PASS and report the no-change reason without another build. For generic direct
+   work, run the relevant symbols, Splat, build/native and
+   header-consumer checks not already covered. Compare complete PRE/POST metrics,
+   including retained partials. An exact lane does not repeat its successful gate
+   merely to restate coverage.
+5. On a failed required gate, stop applied and preserve failed evidence for parent
+   recovery. After an authorized cause fix, recheck affected gates before a successor.
+   The parent performs whole-target comparison and independent review.
+6. Return one JSON object with `lane`, `target`, `naming`, `gate`, `restored:false`
+   and `results:[{selector,disposition,name,source_path,source_sha256,evidence}]`.
+   Include every supplied selector, receipt paths, actual check status, commands,
+   errors and unresolved gaps. Derive hashes and history from the saved artifacts.
+   State applied/unchanged/blocked/verification-only separately. Optional Markdown
+   points to the structured report. Leave final count/time measurement and Git to
+   the parent.
+
+After a config rename, refresh `bin/harness analysis index` before another authorized
+readiness/analysis query consumes that target. Report stale recipes explicitly.
+
+## Arguments and locals
+
+1. Run `bin/harness naming list TARGET --kind identifiers --json` for qualified
+   declarations and use counts. Inspect unsupported declarators directly; report
+   coverage gaps instead of treating lexical counts as proof.
+2. Prove the identity from its definition, every use and original instructions.
+   Check shadowing, macros, labels, members and scope against the rules.
+3. Capture the owning unit and affected consumers through the shared editing
+   contract, then replace only the evidenced local identity. Exclude `.`/`->`
+   member selectors unless separately selected.
+4. Check the complete translation unit and consumers, compare live PRE/POST and
+   report unresolved roles. Preserve partial bodies and metadata unchanged.
+
+## Source relocation
+
+1. Select an explicit batch. Stop on modified candidate overlap unless the parent
+   adopted it. Inspect `bin/harness naming list TARGET --kind files --json`, claims,
+   includes and compiler keys; capture owned PRE through shared recovery rules.
+2. Validate metadata identity and destination subsystem. Move the complete set of
+   sources/support/headers, claims, Splat C-boundary `@source`, include edges and
+   compiler keys, preserving addresses and effective compiler/ordered flags.
+3. Run `bin/harness build TARGET`. Verify the regenerated graph omits old paths and
+   includes every manifest source. Run symbol checks, Splat and fresh asm-diff/
+   byte-match for every touched selector, then obtain independent review.
+4. Run `bin/harness analysis readiness TARGET`; if stale, run one authorized
+   `bin/harness analysis index` and require fresh readiness. Refresh per batch,
+   not per file. Remove obsolete paths only after all consumers migrate; prune
+   confirmed empty, unclaimed directories, not unrelated ownership.
+5. On failure, keep the batch applied and follow shared recovery before a successor.
+
+## Retained-lift cosmetics
+
+1. Preflight parsable function-level metadata and original identity before every
+   rung. Follow the first applicable rung below, top-down; stop when it resolves
+   the drift. Metadata corrections use their owning authority.
+2. First inspect comment wording/dead links, then whitespace, then file-scope dead
+   macros/externs with proven zero users. Use diff hygiene for these first three
+   rungs; do not join/split declarations or macros.
+3. Next consider an evidence-approved spelling transaction, token-identical
+   declaration consolidation into its owning `internal.h`, or removal of a proven
+   unused macro. Never simplify a surviving macro or remove a binding.
+4. For these last three rungs, run live
+   `bin/harness lift asm-diff TARGET@0xADDRESS --detail normal` and
+   `bin/harness lift byte-match TARGET@0xADDRESS` for every affected selector.
+   Exact results need no first difference and byte-match exit zero. Retained
+   partial spelling uses its separately approved unchanged-metric exception.
+   A lift-body cosmetic failure reverts through the owning recovery procedure,
+   rather than fixing forward.
+5. As applicable, run symbols normalize/check, Splat, build, `git diff --check`
+   and `git diff --cached --quiet` in the owning session, not a no-Git worker.
+   Regenerate path metadata through build and verify current manifest sources.
+   Resolve documentation links and stale claims without turning an audit into edits.
+
+## Migration drafts and wider checks
+
+For an authorized migration draft, strip trailing address and composed target
+tokens, split camelCase and drop connectors `Then`, `And`, `When`, `Else`, `Also`,
+`To`, `From`, `By`, `At`, `With`, `Of`, `For`, `The`, `A`, `An`, `In`, `On`, `As`,
+`If`, `Or`, `Repeat`. Map the leading verb to a category:
+
+| Verbs | Category |
+| --- | --- |
+| draw/render/fill/plot | `render` |
+| call/invoke/dispatch | `call` |
+| seed/set/clear/reset/advance/apply/update/store | `state` |
+| find/get/scan/read/load/lookup | `query` |
+| count/test/check/compare/is | `check` |
+| init/create/build/alloc | `setup` |
+| add/sub/mul/scale/clamp/lerp/shift | `math` |
+| play/start/stop/sound | `audio` |
+| write/print/text | `text` |
+| table/index | `table` |
+
+Otherwise keep the leading token. Retain the category and next three content
+tokens in order. Flag a draft dropping at least three content tokens, colliding
+inside its target or retaining fewer than two content words. Review may replace
+a draft freely; the draft is never the naming decision.
+
+For an explicitly authorized whole-tree check, use
+`bin/harness naming check --all --summary --jobs 12`; `--targets-file FILE` limits
+targets. It uses one manifest generation across worker processes. This command is
+not a discovery prerequisite for a selected naming lane.

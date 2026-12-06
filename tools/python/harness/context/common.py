@@ -24,7 +24,7 @@ FULL_PATHS = (
     ".agents/skills/bof3-re/references/match-loop.md",
     ".agents/skills/bof3-re/references/matching-knowledge.md",
     ".agents/skills/bof3-re/references/target-contract.md",
-    ".agents/skills/bof3-naming/references/naming-style.md",
+    ".agents/skills/bof3-naming/references/rules.md",
 )
 IDENTIFIER = re.compile(r"\b(?:D|func)_[0-9A-Fa-f]{8}\b")
 _CONTRACT_PATHS = (

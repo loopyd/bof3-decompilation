@@ -27,19 +27,12 @@ _ROW = re.compile(
 
 _SKILL_REFERENCES = {
     "bof3-naming": {
-        "opportunity": (),
-        "audit": ("references/opportunities.md",),
-        "identity": ("references/direct-editing.md",),
-        "lane": (
-            "references/lane-playbook.md",
-            "references/naming-style.md",
-            "references/direct-editing.md",
-        ),
-        "retained": (
-            "references/direct-editing.md",
-            "references/byte-safe-cosmetics.md",
-        ),
-        "relocation": ("references/source-relocation.md",),
+        "opportunity": ("references/lane-playbook.md", "references/rules.md"),
+        "audit": ("references/lane-playbook.md", "references/rules.md"),
+        "identity": ("references/lane-playbook.md", "references/rules.md"),
+        "lane": ("references/lane-playbook.md", "references/rules.md"),
+        "retained": ("references/lane-playbook.md", "references/rules.md"),
+        "relocation": ("references/lane-playbook.md", "references/rules.md"),
     },
     "bof3-docs": {
         "docs": ("references/documentation-repair.md",),

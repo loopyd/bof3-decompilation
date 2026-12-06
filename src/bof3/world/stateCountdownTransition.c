@@ -29,7 +29,7 @@ void func_8014D4E0(void);
  * @match 100.00
  * @residual none
  */
-void stateHalfwordCountdown(
+void stateCountdownTransition(
     void) {
   Area06513WorkRecord* work;
   Area06513WorkRecord* state;

@@ -18,7 +18,11 @@ For a saved-receipt review, start with the parent's exact report, baseline and
 transaction paths. This route does not run a context command or live gate. Read
 only those files and the source, configuration, headers and original-byte windows
 explicitly named by the parent or those receipts. Compare full PRE copies, current
-hashes, preview binding, check membership and saved gate evidence. A saved PASS is
+hashes, preview binding, check membership and saved gate evidence. Read the
+receipt's explicit paths, not directory contents. A bounded owned-spelling check
+is not a request for an independent old-name absence search. Do not grep source
+or configuration directories to expand consumer coverage. An apparent missing
+consumer is a parent question, not authority to discover its owner. A saved PASS is
 not a new native measurement. Keep technical acceptance separate from process
 compliance and unchanged target debt. For workflow, agent or skill artifacts,
 compare the named functions or sections and their call sites against the supplied
@@ -55,7 +59,7 @@ with identical bytes, the parameter and cell mapping matches the definition and 
 original accesses, the metadata block survives above the invocation, and nothing
 outside the invocation changed. A renamed identity keeps its prior measurement:
 exact stays exact, a partial keeps its own score, and the name satisfies the
-schema in `bof3-naming/references/naming-style.md`.
+schema in `bof3-naming/references/rules.md#name-schema`.
 
 For project contracts, inspect routing, tool availability, boundaries, failure
 handling and existing checks; do not claim a domain byte check for Markdown.
