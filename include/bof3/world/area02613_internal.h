@@ -49,13 +49,15 @@ extern u16 D_801F4CDC[];
 /* @source 0x80144F5A @kind unknown */
 extern u8 D_80144F5A;
 /* @source 0x80145E90 @kind unknown — work base published as the scratchpad
- * work cursor by publishWorkCursorByte. */
+ * work cursor by publishFromModeTable. */
 extern u8 D_80145E90[];
 /* @source 0x80145EBE @kind unknown */
 extern s16 D_80145EBE;
 /* @source 0x80145EC0 @kind unknown */
 extern s16 D_80145EC0;
-/* @source 0x801F4CE0 @kind table */
+/* @source 0x801F4CE0 @kind table — byte table the front-end record seeder
+ * publishFromModeTable indexes with the party selector byte at 0x80144F5A for
+ * the record word +0x10 it forwards to func_8015CB18. */
 extern u8 D_801F4CE0[];
 /* @source 0x801F33EC @kind table — the overlay's entry-mode dispatch table:
  * the entry dispatcher selects one handler with the scratch cursor's mode byte

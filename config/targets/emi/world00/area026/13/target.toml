@@ -29,7 +29,7 @@ sources = [
     "src/bof3/world/retreatCounter23.c",
     "src/bof3/world/advanceCounter23.c",
     "src/bof3/world/resetCounter.c",
-    "src/bof3/world/publishWorkCursorByte.c",
+    "src/bof3/world/publishFromModeTable4.c",
     "src/bof3/world/stateFlagSet2e.c",
     "src/bof3/world/claimFrontEndRecord2.c",
 ]

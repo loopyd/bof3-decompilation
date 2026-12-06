@@ -10,7 +10,7 @@
  * cursor is re-read from 0x1F800044 after the call so the byte lands in the
  * published helper-visible record.
  */
-void publishWorkCursorByte(void) {
+void publishFromModeTable(void) {
   u8 result;
 
   D_1F800044 = D_80145E90;
