@@ -10,6 +10,7 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 from .inspection import KINDS, check_batch, check_report, list_report
+from .evidence import capture_pre, verify_pre
 from .rename import (
     apply_group,
     apply_report,
@@ -65,7 +66,27 @@ def require_preview(args: argparse.Namespace, current: dict) -> dict:
         raise SystemExit(
             "naming preview does not match the current rename plan; nothing applied"
         )
+    if "pre_capture" in saved:
+        try:
+            verify_pre(args.root, saved["pre_capture"], saved)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise SystemExit(
+                f"naming PRE capture is no longer valid: {error}"
+            ) from error
     return {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def attach_pre_capture(args: argparse.Namespace, result: dict) -> None:
+    """Keep evidence failures readable and fail before any naming mutation."""
+    directory = getattr(args, "capture_pre", None)
+    if directory is None:
+        return
+    try:
+        result["pre_capture"] = capture_pre(args.root, directory, result)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise SystemExit(
+            f"naming PRE capture refused: {error}; nothing applied"
+        ) from error
 
 
 def preview_identity(report: dict) -> dict:
@@ -150,6 +171,8 @@ def all_targets(root) -> list[str]:
 
 
 def run(args: argparse.Namespace) -> int:
+    if getattr(args, "capture_pre", None) and args.apply:
+        raise SystemExit("--capture-pre is only valid for a dry run")
     if getattr(args, "preview", None) and not getattr(args, "apply", False):
         raise SystemExit("--preview is only valid with --apply")
     if args.action == "batch":
@@ -159,6 +182,7 @@ def run(args: argparse.Namespace) -> int:
             preview = require_preview(args, result)
             result = apply_rows(args.root, rows, jobs=args.jobs)
             result["preview"] = preview
+        attach_pre_capture(args, result)
         if args.json:
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if result["passed"] else 1
@@ -252,6 +276,7 @@ def run(args: argparse.Namespace) -> int:
         result = check_report(args.root, args.target, tuple(args.selectors))
     else:
         result = list_report(args.root, args.target, kind=args.kind, limit=args.limit)
+    attach_pre_capture(args, result)
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result["passed"] else 1
@@ -319,6 +344,12 @@ def build_parser() -> argparse.ArgumentParser:
     batch.add_argument("--json", action="store_true")
     batch.add_argument("--apply", action="store_true")
     batch.add_argument(
+        "--capture-pre",
+        type=Path,
+        metavar="NEW_DIR",
+        help="save full planned PRE bytes in a new out/ directory",
+    )
+    batch.add_argument(
         "--preview",
         type=Path,
         metavar="FILE",
@@ -373,6 +404,12 @@ def build_parser() -> argparse.ArgumentParser:
                 help="another target that must carry the same spelling, with its own old name",
             )
             action.add_argument("--apply", action="store_true")
+            action.add_argument(
+                "--capture-pre",
+                type=Path,
+                metavar="NEW_DIR",
+                help="save full planned PRE bytes in a new out/ directory",
+            )
             action.add_argument(
                 "--preview",
                 type=Path,

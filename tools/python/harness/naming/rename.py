@@ -1606,7 +1606,26 @@ def _write(
 def _payload(
     root: Path, plan: RenamePlan, *, applied: bool, proof, attempted: bool
 ) -> dict:
+    residual = []
+    unreadable = []
+    if applied:
+        moved = dict(plan.renames)
+        for before in plan.files:
+            path = moved.get(before, before)
+            try:
+                if _boundary(plan.old).search(path.read_text(encoding="utf-8")):
+                    residual.append(path.relative_to(root).as_posix())
+            except (OSError, UnicodeError) as error:
+                unreadable.append(
+                    {"file": path.relative_to(root).as_posix(), "error": str(error)}
+                )
     return {
+        "owned_spelling_check": {
+            "scope": "planned edit paths only; not a repository-wide absence claim",
+            "old_spelling_remaining": sorted(residual),
+            "unreadable": unreadable,
+            "checked": applied and not unreadable,
+        },
         "operation": "naming",
         "action": "rename",
         "scope": {"target": plan.target, "old": plan.old, "new": plan.new},

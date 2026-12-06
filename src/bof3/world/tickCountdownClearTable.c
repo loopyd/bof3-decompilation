@@ -12,9 +12,9 @@ extern u8* scratchWorkCursor;
 /* Release step of the shared 0x18-byte-stride work table at 0x800E4800: it
  * zeroes byte 0x14 of each of its 0x10 records, takes no arguments and returns
  * nothing, so the call site here matches its no-argument void prototype. The
- * exact lift lives in stateWorkTableByte14.c
+ * exact lift lives in stateRecordsClearActive.c
  * and the target map binds the name at 0x801F3298. */
-void stateWorkTableByte14(void);
+void stateRecordsClearActive(void);
 
 /* @source 0x801F2C6C
  * @behavior Overlay step handler at index 1 of the local handler table based at
@@ -24,11 +24,11 @@ void stateWorkTableByte14(void);
  *           0x1F800044, stores it back decremented by one and tests that
  *           decremented value. While it reads zero the handler reloads the same
  *           word with 0x230, calls
- *           stateWorkTableByte14 to release
+ *           stateRecordsClearActive to release
  *           the shared work table at 0x800E4800, then re-reads the scratchpad
  *           cell and writes the record state byte at +0x1 back incremented by
  *           one, so the dispatcher
- *           dispatchByte1Table39c8 enters the next
+ *           callWorkStepTable enters the next
  *           handler of the run on its next dispatch. It takes no arguments,
  *           returns nothing and reserves a 0x18-byte frame that holds only the
  *           return address.
@@ -71,7 +71,7 @@ void tickCountdownClearTable(
   work = scratchWorkCursor;
   if (--FIELD_REF(u32, work, 0xC) == 0) {
     FIELD_REF(u32, work, 0xC) = 0x230;
-    stateWorkTableByte14();
+    stateRecordsClearActive();
     work = scratchWorkCursor;
     FIELD_REF(u8, work, 0x1) = FIELD_REF(u8, work, 0x1) + 1;
   }

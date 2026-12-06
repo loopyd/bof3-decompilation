@@ -12,7 +12,7 @@
  *           and returns nothing.
  *
  *           The role of the two bytes comes from the exact lifts beside it in
- *           this payload: stateWorkTableByte14
+ *           this payload: stateRecordsClearActive
  *           zeroes byte +0x14 of the same block as the record release, and
  *           stateRecordsReportActive
  *           skips every record whose +0x14 reads zero, arms a record whose

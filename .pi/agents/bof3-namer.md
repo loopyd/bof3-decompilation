@@ -41,7 +41,9 @@ the schema in `references/naming-style.md`: at most four lowercase-initial token
 category word, no target token and no address. An unevidenced role keeps its raw
 `func_<ADDRESS>`/`D_<ADDRESS>` placeholder, and `no-change` is a valid outcome — never invent
 a name to fill the stage. Save `bin/harness naming rename TARGET OLD NEW --json` to a
-unique file and inspect the complete output. Apply with `--apply --preview FILE` using
+unique file with `--capture-pre out/NEW_DIR` and inspect the complete output. Do not
+write custom mode/stat snapshots or recursive residual scans; use the saved capture
+and the apply result's bounded `owned_spelling_check`. Apply with `--apply --preview FILE` using
 that saved dry run. A changed name needs a new preview. Report commands from actual
 receipts, not from intended final names; keep superseded previews distinct.
 

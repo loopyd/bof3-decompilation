@@ -30,7 +30,7 @@
  * @match 100.00
  * @residual none
  */
-void stateWorkTableByte14(void) {
+void stateRecordsClearActive(void) {
   u8* work;
   u8 i;
 

@@ -418,7 +418,7 @@ def naming_lane_sections(
         "headers": header_inputs,
         "commands": {
             "inventory": f"bin/harness naming list {target} --json",
-            "dry": f"bin/harness naming rename {target} OLD NEW --json > UNIQUE.preview.json",
+            "dry": f"bin/harness naming rename {target} OLD NEW --capture-pre out/UNIQUE_NEW_DIR --json > UNIQUE.preview.json",
             "apply": f"bin/harness naming rename {target} OLD NEW --apply --preview UNIQUE.preview.json --json",
             "check": f"bin/harness naming check {target} {refs} --json",
             "gate": f"bin/harness lift gate --target {target} {refs}",

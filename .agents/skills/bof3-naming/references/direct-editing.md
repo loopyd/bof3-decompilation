@@ -43,10 +43,17 @@ fixing the cause. Recheck affected gates and report unresolved recovery.
 
 A spelling-only rename of an already-authored row uses the harness transaction
 instead of hand edits. Save `bin/harness naming rename TARGET OLD NEW --json`
-to a unique preview file, inspect it, then pass that file with
-`--apply --preview FILE`. Apply refuses a different identity or planned edit set.
+to a unique preview file using `--capture-pre out/NEW_DIR`, inspect it, then pass
+that file with `--apply --preview FILE`. The optional capture helper saves complete
+planned PRE bytes without permission fields and refuses to reuse a directory.
+Apply validates captured live inputs and copies. Naming lanes use this helper
+instead of custom capture scripts. Apply refuses a different identity or planned edit set.
 Changing the proposed name requires a new preview before any write. The transaction
 checks plan agreement, not whether a person or agent reviewed the evidence.
+
+An applied result includes `owned_spelling_check` for the planned edit paths.
+Its empty residual list is bounded to those paths, not a repository-wide claim.
+Do not replace the transaction's consumer resolution with recursive residual scans.
 
 The dry run is mandatory input: it lists the filename, identifier, target-owned
 callers and declarations, Splat label and `@source`, symbol row, target claim and

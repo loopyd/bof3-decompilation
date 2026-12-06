@@ -30,7 +30,7 @@ void renderFadingGouraudRing(u8* record);
  *           and the saved return address.
  *
  * Shape notes from the original bytes: the state byte it walks is the one the
- * exact lift stateWorkTableByte14 clears, so
+ * exact lift stateRecordsClearActive clears, so
  * the table base, stride, record count and byte counter type come from that
  * sibling, and its 0x800E4814 lease is the same one the exact
  * seedThreeRotatingQuadRecordsWorld02Area10313_801F349C lift walks. The frame

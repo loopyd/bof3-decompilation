@@ -66,8 +66,17 @@ copy helpers. Do not capture permission bits. Keep unchanged consumer hashes exp
 Use one small capture operation over the dry run's paths rather than repeatedly
 hashing or listing trees. Never present a later reconstruction as a PRE copy.
 
-For each row, save and inspect the complete JSON dry run, then apply the same
-names with `--apply --preview FILE`. Inspect the returned preview hash. A changed
+For each row, save and inspect the complete JSON dry run with
+`--capture-pre out/UNIQUE_NEW_DIR`, then apply the same names with
+`--apply --preview FILE`. The capture saves only planned bytes, existence and safe
+file identities, omits permission bits, and refuses an existing destination. The
+apply validates those copies and live inputs before mutation. Do not write a
+replacement stat/copy script or add mode fields to the receipt. Inspect the returned preview hash and `owned_spelling_check`. That result checks
+old spellings only in the planned edit paths; it is not a whole-repository absence
+claim. If `checked` is false or `unreadable` is nonempty, preserve the receipt and
+ask the parent to resolve the missing coverage before acceptance. Use the dry run's ownership fields and this bounded result for closure.
+If further caller coverage is uncertain, ask the parent instead of running a
+residual grep over config, source or include trees. A changed
 name or edit plan needs a fresh preview. Stop on a refusal or out-of-scope path;
 do not try another spelling, widen ownership or continue a batch past failure.
 Save each command's stdout and stderr separately under unique lane paths.
