@@ -16,6 +16,6 @@ extern u16 D_80146258;
  * @match 100.00
  * @residual none
  */
-void toggleModeFlagBit8(void) {
+void toggleModeFlag(void) {
   D_80146258 ^= 8;
 }

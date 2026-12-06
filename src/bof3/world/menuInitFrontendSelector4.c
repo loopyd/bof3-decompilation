@@ -31,7 +31,7 @@ s32 func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-s32 initFrontendByte0d(void) {
+s32 menuInitFrontendSelector4(void) {
   func_8015C088();
   D_801448EB = 4;
   D_801448ED = 0xD;

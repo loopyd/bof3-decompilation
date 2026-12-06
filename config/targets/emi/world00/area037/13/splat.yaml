@@ -119,8 +119,8 @@ segments:
     - func_801F38DC
   - - 3636
     - c
-    - initFrontendByte0b
-    - '@source: src/bof3/world/initFrontendByte0b.c'
+    - menuInitFrontendSelector2
+    - '@source: src/bof3/world/menuInitFrontendSelector2.c'
     - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector D_801448EB and 0xB into the shared byte D_801448ED while leaving D_801448EC untouched, and returns 0.'
   - - 3692
     - c
@@ -129,18 +129,18 @@ segments:
     - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector D_801448EB and 0xC into the shared byte D_801448ED while leaving D_801448EC untouched, and returns 0.'
   - - 3748
     - c
-    - initFrontendByte0e
-    - '@source: src/bof3/world/initFrontendByte0e.c'
+    - menuInitFrontendSelector3
+    - '@source: src/bof3/world/menuInitFrontendSelector3.c'
     - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector D_801448EB and 0xE into the shared byte D_801448ED while leaving D_801448EC untouched, and returns 0.'
   - - 3804
     - c
-    - initFrontendByte0d
-    - '@source: src/bof3/world/initFrontendByte0d.c'
+    - menuInitFrontendSelector4
+    - '@source: src/bof3/world/menuInitFrontendSelector4.c'
     - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector D_801448EB and 0xD into the shared byte D_801448ED while leaving D_801448EC untouched, and returns 0.'
   - - 3860
     - c
-    - toggleModeFlagBit8
-    - '@source: src/bof3/world/toggleModeFlagBit8.c'
+    - toggleModeFlag
+    - '@source: src/bof3/world/toggleModeFlag.c'
     - '@behavior: Flips bit 8 of the shared mode-flag halfword D_80146258 with one lhu/xori/sh read-modify-write and leaves every other bit alone; leaf with no frame, both delay slots stay nop, and the store materialises the 0x8014 page in $at because $v0 holds the xored value.'
   - - 3892
     - textbin
