@@ -17,8 +17,12 @@ Use the caller's artifact paths when supplied. Otherwise create a new lane-local
 directory under `out/` and use the packet's `artifact_convention`: per-address
 preview/apply files and PRE directories, one check, separate gate logs and one
 structured report. Do not inspect another lane's receipt directory to infer a
-convention. Read the packet once in bounded sections. It
-loads only the naming skill and its lane, style and editing references, then
+convention. An already-exact naming lane uses its supplied PRE measurements, not
+recovered lift ledgers or campaign history. If a generated brief requests history
+recovery, report the contradiction to the parent before discovery.
+
+Read the packet once in bounded sections. The packet loads only the naming skill
+and its lane, style and editing references, then
 supplies selected sources, explicit target ownership, own-byte words, direct
 references, grouped members, shape-pair leads and exact commands. Header context
 follows literal local includes and emits used declarations and complete macro
@@ -51,9 +55,9 @@ Prefer an established same-role name. A filename collision does not justify a ne
 synonym. The dry run's `renames` and `edits` fields declare the exact allocated
 paths; apply must consume that plan. Verify those named files and hashes, not a
 listing of the source directory or another target's filename slots. If complete
-bodies have the same role and differ only in permitted immediates, compare the full spans and apply the ordinal rule. Different table
-bases do not require new semantic data names or layout edits before a function
-can be named. The packet's `shape_pairs` uses the naming check's complete-span
+bodies have the same role and differ only in permitted immediates, compare the
+full spans and apply the ordinal rule. Different table bases do not require new
+semantic data names or layout edits before a function can be named. The packet's `shape_pairs` uses the naming check's complete-span
 `same_shape` comparator and lists changed instruction words. A qualifying sibling
 must carry the proposed stem. Same-target addresses can license each other;
 family siblings in another target can also qualify. Record

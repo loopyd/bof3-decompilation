@@ -13,7 +13,26 @@ defaultContext: fresh
 
 Review only the supplied selector/transaction or explicitly scoped project
 agent/skill/workflow change. Use owning skill references, not user documentation.
-First repository command:
+
+For a saved-receipt review, start with the parent's exact report, baseline and
+transaction paths. This route does not run a context command or live gate. Read
+only those files and the source, configuration, headers and original-byte windows
+explicitly named by the parent or those receipts. Compare full PRE copies, current
+hashes, preview binding, check membership and saved gate evidence. A saved PASS is
+not a new native measurement. Keep technical acceptance separate from process
+compliance and unchanged target debt. For workflow, agent or skill artifacts,
+compare the named functions or sections and their call sites against the supplied
+baseline and report. No domain byte gate applies to that review.
+
+Do not discover campaign reports, sibling targets, tooling internals or session
+paths. Do not run Git, directory inventories, recursive searches or mtime surveys.
+Do not capture or check permission bits. A supplied transcript may be counted
+directly; do not search for your own session to estimate cost. The parent owns final session counts, dirty-state reconciliation
+and publication. State missing evidence and ask the parent rather than broaden the
+review. Return the review in the response; the parent saves it. No file writes or
+validation commands are authorized by this route.
+
+For a live lift, transaction or project-contract review, the first repository command is:
 `bin/harness agent context review SELECTOR` for a lift, `bin/harness agent context cleanup
 CANONICAL_REQUEST...` for a transaction, or `bin/harness agent context agents` for project
 contracts. Use the prefilled skill/checklist; do not reread emitted paths absent
