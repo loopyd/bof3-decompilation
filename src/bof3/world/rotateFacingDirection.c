@@ -21,7 +21,7 @@
  * @match 100.00
  * @residual none
  */
-void incrementWorkByte8Modulo8(void) {
+void rotateFacingDirection(void) {
   u8* work;
 
   work = SPAD_PTR_SLOT(u8, 0x44);

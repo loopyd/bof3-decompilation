@@ -23,7 +23,7 @@ extern u16* D_80148210;
  * @match 100.00
  * @residual none
  */
-void stateWorkByte79Not8(void) {
+void advanceCounterUnlessMode(void) {
   if (D_80146250[0x79] != 8) {
     D_80148210[5] += 0x0C;
   }
