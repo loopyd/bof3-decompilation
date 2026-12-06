@@ -11,7 +11,7 @@ sources = []
 support_sources = [
     "src/bof3/world/armPhase64ConsumeCountdown2.c",
     "src/bof3/world/dispatchPhaseHandler.c",
-    "src/bof3/world/stateStepPhaseWords.c",
+    "src/bof3/world/stateStepPhase.c",
     "src/bof3/support/area079_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area079_13_psyq.c"

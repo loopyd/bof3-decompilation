@@ -116,9 +116,13 @@ the exact failed command, error/receipt path and prior successful receipt paths 
 the parent. Further filesystem probes are not needed to request a continuation.
 Reads required by an explicitly authorized continuation still apply.
 
-1. Establish the selected live PRE and complete affected consumers. For a generic
-   direct transaction, capture `bin/harness naming list TARGET --kind all --json`
-   and the selected/consumer checks. An exact lane reuses its supplied PRE instead.
+1. Establish the selected live PRE. For an exact lane, start from the packet's
+   named consumers; the dry run resolves additional declarations and callers.
+   Inspect that finite plan before proposing any wider coverage. Do not search
+   source or header trees to prepare a second consumer census. A missing edge
+   stops the row for parent disposition. For a generic direct transaction,
+   capture `bin/harness naming list TARGET --kind all --json` and the
+   selected/consumer checks. An exact lane reuses its supplied PRE instead.
 2. Save a new dry run with full planned PRE capture:
 
    ```sh
@@ -192,6 +196,10 @@ needs a new preview under the owning continuation decision.
    not inside `naming`. `gate.verdict` is `"PASS"` or `"FAIL"`.
    Include every supplied selector, receipt paths, actual check status, commands,
    errors and unresolved gaps. Derive hashes and history from the saved artifacts.
+   Before writing a process claim such as "no search ran", compare it with actual
+   commands already issued. Disclose a prohibited command even if its output was
+   unused; a clean receipt cannot substantiate that negative process claim. If
+   history is unavailable, state the limit instead of asserting absence.
    State applied/unchanged/blocked/verification-only separately. Optional Markdown
    points to the structured report. Leave final count/time measurement and Git to
    the parent.
