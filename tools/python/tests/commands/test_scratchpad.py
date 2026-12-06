@@ -374,12 +374,12 @@ def test_payload_resolves_referenced_psyq_declarations(
         compiler="gcc-2.7.2-psx",
     )
 
-    assert payload.source_code.lstrip().startswith("void drawTexturedFrame(")
+    assert payload.source_code.lstrip().startswith("void renderPanelStrip(")
     assert "typedef struct { short x, y; short w, h; } RECT;" in payload.context
     assert "} POLY_FT4;" in payload.context
     assert "} DR_MODE;" in payload.context
     assert "extern u_short GetClut(int x, int y) ;" in payload.context
     assert "extern void SetDrawMode(DR_MODE *p" in payload.context
     assert "s32 GetGraphType(void);" in payload.context
-    assert "void func_8014E5A0 (u32 ot_index, u32 primitive_size);" in payload.context
+    assert "void appendRenderPrim(u32 ot_index, u32 primitive_size);" in payload.context
     assert "void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2" in payload.context

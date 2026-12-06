@@ -143,6 +143,7 @@ extern u16                  D_801F53F0[];
 u8   func_8019601C(void);
 s32  GetGraphType(void);
 s32  func_8017E3F4(char* buffer, const char* format, ...);
+void appendRenderPrim(u32 ot_index, u32 primitive_size);
 void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 void func_80150224(s32 arg0);
 void func_801A4BC0(s16 x, s16 y, u32 size);
