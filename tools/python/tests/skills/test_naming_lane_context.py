@@ -141,6 +141,65 @@ def test_packet_rejects_claims_outside_repository(tmp_path):
         naming_lane_sections(tmp_path, TARGET, selectors)
 
 
+def test_explicit_canonical_lead_resolves_source_without_reading_its_payload(tmp_path):
+    selectors = fixture(tmp_path)
+    foreign = tmp_path / "config/targets/emi/test/lead/00"
+    foreign.mkdir(parents=True)
+    (foreign / "target.toml").write_text("""id = "emi/test/lead/00"
+source_dir = "src"
+binary = "forbidden.bin"
+splat = "unused.yaml"
+load_address = 2148532224
+sources = ["src/lead.c"]
+""")
+    (foreign / "symbols.txt").write_text("canonicalRole = 0x80100004;\n")
+    (tmp_path / "src/lead.c").write_text(
+        "/* @source 0x80100004 */\nvoid canonicalRole(void) {}\n"
+    )
+    # A directory would fail read_bytes: the lead route must never open it.
+    (tmp_path / "forbidden.bin").mkdir()
+    request = parse_cleanup_request(
+        ("naming-lane", TARGET, selectors[0], "--lead", "emi/test/lead/00@0x80100004"),
+        root=tmp_path,
+    )
+    packet = naming_lane_sections(
+        tmp_path, TARGET, request.arguments, leads=request.leads
+    )
+    data = facts(packet)
+    assert data["canonical_source_leads"][0]["map_names"] == ["canonicalRole"]
+    assert data["canonical_source_leads"][0]["sources"][0]["path"] == "src/lead.c"
+    assert any("void canonicalRole(void)" in section.text for section in packet)
+    assert not data["gaps"]
+
+
+@pytest.mark.parametrize("map_contents", [None, "not a valid map row\n"])
+def test_unavailable_canonical_map_is_a_gap_not_a_packet_failure(
+    tmp_path, map_contents
+):
+    selectors = fixture(tmp_path)
+    foreign = tmp_path / "config/targets/emi/test/lead/00"
+    foreign.mkdir(parents=True)
+    (foreign / "target.toml").write_text(f"""id = "emi/test/lead/00"
+source_dir = "src"
+binary = "forbidden.bin"
+splat = "unused.yaml"
+load_address = {BASE}
+sources = []
+""")
+    if map_contents is not None:
+        (foreign / "symbols.txt").write_text(map_contents)
+    packet = facts(
+        naming_lane_sections(
+            tmp_path, TARGET, selectors, leads=("emi/test/lead/00@0x80100004",)
+        )
+    )
+    assert packet["canonical_source_leads"] == []
+    assert any(
+        "canonical lead map unavailable or invalid" in gap for gap in packet["gaps"]
+    )
+    assert len(packet["selectors"]) == 2
+
+
 def test_missing_payload_is_reported_without_native_or_foreign_fallback(tmp_path):
     selectors = fixture(tmp_path)
     (tmp_path / "own.bin").unlink()

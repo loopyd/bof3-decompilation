@@ -8,6 +8,11 @@ Run once and save the output:
 bin/harness agent context cleanup naming-lane TARGET SELECTOR... > out/naming-context.md
 ```
 
+The parent supplies known canonical siblings as repeated `--lead SELECTOR` inputs.
+They add resolved source/map paths and hashes, not foreign payload bytes or semantic
+approval. If a sibling is mentioned only by name, request its selector; do not search
+the tree to discover its file. The workflow transports these as `namingLeads`.
+
 Use a unique output path per lane. Read the packet once in bounded sections. It
 loads only the naming skill and its lane, style and editing references, then
 supplies selected sources, explicit target ownership, own-byte words, direct

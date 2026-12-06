@@ -1,5 +1,5 @@
 applyMainLookupRecord = 0x8014DD3C;
-callWorkByte4Table37 = 0x801F2C04;
+callWorkHandlerTable = 0x801F2C04;
 initWorkModeTint = 0x801F2C48;
 func_801F2D0C = 0x801F2D0C;
 seedFrontEndSelector = 0x801F2E28;

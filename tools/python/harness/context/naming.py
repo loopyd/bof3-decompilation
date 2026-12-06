@@ -31,8 +31,70 @@ def _pin(root: Path, path: Path) -> dict:
     }
 
 
+def canonical_lead_sections(
+    root: Path, leads: tuple[str, ...]
+) -> tuple[list[ContextSection], list[dict], list[str]]:
+    """Resolve only supplied sibling selectors; never inspect their payloads."""
+    sections = []
+    records = []
+    gaps = []
+    emitted_sources = set()
+    for value in sorted(set(leads)):
+        function = parse_function_id(value)
+        manifest = load_manifest(root, function.target.value)
+        if manifest is None:
+            gaps.append(f"unknown canonical lead target: {function.target}")
+            continue
+        map_path = root / "config/targets" / manifest.id / "symbols.txt"
+        try:
+            symbols = parse_map(map_path.read_text(), source=str(map_path))
+        except (OSError, UnicodeError, ValueError) as error:
+            gaps.append(f"{value}: canonical lead map unavailable or invalid: {error}")
+            continue
+        names = [row.name for row in symbols if row.address == function.address]
+        owners = []
+        marker = re.compile(rf"@source\s+0x0*{function.address:X}\b", re.IGNORECASE)
+        for relative in dict.fromkeys((*manifest.sources, *manifest.support_sources)):
+            path = root / relative
+            if Path(relative).is_absolute() or not path.resolve().is_relative_to(
+                root.resolve()
+            ):
+                raise ValueError(f"canonical lead claim leaves repository: {relative}")
+            if (
+                path.suffix != ".c"
+                or relative == manifest.psyq_source
+                or not path.is_file()
+            ):
+                continue
+            text = path.read_text()
+            if marker.search(text):
+                owners.append(_pin(root, path))
+                if relative not in emitted_sources:
+                    if len(text.encode()) <= _MAX_SOURCE_BYTES:
+                        sections.append(
+                            ContextSection(f"canonical source lead: {relative}", text)
+                        )
+                        emitted_sources.add(relative)
+                    else:
+                        gaps.append(
+                            f"canonical source exceeds context bound: {relative}"
+                        )
+        if len(owners) != 1 or not names:
+            gaps.append(f"{value}: canonical lead needs one source and a map name")
+        records.append(
+            {
+                "selector": str(function),
+                "map_names": names,
+                "map": _pin(root, map_path),
+                "sources": owners,
+                "proof": "source and map lead only; original foreign bytes not read or claimed equal",
+            }
+        )
+    return sections, records, gaps
+
+
 def naming_lane_sections(
-    root: Path, target: str, selectors: tuple[str, ...]
+    root: Path, target: str, selectors: tuple[str, ...], *, leads: tuple[str, ...] = ()
 ) -> list[ContextSection]:
     """Prefill selected identities without compiling, mutating or reading foreign media."""
     manifest = load_manifest(root, target)
@@ -307,6 +369,11 @@ def naming_lane_sections(
     )
     sections.extend(header_context)
     gaps.extend(header_gaps)
+    canonical_context, canonical_leads, canonical_gaps = canonical_lead_sections(
+        root, leads
+    )
+    sections.extend(canonical_context)
+    gaps.extend(canonical_gaps)
     refs = " ".join(str(f) for f in functions)
     facts = {
         "target": target,
@@ -322,6 +389,7 @@ def naming_lane_sections(
         else {"path": manifest.binary, "available": False},
         "source_members": group_members,
         "local_dispatcher_name_leads": local_dispatchers,
+        "canonical_source_leads": canonical_leads,
         "owned_reference_leads": references,
         "shape_pairs": pairs,
         "headers": header_inputs,

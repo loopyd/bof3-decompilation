@@ -84,6 +84,7 @@ class CleanupRequest:
     rows: tuple[str, ...]
     arguments: tuple[str, ...]
     selected_skill: SelectedSkill
+    leads: tuple[str, ...] = ()
 
     def as_dict(self, *, loaded_bytes: int | None = None) -> dict[str, object]:
         """Return the stable structured request rendered for the agent."""
@@ -102,6 +103,7 @@ class CleanupRequest:
             "state": self.state,
             "rows": list(self.rows),
             "arguments": list(self.arguments),
+            "leads": list(self.leads),
             "selected_skill": selected,
         }
 
@@ -199,6 +201,7 @@ def parse_cleanup_request(
     selector: FunctionId | None = None
     state: str | None = None
     rows: tuple[str, ...] = ()
+    leads: tuple[str, ...] = ()
     values: tuple[str, ...]
     if mode in {"symbol", "type"}:
         if len(tokens) != 5 or tokens[3] != "->":
@@ -216,7 +219,26 @@ def parse_cleanup_request(
         target = str(normalize_target_id(tokens[1]))
         if load_manifest(root, target) is None:
             raise ValueError(f"unknown cleanup target: {tokens[1]}")
-        selectors = tuple(_selector(value, target, mode=mode) for value in tokens[2:])
+        selected_tokens = []
+        lead_tokens = []
+        index = 2
+        while index < len(tokens):
+            if tokens[index] == "--lead":
+                if index + 1 == len(tokens):
+                    raise ValueError("--lead requires a target-qualified selector")
+                lead_tokens.append(tokens[index + 1])
+                index += 2
+            else:
+                selected_tokens.append(tokens[index])
+                index += 1
+        if not selected_tokens:
+            raise ValueError("naming-lane requires selected function selectors")
+        selectors = tuple(
+            _selector(value, target, mode=mode) for value in selected_tokens
+        )
+        leads = tuple(str(parse_function_id(value)) for value in lead_tokens)
+        if len(set(leads)) != len(leads):
+            raise ValueError("naming-lane leads must be unique")
         if len({value.address for value in selectors}) != len(selectors):
             raise ValueError("naming-lane selectors must be unique")
         values = tuple(str(value) for value in selectors)
@@ -271,6 +293,7 @@ def parse_cleanup_request(
         rows=rows,
         arguments=values,
         selected_skill=_selected_skill(mode),
+        leads=leads,
     )
 
 
@@ -293,9 +316,13 @@ def _canonical_tokens(cleanup: CleanupRequest) -> tuple[str, ...]:
             cleanup.state or "",
             *cleanup.rows,
         )
+    if cleanup.mode == "naming-lane":
+        lead_tokens = tuple(
+            token for lead in cleanup.leads for token in ("--lead", lead)
+        )
+        return (cleanup.mode, cleanup.target or "", *cleanup.arguments, *lead_tokens)
     if cleanup.mode in {
         "relocate-batch",
-        "naming-lane",
         "macro-opportunity",
         "type-opportunity",
         "naming-opportunity",
@@ -345,7 +372,9 @@ def cleanup_sections(
         from .naming import naming_lane_sections
 
         sections.extend(
-            naming_lane_sections(root, cleanup.target or "", cleanup.arguments)
+            naming_lane_sections(
+                root, cleanup.target or "", cleanup.arguments, leads=cleanup.leads
+            )
         )
     return sections
 

@@ -26,6 +26,13 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"cleanup request tokens or {FUNCTION_ID_HELP}",
     )
     parser.add_argument(
+        "--lead",
+        action="append",
+        default=[],
+        metavar="SELECTOR",
+        help="explicit canonical source lead for cleanup naming-lane; never reads its payload",
+    )
+    parser.add_argument(
         "->",
         "--rename-to",
         dest="rename_to",
@@ -57,6 +64,11 @@ def _validate_arguments(
     args.cleanup = None
     if args.rename_to is not None:
         args.scope.extend(("->", args.rename_to[0]))
+    if args.lead:
+        if args.role != "cleanup" or not args.scope or args.scope[0] != "naming-lane":
+            parser.error("--lead requires cleanup naming-lane")
+        for lead in args.lead:
+            args.scope.extend(("--lead", lead))
     args.target_compatibility = None
     if args.mode == "compatibility" and args.role == "agents":
         if len(args.scope) > 1:
