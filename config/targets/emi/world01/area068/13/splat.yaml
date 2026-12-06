@@ -27,12 +27,12 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte1Table3ff4
+    - callWorkStepTable
     - '@source: src/bof3/world/area06813DispatchTables.c'
   - - 72
     - c
-    - armCountdownTo180State1
-    - '@source: src/bof3/world/armCountdownTo180State1.c'
+    - armCountdownAdvanceState
+    - '@source: src/bof3/world/armCountdownAdvanceState2.c'
     - '@behavior: Overlay step handler at index 0 of the local handler table at 0x801F3FF4 that the local dispatcher dispatchStateByte1Table3ff4World01Area06813 selects from with the work record byte at +1: stores 0xB4 (180) into the record byte at +9, then arms the state byte at +1 with 1, the index of the handler func_801F2C6C in the same table. The scratchpad pointer cell 0x1F800044 is read twice, once per store, and the second store fills the return delay slot. Takes no arguments and returns nothing. Leaf, no frame.'
   - - 108
     - asm
@@ -47,7 +47,7 @@ segments:
     - '@behavior: Overlay state handler, entry 3 of the handler table at 0x801F3FF4 that the local dispatcher dispatchStateByte1Table3ff4World01Area06813 selects from with the work record byte at +1: clears the shared story-progress byte 0x80146865, then arms that state byte of the work record published at the scratchpad pointer cell 0x1F800044 with 1, the index of the handler at 0x801F2C6C. Takes no arguments and returns nothing. Leaf, no frame.'
   - - 420
     - c
-    - dispatchByte1Table4004
+    - callWorkStepTable2
     - '@source: src/bof3/world/area06813DispatchTables.c'
   - - 488
     - asm
@@ -119,8 +119,8 @@ segments:
     - '@behavior: Overlay step handler, entry 0x15 of the local handler table at 0x801F3FF4 and entry 0x11 of the shifted table at 0x801F4004: when the shared pad halfword 0x80145AA8 reads exactly 0x40 it advances this overlay''s own 16-bit counter 0x801F4E04 by one, then always advances the attempt byte 0x801F4E0C by one and branches on the truncated new value. Once that value has reached 0x1C (28) it stores 0x16 (22) into the byte at offset 0x01 of the work record published at the scratchpad pointer cell 0x1F800044, and below 0x1C it stores 0x12 (18). Both arms read that pointer cell through the same base variable, so their byte stores merge into the single store that fills the return delay slot. Leaf, no frame.'
   - - 2764
     - c
-    - countdownStepArmElse11
-    - '@source: src/bof3/world/countdownStepArmElse11.c'
+    - countdownStepAssignState
+    - '@source: src/bof3/world/countdownStepAssignState.c'
     - '@behavior: Counts the overlay gate byte 0x801F4E00 down by one, writes the truncated byte back, then selects the state byte at +1 of the work record at the scratchpad pointer cell 0x1F800044: 0x14 when the countdown reaches zero (and clears the gate byte), 0x10 when the shared pad halfword 0x80145AA8 reads 0x40 while advancing the overlay counter 0x801F4E04 by one and clearing 0x801F4E0C, and 0x11 otherwise. Leaf, no frame.'
   - - 2908
     - c
@@ -138,9 +138,9 @@ segments:
     - stateClearWorkFlags
   - - 3100
     - c
-    - publishModeStatusOr3
-    - '@source: src/bof3/world/publishModeStatusOr3.c'
-    - '@behavior: Selects the halfword indexed by the signed shared mode byte 0x801490C7 from the target-local halfword table at 0x801F4D64 and publishes it into the shared status halfword 0x801490A8, then stores 0x14 into the shared scenario progress byte 0x80146864 when the mode reads 0 and 3 when it reads 1, leaving that byte untouched for any other mode. Leaf, no frame.'
+    - publishModeTableValue
+    - '@source: src/bof3/world/publishModeTableValue.c'
+    - '@behavior: Selects the halfword indexed by the signed shared mode byte 0x801490C7 from the target-local halfword table at 0x801F4D64 and publishes it into the shared halfword 0x801490A8, then stores 0x14 into shared byte 0x80146864 when the mode reads 0 and 3 when it reads 1, leaving that byte untouched for any other mode. Finer destination roles remain unverified in this payload. Leaf, no frame.'
   - - 3180
     - c
     - publishModeStatusClear
@@ -179,7 +179,7 @@ segments:
     - '@behavior: Publishes the third shared work base 0x80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-indexed byte of this payload''s byte table at 0x801F4060 and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 3864
     - c
-    - callWorkByte4Table1
+    - callWorkStepTable3
     - '@source: src/bof3/world/area06813DispatchTables.c'
   - - 3932
     - c
@@ -193,8 +193,8 @@ segments:
     - '@behavior: Phase mover at index 1 of the byte-4 dispatch table at 0x801F4DCC, whose index 0 names the armer at 0x801F3B5C: it reads the work record published through the scratchpad pointer cell 0x1F800044 and tests its phase byte at 0x0A, and if that byte is nonzero adds the signed entry that byte low nibble selects from the local phase table at 0x801F4DD4, whose sixteen bytes repeat -1, 0, 1, 0, scaled by 0x800, to the record word at 0x34, subtracts the same scaled entry from the word at 0x38, stores the phase byte minus one and consumes two units of the halfword at 0x122 of the shared work record published at 0x80146250; if the phase byte reads zero it instead clears the handler byte at 0x04 so the next dispatch of the same table reaches the armer at index 0 again. Leaf, no call, takes no arguments and returns nothing.'
   - - 4140
     - c
-    - callWorkByte4Table2
-    - '@source: src/bof3/world/callWorkByte4Table2.c'
+    - callWorkStepTable4
+    - '@source: src/bof3/world/callWorkStepTable4.c'
     - '@behavior: Overlay step dispatch through the byte-4 handler table at 0x801F4DE4, whose index 0 names the phase armer at 0x801F3C70 and index 1 the phase mover at 0x801F3CB0: reads the work record published at the scratchpad pointer cell 0x1F800044, takes its byte at 0x04 as the table index, scales that byte by four and calls the resulting table entry with no arguments, reaching the handler only through the indexed pointer word. Keeps a 0x18 frame to hold $ra across that call, takes no arguments and returns nothing, so the value left in $v0 comes from that callee. The payload publishes this routine itself as entry 4 of the eight-entry step pointer run at 0x801F4D3C.'
   - - 4208
     - c

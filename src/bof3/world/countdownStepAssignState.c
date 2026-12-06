@@ -11,8 +11,7 @@ extern u8 D_801F4E0C;
  *           Each of the three arms selects the state index stored into the byte
  *           at offset 0x01 of the work record published at the scratchpad
  *           pointer cell 0x1F800044 - the byte the local dispatchers
- *           dispatchStateByte1Table3ff4World01Area06813 and
- *           dispatchStateByte1Table4004World01Area06813 index their handler
+ *           callWorkStepTable and callWorkStepTable2 index their handler
  *           tables with - and re-reads the pointer cell for its own store.
  *           When the countdown reaches zero the gate byte is cleared and 0x14
  *           is stored. Otherwise, while the shared pad halfword D_80145AA8
@@ -37,7 +36,7 @@ extern u8 D_801F4E0C;
  * @match 100.00
  * @residual none
  */
-void countdownStepArmElse11(void) {
+void countdownStepAssignState(void) {
   u8** slots;
   u16 count;
   u8 gate;

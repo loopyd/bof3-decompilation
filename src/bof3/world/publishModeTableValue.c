@@ -8,10 +8,10 @@ extern u8 g_ScenarioProgress;
 /* @source 0x801F381C
  * @behavior Selects the halfword indexed by the signed shared mode byte
  *           D_801490C7 from the target-local halfword table at 0x801F4D64 and
- *           publishes it into the shared status halfword D_801490A8. On the
- *           same mode value it then stores 0x14 into the shared scenario
- *           progress byte g_ScenarioProgress when the mode reads 0 and 3 when
- *           it reads 1, and any other mode leaves that byte untouched. Takes no
+ *           publishes it into the shared halfword D_801490A8. On the same
+ *           mode value it then stores 0x14 into the shared byte named
+ *           g_ScenarioProgress when the mode reads 0 and 3 when it reads 1,
+ *           and any other mode leaves that byte untouched. Takes no
  *           arguments and returns nothing; leaf, no frame.
  *           Constant/variance evidence: the body follows the shape of two exact
  *           siblings, publishModeStatusFromTable539cAndProgress5World01Area06714_801F3E7C
@@ -22,11 +22,14 @@ extern u8 g_ScenarioProgress;
  *           literals -- the table base 0x801F4D64 and the mapped values 0x14
  *           and 3 -- come from these original bytes, and the 80-byte span has
  *           no byte-identical copy in any shipped payload.
+ *           The finer roles of the two shared destination cells are not
+ *           established by this payload. Inherited status/progress vocabulary
+ *           and sibling names are leads, not role proof.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void publishModeStatusOr3(
+void publishModeTableValue(
     void) {
   s32 mode;
 

@@ -92,8 +92,11 @@ refresh request.
 6. Use caller artifact paths, otherwise a new lane-local directory under `out/`.
    Use `row-ADDRESS.preview.json`, `row-ADDRESS.apply.json`, `row-ADDRESS-pre`,
    `check.json`, `gate.stdout.log`, `gate.stderr.log` and `report.json` within it.
-   Exclusive creation resolves output collisions. Hash these known paths directly;
-   use preview `renames`/`edits` as the allocated filename authority.
+   Create that artifact directory before the first receipt command. The CLI opens
+   `--output` exclusively but does not create its parent directory. Keep capture
+   directories absent for `--capture-pre` to create. Exclusive creation resolves
+   output collisions. Hash known paths directly; use preview `renames`/`edits` as
+   the allocated filename authority.
 7. Follow [rename identities](#rename-identities) for each safe row, then run the
    combined [verification](#verify-and-hand-off) once for the lane. Keep the parent
    informed of blockers rather than enlarging the write set.
@@ -171,6 +174,9 @@ needs a new preview under the owning continuation decision.
    The parent performs whole-target comparison and independent review.
 6. Return one JSON object with `lane`, `target`, `naming`, `gate`, `restored:false`
    and `results:[{selector,disposition,name,source_path,source_sha256,evidence}]`.
+   `naming` is exactly one string: `"applied"`, `"no-change"`, `"deferred"` or
+   `"blocked"`. Put counts, status detail and artifact paths in separate fields,
+   not inside `naming`. `gate.verdict` is `"PASS"` or `"FAIL"`.
    Include every supplied selector, receipt paths, actual check status, commands,
    errors and unresolved gaps. Derive hashes and history from the saved artifacts.
    State applied/unchanged/blocked/verification-only separately. Optional Markdown
