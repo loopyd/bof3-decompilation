@@ -37,8 +37,10 @@ bytes, callers/consumers and same-target exact siblings. Every new semantic name
 the schema in `references/naming-style.md`: at most four lowercase-initial tokens, a leading
 category word, no target token and no address. An unevidenced role keeps its raw
 `func_<ADDRESS>`/`D_<ADDRESS>` placeholder, and `no-change` is a valid outcome — never invent
-a name to fill the stage. Prefer `bin/harness naming rename TARGET OLD NEW` and read its dry
-run before `--apply`.
+a name to fill the stage. Save `bin/harness naming rename TARGET OLD NEW --json` to a
+unique file and inspect the complete output. Apply with `--apply --preview FILE` using
+that saved dry run. A changed name needs a new preview. Report commands from actual
+receipts, not from intended final names; keep superseded previews distinct.
 
 Apply a justified rename across the whole owned surface together: identifier, filename,
 Splat label, `symbols.txt` row, target-private header declaration when one exists, and

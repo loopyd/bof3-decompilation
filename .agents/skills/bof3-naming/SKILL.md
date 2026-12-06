@@ -18,8 +18,9 @@ Resolve the explicit target and authorized scope. Read the
    word, no target token and no address. Raw names and lexical references are
    leads; an unresolved role keeps its raw `func_`/`D_` placeholder.
 3. For authorized edits, follow [direct editing](references/direct-editing.md).
-   Prefer `bin/harness naming rename TARGET OLD NEW` and read its dry run before
-   `--apply`; it rewrites the owned surface together and proves the measurement.
+   Save and inspect `bin/harness naming rename TARGET OLD NEW --json`, then use
+   `--apply --preview FILE` with that exact dry run. It rewrites the owned surface
+   together and proves the measurement.
    Argument/local edits also use [source identifiers](references/source-identifiers.md);
    path changes use [source relocation](references/source-relocation.md).
    Retained-lift cosmetics use [byte-safe cosmetics](references/byte-safe-cosmetics.md).

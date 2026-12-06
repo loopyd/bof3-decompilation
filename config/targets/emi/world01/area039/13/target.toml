@@ -19,14 +19,14 @@ sources = [
 ]
 support_sources = [
     "src/bof3/world/stateSelectPartyContext.c",
-    "src/bof3/world/statePresetHalfwordStatus.c",
+    "src/bof3/world/statePresetCounterStatus.c",
     "src/bof3/world/stateCounterReset.c",
     "src/bof3/world/noopHandler24.c",
     "src/bof3/world/noopHandler13.c",
-    "src/bof3/world/callHelperWithByte.c",
+    "src/bof3/world/callSharedArgument.c",
     "src/bof3/world/raiseWorldFlag8.c",
     "src/bof3/world/stateArmWorkPhase40.c",
-    "src/bof3/world/callWorkByte4Table4.c",
+    "src/bof3/world/callWorkHandlerTable.c",
     "src/bof3/support/area039_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area039_13_psyq.c"

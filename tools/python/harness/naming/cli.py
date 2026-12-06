@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -42,6 +43,53 @@ def read_plan(argument: str) -> list[dict]:
             raise SystemExit(f"{path}:{number}: expected TARGET<TAB>OLD<TAB>NEW")
         rows.append({"target": parts[0], "old": parts[1], "new": parts[2]})
     return rows
+
+
+def require_preview(args: argparse.Namespace, current: dict) -> dict:
+    """Bind an apply to the saved dry run's identities and planned write paths."""
+    path = getattr(args, "preview", None)
+    if path is None:
+        raise SystemExit(
+            "--apply requires --preview FILE from the reviewed JSON dry run"
+        )
+    try:
+        raw = Path(path).read_bytes()
+        saved = json.loads(raw)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"cannot read naming preview {path}: {error}") from error
+    if not isinstance(saved, dict) or not saved.get("passed") or saved.get("applied"):
+        raise SystemExit("naming preview must be a successful, unapplied dry run")
+    if not current.get("passed") or saved.get("refusals") or current.get("refusals"):
+        raise SystemExit("naming preview or current plan is refused; nothing applied")
+    if preview_identity(saved) != preview_identity(current):
+        raise SystemExit(
+            "naming preview does not match the current rename plan; nothing applied"
+        )
+    return {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def preview_identity(report: dict) -> dict:
+    """Compare plan fields, excluding measurements and application status."""
+    fields = (
+        "operation",
+        "action",
+        "scope",
+        "address",
+        "source",
+        "new",
+        "edits",
+        "renames",
+        "foreign",
+        "refused_foreign",
+        "inserts",
+        "refusals",
+        "shared_with",
+    )
+    identity = {key: report[key] for key in fields if key in report}
+    for key in ("members", "records"):
+        if key in report:
+            identity[key] = [preview_identity(row) for row in report[key]]
+    return identity
 
 
 def check_in_parallel(root, targets: list[str], jobs: int) -> list[dict]:
@@ -102,13 +150,15 @@ def all_targets(root) -> list[str]:
 
 
 def run(args: argparse.Namespace) -> int:
+    if getattr(args, "preview", None) and not getattr(args, "apply", False):
+        raise SystemExit("--preview is only valid with --apply")
     if args.action == "batch":
         rows = read_plan(args.plan)
-        result = (
-            apply_rows(args.root, rows, jobs=args.jobs)
-            if args.apply
-            else plan_batch(args.root, rows)
-        )
+        result = plan_batch(args.root, rows)
+        if args.apply:
+            preview = require_preview(args, result)
+            result = apply_rows(args.root, rows, jobs=args.jobs)
+            result["preview"] = preview
         if args.json:
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if result["passed"] else 1
@@ -155,17 +205,19 @@ def run(args: argparse.Namespace) -> int:
         if any(value is not None and value <= 0 for value in bound.values()):
             raise SystemExit("--max-files and --max-targets must be positive")
         if args.with_target:
-            result = (
-                apply_group(args.root, args.new, selections, **bound)
-                if args.apply
-                else plan_group(args.root, args.new, selections, **bound)
-            )
+            result = plan_group(args.root, args.new, selections, **bound)
+            if args.apply:
+                preview = require_preview(args, result)
+                result = apply_group(args.root, args.new, selections, **bound)
+                result["preview"] = preview
         else:
-            result = (
-                apply_report(args.root, args.target, args.old, args.new, **bound)
-                if args.apply
-                else plan_report(args.root, args.target, args.old, args.new, **bound)
-            )
+            result = plan_report(args.root, args.target, args.old, args.new, **bound)
+            if args.apply:
+                preview = require_preview(args, result)
+                result = apply_report(
+                    args.root, args.target, args.old, args.new, **bound
+                )
+                result["preview"] = preview
     elif args.action == "check" and (args.all or args.targets_file):
         targets = (
             all_targets(args.root) if args.all else read_targets(args.targets_file)
@@ -266,6 +318,12 @@ def build_parser() -> argparse.ArgumentParser:
     batch.add_argument("--jobs", type=int, default=4)
     batch.add_argument("--json", action="store_true")
     batch.add_argument("--apply", action="store_true")
+    batch.add_argument(
+        "--preview",
+        type=Path,
+        metavar="FILE",
+        help="reviewed JSON dry run required by --apply",
+    )
     batch.set_defaults(handler=run)
     for name in ("list", "check", "rename"):
         action = actions.add_parser(name)
@@ -315,6 +373,12 @@ def build_parser() -> argparse.ArgumentParser:
                 help="another target that must carry the same spelling, with its own old name",
             )
             action.add_argument("--apply", action="store_true")
+            action.add_argument(
+                "--preview",
+                type=Path,
+                metavar="FILE",
+                help="reviewed JSON dry run required by --apply",
+            )
             action.add_argument(
                 "--max-files",
                 type=int,

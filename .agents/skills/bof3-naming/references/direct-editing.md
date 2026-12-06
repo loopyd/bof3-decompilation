@@ -42,9 +42,11 @@ fixing the cause. Recheck affected gates and report unresolved recovery.
 ## Rename transaction
 
 A spelling-only rename of an already-authored row uses the harness transaction
-instead of hand edits: `bin/harness naming rename TARGET OLD NEW` plans, and
-`--apply` writes. The skill still supplies both spellings and their evidence; the
-transaction applies no semantic choice.
+instead of hand edits. Save `bin/harness naming rename TARGET OLD NEW --json`
+to a unique preview file, inspect it, then pass that file with
+`--apply --preview FILE`. Apply refuses a different identity or planned edit set.
+Changing the proposed name requires a new preview before any write. The transaction
+checks plan agreement, not whether a person or agent reviewed the evidence.
 
 The dry run is mandatory input: it lists the filename, identifier, target-owned
 callers and declarations, Splat label and `@source`, symbol row, target claim and
@@ -64,7 +66,10 @@ reference without residency evidence is refused as `foreign-ownership`; a confli
 foreign map is refused as `foreign-conflict`. Keep the raw reference when ownership
 is unresolved.
 
-Inspect `foreign`, `inserts` and the complete `edits` list in the dry run.
+Inspect `foreign`, `refused_foreign`, `refusals`, `inserts`, `renames` and the
+complete `edits` list in the saved dry run. Build command history from the actual
+commands and receipts, never from the final intended names. Preserve failed and
+superseded previews under distinct paths; do not relabel them as executed plans.
 `refused_foreign` lists blocked consumers separately; those paths are not planned
 edits. A foreign target with its own Splat boundary must join an explicit rename
 group so its label cannot be left behind. Widening

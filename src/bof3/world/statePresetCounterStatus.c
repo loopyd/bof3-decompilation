@@ -16,7 +16,7 @@ extern u8 D_80149333;
  * @match 100.00
  * @residual none
  */
-void statePresetHalfwordStatus(void) {
+void statePresetCounterStatus(void) {
   D_8014932C = -0x100;
   D_80149333 = 0x02;
 }

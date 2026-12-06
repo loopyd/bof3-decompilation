@@ -27,8 +27,8 @@ segments:
   subsegments:
   - - 4
     - c
-    - callWorkByte4Table4
-    - '@source: src/bof3/world/callWorkByte4Table4.c'
+    - callWorkHandlerTable
+    - '@source: src/bof3/world/callWorkHandlerTable.c'
     - '@behavior: Overlay step dispatch: reads the handler byte at +4 of the work record published at the scratchpad pointer cell 0x1F800044, scales it by four and calls that entry of the local handler table at 0x801F4C10, whose two entries are the routines at 0x801F2C48 and 0x801F2C88. Takes no arguments, returns nothing and builds a 0x18-byte frame only to keep the return address across the call.'
   - - 72
     - c
@@ -42,8 +42,8 @@ segments:
     - '@behavior: Overlay step handler, entry 1 of the local handler table at 0x801F4C10 that the dispatcher at 0x801F2C04 reaches with the work record byte at +0x04. It loads the work record published at the scratchpad pointer cell 0x1F800044 and, while its phase byte at +0x0A is nonzero, moves the record words at +0x34 and +0x38 apart by the signed phase-table entry at 0x801F4C18 selected by the phase nibble and scaled by 0x800, decrements the phase byte and lowers the unsigned halfword at +0x7E of the record published at 0x80146884 by 2. Once the phase byte reads zero it clears the handler byte at +0x04 instead, which reselects entry 0 at 0x801F2C48. Takes no arguments, returns nothing and builds no frame.'
   - - 280
     - c
-    - statePresetHalfwordStatus
-    - '@source: src/bof3/world/statePresetHalfwordStatus.c'
+    - statePresetCounterStatus
+    - '@source: src/bof3/world/statePresetCounterStatus.c'
     - '@behavior: stores the signed halfword -0x100 (0xFF00) into 0x8014932C and then the constant 0x02 into the byte at 0x80149333.'
   - - 312
     - c
@@ -76,7 +76,7 @@ segments:
     - noopHandler2
   - - 668
     - c
-    - callHelperWithByte
+    - callSharedArgument
   - - 708
     - c
     - queueFrontendCueA3

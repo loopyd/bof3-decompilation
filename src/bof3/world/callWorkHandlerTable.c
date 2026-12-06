@@ -32,5 +32,5 @@ extern void (*workByte4Handlers[])(void);
  * @residual none
  */
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4,
-                      callWorkByte4Table4,
+                      callWorkHandlerTable,
                       workByte4Handlers);

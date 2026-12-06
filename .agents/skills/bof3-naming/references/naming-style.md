@@ -107,13 +107,15 @@ few minutes, and `--summary` prints only the targets that have findings.
 
 ## Applying many rows at once
 
-`bin/harness naming batch --plan ROWS [--apply]` applies a plan file, one row per line
+`bin/harness naming batch --plan ROWS --json` previews a plan file, one row per line
 as `TARGET<TAB>OLD<TAB>NEW` (or a JSON list of `{target, old, new}` rows, where a row
 may instead carry `new` and a `members` list to share one spelling across targets). It
 loads the manifest tree once and compiles each pass in parallel, so a lane of forty
 rows costs a fraction of forty separate `rename` calls. Each row is still its own
 transaction: a row that loses its unit to an earlier row is re-resolved once, and the
-summary counts refusals by code.
+summary counts refusals by code. Save and review the JSON output, then add
+`--apply --preview FILE` with that saved output. A changed row or edit plan requires
+a new preview.
 
 ## Migration draft rule
 

@@ -13,6 +13,6 @@ void func_80161D20(s32 arg0);
  * @match 100.00
  * @residual none
  */
-void callHelperWithByte(void) {
+void callSharedArgument(void) {
   func_80161D20(D_80145029);
 }
