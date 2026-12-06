@@ -3,7 +3,7 @@
 /* State-2 tail this step runs: it writes 3 to work state byte 0x02 when the
  * shared mode byte 0x801454F2 reads 2 and then draws halfword 0x2E. */
 extern void
-stateHalfword2eMode2(void); /* @source 0x801F34EC */
+stateModeGateDraw(void); /* @source 0x801F34EC */
 
 /* @source 0x801F3490
  * @behavior Advances the work halfword at offset 0x2E of the record published
@@ -22,7 +22,7 @@ stateHalfword2eMode2(void); /* @source 0x801F34EC */
  * @match 100.00
  * @residual none
  */
-void stateAdvanceHalfword2e(
+void stateGrowArmDraw(
     void) {
   u8* cursor;
   s16* half;
@@ -33,5 +33,5 @@ void stateAdvanceHalfword2e(
   if (*half >= 0x10) {
     cursor[2]++;
   }
-  stateHalfword2eMode2();
+  stateModeGateDraw();
 }

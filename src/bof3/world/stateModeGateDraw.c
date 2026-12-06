@@ -27,7 +27,7 @@ void func_801F3A34(s16 arg0, s16 arg1);
  * @match 100.00
  * @residual none
  */
-void stateHalfword2eMode2(
+void stateModeGateDraw(
     void) {
   u8* record;
 

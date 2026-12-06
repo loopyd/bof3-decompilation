@@ -34,7 +34,7 @@ void func_8014D4E0(void);
  * @match 100.00
  * @residual none
  */
-void stateSeedHalfwordsByte9(
+void stateAdvanceRampExpiry(
     void) {
   Area03313WorkRecord* work;
   Area03313WorkRecord* state;

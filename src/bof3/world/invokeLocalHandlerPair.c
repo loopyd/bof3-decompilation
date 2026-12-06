@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F33FC(void);
+void dispatchStateStep(void);
 void func_801F35C0(void);
 
 /* @source 0x801F33D4
@@ -10,6 +10,6 @@ void func_801F35C0(void);
  * @residual none
  */
 void invokeLocalHandlerPair(void) {
-  func_801F33FC();
+  dispatchStateStep();
   func_801F35C0();
 }

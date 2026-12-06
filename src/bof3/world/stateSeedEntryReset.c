@@ -33,7 +33,7 @@ void func_8014D4E0(void);
  * @match 100.00
  * @residual none
  */
-void stateSeedHalfwordsMode5(
+void stateSeedEntryReset(
     void) {
   u8* record;
 

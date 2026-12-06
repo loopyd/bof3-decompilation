@@ -15,7 +15,7 @@ sources = [
     "src/bof3/world/stateFacingStepResource.c",
     "src/bof3/world/stateStatusResetGate4.c",
     "src/bof3/world/stateArmGatedRecord2.c",
-    "src/bof3/world/stateAdvanceHalfwordReset.c",
+    "src/bof3/world/stateGrowResetDraw.c",
     "src/bof3/world/stateSetGatedDraw.c",
     "src/bof3/world/initializeWorkCycle2.c",
 ]
@@ -27,12 +27,12 @@ support_sources = [
     "src/bof3/world/callSharedRoutinePair4.c",
     "src/bof3/world/invokeLocalHandlerPair.c",
     "src/bof3/world/stateArmGatedDraw2.c",
-    "src/bof3/world/stateHalfword2eMode2.c",
+    "src/bof3/world/stateModeGateDraw.c",
     "src/bof3/world/stateDecrementDraw2e.c",
-    "src/bof3/world/stateAdvanceHalfword2e.c",
-    "src/bof3/world/stateDecrementHalfword30.c",
-    "src/bof3/world/stateSeedHalfwordsByte9.c",
-    "src/bof3/world/stateSeedHalfwordsMode5.c",
+    "src/bof3/world/stateGrowArmDraw.c",
+    "src/bof3/world/stateShrinkGateDraw.c",
+    "src/bof3/world/stateAdvanceRampExpiry.c",
+    "src/bof3/world/stateSeedEntryReset.c",
     "src/bof3/support/area033_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area033_13_psyq.c"
