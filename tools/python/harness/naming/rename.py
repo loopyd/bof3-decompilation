@@ -1608,20 +1608,35 @@ def _payload(
 ) -> dict:
     residual = []
     unreadable = []
+    spelling_files = []
     if applied:
         moved = dict(plan.renames)
-        for before in plan.files:
+        for before in sorted(set(plan.files)):
             path = moved.get(before, before)
+            relative = path.relative_to(root).as_posix()
             try:
-                if _boundary(plan.old).search(path.read_text(encoding="utf-8")):
-                    residual.append(path.relative_to(root).as_posix())
-            except (OSError, UnicodeError) as error:
-                unreadable.append(
-                    {"file": path.relative_to(root).as_posix(), "error": str(error)}
+                remaining = bool(
+                    _boundary(plan.old).search(path.read_text(encoding="utf-8"))
                 )
+                spelling_files.append(
+                    {
+                        "file": relative,
+                        "checked": True,
+                        "old_spelling_remaining": remaining,
+                    }
+                )
+                if remaining:
+                    residual.append(relative)
+            except (OSError, UnicodeError) as error:
+                spelling_files.append(
+                    {"file": relative, "checked": False, "old_spelling_remaining": None}
+                )
+                unreadable.append({"file": relative, "error": str(error)})
     return {
         "owned_spelling_check": {
             "scope": "planned edit paths only; not a repository-wide absence claim",
+            "old_name": plan.old,
+            "files": spelling_files,
             "old_spelling_remaining": sorted(residual),
             "unreadable": unreadable,
             "checked": applied and not unreadable,

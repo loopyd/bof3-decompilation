@@ -15,13 +15,13 @@ sources = [
     "src/bof3/world/stateFramesComplementShade.c",
 ]
 support_sources = [
-    "src/bof3/world/dispatchByte1Table818c.c",
+    "src/bof3/world/callWorkStepTable.c",
     "src/bof3/world/claimRecordSeedPosition.c",
     "src/bof3/world/stateFlagsNoHandled.c",
     "src/bof3/world/queryFreeWorkSlot.c",
-    "src/bof3/world/incrementWorkByte2.c",
-    "src/bof3/world/callWorkByte2Table8.c",
-    "src/bof3/world/dispatchByte2Table81b4.c",
+    "src/bof3/world/stateAdvanceStep.c",
+    "src/bof3/world/callWorkStepTable26.c",
+    "src/bof3/world/callWorkStepTable32.c",
     "src/bof3/world/mathKeepGreenUnscaled.c",
     "src/bof3/support/area049_13_psyq.c",
     "src/bof3/world/stepVelocityDecayDown.c",

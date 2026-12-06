@@ -27,14 +27,14 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte1Table818c
-    - '@source: src/bof3/world/dispatchByte1Table818c.c'
+    - callWorkStepTable
+    - '@source: src/bof3/world/callWorkStepTable.c'
     - '@behavior: Overlay step dispatch: reads byte +1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls the handler at that index of the overlay''s unchecked handler table based at 0x8011818C (thirteen in-image pointers, func_80117048 through stateFramesComplementShade). Takes no arguments and returns nothing.'
   - - 72
     - c
     - bootCoordinateTripleRecords
     - '@source: src/bof3/world/bootCoordinateTripleRecords.c'
-    - '@behavior: Boot handler of this overlay: word 0 of the thirteen in-image handler pointers the textbin row D_8011818C places, selected by dispatchByte1Table818c while byte 1 of the work object published at the scratchpad pointer cell 0x1F800044 still reads 0. It stores the spawn coordinate triple into that object - its word at 0x38 takes 0x548000, its word at 0x34 takes 0x0B8000 and its word at 0x3C takes 0x01000000, the three words func_801172D0 and claimRecordSeedPosition copy into the position triple at 0x04/0x08/0x0C of every 0x28-byte work record, and that the step handlers add their velocity words to. It then calls func_801172D0, which republishes the 0x800E4800 work table in workRecordCursor and rewrites all sixteen of its records from this object, seeding each rand() velocity pair at 0x14/0x18, its claim byte at 0 to 1 and its step byte at 1 to 0. Finally it re-reads the pointer cell and increments the object byte at 1 by one, so the state 1 handler stateFlagsNoHandled runs from the next frame on. The three word stores are scheduled as 0x38, 0x34, 0x3C with the last in the call delay slot; the 0x18-byte frame only keeps $ra at 0x10 across the single call. Takes no arguments and returns nothing.'
+    - '@behavior: Boot handler of this overlay: word 0 of the thirteen in-image handler pointers the textbin row D_8011818C places, selected by callWorkStepTable while byte 1 of the work object published at the scratchpad pointer cell 0x1F800044 still reads 0. It stores the spawn coordinate triple into that object - its word at 0x38 takes 0x548000, its word at 0x34 takes 0x0B8000 and its word at 0x3C takes 0x01000000, the three words func_801172D0 and claimRecordSeedPosition copy into the position triple at 0x04/0x08/0x0C of every 0x28-byte work record, and that the step handlers add their velocity words to. It then calls func_801172D0, which republishes the 0x800E4800 work table in workRecordCursor and rewrites all sixteen of its records from this object, seeding each rand() velocity pair at 0x14/0x18, its claim byte at 0 to 1 and its step byte at 1 to 0. Finally it re-reads the pointer cell and increments the object byte at 1 by one, so the state 1 handler stateFlagsNoHandled runs from the next frame on. The three word stores are scheduled as 0x38, 0x34, 0x3C with the last in the call delay slot; the 0x18-byte frame only keeps $ra at 0x10 across the single call. Takes no arguments and returns nothing.'
   - - 164
     - c
     - stateFlagsNoHandled
@@ -53,7 +53,7 @@ segments:
     - c
     - stepDoubledVelocityDown
     - '@source: src/bof3/world/stepDoubledVelocityDown.c'
-    - '@behavior: Step handler 2 of this overlay 13-entry in-image handler run: word 2 of the pointer row D_8011818C at 0x80118194, reached through dispatchByte1Table818c when the published work record byte at offset 1 reads 2. Reads the record in workRecordCursor once, adds twice its word at 0x14 to its word at 0x04 and twice its word at 0x18 to its word at 0x08 (the position pair moved by the random angle-step velocity pair), adds 0x80 to the record halfword at 0x24 in the branch delay slot of its own test, and counts byte 0x02 down by one. When that countdown reaches zero it stores 0x40 back into byte 0x02 and increments the record handler index byte at offset 1, each through its own re-load of the pointer cell. Takes no arguments, makes no call, returns nothing, and its 0x88 bytes are a leaf whose only return path is the trailing jr $ra.'
+    - '@behavior: Step handler 2 of this overlay 13-entry in-image handler run: word 2 of the pointer row D_8011818C at 0x80118194, reached through callWorkStepTable when the published work record byte at offset 1 reads 2. Reads the record in workRecordCursor once, adds twice its word at 0x14 to its word at 0x04 and twice its word at 0x18 to its word at 0x08 (the position pair moved by the random angle-step velocity pair), adds 0x80 to the record halfword at 0x24 in the branch delay slot of its own test, and counts byte 0x02 down by one. When that countdown reaches zero it stores 0x40 back into byte 0x02 and increments the record handler index byte at offset 1, each through its own re-load of the pointer cell. Takes no arguments, makes no call, returns nothing, and its 0x88 bytes are a leaf whose only return path is the trailing jr $ra.'
   - - 1436
     - c
     - stepVelocityDecayDown
@@ -99,14 +99,14 @@ segments:
     - stateRunRecordPass
   - - 2608
     - c
-    - callWorkByte2Table8
-    - '@source: src/bof3/world/callWorkByte2Table8.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/world/callWorkStepTable26.c'
     - '@behavior: Overlay step dispatch on work-record byte 2: reads the work-record pointer published at scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching unchecked entry of this overlay''s handler table based at 0x801181AC, the interior word 8 of the thirteen-pointer run the Splat textbin row D_8011818C places (reachable entries mathRedBlueHalf through stateFramesComplementShade). The pointer-cell load precedes frame creation, the 0x18-byte frame only keeps $ra at 0x10 across the indirect call, and the slot after the index byte and the slot after the table load stay nops. Takes no arguments and returns nothing.'
   - - 2676
     - c
     - mathRedBlueHalf
     - '@source: src/bof3/world/mathRedBlueHalf.c'
-    - '@behavior: Step handler 0 of the thirteen in-image pointers the Splat textbin row D_8011818C places: word 8 at 0x801181AC, the base callWorkByte2Table8 indexes from the published work record''s byte at offset 2, so this is the handler the overlay runs while that byte still reads 0. It probes flag 0x3E of the shared flag bank 0x80144ED0 through the resident tester func_8015B5D4 and, when the flag reports set, scales the shared palette row''s red and blue channels to half through mathKeepGreenUnscaled with the factor 0x40, half the 0x80 unity scale, carrying green unscaled, and then resets the scratchpad work object through the shared func_80196070 (clearWorkFlags in emi/etc/game/00), which zeroes work-object bytes 0x00-0x04 and so returns the overlay to work state 0. Every frame, taken or not, it then re-reads the pointer cell 0x1F800044 and increments the record''s byte at offset 2, the byte callWorkByte2Table8 scales by four, so the overlay moves on to entry 1 (func_80117ACC) from the next frame on. The flag-bank address is materialized before the frame is created, the 0x18-byte frame only keeps $ra at 0x10 across the three calls, the slot after the probe''s test stays a nop, and the slots after the pointer-cell load and after the record byte load stay nops. Takes no arguments and returns nothing.'
+    - '@behavior: Step handler 0 of the thirteen in-image pointers the Splat textbin row D_8011818C places: word 8 at 0x801181AC, the base callWorkStepTable2 indexes from the published work record''s byte at offset 2, so this is the handler the overlay runs while that byte still reads 0. It probes flag 0x3E of the shared flag bank 0x80144ED0 through the resident tester func_8015B5D4 and, when the flag reports set, scales the shared palette row''s red and blue channels to half through mathKeepGreenUnscaled with the factor 0x40, half the 0x80 unity scale, carrying green unscaled, and then resets the scratchpad work object through the shared func_80196070 (clearWorkFlags in emi/etc/game/00), which zeroes work-object bytes 0x00-0x04 and so returns the overlay to work state 0. Every frame, taken or not, it then re-reads the pointer cell 0x1F800044 and increments the record''s byte at offset 2, the byte callWorkStepTable2 scales by four, so the overlay moves on to entry 1 (func_80117ACC) from the next frame on. The flag-bank address is materialized before the frame is created, the 0x18-byte frame only keeps $ra at 0x10 across the three calls, the slot after the probe''s test stays a nop, and the slots after the pointer-cell load and after the record byte load stay nops. Takes no arguments and returns nothing.'
   - - 2764
     - asm
     - func_80117ACC
@@ -117,12 +117,12 @@ segments:
     - '@behavior: Overlay palette-row helper: walks the sixteen halfwords of the palette row at 0x80033F40 and writes the scaled row to 0x80037F40, the same 0x4000 separation the palette-block scaler scalePaletteBlocksWorld04Area19813_801F2D28 carries between the palette blocks at 0x80034000 and 0x80038000. One pointer walks the destination row and each source halfword is read 0x2000 elements (0x4000 bytes) below it. Every halfword is split into its three 5-bit fields; the low field (red) and the bits 10-14 field (blue) are multiplied by the signed caller factor and divided by 0x80, so 0x80 is the unity scale, while the bits 5-9 field (green) is carried through unscaled. The products are signed, so mult plus bgez/addiu 0x7F/sra 7 is truncating signed division rather than a plain shift. The three fields are packed back under bit 15 of the same source halfword, and that halfword is masked with 0xFFFF once for the two shifted extracts. The loop counter is compared signed (slti 0x10, sixteen entries) and the destination pointer advances in that branch delay slot. After the row it stores 1 into the shared palette-stage byte at 0x80145988. Leaf: no frame, jr $ra plus nop; takes the factor as its only argument and returns nothing.'
   - - 3060
     - c
-    - dispatchByte2Table81b4
-    - '@source: src/bof3/world/dispatchByte2Table81b4.c'
+    - callWorkStepTable3
+    - '@source: src/bof3/world/callWorkStepTable32.c'
     - '@behavior: Overlay step dispatch on work-record byte 2: reads the work-record pointer published at scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching unchecked entry of this overlay''s handler table based at 0x801181B4, the interior word 10 of the thirteen-pointer run the Splat textbin row D_8011818C places (reachable entries func_80117C38 through stateFramesComplementShade). The pointer-cell load precedes frame creation, the 0x18-byte frame only keeps $ra at 0x10 across the indirect call, and the slot after the index byte and the slot after the table load stay nops. Takes no arguments and returns nothing.'
   - - 3128
     - c
-    - incrementWorkByte2
+    - stateAdvanceStep
   - - 3160
     - asm
     - func_80117C58

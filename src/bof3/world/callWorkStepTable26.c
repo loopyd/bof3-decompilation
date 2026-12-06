@@ -2,17 +2,17 @@
 
 /* This overlay's handler pointer run starts at 0x8011818C and holds thirteen
  * in-image code pointers, 0x8011818C through 0x801181BC. This dispatcher indexes
- * it from 0x801181B4, so the base is entry 10 and the three reachable entries are
- * func_80117C38, func_80117C58 and stateFramesComplementShade, the last word of the run. The
- * Splat `textbin` row D_8011818C places the words, so the table is only
- * referenced here. */
-extern void (*D_801181B4[])(void); /* @source 0x801181B4 @kind data */
+ * it from 0x801181AC, so the base is entry 8 and the five reachable entries are
+ * mathRedBlueHalf, func_80117ACC, func_80117C38, func_80117C58 and stateFramesComplementShade,
+ * the last word of the run. The Splat `textbin` row D_8011818C places the words,
+ * so the table is only referenced here. */
+extern void (*D_801181AC[])(void); /* @source 0x801181AC @kind data */
 
-/* @source 0x80117BF4
+/* @source 0x80117A30
  * @behavior Overlay step dispatch on work-record byte 2: loads the work-record
  * pointer published at the scratchpad pointer cell 0x1F800044, takes that
  * record's unsigned byte at offset 2, scales it by four and calls the matching
- * entry of this overlay's handler table based at 0x801181B4 with no arguments,
+ * entry of this overlay's handler table based at 0x801181AC with no arguments,
  * discarding any result. The original does not bound the index before the
  * scaled load. It reads no other state and writes none; the pointer-cell load
  * precedes frame creation, the 0x18-byte frame only keeps $ra at 0x10 across
@@ -22,4 +22,4 @@ extern void (*D_801181B4[])(void); /* @source 0x801181B4 @kind data */
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2Table81b4, D_801181B4);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable2, D_801181AC);

@@ -74,9 +74,12 @@ apply validates those copies and live inputs before mutation. Do not write a
 replacement stat/copy script or add mode fields to the receipt. Inspect the returned preview hash and `owned_spelling_check`. That result checks
 old spellings only in the planned edit paths; it is not a whole-repository absence
 claim. If `checked` is false or `unreadable` is nonempty, preserve the receipt and
-ask the parent to resolve the missing coverage before acceptance. Use the dry run's ownership fields and this bounded result for closure.
-If further caller coverage is uncertain, ask the parent instead of running a
-residual grep over config, source or include trees. A changed
+ask the parent to resolve the missing coverage before acceptance. Use the dry run's ownership fields and this bounded result for closure. Its
+`files` rows explicitly include the planned map, Splat, manifest and source paths;
+do not run another scan merely to verify those config rows. The recursive-search
+restriction applies inside the target directory too. Do not use `grep -r` on a
+target path as a second residual gate. If a required path is missing from the
+receipt or caller coverage is uncertain, ask the parent instead of scanning. A changed
 name or edit plan needs a fresh preview. Stop on a refusal or out-of-scope path;
 do not try another spelling, widen ownership or continue a batch past failure.
 Save each command's stdout and stderr separately under unique lane paths.

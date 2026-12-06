@@ -6,6 +6,6 @@
  * @match 100.00
  * @residual none
  */
-void incrementWorkByte2(void) {
+void stateAdvanceStep(void) {
   SPAD_PTR_SLOT(u8, 0x44)[2]++;
 }
