@@ -18,7 +18,7 @@
  *           calls it at 0x801F30A4, skips the rest of that pass when the result
  *           is zero and otherwise stores 1 into byte 0x15 of the returned
  *           record, so the byte this scan tests is that caller's occupancy flag.
- *           The adjacent stateWorkTableByte15
+ *           The adjacent stateRecordsClearActive
  *           zeroes byte 0x15 of the same 0x10 records of the same 0x18-byte
  *           stride, releasing the block this scan fills.
  *
@@ -38,7 +38,7 @@
  * @match 100.00
  * @residual none
  */
-u8* queryFreeRecordByte15(void) {
+u8* queryFreeWorkRecord(void) {
   u8* record;
   u8 count;
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import io
+import json
 import re
 import subprocess
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, resolve_function_selector, run_main
 from harness.common.process import ProcessCleanupError
-from harness.domain.ids import normalize_target_id
+from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.io import repo_layout
 
 USAGE = "usage: bin/harness lift gate TARGET@0xADDRESS [TARGET]\n       bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]"
@@ -210,17 +211,75 @@ def _metadata_findings(source: Path, address: int, payload: dict) -> tuple[str, 
     return f"metadata: @status {declared_status} @match {match_text} agrees\n", 0
 
 
+def naming_check_selectors(path: Path, target: str | None) -> tuple[str, list[str]]:
+    """Read complete affected function membership from a saved naming check."""
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(report, dict):
+        raise ValueError("gate requires a naming check object")
+    scope = report.get("scope")
+    if not isinstance(scope, dict) or not isinstance(scope.get("target"), str):
+        raise ValueError("naming check requires scope.target")
+    owner = normalize_target_id(scope["target"]).value
+    if (
+        report.get("operation") != "naming"
+        or report.get("action") != "check"
+        or report.get("incomplete") is not False
+        or report.get("truncated") is not False
+    ):
+        raise ValueError("gate requires a complete, untruncated naming check")
+    if target is not None and normalize_target_id(target).value != owner:
+        raise ValueError("naming check target does not match --target")
+    selectors = []
+    addresses = set()
+    records = report.get("records")
+    selected_rows = scope.get("selectors")
+    if not isinstance(records, list) or not isinstance(selected_rows, list):
+        raise ValueError("naming check requires records and scope.selectors arrays")
+    for row in records:
+        if not isinstance(row, dict):
+            raise ValueError("naming check function record must be an object")
+        if row.get("kind") != "function_metadata":
+            continue
+        if not isinstance(row.get("selector"), str):
+            raise ValueError("naming check function record requires selector")
+        function = parse_function_id(row["selector"])
+        if function.target.value != owner:
+            raise ValueError("naming check contains a foreign function record")
+        if function.address not in addresses:
+            selectors.append(str(function))
+            addresses.add(function.address)
+    if not all(isinstance(value, str) for value in selected_rows):
+        raise ValueError("naming check scope selectors must be strings")
+    selected_functions = [parse_function_id(value) for value in selected_rows]
+    if any(function.target.value != owner for function in selected_functions):
+        raise ValueError("naming check scope contains a foreign selector")
+    selected = {function.address for function in selected_functions}
+    if not selectors or not selected.issubset(addresses):
+        raise ValueError("naming check omits selected function records")
+    return owner, selectors
+
+
 def _run(args: argparse.Namespace) -> int:
     root = repo_layout().root
     selectors: list[str] = list(args.selectors)
     target = args.target_id
+    check = getattr(args, "naming_check", None)
+    if check is not None:
+        if selectors:
+            raise ValueError(
+                "--naming-check supplies all selectors; do not add positional selectors"
+            )
+        target, selectors = naming_check_selectors(check, target)
+        print(
+            f"== naming-check coverage: {len(selectors)} function records from {check} =="
+        )
     # Legacy form is `gate SELECTOR TARGET`; argparse assigns both positionals to
     # `selectors`, and a selector always carries `@` while a target id never does.
     if target is None and len(selectors) >= 2 and "@" not in selectors[-1]:
         target = selectors.pop()
     if not selectors:
         raise ValueError("lift gate requires a selector")
-    if len(selectors) > 1 and args.target_id is None:
+    if len(selectors) > 1 and args.target_id is None and check is None:
         raise ValueError("multiple selectors require --target TARGET")
 
     # Resolve the complete membership before any target metadata write. Registry
@@ -300,13 +359,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness lift gate", description=__doc__)
     parser.add_argument(
         "selectors",
-        nargs="+",
+        nargs="*",
         help="TARGET@0xADDRESS selectors; the legacy form appends the target id",
     )
     parser.add_argument(
         "--target",
         dest="target_id",
         help="target id; required for multiple selectors so target stages run once",
+    )
+    parser.add_argument(
+        "--naming-check",
+        type=Path,
+        metavar="FILE",
+        help="use every affected function record from this saved naming check, including discovered callers",
     )
     add_example_argument(parser, EXAMPLE)
     parser.set_defaults(handler=_run)

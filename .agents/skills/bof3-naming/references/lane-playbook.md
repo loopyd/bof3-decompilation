@@ -67,8 +67,11 @@ Use one small capture operation over the dry run's paths rather than repeatedly
 hashing or listing trees. Never present a later reconstruction as a PRE copy.
 
 For each row, save and inspect the complete JSON dry run with
-`--capture-pre out/UNIQUE_NEW_DIR`, then apply the same names with
-`--apply --preview FILE`. The capture saves only planned bytes, existence and safe
+`--capture-pre out/UNIQUE_NEW_DIR --json --output out/UNIQUE.preview.json`, then
+apply the same names with `--apply --preview out/UNIQUE.preview.json --json
+--output out/UNIQUE.apply.json`. Use the command's exclusive output option, not
+shell `>` redirection, for these receipts. An existing output is refused before
+work starts, so a repeat command cannot truncate its earlier preview. The capture saves only planned bytes, existence and safe
 file identities, omits permission bits, and refuses an existing destination. The
 apply validates those copies and live inputs before mutation. Do not write a
 replacement stat/copy script or add mode fields to the receipt. Inspect the returned preview hash and `owned_spelling_check`. That result checks
@@ -92,9 +95,12 @@ superseded previews; do not overwrite them.
 
 ## Verify once and hand off
 
-After all safe authorized edits, run one combined selected naming check and one
-required gate over every affected function, including grouped members and changed
-callers. Stop at the first failed required gate and retain the applied state for
+After all safe authorized edits, save one combined selected naming check with
+`--json --output out/UNIQUE.check.json`. Run the required gate with
+`--target TARGET --naming-check out/UNIQUE.check.json`, without positional selectors.
+It takes every affected function record, including discovered callers, from the
+saved check rather than a hand-copied list. Verify its printed membership covers
+grouped members and changed callers. An incomplete or truncated check is refused. Stop at the first failed required gate and retain the applied state for
 parent recovery. Do not restore or retry without the owning recovery decision.
 
 Report the actual top-level check status. Clean selected records can coexist with

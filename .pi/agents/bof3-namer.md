@@ -41,16 +41,18 @@ the schema in `references/naming-style.md`: at most four lowercase-initial token
 category word, no target token and no address. An unevidenced role keeps its raw
 `func_<ADDRESS>`/`D_<ADDRESS>` placeholder, and `no-change` is a valid outcome — never invent
 a name to fill the stage. Save `bin/harness naming rename TARGET OLD NEW --json` to a
-unique file with `--capture-pre out/NEW_DIR` and inspect the complete output. Do not
+unique file with `--capture-pre out/NEW_DIR --json --output out/NEW.preview.json`
+and inspect the complete output. Do not redirect stdout over a preview file. Do not
 write custom mode/stat snapshots or recursive residual scans; use the saved capture
 and the apply result's bounded `owned_spelling_check`. Apply with `--apply --preview FILE` using
-that saved dry run. A changed name needs a new preview. Report commands from actual
+that saved dry run and `--json --output out/NEW.apply.json`. A changed name needs a new preview. Report commands from actual
 receipts, not from intended final names; keep superseded previews distinct.
 
 Apply a justified rename across the whole owned surface together: identifier, filename,
 Splat label, `symbols.txt` row, target-private header declaration when one exists, and
-every target-owned caller spelling. Then `bin/harness naming check TARGET SELECTOR --json`
-and `bin/harness lift gate --target TARGET SELECTOR`. An applied rename must keep the
+every target-owned caller spelling. Save `bin/harness naming check TARGET SELECTOR
+--json --output out/NEW.check.json`, then use `bin/harness lift gate --target TARGET
+--naming-check out/NEW.check.json` so discovered callers are not omitted. An applied rename must keep the
 gate at 100% with identical bytes. If it regresses, stop with the applied state and
 unique failed receipts for parent recovery; do not restore or retry without approval.
 Never touch

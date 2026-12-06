@@ -19,7 +19,10 @@ binding. A same-address alias needs evidence; a map-normalization result proves 
 semantic approval. Keep the naming baseline unchanged unless its maintenance is
 explicitly authorized; never hide unresolved rows by accepting the current count.
 
-After editing, run `bin/harness naming check TARGET [SELECTOR ...] --json`,
+After editing, save `bin/harness naming check TARGET [SELECTOR ...] --json
+--output out/NEW.check.json`, and pass it to
+`bin/harness lift gate --target TARGET --naming-check out/NEW.check.json` for
+complete affected-function coverage, including discovered callers. Also run
 `bin/harness source symbols check TARGET`, `bin/harness source splat TARGET` and
 relevant build/native checks. Naming checks discover direct identifier references.
 For a header edit, resolve every transitive translation-unit consumer separately.
@@ -43,8 +46,10 @@ fixing the cause. Recheck affected gates and report unresolved recovery.
 
 A spelling-only rename of an already-authored row uses the harness transaction
 instead of hand edits. Save `bin/harness naming rename TARGET OLD NEW --json`
-to a unique preview file using `--capture-pre out/NEW_DIR`, inspect it, then pass
-that file with `--apply --preview FILE`. The optional capture helper saves complete
+with `--capture-pre out/NEW_DIR --output out/NEW.preview.json`, inspect it, then
+pass that file with `--apply --preview out/NEW.preview.json --json --output
+out/NEW.apply.json`. The output files are exclusive: reuse is refused before
+work starts. Do not redirect stdout over a prior preview. The optional capture helper saves complete
 planned PRE bytes without permission fields and refuses to reuse a directory.
 Apply validates captured live inputs and copies. Naming lanes use this helper
 instead of custom capture scripts. Apply refuses a different identity or planned edit set.

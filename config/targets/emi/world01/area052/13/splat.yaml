@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 196
     - c
-    - dispatchByte1Table44b8
+    - callWorkStepTable
     - '@source: src/bof3/world/area05213DispatchTables.c'
   - - 264
     - asm
@@ -55,13 +55,13 @@ segments:
     - '@behavior: Claims four work records, one per phase step of 0x100 from 0x80, from the 0x800E4800 work table, marking each occupied and seeding its position words from the scratch work object at cell 0x1F800044 plus the two phase-table offsets.'
   - - 1368
     - c
-    - queryFreeRecordByte15
-    - '@source: src/bof3/world/queryFreeRecordByte15.c'
+    - queryFreeWorkRecord
+    - '@source: src/bof3/world/queryFreeWorkRecord.c'
     - '@behavior: Returns the address of the first of the 0x10 records of 0x18-byte stride in the 0x800E4800 work table whose occupancy byte 0x15 reads zero, or zero when every record is occupied.'
   - - 1428
     - c
-    - stateWorkTableByte15
-    - '@source: src/bof3/world/stateWorkTableByte15.c'
+    - stateRecordsClearActive
+    - '@source: src/bof3/world/stateRecordsClearActive2.c'
   - - 1472
     - asm
     - stateStepWorkRecords

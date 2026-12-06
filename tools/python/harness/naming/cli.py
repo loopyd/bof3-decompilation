@@ -170,7 +170,49 @@ def all_targets(root) -> list[str]:
     return sorted(load_target_manifests(root))
 
 
+def emit_json(args: argparse.Namespace, result: dict) -> None:
+    """Write the exact result to an exclusively reserved receipt and stdout."""
+    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    stream = getattr(args, "receipt_stream", None)
+    if stream is not None:
+        stream.write(text)
+        stream.flush()
+    print(text, end="")
+
+
 def run(args: argparse.Namespace) -> int:
+    output = getattr(args, "output", None)
+    if output is None:
+        return run_operation(args)
+    if args.action == "check" and (
+        getattr(args, "all", False) or getattr(args, "targets_file", None)
+    ):
+        raise SystemExit("--output requires a single-target naming operation")
+    if not args.json:
+        raise SystemExit("--output requires --json")
+    root = args.root.resolve()
+    path = output if output.is_absolute() else root / output
+    if not path.resolve().is_relative_to(root / "out"):
+        raise SystemExit("naming receipt output must be under repository out/")
+    try:
+        stream = path.open("x", encoding="utf-8")
+    except OSError as error:
+        raise SystemExit(
+            f"cannot reserve naming receipt {path}: {error}; no operation started"
+        ) from error
+    with stream:
+        args.receipt_stream = stream
+        try:
+            return run_operation(args)
+        except (Exception, SystemExit) as error:
+            if stream.tell() == 0:
+                stream.write(json.dumps({"passed": False, "error": str(error)}) + "\n")
+            raise
+        finally:
+            del args.receipt_stream
+
+
+def run_operation(args: argparse.Namespace) -> int:
     if getattr(args, "capture_pre", None) and args.apply:
         raise SystemExit("--capture-pre is only valid for a dry run")
     if getattr(args, "preview", None) and not getattr(args, "apply", False):
@@ -184,7 +226,7 @@ def run(args: argparse.Namespace) -> int:
             result["preview"] = preview
         attach_pre_capture(args, result)
         if args.json:
-            print(json.dumps(result, indent=2, sort_keys=True))
+            emit_json(args, result)
             return 0 if result["passed"] else 1
         records = result["records"]
         applied = sum(1 for record in records if record["applied"])
@@ -278,7 +320,7 @@ def run(args: argparse.Namespace) -> int:
         result = list_report(args.root, args.target, kind=args.kind, limit=args.limit)
     attach_pre_capture(args, result)
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        emit_json(args, result)
         return 0 if result["passed"] else 1
     if args.action == "rename" and "members" in result:
         print(
@@ -342,6 +384,12 @@ def build_parser() -> argparse.ArgumentParser:
     batch.add_argument("--plan", required=True, metavar="FILE")
     batch.add_argument("--jobs", type=int, default=4)
     batch.add_argument("--json", action="store_true")
+    batch.add_argument(
+        "--output",
+        type=Path,
+        metavar="NEW_FILE",
+        help="save JSON receipt exclusively; existing files are refused before work starts",
+    )
     batch.add_argument("--apply", action="store_true")
     batch.add_argument(
         "--capture-pre",
@@ -363,6 +411,12 @@ def build_parser() -> argparse.ArgumentParser:
             "target", metavar="TARGET", nargs="?" if name == "check" else None
         )
         action.add_argument("--json", action="store_true")
+        action.add_argument(
+            "--output",
+            type=Path,
+            metavar="NEW_FILE",
+            help="save JSON receipt exclusively; requires --json",
+        )
         if name == "list":
             action.add_argument("--kind", choices=KINDS, default="debt")
             action.add_argument("--limit", type=int)
