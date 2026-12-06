@@ -12,7 +12,7 @@
  * @match 100.00
  * @residual none
  */
-void stateAdvanceLevelBytes(void) {
+void stateAdvanceLevelRamp(void) {
   u8* record;
   u8* cursor;
   u8* work;

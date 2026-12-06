@@ -28,7 +28,7 @@ segments:
     - T_801F2C00
   - - 4
     - c
-    - dispatchByte1Handlers
+    - dispatchCursorRenderMode
     - '@source: src/bof3/world/area03213DispatchTables.c'
   - - 72
     - c
@@ -62,7 +62,7 @@ segments:
     - '@behavior: Emits a ring of semi-transparent quadrilateral primitives.'
   - - 1192
     - c
-    - dispatchScratchWorkByte1
+    - dispatchCursorWorkMode
     - '@source: src/bof3/world/area03213DispatchTables.c'
     - '@behavior: Dispatches scratch work byte 1 through the local handler table.'
   - - 1260
@@ -92,8 +92,8 @@ segments:
     - '@behavior: Sets the shared flag and conditionally writes three gate-controlled bytes.'
   - - 2788
     - c
-    - dispatchByte4Table4900
-    - '@source: src/bof3/world/dispatchByte4Table4900.c'
+    - dispatchCursorPaletteStep
+    - '@source: src/bof3/world/dispatchCursorPaletteStep.c'
     - '@behavior: Dispatches scratch work byte 4 through the local handler table at 0x801F4900.'
   - - 2856
     - c
@@ -107,8 +107,8 @@ segments:
     - '@behavior: Queries the cursor level state through func_801C29A0(8): when the query reports non-zero it clears byte 4 of the scratch cursor record at 0x1F800044, otherwise it consumes two units of the shared countdown word at 0x122 of the current work record and advances the cursor record 0x34 accumulator by its 0x0C step.'
   - - 3072
     - c
-    - dispatchByte4Table4908
-    - '@source: src/bof3/world/dispatchByte4Table4908.c'
+    - dispatchCursorEffectStep
+    - '@source: src/bof3/world/dispatchCursorEffectStep.c'
     - '@behavior: Dispatches scratch work byte 4 through the local handler table at 0x801F4908.'
   - - 3140
     - c
@@ -117,8 +117,8 @@ segments:
     - '@behavior: Boots the scratch cursor record at 0x1F800044: submits the positional effect through func_8019651C and stores the submitted effect byte at 0x93 of the current work record at 0x80146884, then sets flag bit 0x20, clears flag bit 0x40, sets the 0x5C byte and the -0x80 level triple at 0x5D-0x5F, resets the 0x0C step to 0x2000, advances the 0x34 accumulator by 0x2000, selects handler byte 1, and consumes two units of the countdown word at 0x7E.'
   - - 3360
     - c
-    - stateAdvanceLevelBytes
-    - '@source: src/bof3/world/stateAdvanceLevelBytes.c'
+    - stateAdvanceLevelRamp
+    - '@source: src/bof3/world/stateAdvanceLevelRamp.c'
     - '@behavior: Advances the signed level bytes 0x5D, 0x5E and 0x5F of the scratch cursor record at 0x1F800044 by 4 while each stays below -0x40; when the word at 0x5C carries the 0xC0C0C000 colour marker it hands the work-record effect byte at 0x93 to func_80196670 and resets the record (clears flag bit 0x20, the 0x5C byte, the 0x5D-0x5F level triple and byte 4, and writes 2 into byte 0x78 of the work record), otherwise it advances the record 0x34 accumulator by its 0x0C step and consumes two units of the work-record countdown word at 0x7E.'
   - - 3704
     - c

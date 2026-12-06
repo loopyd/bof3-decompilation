@@ -12,7 +12,7 @@ extern void (*scratchHandlerTable[])(void); /* @source 0x801F3F80 @kind data */
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Handlers, recordHandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchCursorRenderMode, recordHandlerTable);
 
 /* @behavior dispatches the scratch work byte at offset 1 of the scratchpad
  * cursor record through the local handler table at 0x801F3F80.
@@ -21,4 +21,4 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Handlers, recordHan
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchScratchWorkByte1, scratchHandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchCursorWorkMode, scratchHandlerTable);

@@ -113,7 +113,7 @@ void func_801A4D54(void* arg0);
  * D_80146888 selected by a scratch cursor byte. */
 void func_80196718(void* arg0);
 
-/* Shared work-record effect submitter; stateAdvanceLevelBytes hands it the effect byte at
+/* Shared work-record effect submitter; stateAdvanceLevelRamp hands it the effect byte at
  * 0x93 of the current work record at 0x80146884. Every caller loads that byte
  * with lbu, and the engine-side caller masks it with andi 0xFF, so the
  * parameter is one byte wide. */
