@@ -423,6 +423,13 @@ def naming_lane_sections(
             "check": f"bin/harness naming check {target} {refs} --json --output out/UNIQUE.check.json",
             "gate": f"bin/harness lift gate --target {target} --naming-check out/UNIQUE.check.json",
         },
+        "execution_handoff": {
+            "naming_receipts": "Naming list/rename/check support --json and exclusive --output. Use the exact commands above.",
+            "gate_log": "lift gate is text-only: it does NOT support --json or --output. Save stdout/stderr to new distinct log paths using shell redirection only for this text log; never redirect over naming JSON receipts.",
+            "reconciliation_owner": "The parent owns starting/final dirty-tree reconciliation, HEAD, cross-target change checks and Git. Use its supplied scope and baseline, not worker git status/diff/log/rev-parse commands.",
+            "unexpected_state": "If a supplied baseline or file is inconsistent, ask the parent. Do not inspect Git to recreate the handoff or prove another target was untouched.",
+            "failure": "Preserve every invocation and request parent recovery on an unexpected invocation failure; do not improvise flags or retry a failed native verdict.",
+        },
         "limits": [
             "No compilation, mutation, analyzer/index access or foreign payload read.",
             "This packet is not live measurement, a PRE snapshot, naming acceptance or a scope grant.",

@@ -9,8 +9,8 @@ load_address = 0x801F2C00
 
 sources = []
 support_sources = [
-    "src/bof3/world/callHelperWithByte2.c",
-    "src/bof3/world/callHelperByteArg3.c",
+    "src/bof3/world/callSharedArgument2.c",
+    "src/bof3/world/callSharedArgument22.c",
     "src/bof3/world/publishModeStatusTable4.c",
     "src/bof3/support/area057_13_psyq.c",
 ]

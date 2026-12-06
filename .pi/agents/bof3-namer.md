@@ -52,7 +52,10 @@ Apply a justified rename across the whole owned surface together: identifier, fi
 Splat label, `symbols.txt` row, target-private header declaration when one exists, and
 every target-owned caller spelling. Save `bin/harness naming check TARGET SELECTOR
 --json --output out/NEW.check.json`, then use `bin/harness lift gate --target TARGET
---naming-check out/NEW.check.json` so discovered callers are not omitted. An applied rename must keep the
+--naming-check out/NEW.check.json` so discovered callers are not omitted. This gate
+is text-only: no `--json` or `--output`. Save its stdout/stderr in new log paths.
+The parent owns HEAD, dirty-state and cross-target reconciliation; do not run Git
+queries to duplicate that handoff. Ask the parent when baseline inputs disagree. An applied rename must keep the
 gate at 100% with identical bytes. If it regresses, stop with the applied state and
 unique failed receipts for parent recovery; do not restore or retry without approval.
 Never touch

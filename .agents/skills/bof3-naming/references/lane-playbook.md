@@ -28,6 +28,11 @@ is missing or stale, obtain it once through the supported CLI. Do not rebuild a
 parent-supplied baseline merely to discover its JSON keys. Listings use `records`;
 checks use `records`, `findings`, `consumers` and `scope`.
 
+The parent owns dirty-tree reconciliation, HEAD and final cross-target scope
+checks. Reuse its supplied baseline; do not run worker Git status, diff, log or
+rev-parse commands to confirm it. A missing or inconsistent handoff goes to the
+parent, not to a replacement Git investigation.
+
 ## Resolve a finite evidence gap
 
 Start with the selected instructions and the packet's named owned consumers.
@@ -99,7 +104,10 @@ After all safe authorized edits, save one combined selected naming check with
 `--json --output out/UNIQUE.check.json`. Run the required gate with
 `--target TARGET --naming-check out/UNIQUE.check.json`, without positional selectors.
 It takes every affected function record, including discovered callers, from the
-saved check rather than a hand-copied list. Verify its printed membership covers
+saved check rather than a hand-copied list. The gate is text-only and accepts
+neither `--json` nor `--output`; those options belong to naming receipts. Redirect
+the gate's stdout and stderr only to new, distinct log paths. Do not copy options
+from a naming command or use a `.json` output path for the gate. Verify its printed membership covers
 grouped members and changed callers. An incomplete or truncated check is refused. Stop at the first failed required gate and retain the applied state for
 parent recovery. Do not restore or retry without the owning recovery decision.
 
