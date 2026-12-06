@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte1Table4624
+    - callWorkStepTable
     - '@source: src/bof3/world/area06714DispatchTables.c'
   - - 72
     - asm
@@ -62,7 +62,7 @@ segments:
     - c
     - raiseDecisionReset
     - '@source: src/bof3/world/raiseDecisionReset.c'
-    - '@behavior: word 7 of the state-byte handler table D_801F4624 (its own word at 0x801F4640 holds this address), reached through the dispatcher dispatchByte1Table4624; reads the shared decision halfword D_801490A4, writes 0x32 to the shared scenario progress byte g_ScenarioProgress, ORs bit 0x2 into that halfword and stores it back, then calls the shared work-area reset func_80196070'
+    - '@behavior: word 7 of the state-byte handler table D_801F4624 (its own word at 0x801F4640 holds this address), reached through the dispatcher callWorkStepTable; reads the shared decision halfword D_801490A4, writes 0x32 to the shared scenario progress byte g_ScenarioProgress, ORs bit 0x2 into that halfword and stores it back, then calls the shared work-area reset func_80196070'
   - - 1480
     - c
     - renderRadialLineBurst
@@ -121,8 +121,8 @@ segments:
     - '@behavior: publishes the mode-indexed halfword from the table at 0x801F539C into the shared status halfword and stores scenario progress 5 while the mode is 0 or 1'
   - - 4804
     - c
-    - stateByte24Bit4Set
-    - '@source: src/bof3/world/stateByte24Bit4Set.c'
+    - stateSetWorkBit
+    - '@source: src/bof3/world/stateSetWorkBit.c'
     - '@behavior: sets bit 4 of the scratchpad work byte at pointer-slot 0x44 + 0x24'
   - - 4836
     - c
@@ -139,14 +139,14 @@ segments:
     - func_801F3F80
   - - 5132
     - c
-    - publishSecondKind3Word
-    - '@source: src/bof3/world/publishSecondKind3Word.c'
-    - '@behavior: publishes the second shared work base D_80145FD0 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through the extended allocator/seeder func_8015CC00 with the mode-indexed byte of the payload byte table at 0x801F4644, that base word pair D_80145FFE/D_80146000 and the word at +0x3C of the same base, storing the returned index in work byte +0xB unless the call reports 0xFF'
+    - publishWorkRecordSeed
+    - '@source: src/bof3/world/publishWorkRecordSeed.c'
+    - '@behavior: publishes the second shared work base D_80145FD0 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through the extended allocator/seeder func_8015CC00 with the byte of the payload table at 0x801F4644 indexed by shared selector D_80144F5B (finer role unverified), that base word pair D_80145FFE/D_80146000 and the word at +0x3C of the same base, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5272
     - c
-    - publishThirdKind3Word
-    - '@source: src/bof3/world/publishThirdKind3Word.c'
-    - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through the extended allocator/seeder func_8015CC00 with the party-indexed byte of the payload byte table at 0x801F4644, that base word pair D_8014613E/D_80146140 and the word at +0x3C of the same base, storing the returned index in work byte +0xB unless the call reports 0xFF'
+    - publishWorkRecordSeed2
+    - '@source: src/bof3/world/publishWorkRecordSeed2.c'
+    - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through the extended allocator/seeder func_8015CC00 with the byte of the payload table at 0x801F4644 indexed by shared selector D_80144F5C (finer role unverified), that base word pair D_8014613E/D_80146140 and the word at +0x3C of the same base, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5412
     - c
     - publishBaseSeedEnd

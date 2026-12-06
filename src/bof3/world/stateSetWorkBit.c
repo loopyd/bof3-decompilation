@@ -6,6 +6,6 @@
  * @match 100.00
  * @residual none
  */
-void stateByte24Bit4Set(void) {
+void stateSetWorkBit(void) {
   SPAD_PTR_SLOT(u8, 0x44)[0x24] |= 0x10u;
 }

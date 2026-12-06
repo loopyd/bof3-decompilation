@@ -23,8 +23,8 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  * @behavior Publishes the third shared work base D_80146110 as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
  *           kind 3 through the extended allocator/seeder func_8015CC00 with
- *           word +0x10 = the party-indexed byte of this payload's byte table at
- *           0x801F4644 (indexed by the third shared party-id byte D_80144F5C),
+ *           word +0x10 = this payload's table byte at 0x801F4644 indexed by
+ *           the shared selector D_80144F5C,
  *           halfwords +0x2E/+0x30 = D_8014613E/D_80146140 and the extra word
  *           argument = D_8014614C, the third base's word at +0x3C; unless the
  *           call reports 0xFF the returned record index is stored in work byte
@@ -33,18 +33,21 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  *           0x801F5274, the third word of the handler run at 0x801F5260 inside
  *           this payload's D_801F4624 textbin blob, so the state dispatcher
  *           that owns that run enters it indirectly.
+ * Selector D_80144F5C's finer role is unverified; the inherited party
+ * description does not establish it. The sixth argument's destination is also
+ * unverified in this payload.
  * @status exact
  * @match 100.00
  * @residual none
  *
  * Shape notes from the original bytes: this 0x8C-byte body is instruction
  * identical to the exact sibling
- * publishSecondKind3Word
+ * publishWorkRecordSeed
  * at 0x801F400C in this same payload apart from which work base it publishes
  * and which cells it forwards, and its literal set is the one the five-argument
  * exact sibling publishThirdKind3Party
  * at 0x801F4224 already binds: the third 0x140-byte-stride work base
- * D_80146110, the third shared party-id byte D_80144F5C and that base's own
+ * D_80146110, the shared selector D_80144F5C and that base's own
  * +0x2E/+0x30 halfword pair D_8014613E/D_80146140. The extended seeder
  * func_8015CC00 and the sixth stack-passed word argument come from the
  * 0x801F400C sibling, with the forwarded word being this base's +0x3C cell
@@ -57,7 +60,7 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  * lands in the record the callee saw rather than in the u8* copy published
  * before it.
  */
-void publishThirdKind3Word(
+void publishWorkRecordSeed2(
     void) {
   u8 result;
 

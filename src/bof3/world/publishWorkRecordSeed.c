@@ -23,11 +23,14 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  * @behavior Publishes the second shared work base D_80145FD0 as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
  *           kind 3 through the extended allocator/seeder func_8015CC00 with
- *           word +0x10 = the mode-indexed byte of this payload's byte table at
- *           0x801F4644, halfwords +0x2E/+0x30 = D_80145FFE/D_80146000 and the
+ *           word +0x10 = this payload's table byte at 0x801F4644 indexed by
+ *           the shared selector D_80144F5B, halfwords +0x2E/+0x30 = D_80145FFE/D_80146000 and the
  *           extra word argument = D_8014600C, the same base's word at +0x3C;
  *           unless the call reports 0xFF the returned record index is stored in
  *           work byte +0x0B. Takes no arguments and returns nothing.
+ * Selector D_80144F5B's finer role is unverified; the inherited mode/party
+ * descriptions do not establish it. The sixth argument's destination is also
+ * unverified in this payload.
  * @status exact
  * @match 100.00
  * @residual none
@@ -43,7 +46,7 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  * argument, which is what grows the body from 0x80 to 0x8C bytes and moves both
  * stack arguments to 0x10/0x14($sp). D_80145FD0, D_80144F5B and
  * D_80145FFE/D_80146000 are unchanged from the sibling; D_8014600C is that
- * base's own +0x3C word, so the published base, the party-id index byte, the
+ * base's own +0x3C word, so the published base, the selector byte, the
  * forwarded pair and the extra word all belong to the same channel. The payload's
  * handler run at 0x801F526C reaches this body as entry 1, between the first-base
  * extended seed 0x801F3F80 and the third-base one 0x801F4098, which confirms the
@@ -51,7 +54,7 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  * the ranges differ in their literals and argument count, so the sibling is
  * shape evidence only.
  */
-void publishSecondKind3Word(
+void publishWorkRecordSeed(
     void) {
   u8 result;
 
