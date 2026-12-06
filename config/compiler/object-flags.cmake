@@ -69,7 +69,7 @@ set(BOF3_OBJFLAGS_bof3_world_stateMotionStepMode_c -O2 -Wa,--expand-div)
 
 # The scroll updater retains the original signed-division checks (break 7 / break 6).
 # The selector-specific expansion check verified the complete function.
-set(BOF3_OBJFLAGS_bof3_world_stateWorkScrollWords_c -O2 -Wa,--expand-div)
+set(BOF3_OBJFLAGS_bof3_world_stateComputeScrollStep_c -O2 -Wa,--expand-div)
 
 # copyCurrentBattlerQueued reloads the scratchpad work-pointer cell per access as a fresh
 # lui+lw pair; the canonical -G0 build CSEs the cell address into one

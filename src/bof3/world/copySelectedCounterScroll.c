@@ -39,5 +39,5 @@ void copySelectedCounterScroll(void) {
   *(s32*)(work + 0x38) = D_80146888[recordIndex].y_38;
   *(u16*)(work + 0x3E) = *(u16*)((u8*)&D_80146888[recordIndex] + 0x3E);
   func_8014D978();
-  stateWorkScrollWords();
+  stateComputeScrollStep();
 }

@@ -108,12 +108,12 @@ void stateSequenceBouncingMarker(void) {
     bounce[6] = level;
   }
 
-  renderBlueGradientQuad16(0xEC, 0x70, 1u);
-  renderCounterIndexedSprite16(0xEC, 0x80, 1u);
+  renderGradientQuad(0xEC, 0x70, 1u);
+  renderCounterCellSprite(0xEC, 0x80, 1u);
   submitTpageDrawMode(0, 1);
   appendIndexedSprite(0x14, 1, 0xE4, 0x68);
   marker = D_1F800044;
   if (panelStepModeTable[marker[0xA] - 1].mode != 0) {
-    renderFixedCellSprite8(0xFC, marker[6] + 0x70, 1u);
+    renderFixedCellSprite(0xFC, marker[6] + 0x70, 1u);
   }
 }

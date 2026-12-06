@@ -315,14 +315,14 @@ extern u8 D_801D0C8C[]; /* @source 0x801D0C8C @kind rodata */
 extern u8  D_801C8964[];  /* @source 0x801C8964 @kind unknown */
 /* Three-entry AREA030 work-record stage-handler table at 0x801E1D00, indexed
  * by the record stage byte at scratch offset 3 by
- * callStateByte3Table1. The three
+ * callWorkStepTable2. The three
  * code pointers observed at 0x801E1D00/0x801E1D04/0x801E1D08 are the
  * consecutive stage handlers 0x801D130C, 0x801D1434 and 0x801D1538. It sits
  * inside the T_801E1CD4 data blob, preceded there by an unrelated pointer
  * block, so the table base is the address the original code indexes from. */
 extern void (*D_801E1D00[])(void); /* @source 0x801E1D00 @kind table */
 /* Four-byte AREA030 texture-cell u0 table (bytes C0 D0 E0 D0) indexed by bits
- * 3-4 of the shared frame counter D_80143E6C by renderCounterIndexedSprite16. */
+ * 3-4 of the shared frame counter D_80143E6C by renderCounterCellSprite. */
 extern u8 D_801E1D0C[]; /* @source 0x801E1D0C @kind table */
 extern u8  D_801E28C4[];  /* @source 0x801E28C4 @kind rodata */
 extern u8  D_801E28D0[];  /* @source 0x801E28D0 @kind rodata */
@@ -565,7 +565,7 @@ extern void stateValueFrameMask(void); /* @source 0x801DB0AC */
 u32  func_8014D8D4(u8 arg0);
 void applyMainLookupRecord(s32 arg0);
 /* Shared active-work sequence selector at 0x8014D6B8: the AREA030 record initializer
- * initializeWordPairCountdown calls it with the sequence selector 3 (direct jal at 0x801D64B8). */
+ * initializeScrollSequence calls it with the sequence selector 3 (direct jal at 0x801D64B8). */
 void selectActiveWorkSequence(s32 arg0);
 /* Shared resource-request helper at 0x8014D6DC: the AREA030 step initializer
  * stateWorkStepsSelect calls it with (0xA, 2) when the flag byte at D_80146250 + 0x79
@@ -580,7 +580,7 @@ void func_80153DE8(void);
 void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 int  func_8017E3F4(char* buffer, char* fmt, ...);
 void renderStatusMarkerFrame(s16 originX, s16 originY);
-void renderFixedCellSprite8(s16 arg0, s16 arg1, u8 arg2);
+void renderFixedCellSprite(s16 arg0, s16 arg1, u8 arg2);
 void initFlatQuadPrimitive(void* arg0);
 /* Target-local icon-row/numeric-label drawer at 0x801E1320: the AREA030 panel
  * step calls it with the constant top-left corner (176, 156). */
@@ -679,7 +679,7 @@ s32  calculateScaledValueAmount(s32 slotIndex, s32 slotAmount);
  * fixed 0x4E row. */
 void renderInsetPanel(s16 x, s16 y);
 s32  checkMatchingSlotCount(void);
-void stateWorkScrollWords(void); /* per-record scroll updater on the 0x1F800044 cursor */
+void stateComputeScrollStep(void); /* per-record scroll updater on the 0x1F800044 cursor */
 /* Same-binary shared work-area selector at 0x80199440 (executable space, direct
  * `jal` at 0x801E0BD8): publishes one of the three shared work-area bases into
  * D_80146250 and the scratchpad cursor according to the load flags and takes no
@@ -699,7 +699,7 @@ void func_8014BA54(void);
  * handler byte through the overlay handler table D_801E2314. */
 void callActiveUpdateLevels(void);
 /* Target-local per-record scroll updater loop at 0x801E09B4. */
-void stateActiveScrollWords(void);
+void stateScrollActiveRecords(void);
 /* AREA030 overlay per-frame entry at 0x801E0BD0: invoked once by the
  * main-executable front-end substate-4 handler func_801984E8 (jal 0x80198578).
  */
@@ -709,17 +709,17 @@ void stateOverlayFrameUpdate(void);
 void runFrameServices(void);
 
 void publishPanelTemplateSelect(void);
-void callStateByte3Table1(void);
-void dispatchByte2Table21e0(void);
-void callStateByte3Table2210(void);
+void callWorkStepTable2(void);
+void callWorkStepTable13(void);
+void callWorkStepTable14(void);
 void stateAdvancePhaseRestart(void);
-void callStateByte3Table221(void);
-void callStateByte3Table2000(void);
-void callStateByte3Table2014(void);
-void callStateByte3Table2048(void);
+void callWorkStepTable15(void);
+void callWorkStepTable8(void);
+void callWorkStepTable9(void);
+void callWorkStepTable10(void);
 void renderHeaderCounterMarker(s16 x, s16 y);
-void renderBlueGradientQuad16(s16 x, s16 y, u8 drawMode);
-void renderCounterIndexedSprite16(s16 x, s16 y, u8 drawMode);
+void renderGradientQuad(s16 x, s16 y, u8 drawMode);
+void renderCounterCellSprite(s16 x, s16 y, u8 drawMode);
 /* @source 0x8017AA08 — shared 16x16 sprite helper that sets packet length 3 and command 0x7C verified in the shipped executable; absent from the SDK map, so it
  * stays target-local. */
 void initSprite16Primitive(SPRT_16* arg0);
@@ -730,20 +730,20 @@ void renderMirroredCellQuad(s16 arg0, s16 arg1,
                                                         s8 arg2, u8 arg3);
 void renderOptionalBlinkingHighlight(s16 x, s16 y, u8 width, s8 uOffset, u8 drawMode, u8 highlightEnabled);
 void advancePanelScroll(void);
-void stateMenuScratchByte(void);
+void stateSeedMenuScratch(void);
 void stateEntryCountValue(void);
 void seedMenuScratch(void);
 void mathMarkerPositionsRow(u8 cellVariant);
 void stepMotionScriptMarker(void);
-void callStateByte3Table20(void);
-void advanceStepMode6(void);
-void clearFlagState10(void);
+void callWorkStepTable12(void);
+void stateAdvanceModeStep(void);
+void stateClearFlagLimit(void);
 void adjustClampCurrentRange(s8 delta);
 void stateSharedValuesGate(void);
 void dispatchCompanion(void);
-void dispatchByte2Table2340(void);
-void callHandlerSelectorByte(void);
-void callStateByte4Table22(void);
+void callWorkStepTable26(void);
+void callSelectorHandler(void);
+void callWorkStepTable23(void);
 void renderEntrySelectMessage(void); /* AREA030 handler-table entry 0 at 0x801E22F0 */
 /* Same-binary grouped-entry quantity updater at 0x801650B4 (executable space): the AREA030
  * panel step passes (0, active record byte 6 + 0x38, 1, 0) and branches on the
@@ -770,18 +770,18 @@ void stateMarkerPadFlags(void);
 void audioCueChangedValue(void);
 void stateTextCompletedLimit(void);
 void func_801DDDBC(void);
-void callStateByte3Table22(void);
-void dispatchByte3Table22b0(void);
-void dispatchByte3Table22bc(void);
-void dispatchByte3Table22c8(void);
-void initializeBytesGateClear(void);
+void callWorkStepTable19(void);
+void callWorkStepTable20(void);
+void callWorkStepTable21(void);
+void callWorkStepTable22(void);
+void initializeModeGateStep(void);
 void stateResetEntryTable(void);
 void stateChannelPairDispatch(void);
 void incrementSharedCounterStep(void);
 void statePadConfirmCancel(void);
-void callStateByte3Table2258(void);
-void initializeBytesBothGates(void);
-void callStateByte3Table2268(void);
+void callWorkStepTable17(void);
+void initializeStepGate(void);
+void callWorkStepTable18(void);
 /* Draw the selected entry label and amount summary with the caller's slide
  * count. The second argument is the displayed amount, including zero. */
 void renderSlidingAmountSummary(s32 entryId, s32 amount, s32 slideCount);

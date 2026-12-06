@@ -12,7 +12,7 @@
  * argument 2 (func_8014D6DC) while byte 0x79 of the record at D_80146250 is
  * clear and selects active-work sequence 0xB through selectActiveWorkSequence
  * otherwise, and finally stores 1 in that dispatch byte, the step the sibling
- * handler initializeBytesGateClear continues
+ * handler initializeModeGateStep continues
  * from.
  * @status exact
  * @match 100.00

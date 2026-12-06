@@ -22,7 +22,7 @@ void renderStatusMarkerFrame(s16 originX, s16 originY) {
 
   x = originX;
   y = originY;
-  renderBlueGradientQuad16((s16)(x + 88), (s16)(y + 8), 4);
+  renderGradientQuad((s16)(x + 88), (s16)(y + 8), 4);
 
   if (D_80143FC9 == 0u) {
     top = y;
@@ -40,7 +40,7 @@ void renderStatusMarkerFrame(s16 originX, s16 originY) {
   }
 
   leftX = x + 89;
-  renderCounterIndexedSprite16((s16)leftX, (s16)top, 4);
+  renderCounterCellSprite((s16)leftX, (s16)top, 4);
 
   linePair = (Area030LinePair*)g_PrimCursor;
   initFlatQuadPrimitive(linePair);
@@ -70,6 +70,6 @@ void renderStatusMarkerFrame(s16 originX, s16 originY) {
       markerOffset >>= 5;
       top = 180 - markerOffset;
     }
-    renderFixedCellSprite8((s16)(x + 105), (s16)top, 2);
+    renderFixedCellSprite((s16)(x + 105), (s16)top, 2);
   }
 }
