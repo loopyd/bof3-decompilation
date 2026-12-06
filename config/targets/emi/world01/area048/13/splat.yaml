@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte1Table4d68
+    - callWorkStepTable
     - '@source: src/bof3/world/area04813DispatchTables.c'
   - - 72
     - asm
@@ -58,7 +58,7 @@ segments:
     - func_801F3434
   - - 2992
     - c
-    - dispatchByte2Table4d80
+    - callWorkStepTable2
     - '@source: src/bof3/world/area04813DispatchTables.c'
   - - 3060
     - c
@@ -86,7 +86,7 @@ segments:
     - func_801F3AE4
   - - 4448
     - c
-    - dispatchByte2Table4e54
+    - callWorkStepTable3
     - '@source: src/bof3/world/area04813DispatchTables.c'
   - - 4516
     - c
