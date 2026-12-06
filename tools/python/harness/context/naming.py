@@ -418,10 +418,17 @@ def naming_lane_sections(
         "headers": header_inputs,
         "commands": {
             "inventory": f"bin/harness naming list {target} --json",
-            "dry": f"bin/harness naming rename {target} OLD NEW --capture-pre out/UNIQUE_NEW_DIR --json --output out/UNIQUE.preview.json",
-            "apply": f"bin/harness naming rename {target} OLD NEW --apply --preview out/UNIQUE.preview.json --json --output out/UNIQUE.apply.json",
-            "check": f"bin/harness naming check {target} {refs} --json --output out/UNIQUE.check.json",
-            "gate": f"bin/harness lift gate --target {target} --naming-check out/UNIQUE.check.json",
+            "dry": f"bin/harness naming rename {target} OLD NEW --capture-pre out/NEW_LANE/row-ADDRESS-pre --json --output out/NEW_LANE/row-ADDRESS.preview.json",
+            "apply": f"bin/harness naming rename {target} OLD NEW --apply --preview out/NEW_LANE/row-ADDRESS.preview.json --json --output out/NEW_LANE/row-ADDRESS.apply.json",
+            "check": f"bin/harness naming check {target} {refs} --json --output out/NEW_LANE/check.json",
+            "gate": f"bin/harness lift gate --target {target} --naming-check out/NEW_LANE/check.json",
+        },
+        "artifact_convention": {
+            "ownership": "Use caller-supplied report and receipt paths when present. Otherwise choose a new lane-local directory under out/; do not inspect another lane to copy its convention.",
+            "receipt_names": "Within that new directory use row-ADDRESS.preview.json, row-ADDRESS.apply.json, check.json, gate.stdout.log and gate.stderr.log. Capture directories use row-ADDRESS-pre. Each attempt needs distinct new paths.",
+            "report": "Use the caller's structured report path, or report.json in the new directory. Optional Markdown is a pointer only, not a second table or rationale.",
+            "filename_authority": "The successful dry run's renames and edits fields declare the exact source paths. Apply must match that preview. Verify only those named paths and hashes; do not list the source directory or search other targets for a free filename. The allocator handles collisions.",
+            "unexpected_path": "If a planned or resulting path is missing or inconsistent, preserve receipts and ask the parent instead of discovering another convention or allocation.",
         },
         "execution_handoff": {
             "naming_receipts": "Naming list/rename/check support --json and exclusive --output. Use the exact commands above.",

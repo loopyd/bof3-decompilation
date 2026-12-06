@@ -35,24 +35,29 @@ First repository command: `bin/harness agent context cleanup naming-lane TARGET 
 For a supplied multi-selector lane, pass every selector once. Save the packet and read
 its selected naming playbook, sources and byte facts once. Reuse supplied live PRE
 measurements; obtain a baseline only if missing. Read additional named evidence only
-for a concrete gap, not for broad discovery or campaign precedent. Decide from original
+for a concrete gap, not for broad discovery or campaign precedent. Use caller artifact
+paths or the packet's artifact convention, not sibling receipt-directory templates.
+The dry/apply `renames` and `edits` fields give exact source paths; verify those
+named files instead of listing source directories for collision confirmation.
+A missing or inconsistent allocated path goes to the parent; do not investigate
+other receipt directories or filename slots. Decide from original
 bytes, callers/consumers and same-target exact siblings. Every new semantic name satisfies
 the schema in `references/naming-style.md`: at most four lowercase-initial tokens, a leading
 category word, no target token and no address. An unevidenced role keeps its raw
 `func_<ADDRESS>`/`D_<ADDRESS>` placeholder, and `no-change` is a valid outcome — never invent
 a name to fill the stage. Save `bin/harness naming rename TARGET OLD NEW --json` to a
-unique file with `--capture-pre out/NEW_DIR --json --output out/NEW.preview.json`
+unique file with `--capture-pre out/NEW_LANE/row-ADDRESS-pre --json --output out/NEW_LANE/row-ADDRESS.preview.json`
 and inspect the complete output. Do not redirect stdout over a preview file. Do not
 write custom mode/stat snapshots or recursive residual scans; use the saved capture
 and the apply result's bounded `owned_spelling_check`. Apply with `--apply --preview FILE` using
-that saved dry run and `--json --output out/NEW.apply.json`. A changed name needs a new preview. Report commands from actual
+that saved dry run and `--json --output out/NEW_LANE/row-ADDRESS.apply.json`. A changed name needs a new preview. Report commands from actual
 receipts, not from intended final names; keep superseded previews distinct.
 
 Apply a justified rename across the whole owned surface together: identifier, filename,
 Splat label, `symbols.txt` row, target-private header declaration when one exists, and
 every target-owned caller spelling. Save `bin/harness naming check TARGET SELECTOR
---json --output out/NEW.check.json`, then use `bin/harness lift gate --target TARGET
---naming-check out/NEW.check.json` so discovered callers are not omitted. This gate
+--json --output out/NEW_LANE/check.json`, then use `bin/harness lift gate --target TARGET
+--naming-check out/NEW_LANE/check.json` so discovered callers are not omitted. This gate
 is text-only: no `--json` or `--output`. Save its stdout/stderr in new log paths.
 The parent owns HEAD, dirty-state and cross-target reconciliation; do not run Git
 queries to duplicate that handoff. Ask the parent when baseline inputs disagree. An applied rename must keep the

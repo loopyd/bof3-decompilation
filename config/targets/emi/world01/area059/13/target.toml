@@ -14,7 +14,7 @@ sources = [
     "src/bof3/world/passDistanceQuadEmitter.c",
     "src/bof3/world/stateStoreCursorDistance2.c",
     "src/bof3/world/requestFrontSelectorSeed2.c",
-    "src/bof3/world/stateClearByteSubmit2.c",
+    "src/bof3/world/stateClearFieldSubmit2.c",
 ]
 support_sources = [
     "src/bof3/support/area059_13_psyq.c",

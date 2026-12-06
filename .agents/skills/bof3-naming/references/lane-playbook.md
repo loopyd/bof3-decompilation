@@ -13,7 +13,11 @@ They add resolved source/map paths and hashes, not foreign payload bytes or sema
 approval. If a sibling is mentioned only by name, request its selector; do not search
 the tree to discover its file. The workflow transports these as `namingLeads`.
 
-Use a unique output path per lane. Read the packet once in bounded sections. It
+Use the caller's artifact paths when supplied. Otherwise create a new lane-local
+directory under `out/` and use the packet's `artifact_convention`: per-address
+preview/apply files and PRE directories, one check, separate gate logs and one
+structured report. Do not inspect another lane's receipt directory to infer a
+convention. Read the packet once in bounded sections. It
 loads only the naming skill and its lane, style and editing references, then
 supplies selected sources, explicit target ownership, own-byte words, direct
 references, grouped members, shape-pair leads and exact commands. Header context
@@ -44,8 +48,10 @@ explicit authority. The rename dry run owns consumer discovery; do not recreate
 its census with recursive grep or filesystem walks.
 
 Prefer an established same-role name. A filename collision does not justify a new
-synonym. If complete bodies have the same role and differ only in permitted
-immediates, compare the full spans and apply the ordinal rule. Different table
+synonym. The dry run's `renames` and `edits` fields declare the exact allocated
+paths; apply must consume that plan. Verify those named files and hashes, not a
+listing of the source directory or another target's filename slots. If complete
+bodies have the same role and differ only in permitted immediates, compare the full spans and apply the ordinal rule. Different table
 bases do not require new semantic data names or layout edits before a function
 can be named. The packet's `shape_pairs` uses the naming check's complete-span
 `same_shape` comparator and lists changed instruction words. A qualifying sibling
@@ -72,9 +78,9 @@ Use one small capture operation over the dry run's paths rather than repeatedly
 hashing or listing trees. Never present a later reconstruction as a PRE copy.
 
 For each row, save and inspect the complete JSON dry run with
-`--capture-pre out/UNIQUE_NEW_DIR --json --output out/UNIQUE.preview.json`, then
-apply the same names with `--apply --preview out/UNIQUE.preview.json --json
---output out/UNIQUE.apply.json`. Use the command's exclusive output option, not
+`--capture-pre out/NEW_LANE/row-ADDRESS-pre --json --output out/NEW_LANE/row-ADDRESS.preview.json`, then
+apply the same names with `--apply --preview out/NEW_LANE/row-ADDRESS.preview.json --json
+--output out/NEW_LANE/row-ADDRESS.apply.json`. Use the command's exclusive output option, not
 shell `>` redirection, for these receipts. An existing output is refused before
 work starts, so a repeat command cannot truncate its earlier preview. The capture saves only planned bytes, existence and safe
 file identities, omits permission bits, and refuses an existing destination. The
@@ -101,8 +107,8 @@ superseded previews; do not overwrite them.
 ## Verify once and hand off
 
 After all safe authorized edits, save one combined selected naming check with
-`--json --output out/UNIQUE.check.json`. Run the required gate with
-`--target TARGET --naming-check out/UNIQUE.check.json`, without positional selectors.
+`--json --output out/NEW_LANE/check.json`. Run the required gate with
+`--target TARGET --naming-check out/NEW_LANE/check.json`, without positional selectors.
 It takes every affected function record, including discovered callers, from the
 saved check rather than a hand-copied list. The gate is text-only and accepts
 neither `--json` nor `--output`; those options belong to naming receipts. Redirect
