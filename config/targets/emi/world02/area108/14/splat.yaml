@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 68
     - c
-    - dispatchWorkByte1Handler
+    - callWorkStepTable
     - '@source: src/bof3/world/area10814DispatchTables.c'
   - - 136
     - asm
@@ -80,7 +80,7 @@ segments:
     - func_801F3588
   - - 2724
     - c
-    - dispatchStateByte1Table56
+    - callWorkStepTable2
     - '@source: src/bof3/world/area10814DispatchTables.c'
   - - 2792
     - asm
@@ -123,11 +123,11 @@ segments:
     - func_801F3F34
   - - 5112
     - c
-    - dispatchWorkByte2Handler
+    - callWorkStepTable3
     - '@source: src/bof3/world/area10814DispatchTables.c'
   - - 5180
     - c
-    - incrementWorkByte2
+    - stateAdvanceWorkStep
   - - 5212
     - c
     - renderQuadSharedProgress
@@ -135,7 +135,7 @@ segments:
     - '@behavior: runs only while the shared scenario progress byte at 0x80146864 reads 0x0E; passes work byte +0x09 of the record published through scratchpad pointer cell 0x1F800044 twice to the overlay quad helper at 0x801F4160, advances that byte by one, and once it reaches 0x6D stores 1 into the shared overlay state byte 0x8014933B, advances the progress byte to 0x0F and increments the record dispatch byte +0x02.'
   - - 5384
     - c
-    - incrementWorkByte22
+    - stateAdvanceWorkStep2
   - - 5416
     - c
     - stateSharedClearFlags
@@ -161,7 +161,7 @@ segments:
     - '@source: src/bof3/world/setProgress5GateClear8.c'
   - - 6052
     - c
-    - stateSharedByteBit
+    - stateClearSharedBits
   - - 6080
     - c
     - stateClearBitPair1
@@ -177,13 +177,13 @@ segments:
     - func_801F4414
   - - 7448
     - c
-    - queryWorkHalfwordsTable637
-    - '@source: src/bof3/world/queryWorkHalfwordsTable637.c'
+    - stateApplyWorkRow
+    - '@source: src/bof3/world/stateApplyWorkRow.c'
     - '@behavior: reads the 1-based selector byte at 0x80147B67, indexes the four-byte row table at 0x801F637C with it and writes the row into the scratch work record published at scratchpad pointer cell 0x1F800044: byte 0 to halfword +0x36, byte 2 to halfword +0x3A and bytes 1 and 3 as a 0-or-0x8000 flag in halfwords +0x34 and +0x38.'
   - - 7576
     - c
-    - queryWorkHalfwordsTable63
-    - '@source: src/bof3/world/queryWorkHalfwordsTable63.c'
+    - stateApplyWorkRow2
+    - '@source: src/bof3/world/stateApplyWorkRow2.c'
     - '@behavior: reads the 1-based selector byte at 0x80147B67, indexes the four-byte row table at 0x801F63A0 with it and writes the row into the scratch work record published at scratchpad pointer cell 0x1F800044: byte 0 to halfword +0x36, byte 2 to halfword +0x3A and bytes 1 and 3 as a 0-or-0x8000 flag in halfwords +0x34 and +0x38.'
   - - 7704
     - asm
@@ -195,8 +195,8 @@ segments:
     - '@behavior: clears global work byte +0x74 bit 0; when table 0x80181B10 indexed by byte 0x80145F09 yields 5, sets shared flag bit 0x30, calls helper 0x8015507C with (1, 0x0B) and clears scratch work byte 0.'
   - - 7956
     - c
-    - callWorkByte4Table63
-    - '@source: src/bof3/world/callWorkByte4Table63.c'
+    - callWorkStepTable4
+    - '@source: src/bof3/world/callWorkStepTable42.c'
   - - 8024
     - c
     - initializeModeTintCountdown
@@ -217,22 +217,22 @@ segments:
     - func_801F4DC8
   - - 8860
     - c
-    - stateByte24Bit4Set
-    - '@source: src/bof3/world/stateByte24Bit4Set2.c'
+    - stateSetWorkBit
+    - '@source: src/bof3/world/stateSetWorkBit2.c'
   - - 8892
     - c
-    - callHelperWithByte
-    - '@source: src/bof3/world/callHelperWithByte3.c'
+    - callSharedValueHelper
+    - '@source: src/bof3/world/callSharedValueHelper.c'
     - '@behavior: Thin overlay wrapper: reads the shared main-RAM byte 0x80145029 unsigned and passes it as the single argument of the shared helper at 0x80161D20, which it calls once and whose result it discards; the byte load is materialised ahead of the 0x18-byte frame because the argument is its only consumer.'
   - - 8932
     - c
-    - callHelperByteArg3
-    - '@source: src/bof3/world/callHelperByteArg32.c'
+    - callSharedValueHelper2
+    - '@source: src/bof3/world/callSharedValueHelper2.c'
     - '@behavior: Thin overlay wrapper: reads the shared main-RAM byte 0x80145029 unsigned and passes it as the single argument of the shared helper at 0x80161D74, which it calls once and whose result it discards; the byte load is materialised ahead of the 0x18-byte frame because the argument is its only consumer.'
   - - 8972
     - c
-    - decrementRecordUnlessMode5
-    - '@source: src/bof3/world/decrementRecordUnlessMode5.c'
+    - stateGateRecordDecrement
+    - '@source: src/bof3/world/stateGateRecordDecrement.c'
   - - 9056
     - asm
     - func_801F4F60

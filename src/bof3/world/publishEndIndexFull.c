@@ -12,7 +12,7 @@ extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 /* Record published through the global pointer cell at 0x80148210; this body
  * reads and writes back the halfword at its +0x0A offset through one base. The
  * same declaration and access spelling is exact in this target's sibling
- * decrementRecordUnlessMode5. */
+ * stateGateRecordDecrement. */
 extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte

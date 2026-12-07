@@ -25,7 +25,7 @@ extern World02Area10814Row63a0 workRowTableB[];
  * @match 100.00
  * @residual none
  */
-void queryWorkHalfwordsTable63(void) {
+void stateApplyWorkRow2(void) {
   u8* work;
   u32 index;
 

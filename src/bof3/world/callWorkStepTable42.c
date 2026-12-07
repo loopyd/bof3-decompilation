@@ -3,7 +3,7 @@
 /* @source 0x801F63C4
  * @kind data
  */
-extern void (*workByte4HandlerTable[])(void);
+extern void (*workTintHandlerTable[])(void);
 
 /* @source 0x801F4B14
  * @behavior Calls the local handler selected by byte +4 of the work record
@@ -14,4 +14,4 @@ extern void (*workByte4HandlerTable[])(void);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, callWorkByte4Table63, workByte4HandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, callWorkStepTable4, workTintHandlerTable);

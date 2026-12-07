@@ -27,6 +27,6 @@ void func_80161D74(s32 arg0);
  * @match 100.00
  * @residual none
  */
-void callHelperByteArg3(void) {
+void callSharedValueHelper2(void) {
   func_80161D74(D_80145029);
 }

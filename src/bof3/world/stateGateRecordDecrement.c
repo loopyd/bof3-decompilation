@@ -23,7 +23,7 @@ extern u16* D_80148210;
  * @match 100.00
  * @residual none
  */
-void decrementRecordUnlessMode5(void) {
+void stateGateRecordDecrement(void) {
   if (D_80143BB0 == 5) {
     queueBlockElementsSize(0);
   } else {

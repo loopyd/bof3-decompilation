@@ -9,7 +9,7 @@ extern u8 D_80146865;
  * @match 100.00
  * @residual none
  */
-void stateSharedByteBit(void) {
+void stateClearSharedBits(void) {
   u8* shared_byte = &D_80146865;
 
   *shared_byte &= 0xFCu;
