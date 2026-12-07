@@ -30,12 +30,12 @@ segments:
   subsegments:
   - - 72
     - c
-    - dispatchStateByte2Table3
+    - callWorkStepTable
     - '@source: src/bof3/world/area10613DispatchTables.c'
   - - 140
     - c
-    - stateOverlayAdvanceByte
-    - '@source: src/bof3/world/stateOverlayAdvanceByte.c'
+    - stateOverlayAdvanceStep
+    - '@source: src/bof3/world/stateOverlayAdvanceStep.c'
   - - 180
     - asm
     - func_801F2CB4
@@ -73,8 +73,8 @@ segments:
     - func_801F3CD4
   - - 4692
     - c
-    - stateEntry24ProgressByte
-    - '@source: src/bof3/world/stateEntry24ProgressByte.c'
+    - stateEntry24SetProgress
+    - '@source: src/bof3/world/stateEntry24SetProgress.c'
   - - 4752
     - textbin
     - tableStepRamp

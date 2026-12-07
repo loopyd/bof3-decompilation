@@ -20,7 +20,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-void stateEntry24ProgressByte(s8 progress)
+void stateEntry24SetProgress(s8 progress)
 {
   func_8015C088();
   D_801448EB = 0x24;

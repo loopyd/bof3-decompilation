@@ -15,7 +15,7 @@ extern u8 D_8014933B;
  * @match 100.00
  * @residual none
  */
-void stateOverlayAdvanceByte(void) {
+void stateOverlayAdvanceStep(void) {
   u8* work;
 
   work = SPAD_PTR_SLOT(u8, 0x44);

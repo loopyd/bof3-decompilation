@@ -12,7 +12,7 @@ support_sources = [
     "src/bof3/world/stateTableCallsReset.c",
     "src/bof3/support/area106_13_psyq.c",
     "src/bof3/world/area10613DispatchTables.c",
-    "src/bof3/world/stateOverlayAdvanceByte.c",
-    "src/bof3/world/stateEntry24ProgressByte.c",
+    "src/bof3/world/stateOverlayAdvanceStep.c",
+    "src/bof3/world/stateEntry24SetProgress.c",
 ]
 psyq_source = "src/bof3/support/area106_13_psyq.c"
