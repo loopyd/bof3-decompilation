@@ -43,7 +43,7 @@ extern u8 D_801454EC;
  * @match 100.00
  * @residual none
  */
-void stateModeGateByte801454(
+void stateStatusModeGate(
     void) {
   u16 status;
 

@@ -10,7 +10,7 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/stateModeIndex6Gate.c",
     "src/bof3/world/stateStatus4ModeClone.c",
-    "src/bof3/world/stateModeGateByte801454.c",
+    "src/bof3/world/stateStatusModeGate5.c",
 ]
 support_sources = [
     "src/bof3/support/area113_13_psyq.c",
