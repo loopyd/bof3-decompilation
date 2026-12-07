@@ -6,10 +6,10 @@ extern u32 D_80147B5C; /* @source 0x80147B5C @kind data */
 /* @source 0x801F3448
  * @behavior Copies the shared word at 0x80147B5C into the shared word at
  * 0x80147AC4. Each cell is read and written through its own lui/lw or
- * lui/sw pair, and the store sits in the return delay slot: that is the
- * plain multi-definition form of the two globals, so the original
- * translation unit declared no local for the value. Takes no arguments and
- * returns nothing.
+ * lui/sw pair. The store precedes `jr $ra; nop`; the return delay slot is
+ * a nop. This is the plain multi-definition form of the two globals, so the
+ * original translation unit declared no local for the value. Takes no arguments
+ * and returns nothing.
  *
  * Name evidence: both cells live outside this overlay's payload in the
  * exe-resident state area, so the roles belong to shared game state rather
@@ -26,6 +26,6 @@ extern u32 D_80147B5C; /* @source 0x80147B5C @kind data */
  * @match 100.00
  * @residual none
  */
-void copySharedWord7To7(void) {
+void copySharedStateCell(void) {
   D_80147AC4 = D_80147B5C;
 }

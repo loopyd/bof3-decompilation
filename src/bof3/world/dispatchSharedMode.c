@@ -65,7 +65,7 @@ void func_801BE1B0(u32 arg0);
  *           to 10. Every other table slot returns without touching the shared
  *           state.
  *
- * Evidence: the payload span 0x801F3EE8-0x801F40EF is one complete function of
+ * Evidence: the payload span 0x801F3EE8-0x801F413F is one complete function of
  * 0x258 bytes with a single `jr $ra` epilogue, so it is neither data nor a
  * fragment. The original loads 0x801448EC with `lbu`, subtracts one and narrows
  * the difference with the `sll 24`/`sra 24` pair before the unsigned bound
@@ -78,7 +78,7 @@ void func_801BE1B0(u32 arg0);
  * @match 100.00
  * @residual none
  */
-void dispatchSharedModeByte(void) {
+void dispatchSharedMode(void) {
   switch (D_801448EC) {
   case 1:
   case 3:

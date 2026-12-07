@@ -42,7 +42,7 @@ void func_801F3244(void);
  * @match 100.00
  * @residual none
  */
-void stateHandlerByteDraw(void) {
+void stateHandlerDraw(void) {
   if (func_8015B5D4((u32)&D_80144F28, 0x28) != 0) {
     workRecordSlot[2] = workRecordSlot[2] + 1;
   }
