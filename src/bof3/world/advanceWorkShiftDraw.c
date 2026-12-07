@@ -52,7 +52,7 @@ extern void renderTexturedQuadsShifted(
  * @match 100.00
  * @residual none
  */
-void advanceWorkByte9Reset(
+void advanceWorkShiftDraw(
     void) {
   D_1F800044[9]++;
   if (D_8014933B == 0) {

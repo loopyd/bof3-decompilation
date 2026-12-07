@@ -1,8 +1,8 @@
-dispatchWorkByte2Handler = 0x801F2C04;
+callWorkStepTable = 0x801F2C04;
 queueAdvanceWorkPrimary = 0x801F2C48;
-advanceWorkByte2Draw = 0x801F2C94;
+advanceWorkStateDraw = 0x801F2C94;
 func_801F2CDC = 0x801F2CDC;
-advanceWorkByte9Reset = 0x801F2D38;
+advanceWorkShiftDraw = 0x801F2D38;
 renderTexturedQuadsShifted = 0x801F2D9C;
 setupFrontMode9 = 0x801F3140;
 stepReleaseOverlayChange = 0x801F3180;
