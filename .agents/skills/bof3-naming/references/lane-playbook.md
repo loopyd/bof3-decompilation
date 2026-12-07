@@ -181,7 +181,12 @@ needs a new preview under the owning continuation decision.
    The gate takes all function records, including discovered callers. It accepts
    neither `--json` nor `--output`. Check printed membership, unchanged bytes,
    exactness and metadata comparison status. Retain stderr notices for disposition.
-   Grouped metadata skipped by the gate needs address-scoped inspection.
+   For grouped metadata skips, read each address-tagged source block and its
+   saved check claim to compare `@source`, `@status`, `@match` and `@residual`.
+   This is content inspection, not another asm-diff/build. If the block or claim
+   cannot establish agreement, report the gap to the parent before any additional
+   native command. Keep the gate's skip explicit; source inspection is not a
+   successful gate metadata comparison.
 4. If the naming-after-lift route makes no changes, reuse that still-current lift
    PASS and report the no-change reason without another build. For generic direct
    work, run the relevant symbols, Splat, build/native and

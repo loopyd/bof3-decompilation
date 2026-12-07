@@ -25,7 +25,7 @@ void renderMapMarkerLayers2(
  * @match 100.00
  * @residual none
  */
-void stateHalfword2eDecrement2(
+void stateRampDownReset(
     void) {
   u8* record;
   u8* draw;

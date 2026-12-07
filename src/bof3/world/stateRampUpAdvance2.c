@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void stateHalfword2eGate2(void);
+void stateGateArmDraw(void);
 
 /* @source 0x801F40C0
  * @behavior Advances the work halfword at offset 0x2E, published through the
@@ -12,7 +12,7 @@ void stateHalfword2eGate2(void);
  * @match 100.00
  * @residual none
  */
-void stateAdvanceHalfword2e3(void) {
+void stateRampUpAdvance(void) {
   u8* cursor;
   s16* half;
 
@@ -22,5 +22,5 @@ void stateAdvanceHalfword2e3(void) {
   if (*half >= 0x10) {
     cursor[2]++;
   }
-  stateHalfword2eGate2();
+  stateGateArmDraw();
 }

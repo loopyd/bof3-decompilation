@@ -129,7 +129,7 @@ segments:
     - invokeLocalHandlerPair3
   - - 5164
     - c
-    - callWorkByte2Table7
+    - callWorkStepTable
     - '@source: src/bof3/world/area08813DispatchTables.c'
   - - 5232
     - c
@@ -137,22 +137,22 @@ segments:
     - '@source: src/bof3/world/stateArmGatedRecord6.c'
   - - 5312
     - c
-    - stateAdvanceHalfword2e3
-    - '@source: src/bof3/world/stateAdvanceHalfword2e3.c'
+    - stateRampUpAdvance
+    - '@source: src/bof3/world/stateRampUpAdvance2.c'
   - - 5404
     - c
-    - stateHalfword2eGate2
-    - '@source: src/bof3/world/stateHalfword2eGate2.c'
+    - stateGateArmDraw
+    - '@source: src/bof3/world/stateGateArmDraw2.c'
     - '@behavior: when the shared byte at 0x801454F2 is 2, writes 3 to state byte 0x02 of the work record published at scratchpad pointer slot 0x44, then reloads that cell and calls the local 0x801F4664 drawer with 0x10 and the signed halfword at record offset 0x2E.'
   - - 5484
     - c
-    - stateHalfword2eDecrement2
-    - '@source: src/bof3/world/stateHalfword2eDecrement2.c'
+    - stateRampDownReset
+    - '@source: src/bof3/world/stateRampDownReset2.c'
     - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044, subtracts 0x10 from its signed halfword at offset 0x2E, clears state byte 0x02 while the stored value stays below -0x2F, writes 1 to that byte unless the shared byte 0x801454F2 is 2, then reloads the cell and calls the local drawer 0x801F4664 with 0x10 and the signed halfword at offset 0x2E.'
   - - 5616
     - c
-    - callStateByte3Table61
-    - '@source: src/bof3/world/callStateByte3Table61.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/world/callWorkStepTable27.c'
   - - 5684
     - c
     - stateArmGatedDraw
@@ -164,13 +164,13 @@ segments:
     - '@behavior: subtracts 0xA from work-record halfword 0x30 and increments work byte 0x03 while the stored value stays below 0xC9; when the gate holds (shared byte 0x801454F2 set and record byte 0x0B nonzero, or byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 set) it writes 3 to work byte 0x03 through a second read of the scratchpad pointer cell 0x1F800044, then reloads that cell and calls the local 0x801F4C28 with 0x5C and the signed halfword at record offset 0x30.'
   - - 6028
     - c
-    - stateAdvanceByte9Gate2
-    - '@source: src/bof3/world/stateAdvanceByte9Gate2.c'
+    - stateGateCountDraw
+    - '@source: src/bof3/world/stateGateCountDraw2.c'
     - '@behavior: while work-record byte 0x0B of the record published at scratchpad pointer cell 0x1F800044 is zero, increments record byte 0x09 and, once that stored byte reaches 0x5A, increments record byte 0x0B through a second read of the cell; then increments state byte 0x03 through another read of the cell when shared byte 0x801454F2 is nonzero and record byte 0x0B is nonzero, or byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set; finally reloads the cell and calls the local 0x801F4C28 with 0x5C and the signed halfword at record offset 0x30.'
   - - 6284
     - c
-    - stateHalfword30Reset2
-    - '@source: src/bof3/world/stateHalfword30Reset2.c'
+    - stateRampUpReset
+    - '@source: src/bof3/world/stateRampUpReset2.c'
     - '@behavior: adds 0x0A to the halfword at work-record offset 0x30 of the record published at scratchpad pointer cell 0x1F800044 and stores the truncated halfword, clears work byte 0x03 once that value read back as a signed halfword has reached 0xF0, otherwise writes 1 to work byte 0x03 through a second read of the cell unless shared byte 0x801454F2 is nonzero, byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, then reloads the cell and calls the local 0x801F4C28 with 0x5C and the signed halfword at record offset 0x30.'
   - - 6460
     - asm
@@ -209,7 +209,7 @@ segments:
     - '@behavior: Overlay state handler 2 of the local state-1 handler table 0x801F624C, selected by the dispatcher 0x801F4CD8 through work byte 0x01; reads the work record published at the scratchpad pointer cell 0x1F800044, calls the shared 0x80196070 helper and returns while work byte 0x0B is non-zero and bit 0x80 of work byte 0x00 is set, stores 1 in work byte 0x0B while that byte is zero and the bit is clear, then reads the cell again and adds work word 0x0C to the word at 0x34 and work word 0x10 to the word at 0x38 before calling the shared 0x8014D978 and 0x8014D290 helpers in that order.'
   - - 9516
     - c
-    - dispatchByte1Table6270
+    - callWorkStepTable3
     - '@source: src/bof3/world/area08813DispatchTables.c'
   - - 9584
     - c

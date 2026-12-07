@@ -8,7 +8,7 @@ splat = "config/targets/emi/world02/area088/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/stateHalfword30Reset2.c",
+    "src/bof3/world/stateRampUpReset2.c",
     "src/bof3/world/statePrepareRecordLookup2.c",
     "src/bof3/world/snapshotResourceKeyArm.c",
     "src/bof3/world/stepPairRunUpdates.c",
@@ -37,15 +37,15 @@ support_sources = [
     "src/bof3/world/callSharedRoutinePair7.c",
     "src/bof3/world/invokeLocalHandlerPair3.c",
     "src/bof3/world/callWorkReset12.c",
-    "src/bof3/world/callStateByte3Table61.c",
+    "src/bof3/world/callWorkStepTable27.c",
     "src/bof3/world/stateArmGatedRecord6.c",
     "src/bof3/world/stateArmGatedDraw5.c",
     "src/bof3/world/mathAverageAngles.c",
-    "src/bof3/world/stateHalfword2eGate2.c",
-    "src/bof3/world/stateAdvanceHalfword2e3.c",
-    "src/bof3/world/stateHalfword2eDecrement2.c",
+    "src/bof3/world/stateGateArmDraw2.c",
+    "src/bof3/world/stateRampUpAdvance2.c",
+    "src/bof3/world/stateRampDownReset2.c",
     "src/bof3/world/decrementBelowGatedDraw.c",
-    "src/bof3/world/stateAdvanceByte9Gate2.c",
+    "src/bof3/world/stateGateCountDraw2.c",
     "src/bof3/support/area088_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area088_13_psyq.c"

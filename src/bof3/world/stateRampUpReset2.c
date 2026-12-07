@@ -39,7 +39,7 @@ void func_801F4C28(s16 arg0, s16 arg1);
  * byte-identical span, so clone was declined and that sibling supplied this
  * body's statement order and operand forms with this overlay's own emitter.
  */
-void stateHalfword30Reset2(
+void stateRampUpReset(
     void) {
   u8* record;
   u8* emitter;

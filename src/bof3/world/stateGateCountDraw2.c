@@ -31,7 +31,7 @@ void func_801F4C28(s16 arg0, s16 arg1);
  * @match 100.00
  * @residual none
  */
-void stateAdvanceByte9Gate2(
+void stateGateCountDraw(
     void) {
   u8* record;
   u8* emitter;
