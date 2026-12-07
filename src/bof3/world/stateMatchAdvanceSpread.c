@@ -33,7 +33,7 @@ void renderPassTexturedSpread(
  * @match 100.00
  * @residual none
  */
-void stateOverlayWordQuad(
+void stateMatchAdvanceSpread(
     void) {
   if (D_80143B90 == 0x00050005u) {
     SPAD_PTR_SLOT(u8, 0x44)[2]++;

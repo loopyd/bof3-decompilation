@@ -21,7 +21,7 @@ support_sources = [
     "src/bof3/support/area120_13_psyq.c",
     "src/bof3/support/area12013_symbols.c",
     "src/bof3/world/area12013DispatchTables.c",
-    "src/bof3/world/stateOverlayWordQuad.c",
+    "src/bof3/world/stateMatchAdvanceSpread.c",
     "src/bof3/world/stateStatusGate.c",
     "src/bof3/world/stateRampReturnExpiry.c",
     "src/bof3/world/stateGateResetStatus.c",
