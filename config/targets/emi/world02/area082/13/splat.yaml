@@ -35,8 +35,8 @@ segments:
     - '@behavior: loads the scratchpad work object published at pointer-slot 0x1F800044, arms its countdown halfword at offset 0x2C with 0x20, clears its origin words at offsets 0x64, 0x68 and 0x6C, then advances its dispatch byte at offset 0x01 by one.'
   - - 156
     - c
-    - decrementCountdownWorkAnd68
-    - '@source: src/bof3/world/decrementCountdownWorkAnd68.c'
+    - decrementCountdownAdjustUniform
+    - '@source: src/bof3/world/decrementCountdownAdjustUniform.c'
     - '@behavior: decrements the work countdown at +0x2C and adds four to words +0x64 and +0x68; on expiry rearms the countdown to 16 and increments dispatch byte +0x01.'
   - - 240
     - c
@@ -45,13 +45,13 @@ segments:
     - '@behavior: loads the scratch work record cursor from scratchpad pointer-slot 0x1F800044 and decrements the unsigned halfword countdown at offset 0x2C; while that value is non-zero it stores it back and returns, and only when the countdown reaches zero does it arm the countdown with 0xC and advance the record dispatch byte at offset 0x01 by one.'
   - - 304
     - c
-    - decrementCountdownAdjustWords
-    - '@source: src/bof3/world/decrementCountdownAdjustWords.c'
+    - decrementCountdownAdjustTriple
+    - '@source: src/bof3/world/decrementCountdownAdjustTriple.c'
     - '@behavior: decrements countdown +0x2C, adds 0x400000 to word +0x3C, subtracts six from word +0x64 and adds six to word +0x68; on expiry rearms the countdown to 24 and increments dispatch byte +0x01.'
   - - 400
     - c
-    - decrementCountdownWord64Subtract3
-    - '@source: src/bof3/world/decrementCountdownWord64Subtract3.c'
+    - decrementCountdownAdjustMirror
+    - '@source: src/bof3/world/decrementCountdownAdjustMirror.c'
     - '@behavior: loads the work record from scratchpad pointer-slot 0x1F800044, decrements its unsigned halfword countdown at +0x2C, adds three to the word at +0x64 and subtracts three from the word at +0x68; when the decremented countdown reaches zero it rearms it to 0x10 and increments dispatch byte +0x01.'
   - - 484
     - asm
@@ -72,8 +72,8 @@ segments:
     - '@behavior: overlay step dispatcher, loads the non-volatile scratchpad work pointer cell 0x1F800044, calls the handler at the record dispatch byte +0x01 of the five-entry local table at 0x801F5750, reloads the work cell and, only when the record dispatch byte +0x01 is still non-zero, calls the quad-drawing helper at 0x801F3500; takes no arguments and returns nothing.'
   - - 1900
     - c
-    - stateWorkHalfwordsIncrement
-    - '@source: src/bof3/world/stateWorkHalfwordsIncrement.c'
+    - stateFieldsInitIncrement
+    - '@source: src/bof3/world/stateFieldsInitIncrement.c'
     - '@behavior: loads the scratch work record cursor from scratchpad pointer-slot 0x1F800044, writes the halfword 0x100 to the record +0x2E field, 0 to +0x30 and 0x18 to +0x32, then increments the record +0x01 step byte.'
   - - 1944
     - asm
@@ -112,7 +112,7 @@ segments:
     - '@behavior: overlay per-frame helper, walks the 0x80 entries of the 0x14-byte-stride work table at 0x800E4800 and, for each entry whose lead byte is non-zero, subtracts the signed halfword at record +0x02 shifted left by eight from the record +0x0C word, stores the difference back, calls the per-record draw helper at 0x801F387C with the entry pointer and clears the lead byte once the updated +0x0C word is below the +0x3C word of the scratch work record published through 0x1F800044; it then returns 1 when at least one entry was active this frame and 0 when none was, whether or not any entry was retired.'
   - - 3932
     - c
-    - callWorkByte2Table3
+    - callWorkStepTable
     - '@source: src/bof3/world/area08213DispatchTables.c'
     - '@behavior: reads the non-volatile scratchpad work pointer cell 0x1F800044, takes the record dispatch byte at offset 0x02 as the index and calls the handler at that index of the overlay-local handler table based at 0x801F576C (eight shipped entries, 0x801F3BA0 through 0x801F4334, ending where the overlay byte data begins at 0x801F578C); takes no arguments and forwards none.'
   - - 4000
@@ -125,8 +125,8 @@ segments:
     - func_801F3C7C
   - - 4356
     - c
-    - incrementSetByteCount
-    - '@source: src/bof3/world/incrementSetByteCount.c'
+    - incrementWorkCounterAdvance
+    - '@source: src/bof3/world/incrementWorkCounterAdvance.c'
     - '@behavior: overlay per-frame handler, entry index 2 of the eight-pointer byte-2 handler table at 0x801F576C; advances the scratch work record byte +0x09 and, once that unsigned counter reaches 0x11, clears it, writes the byte 2 into the record +0x0B field so the draw helper at 0x801F4430 hands cue 0x201 plus that index to func_8015DF18, and advances the record +0x02 dispatch byte by one; every call then draws through 0x801F4430, takes no arguments and returns nothing.'
   - - 4492
     - c
@@ -159,7 +159,7 @@ segments:
     - func_801F46C8
   - - 7636
     - c
-    - callWorkByte2Table4
+    - callWorkStepTable2
     - '@source: src/bof3/world/area08213DispatchTables.c'
     - '@behavior: reads the non-volatile scratchpad work pointer cell 0x1F800044, takes the record dispatch byte at offset 0x02 as the index and calls the handler at that index of the overlay-local handler table based at 0x801F57D0 (sixteen shipped entries, 0x801F4A18 through 0x801F52D8, ending where the following byte data begins at 0x801F5810); takes no arguments and forwards none.'
   - - 7704
@@ -250,8 +250,8 @@ segments:
     - fillScreenGradient
   - - 10644
     - c
-    - stateHalfword0WorkByte79
-    - '@source: src/bof3/world/stateHalfword0WorkByte79.c'
+    - stateModeFieldAdjust
+    - '@source: src/bof3/world/stateModeFieldAdjust.c'
     - '@behavior: reads the +0x79 byte of the work record published through the global pointer cell 0x80146250 and advances the halfword at offset 0x0A of the record published through 0x80148210 by 0x0A when that byte is 4 and by 0x16 for every other value, leaving the halfword untouched when it is 8; each arm reloads the 0x80148210 cell and the two arms share one trailing halfword store.'
   - - 10740
     - c
@@ -260,8 +260,8 @@ segments:
     - '@behavior: loads the scratch work record cursor from scratchpad pointer-slot 0x1F800044 and writes the word 5 to the record +0x70 field.'
   - - 10760
     - c
-    - stateWorkByte79Step
-    - '@source: src/bof3/world/stateWorkByte79Step.c'
+    - stateModeFieldSequence
+    - '@source: src/bof3/world/stateModeFieldSequence.c'
     - '@behavior: four independent gates re-read the +0x79 mode byte of the work record published through the global pointer cell 0x80146250 and advance the halfword at offset 0x0A of the record published through 0x80148210 by the step that mode selects - 3 for mode 5, 6 for mode 4 and 9 for mode 6, while mode 8 rewrites the halfword with the value it already holds.'
   - - 10988
     - c

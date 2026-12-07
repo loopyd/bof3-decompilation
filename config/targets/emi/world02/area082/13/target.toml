@@ -8,8 +8,8 @@ splat = "config/targets/emi/world02/area082/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/decrementCountdownWord64Subtract3.c",
-    "src/bof3/world/stateWorkByte79Step.c",
+    "src/bof3/world/decrementCountdownAdjustMirror.c",
+    "src/bof3/world/stateModeFieldSequence.c",
 ]
 support_sources = [
     "src/bof3/world/stateSweepRandomizeOffsets.c",
@@ -22,8 +22,8 @@ support_sources = [
     "src/bof3/world/renderScreenGradientQueue.c",
     "src/bof3/world/queueResetAdvance.c",
     "src/bof3/world/mathHalfFillWhite.c",
-    "src/bof3/world/decrementCountdownAdjustWords.c",
-    "src/bof3/world/decrementCountdownWorkAnd68.c",
+    "src/bof3/world/decrementCountdownAdjustTriple.c",
+    "src/bof3/world/decrementCountdownAdjustUniform.c",
     "src/bof3/world/setupWorkFields.c",
     "src/bof3/world/statePaletteScaleIncrement.c",
     "src/bof3/world/renderRampDownColor.c",
@@ -34,14 +34,14 @@ support_sources = [
     "src/bof3/world/stateClearWorkTable128.c",
     "src/bof3/world/decrementCountdownRearmIncrement.c",
     "src/bof3/world/mathPaletteChannelScale.c",
-    "src/bof3/world/stateHalfword0WorkByte79.c",
+    "src/bof3/world/stateModeFieldAdjust.c",
     "src/bof3/world/stateCountdownOriginIncrement.c",
-    "src/bof3/world/stateWorkHalfwordsIncrement.c",
+    "src/bof3/world/stateFieldsInitIncrement.c",
     "src/bof3/world/stateWorkFieldFive.c",
     "src/bof3/world/stateTableIdleIncrement.c",
     "src/bof3/world/stateTableReportActive.c",
     "src/bof3/world/callDrawStepNonzero.c",
-    "src/bof3/world/incrementSetByteCount.c",
+    "src/bof3/world/incrementWorkCounterAdvance.c",
     "src/bof3/world/renderScreenGradientAdjust.c",
     "src/bof3/world/renderScreenRampColor.c",
     "src/bof3/world/stateVectorsFillGradient.c",

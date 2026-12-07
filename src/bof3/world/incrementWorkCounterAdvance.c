@@ -37,7 +37,7 @@ void func_801F4430(void);
  * @match 100.00
  * @residual none
  */
-void incrementSetByteCount(
+void incrementWorkCounterAdvance(
     void) {
   u8* work;
   u8* tick;

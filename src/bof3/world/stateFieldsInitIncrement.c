@@ -10,7 +10,7 @@
  * @match 100.00
  * @residual none
  */
-void stateWorkHalfwordsIncrement(void) {
+void stateFieldsInitIncrement(void) {
   u8* work;
 
   work = SPAD_PTR_SLOT(u8, 0x44);

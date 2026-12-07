@@ -10,7 +10,7 @@
  * @match 100.00
  * @residual none
  */
-void decrementCountdownWorkAnd68(void) {
+void decrementCountdownAdjustUniform(void) {
   u8* work;
   u16 countdown;
 

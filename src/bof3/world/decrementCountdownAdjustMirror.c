@@ -13,7 +13,7 @@
  * @match 100.00
  * @residual none
  */
-void decrementCountdownWord64Subtract3(void) {
+void decrementCountdownAdjustMirror(void) {
   u8* work;
   u16 countdown;
 

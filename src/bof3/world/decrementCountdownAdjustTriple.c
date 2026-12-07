@@ -11,7 +11,7 @@
  * @match 100.00
  * @residual none
  */
-void decrementCountdownAdjustWords(void) {
+void decrementCountdownAdjustTriple(void) {
   u8* work;
   u16 countdown;
 
