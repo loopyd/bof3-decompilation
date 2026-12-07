@@ -22,7 +22,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
  * @match 100.00
  * @residual none
  */
-void stateStepCounterHalfword(void) {
+void stateResetPhaseCounter(void) {
   u8* work = D_1F800044;
 
   D_801F59E4 = 0;
