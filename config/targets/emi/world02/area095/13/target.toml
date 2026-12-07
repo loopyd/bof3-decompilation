@@ -12,7 +12,7 @@ support_sources = [
     "src/bof3/support/world02_area095_13_symbols.c",
     "src/bof3/support/area095_13_psyq.c",
     "src/bof3/world/area09513DispatchTables.c",
-    "src/bof3/world/stateToggleWorkByte8.c",
+    "src/bof3/world/stateToggleAlternate.c",
     "src/bof3/world/stateInvokeHelperAdvance.c",
     "src/bof3/world/claimQueueFlagLower.c",
 ]

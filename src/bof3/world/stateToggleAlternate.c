@@ -13,7 +13,7 @@
  * @match 100.00
  * @residual none
  */
-void stateToggleWorkByte8(void) {
+void stateToggleAlternate(void) {
   u8* work;
   u8 current;
 
