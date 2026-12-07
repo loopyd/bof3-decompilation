@@ -39,5 +39,5 @@ extern void (*byte4DispatchTable[])(void);
  * @residual none
  */
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4,
-                      dispatchWorkByte4Table3,
+                      callWorkStepTable,
                       byte4DispatchTable);
