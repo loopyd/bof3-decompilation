@@ -110,7 +110,7 @@ extern void func_8015C058(void); /* @source 0x8015C058 */
  * @match 100.00
  * @residual none
  */
-void callSharedModeByte(void) {
+void stateModeStepAdvance(void) {
   switch (D_801448EC) {
   case 0:
     func_801C601C(0);

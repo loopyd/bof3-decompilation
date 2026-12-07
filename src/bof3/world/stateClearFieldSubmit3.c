@@ -49,7 +49,7 @@ extern void func_80196718(void *record); /* @source 0x80196718 */
  * bindings written from the words above. The pointer-run location above was
  * verified in this payload rather than copied from the donor's comment.
  */
-void stateClearByteSubmit(void) {
+void stateClearFieldSubmit(void) {
   D_1F800044[0x48] = 0;
   func_80196718(D_1F800044);
 }

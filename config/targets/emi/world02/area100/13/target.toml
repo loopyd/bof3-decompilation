@@ -13,13 +13,13 @@ sources = [
     "src/bof3/world/stateStoreCursorDistance3.c",
     "src/bof3/world/stateScaledOffsetVelocity.c",
     "src/bof3/world/stateSeedFixedPosition.c",
-    "src/bof3/world/callSharedModeByte.c",
+    "src/bof3/world/stateModeStepAdvance.c",
     "src/bof3/world/stateBankMarkerSize.c",
     "src/bof3/world/renderCursorQuadLocal.c",
     "src/bof3/world/renderQuadFixedOffset.c",
     "src/bof3/world/renderProjectedCursorQuad.c",
     "src/bof3/world/stateSharedFlagBank.c",
-    "src/bof3/world/stateClearByteSubmit3.c",
+    "src/bof3/world/stateClearFieldSubmit3.c",
     "src/bof3/world/stateSeedCursorTriple.c",
 ]
 support_sources = [
@@ -32,7 +32,7 @@ support_sources = [
 ]
 psyq_source = "src/bof3/support/area100_13_psyq.c"
 
-# The reviewed switch in callSharedModeByte
+# The reviewed switch in stateModeStepAdvance
 # dispatches the shared mode byte 0x801448EC through the five-entry table the
 # original placed in this payload's leading table data at 0x801F2C1C (0x14
 # bytes). psyq gcc emits the jump table after .rdata + .align 3, so the section
