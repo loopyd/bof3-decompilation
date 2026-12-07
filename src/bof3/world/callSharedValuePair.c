@@ -21,7 +21,7 @@ void func_8015DF18(u16 arg0);
  * @match 100.00
  * @residual none
  */
-void stateFlagQueueCue203(void) {
+void callSharedValuePair(void) {
   func_8015B580(D_8014686C, 0x3C);
   func_8015DF18(0x203);
 }

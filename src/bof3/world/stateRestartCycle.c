@@ -22,7 +22,7 @@ extern void func_80196070(void);
  *           (stateCountdownSeedRandom,
  *           0x801F2C48) so that handler reseeds that byte from the 8-entry mode
  *           table at 0x801F45C4. Entry 6
- *           (retreatWordScratchCountdown,
+ *           (stateRetreatWorkStep,
  *           0x801F2DFC) arms that byte with 7, so this body ends the retreat
  *           cycle it was entered from unless the progress has reached 0x28.
  *           It takes no arguments and returns nothing.

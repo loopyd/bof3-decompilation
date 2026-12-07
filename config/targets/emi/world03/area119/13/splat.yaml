@@ -36,8 +36,8 @@ segments:
     - '@behavior: Entry handler at index 0 of the byte-1 dispatch table based at 0x801F45CC: clears the countdown byte at offset 0x09 of the work record published at the scratchpad pointer cell 0x1F800044, then masks rand() to the low three bits, indexes the 8-entry mode table at 0x801F45C4 with that value and stores the selected byte into the work record state byte at offset 0x01 so the dispatcher at 0x801F2C04 runs the handler that table cell names next; the table bytes 01 04 04 01 01 04 04 01 select state 1 at 0x801F2C88 or state 4 at 0x801F2D6C.'
   - - 136
     - c
-    - advanceWorkWord38Set
-    - '@source: src/bof3/world/advanceWorkWord38Set.c'
+    - stateAdvanceWorkStep1
+    - '@source: src/bof3/world/stateAdvanceWorkStep1.c'
     - '@behavior: Second handler of the byte-1 dispatch table based at 0x801F45CC: saves the work pointer at scratchpad cell 0x1F800044, publishes the record at 0x80146920, adds 0x400 to that record word 0x38 four times with a bottom-tested unsigned-byte counter, then arms the saved record state byte 1 with mode 2, restores the saved scratchpad pointer and sets the saved record countdown byte 9 to 4.'
   - - 224
     - c
@@ -50,8 +50,8 @@ segments:
     - '@behavior: Third handler of the byte-1 dispatch table based at 0x801F45CC: saves the work pointer at scratchpad cell 0x1F800044, publishes the record at 0x80146920, subtracts 0x400 from that record word 0x38 four times with a bottom-tested unsigned-byte counter, then arms the saved record state byte 1 with mode 7, restores the saved scratchpad pointer and clears the saved record countdown byte 9 to 0.'
   - - 364
     - c
-    - advanceWorkWord34Set
-    - '@source: src/bof3/world/advanceWorkWord34Set.c'
+    - stateAdvanceWorkStep2
+    - '@source: src/bof3/world/stateAdvanceWorkStep22.c'
     - '@behavior: Handler at index 4 of the byte-1 dispatch table based at 0x801F45CC: saves the work pointer at scratchpad cell 0x1F800044, publishes the record at 0x80146920, adds 0x400 to that record word 0x34 four times with a bottom-tested unsigned-byte counter, then arms the saved record state byte 1 with mode 5, restores the saved scratchpad pointer and sets the saved record countdown byte 9 to 4.'
   - - 452
     - c
@@ -59,8 +59,8 @@ segments:
     - '@source: src/bof3/world/area11913_countdown.c'
   - - 508
     - c
-    - retreatWordScratchCountdown
-    - '@source: src/bof3/world/retreatWordScratchCountdown.c'
+    - stateRetreatWorkStep
+    - '@source: src/bof3/world/stateRetreatWorkStep.c'
   - - 592
     - c
     - stateRestartCycle
@@ -68,7 +68,7 @@ segments:
     - '@behavior: Entry 7 of the byte-1 handler table based at 0x801F45CC: compares the shared scenario progress byte at 0x80146864 with 0x28 and, at that value, calls the shared main-executable work-area reset at 0x80196070; otherwise stores 0 into byte 0x01 of the work record published at the scratchpad pointer cell 0x1F800044 so the next dispatch takes entry 0 at 0x801F2C48 and reseeds that byte from the mode table at 0x801F45C4.'
   - - 664
     - c
-    - dispatchStateByte2Table45
+    - callWorkStepTable2
     - '@source: src/bof3/world/area11913DispatchTables.c'
   - - 732
     - c
@@ -184,7 +184,7 @@ segments:
     - func_801F44A4
   - - 6436
     - c
-    - stateFlagQueueCue203
+    - callSharedValuePair
   - - 6484
     - c
     - stateFlagBit3Queue

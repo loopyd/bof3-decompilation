@@ -9,8 +9,8 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/retreatScratchClearCountdown.c",
-    "src/bof3/world/advanceWorkWord38Set.c",
-    "src/bof3/world/advanceWorkWord34Set.c",
+    "src/bof3/world/stateAdvanceWorkStep1.c",
+    "src/bof3/world/stateAdvanceWorkStep22.c",
     "src/bof3/world/stateCountdownSeedRandom.c",
     "src/bof3/world/stateRestartCycle.c",
 ]
@@ -25,11 +25,11 @@ support_sources = [
     "src/bof3/world/area11913DispatchTables.c",
     "src/bof3/world/advanceCounter2By2.c",
     "src/bof3/world/retreatCounter2By2.c",
-    "src/bof3/world/stateFlagQueueCue203.c",
+    "src/bof3/world/callSharedValuePair.c",
     "src/bof3/world/stateFlagBit3Queue.c",
     "src/bof3/world/area11913_countdown.c",
     "src/bof3/support/area119_13_psyq.c",
-    "src/bof3/world/retreatWordScratchCountdown.c",
+    "src/bof3/world/stateRetreatWorkStep.c",
     "src/bof3/world/armCountdownClearShared.c",
     "src/bof3/world/stateStatusOr14Gate.c",
     "src/bof3/world/stateCameraOutsideFixed.c",

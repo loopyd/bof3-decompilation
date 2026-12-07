@@ -20,7 +20,7 @@ extern u8 D_80146920[];
  * @match 100.00
  * @residual none
  */
-void advanceWorkWord38Set(void) {
+void stateAdvanceWorkStep1(void) {
   u8** slots;
   u8* saved;
   u8* work;
