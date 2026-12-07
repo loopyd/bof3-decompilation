@@ -1,4 +1,4 @@
-callWorkByte2Table5 = 0x801F2C04;
+callWorkStepTable = 0x801F2C04;
 stateWorkTablesAdvance = 0x801F2C48;
 func_801F2CAC = 0x801F2CAC;
 func_801F2D28 = 0x801F2D28;
