@@ -8,7 +8,7 @@
  * @match 100.00
  * @residual none
  */
-s32 stateWorkHalfwordStep(void) {
+s32 stateWorkStep(void) {
   u16* work;
   s32 value;
 

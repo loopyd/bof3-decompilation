@@ -15,7 +15,7 @@ void stateActiveRecordsBase(void);
  *           the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4,
  *           0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and
  *           0x801F36B4 in that order and which the dispatcher
- *           dispatchStateByte1Table3 indexes with
+ *           callWorkStepTable indexes with
  *           the work byte at +0x01 of the record published at the scratchpad
  *           pointer cell 0x1F800044, so this body is the step that dispatcher
  *           takes while that byte reads 0. It arms the record countdown byte

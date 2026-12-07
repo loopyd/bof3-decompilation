@@ -11,7 +11,7 @@ extern u8* D_80146884;
  * @match 100.00
  * @residual none
  */
-void stateWorkByte6Clear(void) {
+void stateSetClearRecords(void) {
   u8* work;
   u8* record;
 

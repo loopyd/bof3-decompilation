@@ -52,12 +52,12 @@ extern void func_801C5DFC(u8 mode);
  *           published at the scratchpad pointer cell 0x1F800044, forms the
  *           record's signed word +0x34 minus 0x160000 and shifts that difference
  *           right by 15, and stores the low byte of the result into byte +0x07
- *           of the record published at 0x80148210. It then calls the shared view
- *           routine 0x801C5DFC with the mode literal 7, clears the shared facing
- *           halfword 0x80149330, re-reads the scratchpad cell and clears the
+ *           of the record published at 0x80148210. It then calls external
+ *           routine 0x801C5DFC with 7, clears the shared halfword 0x80149330,
+ *           re-reads the scratchpad cell and clears the
  *           work record's word +0x14, sets bit 0x40 of byte 0 of the record
  *           published at 0x80148210, and finally stores 0x3E0000 into the shared
- *           packet Y word 0x8014930C and, after a third read of the scratchpad
+ *           cell 0x8014930C and, after a third read of the scratchpad
  *           cell, into the work record's word +0x38. Its 0x18-byte frame saves
  *           $ra at +0x10 and holds a single plain return path.
  *
@@ -83,11 +83,14 @@ extern void func_801C5DFC(u8 mode);
  * Boundary: the row runs from 0x801F373C to the next boundary at 0x801F37C0 and
  *   this body's own `jr $ra`/delay pair ends it exactly there, with no surplus
  *   bytes and no leading fragment.
+ * The view, facing and coordinate vocabulary above is inherited from named
+ * foreign lifts, not established by this payload's own stores. Those references
+ * remain leads only; the neutral name claims scaling, stores and resets.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void publishViewFacingY(
+void stateScaleStoreReset(
     void) {
   u8* work;
   u8* record;

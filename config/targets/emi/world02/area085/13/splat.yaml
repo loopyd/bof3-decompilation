@@ -27,28 +27,28 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchStateByte1Table3
+    - callWorkStepTable
     - '@source: src/bof3/world/area08513DispatchTables.c'
   - - 72
     - c
     - clearWorkTripletSubstate
     - '@source: src/bof3/world/clearWorkTripletSubstate.c'
-    - '@behavior: Entry 0 of this overlay byte-1 handler run based at 0x801F3D2C, the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4, 0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and 0x801F36B4 in that order and which the exact dispatcher dispatchStateByte1Table3 indexes with the work byte at +0x01 of the record published at the scratchpad pointer cell 0x1F800044: arms that record countdown byte +0x09 with 0x0C, stores 1 into the dispatch byte +0x01 to hand the record to entry 1 (0x801F2CB4), clears the sub-state byte +0x02 and the tile colour triplet at +0x5F, +0x5E and +0x5D, then calls the full-screen tile draw at 0x801F2ED8 and the work-record service at 0x801F2FCC in that order; takes no arguments and returns nothing.'
+    - '@behavior: Entry 0 of this overlay byte-1 handler run based at 0x801F3D2C, the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4, 0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and 0x801F36B4 in that order and which the exact dispatcher callWorkStepTable indexes with the work byte at +0x01 of the record published at the scratchpad pointer cell 0x1F800044: arms that record countdown byte +0x09 with 0x0C, stores 1 into the dispatch byte +0x01 to hand the record to entry 1 (0x801F2CB4), clears the sub-state byte +0x02 and the tile colour triplet at +0x5F, +0x5E and +0x5D, then calls the full-screen tile draw at 0x801F2ED8 and the work-record service at 0x801F2FCC in that order; takes no arguments and returns nothing.'
   - - 180
     - c
-    - decrementCountdownByte9Raise
-    - '@source: src/bof3/world/decrementCountdownByte9Raise.c'
-    - '@behavior: Entry 1 of this overlay byte-1 handler run based at 0x801F3D2C, the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4, 0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and 0x801F36B4 in that order and which the exact dispatcher dispatchStateByte1Table3 indexes with the work byte at +0x01 of the record published at the scratchpad pointer cell 0x1F800044: decrements that record countdown byte +0x09, and while the decremented byte is nonzero raises the tile colour triplet at +0x5D, +0x5E and +0x5F by 4, while at zero it re-arms the countdown with 0x0C and stores 3 into the dispatch byte +0x01 to hand the record to entry 3 (0x801F2E2C); either way it then calls the full-screen tile draw at 0x801F2ED8 and the work-record service at 0x801F2FCC in that order; takes no arguments and returns nothing.'
+    - decrementCountdownRaise
+    - '@source: src/bof3/world/decrementCountdownRaise.c'
+    - '@behavior: Entry 1 of this overlay byte-1 handler run based at 0x801F3D2C, the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4, 0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and 0x801F36B4 in that order and which the exact dispatcher callWorkStepTable indexes with the work byte at +0x01 of the record published at the scratchpad pointer cell 0x1F800044: decrements that record countdown byte +0x09, and while the decremented byte is nonzero raises the tile colour triplet at +0x5D, +0x5E and +0x5F by 4, while at zero it re-arms the countdown with 0x0C and stores 3 into the dispatch byte +0x01 to hand the record to entry 3 (0x801F2E2C); either way it then calls the full-screen tile draw at 0x801F2ED8 and the work-record service at 0x801F2FCC in that order; takes no arguments and returns nothing.'
   - - 368
     - c
-    - decrementCountdownByte9Lower
-    - '@source: src/bof3/world/decrementCountdownByte9Lower.c'
-    - '@behavior: Entry 2 of this overlay byte-1 handler run based at 0x801F3D2C, the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4, 0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and 0x801F36B4 in that order and which the exact dispatcher dispatchStateByte1Table3 indexes with the work byte at +0x01 of the record published at the scratchpad pointer cell 0x1F800044: decrements that record countdown byte +0x09, and while the decremented byte is nonzero lowers the tile colour triplet at +0x5D, +0x5E and +0x5F by 4, while at zero it re-arms the countdown with 0x0C and stores 3 into the dispatch byte +0x01 to hand the record to entry 3 (0x801F2E2C); either way it then calls the full-screen tile draw at 0x801F2ED8 and the work-record service at 0x801F2FCC in that order; takes no arguments and returns nothing.'
+    - decrementCountdownLower
+    - '@source: src/bof3/world/decrementCountdownLower.c'
+    - '@behavior: Entry 2 of this overlay byte-1 handler run based at 0x801F3D2C, the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4, 0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and 0x801F36B4 in that order and which the exact dispatcher callWorkStepTable indexes with the work byte at +0x01 of the record published at the scratchpad pointer cell 0x1F800044: decrements that record countdown byte +0x09, and while the decremented byte is nonzero lowers the tile colour triplet at +0x5D, +0x5E and +0x5F by 4, while at zero it re-arms the countdown with 0x0C and stores 3 into the dispatch byte +0x01 to hand the record to entry 3 (0x801F2E2C); either way it then calls the full-screen tile draw at 0x801F2ED8 and the work-record service at 0x801F2FCC in that order; takes no arguments and returns nothing.'
   - - 556
     - c
-    - advanceSubstateByte2Arm
-    - '@source: src/bof3/world/advanceSubstateByte2Arm.c'
-    - '@behavior: Entry 3 of the byte-1 handler run of this overlay based at 0x801F3D2C, the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4, 0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and 0x801F36B4 in that order and which the exact dispatcher dispatchStateByte1Table3 indexes with the work byte at +0x01 of the record published at the scratchpad pointer cell 0x1F800044: increments that record sub-state byte +0x02 and reads it back, so when the incremented byte reads 5 it increments the scenario progress byte at 0x80146864 and sets the dispatch byte +0x01 to 4, and for every other value it sets that dispatch byte to (value & 1) + 1, then calls the full-screen tile draw at 0x801F2ED8 and the work-record service at 0x801F2FCC in that order; takes no arguments and returns nothing.'
+    - advanceSubstateArm
+    - '@source: src/bof3/world/advanceSubstateArm.c'
+    - '@behavior: Entry 3 of the byte-1 handler run of this overlay based at 0x801F3D2C, the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4, 0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and 0x801F36B4 in that order and which the exact dispatcher callWorkStepTable indexes with the work byte at +0x01 of the record published at the scratchpad pointer cell 0x1F800044: increments that record sub-state byte +0x02 and reads it back, so when the incremented byte reads 5 it increments the scenario progress byte at 0x80146864 and sets the dispatch byte +0x01 to 4, and for every other value it sets that dispatch byte to (value & 1) + 1, then calls the full-screen tile draw at 0x801F2ED8 and the work-record service at 0x801F2FCC in that order; takes no arguments and returns nothing.'
   - - 688
     - c
     - callActiveRecordsBase
@@ -62,7 +62,7 @@ segments:
     - '@behavior: Overlay work-record teardown: walks the 30 shared 0x98-byte work records based at 0x80146888, publishes each record through the scratchpad pointer cell 0x1F800044 and, for a record whose byte 0 has bit 0 set, stores 5 in its state byte 0x29 and runs the shared service at 0x8014D290; it then publishes the base record at 0x80145E90 unconditionally, stores 5 in that base byte 0x29, runs the shared service once more and restores the pointer cell incoming value.'
   - - 1180
     - c
-    - callWorkByte1Table
+    - callWorkStepTable2
     - '@source: src/bof3/world/area08513DispatchTables.c'
   - - 1248
     - c
@@ -77,9 +77,9 @@ segments:
     - submitWorkRecordPair
   - - 2876
     - c
-    - publishViewFacingY
-    - '@source: src/bof3/world/publishViewFacingY.c'
-    - '@behavior: Overlay step: reads the work record published at the scratchpad pointer cell 0x1F800044, forms its signed word 0x34 minus 0x160000 shifted right by 15 and stores the low byte of that result into byte 0x07 of the record published at 0x80148210, calls the shared view routine 0x801C5DFC with the mode literal 7, clears the shared facing halfword 0x80149330, clears the work record word 0x14 and sets bit 0x40 of the published byte 0, then stores 0x3E0000 into the shared packet Y word 0x8014930C and into the work record word 0x38; takes no arguments and returns nothing.'
+    - stateScaleStoreReset
+    - '@source: src/bof3/world/stateScaleStoreReset.c'
+    - '@behavior: Overlay step: reads the work record published at the scratchpad pointer cell 0x1F800044, forms its signed word 0x34 minus 0x160000 shifted right by 15 and stores the low byte of that result into byte 0x07 of the record published at 0x80148210, calls external routine 0x801C5DFC with 7, clears shared halfword 0x80149330, clears the work record word 0x14 and sets bit 0x40 of the published byte 0, then stores 0x3E0000 into shared cell 0x8014930C and into the work record word 0x38. View, facing and coordinate roles remain unverified in this payload; takes no arguments and returns nothing.'
   - - 3008
     - c
     - stateResourceTripletTick
@@ -87,7 +87,7 @@ segments:
     - '@behavior: Overlay step: reads the shared primary-state and sub-state byte pair at 0x80146874 as one halfword and, when it is 0x0C06, clears bit 0x40 of work byte 0 of the record behind scratchpad cell 0x1F800044, runs the transition helper 0x801C1254 with 2 and 2 and requests resource 1 through 0x8014D6B8; otherwise it walks the 0x140-byte work records counted by 0x80146254 and copies the word triplet 0x34, 0x38, 0x3C of every record whose state byte 0x79 reads 2 into the scratch work record, then lowers halfword 0x0A of the record at 0x80148210 by 2.'
   - - 3280
     - c
-    - stateWorkByte6Clear
+    - stateSetClearRecords
   - - 3312
     - asm
     - func_801F38F0
@@ -109,7 +109,7 @@ segments:
     - callHelperWithWork
   - - 4044
     - c
-    - stateWorkHalfwordStep
+    - stateWorkStep
   - - 4076
     - c
     - queueFrontEndMode

@@ -25,7 +25,7 @@ void stateActiveRecordsBase(void);
  *           the eight-word pointer table whose words are 0x801F2C48, 0x801F2CB4,
  *           0x801F2D70, 0x801F2E2C, 0x801F2EB0, 0x801F30E0, 0x801F35A0 and
  *           0x801F36B4 in that order and which the dispatcher
- *           dispatchStateByte1Table3 indexes with
+ *           callWorkStepTable indexes with
  *           the work byte at +0x01 of the record published at the scratchpad
  *           pointer cell 0x1F800044. It increments the record sub-state byte
  *           +0x02 and reads the incremented byte back through a second load of
@@ -47,7 +47,7 @@ void stateActiveRecordsBase(void);
  * @match 100.00
  * @residual none
  */
-void advanceSubstateByte2Arm(
+void advanceSubstateArm(
     void) {
   u8* record;
   u8* progress;
