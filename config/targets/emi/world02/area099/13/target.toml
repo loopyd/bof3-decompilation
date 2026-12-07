@@ -10,8 +10,8 @@ load_address = 0x801F2C00
 sources = []
 support_sources = [
     "src/bof3/world/stepCueSequenceClaim.c",
-    "src/bof3/world/callWorkByte4Table4988.c",
-    "src/bof3/world/callWorkByte4Table49.c",
+    "src/bof3/world/callWorkStepTable13.c",
+    "src/bof3/world/callWorkStepTable28.c",
     "src/bof3/world/stateArmWorkPhase.c",
     "src/bof3/world/stepAccumulatorPhaseConsume.c",
     "src/bof3/world/queueSharedUiFlag.c",

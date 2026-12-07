@@ -35,8 +35,8 @@ segments:
     - '@behavior: Per-frame step of the AREA099 slot-13 work record published at the scratchpad pointer cell 0x1F800044: while bit 0 of record byte 0x08 is clear it rewinds that byte by one modulo 8, then queues the shared cue formed from the record halfword at 0x2C plus 0x100 and requests the shared work sequence ((byte 0x08 - 1) / 2 + 0x42) truncated to a byte, sets bit 0x40 of byte 0x118 of the work record published through 0x80146250, and publishes the front-end record index from the shared allocator 0x8019601C into record byte 0x0B; unless that index reads 0xFF it seeds the claimed 0x74-byte row at 0x80143FC8 with occupancy byte +0 = 1 and handler selector 0x1B at +0x05.'
   - - 360
     - c
-    - callWorkByte4Table4988
-    - '@source: src/bof3/world/callWorkByte4Table4988.c'
+    - callWorkStepTable
+    - '@source: src/bof3/world/callWorkStepTable13.c'
   - - 428
     - c
     - stateArmWorkPhase
@@ -49,8 +49,8 @@ segments:
     - '@behavior: Steps the work record published through the scratchpad pointer cell at 0x1F800044 by one entry of the signed 16-entry phase table at 0x801F4990: it subtracts the entry selected by the low nibble of the record phase byte at 0x0A, scaled by 0x800, from the word at 0x38, decrements that phase byte, and consumes two units of the halfword at 0x7E of the record published through 0x80146884; once the phase byte reads zero it instead clears the handler byte at 0x04.'
   - - 600
     - c
-    - callWorkByte4Table49
-    - '@source: src/bof3/world/callWorkByte4Table49.c'
+    - callWorkStepTable2
+    - '@source: src/bof3/world/callWorkStepTable28.c'
     - '@behavior: Calls the local handler selected by byte +4 of the work record published at scratchpad pointer cell 0x1F800044, indexing the overlay''s second unchecked handler table at 0x801F49A0, whose entries are the routines at 0x801F2E9C and 0x801F2FD4.'
   - - 668
     - asm
