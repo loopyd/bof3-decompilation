@@ -1,4 +1,4 @@
-dispatchByte2Table4624 = 0x801F2C1C;
+callWorkStepTable = 0x801F2C1C;
 func_801F2C60 = 0x801F2C60;
 func_801F2E08 = 0x801F2E08;
 decrementBelowMinusDraw = 0x801F2F00;
@@ -6,7 +6,7 @@ func_801F2F5C = 0x801F2F5C;
 incrementNonNegativeDraw = 0x801F3024;
 stampMapCellsDraw = 0x801F30AC;
 func_801F314C = 0x801F314C;
-dispatchByte2Table4644 = 0x801F33B4;
+callWorkStepTable2 = 0x801F33B4;
 func_801F33F8 = 0x801F33F8;
 func_801F34C8 = 0x801F34C8;
 func_801F3590 = 0x801F3590;
