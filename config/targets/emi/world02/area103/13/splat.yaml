@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchWorkByte1Handler
+    - callWorkStepTable
     - '@source: src/bof3/world/area10313DispatchTables.c'
   - - 72
     - asm
@@ -54,15 +54,15 @@ segments:
     - func_801F352C
   - - 2772
     - c
-    - dispatchWorkByte1Handler2
+    - callWorkStepTable2
     - '@source: src/bof3/world/area10313DispatchTables.c'
   - - 2840
     - asm
     - func_801F3718
   - - 2976
     - c
-    - stateClampAdvanceWord
-    - '@source: src/bof3/world/stateClampAdvanceWord.c'
+    - stateClampAdvanceStep
+    - '@source: src/bof3/world/stateClampAdvanceStep.c'
     - '@behavior: advances the work record''s signed word at 0x1C by 0x1000000 and clamps it to the word at 0x14 plus 0x8000000, sweeps the halfword at 0x20 down by 0x200 around the helper call func_801F38DC, decrements countdown byte 0x09 and, when it reads zero, re-arms it with 0x10 and advances the work-byte-1 dispatch step.'
   - - 3168
     - asm
@@ -72,7 +72,7 @@ segments:
     - func_801F38DC
   - - 4048
     - c
-    - dispatchWorkByte2Handler
+    - callWorkStepTable3
     - '@source: src/bof3/world/area10313DispatchTables.c'
   - - 4116
     - c
@@ -157,7 +157,7 @@ segments:
     - func_801F4E70
   - - 8960
     - c
-    - dispatchStateByte2Table5
+    - callWorkStepTable4
     - '@source: src/bof3/world/area10313DispatchTables.c'
   - - 9028
     - c
@@ -209,8 +209,8 @@ segments:
     - '@behavior: reads byte 0x79 of the work record published through the pointer cell at 0x80146250 and, while that byte is zero, advances the low byte of the shared scenario-progress cell at 0x80146864 by one through a single computed cell address.'
   - - 11188
     - c
-    - signedTableStepWord80149318
-    - '@source: src/bof3/world/signedTableStepWord80149318.c'
+    - stateAdvanceRampStep
+    - '@source: src/bof3/world/stateAdvanceRampStep.c'
     - '@behavior: selects a signed byte from the four-entry table at 0x801F5D68 with the low two bits of the shared frame counter 0x80143E6C, publishes mode 2 in the area status byte 0x80149333, then adds eight times that signed step to the word 0x80149318 after re-reading it, so the counter cycle contributes 0, 8, 0 and -8 over four frames.'
   - - 11260
     - c

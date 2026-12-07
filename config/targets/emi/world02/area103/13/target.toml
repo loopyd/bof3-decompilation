@@ -21,13 +21,13 @@ sources = [
     "src/bof3/world/renderRadialCellsArgument.c",
 ]
 support_sources = [
-    "src/bof3/world/stateClampAdvanceWord.c",
+    "src/bof3/world/stateClampAdvanceStep.c",
     "src/bof3/world/stateSlideWorkDiagonal.c",
     "src/bof3/world/stateRaiseWorkHeight.c",
     "src/bof3/world/callWorkReset13.c",
     "src/bof3/world/area10313DispatchTables.c",
     "src/bof3/world/initializeWorkFieldsAdvance.c",
-    "src/bof3/world/signedTableStepWord80149318.c",
+    "src/bof3/world/stateAdvanceRampStep.c",
     "src/bof3/world/stateWorkPositionDistance.c",
     "src/bof3/world/stateProgressClear.c",
     "src/bof3/world/stateBy17WorkNonzero.c",

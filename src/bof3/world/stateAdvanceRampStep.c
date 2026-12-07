@@ -25,7 +25,7 @@ extern s8 signedStepRamp[];
  * @match 100.00
  * @residual none
  */
-void signedTableStepWord80149318(void) {
+void stateAdvanceRampStep(void) {
   s32 step;
 
   step = signedStepRamp[D_80143E6C & 3];
