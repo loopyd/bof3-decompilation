@@ -10,7 +10,7 @@ claim, then proves each renamed function against its original bytes.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import yaml
@@ -21,11 +21,18 @@ from harness.common.git import read_git
 from harness.common.lease import acquire_writer
 from harness.common.lexicon import mask_c_text
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
-from harness.domain.ids import normalize_target_id
+from harness.decomp.consumers import identifier_consumers
+from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
+from harness.domain.registry import resolve_function
 from harness.domain.tags import count_function_metadata
-from harness.domain.symbols import load_map, map_path, shared_map_path
+from harness.domain.symbols import (
+    load_map,
+    load_target_symbols,
+    map_path,
+    shared_map_path,
+)
 from harness.match._asm_resolve import extract_original_bytes
 from harness.match.asm_diff import match_target_source
 
@@ -78,6 +85,8 @@ class RenamePlan:
     manifests: dict | None = None
     files: list[Path] = field(default_factory=list)
     renames: list[tuple[Path, Path]] = field(default_factory=list)
+    owned_aliases: dict[str, list[Path]] = field(default_factory=dict)
+    alias_consumers: list[str] = field(default_factory=list)
     refusals: list[dict] = field(default_factory=list)
     # Targets that will carry this same spelling. A name shared by a group is
     # legal only when every member's reviewed bytes are identical.
@@ -178,7 +187,7 @@ def _resolve(
                     f"{plan.source.relative_to(root).as_posix()} is also claimed by {owner}",
                 )
                 break
-    _collect_files(plan, root, manifest)
+    _collect_paths(plan, root, manifest)
     _check_consumers(plan, root, target, old)
     _record_cross_target_name(plan, root, target)
     if plan.passed:
@@ -334,6 +343,114 @@ def _collect_files(plan: RenamePlan, root: Path, manifest) -> None:
                 f"{path.relative_to(root).as_posix()} names a file after {plan.old} "
                 "but no owned unit carries that stem",
             )
+
+
+def _collect_paths(plan: RenamePlan, root: Path, manifest) -> None:
+    """Refresh ordinary and address-matched paths as one plan."""
+    previous_aliases = set(plan.owned_aliases)
+    plan.files.clear()
+    plan.renames.clear()
+    plan.owned_aliases.clear()
+    plan.alias_consumers.clear()
+    _collect_files(plan, root, manifest)
+    try:
+        _collect_owned_raw_alias(plan, root, manifest)
+        missing = previous_aliases - set(plan.owned_aliases)
+        if missing:
+            plan.refuse(
+                "raw-alias",
+                f"previous raw alias coverage disappeared: {sorted(missing)}",
+            )
+    except (OSError, UnicodeError, ValueError, yaml.YAMLError) as error:
+        plan.refuse("raw-alias", f"cannot establish raw alias coverage: {error}")
+
+
+def _collect_owned_raw_alias(plan: RenamePlan, root: Path, manifest) -> None:
+    """Include owned direct calls/declarations only for a reviewed local body."""
+    if plan.address is None:
+        return
+    alias = f"func_{plan.address:08X}"
+    if alias in {plan.old, plan.new}:
+        return
+    candidates = list(manifest_source_paths(root, manifest)) + list(
+        manifest_header_paths(root, manifest)
+    )
+    references = {}
+    for path in sorted(set(candidates)):
+        if path.suffix not in {".c", ".h"}:
+            continue
+        text = mask_c_text(path.read_text(encoding="utf-8"))
+        if _boundary(alias).search(text):
+            references[path] = text
+    if not references:
+        return
+    layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
+    boundary = layout.find_containing_boundary(plan.address)
+    if (
+        plan.source is None
+        or boundary is None
+        or not boundary.is_function
+        or boundary.virtual_start != plan.address
+        or boundary.virtual_end is None
+    ):
+        plan.refuse(
+            "raw-alias", f"{alias} lacks an authored reviewed function boundary"
+        )
+        return
+    if any(
+        row.canonical_name == alias for row in load_target_symbols(root, plan.target)
+    ):
+        plan.refuse("raw-alias", f"{alias} has a separate map binding")
+        return
+    for path, text in references.items():
+        if _definition(alias).search(text) or re.search(
+            rf"^\s*#.*\b{re.escape(alias)}\b", text, re.M
+        ):
+            plan.refuse(
+                "raw-alias",
+                f"{alias} has a definition or preprocessor binding in {path}",
+            )
+            continue
+        if any(
+            not text[match.end() :].lstrip().startswith("(")
+            for match in _boundary(alias).finditer(text)
+        ):
+            plan.refuse(
+                "raw-alias", f"{alias} is not a direct function reference in {path}"
+            )
+            continue
+        if any(
+            owner != plan.target
+            and path
+            in manifest_source_paths(root, other) + manifest_header_paths(root, other)
+            for owner, other in plan.manifests.items()
+        ):
+            plan.refuse(
+                "raw-alias", f"{alias} reference is shared with another target: {path}"
+            )
+            continue
+        plan.owned_aliases.setdefault(alias, []).append(path)
+        if path not in plan.files:
+            plan.files.append(path)
+    if plan.owned_aliases:
+        callers, findings = identifier_consumers(
+            root, plan.target, set(plan.owned_aliases), manifests=plan.manifests
+        )
+        if findings or not callers:
+            plan.refuse(
+                "raw-alias", f"raw alias consumer coverage is incomplete: {findings}"
+            )
+            return
+        for selector in sorted(callers):
+            resolved = resolve_function(
+                root, parse_function_id(selector), manifests=plan.manifests
+            )
+            if resolved.source is None:
+                plan.refuse(
+                    "raw-alias", f"raw alias caller has no authored body: {selector}"
+                )
+            else:
+                plan.alias_consumers.append(selector)
 
 
 TAIL = re.compile(
@@ -1220,9 +1337,9 @@ def apply_batch(
     """Apply several renames with shared manifest and parallel compilation work.
 
     Each row keeps its own write, proof and rollback. The batch only overlaps the
-    parts that do not interact: one manifest generation for the plan, one parallel
-    compile of the plan sources, one reload after the writes, and one parallel
-    compile of the renamed units before their proofs.
+    parts that do not interact: parallel compilation before and after the writes.
+    Each row collects paths from a fresh manifest generation, and the final proofs
+    use the generation after all writes.
     """
     root = root.resolve()
     plans = [_resolve(root, target, old, new) for target, old, new in requests]
@@ -1246,14 +1363,25 @@ def apply_batch(
             for index, plan in enumerate(ready):
                 # An earlier row may have renamed a unit this row references, so the
                 # consumer list is refreshed against the tree as it is now.
-                plan.files = []
-                plan.renames = []
                 try:
-                    _collect_files(plan, root, plan.manifest)
+                    plan.manifests = load_target_manifests(root)
+                    manifest = plan.manifests.get(plan.target)
+                    if manifest is None:
+                        plan.refuse(
+                            "target", f"target disappeared during batch: {plan.target}"
+                        )
+                    else:
+                        plan.manifest = manifest
+                        _collect_paths(plan, root, plan.manifest)
                     if plan.passed:
                         _retarget_twin(plan, root)
-                except (OSError, ValueError):
-                    pass
+                except (OSError, ValueError, yaml.YAMLError) as error:
+                    plan.refuse("paths", str(error))
+                if not plan.passed:
+                    payloads.append(
+                        _payload(root, plan, applied=False, proof=(), attempted=True)
+                    )
+                    continue
                 try:
                     row_journal = _Journal(root)
                     before = _measure(plan, plan.source)
@@ -1500,6 +1628,26 @@ def _write(
         for before, after in plan.renames:
             if after.is_file() and not before.exists():
                 after.rename(before)
+    alias_proofs = []
+    if forward and plan.owned_aliases:
+        callers, findings = identifier_consumers(
+            plan.root, plan.target, set(plan.owned_aliases), manifests=plan.manifests
+        )
+        if findings or sorted(callers) != plan.alias_consumers:
+            raise ValueError(f"raw alias consumer coverage changed: {findings}")
+        for selector in plan.alias_consumers:
+            function = parse_function_id(selector)
+            resolved = resolve_function(plan.root, function, manifests=plan.manifests)
+            if resolved.source is None:
+                raise ValueError(f"raw alias caller has no authored body: {selector}")
+            caller = replace(plan, address=function.address)
+            _MEASURED.clear()
+            before = _measure(caller, resolved.source)
+            if before.get("byte_match") is not True:
+                raise ValueError(f"raw alias caller is not exact: {selector}")
+            alias_proofs.append((caller, resolved.source, before))
+        if not alias_proofs:
+            raise ValueError("raw alias references have no measured function consumer")
     pattern = _boundary(source_name)
     # A claim or Splat path names the unit's file exactly; an address tail or a
     # neighbouring path segment would defeat a word-boundary rewrite.
@@ -1530,6 +1678,17 @@ def _write(
                 else rewritten.replace(new_path, old_path)
             )
         rewritten = pattern.sub(target_name, rewritten)
+        if forward:
+            for alias, alias_paths in plan.owned_aliases.items():
+                if path not in alias_paths:
+                    continue
+                masked = mask_c_text(rewritten)
+                for match in reversed(list(_boundary(alias).finditer(masked))):
+                    rewritten = (
+                        rewritten[: match.start()]
+                        + target_name
+                        + rewritten[match.end() :]
+                    )
         if before_key and path == plan.root / CONFIGURATION_PATH:
             rewritten = rewritten.replace(before_key, after_key)
         if rewritten != text:
@@ -1537,6 +1696,10 @@ def _write(
                 path.write_text(rewritten, encoding="utf-8")
             else:
                 journal.write_text(path, rewritten)
+    for caller, source, before in alias_proofs:
+        _MEASURED.clear()
+        if _measure(caller, source) != before:
+            raise ValueError("raw alias caller measurement changed after rewrite")
     for _owner, paths in sorted(plan.foreign.items()):
         for relative in paths:
             path = plan.root / relative
@@ -1611,12 +1774,15 @@ def _payload(
     spelling_files = []
     if applied:
         moved = dict(plan.renames)
-        for before in sorted(set(plan.files)):
+        alias_paths = {path for paths in plan.owned_aliases.values() for path in paths}
+        for before in sorted(set(plan.files) | alias_paths):
             path = moved.get(before, before)
             relative = path.relative_to(root).as_posix()
             try:
-                remaining = bool(
-                    _boundary(plan.old).search(path.read_text(encoding="utf-8"))
+                text = path.read_text(encoding="utf-8")
+                remaining = bool(_boundary(plan.old).search(text)) or any(
+                    before in paths and _boundary(alias).search(mask_c_text(text))
+                    for alias, paths in plan.owned_aliases.items()
                 )
                 spelling_files.append(
                     {
@@ -1646,6 +1812,11 @@ def _payload(
         "scope": {"target": plan.target, "old": plan.old, "new": plan.new},
         "address": f"0x{plan.address:08X}" if plan.address is not None else None,
         "source": plan.source.relative_to(root).as_posix() if plan.source else None,
+        "alias_consumers": list(plan.alias_consumers),
+        "owned_aliases": {
+            alias: [path.relative_to(root).as_posix() for path in paths]
+            for alias, paths in sorted(plan.owned_aliases.items())
+        },
         "applied": applied,
         "edits": [
             {"file": path}

@@ -25,7 +25,7 @@ void renderMapMarkerLayers(
  * @match 100.00
  * @residual none
  */
-void stateHalfword2eGate(
+void stateGateArmDraw(
     void) {
   u8* record;
 

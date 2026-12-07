@@ -34,8 +34,13 @@ subagent({
 })
 ```
 
-After each completion notice, repeat the request with identical `args` and
-`options.missionId` set to the first receipt's `details.missionId`. Continue until
+Retain the exact argument object used for the first invocation. After each
+completion notice, reuse that stored object without reconstructing notes or
+selectors, and set `options.missionId` to the first receipt's `details.missionId`.
+Before replay, compare the complete submitted `args` object with the retained
+original `args`, not just its selector set. The recorded `options.missionId` is
+added separately and is not part of that argument equality check. Argument mismatch stops recovery; changing prose does not create a
+new continuation of the same batch. Continue until
 `pending:false`, then perform parent acceptance. Never overlap waves or reuse a
 mission for a different batch. Keep concurrency at eight. Mission state retains
 settled reports; completed stages are replayed for routing, not relaunched. A

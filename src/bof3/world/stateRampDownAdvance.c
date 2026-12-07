@@ -42,7 +42,7 @@ void renderMainRamSprite(
  * @match 100.00
  * @residual none
  */
-void stateHalfword30Decrement(
+void stateRampDownAdvance(
     void) {
   u8* record;
   u8* emitter;

@@ -42,7 +42,7 @@ void renderMainRamSprite(s16 arg0,
  * overlays and no byte-identical span, so that sibling supplied this body's
  * statement order and operand forms with this overlay's own emitter address.
  */
-void stateHalfword30Reset(
+void stateRampUpReset(
     void) {
   u8* record;
   u8* emitter;

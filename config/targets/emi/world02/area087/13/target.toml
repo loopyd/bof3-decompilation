@@ -8,9 +8,9 @@ splat = "config/targets/emi/world02/area087/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/stateAdvanceHalfword2e2.c",
-    "src/bof3/world/stateHalfword2eGate.c",
-    "src/bof3/world/stateHalfword30Decrement.c",
+    "src/bof3/world/stateRampUpAdvance.c",
+    "src/bof3/world/stateGateArmDraw.c",
+    "src/bof3/world/stateRampDownAdvance.c",
     "src/bof3/world/statePrepareRecordLookup.c",
     "src/bof3/world/renderMainRamSprite.c",
     "src/bof3/world/stepPositionPairUpdates.c",
@@ -19,15 +19,15 @@ sources = [
     "src/bof3/world/stateStatusResetGate.c",
     "src/bof3/world/stateWorldFlag2000Gate.c",
     "src/bof3/world/stateArmGatedDraw4.c",
-    "src/bof3/world/stateHalfword2eDecrement.c",
-    "src/bof3/world/stateHalfword30Reset.c",
-    "src/bof3/world/stateAdvanceByte9Gate.c",
+    "src/bof3/world/stateRampDownReset.c",
+    "src/bof3/world/stateRampUpReset.c",
+    "src/bof3/world/stateGateCountDraw.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area087_13_symbols.c",
     "src/bof3/world/area08713_work_state.c",
     "src/bof3/world/area08713DispatchTables.c",
-    "src/bof3/world/callStateByte3Table5760.c",
+    "src/bof3/world/callWorkStepTable34.c",
     "src/bof3/world/callSharedRoutinePair.c",
     "src/bof3/world/invokeLocalHandlerPair2.c",
     "src/bof3/world/stateArmGatedRecord5.c",

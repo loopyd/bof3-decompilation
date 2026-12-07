@@ -48,7 +48,7 @@ void renderMainRamSprite(
  * span's own bytes, and the store of record byte 0x0B here is the read,
  * increment and store triple the bytes show.
  */
-void stateAdvanceByte9Gate(
+void stateGateCountDraw(
     void) {
   u8* record;
   u8* emitter;

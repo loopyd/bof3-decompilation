@@ -97,6 +97,8 @@ def preview_identity(report: dict) -> dict:
         "scope",
         "address",
         "source",
+        "owned_aliases",
+        "alias_consumers",
         "new",
         "edits",
         "renames",

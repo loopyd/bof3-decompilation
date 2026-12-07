@@ -2,7 +2,7 @@
 
 /* State handler at 0x801F35EC: writes 3 to work state byte 0x02 when the shared
    mode byte 0x801454F2 is 2, then draws the work halfword at offset 0x2E. */
-void stateHalfword2eGate(
+void stateGateArmDraw(
     void);
 
 /* @source 0x801F3590
@@ -26,7 +26,7 @@ void stateHalfword2eGate(
  * @match 100.00
  * @residual none
  */
-void stateAdvanceHalfword2e2(
+void stateRampUpAdvance(
     void) {
   u8* cursor;
   s16* half;
@@ -37,5 +37,5 @@ void stateAdvanceHalfword2e2(
   if (*half >= 0x10) {
     cursor[2]++;
   }
-  stateHalfword2eGate();
+  stateGateArmDraw();
 }
