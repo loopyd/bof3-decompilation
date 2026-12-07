@@ -13,7 +13,7 @@ extern u8 D_801D4285;
  * @match 100.00
  * @residual none
  */
-void setStatus4ModeIndex6(void) {
+void stateGateStatusMode(void) {
   if (D_801490C7 != 0) {
     D_801490A8 = 4;
     D_801D4285 = 6;
