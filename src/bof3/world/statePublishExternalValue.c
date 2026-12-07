@@ -25,6 +25,6 @@ extern u8 D_80146865; /* @source 0x80146865 @kind data */
  * @match 100.00
  * @residual none
  */
-void copyModeByte(void) {
+void statePublishExternalValue(void) {
   D_80146865 = D_80145E98;
 }

@@ -20,13 +20,13 @@ sources = [
     "src/bof3/world/stateSeedMode4B.c",
     "src/bof3/world/stateSeedMode4C.c",
     "src/bof3/world/stateSeedMode4A.c",
-    "src/bof3/world/markFlagFlagWord.c",
+    "src/bof3/world/callExternalConstantSequence.c",
     "src/bof3/world/stateConsumeConditionChain.c",
     "src/bof3/world/publishStatusPrimaryPrimary.c",
     "src/bof3/world/publishStatusRequestPrimary.c",
 ]
 support_sources = [
     "src/bof3/support/area094_13_psyq.c",
-    "src/bof3/world/copyModeByte3.c",
+    "src/bof3/world/statePublishExternalValue.c",
 ]
 psyq_source = "src/bof3/support/area094_13_psyq.c"

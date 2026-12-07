@@ -18,11 +18,11 @@ void func_8015B580(u32 arg0, s32 arg1);
  *           word 0x801F52DC (payload offset 0x26DC) is this function's only
  *           reference: no `jal` and no branch in the payload targets 0x801F33B0,
  *           so its entry roles stay structural and it takes no arguments and
- *           returns nothing. It first marks shared selector id 7 through the
- *           main-EXE setter func_80166180, then sets flag 0x1E (30) of the
- *           shared flag-bank word D_8014686C, read with `lw`, through the
- *           EXE-side flag setter func_8015B580. Nothing else is read or
- *           written. The 0x18-byte frame keeps only $ra at 0x10 across the two
+ *           returns nothing. It calls external func_80166180 with 7, then
+ *           calls external func_8015B580 with the value loaded from D_8014686C
+ *           and constant 0x1E. The argument roles and helper purposes remain
+ *           unverified in this payload; inherited selector/flag terminology
+ *           below is a source lead, not proof of identifier semantics. The 0x18-byte frame keeps only $ra at 0x10 across the two
  *           calls, and the two constant arguments are the `addiu $a0,$zero,0x7`
  *           and `addiu $a1,$zero,0x1E` delay-slot immediates of those calls.
  * @status exact
@@ -45,7 +45,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * out/binaries, at offset 0x7B0 of this one, so the clone lever is declined
  * and the body is seeded from the original bytes.
  */
-void markFlagFlagWord(
+void callExternalConstantSequence(
     void) {
   func_80166180(7);
   func_8015B580(D_8014686C, 0x1E);
