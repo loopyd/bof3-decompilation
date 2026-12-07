@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchWorkByte1Handler
+    - callWorkStepTable
     - '@source: src/bof3/world/area10713DispatchTables.c'
   - - 72
     - c
