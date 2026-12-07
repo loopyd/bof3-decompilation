@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 24
     - c
-    - dispatchWorkByte2Handler
+    - callWorkStepTable2
     - '@source: src/bof3/world/area11213DispatchTables.c'
   - - 92
     - asm
@@ -57,8 +57,8 @@ segments:
     - func_801F3558
   - - 2616
     - c
-    - stateClearByteSubmit
-    - '@source: src/bof3/world/stateClearByteSubmit4.c'
+    - stateClearFieldSubmit
+    - '@source: src/bof3/world/stateClearFieldSubmit4.c'
     - '@behavior: Clears byte 0x48 of the scratchpad work record and submits the reloaded record through func_80196718.'
   - - 2668
     - asm
@@ -70,8 +70,8 @@ segments:
     - '@behavior: Publishes the shared status halfword 0x801490A8 from the shared gate byte 0x801490C7 plus three, raising bit 0x33 of the shared flag bank 0x80144F28 and mirroring the two low bits of the gate byte into bits 0x34 and 0x35, then republishes status 2 and clears bit 0x33 when bit 0x10 of the shared flag record 0x80144EF0 reads clear.'
   - - 3184
     - c
-    - stateStatus14GateElse13
-    - '@source: src/bof3/world/stateStatus14GateElse13.c'
+    - statePublishGatedStatus
+    - '@source: src/bof3/world/statePublishGatedStatus2.c'
   - - 3224
     - asm
     - func_801F3898
@@ -90,7 +90,7 @@ segments:
     - '@source: src/bof3/world/checkHitsAnyBox.c'
   - - 4628
     - c
-    - dispatchWorkByte1Handler
+    - callWorkStepTable
     - '@source: src/bof3/world/area11213DispatchTables.c'
   - - 4696
     - c
