@@ -19,7 +19,7 @@ extern u8 *scratchWorkPointerAt1;
  * @match 100.00
  * @residual none
  */
-void stateWorkWords64Advance(void) {
+void stateSeedCountdownAdvance(void) {
     u8 *work;
     u8 *next;
     u32 third;

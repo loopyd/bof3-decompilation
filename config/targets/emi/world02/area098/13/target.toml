@@ -14,7 +14,7 @@ sources = [
     "src/bof3/world/stateClearWorkLatches.c",
     "src/bof3/world/stateFindFreeRecord.c",
     "src/bof3/world/stateStatus2ModeGate.c",
-    "src/bof3/world/stateSetStatusMode6.c",
+    "src/bof3/world/stateGateExternalStores.c",
     "src/bof3/world/stateClaimFreeRecord.c",
     "src/bof3/world/claimPassesIntegrateReload.c",
     "src/bof3/world/statePhaseCountdownSpawn.c",
@@ -22,7 +22,7 @@ sources = [
     "src/bof3/world/stateResetRecordEntry.c",
     "src/bof3/world/claimRecordCadencePasses.c",
     "src/bof3/world/callBlockTickCountdown.c",
-    "src/bof3/world/stateOriginWordsExpires.c",
+    "src/bof3/world/stateCountdownRewindAdvance.c",
     "src/bof3/world/spawnShrinkingIntervalMatch.c",
     "src/bof3/world/stateSpawnIntervalSpawn.c",
     "src/bof3/world/queueSharedUiElement.c",
@@ -30,7 +30,7 @@ sources = [
 ]
 support_sources = [
     "src/bof3/support/world02_area098_13_symbols.c",
-    "src/bof3/world/stateWorkWords64Advance.c",
+    "src/bof3/world/stateSeedCountdownAdvance.c",
     "src/bof3/world/stateClearEntryTable.c",
     "src/bof3/world/area09813DispatchTables.c",
     "src/bof3/world/stateClearTableHead.c",

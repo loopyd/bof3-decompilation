@@ -5,15 +5,14 @@ extern u16 D_801490A8;
 extern u8 D_801D4285;
 
 /* @source 0x801F5B0C
- * @behavior Overlay helper that sets the shared status word from the shared
- *           gate byte. It loads the gate byte at 0x801490C7 with a signed byte
+ * @behavior Uses a shared gate byte to select stores to external cells. It loads the gate byte at 0x801490C7 with a signed byte
  *           read (`lb`, so the cell is s8) and, while that byte is nonzero,
- *           stores the status halfword 0x2F into D_801490A8 (`addiu v0,0,0x2F`
- *           in the branch delay slot, `sh`) and then 6 into the shared mode
- *           index byte at 0x801D4285 (`addiu v0,0,6`, `sb`) before leaving
+ *           stores 0x2F into halfword D_801490A8 (`addiu v0,0,0x2F`
+ *           in the branch delay slot, `sh`) and then 6 into the external
+ *           byte at 0x801D4285 (`addiu v0,0,6`, `sb`) before leaving
  *           through the shared tail; when the gate byte is zero it stores
  *           0xFFFF into D_801490A8 instead (`ori v0,0,0xFFFF`, `sh`) and writes
- *           no mode byte. No arguments, no return value, leaf with no frame.
+ *           nothing to 0x801D4285. No arguments, no return value, leaf with no frame.
  *           Constant/variance evidence: the 68 bytes 0x801F5B0C..0x801F5B50
  *           differ from the exact sibling
  *           stateStatus2ModeGate in
@@ -30,11 +29,14 @@ extern u8 D_801D4285;
  *           that table are the exact lifts at 0x801F5A68, 0x801F5A98 and
  *           0x801F5AC8, so the handler role and the argument-free signature come
  *           from the table rather than from a caller.
+ * The inherited Status2/Mode vocabulary and sibling name do not establish
+ * the shared cells' finer roles. Complete-span shape licences distinguish
+ * mechanics, not semantic approval; the neutral name records only gated stores.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void stateSetStatusMode6(void) {
+void stateGateExternalStores(void) {
   if (D_801490C7 != 0) {
     D_801490A8 = 0x2F;
     D_801D4285 = 6;

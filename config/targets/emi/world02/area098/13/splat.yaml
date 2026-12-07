@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchWorkByte1Handler
+    - callWorkStepTable
     - '@source: src/bof3/world/area09813DispatchTables.c'
   - - 72
     - asm
@@ -46,7 +46,7 @@ segments:
     - func_801F331C
   - - 2300
     - c
-    - dispatchStateByte1Table5
+    - callWorkStepTable2
     - '@source: src/bof3/world/area09813DispatchTables.c'
   - - 2368
     - c
@@ -63,12 +63,12 @@ segments:
     - func_801F36A0
   - - 3024
     - c
-    - dispatchByte1Table5Tail
+    - callWorkStepTable3
     - '@source: src/bof3/world/area09813DispatchTables.c'
   - - 3092
     - c
-    - stateWorkWords64Advance
-    - '@source: src/bof3/world/stateWorkWords64Advance.c'
+    - stateSeedCountdownAdvance
+    - '@source: src/bof3/world/stateSeedCountdownAdvance.c'
   - - 3192
     - asm
     - func_801F3878
@@ -76,14 +76,14 @@ segments:
     - c
     - callBlockTickCountdown
     - '@source: src/bof3/world/callBlockTickCountdown.c'
-    - '@behavior: Overlay progress step handler, entry 2 of the handler row based at 0x801F5F88 which dispatchStateByte1Table5 indexes with the work record state byte at +0x01: calls the draw helper 0x801F46EC with the work record block at +0x64, the signed halfword at +0x2E and the channel mask 6, decrements the countdown byte at +0x09 as an unsigned byte and returns while it is nonzero, and on the frame it reaches zero re-arms that byte with 0x20 and increments the state byte at +0x01, which hands the record to entry 3.'
+    - '@behavior: Overlay progress step handler, entry 2 of the handler row based at 0x801F5F88 which callWorkStepTable2 indexes with the work record state byte at +0x01: calls the draw helper 0x801F46EC with the work record block at +0x64, the signed halfword at +0x2E and the channel mask 6, decrements the countdown byte at +0x09 as an unsigned byte and returns while it is nonzero, and on the frame it reaches zero re-arms that byte with 0x20 and increments the state byte at +0x01, which hands the record to entry 3.'
   - - 3476
     - asm
     - func_801F3994
   - - 3752
     - c
-    - stateOriginWordsExpires
-    - '@source: src/bof3/world/stateOriginWordsExpires.c'
+    - stateCountdownRewindAdvance
+    - '@source: src/bof3/world/stateCountdownRewindAdvance.c'
     - '@behavior: Overlay progress step handler, entry 4 of the nine-word handler row based at 0x801F5F88: post-increments the work record byte at +0x06 and, whenever the pre-increment low two bits are clear, calls the work-record spawn 0x801F526C; then runs the 0x800E48C0 draw pass 0x801F5940 and the 0x800E4800 record tick pass 0x801F5308, decrements the countdown byte at +0x09 and returns while it stays non-zero, and on the frame it reaches zero stores -0x1000 and -0x400 into the work words at +0x0C and +0x10, copies the origin triple at +0x64, +0x68 and +0x6C into +0x18, +0x1C and +0x20, and advances the state byte at +0x01, which hands the record to entry 5.'
   - - 3932
     - c
@@ -103,7 +103,7 @@ segments:
     - func_801F3D98
   - - 4640
     - c
-    - dispatchByte1Table5Tail2
+    - callWorkStepTable4
     - '@source: src/bof3/world/area09813DispatchTables.c'
   - - 4708
     - c
@@ -217,9 +217,9 @@ segments:
     - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores the status halfword 0x2F into D_801490A8 and the mode index 6 into the shared byte at 0x801D4285; when the gate byte is zero it stores 0xFFFF into D_801490A8 instead and writes no mode byte.'
   - - 12044
     - c
-    - stateSetStatusMode6
-    - '@source: src/bof3/world/stateSetStatusMode6.c'
-    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores the status halfword 0x2F into D_801490A8 and the mode index 6 into the shared byte at 0x801D4285; when the gate byte is zero it stores 0xFFFF into D_801490A8 instead and writes no mode byte.'
+    - stateGateExternalStores
+    - '@source: src/bof3/world/stateGateExternalStores.c'
+    - '@behavior: Loads shared gate byte D_801490C7 and, while nonzero, stores 0x2F into external halfword D_801490A8 and 6 into external byte 0x801D4285. When zero it stores 0xFFFF into D_801490A8 and does not write 0x801D4285. Finer shared-field roles remain unverified.'
   - - 12112
     - c
     - stateStatusClearGate

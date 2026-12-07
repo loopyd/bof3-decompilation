@@ -74,11 +74,11 @@ void renderBeamBetweenPoints(void* arg0, void* arg1, u8 channels);
  * nine-word handler row based at 0x801F5F88 (0x801F3814, 0x801F3878,
  * 0x801F3910, 0x801F3994, 0x801F3AA8, 0x801F3B5C, 0x801F3BD4, 0x801F3CDC,
  * 0x801F3D98; the next dispatcher's row starts at 0x801F5FAC). The exact
- * dispatcher dispatchStateByte1Table5 scales the
+ * dispatcher callWorkStepTable2 scales the
  * work record's state byte at +0x01 by four, loads that word from the row and
  * jalrs it, so the row fixes this function as the state-6 progress handler and
  * its caller stays outside the payload. Entry 0 of the same row is this
- * target's exact stateWorkWords64Advance. The
+ * target's exact stateSeedCountdownAdvance. The
  * every-fourth-frame cadence, the state-byte-1 advance and the countdown byte
  * at +0x09 are the roles this target's exact
  * stateClaimFreeRecord records for

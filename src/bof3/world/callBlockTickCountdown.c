@@ -37,7 +37,7 @@ void renderTranslucentSectorFan(u8* block, s16 value, s32 channel_mask);
  *           (cmp of the payload word against this address), the third word of
  *           the handler row based at 0x801F5F88 (0x801F3814, 0x801F3878,
  *           0x801F3910, 0x801F3994, 0x801F3AA8, ...), and the exact dispatcher
- *           dispatchStateByte1Table5 scales the
+ *           callWorkStepTable2 scales the
  *           work record byte at +0x01 by four onto that base and jalrs the
  *           selected entry with no arguments, so this span is the state-2
  *           handler of that row and its caller stays outside the payload. No
@@ -50,7 +50,7 @@ void renderTranslucentSectorFan(u8* block, s16 value, s32 channel_mask);
  *           mask 6) and carries the same countdown tail, differing only in that
  *           it advances +0x2E by 0x20 before the call and re-arms +0x09 with
  *           0x80 plus cue 0x209; entry 0, the exact
- *           stateWorkWords64Advance, seeds the
+ *           stateSeedCountdownAdvance, seeds the
  *           three words at +0x64 with the shared words at 0x80145EC4 to
  *           0x80145ECC, sets +0x09 to 8, clears +0x2E and advances +0x01, so the
  *           countdown this body ticks is the one that seed arms and the block it
