@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchWorkByte2Handler
+    - callWorkStepTable
     - '@source: src/bof3/world/area09613DispatchTables.c'
   - - 72
     - asm
@@ -65,8 +65,8 @@ segments:
     - func_801F3534
   - - 2432
     - c
-    - stateToggleWorkByte8
-    - '@source: src/bof3/world/stateToggleWorkByte82.c'
+    - stateToggleAlternate
+    - '@source: src/bof3/world/stateToggleAlternate2.c'
   - - 2472
     - c
     - publishPairDistanceEqual

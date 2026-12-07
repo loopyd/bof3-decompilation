@@ -9,7 +9,7 @@
  * @match 100.00
  * @residual none
  */
-void stateToggleWorkByte8(void) {
+void stateToggleAlternate(void) {
   s32 value;
   u8* work;
 
