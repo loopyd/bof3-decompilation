@@ -53,8 +53,8 @@ segments:
     - func_801F3228
   - - 1700
     - c
-    - stateHalfwordsDiffersFrame
-    - '@source: src/bof3/world/stateHalfwordsDiffersFrame.c'
+    - stateResetWorkMismatch
+    - '@source: src/bof3/world/stateResetWorkMismatch.c'
     - '@behavior: seeds the work halfwords at record offsets 0x2E and 0x30, then unless the shared state halfword 0x80143B90 reads 1, resets the work record published at scratchpad pointer slot 0x44 when its byte 0x0B differs from its byte 0x07, or the shared mode byte 0x80143BB0 reads 5, or byte 0x0B reads 1 while the record word at 0x18 differs from the shared context seed 0x80143F10; the reset writes 2 to record byte 0x48, 8 to byte 0x09 and 4 to record mode byte 0x01 through a fresh read of the pointer slot, and then the shared helper 0x8014D4E0 runs.'
   - - 1892
     - asm
@@ -65,7 +65,7 @@ segments:
     - '@source: src/bof3/world/area11513_work_state.c'
   - - 2080
     - c
-    - dispatchWorkByte1Handler
+    - dispatchWorkStepHandler
     - '@source: src/bof3/world/area11513DispatchTables.c'
   - - 2148
     - c
@@ -76,7 +76,7 @@ segments:
     - callStateDispatchPair
   - - 2252
     - c
-    - dispatchStateByte2Table4
+    - dispatchWorkStepHandler2
     - '@source: src/bof3/world/area11513DispatchTables.c'
   - - 2320
     - c
@@ -99,8 +99,8 @@ segments:
     - '@behavior: byte-2 state handler 3 of the state-byte-2 handler table 0x801F4F64 for the work record published at the scratchpad pointer cell 0x1F800044: subtracts 0x10 from the signed halfword at record offset 0x2E and stores the truncated halfword, clears state byte 0x02 while the stored value stays below -0x2F, writes 1 to state byte 0x02 through a second read of the pointer cell unless the shared byte 0x801454F2 reads 2, then reads the cell once more and calls the local drawer 0x801F3B04 with 0x10 and the signed halfword at offset 0x2E.'
   - - 2704
     - c
-    - callStateByte3Table4
-    - '@source: src/bof3/world/callStateByte3Table4.c'
+    - dispatchWorkStepHandler3
+    - '@source: src/bof3/world/dispatchWorkStepHandler3.c'
     - '@behavior: handler-table step dispatch: reads the state byte at offset 0x03 of the work record published at the scratchpad pointer cell 0x1F800044, scales it by four and calls that entry of the local handler table based at 0x801F4F74.'
   - - 2772
     - c
@@ -141,7 +141,7 @@ segments:
     - func_801F40C8
   - - 5496
     - c
-    - dispatchStateByte1Table4
+    - dispatchWorkStepHandler4
     - '@source: src/bof3/world/area11513DispatchTables.c'
   - - 5564
     - asm
@@ -154,7 +154,7 @@ segments:
     - advanceWorkSequenceStep
   - - 6604
     - c
-    - dispatchWorkByte1Handler2
+    - dispatchWorkStepHandler5
     - '@source: src/bof3/world/area11513DispatchTables.c'
   - - 6672
     - asm

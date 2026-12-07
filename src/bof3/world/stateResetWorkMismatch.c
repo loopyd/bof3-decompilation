@@ -32,7 +32,7 @@ void func_8014D4E0(void);
  * @match 100.00
  * @residual none
  */
-void stateHalfwordsDiffersFrame(
+void stateResetWorkMismatch(
     void) {
   u8* record;
 
