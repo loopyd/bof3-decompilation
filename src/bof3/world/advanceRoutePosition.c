@@ -28,7 +28,7 @@ void func_801F45C8(void);
  * @match 100.00
  * @residual none
  */
-void copyByteAdvanceSet(
+void advanceRoutePosition(
     void) {
   D_1F800044[8] = D_1F800044[0xB];
   FIELD_REF(u16, D_1F800044, 0x3E) += 0xC0;

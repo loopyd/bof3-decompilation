@@ -33,7 +33,7 @@ void stateOffsetsFoundOctant(
  * @match 100.00
  * @residual none
  */
-void tickCountdownByteSet(
+void tickCountdownStep(
     void) {
   renderLineQuadsBetween(
       (s32)(D_1F800044 + 0x34), (s32)(D_1F800044 + 0x18));
