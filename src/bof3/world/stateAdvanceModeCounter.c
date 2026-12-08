@@ -38,7 +38,7 @@ extern u16* D_80148210;
  * @match 100.00
  * @residual none
  */
-void stateBy1WorkByte79(void) {
+void stateAdvanceModeCounter(void) {
   if (D_80146250[0x79] == 2) {
     D_80148210[5] += 1;
   }
