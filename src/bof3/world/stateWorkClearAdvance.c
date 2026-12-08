@@ -2,7 +2,7 @@
 
 /* @source 0x801F2E58
  * @behavior Entry 6 of this overlay's state-handler run at 0x801F36CC, which
- *           dispatchByte1Table36cc selects with
+ *           callWorkStepTable selects with
  *           the unsigned work byte at offset +0x1 of the work object published
  *           at the scratchpad pointer cell 0x1F800044 and calls with no
  *           arguments; the run is not bounded, and this entry is the seventh of
@@ -19,7 +19,7 @@
  * @match 100.00
  * @residual none
  */
-void stateWorkHalfwords2Advance(void) {
+void stateWorkClearAdvance(void) {
   u8* work;
   u8 state;
 

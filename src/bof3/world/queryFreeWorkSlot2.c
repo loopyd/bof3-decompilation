@@ -26,7 +26,7 @@
  *           words exactly, and the world03/area134 body differs from it in the
  *           single bound immediate alone, so the count 0x10 is this target's own
  *           and agrees with its adjacent
- *           stateWorkTableAt800, which clears the
+ *           stateWorkTableClear, which clears the
  *           lead byte of the same 0x10 records of this table. The scenario
  *           overlays hold the 0x40 and 0x8-entry forms of the same scan.
  * @status exact
