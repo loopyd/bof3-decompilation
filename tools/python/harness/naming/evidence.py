@@ -7,6 +7,32 @@ from pathlib import Path
 import stat
 
 
+def preview_identity(report: dict) -> dict:
+    """Describe the identities and finite write plan bound by a naming apply."""
+    fields = (
+        "operation",
+        "action",
+        "scope",
+        "address",
+        "source",
+        "owned_aliases",
+        "alias_consumers",
+        "new",
+        "edits",
+        "renames",
+        "foreign",
+        "refused_foreign",
+        "inserts",
+        "refusals",
+        "shared_with",
+    )
+    identity = {key: report[key] for key in fields if key in report}
+    for key in ("members", "records"):
+        if key in report:
+            identity[key] = [preview_identity(row) for row in report[key]]
+    return identity
+
+
 def planned_paths(report: dict) -> set[str]:
     """Return the finite edit and rename path set, including grouped members."""
     paths = set()

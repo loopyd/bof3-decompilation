@@ -24,7 +24,7 @@ void renderShadedMeterDepleting(void);
  * @match 100.00
  * @residual none
  */
-void publishPositionWordsMeter(
+void publishMeterPosition(
     void) {
   u8* work;
 

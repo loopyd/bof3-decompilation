@@ -28,7 +28,7 @@ extern Area12114FrontEndRecord D_80143FC8[];
 void func_8015AC8C(u8* arg0);
 u32 func_80166140(u32 arg0);
 s32 func_8019601C(void);
-void publishPositionWordsMeter(
+void publishMeterPosition(
     void);
 
 /* @source 0x801F5CD0
@@ -66,7 +66,7 @@ void armMeterTintEntries(
   ((s8*)scratchpadWorkRecord)[0x5E] = -0x80;
   ((s8*)scratchpadWorkRecord)[0x5F] = -0x80;
   scratchpadWorkRecord[1] += 1;
-  publishPositionWordsMeter();
+  publishMeterPosition();
   if (D_80143F00 == 0x68) {
     if (func_80166140(0xA) == 0) {
       return;

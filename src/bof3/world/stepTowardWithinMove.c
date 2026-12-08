@@ -5,7 +5,7 @@ extern u8* scratchpadWorkRecord;
 /* @source 0x80145E98 @kind unknown */
 extern u8 D_80145E98;
 
-void stateWord6SetExpires(
+void stateTurnAccumulateStep(
     void);
 
 /* @source 0x801F5ECC
@@ -82,7 +82,7 @@ s32 stepTowardWithinMove(
     scratchpadWorkRecord[8] &= 7;
     D_80145E98 = scratchpadWorkRecord[8];
     scratchpadWorkRecord[9] = 8;
-    stateWord6SetExpires();
+    stateTurnAccumulateStep();
     scratchpadWorkRecord[1] = 2;
     return 1;
   }

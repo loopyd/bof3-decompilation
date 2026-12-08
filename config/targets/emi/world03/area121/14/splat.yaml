@@ -39,7 +39,7 @@ segments:
     - '@behavior: stores the signed halfword -0x424 into the shared halfword at 0x8014932C, writes 1 into byte 4 of the scratch work record published through the 0x1F800044 pointer cell, then subtracts 2 from the halfword at offset 0x0A of the record published through the pointer cell at 0x80148210. Takes no arguments and returns nothing.'
   - - 188
     - c
-    - stateRampHalfword1500
+    - stateRampCappedValue
   - - 304
     - asm
     - func_801F2D30
@@ -60,13 +60,13 @@ segments:
     - '@source: src/bof3/world/prepareWorkRecordLookup158.c'
   - - 1284
     - c
-    - requestResourceInteractionByte
-    - '@source: src/bof3/world/requestResourceInteractionByte.c'
+    - requestResourceInteraction
+    - '@source: src/bof3/world/requestResourceInteraction.c'
     - '@behavior: Mode-1 handler of the work-record mode table at 0x801F67C4, indexed by the work-record byte at 0x01. It latches the interaction byte at 0x0B into work byte 0x07 and selects a resource: interaction 1 searches the local four-byte-row table 0x801F64D8 for the row whose first halfword equals the shared context seed 0x80143F10 and takes that row byte at offset 2; interactions 2, 3 and 4 request resources 3, 0 and 1; every other value returns. Each requesting path clears work word 0x40, stores 0x10000 in word 0x44, stores 2 in work byte 0x48 and 8 in byte 0x09, only the interaction-1 path publishes the matched seed in word 0x18, then the resource is requested through the shared resident helper at 0x8014D6B8 and the mode byte at 0x01 becomes 2. Takes no arguments and returns nothing.'
   - - 1596
     - c
-    - stateHalfwordsDecrementExpires
-    - '@source: src/bof3/world/stateHalfwordsDecrementExpires.c'
+    - stateCountdownTransition
+    - '@source: src/bof3/world/stateCountdownTransition2.c'
     - '@behavior: Seeds the work halfwords through the local 0x801F3418 helper, which writes 0xA0 to work offset 0x2E and 0x50 to offset 0x30, then decrements the countdown byte at 0x09 of the work record published at the scratchpad pointer cell 0x1F800044 and advances the record word at 0x40 by 0x2000. It reads the cell again and, once that countdown has reached zero, clears work byte 0x48 and writes 3 to the state byte at 0x01 through a third read of the cell, then calls the shared resident helper at 0x8014D4E0. Takes no arguments and returns nothing.'
   - - 1720
     - asm
@@ -80,7 +80,7 @@ segments:
     - '@source: src/bof3/world/area12114_work_state.c'
   - - 2100
     - c
-    - dispatchByte1Table67d8
+    - dispatchWorkStepTable
     - '@source: src/bof3/world/area12114DispatchTables.c'
   - - 2168
     - c
@@ -107,8 +107,8 @@ segments:
     - '@source: src/bof3/world/setWorkState2To3.c'
   - - 2592
     - c
-    - decrementDrawHalfword2E
-    - '@source: src/bof3/world/decrementDrawHalfword2E.c'
+    - stateDescendDraw
+    - '@source: src/bof3/world/stateDescendDraw.c'
   - - 2724
     - c
     - dispatchState03
@@ -119,18 +119,18 @@ segments:
     - '@source: src/bof3/world/stateArmGatedDraw7.c'
   - - 2920
     - c
-    - decrementGatedDrawHalfword30
-    - '@source: src/bof3/world/decrementGatedDrawHalfword30.c'
+    - stateLowerGatedDraw
+    - '@source: src/bof3/world/stateLowerGatedDraw.c'
     - '@behavior: Byte-1 state handler 7 of the byte-1 handler table 0x801F67D8 for the work record published at the scratchpad pointer cell 0x1F800044. Subtracts 0x0A from the signed halfword at record offset 0x30 and stores the truncated halfword, then increments state byte 0x03 once that stored value falls below 0xC9. When the shared byte 0x801454F2 is nonzero and work byte 0x0B is nonzero, the byte at 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, it then writes 3 to state byte 0x03 through a second read of the pointer cell. Finally it passes mode 0x5C and the signed work halfword 0x30 to the overlay emitter at 0x801F40DC. Takes no arguments and returns nothing.'
   - - 3136
     - c
-    - stateByteGatedDraw
-    - '@source: src/bof3/world/stateByteGatedDraw.c'
+    - stateHoldGatedDraw
+    - '@source: src/bof3/world/stateHoldGatedDraw.c'
     - '@behavior: Byte-1 state handler 8 of the byte-1 handler table 0x801F67D8 for the work record published at the scratchpad pointer cell 0x1F800044. While work byte 0x0B is still zero it increments work byte 0x09 and, once that stored byte reaches 0x5A, increments work byte 0x0B as well. When the shared byte 0x801454F2 is nonzero and work byte 0x0B is nonzero, the byte at 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, it then increments state byte 0x03 through a second read of the pointer cell. Finally it passes mode 0x5C and the signed work halfword 0x30 to the overlay emitter at 0x801F40DC. Takes no arguments and returns nothing.'
   - - 3392
     - c
-    - advanceGatedDrawHalfword30
-    - '@source: src/bof3/world/advanceGatedDrawHalfword30.c'
+    - stateRaiseGatedDraw
+    - '@source: src/bof3/world/stateRaiseGatedDraw.c'
     - '@behavior: Byte-1 state handler 9 of the byte-1 handler table 0x801F67D8 for the work record published at the scratchpad pointer cell 0x1F800044. Adds 0x0A to work halfword 0x30 and compares the stored signed halfword against 0xF0, clearing state byte 0x03 once the height reaches that value. Unless the shared mode byte 0x801454F2 is set, the byte at 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, it then arms state byte 0x03 at 1 through a second read of the pointer cell. Finally it passes mode 0x5C and the signed work halfword 0x30 to the overlay emitter at 0x801F40DC.'
   - - 3568
     - c
@@ -165,7 +165,7 @@ segments:
     - func_801F453C
   - - 6624
     - c
-    - dispatchByte1Table6894
+    - dispatchWorkStepTable2
     - '@source: src/bof3/world/area12114DispatchTables.c'
   - - 6692
     - asm
@@ -206,8 +206,8 @@ segments:
     - '@behavior: Returns one only when the world state halfword 0x80143F00 is 0x79 and the range-1 record lookup at the work position words 0x34 and 0x38 of the scratchpad pointer cell 0x1F800044 resolves a slot that the facing step of 0x801F5028 reports as settled. On that path it runs the shared update at 0x801C24D0, decrements work byte 0x09, runs 0x801B0DFC, writes 1 to byte 0x12B of the record published at 0x80146250 and sets work byte 0x02 to 1. Any other world state, or a facing step that reports zero, returns zero.'
   - - 10020
     - c
-    - setElseDecrementByte9
-    - '@source: src/bof3/world/setElseDecrementByte9.c'
+    - stateFlagCountdownReseed
+    - '@source: src/bof3/world/stateFlagCountdownReseed.c'
     - '@behavior: Byte-1 state handler 3 of the handler table 0x801F6894 and byte-2 state handler 1 of the overlapping table 0x801F689C, so the overlay step dispatches at 0x801F45E0 and 0x801F4B00 both reach it with no arguments. It raises byte 0x12B of the record published at 0x80146250 and then reads work byte 0x09 of the scratchpad pointer cell 0x1F800044: a zero byte runs the map-code reseed probe at 0x801F5380, while any other value stores that byte minus one and runs the shared update at 0x801B0DFC. Takes no arguments and returns nothing.'
   - - 10112
     - c
@@ -227,8 +227,8 @@ segments:
     - stateMode3Work
   - - 10884
     - c
-    - stateWorkByte8Mask
-    - '@source: src/bof3/world/stateWorkByte8Mask.c'
+    - stateAdjustFacingInput
+    - '@source: src/bof3/world/stateAdjustFacingInput.c'
   - - 11060
     - c
     - stateModeMaskOverlap
@@ -239,7 +239,7 @@ segments:
     - '@source: src/bof3/world/stateMaskChargeDecay.c'
   - - 11544
     - c
-    - dispatchByte1Table68a4
+    - dispatchWorkStepTable3
     - '@source: src/bof3/world/area12114DispatchTables.c'
   - - 11612
     - c
@@ -258,8 +258,8 @@ segments:
     - '@behavior: Draws the AREA121 meter widget unless byte 0x8014832E holds none of bits 0x1B: a 0x50-by-0x20 shaded sprite at (0xDC, 0x10) through the fixed-size emitter at 0x801F5AA0, then a 64-pixel textured bar at (0xE4, 0x1D) through the bar emitter at 0x801F595C, whose two arguments are a width and a palette index. All three arms end in one shared bar call that each arm prepares. The arm taken when bit 0x40 of byte 0x80146871 is set draws the sprite at shade level 0, the palette-0 base bar, and then a full 0x40 bar with palette 1. The arm taken when byte 0x80145E9A is nonzero draws the sprite at shade level 1 or 2 selected by bit 2 of the shared frame counter 0x80143E6C and only the 0x40 palette-0 bar. The remaining arm draws the sprite at shade level 0, the palette-0 base bar, and then a palette-1 bar whose width is (0x40 - byte 0x80145E9B) & 0xFF, so the highlight recedes as that byte grows. Takes no arguments and returns nothing.'
   - - 12412
     - c
-    - publishPositionWordsMeter
-    - '@source: src/bof3/world/publishPositionWordsMeter.c'
+    - publishMeterPosition
+    - '@source: src/bof3/world/publishMeterPosition.c'
     - '@behavior: Per-frame position publish for the work record at the scratchpad pointer cell 0x1F800044, run directly by the turn-step update at 0x801F5FF8 and from the settle helper at 0x801F5E2C. Copies the shared position words 0x80145EC4 and 0x80145EC8 into record offsets 0x34 and 0x38 and the shared halfword 0x80145ECE into record offset 0x3E, calls the resident helper at 0x8015A944 with whatever argument registers the caller left, and then runs the overlay meter draw at 0x801F5B90. Takes no arguments and returns nothing.'
   - - 12496
     - c
@@ -278,12 +278,12 @@ segments:
     - '@behavior: Turns the facing byte 0x08 of the work record published at the scratchpad pointer cell 0x1F800044 one step toward the shared mode byte at 0x80145E98. The facing and the mode are masked to their low byte and compared as a magnitude; a magnitude below three turns directly, and otherwise the shorter arc is tried by lifting the smaller of the two by eight and re-comparing the pair, so a facing of 0 turns to 7 and a facing of 7 turns to 0. A magnitude of three or more on both arcs, or an exact match, returns zero without touching memory. Otherwise the turn stores -0x40 into the step word at offset 0x14 when the mode lies below the facing and 0x40 otherwise, stores the stepped facing at offset 0x08, masks that byte to three bits, republishes it at 0x80145E98, rearms the countdown byte at offset 0x09 with 8, runs the turn-step update at 0x801F5FF8, sets the state byte at offset 0x01 to 2 and returns one.'
   - - 13304
     - c
-    - stateWord6SetExpires
-    - '@source: src/bof3/world/stateWord6SetExpires.c'
+    - stateTurnAccumulateStep
+    - '@source: src/bof3/world/stateTurnAccumulateStep.c'
   - - 13416
     - c
-    - copySharedWordsExpires
-    - '@source: src/bof3/world/copySharedWordsExpires.c'
+    - copySharedPositionExpires
+    - '@source: src/bof3/world/copySharedPositionExpires.c'
   - - 13556
     - c
     - stateRotatedTexturedDiamond

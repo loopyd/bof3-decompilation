@@ -26,7 +26,7 @@ void renderSpriteMainRam(
  * @match 100.00
  * @residual none
  */
-void stateByteGatedDraw(
+void stateHoldGatedDraw(
     void) {
   u8* record;
   u8* emitter;

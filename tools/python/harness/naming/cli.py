@@ -10,7 +10,7 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 from .inspection import KINDS, check_batch, check_report, list_report
-from .evidence import capture_pre, verify_pre
+from .evidence import capture_pre, preview_identity, verify_pre
 from .rename import (
     apply_group,
     apply_report,
@@ -87,32 +87,6 @@ def attach_pre_capture(args: argparse.Namespace, result: dict) -> None:
         raise SystemExit(
             f"naming PRE capture refused: {error}; nothing applied"
         ) from error
-
-
-def preview_identity(report: dict) -> dict:
-    """Compare plan fields, excluding measurements and application status."""
-    fields = (
-        "operation",
-        "action",
-        "scope",
-        "address",
-        "source",
-        "owned_aliases",
-        "alias_consumers",
-        "new",
-        "edits",
-        "renames",
-        "foreign",
-        "refused_foreign",
-        "inserts",
-        "refusals",
-        "shared_with",
-    )
-    identity = {key: report[key] for key in fields if key in report}
-    for key in ("members", "records"):
-        if key in report:
-            identity[key] = [preview_identity(row) for row in report[key]]
-    return identity
 
 
 def check_in_parallel(root, targets: list[str], jobs: int) -> list[dict]:
@@ -287,6 +261,8 @@ def run_operation(args: argparse.Namespace) -> int:
                 )
                 result["preview"] = preview
     elif args.action == "check" and (args.all or args.targets_file):
+        if args.preserve_from is not None:
+            raise SystemExit("--preserve-from requires one explicit target")
         targets = (
             all_targets(args.root) if args.all else read_targets(args.targets_file)
         )
@@ -317,7 +293,14 @@ def run_operation(args: argparse.Namespace) -> int:
         print(f"targets={len(reports)} failed={failed}")
         return 0 if failed == 0 else 1
     elif args.action == "check":
-        result = check_report(args.root, args.target, tuple(args.selectors))
+        if args.preserve_from is not None:
+            from .preservation import check_preservation
+
+            result = check_preservation(
+                args.root, args.target, tuple(args.selectors), args.preserve_from
+            )
+        else:
+            result = check_report(args.root, args.target, tuple(args.selectors))
     else:
         result = list_report(args.root, args.target, kind=args.kind, limit=args.limit)
     attach_pre_capture(args, result)
@@ -424,6 +407,12 @@ def build_parser() -> argparse.ArgumentParser:
             action.add_argument("--limit", type=int)
         elif name == "check":
             action.add_argument("selectors", metavar="SELECTOR", nargs="*")
+            action.add_argument(
+                "--preserve-from",
+                type=Path,
+                metavar="PLAN",
+                help="compare complete affected PRE/POST function code from captured naming transactions",
+            )
             action.add_argument(
                 "--all",
                 action="store_true",

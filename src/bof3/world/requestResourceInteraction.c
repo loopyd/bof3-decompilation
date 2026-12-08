@@ -48,7 +48,7 @@ void func_8014D6B8(u32 resource);
  * place of the word-0x44 constant. The common arm also reverses those constant
  * loads. Compiler-source evidence is unavailable; the ladder is not exhausted.
  */
-void requestResourceInteractionByte(void) {
+void requestResourceInteraction(void) {
   Area12114WorkRecord* work;
   u32                  value;
   u32                  offset;

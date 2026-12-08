@@ -193,7 +193,9 @@ needs a new preview under the owning continuation decision.
    header-consumer checks not already covered. Compare complete PRE/POST metrics,
    including retained partials. An exact lane does not repeat its successful gate
    merely to restate coverage.
-5. On a failed required gate, stop applied and preserve failed evidence for parent
+5. For separately authorized retained-partial spelling edits, use the preservation
+   branch below instead of treating an expected partial as an exact-gate pass.
+   On a failed required gate, stop applied and preserve failed evidence for parent
    recovery. After an authorized cause fix, recheck affected gates before a successor.
    The parent performs whole-target comparison and independent review.
 6. Return one JSON object with `lane`, `target`, `naming`, `gate`, `restored:false`
@@ -214,6 +216,49 @@ needs a new preview under the owning continuation decision.
    State applied/unchanged/blocked/verification-only separately. Optional Markdown
    points to the structured report. Leave final count/time measurement and Git to
    the parent.
+
+### Retained-partial naming preservation
+
+Use this branch only with explicit authority for every affected partial. Stop at
+partial consumer discovery before applying an exact-lane rename. Do not narrow
+coverage, reconstruct partial bodies or promote their progress metadata.
+
+Save a plan under `out/` naming the original complete naming check and every
+successful preview/apply pair in execution order:
+
+```json
+{
+  "target": "emi/world03/area121/14",
+  "before_check": "out/lane/pre-check.json",
+  "transactions": [
+    {"preview": "out/lane/row.preview.json", "apply": "out/lane/row.apply.json"}
+  ]
+}
+```
+
+Run the supported check with all authorized selectors:
+
+```sh
+bin/harness naming check TARGET SELECTOR... --preserve-from out/lane/plan.json --json --output out/lane/preservation.json
+```
+
+The check validates captured transaction bytes, derives complete affected coverage
+and compiles PRE and POST in isolated native views. It does not restore live
+sources. Every function must retain its complete linked image, compiler profile,
+progress claim and mismatch result. Exact records report `exact`; unchanged
+partials report `preserved-partial`, never exactness. Missing captures, stale
+inputs, omitted consumers or changed code fail verification. Keep its evidence
+directory and any failed attempts for independent review.
+
+The installed native sandbox is required. This branch currently accepts only
+single-target spelling transactions without foreign edits or raw-alias rewrites;
+unsupported transactions remain blocked. The receipt lists grouped sources whose
+ordinary compiler-inspection step is unavailable; their grouped producer guards,
+profiles, dependencies and linked images still apply. Evidence binds absolute
+checkout paths and the sandbox executable, so it is not portable across checkouts.
+`lift gate` remains exact-only and is
+not replaced by a claim that retained partials match original bytes. Target-wide
+symbols, layout and normal existing delivery checks remain required separately.
 
 After a config rename, refresh `bin/harness analysis index` before another authorized
 readiness/analysis query consumes that target. Report stale recipes explicitly.

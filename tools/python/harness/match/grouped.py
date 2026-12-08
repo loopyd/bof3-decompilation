@@ -288,8 +288,12 @@ def _render_from_cache(
     ):
         raise ValueError("grouped comparison diagnostics require a canonical out/ path")
     output_dir = Path(tempfile.mkdtemp(prefix="grouped-", dir=output_root))
-    copies = [output, output.with_name(output.name + ".s"), linked,
-              linked.with_suffix(linked.suffix + ".ld")]
+    copies = [
+        output,
+        output.with_name(output.name + ".s"),
+        linked,
+        linked.with_suffix(linked.suffix + ".ld"),
+    ]
     for path in copies:
         if path.is_file():
             shutil.copy2(path, output_dir / path.name)
@@ -448,6 +452,11 @@ def _render_selected(root, request, member, result, output, linked, execution):
         "current_object": str(output),
         "outputs": {},
     }
+    if request.image_evidence:
+        payload["function_image"] = {
+            "original_sha256": comparison["original_sha256"],
+            "current_sha256": comparison["current_sha256"],
+        }
     if not request.diagnostics:
         return payload
     write("original.bin", member["original"])
@@ -501,6 +510,11 @@ def _render_selected(root, request, member, result, output, linked, execution):
         current_lines=current_lines,
         linked_path=linked,
     )
+    if request.image_evidence:
+        payload["function_image"] = {
+            "original_sha256": comparison["original_sha256"],
+            "current_sha256": comparison["current_sha256"],
+        }
     write("summary.json", (json.dumps(payload, indent=2) + "\n").encode())
     return payload
 

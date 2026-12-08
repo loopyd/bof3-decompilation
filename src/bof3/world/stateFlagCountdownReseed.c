@@ -31,7 +31,7 @@ void func_801B0DFC(void);
  * @match 100.00
  * @residual none
  */
-void setElseDecrementByte9(
+void stateFlagCountdownReseed(
     void) {
   D_80146250[0x12B] = 1;
   if (scratchpadWorkRecord[9] == 0) {

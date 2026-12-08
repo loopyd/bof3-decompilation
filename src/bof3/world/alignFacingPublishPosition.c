@@ -5,7 +5,7 @@ extern u8* scratchpadWorkRecord;
 /* @source 0x80145E98 @kind unknown */
 extern u8 D_80145E98;
 
-void publishPositionWordsMeter(
+void publishMeterPosition(
     void);
 s32 func_801F5ECC(s32 facing, s32 mode);
 
@@ -44,5 +44,5 @@ void alignFacingPublishPosition(
     }
     *mode = scratchpadWorkRecord[8];
   }
-  publishPositionWordsMeter();
+  publishMeterPosition();
 }

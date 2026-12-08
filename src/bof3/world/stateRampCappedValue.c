@@ -14,7 +14,7 @@ extern u8 D_80149333;
  * @match 100.00
  * @residual none
  */
-void stateRampHalfword1500(void) {
+void stateRampCappedValue(void) {
   s16 value;
   u16* record;
 

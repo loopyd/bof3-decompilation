@@ -13,7 +13,7 @@ extern u16 D_80145AA4;
  * @match 100.00
  * @residual none
  */
-s32 stateWorkByte8Mask(void) {
+s32 stateAdjustFacingInput(void) {
   u16 mask;
   u8* work;
 

@@ -26,7 +26,7 @@ void renderSpriteMainRam(
  * @match 100.00
  * @residual none
  */
-void advanceGatedDrawHalfword30(void) {
+void stateRaiseGatedDraw(void) {
   u8* record;
   u8* emitter;
   s16* half;

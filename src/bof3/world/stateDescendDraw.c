@@ -20,7 +20,7 @@ void func_801F3B18(s16 arg0, s16 arg1);
  * @match 100.00
  * @residual none
  */
-void decrementDrawHalfword2E(
+void stateDescendDraw(
     void) {
   u8* record;
   u8* draw;

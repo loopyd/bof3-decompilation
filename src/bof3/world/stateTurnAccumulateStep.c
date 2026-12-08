@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 
-void publishPositionWordsMeter(
+void publishMeterPosition(
     void);
 void alignFacingPublishPosition(
     void);
@@ -24,7 +24,7 @@ void alignFacingPublishPosition(
  * @match 100.00
  * @residual none
  */
-void stateWord6SetExpires(void) {
+void stateTurnAccumulateStep(void) {
   u8* work;
   u8* reload;
   u8 countdown;
@@ -40,6 +40,6 @@ void stateWord6SetExpires(void) {
     reload[1] = 1;
     alignFacingPublishPosition();
   } else {
-    publishPositionWordsMeter();
+    publishMeterPosition();
   }
 }

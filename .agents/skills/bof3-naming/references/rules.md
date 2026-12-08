@@ -193,7 +193,12 @@ A separately authorized retained-partial spelling edit preserves body,
 `@status partial`, `@match` and `@residual` byte for byte, with unchanged percentage,
 compared/matched sizes and first mismatch. Improvement, regression, transition to
 exactness, body edits or metadata canonicalization are outside that exception.
-Nonzero partial results are expected evidence, not passing exactness.
+Nonzero partial results are expected evidence, not passing exactness. Use
+`naming check --preserve-from PLAN` for the supported captured-transaction branch.
+It compares complete linked PRE/POST function images and mismatch results over
+the full affected closure. Keep `exact` and `preserved-partial` outcomes separate;
+a passing preservation check is not an exact lift-gate pass. See the playbook for
+plan fields, current limits and target-stage obligations.
 
 The combined naming check determines affected functions, including discovered
 callers. Resolve transitive translation-unit consumers for header edits and foreign

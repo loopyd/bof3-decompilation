@@ -26,7 +26,7 @@ void stateRotatedTexturedDiamond(
  * @match 100.00
  * @residual none
  */
-void copySharedWordsExpires(
+void copySharedPositionExpires(
     void) {
   u8* work;
   u8* cursor;

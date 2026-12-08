@@ -60,7 +60,7 @@ s32 stateMaskOverlapUnless(
     void);
 s32 func_801B6258(void);
 s32 stateClearMaskOverlap(void);
-s32 stateWorkByte8Mask(void);
+s32 stateAdjustFacingInput(void);
 void stateMode3Work(void);
 s32 func_801B0E44(void);
 s8 func_801BDF08(void);
@@ -158,7 +158,7 @@ void turnTowardSavedOutcome(
     return;
   }
   saved = scratchpadWorkRecord[8];
-  if ((((stateWorkByte8Mask() & 0xFF) == 0) &&
+  if ((((stateAdjustFacingInput() & 0xFF) == 0) &&
        ((D_80145AA4 & D_80145AB6) == 0)) ||
       (scratchpadWorkRecord[0xB] == 0x40)) {
     scratchpadWorkRecord[8] = saved;

@@ -111,6 +111,14 @@ check rejects the repeat too, because a map the harness accepts must also build.
 The naming baseline only appends rows, so deleting a renamed file leaves its
 spelling recorded: regenerate it after a rename and expect stale rows to stay.
 
+For explicitly authorized retained-partial naming, `naming check --preserve-from
+PLAN` validates ordered captured transactions and compares complete linked PRE/POST
+function images, profiles, progress claims and mismatch results in isolated native
+views. It covers every affected function and labels unchanged partials
+`preserved-partial`, not exact. Unsupported foreign or raw-alias transactions stay
+blocked. This does not change `lift gate` exactness or replace target-wide symbols,
+layout and existing delivery checks.
+
 Run relevant existing unit checks, Ruff and scoped `git diff --check`. `justfile`
 owns exact gate membership: `just check` runs shared gates without pytest units,
 `just check-source` runs only the Python, map and validation stages for
