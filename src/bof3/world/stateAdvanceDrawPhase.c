@@ -17,7 +17,7 @@ void func_801F313C(s8 arg0);
  * @match 100.00
  * @residual none
  */
-void advanceDrawHalfword32Mode(
+void stateAdvanceDrawPhase(
     void) {
   u8* record;
   u8* emitter;
