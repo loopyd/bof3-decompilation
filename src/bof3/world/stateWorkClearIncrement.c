@@ -12,7 +12,7 @@
  * @match 100.00
  * @residual none
  */
-void clearWorkByte9Increment(void) {
+void stateWorkClearIncrement(void) {
   u8 **slots;
   u8 *work;
 
