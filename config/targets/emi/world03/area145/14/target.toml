@@ -20,8 +20,8 @@ support_sources = [
     "src/bof3/world/drawWorkCursorQuad3.c",
     "src/bof3/world/requestFrontSelectorContext3.c",
     "src/bof3/world/noopHandler4.c",
-    "src/bof3/world/callHelperWithByte4.c",
-    "src/bof3/world/callHelperByteArg33.c",
+    "src/bof3/world/callValue1.c",
+    "src/bof3/world/callValue2.c",
     "src/bof3/world/setupFrontEndState.c",
     "src/bof3/world/renderExtentReturnNext.c",
     "src/bof3/world/renderAnchorDelegateWalk.c",
@@ -36,7 +36,7 @@ support_sources = [
     "src/bof3/world/requestMatchedRowSubstate.c",
     "src/bof3/world/renderFullSkyNavy.c",
     "src/bof3/world/renderCursorQuadRing.c",
-    "src/bof3/world/callStateByte4Table5.c",
+    "src/bof3/world/callHandlerStepTable.c",
     "src/bof3/world/renderSpanRowWalk.c",
 ]
 psyq_source = "src/bof3/support/area145_14_psyq.c"
