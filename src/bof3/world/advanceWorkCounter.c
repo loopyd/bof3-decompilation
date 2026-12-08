@@ -18,7 +18,7 @@ extern u16* D_80148210;
  * @match 100.00
  * @residual none
  */
-void stateHalfword0By3Shared(void) {
+void advanceWorkCounter(void) {
   if (D_80146189 == 4) {
     D_80148210[5] += 3;
   }

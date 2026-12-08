@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchStateByte1Table3
+    - callWorkStepTable
     - '@source: src/bof3/world/area14413DispatchTables.c'
   - - 72
     - c
@@ -94,13 +94,13 @@ segments:
     - func_801F3A20
   - - 3764
     - c
-    - stateHalfword0By3Shared
-    - '@source: src/bof3/world/stateHalfword0By3Shared.c'
+    - advanceWorkCounter
+    - '@source: src/bof3/world/advanceWorkCounter.c'
     - '@behavior: Overlay handler word at 0x801F4900 of the local pointer run based at 0x801F48F4: when the shared main-RAM byte at 0x80146189 reads 4, advances the halfword at offset 0x0A of the work record published through the global pointer cell 0x80148210 by 3; no frame, no call and no pointer table of its own.'
   - - 3820
     - c
-    - advanceHalfword0By3Shared
-    - '@source: src/bof3/world/advanceHalfword0By3Shared.c'
+    - advanceWorkCounter2
+    - '@source: src/bof3/world/advanceWorkCounter2.c'
     - '@behavior: Overlay handler reached from the handler table word at 0x801F4904: when the shared main-RAM byte at 0x80146189 reads 2, advances the halfword at offset 0x0A of the work record published through the global pointer cell 0x80148210 by 3.'
   - - 3876
     - asm

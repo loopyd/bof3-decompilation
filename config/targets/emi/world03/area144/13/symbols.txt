@@ -1,5 +1,5 @@
 clearWorkFlags = 0x80196070;
-dispatchStateByte1Table3 = 0x801F2C04;
+callWorkStepTable = 0x801F2C04;
 latchIntoBuildCue = 0x801F2C48;
 statePlayNoRan = 0x801F2CA4;
 stateNoCallbackRan = 0x801F2CFC;
@@ -16,8 +16,8 @@ func_801F34FC = 0x801F34FC;
 mathPointRowMidpoint = 0x801F376C;
 func_801F3818 = 0x801F3818;
 func_801F3A20 = 0x801F3A20;
-stateHalfword0By3Shared = 0x801F3AB4;
-advanceHalfword0By3Shared = 0x801F3AEC;
+advanceWorkCounter = 0x801F3AB4;
+advanceWorkCounter2 = 0x801F3AEC;
 func_801F3B24 = 0x801F3B24;
 claimStoreIndexLower = 0x801F3BAC;
 publishViewViewRecompute = 0x801F3C78;
