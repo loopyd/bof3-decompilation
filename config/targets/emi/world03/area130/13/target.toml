@@ -9,9 +9,9 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateEquipmentNameSelector.c",
-    "src/bof3/world/publishBytesSubstateProgress.c",
+    "src/bof3/world/publishSubstateProgress.c",
     "src/bof3/world/stateEffectEntriesPosition.c",
-    "src/bof3/world/stateHalfwordTickReset.c",
+    "src/bof3/world/stateTickReset.c",
     "src/bof3/world/callScriptedMotionStarter.c",
     "src/bof3/world/callTimingStarterKind.c",
     "src/bof3/world/stateFrontEndSelector.c",
@@ -20,7 +20,7 @@ support_sources = [
     "src/bof3/support/world03_area130_13_symbols.c",
     "src/bof3/world/callFourConstantArgs.c",
     "src/bof3/world/audioStopSelectionEffect3.c",
-    "src/bof3/world/stateHalfwordTickCountdown.c",
+    "src/bof3/world/stateTickCountdown.c",
     "src/bof3/world/invokeHelperArg.c",
     "src/bof3/world/area13013DispatchTables.c",
     "src/bof3/world/callWorkReset14.c",

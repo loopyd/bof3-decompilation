@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
 /* @source 0x801469EA @kind unknown */
-extern u16 workSeedHalfword801469EA;
+extern u16 D_801469EA;
 /* @source 0x801F3400 @kind function */
 extern void func_801F3400(s32 value2e, s32 value30, s32 value0c, s32 value10);
 
@@ -18,13 +18,13 @@ extern void func_801F3400(s32 value2e, s32 value30, s32 value0c, s32 value10);
  * @match 100.00
  * @residual none
  */
-void stateHalfwordTickCountdown(void) {
+void stateTickCountdown(void) {
   u16* seed;
   u8* work;
   u8* countdown;
   u8* state;
 
-  seed = &workSeedHalfword801469EA;
+  seed = &D_801469EA;
   *seed += 0xF00;
   work = workRecordCursor1F800044;
   func_801F3400(*(s16*)(work + 0x2E), *(s16*)(work + 0x30),

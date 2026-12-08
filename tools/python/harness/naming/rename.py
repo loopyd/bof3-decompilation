@@ -26,7 +26,10 @@ from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
 from harness.domain.registry import resolve_function
-from harness.domain.tags import count_function_metadata
+from harness.domain.tags import (
+    count_function_metadata,
+    parse_declaration_source_tag,
+)
 from harness.domain.symbols import (
     load_map,
     load_target_symbols,
@@ -196,7 +199,7 @@ def _resolve(
 
 
 def _is_raw_recovery(root: Path, manifest, old: str, new: str, address: int) -> bool:
-    """Allow demotion only to the reviewed row's address- and kind-matched label."""
+    """Recover a raw label without promoting an unknown data role or owner."""
     if re.fullmatch(r"(?:func|D|DAT)_[0-9a-f]{8}", old, re.IGNORECASE) or new not in {
         f"func_{address:08X}",
         f"D_{address:08X}",
@@ -207,7 +210,37 @@ def _is_raw_recovery(root: Path, manifest, old: str, new: str, address: int) -> 
     except (OSError, ValueError, yaml.YAMLError):
         return False
     boundary = layout.find_containing_boundary(address)
-    if boundary is None or boundary.virtual_end is None:
+    if boundary is None:
+        if new != f"D_{address:08X}":
+            return False
+        try:
+            binary_end = manifest.load_address + (root / manifest.binary).stat().st_size
+        except OSError:
+            return False
+        if manifest.load_address <= address < binary_end:
+            return False
+        declarations = []
+        try:
+            paths = set(manifest_source_paths(root, manifest)) | set(
+                manifest_header_paths(root, manifest)
+            )
+            for path in sorted(paths):
+                text = path.read_text(encoding="utf-8")
+                externs = re.findall(
+                    rf"\bextern\s+[^;{{}}()]*\b{re.escape(old)}\b[^;{{}}()]*;",
+                    mask_c_text(text),
+                )
+                if not externs:
+                    continue
+                # The source-tag parser resolves only the first declaration.
+                # Repeated declarations need their own reviewed normalization.
+                if len(externs) != 1:
+                    return False
+                declarations.append(parse_declaration_source_tag(text, old) == address)
+        except (OSError, UnicodeError, ValueError):
+            return False
+        return bool(declarations) and all(declarations)
+    if boundary.virtual_end is None:
         return False
     if boundary.is_function:
         return address == boundary.virtual_start and new == f"func_{address:08X}"

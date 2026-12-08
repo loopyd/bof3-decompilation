@@ -3,14 +3,14 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
 /* @source 0x801469EA @kind unknown */
-extern u16 workSeedHalfword801469EA;
+extern u16 D_801469EA;
 /* @source 0x801F3400 @kind function */
 extern void func_801F3400(s32 value2e, s32 value30, s32 value0c, s32 value10);
 
 /* @source 0x801F3284
  * @behavior Overlay step handler: entry 4 of the seven-word handler run based
  * at 0x801F3ED8 that this target's exact dispatcher
- * dispatchByte1Table3ed8 indexes with the work
+ * callWorkStepTable indexes with the work
  * record's state byte at +1. Adds 0xF00 to the shared seed halfword at
  * 0x801469EA, then steps the published work record: adds 0xF to its word at
  * +0x0C and 0xA to its word at +0x10, and invokes 0x801F3400 with the record's
@@ -25,7 +25,7 @@ extern void func_801F3400(s32 value2e, s32 value30, s32 value0c, s32 value10);
  * @match 100.00
  * @residual none
  */
-void stateHalfwordTickReset(
+void stateTickReset(
     void) {
   u16* seed;
   u8* work;
@@ -34,7 +34,7 @@ void stateHalfwordTickReset(
   s32 word0c;
   s32 word10;
 
-  seed = &workSeedHalfword801469EA;
+  seed = &D_801469EA;
   *seed += 0xF00;
   work = workRecordCursor1F800044;
   word0c = *(s32*)(work + 0x0C) + 0xF;

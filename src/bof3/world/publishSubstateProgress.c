@@ -58,7 +58,7 @@ extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
  * @match 100.00
  * @residual none
  */
-void publishBytesSubstateProgress(
+void publishSubstateProgress(
     void) {
   s32 gate;
 

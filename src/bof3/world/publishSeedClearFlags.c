@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
 /* @source 0x801469EA @kind unknown */
-extern u16 workSeedHalfword801469EA;
+extern u16 D_801469EA;
 /* @source 0x80196070 @kind function */
 extern void func_80196070(void);
 
@@ -23,6 +23,6 @@ void publishSeedClearFlags(
   u8* work;
 
   work = workRecordCursor1F800044;
-  workSeedHalfword801469EA = *(u16*)(work + 0x32);
+  D_801469EA = *(u16*)(work + 0x32);
   func_80196070();
 }

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 28
     - c
-    - dispatchByte1Table3ed8
+    - callWorkStepTable
     - '@source: src/bof3/world/area13013DispatchTables.c'
   - - 96
     - c
@@ -54,7 +54,7 @@ segments:
     - seedEffectEntryWide
   - - 1512
     - c
-    - dispatchStateByte1Table3
+    - callWorkStepTable2
     - '@source: src/bof3/world/area13013DispatchTables.c'
   - - 1580
     - c
@@ -62,13 +62,13 @@ segments:
     - '@source: src/bof3/world/armCountdownClearSeed.c'
   - - 1668
     - c
-    - stateHalfwordTickReset
-    - '@source: src/bof3/world/stateHalfwordTickReset.c'
+    - stateTickReset
+    - '@source: src/bof3/world/stateTickReset.c'
     - '@behavior: Overlay step handler, entry 4 of the seven-word handler run D_801F3ED8 that the dispatcher 0x801F2C1C indexes with the unsigned work byte at +0x1. Adds 0xF00 to the shared seed halfword at 0x801469EA, steps the work record words at +0x0C by 0xF and at +0x10 by 0xA, invokes 0x801F3400 with the record halfwords at +0x2E, +0x30, +0x0C and the truncated word at +0x10, then decrements the countdown byte at +0x09, rearming it with 0x3C and advancing the state byte at +0x1 to entry 5 when it reaches zero.'
   - - 1852
     - c
-    - stateHalfwordTickCountdown
-    - '@source: src/bof3/world/stateHalfwordTickCountdown.c'
+    - stateTickCountdown
+    - '@source: src/bof3/world/stateTickCountdown.c'
     - '@behavior: Advances the seed halfword by 0xF00, invokes 0x801F3400, and ticks the work countdown and state.'
   - - 1996
     - c
@@ -80,8 +80,8 @@ segments:
     - func_801F3400
   - - 2480
     - c
-    - publishBytesSubstateProgress
-    - '@source: src/bof3/world/publishBytesSubstateProgress.c'
+    - publishSubstateProgress
+    - '@source: src/bof3/world/publishSubstateProgress.c'
     - '@behavior: Entry handler that latches the halfword indexed by the shared gate byte at 0x801490C7 from the target-local halfword table at 0x801F5058 into the shared status halfword at 0x801490A8, then acts on that gate byte: gate 0 stores 0xA into the shared sub-state byte at 0x80146875, zeroes the shared scenario progress byte at 0x80146864 and the shared bytes at 0x80146865, 0x80146866 and 0x80146867, and stores 6 into the shared primary state request byte at 0x80146874; gate 1 zeroes only 0x80146864; any other gate value leaves those cells untouched.'
   - - 2620
     - asm
