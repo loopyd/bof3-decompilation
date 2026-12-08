@@ -39,7 +39,7 @@ void func_801F3140(s16 step_code);
 
 /* @source 0x801F2F40
  * @behavior Step 0 of this overlay's four-entry handler run based at 0x801F4580,
- * which callStateByte4Table4580 indexes with work
+ * which dispatchWorkStep indexes with work
  * byte 4. Reads the shared signed
  * halfword 0x8014932C once, before the frame is set up, and when it is below
  * 0x880 stores 1 into the shared flag byte 0x80147AD0, stores 0xA into the
@@ -52,7 +52,7 @@ void func_801F3140(s16 step_code);
  * the original's two unfilled load delay slots stay nops.
  *
  * Name evidence: the role comes from the payload's own dispatch tables.
- * callStateByte4Table4580 (0x801F2EFC) loads the
+ * dispatchWorkStep (0x801F2EFC) loads the
  * scratch work record, scales its byte 4 by
  * four and calls the pointer at that index of the four-word table at
  * 0x801F4580, whose words are 0x801F2F40, 0x801F2FC4, 0x801F3068 and

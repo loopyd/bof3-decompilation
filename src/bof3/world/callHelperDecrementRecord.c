@@ -13,7 +13,7 @@ void func_801F3140(s16 step_code);
 
 /* @source 0x801F3108
  * @behavior Step 3 of this overlay's four-entry handler run based at 0x801F4580,
- * which callStateByte4Table4580 indexes with work
+ * which dispatchWorkStep indexes with work
  * byte 4. The body has no gate of its own: it calls the local step helper
  * func_801F3140 with -1 and then subtracts 2 from the +0x0A halfword of the
  * record published through the pointer cell 0x80148210. That is the same tail

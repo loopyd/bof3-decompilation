@@ -8,7 +8,7 @@ splat = "config/targets/emi/world03/area149/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/callStateByte4Table4580.c",
+    "src/bof3/world/dispatchWorkStep.c",
     "src/bof3/world/stateChannelFlagsTriple.c",
     "src/bof3/world/callHelperDecrementRecord.c",
     "src/bof3/world/stepLowerLevelTriple.c",
@@ -18,7 +18,7 @@ support_sources = [
     "src/bof3/support/world03_area149_13_symbols.c",
     "src/bof3/world/invokeHelper8.c",
     "src/bof3/world/area14913DispatchTables.c",
-    "src/bof3/world/copyResidentWorkWords2.c",
+    "src/bof3/world/copyGlobalWorkTriple2.c",
     "src/bof3/world/requestStepHelperDecrement.c",
     "src/bof3/world/requestWhileCoordBelow.c",
     "src/bof3/support/area149_13_psyq.c",
