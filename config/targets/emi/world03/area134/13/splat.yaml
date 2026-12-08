@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte1Table5744
+    - callWorkStepTable
     - '@source: src/bof3/world/area13413DispatchTables.c'
   - - 72
     - c
@@ -39,54 +39,54 @@ segments:
     - func_801F2C78
   - - 404
     - c
-    - stateWordSetScratch
-    - '@source: src/bof3/world/stateWordSetScratch.c'
+    - advanceWorkMode3
+    - '@source: src/bof3/world/advanceWorkMode3.c'
     - '@behavior: Overlay work-record handoff: saves the scratchpad work pointer at 0x1F800044, publishes the work record at 0x80146888 in its place, adds 0x4000 to its word at offset 0x34 four times in a bottom-tested loop, sets the saved record state byte at offset 0x01 to mode 3 and restores the saved work pointer.'
   - - 488
     - c
-    - selectScratchWorkWord
-    - '@source: src/bof3/world/selectScratchWorkWord.c'
+    - selectWorkState
+    - '@source: src/bof3/world/selectWorkState.c'
     - '@behavior: Compares signed work words at 0x801468BC and 0x80145EC4, publishes 0x80145E90 at 0x80146250, preserves the scratchpad work-pointer handoffs and selects saved state 4 or state 13 with byte 9 cleared.'
   - - 616
     - c
-    - advanceWorkWordSet
-    - '@source: src/bof3/world/advanceWorkWordSet.c'
+    - advanceWorkMode5
+    - '@source: src/bof3/world/advanceWorkMode5.c'
     - '@behavior: Overlay work-record handoff: publishes the record based at 0x80146888 at the scratchpad pointer slot 0x44, ramps its 32-bit word at offset 0x34 by 0x4000 four times, arms the saved record state byte at offset 0x01 with mode 5 and restores the saved record.'
   - - 700
     - c
-    - selectScratchState6Or13
-    - '@source: src/bof3/world/selectScratchState6Or13.c'
+    - selectWorkState2
+    - '@source: src/bof3/world/selectWorkState2.c'
     - '@behavior: Compares signed work words at 0x801468BC and 0x80145EC4, publishes 0x80145E90 at 0x80146250, preserves the scratchpad work-pointer handoffs and selects saved state 6 or state 13 with byte 9 cleared.'
   - - 828
     - c
     - advanceScratchStateMode7
     - '@source: src/bof3/world/advanceScratchStateMode7.c'
-    - '@behavior: Overlay work-record handoff: saves the scratchpad pointer cell 0x1F800044, publishes the record at 0x80146888 in its place, ramps the record word at offset 0x34 by 0x4000 four times with an unsigned-byte counter in a bottom-tested loop, then arms the saved record state byte at offset 0x01 with 7 and republishes the saved record; the same 0x54-byte shape as the exact sibling advanceWorkWordSet apart from that immediate.'
+    - '@behavior: Overlay work-record handoff: saves the scratchpad pointer cell 0x1F800044, publishes the record at 0x80146888 in its place, ramps the record word at offset 0x34 by 0x4000 four times with an unsigned-byte counter in a bottom-tested loop, then arms the saved record state byte at offset 0x01 with 7 and republishes the saved record; the same 0x54-byte shape as the exact sibling advanceWorkMode5 apart from that immediate.'
   - - 912
     - c
-    - selectScratchState8Or13
-    - '@source: src/bof3/world/selectScratchState8Or13.c'
+    - selectWorkState3
+    - '@source: src/bof3/world/selectWorkState3.c'
     - '@behavior: Compares signed work words at 0x801468BC and 0x80145EC4, publishes 0x80145E90 at 0x80146250, preserves the scratchpad work-pointer handoffs and selects saved state 8 or state 13 with byte 9 cleared.'
   - - 1040
     - c
     - advanceScratchStateMode9
     - '@source: src/bof3/world/advanceScratchStateMode9.c'
-    - '@behavior: Overlay work-record handoff: saves the scratchpad pointer cell 0x1F800044, publishes the record at 0x80146888 in its place, ramps the record word at offset 0x34 by 0x4000 four times with an unsigned-byte counter in a bottom-tested loop, then arms the saved record state byte at offset 0x01 with 9 and republishes the saved record; the same 0x54-byte shape as the exact sibling advanceWorkWordSet apart from that immediate.'
+    - '@behavior: Overlay work-record handoff: saves the scratchpad pointer cell 0x1F800044, publishes the record at 0x80146888 in its place, ramps the record word at offset 0x34 by 0x4000 four times with an unsigned-byte counter in a bottom-tested loop, then arms the saved record state byte at offset 0x01 with 9 and republishes the saved record; the same 0x54-byte shape as the exact sibling advanceWorkMode5 apart from that immediate.'
   - - 1124
     - c
-    - selectScratchState10Or13
-    - '@source: src/bof3/world/selectScratchState10Or13.c'
+    - selectWorkState4
+    - '@source: src/bof3/world/selectWorkState4.c'
     - '@behavior: Compares signed work words at 0x801468BC and 0x80145EC4, publishes 0x80145E90 at 0x80146250, preserves the scratchpad work-pointer handoffs and selects saved state 10 or state 13 with byte 9 cleared.'
   - - 1252
     - c
-    - advanceWorkWordMode11
-    - '@source: src/bof3/world/advanceWorkWordMode11.c'
-    - '@behavior: Overlay work-record handoff: saves the scratchpad pointer cell 0x1F800044, publishes the record at 0x80146888 in its place, ramps the record word at offset 0x34 by 0x4000 four times with an unsigned-byte counter in a bottom-tested loop, then arms the saved record state byte at offset 0x01 with 11 and republishes the saved record; the same 0x54-byte shape as the exact sibling advanceWorkWordSet apart from that immediate.'
+    - advanceWorkMode11
+    - '@source: src/bof3/world/advanceWorkMode11.c'
+    - '@behavior: Overlay work-record handoff: saves the scratchpad pointer cell 0x1F800044, publishes the record at 0x80146888 in its place, ramps the record word at offset 0x34 by 0x4000 four times with an unsigned-byte counter in a bottom-tested loop, then arms the saved record state byte at offset 0x01 with 11 and republishes the saved record; the same 0x54-byte shape as the exact sibling advanceWorkMode5 apart from that immediate.'
   - - 1336
     - c
-    - selectScratchState12Or13
-    - '@source: src/bof3/world/selectScratchState12Or13.c'
-    - '@behavior: Saves the scratchpad work pointer, publishes the work record at 0x80146888, compares its signed word at offset 0x34 against 0x80145EC4 and publishes 0x80145E90 at 0x80146250, then restores the saved pointer with a brief 0x80145E90 republish; selects state byte 1 = 12 when the first word is smaller, otherwise 13 with byte 9 cleared. The same 0x80-byte shape as the exact sibling selectScratchWorkWord apart from that immediate.'
+    - selectWorkState5
+    - '@source: src/bof3/world/selectWorkState5.c'
+    - '@behavior: Saves the scratchpad work pointer, publishes the work record at 0x80146888, compares its signed word at offset 0x34 against 0x80145EC4 and publishes 0x80145E90 at 0x80146250, then restores the saved pointer with a brief 0x80145E90 republish; selects state byte 1 = 12 when the first word is smaller, otherwise 13 with byte 9 cleared. The same 0x80-byte shape as the exact sibling selectWorkState apart from that immediate.'
   - - 1464
     - c
     - stateClearStatusGate
@@ -115,8 +115,8 @@ segments:
     - '@behavior: Publishes the work record at 0x80146888, adds 0x4000 twice to its word at offset 0x38, sets the saved record state byte to mode 18 and restores the scratchpad work pointer.'
   - - 1904
     - c
-    - advanceWorkByte2Set
-    - '@source: src/bof3/world/advanceWorkByte2Set.c'
+    - advanceWorkStepCount
+    - '@source: src/bof3/world/advanceWorkStepCount.c'
     - '@behavior: Reads the work pointer published at the scratchpad cell 0x1F800044, increments the record byte at offset 0x02 and arms the record state byte at offset 0x01 with 0x14 while the previous counter value was below 0x0F, else with 0x0D, reloading the pointer cell before each state store.'
   - - 1976
     - c
@@ -140,7 +140,7 @@ segments:
     - '@behavior: Saves the scratchpad work pointer, reads the work-record coordinate word at 0x801468BC, publishes the record at 0x80146888, publishes 0x80145E90 at 0x80146250 and stores the gap D_80145EC4 - 0x801468BC in the saved record word at offset 0x34 through that pointer; restores the saved pointer after a brief 0x80145E90 republish, selects the shared sub-state byte 0x80146875 = 0x1E and invokes the shared helper func_80196070.'
   - - 2400
     - c
-    - dispatchByte1Table57a4
+    - callWorkStepTable2
     - '@source: src/bof3/world/area13413DispatchTables.c'
   - - 2468
     - c
@@ -155,8 +155,8 @@ segments:
     - '@behavior: Publishes the work record at 0x80146920, adds 0x4000 four times to its word at offset 0x34, sets the saved record state byte to mode 3 and restores the scratchpad work pointer.'
   - - 2884
     - c
-    - selectScratchState4Or13
-    - '@source: src/bof3/world/selectScratchState4Or13.c'
+    - selectRowState2
+    - '@source: src/bof3/world/selectRowState2.c'
     - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, compares its signed word at offset 0x34 against the signed word at 0x80145EC4 and publishes 0x80145E90 at 0x80146250, then restores the saved pointer with a brief 0x80145E90 republish and a second restore; selects state byte 1 = 4 when the work word is smaller, otherwise 13 with byte 9 cleared through the reloaded scratchpad pointer.'
   - - 3012
     - c
@@ -165,8 +165,8 @@ segments:
     - '@behavior: Publishes the work record at 0x80146920, adds 0x4000 four times to its word at offset 0x34, sets the saved record state byte to mode 5 and restores the scratchpad work pointer.'
   - - 3096
     - c
-    - selectOr13WorkWord
-    - '@source: src/bof3/world/selectOr13WorkWord.c'
+    - selectRowState
+    - '@source: src/bof3/world/selectRowState.c'
     - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, compares its signed word at offset 0x34 against the signed word at 0x80145EC4 and publishes 0x80145E90 at 0x80146250, then restores the saved pointer with a brief 0x80145E90 republish and a second restore; selects state byte 1 = 6 when the work word is smaller, otherwise 13 with byte 9 cleared through the reloaded scratchpad pointer.'
   - - 3224
     - c
@@ -175,8 +175,8 @@ segments:
     - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, advances its word at offset 0x34 by 0x4000 four times, selects mode 7 in the saved record and restores the pointer.'
   - - 3308
     - c
-    - selectRowState8Or13
-    - '@source: src/bof3/world/selectRowState8Or13.c'
+    - selectRowState3
+    - '@source: src/bof3/world/selectRowState3.c'
     - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, compares its signed word at offset 0x34 against the signed word at 0x80145EC4 and publishes 0x80145E90 at 0x80146250, then restores the saved pointer with a brief 0x80145E90 republish and a second restore; selects state byte 1 = 8 when the work word is smaller, otherwise 13 with byte 9 cleared through the reloaded scratchpad pointer.'
   - - 3436
     - c
@@ -185,8 +185,8 @@ segments:
     - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, advances its word at offset 0x34 by 0x4000 four times, selects mode 9 in the saved record and restores the pointer.'
   - - 3520
     - c
-    - selectRowState10Or13
-    - '@source: src/bof3/world/selectRowState10Or13.c'
+    - selectRowState4
+    - '@source: src/bof3/world/selectRowState4.c'
     - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, compares its signed word at offset 0x34 against the signed word at 0x80145EC4 and publishes 0x80145E90 at 0x80146250, then restores the saved pointer with a brief 0x80145E90 republish and a second restore; selects state byte 1 = 10 when the work word is smaller, otherwise 13 with byte 9 cleared through the reloaded scratchpad pointer.'
   - - 3648
     - c
@@ -195,16 +195,16 @@ segments:
     - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, advances its word at offset 0x34 by 0x4000 four times, selects mode 11 in the saved record and restores the pointer.'
   - - 3732
     - c
-    - selectRowState12Or13
-    - '@source: src/bof3/world/selectRowState12Or13.c'
-    - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, compares its signed word at offset 0x34 against the signed word at 0x80145EC4 and publishes 0x80145E90 at 0x80146250, then restores the saved pointer with a brief 0x80145E90 republish and a second restore; selects state byte 1 = 12 when the work word is smaller, otherwise 13 with byte 9 cleared through the reloaded scratchpad pointer. The same 0x80-byte shape as the exact sibling selectRowState10Or13 apart from that smaller-branch immediate.'
+    - selectRowState5
+    - '@source: src/bof3/world/selectRowState5.c'
+    - '@behavior: Saves the scratchpad work pointer, publishes the record at 0x80146920, compares its signed word at offset 0x34 against the signed word at 0x80145EC4 and publishes 0x80145E90 at 0x80146250, then restores the saved pointer with a brief 0x80145E90 republish and a second restore; selects state byte 1 = 12 when the work word is smaller, otherwise 13 with byte 9 cleared through the reloaded scratchpad pointer. The same 0x80-byte shape as the exact sibling selectRowState4 apart from that smaller-branch immediate.'
   - - 3860
     - c
-    - clearScratchByte1
+    - clearWorkState
   - - 3876
     - c
-    - advanceWorkWord38Set
-    - '@source: src/bof3/world/advanceWorkWord38Set2.c'
+    - advanceRowSetCountdown
+    - '@source: src/bof3/world/advanceRowSetCountdown.c'
     - '@behavior: Publishes the work record at 0x80146920, adds 0x4000 twice to its word at offset 0x38, sets saved record state byte 1 to mode 14, restores the scratchpad pointer and sets saved record countdown byte 9 to 8.'
   - - 3964
     - c
@@ -212,8 +212,8 @@ segments:
     - '@source: src/bof3/world/area13413_countdown.c'
   - - 4020
     - c
-    - retreatWorkWord38Set
-    - '@source: src/bof3/world/retreatWorkWord38Set.c'
+    - retreatRowSetCountdown
+    - '@source: src/bof3/world/retreatRowSetCountdown.c'
     - '@behavior: Saves the work pointer at scratchpad cell 0x1F800044, publishes the record at 0x80146920 in its place, subtracts 0x4000 from that record word at offset 0x38 four times in a bottom-tested loop, sets the saved record state byte at offset 1 to mode 16, restores the saved work pointer and sets the saved record countdown byte at offset 9 to 8.'
   - - 4108
     - c
@@ -221,8 +221,8 @@ segments:
     - '@source: src/bof3/world/area13413_countdown.c'
   - - 4164
     - c
-    - advanceRowWord38Mode18
-    - '@source: src/bof3/world/advanceRowWord38Mode18.c'
+    - stateRowSetScratch
+    - '@source: src/bof3/world/stateRowSetScratch.c'
     - '@behavior: Publishes the work record at 0x80146920, adds 0x4000 twice to its word at offset 0x38, sets the saved record state byte to mode 18 and restores the scratchpad work pointer.'
   - - 4248
     - asm
@@ -246,9 +246,9 @@ segments:
     - stateCoordinateGapSelect2
   - - 4620
     - c
-    - callWorkByte1Table3
+    - callWorkStepTable3
     - '@source: src/bof3/world/area13413DispatchTables.c'
-    - '@behavior: Overlay step dispatch calling the handler pointer at the state byte 1 index of the local handler table based at 0x801F5804, the same shape as the exact sibling dispatchByte1Table57a4.'
+    - '@behavior: Overlay step dispatch calling the handler pointer at the state byte 1 index of the local handler table based at 0x801F5804, the same shape as the exact sibling callWorkStepTable2.'
   - - 4688
     - c
     - stateScratchPadMatches
@@ -259,13 +259,13 @@ segments:
     - '@behavior: Overlay state-byte-1 handler 1 of the five-entry handler run based at 0x801F5804: when the shared area status byte D_80146865 already reads 0xFE it resets the work-area header through func_80196070, then publishes the third shared work base D_80146110 as the shared work pointer D_80146250 and as the scratchpad work cursor 0x1F800044 while keeping the caller cursor in a register. When the word at +0x34 of that base (D_80146144) reads above 0x33FFFF as a signed word the area ends - status byte 0xFF, D_80146866 and D_80146867 cleared, D_80146875 set to 0x14 and the restored record header reset through func_80196070. Otherwise it restores the caller cursor, seeds the status byte from the 16-entry table at 0x801F5724 at the low nibble of rand() and arms mode 2 in the restored record byte +1.'
   - - 4984
     - c
-    - endSharedModeByte
-    - '@source: src/bof3/world/endSharedModeByte.c'
+    - endSharedModeAdvance
+    - '@source: src/bof3/world/endSharedModeAdvance.c'
     - '@behavior: Overlay state-byte-1 handler 2 of the five-entry handler run based at 0x801F5804: when the shared area status byte D_80146865 already reads 0xFE it resets the work-area header through func_80196070, then publishes the third shared work base D_80146110 as the shared work pointer D_80146250 and as the scratchpad work cursor 0x1F800044 while keeping the caller cursor in a register. When the word at +0x34 of that base (D_80146144) reads above 0x33FFFF as a signed word the area ends - status byte 0xFF, D_80146866 and D_80146867 cleared, D_80146875 set to 0x14 and the restored record header reset through func_80196070. Otherwise it restores the caller cursor and splits on the status byte: while that byte reads 0 it seeds work byte +9 from the second 16-entry table at 0x801F5734 at the low nibble of rand() and arms mode 3 in work byte +1 through a fresh read of the cell; once the byte is set it stores the shared mode byte D_80146866 incremented by one when the pad word D_80145AA4 reads 0x3000, 0x6000 or 0x2000, overwriting it with 0x80 when the old value already reads at least 0x10, and only that saturated path falls on into the work-area header reset through func_80196070 that the end-area arm also jumps to.'
   - - 5320
     - c
-    - endByte9ArmMode1
-    - '@source: src/bof3/world/endByte9ArmMode1.c'
+    - endCountdownRearm
+    - '@source: src/bof3/world/endCountdownRearm.c'
   - - 5552
     - c
     - callWorkReset4
@@ -371,10 +371,10 @@ segments:
     - '@behavior: Publishes the first shared work base 0x80145E90 as the scratchpad work cursor at 0x1F800044 and seeds one front-end record of kind 4 through the shared allocator/seeder at 0x8015CB18 with word 0x0C = 0, word 0x10 = the byte table byte modeRowTable[D_80144F5A] and the published base halfwords 0x2E/0x30, then stores the returned index in work byte 0x0B unless it is 0xFF.'
   - - 9620
     - c
-    - advanceCounter1By2
+    - advanceCounter
   - - 9660
     - c
-    - retreatCounter1By2
+    - retreatCounter
   - - 9700
     - c
     - stateClearCounterB
@@ -429,8 +429,8 @@ segments:
     - '@behavior: Claims one front-end record through the shared allocator func_8019601C and, unless the returned index is 0xFF, marks the 0x74-byte row at 0x80143FC8 as occupied (row byte 0x00 = 1), writes handler selector 0x93 into the row byte 0x05 and copies the scratch work object position triple 0x34/0x38/0x3C published at the 0x1F800044 cell into the row words 0x34/0x38/0x3C.'
   - - 10904
     - c
-    - seedRecordKind99
-    - '@source: src/bof3/world/seedRecordKind99.c'
+    - seedFrontEndRecord2
+    - '@source: src/bof3/world/seedFrontEndRecord22.c'
     - '@behavior: Claims one front-end record through the shared allocator func_8019601C and, unless the returned index is 0xFF, marks the 0x74-byte row at 0x80143FC8 as occupied (row byte 0x00 = 1), writes handler selector 0x99 into the row byte 0x05 and copies the scratch work object position triple 0x34/0x38/0x3C published at the 0x1F800044 cell into the row words 0x34/0x38/0x3C.'
   - - 11044
     - textbin

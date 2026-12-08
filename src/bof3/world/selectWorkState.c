@@ -8,19 +8,19 @@ extern s32 D_80145EC4;
 extern u8 D_80145E90[];
 extern u8* D_80146250;
 
-/* @source 0x801F2F90
+/* @source 0x801F2DE8
  * @behavior Saves the scratchpad work pointer, publishes the work record at
  * 0x80146888, compares its signed word at offset 0x34 against the signed word
  * at 0x80145EC4, and publishes 0x80145E90 at 0x80146250. Restores the saved
  * scratchpad pointer, briefly publishes 0x80145E90 and restores it again.
- * Selects state byte 1 = 8 when the first word is smaller; otherwise selects
+ * Selects state byte 1 = 4 when the first word is smaller; otherwise selects
  * state 13 and clears byte 9 through the reloaded scratchpad work pointer.
  * Takes no arguments and returns nothing.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void selectScratchState8Or13(void) {
+void selectWorkState(void) {
   u8* saved;
   s32 smaller;
 
@@ -35,6 +35,6 @@ void selectScratchState8Or13(void) {
     saved[1] = 13;
     D_1F800044[9] = 0;
   } else {
-    saved[1] = 8;
+    saved[1] = 4;
   }
 }

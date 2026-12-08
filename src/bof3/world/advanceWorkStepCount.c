@@ -11,14 +11,14 @@
  * after the merge. The counter store fills the guard branch's delay slot in the
  * original. Takes no arguments, carries no frame and returns nothing.
  * This span is the word at byte offset 0x48 of the byte-1 handler table at
- * 0x801F5744 used by dispatchByte1Table5744, so
+ * 0x801F5744 used by callWorkStepTable, so
  * it runs as state 18; nothing in the payload calls it directly and the
  * dispatch table carries no prototype.
  * @status exact
  * @match 100.00
  * @residual none
  */
-void advanceWorkByte2Set(void) {
+void advanceWorkStepCount(void) {
   u8** slots;
   u8* work;
   u8 value;

@@ -65,11 +65,11 @@ extern u8 D_801F5734[]; /* @source 0x801F5734 @kind table */
  *
  * Name and shape evidence: the dispatch-table row at 0x801F5804 published by
  * this overlay's already-exact dispatcher
- * callWorkByte1Table3 lists 0x801F3F78 as
+ * callWorkStepTable3 lists 0x801F3F78 as
  * entry 2, between the exact siblings
  * endWorkBaseLimit
  * (entry 1) and
- * endByte9ArmMode1
+ * endCountdownRearm
  * (entry 3), and the first 0x20 instructions of this body are identical to
  * theirs, so the status-pointer local in $s0, the volatile scratchpad cell, the
  * signed comparison against 0x33FFFF and the shared end-area path are that
@@ -81,7 +81,7 @@ extern u8 D_801F5734[]; /* @source 0x801F5734 @kind table */
  * is this member's own arm, the counterpart of the entry-3 member's mode-1
  * store through the same cell.
  */
-void endSharedModeByte(
+void endSharedModeAdvance(
     void) {
   u8* work;
   u8* status;

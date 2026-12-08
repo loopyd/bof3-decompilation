@@ -19,7 +19,7 @@ extern u8 workRecordRow[];
  * @match 100.00
  * @residual none
  */
-void retreatWorkWord38Set(void) {
+void retreatRowSetCountdown(void) {
   u8** slots;
   u8* saved;
   u8* work;

@@ -72,7 +72,7 @@ u8 func_8019601C(void);
  * @match 100.00
  * @residual none
  */
-void seedRecordKind99(void) {
+void seedFrontEndRecord2(void) {
   u8* record;
   u8* work;
   u8 index;

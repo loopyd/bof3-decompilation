@@ -21,7 +21,7 @@ extern u8* D_80146250;
  * @match 100.00
  * @residual none
  */
-void selectOr13WorkWord(void) {
+void selectRowState(void) {
   u8* saved;
   s32 smaller;
 

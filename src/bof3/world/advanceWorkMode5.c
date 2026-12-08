@@ -33,7 +33,7 @@ extern u8 D_80146888[];
  * @match 100.00
  * @residual none
  */
-void advanceWorkWordSet(void) {
+void advanceWorkMode5(void) {
   u8** slots;
   u8* saved;
   u8* work;

@@ -7,7 +7,7 @@ extern u8 D_80149333;
  * @behavior Overlay counter step: marks the shared counter active by storing 2
  * into the area status byte at 0x80149333, then retreats the halfword counter
  * at 0x8014932A by 0x08. It is the byte-shape mirror of the adjacent
- * retreatCounter1By2 and
+ * retreatCounter and
  * advanceCounter2By8 in this same payload: same
  * load-first idiom and same counter halfword as the advance, with the
  * immediate negated.

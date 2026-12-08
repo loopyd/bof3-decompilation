@@ -21,7 +21,7 @@ void func_80196070(void);
 /* @source 0x801F40C8
  * @behavior State-byte-1 handler 3 of the five-entry local handler run at
  * 0x801F5804, the table the exact dispatcher
- * callWorkByte1Table3 indexes with the work
+ * callWorkStepTable3 indexes with the work
  * record's byte at +1: when the area status byte D_80146865 already reads 0xFE
  * it first resets the work-area header through func_80196070, then publishes
  * the third shared work base D_80146110 as the overlay work pointer D_80146250
@@ -47,7 +47,7 @@ void func_80196070(void);
  * @match 100.00
  * @residual none
  */
-void endByte9ArmMode1(
+void endCountdownRearm(
     void) {
   u8* work;
   u8* status;

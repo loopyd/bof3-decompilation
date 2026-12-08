@@ -11,8 +11,8 @@ extern u8 D_80146888[];
  * bottom-tested loop, then arms the saved record's state byte at offset 0x01
  * with 3 and republishes the saved record, so the saved record is current again
  * with mode 3 selected. The statement shape came from the same-target siblings
- * advanceWorkWordSet and
- * advanceWorkWord38Set2, which
+ * advanceWorkMode5 and
+ * advanceRowSetCountdown, which
  * carry the identical body over this record base and over the next record
  * entry at 0x80146920; this span's own payload words supply the record literal
  * and the mode immediate. The record base 0x80146888 is the shared 0x98-byte
@@ -23,7 +23,7 @@ extern u8 D_80146888[];
  * @match 100.00
  * @residual none
  */
-void stateWordSetScratch(void) {
+void advanceWorkMode3(void) {
   u8** slots;
   u8* saved;
   u8* work;

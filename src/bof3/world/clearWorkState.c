@@ -6,7 +6,7 @@
  * @match 100.00
  * @residual none
  */
-u8* clearScratchByte1(void) {
+u8* clearWorkState(void) {
   u8* record = *(u8**)0x1F800044;
   record[1] = 0;
   return record;

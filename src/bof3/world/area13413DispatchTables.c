@@ -17,7 +17,7 @@ extern void (*D_801F5838[])(void);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table5744, D_801F5744);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable, D_801F5744);
 
 /* @source 0x801F3560
  * @behavior Overlay step dispatch: reads the state byte at +1 of the work
@@ -33,7 +33,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table5744, D_801F57
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table57a4, D_801F57A4);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable2, D_801F57A4);
 
 /* @source 0x801F3E0C
  * @behavior Overlay step dispatch: reads the work-record state byte at offset
@@ -43,14 +43,14 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table57a4, D_801F57
  * 0x801F3E50, 0x801F3E8C, 0x801F3F78, 0x801F40C8 and 0x801F41B0 followed by a
  * zero word at 0x801F5818 (raw .word row inside the trailing asm blob of this
  * overlay). The already-exact same-target sibling
- * dispatchByte1Table57a4 is the same dispatch
+ * callWorkStepTable2 is the same dispatch
  * through the same state byte and the table based at 0x801F57A4. Takes no
  * arguments and returns nothing.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkByte1Table3, D_801F5804);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable3, D_801F5804);
 
 /* @source 0x801F41D0
  * @behavior Overlay step dispatch: reads the work-record state byte at offset
@@ -66,7 +66,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkByte1Table3, D_801F5804)
  * callWorkReset5 and
  * callWorkReset7. The sibling at 0x801F3E0C is the same
  * dispatch through the first local handler table 0x801F5804, and the
- * already-exact sibling dispatchByte1Table57a4 is
+ * already-exact sibling callWorkStepTable2 is
  * the same dispatch through the table based at 0x801F57A4. Takes no arguments
  * and returns nothing.
  * @status exact
@@ -89,8 +89,8 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStampStepTable, D_801F581C);
  * callWorkReset5,
  * callWorkReset6 and
  * callWorkReset7. The exact same-target siblings
- * dispatchByte1Table57a4,
- * callWorkByte1Table3 and
+ * callWorkStepTable2,
+ * callWorkStepTable3 and
  * callStampStepTable are the same dispatch
  * through the tables based at 0x801F57A4, 0x801F5804 and 0x801F581C. Takes no
  * arguments, keeps no register, carries no frame and returns nothing.

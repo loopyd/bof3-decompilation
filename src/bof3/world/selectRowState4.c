@@ -20,7 +20,7 @@ extern u8* D_80146250;
  * @match 100.00
  * @residual none
  */
-void selectRowState10Or13(void) {
+void selectRowState4(void) {
   u8* saved;
   s32 smaller;
 
