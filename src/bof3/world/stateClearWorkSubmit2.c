@@ -45,7 +45,7 @@ void func_80196718(void* record); /* @source 0x80196718 */
  * @match 100.00
  * @residual none
  */
-void stateClearByteSubmit(void) {
+void stateClearWorkSubmit(void) {
   D_1F800044[0x48] = 0;
   func_80196718(D_1F800044);
 }
