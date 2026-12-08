@@ -13,7 +13,7 @@
  *           reference is the word at 0x801F3CA8 of the code-pointer run that
  *           starts at 0x801F3C8C, where it sits between
  *           retreatCounter2By2 and
- *           copyModeByte, so it is a dispatch entry
+ *           stateCopyMode, so it is a dispatch entry
  *           and its prologue-less leaf shape (no frame, no saved register,
  *           `jr $ra` with a `nop` delay slot) is the entry shape, not a
  *           fragment.

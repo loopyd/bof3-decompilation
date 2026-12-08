@@ -8,6 +8,6 @@ extern u8 D_801448EB;
  * @match 100.00
  * @residual none
  */
-void stateFrontendSelector22(void) {
+void stateSetSelector(void) {
   D_801448EB = 0x22;
 }

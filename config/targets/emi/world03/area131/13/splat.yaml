@@ -69,7 +69,7 @@ segments:
     - '@behavior: Reads the shared halfword counter2 at 0x8014932A, stores 2 into the area status byte at 0x80149333, then writes counter2 back advanced by 0x02.'
   - - 696
     - c
-    - copyModeByte
+    - stateCopyMode
   - - 720
     - c
     - retreatCounterBy800
@@ -80,7 +80,7 @@ segments:
     - '@behavior: increments the shared 32-bit work counter at 0x801468BC by 0x800'
   - - 776
     - c
-    - stateFrontendSelector22
+    - stateSetSelector
   - - 796
     - c
     - clearUiSelectionState

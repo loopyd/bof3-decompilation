@@ -10,6 +10,6 @@ extern u8 D_80146865;
  * @match 100.00
  * @residual none
  */
-void copyModeByte(void) {
+void stateCopyMode(void) {
   D_80146865 = D_80145E98;
 }
