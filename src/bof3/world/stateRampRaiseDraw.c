@@ -40,7 +40,7 @@ extern void func_801F3950(s32 arg0, s32 arg1);
  *
  *           Shape evidence: handler func_801F38C4 at 0x801F38C4, entry 11 of
  *           the same run, was lifted to
- *           src/bof3/world/stepWorkHalfword3.c with
+ *           src/bof3/world/stateRampLowerDraw.c with
  *           a measurement of 100.00, and its draw tail from the reload of the
  *           pointer cell through the 0x801F3950 call is byte-identical here,
  *           so that source supplied the statement order, the pointer-local
@@ -55,7 +55,7 @@ extern void func_801F3950(s32 arg0, s32 arg1);
  * @match 100.00
  * @residual none
  */
-void stateStepHalfwordDraw(void) {
+void stateRampRaiseDraw(void) {
     u16 *work;
     u16 *tailWork;
 

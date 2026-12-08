@@ -17,7 +17,7 @@ extern void func_801F3950(s32 arg0, s32 arg1);
  * @match 100.00
  * @residual none
  */
-void stepWorkHalfword3(void) {
+void stateRampLowerDraw(void) {
     u16 *work;
     u16 *tailWork;
 

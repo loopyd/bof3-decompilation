@@ -10,7 +10,7 @@ extern void func_801F3950(s32 arg0, s32 arg1);
 /* @source 0x801F3320
  * @behavior Entry 0 of the handler run based at 0x801F47DC, the table this
  *           target's exact dispatcher
- *           dispatchStateByte2Table47 indexes with
+ *           callDrawStepTable2 indexes with
  *           the work record state byte at +0x02, so no jal reaches this body.
  *           It reads the scratchpad work pointer published at 0x1F800044 and
  *           takes the signed halfword at +0x36 as an index scaled by four into
@@ -34,8 +34,8 @@ extern void func_801F3950(s32 arg0, s32 arg1);
  *           +0x3A, +0x08 and +0x0B, then selects the dispatch byte at +0x02 and
  *           the ramp halfword at +0x3E; the halfword pair and the +0x3E ramp
  *           are the fields the neighbouring exact handlers
- *           stateStepHalfwordDraw
- *           and stepWorkHalfword3 own, and the byte
+ *           stateRampRaiseDraw
+ *           and stateRampLowerDraw own, and the byte
  *           at +0x0B is the flag-bit index the exact handler
  *           stateFlagBitSubmit
  *           reads. No payload word names a role for the record run, so it stays
@@ -43,9 +43,9 @@ extern void func_801F3950(s32 arg0, s32 arg1);
  *           draw routine only, not named.
  *
  *           Shape evidence: handler
- *           stepWorkHalfword3, entry 5 of the same
+ *           stateRampLowerDraw, entry 5 of the same
  *           run, was lifted to
- *           src/bof3/world/stepWorkHalfword3.c and
+ *           src/bof3/world/stateRampLowerDraw.c and
  *           measured 100.00 when this seed was written; its pointer-cell
  *           reload spelling and its draw tail through the 0x801F3950 call with
  *           the record byte at +0x08 and the signed halfword at +0x3E supplied

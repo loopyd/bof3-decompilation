@@ -40,7 +40,7 @@ extern void func_80196070(void);
  *
  *           Shape evidence: sibling func_801F34F4, at 0x801F34F4 of this
  *           payload, was lifted to
- *           src/bof3/world/stateStepHalfwordDraw.c
+ *           src/bof3/world/stateRampRaiseDraw.c
  *           with a measurement of 100.00 and supplied the statement order of
  *           the reload, the pair pass and the trailing call, plus the
  *           pointer-local spelling for the pointer cell at 0x1F800044; the

@@ -61,7 +61,7 @@ segments:
     - renderPayloadRecordQuad
   - - 1756
     - c
-    - dispatchStateByte2Table47
+    - callDrawStepTable2
     - '@source: src/bof3/world/area14013DispatchTables.c'
   - - 1824
     - c
@@ -73,8 +73,8 @@ segments:
     - func_801F33FC
   - - 2292
     - c
-    - stateStepHalfwordDraw
-    - '@source: src/bof3/world/stateStepHalfwordDraw.c'
+    - stateRampRaiseDraw
+    - '@source: src/bof3/world/stateRampRaiseDraw.c'
     - '@behavior: Adds 0x10 to work halfword +0x3E, and once its signed value reaches 0x80 steps the halfword pair +0x36/+0x3A and advances state byte +2 before drawing through 0x801F3950.'
   - - 2480
     - asm
@@ -84,8 +84,8 @@ segments:
     - func_801F37C4
   - - 3268
     - c
-    - stepWorkHalfword3
-    - '@source: src/bof3/world/stepWorkHalfword3.c'
+    - stateRampLowerDraw
+    - '@source: src/bof3/world/stateRampLowerDraw.c'
     - '@behavior: Subtracts 16 from work halfword +0x3E, advances state on expiry and calls 0x801F3950.'
   - - 3408
     - asm
@@ -131,7 +131,7 @@ segments:
     - '@behavior: Runs the shared front-end startup helper 0x8015C088 and then stores progress 5 into the shared progress byte 0x801448EC, unconditionally.'
   - - 6816
     - c
-    - dispatchStateByte1Table4
+    - callCountdownStepTable
     - '@source: src/bof3/world/area14013DispatchTables.c'
   - - 6884
     - c
