@@ -233,9 +233,9 @@ def name_report(
             found.add("roman")
     if ADDRESS_SUFFIX_RE.search(name):
         found.add("address")
-    if any(token.startswith(ARTIFACT_ROOTS) for token in tokens) or any(
-        FAMILY_INDEX_RE.match(token) for token in tokens
-    ):
+    if any(
+        token != "Scenario" and token.startswith(ARTIFACT_ROOTS) for token in tokens
+    ) or any(FAMILY_INDEX_RE.match(token) for token in tokens):
         found.add("family-fragment")
     folded = name.casefold()
     for owner, composition in sorted((tokens_by_target or {}).items()):

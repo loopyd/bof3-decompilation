@@ -15,7 +15,7 @@ support_sources = [
     "src/bof3/world/publishModeStatusMode.c",
     "src/bof3/world/publishModeStatusFrom2.c",
     "src/bof3/world/queueSharedUiElement2.c",
-    "src/bof3/world/stateWordByte.c",
+    "src/bof3/world/stateWriteScenarioProgress.c",
     "src/bof3/world/retreatCounter2By23.c",
     "src/bof3/world/advanceCounter2By23.c",
     "src/bof3/world/selectCrossedFrontSide.c",

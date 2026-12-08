@@ -32,7 +32,7 @@ extern u8 g_ScenarioProgress;
  * @match 100.00
  * @residual none
  */
-void stateWordByte(
+void stateWriteScenarioProgress(
     void) {
   u8 scenarioByte;
 
