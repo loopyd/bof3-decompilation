@@ -23,7 +23,7 @@ extern u8 D_801448EC;
  * and its destination symbol, so this target owns its own address and boundary
  * rather than a duplicate of that function.
  */
-void stateStatusByte801448Gate(void) {
+void stateGateStatusSelect(void) {
   s32 gate;
 
   gate = D_801490C7;

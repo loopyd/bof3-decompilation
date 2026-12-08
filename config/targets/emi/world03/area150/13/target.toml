@@ -10,7 +10,7 @@ load_address = 0x801F2C00
 sources = []
 support_sources = [
     "src/bof3/world/publishModeStatusTable3808.c",
-    "src/bof3/world/stateStatusByte801448Gate.c",
+    "src/bof3/world/stateGateStatusSelect.c",
     "src/bof3/world/audioPackedArgRanges.c",
     "src/bof3/support/area150_13_psyq.c",
 ]
