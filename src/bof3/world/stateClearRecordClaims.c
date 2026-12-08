@@ -39,7 +39,7 @@ extern u8* D_801F4A88; /* @source 0x801F4A88 @kind data */
  * @match 100.00
  * @residual none
  */
-void stateTableClaimBytes(void) {
+void stateClearRecordClaims(void) {
   u8 index;
 
   D_801F4A88 = PSX_PTR(u8, 0x800E4800u);

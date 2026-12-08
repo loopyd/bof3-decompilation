@@ -8,7 +8,7 @@ splat = "config/targets/emi/world03/area132/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/stateTableClaimBytes.c",
+    "src/bof3/world/stateClearRecordClaims.c",
     "src/bof3/world/findFreeWorkRecord.c",
     "src/bof3/world/claimRecordCountdownPass.c",
     "src/bof3/world/stateTableArmQueue.c",
@@ -19,7 +19,7 @@ sources = [
 support_sources = [
     "src/bof3/world/noopHandler2.c",
     "src/bof3/world/area13213DispatchTables.c",
-    "src/bof3/world/clearOverlayStateByte.c",
+    "src/bof3/world/stateClearOverlayState.c",
     "src/bof3/world/stateClampedRearmCountdown.c",
     "src/bof3/world/stateRecordDefaultsPosition.c",
     "src/bof3/world/stateWorkDispatchAdvance.c",

@@ -9,6 +9,6 @@ extern u8 D_8014933B;
  * @match 100.00
  * @residual none
  */
-void clearOverlayStateByte(void) {
+void stateClearOverlayState(void) {
   D_8014933B = 0;
 }

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void stateTableClaimBytes(void);
+void stateClearRecordClaims(void);
 
 /* Cue submission of the main executable, outside this overlay's payload: takes
  * the cue id in $a0 and returns nothing. This target's generated
@@ -18,7 +18,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *           whose first three words the payload holds as 0x801F2E38, 0x801F2E88
  *           and 0x801F2F20. The run is indexed with the work record's unsigned
  *           byte at +0x02 by this target's exact dispatcher
- *           dispatchStateByte2Table3, so this
+ *           callWorkStepTable2, so this
  *           body is the first step of that sequence. It clears every claim byte
  *           of the 0x20-record work table through the exact helper at
  *           0x801F385C, then arms the published record's countdown byte at
@@ -57,7 +57,7 @@ void stateTableArmQueue(
   u8* work;
   u8* state;
 
-  stateTableClaimBytes();
+  stateClearRecordClaims();
   work = D_1F800044;
   work[9] = 0x40;
   state = D_1F800044;

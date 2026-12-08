@@ -27,7 +27,7 @@ void func_80196070(void);
  * targets this address, so that run is the whole of its reference evidence. The
  * Table3df8 qualifier keeps this duplicate distinct from the 0x801F2F20 entry
  * and names the run that consumes it, matching this target's own
- * dispatchStateByte2Table3 spelling.
+ * callWorkStepTable2 spelling.
  * @status exact
  * @match 100.00
  * @residual none

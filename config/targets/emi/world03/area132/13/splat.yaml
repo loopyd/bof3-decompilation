@@ -42,11 +42,11 @@ segments:
     - noopHandler
   - - 432
     - c
-    - dispatchStateByte1Table3
+    - callWorkStepTable
     - '@source: src/bof3/world/area13213DispatchTables.c'
   - - 500
     - c
-    - dispatchStateByte2Table3
+    - callWorkStepTable2
     - '@source: src/bof3/world/area13213DispatchTables.c'
   - - 568
     - c
@@ -65,7 +65,7 @@ segments:
     - '@behavior: Entry 2 of the byte-2 handler pointer run based at 0x801F3DEC: runs the record update and draw pass at 0x801F38B0, masks its returned byte with 0xFF and, when that byte reads zero because the overlay work table at 0x800E4800 held no claimed record on this frame, calls the shared work-area reset at 0x80196070, which clears work-object bytes 0x00-0x04 and returns the overlay to work state 0; it takes no argument, returns nothing and keeps only $ra across the two calls in an 0x18-byte frame.'
   - - 852
     - c
-    - dispatchByte2Table3Tail
+    - callWorkStepTable3
     - '@source: src/bof3/world/area13213DispatchTables.c'
   - - 920
     - asm
@@ -77,7 +77,7 @@ segments:
     - '@behavior: Entry 1 of the byte-2 handler pointer run based at 0x801F3DF8: runs the record update and draw pass at 0x801F38B0, masks its returned byte with 0xFF and, when that byte reads zero because the overlay work table at 0x800E4800 held no claimed record on this frame, calls the shared work-area reset at 0x80196070, which clears work-object bytes 0x00-0x04 and returns the overlay to work state 0; it takes no argument, returns nothing and keeps only $ra across the two calls in an 0x18-byte frame.'
   - - 1148
     - c
-    - dispatchByte1Table3e00
+    - callWorkStepTable4
     - '@source: src/bof3/world/area13213DispatchTables.c'
   - - 1216
     - c
@@ -110,8 +110,8 @@ segments:
     - '@behavior: Work-record free-entry scan: publishes the base 0x800E4800 of the 0x18-byte-stride work table in main RAM into this overlay cursor cell 0x801F4A88, then walks at most 0x20 records, reloading the published cursor and reading the claim byte at offset 0 of the record it names; the first record whose claim byte reads zero is returned with the cursor left pointing at it, and each claimed record advances the published cursor by 0x18 under an unsigned byte counter, so an exhausted walk returns zero with the cursor one stride past the last record; it takes no arguments, makes no call and reads no state beyond the table it publishes.'
   - - 3164
     - c
-    - stateTableClaimBytes
-    - '@source: src/bof3/world/stateTableClaimBytes.c'
+    - stateClearRecordClaims
+    - '@source: src/bof3/world/stateClearRecordClaims.c'
     - '@behavior: Table reset helper: publishes the base 0x800E4800 of the 0x18-byte-stride work table in main RAM into its own cursor cell 0x801F4A88, then walks the 0x20 records of that table with an unsigned byte counter in a bottom-tested loop, clearing the claim byte at offset 0 of each record and advancing the published cursor by 0x18 per record, so the cell ends one stride past the last record; it takes no arguments, returns nothing and reads no other state, and its two in-payload callers are the raw rows at 0x801F2E38 and 0x801F2F98, each calling it through jal at 0x801F2E40 and 0x801F2FC4 with no argument setup.'
   - - 3248
     - c
@@ -134,8 +134,8 @@ segments:
     - func_801F3C1C
   - - 4256
     - c
-    - clearOverlayStateByte
-    - '@source: src/bof3/world/clearOverlayStateByte.c'
+    - stateClearOverlayState
+    - '@source: src/bof3/world/stateClearOverlayState.c'
   - - 4272
     - asm
     - func_801F3CB0
