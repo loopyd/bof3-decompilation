@@ -44,7 +44,7 @@ segments:
     - stateCounterAdvance4
   - - 444
     - c
-    - copyModeByte
+    - stateCopyMode
   - - 468
     - textbin
     - tableModeBytes

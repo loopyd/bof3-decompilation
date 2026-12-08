@@ -6,5 +6,5 @@ func_801F2C1C = 0x801F2C1C;
 publishWorkBaseSeed = 0x801F2CEC;
 stateCounterRetreat4 = 0x801F2D6C;
 stateCounterAdvance4 = 0x801F2D94;
-copyModeByte = 0x801F2DBC;
+stateCopyMode = 0x801F2DBC;
 tableModeBytes = 0x801F2DD4;

@@ -10,7 +10,7 @@ load_address = 0x801F2C00
 sources = []
 support_sources = [
     "src/bof3/world/publishWorkBaseSeed.c",
-    "src/bof3/world/copyModeByte2.c",
+    "src/bof3/world/stateCopyMode2.c",
     "src/bof3/world/stateCounterAdvance43.c",
     "src/bof3/world/stateCounterRetreat43.c",
     "src/bof3/support/area133_13_psyq.c",
