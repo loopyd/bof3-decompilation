@@ -10,9 +10,9 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/findFreeWorkRecord3.c",
     "src/bof3/world/stateBy3WorkIs7.c",
-    "src/bof3/world/stateTableLeadBytes.c",
+    "src/bof3/world/stateClearWorkTable.c",
     "src/bof3/world/setProgress5GateClear3.c",
-    "src/bof3/world/stateByteAdvanceOverlay.c",
+    "src/bof3/world/stateAdvanceDispatchStep.c",
     "src/bof3/world/stateCoordsInitializeRecords.c",
 ]
 support_sources = [
@@ -22,9 +22,9 @@ support_sources = [
     "src/bof3/world/initialize16RecordsSignedPairs.c",
     "src/bof3/world/selectOr4GateClear.c",
     "src/bof3/world/stateFlagsTableIdle.c",
-    "src/bof3/world/stateClearByteSubmit6.c",
+    "src/bof3/world/stateClearWorkSubmit.c",
     "src/bof3/world/drawWorkCursorQuad2.c",
-    "src/bof3/world/selectStatus525354Mode6.c",
+    "src/bof3/world/stateSelectGateStatus.c",
     "src/bof3/world/requestFrontSelectorContext2.c",
     "src/bof3/world/area14313DispatchTables.c",
     "src/bof3/world/area14313_gate_status.c",

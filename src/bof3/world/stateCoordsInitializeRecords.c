@@ -4,8 +4,8 @@
  * work record. Declared as a named symbol rather than through SPAD_PTR_SLOT so
  * each access re-materialises the cell address with its own lui, which is what
  * the original does before and after the two calls; the exact target siblings
- * stateByteAdvanceOverlay
- * and stateClearByteSubmit declare the same
+ * stateAdvanceDispatchStep
+ * and stateClearWorkSubmit declare the same
  * cell this way. */
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 
@@ -22,7 +22,7 @@ extern u32 D_80145EC8; /* @source 0x80145EC8 @kind unknown */
 extern u32 D_80145ECC; /* @source 0x80145ECC @kind unknown */
 
 /* @source 0x801F2D3C @kind function */
-extern void stateTableLeadBytes(void);
+extern void stateClearWorkTable(void);
 /* @source 0x801F2FE0 @kind function */
 extern void initialize16RecordsSignedPairs(void);
 
@@ -33,7 +33,7 @@ extern void initialize16RecordsSignedPairs(void);
  *           0x1F800044. It stores the shared word triplet at 0x80145EC4 through
  *           0x80145ECC into work words 0x34, 0x38 and 0x3C, resets the
  *           main-RAM work table at 0x800E4800 through
- *           stateTableLeadBytes,
+ *           stateClearWorkTable,
  *           initializes the 16 work records through
  *           initialize16RecordsSignedPairs,
  *           then re-reads the pointer cell and adds one to dispatch state byte
@@ -55,7 +55,7 @@ void stateCoordsInitializeRecords(void) {
   *(u32*)(work + 0x34) = D_80145EC4;
   *(u32*)(work + 0x38) = D_80145EC8;
   *(u32*)(work + 0x3C) = D_80145ECC;
-  stateTableLeadBytes();
+  stateClearWorkTable();
   initialize16RecordsSignedPairs();
   work = scratchpadWorkRecord;
   work[1]++;

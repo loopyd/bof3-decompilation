@@ -24,7 +24,7 @@
  * @match 100.00
  * @residual none
  */
-void stateTableLeadBytes(void) {
+void stateClearWorkTable(void) {
   u8* record;
   u8* lead;
   u16 i;

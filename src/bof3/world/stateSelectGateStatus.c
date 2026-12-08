@@ -18,7 +18,7 @@ extern u8 D_801D4285;
  * @match 100.00
  * @residual none
  */
-void selectStatus525354Mode6(void) {
+void stateSelectGateStatus(void) {
   if (D_801490C7 != 0) {
     D_801490A8 = 0x54;
     D_801D4285 = 6;

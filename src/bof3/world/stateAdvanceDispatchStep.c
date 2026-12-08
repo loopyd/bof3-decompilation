@@ -19,7 +19,7 @@ extern u8 D_8014933B; /* @source 0x8014933B @kind data */
  * @match 100.00
  * @residual none
  */
-void stateByteAdvanceOverlay(void) {
+void stateAdvanceDispatchStep(void) {
   u8* work;
   u8 state;
 

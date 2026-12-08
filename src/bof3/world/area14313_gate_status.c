@@ -12,4 +12,4 @@ extern u16 D_801490A8;
  * @match 100.00
  * @residual none
  */
-WORLD_DEFINE_GATE_STATUS(stateStatus4GateElse49, D_801490C7, D_801490A8, 0x4A, 0x49)
+WORLD_DEFINE_GATE_STATUS(stateWriteGateStatus, D_801490C7, D_801490A8, 0x4A, 0x49)
