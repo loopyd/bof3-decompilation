@@ -9,11 +9,11 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateTintTripletMode.c",
-    "src/bof3/world/callStateByte4Table4.c",
+    "src/bof3/world/callStateStepTable2.c",
     "src/bof3/world/setProgress5GateClear2.c",
-    "src/bof3/world/stateHalfword36GateSatisfied.c",
+    "src/bof3/world/stateGateSatisfied.c",
     "src/bof3/world/stateScaledViewStatic.c",
-    "src/bof3/world/stepRearmFloorHalfword.c",
+    "src/bof3/world/stepTintRearmFloor.c",
     "src/bof3/world/claimFlagIndexActivate.c",
     "src/bof3/world/stampShapeCellTexture.c",
     "src/bof3/world/renderWarpSeededDepth.c",
@@ -26,7 +26,7 @@ support_sources = [
 psyq_source = "src/bof3/support/area141_13_psyq.c"
 
 # The compiler-emitted 5-entry dispatch table of
-# stateHalfword36GateSatisfied lives
+# stateGateSatisfied lives
 # where the original overlay links it, at 0x801F2C04 in this payload's leading
 # tabledata header (payload offset 4): that address is 4-mod-8 while the
 # compiler's `.align 3` asks for 8, so the placement route lowers only this

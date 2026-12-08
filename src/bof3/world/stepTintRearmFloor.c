@@ -44,7 +44,7 @@ extern u8* D_80148210;
  *           record's halfword +0x0A by two. Nothing is returned.
  *
  * Naming evidence: the state-byte-4 dispatcher of this overlay,
- *   callStateByte4Table4, holds the handler
+ *   callStateStepTable2, holds the handler
  *   table at 0x801F4DC4 whose four words are 0x801F36CC, this address,
  *   0x801F387C and 0x801F390C, and it indexes that table with the record byte
  *   +0x04, so the zero this body stores into +0x04 re-arms handler index 0 and
@@ -80,7 +80,7 @@ extern u8* D_80148210;
  * @match 100.00
  * @residual none
  */
-void stepRearmFloorHalfword(
+void stepTintRearmFloor(
     void) {
   u8* work;
   u8* tint;

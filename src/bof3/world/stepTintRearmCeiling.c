@@ -48,7 +48,7 @@ extern u8* D_80146884;
  *           frame creation.
  *
  * Naming evidence: the state-byte-4 dispatcher of this overlay,
- *   callStateByte4Table4, indexes the handler
+ *   callStateStepTable2, indexes the handler
  *   table at 0x801F4DC4 with the record byte +0x04, and that table's four words
  *   are 0x801F36CC, 0x801F3740, 0x801F387C and this address, so the zero this
  *   body stores into +0x04 re-arms handler index 0 and the body is the fourth

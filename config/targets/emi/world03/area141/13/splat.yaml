@@ -30,15 +30,15 @@ segments:
   subsegments:
   - - 232
     - c
-    - dispatchStateByte2Table47
+    - callStateStepTable
     - '@source: src/bof3/world/area14113DispatchTables.c'
   - - 300
     - asm
     - func_801F2D2C
   - - 788
     - c
-    - stateHalfword36GateSatisfied
-    - '@source: src/bof3/world/stateHalfword36GateSatisfied.c'
+    - stateGateSatisfied
+    - '@source: src/bof3/world/stateGateSatisfied.c'
     - '@behavior: State-1 handler of the work-record state-byte-2 dispatch run of this overlay: the payload handler table at 0x801F47E8 holds this address at word 1, so the body has no jal caller. It reads the work record through the scratchpad pointer cell 0x1F800044 and switches on the record signed halfword at +0x36, guarded by an unsigned sltiu bound of 5 so a negative value returns untouched as well. Value 0 waits on bit 0x14 of the main-RAM flag bank word 0x80144EF8 through the shared flag tester 0x8015B5D4, value 1 waits on the shared state byte 0x8014933B reading 1, and values 2, 3 and 4 wait on bits 0x7A, 0x7B and 0x7C of the flag bank word 0x80144F28. When the selected gate answers non-zero the body re-reads the scratchpad cell and increments the record dispatch byte at +2 by one; that byte is the index of the state-byte-2 dispatcher at 0x801F2CE8, so the record leaves this handler for the next arm of the same run. Every other halfword value returns untouched. Takes no arguments and returns nothing; its 0x18-byte frame only holds ra at +0x10 and the record pointer load precedes the frame creation.'
   - - 996
     - c
@@ -62,19 +62,19 @@ segments:
     - '@behavior: Overlay step handler reached from the payload handler run based at 0x801F4D38, whose fourth word 0x801F4D44 holds this address, so it takes no arguments and returns nothing. It forms the scratch work record word at +0x34 minus 0x450000 shifted right by 15 and returns untouched when that difference is zero; otherwise it stores the absolute value into byte +0x07 of the record published at the pointer cell 0x80148210, stores the level 7 into work byte +0x08, and then, when the work record pointer equals the static main-RAM record at 0x80143F48, calls the shared view routine 0x801C5DFC with that static record byte +0x08 read at the fixed address 0x80143F50, or otherwise calls the shared arming helper 0x801ABBA8 with the published record and work byte +0x08. Each group re-reads the scratchpad pointer cell 0x1F800044 because a store through the loaded pointer may alias the cell, and the 0x18-byte frame holds only ra at +0x10.'
   - - 2696
     - c
-    - callStateByte4Table4
-    - '@source: src/bof3/world/callStateByte4Table4.c'
+    - callStateStepTable2
+    - '@source: src/bof3/world/callStateStepTable2.c'
   - - 2764
     - asm
     - func_801F36CC
   - - 2880
     - c
-    - stepRearmFloorHalfword
-    - '@source: src/bof3/world/stepRearmFloorHalfword.c'
+    - stepTintRearmFloor
+    - '@source: src/bof3/world/stepTintRearmFloor.c'
     - '@behavior: Handler index 1 of the state-byte-4 run of this overlay: the payload handler table at 0x801F4DC4 holds this address at word 1, so the body has no jal caller. It loads the work record published through the scratchpad pointer cell 0x1F800044, adds the record word +0x0C to its position word +0x34 and the record word +0x10 to its position word +0x38, then steps the three signed tint channel bytes +0x5D, +0x5E and +0x5F down by two, skipping any channel that already reads -0x80 so that floor is never crossed. The +0x5E group re-reads the cell before its test and again after its store, and the +0x5F group runs on the value that last group left. The body then re-reads the cell and tests the flag word at +0x5C with 0xFFFFFF00 against 0x80808000: when all three channels read 0x80 the tint has reached its floor, so it sets bit 0x40 of the record flag byte +0x00, re-reads the cell and stores zero into the record state byte +0x04, returning the record to handler index 0 of the same run; otherwise it reads the shared record published at the pointer cell 0x80148210 and decrements that record''s halfword +0x0A by two. Takes no arguments and returns nothing; its 0x18-byte frame reserves bytes no access of the body touches, and the record pointer load precedes the frame creation.'
   - - 3128
     - c
-    - callWorkByte4Table1
+    - callStateStepTable3
     - '@source: src/bof3/world/area14113DispatchTables.c'
   - - 3196
     - asm

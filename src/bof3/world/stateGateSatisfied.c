@@ -55,7 +55,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @match 100.00
  * @residual none
  */
-void stateHalfword36GateSatisfied(void) {
+void stateGateSatisfied(void) {
   switch (*(s16*)(D_1F800044 + 0x36)) {
     case 0:
       if (func_8015B5D4((u32)&D_80144EF8, 0x14) != 0) {
