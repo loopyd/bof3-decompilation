@@ -48,7 +48,7 @@ void func_801F4034(s16 arg0, s16 arg1);
  * transfer whole with this overlay's emitter address. The only in-image word
  * naming this address is 0x801F5464, entry 1 of the handler table 0x801F5458.
  */
-void decrementGatedDrawHalfword30(
+void decrementGatedHeight(
     void) {
   u8* record;
   u8* emitter;

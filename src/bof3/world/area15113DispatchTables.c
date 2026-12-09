@@ -16,7 +16,7 @@ extern void (*D_801F54FC[])(void);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table5440, D_801F5440);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchStepRun, D_801F5440);
 
 /* @source 0x801F3438
  * @behavior Overlay step dispatch: reads the state byte at +2 of
@@ -28,7 +28,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table5440, D_801F54
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2Table5448, D_801F5448);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchMarkerRun, D_801F5448);
 
 /* @source 0x801F35FC
  * @behavior Overlay step dispatch: reads the state byte at +3 of
@@ -40,7 +40,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2Table5448, D_801F54
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, callStateByte3Table5458, D_801F5458);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, dispatchGatedRun, D_801F5458);
 
 /* @source 0x801F40E4
  * @behavior Overlay step dispatch: reads the state byte at +1 of
@@ -52,7 +52,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, callStateByte3Table5458, D_801F5
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table54d8, D_801F54D8);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchFacingRun, D_801F54D8);
 
 /* @source 0x801F4538
  * @behavior Overlay step dispatch: reads the state byte at +1 of
@@ -64,4 +64,4 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchByte1Table54d8, D_801F54
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchStateByte1Table54, D_801F54FC);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchStepRun2, D_801F54FC);

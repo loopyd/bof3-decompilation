@@ -30,7 +30,7 @@ setWorkState2To3(void); /* @source 0x801F3528 */
  * @match 100.00
  * @residual none
  */
-void advanceDrawHalfword2E(
+void advanceMarkerPosition(
     void) {
   u8* cursor;
   s16* half;

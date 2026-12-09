@@ -46,7 +46,7 @@ void func_801F4034(s16 arg0, s16 arg1);
  * operand forms and the module-qualified name transfer whole, and the merged
  * span from 0xC98 onward is this target's own emitter.
  */
-void advanceGatedDrawHalfword30(
+void advanceGatedHeight(
     void) {
   u8* record;
   u8* emitter;

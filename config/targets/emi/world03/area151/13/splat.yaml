@@ -60,7 +60,7 @@ segments:
     - '@source: src/bof3/world/area15113_work_state.c'
   - - 1932
     - c
-    - dispatchByte1Table5440
+    - dispatchStepRun
     - '@source: src/bof3/world/area15113DispatchTables.c'
   - - 2000
     - c
@@ -71,7 +71,7 @@ segments:
     - dispatchAdvanceStates
   - - 2104
     - c
-    - dispatchByte2Table5448
+    - dispatchMarkerRun
     - '@source: src/bof3/world/area15113DispatchTables.c'
   - - 2172
     - c
@@ -79,8 +79,8 @@ segments:
     - '@source: src/bof3/world/stateArmGatedRecord9.c'
   - - 2252
     - c
-    - advanceDrawHalfword2E
-    - '@source: src/bof3/world/advanceDrawHalfword2E.c'
+    - advanceMarkerPosition
+    - '@source: src/bof3/world/advanceMarkerPosition.c'
     - '@behavior: Advances work-record halfword 0x2E by 0x10 through the scratchpad pointer cell 0x1F800044 and increments work state byte 0x02 when the stored signed value is at least 0x10, then runs the state-2 handler 0x801F3528.'
   - - 2344
     - c
@@ -93,7 +93,7 @@ segments:
     - '@behavior: Entry 3 of the four-entry work-byte-2 handler table based at 0x801F5448, reached through the dispatcher at 0x801F3438. Reads the work record through the scratchpad pointer cell 0x1F800044, stores halfword 0x2E less 0x10 and clears work state byte 0x02 when the stored signed value is below -0x2F. It then writes 1 to state byte 0x02 through a second lookup of the pointer cell unless the shared byte 0x801454F2 reads 2, and finally draws the marker sprite layers at x 0x10 and y equal to the signed halfword 0x2E of a third lookup of that cell.'
   - - 2556
     - c
-    - callStateByte3Table5458
+    - dispatchGatedRun
     - '@source: src/bof3/world/area15113DispatchTables.c'
   - - 2624
     - c
@@ -102,17 +102,17 @@ segments:
     - '@behavior: Entry 0 of the four-entry work-byte-3 handler table based at 0x801F5458. Returns when the shared mode byte 0x801454F2 and work-record byte 0x0B are both nonzero, when byte 0x80143BB0 is 2, or when bit 0x100 of halfword 0x80146258 is set. Otherwise it writes 0xF0 to work-record halfword 0x30 through a second read of the scratchpad pointer cell 0x1F800044 and increments work byte 0x03.'
   - - 2752
     - c
-    - decrementGatedDrawHalfword30
-    - '@source: src/bof3/world/decrementGatedDrawHalfword302.c'
+    - decrementGatedHeight
+    - '@source: src/bof3/world/decrementGatedHeight.c'
     - '@behavior: Entry 1 of the four-entry work-byte-3 handler table based at 0x801F5458, reached through the byte-3 dispatcher at 0x801F35FC. Subtracts 0x0A from the signed halfword at offset 0x30 of the work record published at the scratchpad pointer cell 0x1F800044 and stores the truncated halfword, then increments state byte 0x03 while that stored value stays below 0xC9. It writes 3 to state byte 0x03 through a second read of the pointer cell when the shared byte 0x801454F2 is set and record byte 0x0B is nonzero, or the phase byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set. Finally it reads the cell once more and passes 0x5C and the signed halfword at 0x30 to the local emitter at 0x801F4034.'
   - - 2968
     - c
-    - advanceWorkByte9To0
-    - '@source: src/bof3/world/advanceWorkByte9To0.c'
+    - advanceWorkCounter
+    - '@source: src/bof3/world/advanceWorkCounter3.c'
   - - 3224
     - c
-    - advanceGatedDrawHalfword30
-    - '@source: src/bof3/world/advanceGatedDrawHalfword302.c'
+    - advanceGatedHeight
+    - '@source: src/bof3/world/advanceGatedHeight.c'
     - '@behavior: Entry 3 of the four-entry work-byte-3 handler table based at 0x801F5458, reached through the byte-3 dispatcher at 0x801F35FC. Adds 0x0A to work halfword 0x30 of the record published at the scratchpad pointer cell 0x1F800044, compares the stored signed halfword against 0xF0 and clears state byte 0x03 once that height reaches it. Unless the shared mode byte 0x801454F2 is set, the byte at 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, it then arms state byte 0x03 at 1 through a second read of the pointer cell. Finally it passes 0x5C and the signed work halfword 0x30 to the local emitter at 0x801F4034.'
   - - 3400
     - c
@@ -132,7 +132,7 @@ segments:
     - func_801F4034
   - - 5348
     - c
-    - dispatchByte1Table54d8
+    - dispatchFacingRun
     - '@source: src/bof3/world/area15113DispatchTables.c'
   - - 5416
     - asm
@@ -147,7 +147,7 @@ segments:
     - func_801F4494
   - - 6456
     - c
-    - dispatchStateByte1Table54
+    - dispatchStepRun2
     - '@source: src/bof3/world/area15113DispatchTables.c'
   - - 6524
     - asm

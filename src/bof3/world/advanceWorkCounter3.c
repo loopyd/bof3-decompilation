@@ -36,7 +36,7 @@ void func_801F4034(s16 arg0, s16 arg1);
  * @match 100.00
  * @residual none
  */
-void advanceWorkByte9To0(
+void advanceWorkCounter(
     void) {
   u8* record;
   u8* emitter;

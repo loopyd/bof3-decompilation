@@ -8,7 +8,7 @@ splat = "config/targets/emi/world03/area151/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/advanceWorkByte9To0.c",
+    "src/bof3/world/advanceWorkCounter3.c",
     "src/bof3/world/decrementRetreatExpiry.c",
     "src/bof3/world/drawMarkerSpriteLayers.c",
     "src/bof3/world/emitSemiTransSprite3.c",
@@ -16,10 +16,10 @@ sources = [
     "src/bof3/world/stateStatusResetGate8.c",
     "src/bof3/world/renderPulsingScrollingFocus.c",
     "src/bof3/world/stateArmGatedDraw8.c",
-    "src/bof3/world/advanceDrawHalfword2E.c",
+    "src/bof3/world/advanceMarkerPosition.c",
     "src/bof3/world/retreatResetIsDraw.c",
-    "src/bof3/world/advanceGatedDrawHalfword302.c",
-    "src/bof3/world/decrementGatedDrawHalfword302.c",
+    "src/bof3/world/advanceGatedHeight.c",
+    "src/bof3/world/decrementGatedHeight.c",
     "src/bof3/world/prepareWorkRecordLookup1.c",
 ]
 support_sources = [
