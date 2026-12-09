@@ -27,15 +27,15 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte2Table3418
+    - dispatchStepHandler
     - '@source: src/bof3/world/area16413DispatchTables.c'
   - - 72
     - asm
     - stateRouteNextCell
   - - 440
     - c
-    - advanceWorkByte2Play
-    - '@source: src/bof3/world/advanceWorkByte2Play3.c'
+    - stateAdvanceOnscreenStep
+    - '@source: src/bof3/world/stateAdvanceOnscreenStep2.c'
     - '@behavior: Advance work byte 2 and play cue 0x200 when the camera is inside the record coordinate window, then draw.'
   - - 760
     - asm

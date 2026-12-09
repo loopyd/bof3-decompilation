@@ -43,7 +43,7 @@ void renderRecordTexturedQuad(void);
  * @match 100.00
  * @residual none
  */
-void advanceWorkByte2Play(
+void stateAdvanceOnscreenStep(
     void) {
   u8* work;
   s32 value;
