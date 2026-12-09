@@ -1,7 +1,7 @@
-dispatchWorkByte2Run1 = 0x801F2C04;
+dispatchStateStep2 = 0x801F2C04;
 loadWorkCellState = 0x801F2C48;
 func_801F2DCC = 0x801F2DCC;
-stateAdvanceHalfwordDraw = 0x801F2F0C;
+stateAdvanceDrawCounter = 0x801F2F0C;
 advanceRecordCoordinateWindow = 0x801F2F68;
 func_801F3078 = 0x801F3078;
 renderMirroredGraphType = 0x801F30E8;

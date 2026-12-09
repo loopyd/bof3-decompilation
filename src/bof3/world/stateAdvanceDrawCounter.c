@@ -27,7 +27,7 @@ void renderMirroredGraphType(void);
  * @match 100.00
  * @residual none
  */
-void stateAdvanceHalfwordDraw(
+void stateAdvanceDrawCounter(
     void) {
   u8* record;
   s16* half;

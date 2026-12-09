@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchWorkByte2Run1
+    - dispatchStateStep2
     - '@source: src/bof3/world/area16913DispatchTables.c'
   - - 72
     - c
@@ -39,8 +39,8 @@ segments:
     - func_801F2DCC
   - - 780
     - c
-    - stateAdvanceHalfwordDraw
-    - '@source: src/bof3/world/stateAdvanceHalfwordDraw.c'
+    - stateAdvanceDrawCounter
+    - '@source: src/bof3/world/stateAdvanceDrawCounter.c'
     - '@behavior: Advance the work record halfword at 0x30 by 0x10 and advance the state byte at 0x02 once that stored signed halfword reaches 0xC0, then draw the record''s mirrored quad pair.'
   - - 872
     - c
