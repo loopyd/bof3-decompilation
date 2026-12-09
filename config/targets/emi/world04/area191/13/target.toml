@@ -18,12 +18,12 @@ sources = [
 support_sources = [
     "src/bof3/world/invokeHelper12.c",
     "src/bof3/world/renderFullscreenColorTile.c",
-    "src/bof3/world/callWorkByte4Table41.c",
+    "src/bof3/world/stateStepDispatch2.c",
     "src/bof3/world/area19113DispatchTables.c",
     "src/bof3/support/area191_13_psyq.c",
     "src/bof3/world/stateStatusGateElse68.c",
     "src/bof3/world/stateStatusGateElse6.c",
-    "src/bof3/world/queryTable4260ByteOffset.c",
+    "src/bof3/world/queryRowLevelEntry.c",
     "src/bof3/world/stateRaiseHandOff.c",
     "src/bof3/world/stateLowerHandOff.c",
     "src/bof3/world/stateFieldFillRecords.c",
@@ -31,7 +31,7 @@ support_sources = [
     "src/bof3/world/activateRecordsUnlessPending.c",
     "src/bof3/world/stateFrontSetReset.c",
     "src/bof3/world/queryRowCodeCounter.c",
-    "src/bof3/world/dispatchSharedModeByte5.c",
+    "src/bof3/world/dispatchEntryMode3.c",
     "src/bof3/world/stateColorTripletArm.c",
 ]
 psyq_source = "src/bof3/support/area191_13_psyq.c"

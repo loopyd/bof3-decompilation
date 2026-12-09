@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 128
     - c
-    - dispatchStateByte1Table3
+    - stateStepDispatch1
     - '@source: src/bof3/world/area19113DispatchTables.c'
   - - 196
     - c
@@ -93,8 +93,8 @@ segments:
     - '@behavior: Runs the shared front-end startup helper 0x8015C088, clears bit 0 of the byte at offset 0x74 of the work record published at 0x80146884 with an `andi 0xFE` read-modify-write, increments that record halfword at offset 0x7E, then requests primary state 2 and substate 0x19 through the shared bytes 0x80146874 and 0x80146875.'
   - - 1440
     - c
-    - callWorkByte4Table41
-    - '@source: src/bof3/world/callWorkByte4Table41.c'
+    - stateStepDispatch2
+    - '@source: src/bof3/world/stateStepDispatch2.c'
   - - 1508
     - c
     - armRiseTintRise
@@ -112,8 +112,8 @@ segments:
     - '@behavior: Per-frame fall step of the scratch work record published through the pointer cell 0x1F800044: adds the step word at 0x0C to the accumulator word at 0x34, adds -0x2000 to each of the words at 0x40 and 0x44 and decrements the countdown byte at 0x0A; a countdown multiple of four selects handler byte 4 value 1, and a zero countdown selects 0, otherwise the shared halfword at 0x0A of the record at 0x80148210 loses two.'
   - - 1992
     - c
-    - dispatchSharedModeByte
-    - '@source: src/bof3/world/dispatchSharedModeByte5.c'
+    - dispatchEntryMode
+    - '@source: src/bof3/world/dispatchEntryMode3.c'
     - '@behavior: Steps the shared front-end mode byte 0x801448EC through this overlay area-entry sequence, selecting the arm from the 31-slot jump table the payload keeps at 0x801F2C04; modes 0, 2, 3, 4, 10, 20 and 30 have bodies and every other slot returns untouched. Mode 0 requests the area action 0x6D, latches the shared phase byte 0x80143BB0 to 2 and advances the mode to 1. Mode 2 waits until that phase byte differs from 2, sets the shared front-end mode to 0 and advances to 3. Mode 3 waits until the shared halfword 0x80143C40 reads zero, clears the byte 0x8014832E, passes the shared byte 0x80145029 to the shared helper 0x80161D20, fills the overlay field records through 0x801F3AB0, re-arms the shared frame timer through 0x801636A0 with the pair 0 and 1, and advances to 4. Mode 4 waits for the shared predicate 0x80163EA0, raises bit 0x82 of the shared bank 0x80144F28, advances to 10 and resets the shared front state. Mode 10 releases the overlay through 0x8015C058, requests the front selector context from 0x80145048 with 0x80145040 and 0x80145044 as kind 4, clears 0x8014504A, raises bit 0x40 of 0x8014625A, clears flag 0x77 of the shared bank and drops the shared flag byte 0x801448EB and the mode byte to zero. Mode 20 only releases the overlay and clears that pair. Mode 30 does the same release and bank clear, requests the context 0x96 with 0x180000 and 0x300000 as kind 1, clears 0x8014504A, raises bit 0x40 of 0x8014625A, clears the shared flag and mode bytes and clears bit 0 of 0x80146871.'
   - - 2648
     - asm
@@ -125,8 +125,8 @@ segments:
     - '@behavior: Searches the caller code byte in the five-entry row table 0x801F4248, scales the found position by the nine-column stride and clamps the shared counter D_80144F56 to 8, then returns one byte of the matching row: while the shared wait 0x8015B5D4 reports the bank base 0x80144EF8 with id 0x0A as pending the row is read from 0x801F4260 through the sibling lookup 0x801F3924 with the column offset 0x801F4290[level], otherwise the byte at offset 0x1A of the 164-byte field record D_80144982[D_80181B10[code]] picks an offset of 8, of the 0x801F4250 column entry, or of a fixed 7 and the second use of the same wait over D_8014686C with id 2 picks between the 0x801F4218 and 0x801F41E8 rows.'
   - - 3364
     - c
-    - queryTable4260ByteOffset
-    - '@source: src/bof3/world/queryTable4260ByteOffset.c'
+    - queryRowLevelEntry
+    - '@source: src/bof3/world/queryRowLevelEntry.c'
     - '@behavior: Reads the small column offset at 0x801F4290 indexed by the low byte of the third argument and adds it to the first argument while the low byte of the fourth argument is below 5, otherwise adds the fixed offset 8, then returns the byte at 0x801F4260 indexed by the low byte of that sum.'
   - - 3428
     - c

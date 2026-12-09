@@ -14,7 +14,7 @@ extern u8 D_801F4260[]; /* @source 0x801F4260 @kind data */
  * @match 100.00
  * @residual none
  */
-u8 queryTable4260ByteOffset(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+u8 queryRowLevelEntry(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
   u32 index;
 
   if ((arg3 & 0xFF) < 5) {

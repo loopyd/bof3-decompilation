@@ -14,7 +14,7 @@ extern u16* D_80148210;
 /* @source 0x801F31E4
  * @behavior Arming entry of the four-word work-byte-4 handler table at
  *           0x801F41DC, the entry the neighbouring
- *           callWorkByte4Table41 dispatcher
+ *           stateStepDispatch2 dispatcher
  *           selects with byte 0x04 value 0, which is the value the raise step
  *           at 0x801F3278 stores there once its countdown reaches zero. It
  *           re-reads the scratchpad pointer cell at 0x1F800044 for each of six

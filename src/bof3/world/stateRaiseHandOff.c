@@ -18,7 +18,7 @@ extern u16* D_80148210;
  *           at 0x40 and 0x44, and decrements the countdown byte at 0x0A. While
  *           the countdown is a multiple of four it stores 2 into work byte 4,
  *           the selector of the fall step at 0x801F3320 in the handler table
- *           the neighbouring callWorkByte4Table41
+ *           the neighbouring stateStepDispatch2
  *           indexes; that fall step repeats this body with -0x2000 and selects
  *           1 again, so the two alternate every fourth tick and the words at
  *           0x40 and 0x44 rise and fall together. Once the countdown reaches

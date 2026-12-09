@@ -87,7 +87,7 @@ void stateFieldFillRecords(void);
  * @match 100.00
  * @residual none
  */
-void dispatchSharedModeByte(void) {
+void dispatchEntryMode(void) {
   switch (D_801448EC) {
   case 0:
     func_80150224(0x6D);
