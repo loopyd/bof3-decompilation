@@ -44,7 +44,7 @@ void func_8015C088(void);
  * @match 100.00
  * @residual none
  */
-s32 audioEitherPackedWord(
+s32 stateStartArgsMatch(
     s32 arg0, s32 arg1) {
   if (arg0 == 0x18000 || arg1 == 0x18000 || arg0 == 0x338000 ||
       arg1 == 0x338000) {

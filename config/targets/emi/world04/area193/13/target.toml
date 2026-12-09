@@ -12,6 +12,6 @@ support_sources = [
     "src/bof3/support/area193_13_psyq.c",
     "src/bof3/world/stateEffectBankShared.c",
     "src/bof3/world/stateClearBitStartup.c",
-    "src/bof3/world/audioEitherPackedWord.c",
+    "src/bof3/world/stateStartArgsMatch.c",
 ]
 psyq_source = "src/bof3/support/area193_13_psyq.c"
