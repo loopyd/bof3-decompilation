@@ -37,7 +37,7 @@ void renderRecordTexturedQuad(void);
  * @match 100.00
  * @residual none
  */
-void decrementWorkByte2Draw(
+void stateDecrementCountdownDraw(
     void) {
   u8* work;
   u16 half;
