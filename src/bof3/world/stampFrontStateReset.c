@@ -50,7 +50,7 @@ void func_80196070(void);
  * @match 100.00
  * @residual none
  */
-void stampFrontBytesReset(
+void stampFrontStateReset(
     void) {
   if (func_8015B5D4((u32)&D_80144F28, 0x77) != 0) {
     u8 *state;

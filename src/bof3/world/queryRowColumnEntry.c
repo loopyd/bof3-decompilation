@@ -20,7 +20,7 @@ extern u8 D_801F3890[]; /* @source 0x801F3890 @kind table */
  * @match 100.00
  * @residual none
  */
-u8 queryTable3890ByteOffset(
+u8 queryRowColumnEntry(
     u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
   u32 index;
 

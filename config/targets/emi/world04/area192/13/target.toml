@@ -13,15 +13,15 @@ sources = [
 support_sources = [
     "src/bof3/world/stateActivateRecordBank.c",
     "src/bof3/world/invokeHelper13.c",
-    "src/bof3/world/lookupRowTableByte.c",
-    "src/bof3/world/queryTable3890ByteOffset.c",
+    "src/bof3/world/queryRowCodeEntry.c",
+    "src/bof3/world/queryRowColumnEntry.c",
     "src/bof3/world/stateFieldFillRecords2.c",
     "src/bof3/world/runStartupAnimIncrement2.c",
     "src/bof3/world/stateStatusOr20Gate.c",
     "src/bof3/world/setFromGateRow3.c",
     "src/bof3/world/stateStatusGateElse682.c",
     "src/bof3/world/stateStatusGateElse62.c",
-    "src/bof3/world/stampFrontBytesReset.c",
+    "src/bof3/world/stampFrontStateReset.c",
     "src/bof3/support/area192_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area192_13_psyq.c"
