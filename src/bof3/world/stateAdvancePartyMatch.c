@@ -38,7 +38,7 @@ extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
  * first difference on the count load), while `return` keeps the guarded
  * do-while this payload shows and matched 31/31.
  */
-void stateLiveLocalParty4(void) {
+void stateAdvancePartyMatch(void) {
   u16* record;
   u8 count;
   u32 i;

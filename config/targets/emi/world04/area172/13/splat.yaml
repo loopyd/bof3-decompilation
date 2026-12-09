@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchWorkByte1Run1
+    - dispatchStateRun1
     - '@source: src/bof3/world/area17213DispatchTables.c'
   - - 72
     - c
@@ -58,7 +58,7 @@ segments:
     - '@behavior: Publishes every work record through the scratchpad pointer cell 0x1F800044 with ordering-table index 2 in byte 0x29 and then runs the shared main-executable service 0x8014D290 for it: first the six 0x98-byte game work records at 0x80146888, then each live 0x140-byte local work record at 0x80145E90 whose party byte at +0x79 reads 7 while the shared live count 0x80146254 is non-zero, restoring the cell value read on entry.'
   - - 1008
     - c
-    - dispatchWorkByte1Run2
+    - dispatchStateRun2
     - '@source: src/bof3/world/area17213DispatchTables.c'
   - - 1076
     - c
@@ -88,7 +88,7 @@ segments:
     - '@behavior: While the shared effect-busy halfword 0x80143C40 reads zero, stores the sub-state 0x14 into the shared sub-state byte 0x80146875 and then runs the shared 0x80196070 work-flag reset helper; a busy effect leaves both untouched.'
   - - 1964
     - c
-    - dispatchWorkByte1Run3
+    - dispatchStateRun3
     - '@source: src/bof3/world/area17213DispatchTables.c'
   - - 2032
     - c
@@ -157,13 +157,13 @@ segments:
     - '@behavior: Clears bit 0x4E of the shared main-RAM flag bank at 0x80144F28 through the shared bit-clear helper func_8015B5A8; takes no arguments and returns nothing, and its 0x18-byte frame only keeps $ra across the call.'
   - - 5964
     - c
-    - stateLiveLocalParty4
-    - '@source: src/bof3/world/stateLiveLocalParty4.c'
+    - stateAdvancePartyMatch
+    - '@source: src/bof3/world/stateAdvancePartyMatch.c'
     - '@behavior: Walks the live 0x140-byte local work records of the run at 0x80145E90 - the shared count byte 0x80146254 bounds the walk and each record''s party byte is the flat +0x79 word 0x80145F09 - and returns at the first record whose party byte reads 4, adding 3 to the halfword at 0x0A of the work record published through the global pointer cell 0x80148210 before it leaves. The published record is loaded once inside the count guard, the walk index is a 32-bit counter masked to a byte for both the scaled row offset and the loop bound, and a walk that finds no party 4 leaves the halfword untouched. Takes no arguments, returns nothing and calls nothing.'
   - - 6088
     - c
-    - callWorkByte4Table6770
-    - '@source: src/bof3/world/callWorkByte4Table6770.c'
+    - callWorkTable1
+    - '@source: src/bof3/world/callWorkTable1.c'
     - '@behavior: Calls the local handler selected by the work byte at offset 0x04 of the work record published at the scratchpad pointer cell 0x1F800044; the unchecked handler table based at 0x801F6770 holds the routines at 0x801F440C and 0x801F44C4. Takes no arguments and returns nothing, and its 0x18-byte frame only keeps $ra across the call.'
   - - 6156
     - c
@@ -177,13 +177,13 @@ segments:
     - '@behavior: advances the scratch work record published through the pointer cell 0x1F800044 by its 0x20 step word over its 0x14 motion word and runs the shared mover func_801B0DFC, then compares the record signed halfword 0x3E against the signed halfword narrowed from func_80154F28(coord_x_34, coord_y_38); when 0x3E is below it the record is released - flag bit 0x20 of byte 0 cleared, the 0x5C marker and level bytes 0x5D/0x5E/0x5F zeroed through a fresh cell load each, then one load stores the raw result into 0x3E, zeroes 0x14 and 0x20, writes 2 into the handler byte 0x04, requests resource 0x39 through func_8014D6B8 and writes 4 into byte 0x01 of the record at 0x80148210 - and otherwise consumes two units of that record halfword 0x0A. Both arms then subtract 2 from the +0x0/+0x1/+0x2 factor bytes of the 12-byte record selected by byte 0x13D of 0x80146250 through a fresh read of that cell each, and unless signed level byte 0x5D is already 0x40 add 4 to 0x5D and to unsigned level bytes 0x5E and 0x5F, and finally publish the record 0x3C word into 0x80143F84 and hand the record signed halfword 0x3E to func_80154FD8. Takes no arguments and returns nothing.'
   - - 6940
     - c
-    - callWorkByte4Table6778
-    - '@source: src/bof3/world/callWorkByte4Table6778.c'
+    - callWorkTable2
+    - '@source: src/bof3/world/callWorkTable2.c'
     - '@behavior: Calls the local handler selected by the work byte at offset 0x04 of the record published at the scratchpad pointer cell 0x1F800044; the unchecked handler table based at 0x801F6778 holds the routines at 0x801F4760 and 0x801F47F0. Takes no arguments and returns nothing, and its 0x18-byte frame only keeps $ra across the call.'
   - - 7008
     - c
-    - armScratchWorkMin80
-    - '@source: src/bof3/world/armScratchWorkMin80.c'
+    - armWorkLevelTriple
+    - '@source: src/bof3/world/armWorkLevelTriple.c'
     - '@behavior: Arms the scratch work record published through the pointer cell at 0x1F800044 like its neighbour: sets flag bit 0x20 of record byte 0, then clears flag bit 0x40, writes 1 into the 0x5C marker byte, and writes -0x80 into the signed level bytes 0x5F, 0x5E and 0x5D through one load of the cell. It then calls the advance handler at 0x801F47F0 on the same record and writes 1 into the handler byte at 0x04 that the local dispatcher indexes its table with. Takes no arguments and returns nothing; its 0x18-byte frame keeps $ra and the $s0 that holds the shared 1 constant.'
   - - 7152
     - c
@@ -230,7 +230,7 @@ segments:
     - '@behavior: Queues the shared world-marker element at (0x9, 0x3) with size 0x50 through the shared marker queue func_801A4BC0; takes no arguments and returns nothing, and its 0x18-byte frame only keeps $ra across the call.'
   - - 8576
     - c
-    - dispatchWorkByte1Run4
+    - dispatchStateRun4
     - '@source: src/bof3/world/area17213DispatchTables.c'
   - - 8644
     - c
@@ -245,8 +245,8 @@ segments:
     - invokeHelperArgs
   - - 8844
     - c
-    - renderTexturedQuad64Clut1
-    - '@source: src/bof3/world/renderTexturedQuad64Clut1.c'
+    - renderTintedTextureQuad
+    - '@source: src/bof3/world/renderTintedTextureQuad.c'
     - '@behavior: Fills the POLY_FT4 at the shared primitive cursor g_PrimCursor with the 0x40 by 0x20 quad whose top-left corner is (arg0, arg1), sampling the same 0x40 by 0x20 texel window from the top-left of its texture page; the CLUT comes from GetClut(0, 0x1EB) and the 16-bit semi-transparent texture page from GetTPage(1, 1, 0x300, 0x100), the primitive is tinted 0x80 grey and then queued at ordering-table index 1 with primitive size 0x28 through func_8014E5A0.'
   - - 9072
     - c

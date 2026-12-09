@@ -20,7 +20,7 @@
  *           keeps X in $v1 and copies both coordinates before those additions.
  *           The frame, calls and remaining primitive fields agree.
  */
-void renderTexturedQuad64Clut1(s32 arg0, s32 arg1) {
+void renderTintedTextureQuad(s32 arg0, s32 arg1) {
   POLY_FT4* prim;
   s16 left;
   s16 top;

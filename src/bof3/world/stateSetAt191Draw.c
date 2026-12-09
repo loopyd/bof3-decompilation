@@ -3,7 +3,7 @@
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 D_80146875;
 
-void renderTexturedQuad64Clut1(s32 arg0, s32 arg1);
+void renderTintedTextureQuad(s32 arg0, s32 arg1);
 void renderSlantedSubtractiveBand(s32 arg0,
     s32 arg1);
 
@@ -37,7 +37,7 @@ void stateSetAt191Draw(
     *counter = *counter + 1;
     work[1] = 2;
   }
-  renderTexturedQuad64Clut1(0xdc, 0xc8);
+  renderTintedTextureQuad(0xdc, 0xc8);
   next = D_1F800044;
   renderSlantedSubtractiveBand(
       *(s16*)(next + 0x2e), 0xc8);

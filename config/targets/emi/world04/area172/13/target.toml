@@ -9,15 +9,15 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateScratchEffectBank.c",
-    "src/bof3/world/callWorkByte4Table6770.c",
+    "src/bof3/world/callWorkTable1.c",
     "src/bof3/world/claimFreePositionLevel.c",
-    "src/bof3/world/stateLiveLocalParty4.c"
+    "src/bof3/world/stateAdvancePartyMatch.c"
 ]
 support_sources = [
     "src/bof3/world/audioPackedCommandMode.c",
     "src/bof3/world/stateSetAt191Draw.c",
-    "src/bof3/world/armScratchWorkMin80.c",
-    "src/bof3/world/callWorkByte4Table6778.c",
+    "src/bof3/world/armWorkLevelTriple.c",
+    "src/bof3/world/callWorkTable2.c",
     "src/bof3/world/stateScratchClearAdvance.c",
     "src/bof3/world/setScratchWorkState.c",
     "src/bof3/world/area17213DispatchTables.c",
@@ -40,7 +40,7 @@ support_sources = [
     "src/bof3/world/claimFrameCadenceIdle.c",
     "src/bof3/world/renderQuadReseedEntries.c",
     "src/bof3/world/publishRecordsOtRun.c",
-    "src/bof3/world/renderTexturedQuad64Clut1.c",
+    "src/bof3/world/renderTintedTextureQuad.c",
     "src/bof3/world/renderEffectEntriesAdvance.c",
     "src/bof3/world/stateCornerRotationScale.c",
     "src/bof3/world/stateFactorRampLevel.c",

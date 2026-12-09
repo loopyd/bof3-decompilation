@@ -22,7 +22,7 @@ void stateLevelAccumulatorsMarker(
  * @match 100.00
  * @residual none
  */
-void armScratchWorkMin80(
+void armWorkLevelTriple(
     void) {
   u8* levels;
 
