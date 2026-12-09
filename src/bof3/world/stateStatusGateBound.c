@@ -23,7 +23,7 @@ extern u8 *D_80148208;
  * @match 100.00
  * @residual none
  */
-void stateStatus6GateWord80144(void) {
+void stateStatusGateBound(void) {
   if (D_801490C7 == 0) {
     D_801490A8 = 0x6F;
     D_801448ED = 0;

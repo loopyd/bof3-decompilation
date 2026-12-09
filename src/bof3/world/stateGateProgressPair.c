@@ -44,7 +44,7 @@ extern u8 g_ScenarioProgress;
  * @match 100.00
  * @residual none
  */
-void stateStatusGateProgress28(void) {
+void stateGateProgressPair(void) {
   D_801490A8 = 0xFFFF;
   if (D_801490C7 == 0) {
     g_ScenarioProgress = 0x28;

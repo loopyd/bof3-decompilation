@@ -10,7 +10,7 @@ extern u8 *D_1F800044;
  * @match 100.00
  * @residual none
  */
-void audioWorkCountdownMode1(void) {
+void stateArmWorkCountdown(void) {
   D_1F800044[0x0A] = 0x20;
   D_1F800044[0x04] = 1;
 }

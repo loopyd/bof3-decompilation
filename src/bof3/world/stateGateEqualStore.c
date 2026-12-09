@@ -13,7 +13,7 @@ extern s8 D_801448EC;
  * @match 100.00
  * @residual none
  */
-void stateStatus5Byte801448Gate(void) {
+void stateGateEqualStore(void) {
   if (D_801490C7 == 1) {
     D_801490A8 = 0x5F;
     D_801448EC = 1;

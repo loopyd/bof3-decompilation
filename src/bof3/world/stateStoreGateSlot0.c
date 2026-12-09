@@ -12,7 +12,7 @@ extern u8 D_801F2944[2];
  * @match 100.00
  * @residual none
  */
-void publishGateByteSlot0(void) {
+void stateStoreGateSlot0(void) {
   u8 gate;
 
   gate = D_801490C7;

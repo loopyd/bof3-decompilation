@@ -15,7 +15,7 @@ extern u8 D_801F294C;
  * @match 100.00
  * @residual none
  */
-void stateStatus88GateElse89(void) {
+void stateGateCounterSet(void) {
   if (D_801490C7 == 0) {
     D_801490A8 = 0x89;
   } else {

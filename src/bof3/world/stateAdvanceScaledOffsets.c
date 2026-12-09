@@ -15,7 +15,7 @@ extern s8 D_801F5378[]; /* @source 0x801F5378 @kind data */
  * @match 100.00
  * @residual none
  */
-void decrementPhaseWordConsume(void) {
+void stateAdvanceScaledOffsets(void) {
   u8* record;
   volatile u8* work;
   u8* shared;

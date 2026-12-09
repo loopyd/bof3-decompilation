@@ -15,7 +15,7 @@ extern u8 D_801F294C;
  * @match 100.00
  * @residual none
  */
-void stateStatusByte801Gate(void) {
+void stateGateDualStore(void) {
   if (D_801490C7 == 0) {
     D_801490A8 = 0xFFFF;
     D_801F294C = 0;

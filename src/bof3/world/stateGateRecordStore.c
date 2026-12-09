@@ -12,7 +12,7 @@ extern u8 *D_80148208;
  * @match 100.00
  * @residual none
  */
-void statePtrGateElse7(void) {
+void stateGateRecordStore(void) {
   if (D_801490C7 == 0) {
     D_801490A8 = 0x7A;
   } else {
