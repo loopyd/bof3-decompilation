@@ -42,7 +42,7 @@ void func_801F3F88(s16 arg0, s16 arg1);
  * @match 100.00
  * @residual none
  */
-void advanceWorkByte9To0(
+void advanceWorkGateDraw(
     void) {
   u8* record;
   u8* emitter;

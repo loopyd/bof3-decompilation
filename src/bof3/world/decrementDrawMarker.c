@@ -40,7 +40,7 @@ void drawMarkerSpriteLayers(
  * @match 100.00
  * @residual none
  */
-void decrementDrawHalfword2E(
+void decrementDrawMarker(
     void) {
   u8* record;
   u8* draw;

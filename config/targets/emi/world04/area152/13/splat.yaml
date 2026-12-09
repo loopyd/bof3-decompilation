@@ -73,7 +73,7 @@ segments:
     - dispatchAdvanceStates
   - - 1932
     - c
-    - dispatchStateByte2Table4
+    - dispatchMarkerRun
     - '@source: src/bof3/world/area15213DispatchTables.c'
   - - 2000
     - c
@@ -82,8 +82,8 @@ segments:
     - '@behavior: Entry 0 of the work-byte-2 handler run based at 0x801F4D74, the state the dispatcher 0x801F338C reaches while work record byte 0x02 reads 0: returns when the shared mode byte 0x801454F2 reads 2 or bit 0x100 of the shared halfword 0x80146258 is set, and otherwise writes -0x30 to halfword 0x2E of the work record published at the scratchpad pointer cell 0x1F800044 and increments that record byte 0x02.'
   - - 2080
     - c
-    - advanceDrawHalfword2E
-    - '@source: src/bof3/world/advanceDrawHalfword2E2.c'
+    - advanceDrawMarker
+    - '@source: src/bof3/world/advanceDrawMarker.c'
     - '@behavior: Entry 1 of the work-byte-2 handler run based at 0x801F4D74 in this overlay, the state the dispatcher 0x801F338C reaches while work record byte 0x02 reads 1: advances the work halfword 0x2E of the record published at the scratchpad pointer cell 0x1F800044 by 0x10, stores the truncated halfword, increments work record byte 0x02 once that signed value reaches 0x10, and then calls the overlay''s state-2 step 0x801F347C.'
   - - 2172
     - c
@@ -92,13 +92,13 @@ segments:
     - '@behavior: Byte-2 step of the handler run in this overlay: when shared mode byte 0x801454F2 reads 2 it stores 3 into byte 0x02 of the work record published at the scratchpad pointer slot 0x44, then reloads that slot and calls the local drawer 0x801F39C4 with 0x10 and the signed halfword at record offset 0x2E.'
   - - 2252
     - c
-    - decrementDrawHalfword2E
-    - '@source: src/bof3/world/decrementDrawHalfword2E2.c'
+    - decrementDrawMarker
+    - '@source: src/bof3/world/decrementDrawMarker.c'
     - '@behavior: Entry 3 of the work-byte-2 handler run based at 0x801F4D74 in this overlay, whose four words read 0x801F33D0, 0x801F3420, 0x801F347C and 0x801F34CC, the last of those also sitting at 0x801F4D80, index 10 of the in-image code-pointer run from 0x801F4D58 through 0x801F4D90, and no jal in the payload names this address. It subtracts 0x10 from the signed halfword at offset 0x2E of the work record published at the scratchpad pointer cell 0x1F800044 and stores the truncated halfword, then clears state byte 0x02 while the stored value stays below -0x2F. Unless the shared byte 0x801454F2 reads 2 it writes 1 to state byte 0x02 through a second read of that cell. Finally it reads the cell again and calls the local drawer 0x801F39C4 with 0x10 and the signed halfword at offset 0x2E. It takes no arguments, uses no result, and its 0x18-byte frame holds the return address only.'
   - - 2384
     - c
-    - dispatchStateByte3Table4
-    - '@source: src/bof3/world/dispatchStateByte3Table4.c'
+    - dispatchGatedRun
+    - '@source: src/bof3/world/dispatchGatedRun.c'
   - - 2452
     - c
     - stateArmGatedDraw
@@ -106,18 +106,18 @@ segments:
     - '@behavior: Byte-3 state handler 0 of this overlay handler run based at 0x801F4D84, whose four words are 0x801F3594, 0x801F3614, 0x801F36EC and 0x801F37EC: returns when the shared byte 0x801454F2 is nonzero and work byte 0x0B is nonzero, when the byte at 0x80143BB0 reads 2, or when bit 0x100 of the halfword at 0x80146258 is set, and otherwise writes 0xF0 to the signed work halfword 0x30 and increments work byte 0x03, both through one read of the work record published at scratchpad pointer cell 0x1F800044.'
   - - 2580
     - c
-    - decrementGatedDrawHalfword30
-    - '@source: src/bof3/world/decrementGatedDrawHalfword303.c'
+    - decrementGatedDraw
+    - '@source: src/bof3/world/decrementGatedDraw.c'
     - '@behavior: Byte-3 state handler 1 of this overlay handler run based at 0x801F4D84: subtracts 0x0A from the signed halfword at work record offset 0x30 of the record published at scratchpad pointer cell 0x1F800044, increments work byte 0x03 once the stored value falls below 0xC9, writes 3 to work byte 0x03 when the shared byte 0x801454F2 and work byte 0x0B are both nonzero, or when byte 0x80143BB0 is 2, or when bit 0x100 of halfword 0x80146258 is set, then passes mode 0x5C and the signed work halfword 0x30 to the overlay drawer 0x801F3F88.'
   - - 2796
     - c
-    - advanceWorkByte9To0
-    - '@source: src/bof3/world/advanceWorkByte9To02.c'
+    - advanceWorkGateDraw
+    - '@source: src/bof3/world/advanceWorkGateDraw.c'
     - '@behavior: Byte-3 state handler 2 of this overlay handler run based at 0x801F4D84: while work byte 0x0B of the work record published at scratchpad pointer cell 0x1F800044 is zero it increments work byte 0x09 and, once that stored byte reaches 0x5A, increments work byte 0x0B; it then increments work byte 0x03 when the shared byte 0x801454F2 and work byte 0x0B are both nonzero, or when byte 0x80143BB0 is 2, or when bit 0x100 of halfword 0x80146258 is set, and finally passes mode 0x5C and the signed work halfword 0x30 to the overlay drawer 0x801F3F88.'
   - - 3052
     - c
-    - advanceGatedDrawHalfword30
-    - '@source: src/bof3/world/advanceGatedDrawHalfword303.c'
+    - advanceGatedDraw
+    - '@source: src/bof3/world/advanceGatedDraw.c'
     - '@behavior: Byte-3 state handler 3 of this overlay handler run based at 0x801F4D84, whose four words are 0x801F3594, 0x801F3614, 0x801F36EC and 0x801F37EC: adds 0x0A to the signed halfword at work record offset 0x30 of the record published at scratchpad pointer cell 0x1F800044 and clears work byte 0x03 once that stored value reaches 0xF0, writes 1 to work byte 0x03 through a second read of that cell unless the shared byte 0x801454F2 is nonzero, byte 0x80143BB0 reads 2, or bit 0x100 of halfword 0x80146258 is set, then passes mode 0x5C and the signed work halfword 0x30 to the overlay drawer 0x801F3F88.'
   - - 3228
     - asm
@@ -135,7 +135,7 @@ segments:
     - func_801F3F88
   - - 5176
     - c
-    - dispatchStateByte1Table4
+    - dispatchStepRun
     - '@source: src/bof3/world/area15213DispatchTables.c'
   - - 5244
     - c
@@ -152,7 +152,7 @@ segments:
     - '@behavior: Step handler of this overlay work record published at scratchpad pointer cell 0x1F800044: while work byte 0x0B is nonzero it calls the shared helper 0x80196070 and returns once bit 0x80 of work byte 0x00 is set, while work byte 0x0B is zero it stores 1 there when that bit is clear, then it re-reads the cell and adds the work word 0x0C to the word 0x34 and the work word 0x10 to the word 0x38 before calling the shared helpers 0x8014D978 and 0x8014D290 in that order.'
   - - 6284
     - c
-    - dispatchByte1Table4e28
+    - dispatchStampRun
     - '@source: src/bof3/world/area15213DispatchTables.c'
   - - 6352
     - c

@@ -37,7 +37,7 @@ void func_801F3F88(s16 arg0, s16 arg1);
  * @match 100.00
  * @residual none
  */
-void decrementGatedDrawHalfword30(
+void decrementGatedDraw(
     void) {
   u8* record;
   u8* emitter;
