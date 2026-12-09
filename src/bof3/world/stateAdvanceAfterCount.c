@@ -15,7 +15,7 @@
  * @match 100.00
  * @residual none
  */
-void advanceState2WorkByte9(
+void stateAdvanceAfterCount(
     void) {
   u8* work;
 

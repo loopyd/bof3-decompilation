@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte2Table3718
+    - stateStepDispatch
     - '@source: src/bof3/world/area16613DispatchTables.c'
   - - 72
     - asm
@@ -49,15 +49,15 @@ segments:
     - func_801F30D4
   - - 2072
     - c
-    - dispatchByte2Table3738
+    - stateStepDispatch2
     - '@source: src/bof3/world/area16613DispatchTables.c'
   - - 2140
     - asm
     - func_801F345C
   - - 2408
     - c
-    - advanceState2WorkByte9
-    - '@source: src/bof3/world/advanceState2WorkByte9.c'
+    - stateAdvanceAfterCount
+    - '@source: src/bof3/world/stateAdvanceAfterCount.c'
     - '@behavior: gates on the scratchpad work record published at 0x1F800044; when the record byte at +9 is at least 8 it increments the state byte at +2, re-reads the record pointer and then increments the byte at +9, and while +9 stays below 8 it only increments +9.'
   - - 2488
     - asm
