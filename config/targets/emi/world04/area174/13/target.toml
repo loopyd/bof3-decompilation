@@ -8,14 +8,14 @@ splat = "config/targets/emi/world04/area174/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/cycleWorkByte8Down.c",
+    "src/bof3/world/cycleWorkStepDown.c",
     "src/bof3/world/stateScriptCommandStep.c",
     "src/bof3/world/advanceRecordCoordinateWindow8.c",
     "src/bof3/world/passPalettePaletteBlock.c",
     "src/bof3/world/claimRecordSeedSlot.c",
     "src/bof3/world/claimSlotPointerConsume.c",
     "src/bof3/world/allocatePaletteSlotPayload.c",
-    "src/bof3/world/decrementHalfword0SharedByte5.c",
+    "src/bof3/world/decrementScriptCursor.c",
     "src/bof3/world/findFreeWorkRecord4.c",
     "src/bof3/world/playPairTableStep.c",
     "src/bof3/world/claimSizeHeadingObject.c",
@@ -35,7 +35,7 @@ support_sources = [
     "src/bof3/world/noopStub.c",
     "src/bof3/world/area17413DispatchTables.c",
     "src/bof3/world/noopHandler8.c",
-    "src/bof3/world/clearWorkTableByte3.c",
+    "src/bof3/world/clearWorkTableField.c",
     "src/bof3/world/stateStatusGateElse0.c",
     "src/bof3/world/stateFrontEndRecord.c",
     "src/bof3/support/area174_13_psyq.c",

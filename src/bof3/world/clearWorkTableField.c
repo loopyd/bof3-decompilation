@@ -17,7 +17,7 @@
  * @match 100.00
  * @residual none
  */
-void clearWorkTableByte3(void) {
+void clearWorkTableField(void) {
   u8* work;
   u16 i;
 

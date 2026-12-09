@@ -83,7 +83,7 @@ extern void audioPlayPairRecord(
  * @match 100.00
  * @residual none
  */
-void cycleWorkByte8Down(
+void cycleWorkStepDown(
     void) {
   u32* states;
   u8* work;

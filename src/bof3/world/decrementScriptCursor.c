@@ -33,7 +33,7 @@ extern u16* D_80148210;
  * @match 100.00
  * @residual none
  */
-void decrementHalfword0SharedByte5(void) {
+void decrementScriptCursor(void) {
   if (D_80143BB0 == 5) {
     D_80148210[5] -= 2;
   }
