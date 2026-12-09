@@ -63,7 +63,7 @@ void renderAxisSplitScaled(
  * @match 100.00
  * @residual none
  */
-void decrementByte2To1Draw(
+void stateCountdownCueDraw(
     void) {
   u8* work;
   u16 half;

@@ -71,7 +71,7 @@ void renderAxisSplitScaled(
  * @match 100.00
  * @residual none
  */
-void advanceWorkByte2Play(
+void stateCameraCueAdvance(
     void) {
   u8* work;
   s32 value;

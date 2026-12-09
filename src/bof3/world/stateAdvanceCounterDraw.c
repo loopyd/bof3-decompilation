@@ -35,7 +35,7 @@ void renderAxisSplitScaled(
  * @match 100.00
  * @residual none
  */
-void stateAdvanceHalfwordDraw(
+void stateAdvanceCounterDraw(
     void) {
   u8* record;
   s16* half;

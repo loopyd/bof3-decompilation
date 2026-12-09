@@ -45,7 +45,7 @@ void renderPassTexturedDepth(
  * @match 100.00
  * @residual none
  */
-void clearWorkHalfwordDraw(
+void stateClearCounterDraw(
     void) {
   u8* work;
   u8 step;
