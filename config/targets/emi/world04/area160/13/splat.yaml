@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte2Table3418
+    - dispatchStateRun
     - '@source: src/bof3/world/area16013DispatchTables.c'
   - - 72
     - asm
