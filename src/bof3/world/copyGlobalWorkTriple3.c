@@ -12,7 +12,7 @@ extern u32 D_80147A94; /* @source 0x80147A94 @kind data */
  * @match 100.00
  * @residual none
  */
-void copyResidentWorkWords(void) {
+void copyGlobalWorkTriple(void) {
   u8* work;
 
   work = SPAD_PTR_SLOT(u8, 0x44);

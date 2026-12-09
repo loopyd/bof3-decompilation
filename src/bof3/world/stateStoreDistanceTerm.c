@@ -98,7 +98,7 @@ extern void renderSignedScaleQuads(void);
  * @match 100.00
  * @residual none
  */
-void stateStoreDistanceWord(
+void stateStoreDistanceTerm(
     void) {
   s32 y;
   s32 x;

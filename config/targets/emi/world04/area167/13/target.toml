@@ -11,7 +11,7 @@ sources = [
     "src/bof3/world/setTriggerRecordFlag2.c",
     "src/bof3/world/stateQueueSharedOverlay.c",
     "src/bof3/world/stateStatusGateSeed.c",
-    "src/bof3/world/setStateEntry20Progress14.c",
+    "src/bof3/world/stateGateModeSeed.c",
     "src/bof3/world/setFSet90Clear.c",
     "src/bof3/world/stateMirrorSideInto.c",
     "src/bof3/world/stateFrontEndSeed.c",
@@ -23,14 +23,14 @@ sources = [
     "src/bof3/world/stateStatusSeedGate2.c",
 ]
 support_sources = [
-    "src/bof3/world/stateBy3FrontUngated2.c",
-    "src/bof3/world/copyResidentWorkWords3.c",
+    "src/bof3/world/stateAdvanceFrontCondition.c",
+    "src/bof3/world/copyGlobalWorkTriple3.c",
     "src/bof3/world/stateSharedMode16.c",
     "src/bof3/world/area16713DispatchTables.c",
     "src/bof3/world/stateSharedMode12.c",
     "src/bof3/world/stateSharedMode22.c",
     "src/bof3/world/advanceRecordCoordinateWindow3.c",
     "src/bof3/support/area167_13_psyq.c",
-    "src/bof3/world/stateStoreDistanceWord.c",
+    "src/bof3/world/stateStoreDistanceTerm.c",
 ]
 psyq_source = "src/bof3/support/area167_13_psyq.c"

@@ -16,7 +16,7 @@ extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
  * @match 100.00
  * @residual none
  */
-void stateBy3FrontUngated2(void) {
+void stateAdvanceFrontCondition(void) {
   if (D_80143F03 == 2 && D_80146866 == 0) {
     D_80148210[5] += 3;
   }

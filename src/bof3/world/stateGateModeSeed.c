@@ -93,7 +93,7 @@ extern void func_8015C088(void); /* @source 0x8015C088 */
  * @match 100.00
  * @residual none
  */
-void setStateEntry20Progress14(
+void stateGateModeSeed(
     void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 2) {

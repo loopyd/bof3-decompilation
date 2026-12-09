@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 136
     - c
-    - dispatchStateByte2Table4
+    - dispatchStateStep1
     - '@source: src/bof3/world/area16713DispatchTables.c'
   - - 204
     - asm
@@ -56,12 +56,12 @@ segments:
     - renderSignedScaleQuads
   - - 2528
     - c
-    - dispatchByte2Table4aa0
+    - dispatchStateStep2
     - '@source: src/bof3/world/area16713DispatchTables.c'
   - - 2596
     - c
-    - stateStoreDistanceWord
-    - '@source: src/bof3/world/stateStoreDistanceWord.c'
+    - stateStoreDistanceTerm
+    - '@source: src/bof3/world/stateStoreDistanceTerm.c'
     - '@behavior: Entry 0 of the state-byte-2 handler run based at 0x801F4AA0, whose dispatcher is 0x801F35E0. Stores the zero test of record halfword +0x3A into record byte +0x08, republishes record halfwords +0x36 and +0x3A from the stride-2 byte pair table 0x801F4A80/0x801F4A81 at twice the old +0x36 row index, stores minus the halved position distance less the unsigned row term 0x801F4A68[index] into +0x3E, stores the word row term 0x801F4A70[index] into +0x20, clears +0x30, increments record byte +0x02 and calls the payload render helper 0x801F31BC.'
   - - 2812
     - c
@@ -70,7 +70,7 @@ segments:
     - '@behavior: Entry 1 of the state-byte-2 handler run based at 0x801F4AA0 of this payload, whose dispatcher is 0x801F35E0 and whose entry 0 is 0x801F3624. When the shared overlay state byte D_8014933B holds 0x10 it queues sound cue 0x200 through the main executable dispatcher 0x8015DF18, but only while the front-end phase byte D_80143BB0 holds zero, and then increments record byte +0x02 through the scratchpad work record pointer cell 0x1F800044 so the next dispatch of the same run takes its entry 2. Calls the payload render helper 0x801F31BC on every path.'
   - - 2916
     - c
-    - dispatchByte2Table4ab0
+    - dispatchStateStep3
     - '@source: src/bof3/world/area16713DispatchTables.c'
   - - 2984
     - asm
@@ -93,14 +93,14 @@ segments:
     - func_801F3D54
   - - 4564
     - c
-    - setStateEntry20Progress14
-    - '@source: src/bof3/world/setStateEntry20Progress14.c'
+    - stateGateModeSeed
+    - '@source: src/bof3/world/stateGateModeSeed.c'
     - '@behavior: Entry 2 of the 25-entry overlay handler table at 0x801F6830 of this payload, whose entry 0 is the exact lift stateStatusGateSeed. Stores 0xFFFF into the shared status halfword 0x801490A8 on every path; returns there when the shared gate byte 0x801490C7 reads 2, and otherwise stores 0 in the shared mode byte 0x80146866 when the gate byte is zero and 1 when it is not, runs the shared front-end startup helper 0x8015C088, then seeds the shared counter byte 0x80146867 with 0x40, the shared state entry byte 0x801448EB with 0x20 and the shared progress byte 0x801448EC with 0x14.'
   - - 4692
     - c
     - stateStatusSeedGate
     - '@source: src/bof3/world/stateStatusSeedGate.c'
-    - '@behavior: Entry 3 of the 25-entry overlay handler table at 0x801F6830 of this payload, whose entry 0 is the exact lift stateStatusGateSeed and whose entry 2 is the exact lift setStateEntry20Progress14. Stores 0xFFFF into the shared status halfword 0x801490A8 on every path; returns there whenever the shared gate byte 0x801490C7 reads nonzero, and otherwise, on the zero value, runs the shared front-end startup helper 0x8015C088 and then seeds the shared counter byte 0x80146867 with 0x60, the shared state entry byte 0x801448EB with 0x20 and the shared progress byte 0x801448EC with 0x0A. Unlike its two sibling handlers this span stores no mode value into the shared mode byte 0x80146866.'
+    - '@behavior: Entry 3 of the 25-entry overlay handler table at 0x801F6830 of this payload, whose entry 0 is the exact lift stateStatusGateSeed and whose entry 2 is the exact lift stateGateModeSeed. Stores 0xFFFF into the shared status halfword 0x801490A8 on every path; returns there whenever the shared gate byte 0x801490C7 reads nonzero, and otherwise, on the zero value, runs the shared front-end startup helper 0x8015C088 and then seeds the shared counter byte 0x80146867 with 0x60, the shared state entry byte 0x801448EB with 0x20 and the shared progress byte 0x801448EC with 0x0A. Unlike its two sibling handlers this span stores no mode value into the shared mode byte 0x80146866.'
   - - 4788
     - c
     - stateStatusSeedGate2
@@ -137,12 +137,12 @@ segments:
     - '@behavior: Entry 11 of the 25-entry overlay handler table at 0x801F6830 of this payload. Reads the scratchpad work record once through the pointer cell 0x1F800044 and keeps the pointer for the whole run; when the record halfword +0x3E reads 0x3C0 it only adds 8 to the published halfword +0x0A of the front-end record 0x80148210, and on every other value it clears flag 0x40 of record byte +0x00 and mirrors the front-side byte 0x80143F03 into the shared flag bank 0x80144F28 through the setter 0x8015B580 and the bit clear helper 0x8015B5A8: value 1 raises bit 0x48 and clears 0x49, value 2 clears 0x48 and raises 0x49, value 3 clears both and any other value leaves the pair untouched.'
   - - 6072
     - c
-    - stateBy3FrontUngated2
-    - '@source: src/bof3/world/stateBy3FrontUngated2.c'
+    - stateAdvanceFrontCondition
+    - '@source: src/bof3/world/stateAdvanceFrontCondition.c'
   - - 6196
     - c
-    - copyResidentWorkWords
-    - '@source: src/bof3/world/copyResidentWorkWords3.c'
+    - copyGlobalWorkTriple
+    - '@source: src/bof3/world/copyGlobalWorkTriple3.c'
   - - 6252
     - c
     - stateSharedMode1
