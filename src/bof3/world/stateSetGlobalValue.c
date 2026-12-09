@@ -8,6 +8,6 @@ extern u8 D_801448EB;
  * @match 100.00
  * @residual none
  */
-void setSharedByte1d(void) {
+void stateSetGlobalValue(void) {
   D_801448EB = 0x1D;
 }
