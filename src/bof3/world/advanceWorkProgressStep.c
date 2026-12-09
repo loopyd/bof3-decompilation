@@ -77,7 +77,7 @@ void func_801F3E7C(void);
  * @match 100.00
  * @residual none
  */
-void seedWorkWords18To20(
+void advanceWorkProgressStep(
     void) {
   u8* work;
   u8 tick;

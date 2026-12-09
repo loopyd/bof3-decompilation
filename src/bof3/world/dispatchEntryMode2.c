@@ -55,7 +55,7 @@ void func_801BE1B0(u32 arg0);
  * `dispatchSharedModeByteTable2C04*` family steps, and 0x801F2C04 is the same
  * leading table-data base those overlays dispatch through, so this body takes
  * the family's own spelling with this overlay's suffix and the in-payload
- * address: dispatchSharedModeByte. The three
+ * address: dispatchEntryMode. The three
  * in-repo members of that family (world02/area111@0x801F3EE8,
  * world03/area148@0x801F3C24, world04/area191@0x801F33C8) carry the identical
  * table base and mode byte, and this payload's 14 table words all point inside
@@ -78,7 +78,7 @@ void func_801BE1B0(u32 arg0);
  * @match 100.00
  * @residual none
  */
-void dispatchSharedModeByte(void) {
+void dispatchEntryMode(void) {
   switch (D_801448EC) {
   case 0:
     if ((u8)func_80166140(6) != 0) {

@@ -56,7 +56,7 @@ void stateClearTableHead(void);
  * 0x801F4E04..0x801F4E28 names this address, and that run is the handler table
  * this target's exact area18813DispatchTables.c binds as
  * `void (*D_801F4E04[])(void)` and indexes with the work byte at +0x1 through
- * its exact dispatcher dispatchStateByte1Table42,
+ * its exact dispatcher dispatchWorkState3,
  * so the run names this function's position among the overlay's progress
  * handlers. The original bytes at 0x801F3484 are the head `lui 0x1F80` plus
  * lw 0x44, addiu $sp,$sp,-0x20 with sw $ra,0x18, $s1,0x14 and $s0,0x10, lw
@@ -76,7 +76,7 @@ void stateClearTableHead(void);
  * Field roles: the 0x34/0x38/0x3C triple is the record's position, which the
  * exact claimFreeWorkRecord seeds a
  * spawned record from and which the exact neighbour lift
- * seedWorkWords18To20
+ * advanceWorkProgressStep
  * rewinds from the 0x64/0x68/0x6C origin triple, so that triple is the origin.
  * The 0x2E halfword is the drawn extent: the exact sibling
  * growExtentShapeExpiry
