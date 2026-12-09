@@ -69,7 +69,7 @@ extern void advanceWorkStep(void);
  * @match 100.00
  * @residual none
  */
-void advanceWorkByte2Queue(
+void advanceWorkStateCue(
     void) {
   u8* work;
   s32 value;

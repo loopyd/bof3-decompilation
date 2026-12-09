@@ -52,7 +52,7 @@ u32 func_80166140(u32 arg0);
  * @match 100.00
  * @residual none
  */
-void setOverlayByteBit1(
+void setStatusOverlayFlag(
     void) {
   if (D_801490C7 == 0) {
     if (func_80166140(0xD) != 0) {

@@ -73,7 +73,7 @@ void func_8015C058(void);
  * @match 100.00
  * @residual none
  */
-void dispatchSharedModeByte(void) {
+void dispatchSharedMode(void) {
   switch (D_801448EC) {
   case 0:
     if (D_80143BB0 == 2) {
