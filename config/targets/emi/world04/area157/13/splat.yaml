@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchByte2Table38cc
+    - dispatchStateRun1
     - '@source: src/bof3/world/area15713DispatchTables.c'
   - - 72
     - asm
@@ -51,7 +51,7 @@ segments:
     - func_801F3108
   - - 2112
     - c
-    - dispatchByte2Table3924
+    - dispatchStateRun2
     - '@source: src/bof3/world/area15713DispatchTables.c'
   - - 2180
     - asm
@@ -61,16 +61,16 @@ segments:
     - func_801F35E0
   - - 2840
     - c
-    - stateBy20AdvanceAt100
-    - '@source: src/bof3/world/stateBy20AdvanceAt100.c'
+    - stateAdvanceOnThreshold
+    - '@source: src/bof3/world/stateAdvanceOnThreshold.c'
     - '@behavior: Byte-2 state handler 2 of the local handler table based at 0x801F3924, the word that table stores at 0x801F392C, for the work record published at the scratchpad pointer cell 0x1F800044: it adds 0x20 to the record halfword at 0x30 and, once that stored signed halfword reaches 0x100, advances the record state byte at 0x02 by one, loading the cell once for both.'
   - - 2912
     - asm
     - func_801F3760
   - - 3172
     - c
-    - decrementWorkByte2To1
-    - '@source: src/bof3/world/decrementWorkByte2To1.c'
+    - stateCountdownCue
+    - '@source: src/bof3/world/stateCountdownCue.c'
     - '@behavior: Byte-2 state handler 4 of the local handler table based at 0x801F3924, the word that table stores at 0x801F3934, for the work record published at the scratchpad pointer cell 0x1F800044: it subtracts 0x20 from the record halfword at 0x30 and, once that stored signed halfword reaches zero or below, queues cue 0x201 through func_8015DF18 only while the front-end phase byte D_80143BB0 reads zero and then sets the record state byte at 0x02 to 1.'
   - - 3276
     - textbin

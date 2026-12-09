@@ -11,8 +11,8 @@ sources = []
 support_sources = [
     "src/bof3/support/area157_13_psyq.c",
     "src/bof3/world/area15713DispatchTables.c",
-    "src/bof3/world/stateBy20AdvanceAt100.c",
+    "src/bof3/world/stateAdvanceOnThreshold.c",
     "src/bof3/world/advanceRecordCoordinateWindow2.c",
-    "src/bof3/world/decrementWorkByte2To1.c",
+    "src/bof3/world/stateCountdownCue.c",
 ]
 psyq_source = "src/bof3/support/area157_13_psyq.c"

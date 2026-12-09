@@ -50,7 +50,7 @@ void func_8015DF18(u16 cue);
  * @match 100.00
  * @residual none
  */
-void decrementWorkByte2To1(
+void stateCountdownCue(
     void) {
   u8* work;
   u16 half;

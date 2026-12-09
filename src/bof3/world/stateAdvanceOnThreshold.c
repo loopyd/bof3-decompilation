@@ -13,7 +13,7 @@
  * @match 100.00
  * @residual none
  */
-void stateBy20AdvanceAt100(void) {
+void stateAdvanceOnThreshold(void) {
   u8* record;
   s16* half;
 
