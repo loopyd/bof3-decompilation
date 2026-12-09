@@ -77,7 +77,7 @@ void func_801F3070(s32 arg0);
  * @match 100.00
  * @residual none
  */
-void decrementByte2To1Draw(
+void stateCountdownCueDraw(
     void) {
   u8* work;
   u16 half;

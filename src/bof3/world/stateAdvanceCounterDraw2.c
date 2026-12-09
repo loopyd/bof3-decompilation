@@ -24,7 +24,7 @@ void func_801F3070(s32 arg0);
  *           load and after the branch stay nops.
  *
  *           Shape evidence: this 0x5C span was compared word for word with the
- *           exact body of stateAdvanceHalfwordDraw in emi/world04/area170/13 at
+ *           exact body of stateAdvanceCounterDraw in emi/world04/area170/13 at
  *           0x801F3F28.
  *           Of its 23 words only two differ: the jal at +0x44, and the delay
  *           slot at +0x48 that passes 0 here and stays empty there. Each jal
@@ -41,7 +41,7 @@ void func_801F3070(s32 arg0);
  * @match 100.00
  * @residual none
  */
-void stateAdvanceHalfwordDraw(
+void stateAdvanceCounterDraw(
     void) {
   u8* record;
   s16* half;
