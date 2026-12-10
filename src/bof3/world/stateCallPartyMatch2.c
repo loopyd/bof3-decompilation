@@ -67,7 +67,7 @@ void func_80150224(s32 arg0);
  * @match 100.00
  * @residual none
  */
-void startCandidateActions05To08(
+void stateCallPartyMatch2(
     void) {
   u8 i;
   u8 j;

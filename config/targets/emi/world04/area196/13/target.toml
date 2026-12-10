@@ -13,8 +13,8 @@ support_sources = [
     "src/bof3/world/stateSharedMode13.c",
     "src/bof3/world/area19613DispatchTables.c",
     "src/bof3/world/stateAdvanceStepDraw.c",
-    "src/bof3/world/startCandidateActions01To04.c",
-    "src/bof3/world/startCandidateActions05To08.c",
+    "src/bof3/world/stateCallPartyMatch1.c",
+    "src/bof3/world/stateCallPartyMatch2.c",
     "src/bof3/world/emitMoveOffsetHalf.c",
     "src/bof3/support/area196_13_psyq.c",
 ]
