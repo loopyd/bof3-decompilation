@@ -10,7 +10,7 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/stepAccumulatorsLevelTriple.c",
     "src/bof3/world/stateTripleApplyLookup.c",
-    "src/bof3/world/stateWorkProgress0.c",
+    "src/bof3/world/stateAdvanceOnProgress.c",
     "src/bof3/world/fixedPointUnitsBoss.c",
     "src/bof3/world/stateAfterScalePass.c",
     "src/bof3/world/callHelperWithWork2.c",

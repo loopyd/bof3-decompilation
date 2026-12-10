@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchStateByte2Table3
+    - dispatchStateStep
     - '@source: src/bof3/world/area19813DispatchTables.c'
   - - 72
     - c
@@ -35,8 +35,8 @@ segments:
     - '@source: src/bof3/world/stateAfterScalePass.c'
   - - 128
     - c
-    - stateWorkProgress0
-    - '@source: src/bof3/world/stateWorkProgress0.c'
+    - stateAdvanceOnProgress
+    - '@source: src/bof3/world/stateAdvanceOnProgress.c'
   - - 184
     - c
     - stateRescaleBlocksUnity
@@ -95,7 +95,7 @@ segments:
     - func_801F39B4
   - - 3620
     - c
-    - dispatchWorkByte1Run1
+    - dispatchStateStep2
     - '@source: src/bof3/world/area19813DispatchTables.c'
   - - 3688
     - c

@@ -30,7 +30,7 @@ extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
  * @match 100.00
  * @residual none
  */
-void stateWorkProgress0(void) {
+void stateAdvanceOnProgress(void) {
   if (g_ScenarioProgress == 0x0D) {
     SPAD_PTR_SLOT(u8, 0x44)[2]++;
   }
