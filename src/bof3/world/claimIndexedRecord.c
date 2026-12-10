@@ -105,7 +105,7 @@ u8 func_8019601C(void);
  * shape, which is why the difference stays inline in the last store. The slot
  * chain reuses $v0 and $v1 as the pointer difference leaves $v0.
  */
-void claimFixedHalfwordsIndex(
+void claimIndexedRecord(
     void) {
   u8 index;
   u32 offset;

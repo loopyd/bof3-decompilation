@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchWorkByte1Run1
+    - dispatchInitStep
     - '@source: src/bof3/world/area19713DispatchTables.c'
   - - 72
     - c
@@ -49,8 +49,8 @@ segments:
     - func_801F2FC4
   - - 1252
     - c
-    - stateWorkTableStride28
-    - '@source: src/bof3/world/stateWorkTableStride28.c'
+    - clearWorkTableEntries
+    - '@source: src/bof3/world/clearWorkTableEntries.c'
     - '@behavior: Overlay init helper that clears the lead byte of each of the 0x80 entries of the 0x28-byte-stride record table at 0x800E4800, walking it with an unsigned halfword counter in a bottom-tested loop and reading no state; the scan at 0x801F2FC4 treats that lead byte as the entry live flag, and the init handler at 0x801F2C48 calls this span before the 0x800E5C00 clear at 0x801F3474.'
   - - 1296
     - asm
@@ -72,11 +72,11 @@ segments:
     - setupEffectPositionSeeds
   - - 2600
     - c
-    - dispatchWorkByte2Run1
+    - dispatchRecordStep
     - '@source: src/bof3/world/area19713DispatchTables.c'
   - - 2668
     - c
-    - incrementWorkByte2
+    - stateAdvanceRecordStep
   - - 2700
     - c
     - waitDrawingFullWidth
@@ -96,8 +96,8 @@ segments:
     - func_801F3AA4
   - - 3944
     - c
-    - startActions10To13
-    - '@source: src/bof3/world/startActions10To13.c'
+    - stateCallPartyMatch1
+    - '@source: src/bof3/world/stateCallPartyMatch12.c'
     - '@behavior: Handler slot of the overlay front-end party scan: it walks the four candidate party bytes of the local table at 0x801F4A44 and scans the live 0x140-byte work records for a row whose party byte +0x79 equals the candidate, then starts the paired halfword action of the local table at 0x801F4A48 through func_80150224, publishes phase 2 in the shared phase byte D_80143BB0 and returns.'
   - - 4140
     - asm
@@ -110,13 +110,13 @@ segments:
     - func_801F3DB4
   - - 4728
     - c
-    - startActions1ETo21
-    - '@source: src/bof3/world/startActions1ETo21.c'
+    - stateCallPartyMatch2
+    - '@source: src/bof3/world/stateCallPartyMatch22.c'
     - '@behavior: Overlay party-scan action starter of the 0x1E to 0x21 action group: it walks the four candidate party bytes of the local table at 0x801F4A74 and, for each one, scans the D_80146254 live 0x140-byte work records for a row whose party byte +0x79 equals the candidate, then starts the paired halfword action of the local table at 0x801F4A78 through func_80150224, publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns.'
   - - 4924
     - c
-    - dispatchStateByte4Table4
-    - '@source: src/bof3/world/dispatchStateByte4Table4.c'
+    - dispatchPhaseStep
+    - '@source: src/bof3/world/dispatchPhaseStep.c'
   - - 4992
     - c
     - armSelectLowerShared
@@ -124,12 +124,12 @@ segments:
     - '@behavior: Overlay step handler that the dispatcher at 0x801F3F3C reaches as entry 0 of the local handler table at 0x801F4A80 through the work record byte at +0x04. It stores 4 in the record phase byte at +0x0A, re-reads the scratchpad pointer cell 0x1F800044 and stores 1 in the handler byte at +0x04 so the next dispatch reaches entry 1 at 0x801F3FC0, then lowers the unsigned halfword at +0x7E of the work-entity cursor at 0x80146884 by 2 and returns.'
   - - 5056
     - c
-    - stepWordPhaseConsume
-    - '@source: src/bof3/world/stepWordPhaseConsume.c'
+    - stateStepPhaseDelta
+    - '@source: src/bof3/world/stateStepPhaseDelta.c'
   - - 5200
     - c
-    - claimFixedHalfwordsIndex
-    - '@source: src/bof3/world/claimFixedHalfwordsIndex.c'
+    - claimIndexedRecord
+    - '@source: src/bof3/world/claimIndexedRecord.c'
     - '@behavior: Front-end record seeder: it claims one row through the shared allocator func_8019601C and, for a free index other than 0xFF, seeds the 0x74-byte row at 0x80143FC8 with occupancy 1, handler selector 0x92, the halfword -0x1E at row 0x30, 6 at row byte 0x29, zero at row halfword 0x2E and the slot index of the work record published at 0x80146884 in row byte 0x0B, then returns.'
   - - 5412
     - c
