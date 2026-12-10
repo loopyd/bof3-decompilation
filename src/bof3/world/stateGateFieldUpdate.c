@@ -22,7 +22,7 @@ extern u32 D_80149310;
  * @match 100.00
  * @residual none
  */
-void stateWorkScrollWord(void) {
+void stateGateFieldUpdate(void) {
   if (D_80149310 == 0x16FFu) {
     SPAD_PTR_SLOT(u8, 0x44)[2] = 4;
   }
