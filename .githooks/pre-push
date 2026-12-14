@@ -1,4 +1,11 @@
 #!/bin/sh
 set -eu
+# The web-page rebuild is opt-in so ordinary pushes stay fast. Set
+# BOF3_PAGES_REBUILD=1 to rebuild the pages on push; otherwise this hook exits
+# immediately. Pages can also be rebuilt explicitly with `bin/harness pages
+# build`, `preview`, or `publish`.
+if [ -z "${BOF3_PAGES_REBUILD:-}" ]; then
+    exit 0
+fi
 root=$(git rev-parse --show-toplevel)
 exec "$root/bin/harness" pages pre-push "$@"
