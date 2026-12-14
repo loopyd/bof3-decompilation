@@ -450,6 +450,10 @@ segments:
     subsegments:
       - [0xeac84, rodata, workLookupColumns]
   - [0xeb2c0, bin, post_work_lookup]
+  # Proposed identity: the normalized SLUS binary carries padding at this
+  # address, so native comparison cannot confirm the boundary; it is a proposal
+  # by body match with the sibling playCapcomStream lift, recorded at @status
+  # partial in src/bof3/support/slus_slot_table_logo_str.c.
   - name: logo_stream_probe
     type: code
     start: 0x1385fc
