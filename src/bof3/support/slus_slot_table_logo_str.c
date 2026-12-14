@@ -7,10 +7,12 @@ extern u_long capcomStrLba;
 
 /* @behavior probes the independently loaded LOGO.EXE stream path: it boots the
  * CAPCOM30.STR stream, polls for skip or completion, then shuts the video
- * branch down. This support-file lift carries the same original identity as
- * playCapcomStream at 0x801CEDFC: the bodies agree through the stream probe,
- * it spells the pad-stop call with the canonical SDK name PadStop() and adds
- * the slot-table return type. Its LOGO.EXE calls are not native SLUS code.
+ * branch down. This support-file lift is proposed to share the identity of
+ * playCapcomStream at 0x801CEDFC by body match, not a proven exactness: the
+ * bodies agree through the stream probe, it spells the pad-stop call with the
+ * canonical SDK name PadStop() and adds the slot-table return type, but the
+ * normalized binary carries padding at that address so native comparison cannot
+ * confirm it. Its LOGO.EXE calls are not native SLUS code.
  * @source 0x801CEDFC
  * @status partial
  * @match unavailable
