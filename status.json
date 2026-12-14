@@ -48,8 +48,8 @@
     }
   ],
   "index_schema": "bof3.reverse-index/v18",
-  "revision": "e21719b21484f6d729d2936cf163b72e19128d8e",
-  "published_at": "2026-12-14T18:01:36.657933+00:00",
+  "revision": "1f67b3fcdaa19ad254a596638a82a83dcfc925ac",
+  "published_at": "2026-12-14T19:24:36.213535+00:00",
   "counts": {
     "completed": 6967,
     "partial": 370,
@@ -57,9 +57,9 @@
     "invalid": 0,
     "total": 10402,
     "symbols": {
-      "named": 10041,
+      "named": 10042,
       "raw": 1522,
-      "total": 11563
+      "total": 11564
     }
   },
   "targets": [
@@ -168815,9 +168815,9 @@
       "invalid": 0,
       "total": 122,
       "symbols": {
-        "named": 243,
+        "named": 244,
         "raw": 359,
-        "total": 602
+        "total": 603
       },
       "binary": {
         "size": 1445888,
