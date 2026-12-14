@@ -12,9 +12,9 @@ extern u_long capcomStrLba;
  * it spells the pad-stop call with the canonical SDK name PadStop() and adds
  * the slot-table return type. Its LOGO.EXE calls are not native SLUS code.
  * @source 0x801CEDFC
- * @status exact
- * @match 100.00
- * @residual none
+ * @status partial
+ * @match unavailable
+ * @residual proposed identity by body match with the sibling playCapcomStream lift; native size inference is unavailable at 0x801CEDFC because the normalized binary carries padding there, so the claim records a proposal rather than proven exactness; the PadStop() versus func_801CEEF4() call difference remains unresolved raw-name debt.
  */
 const SlotTableEntry* slot_table_logo_str(void) {
   volatile u8 scratch[0x18];
