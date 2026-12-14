@@ -318,6 +318,7 @@ D_801CCF7C = 0x801CCF7C;
 noopHandler = 0x801CE758;
 bootPumpStreamFrame = 0x801CEA98;
 bootShutdownStream = 0x801CEBFC;
+slot_table_logo_str = 0x801CEDFC;
 capcomStrLba = 0x801D8BB0;
 D_801EB4E0 = 0x801EB4E0;
 D_801EB5A8 = 0x801EB5A8;

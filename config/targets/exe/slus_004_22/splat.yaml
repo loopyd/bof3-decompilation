@@ -450,4 +450,10 @@ segments:
     subsegments:
       - [0xeac84, rodata, workLookupColumns]
   - [0xeb2c0, bin, post_work_lookup]
+  - name: logo_stream_probe
+    type: code
+    start: 0x1385fc
+    vram: 0x801cedfc
+    subsegments:
+      - [0x1385fc, c, slot_table_logo_str, '@source: src/bof3/support/slus_slot_table_logo_str.c']
   - [0x160800]
