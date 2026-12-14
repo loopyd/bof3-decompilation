@@ -5,8 +5,8 @@
  * work records at state 2, resets the front-end selection effect while the
  * 0x80146325 bit-0x40 gate is clear, initializes the battle UI bundle slot 0,
  * queues the opening event cue and then advances the battle state byte
- * 0x801462E2. Original bytes place it at handler 0 of the D_801EACF4
- * battle-state table and handler 3 of D_801EACE8.
+ * 0x801462E2. Original bytes place it at handler 0 of the loaderSetupHandlers
+ * battle-state table and handler 3 of battlerStartHandlers.
  * @status exact
  * @match 100.00
  * @residual none
@@ -27,5 +27,5 @@ void armActiveLocalUi(void) {
   }
   initUiBundleFixed();
   queueModeDependentEvent();
-  BATTLE_GLOBAL_BYTE_62E2 += 1;
+  battleDispatchStep += 1;
 }

@@ -24,5 +24,5 @@ pick_global:
   target = pickWeightedLocalSlot();
 
 store_target:
-  D_80146384 = target;
+  battleTargetCode = target;
 }

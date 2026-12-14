@@ -13,7 +13,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * dispatcher callWorkSubState7 indexes with
  * the work-object byte at scratchpad pointer slot 0x1F800044 + 0x02.
  * It first hands the pointer read from the overlay cell 0x801FDFC0 - the cell
- * func_801F78B0 stores the shared 0x800E4C24 block's address into - to the
+ * publishPositionCountdownCue stores the shared 0x800E4C24 block's address into - to the
  * overlay's pointer-taking worker at 0x801F9330. It then reads the scratchpad
  * work object: while that object's 32-bit word at offset 0x0C still reads at
  * least 9 it claims one work record through the 0x8-entry, 0x1C-byte-stride
@@ -29,7 +29,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * increments the object's byte at 0x02 by one so the dispatcher moves the run
  * on to its next entry.
  * The word at 0x0C is the run's countdown: entry 0 of the same run,
- * func_801F7960, tests that word against the same bound of 9, decrements it in
+ * raiseCountdownField, tests that word against the same bound of 9, decrements it in
  * the same place and acts on the zero result the same way, so both entries walk
  * one shared counter.
  * It takes no arguments, returns nothing and its 0x18-byte frame keeps only

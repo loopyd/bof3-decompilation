@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 16
     - asm
-    - dispatchWorkByteStep
+    - dispatchWorkStep
   - - 112
     - asm
     - stateSeedActionSlots
@@ -48,13 +48,7 @@ segments:
     - '@source: src/bof3/bmagic/magic10003DispatchTables.c'
   - - 668
     - asm
-    - func_801EEE9C
-  - - 732
-    - textbin
-    - T_801EEEDC
-  - - 796
-    - asm
-    - func_801EEF1C
+    - dispatchStepGatedCalls
   - - 828
     - asm
     - stateSeedWorkMotion
@@ -87,5 +81,5 @@ segments:
     - renderInnerPulsingBand
   - - 4556
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 4576

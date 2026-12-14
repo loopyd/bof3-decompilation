@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_8014932A;
+extern u16 areaStepCounter; /* @source 0x8014932A @kind unknown */
 extern u8 D_80149333;
 
 /* @source 0x801F3D34
@@ -10,6 +10,6 @@ extern u8 D_80149333;
  * @residual none
  */
 void stateClearCounter(void) {
-  D_8014932A = 0;
+  areaStepCounter = 0;
   D_80149333 = 0x02;
 }

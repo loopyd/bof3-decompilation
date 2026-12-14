@@ -11,6 +11,7 @@ sources = [
     "src/bof3/world/stateStoreCursorDistance6.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area146_13_symbols.c",
     "src/bof3/support/area146_13_psyq.c",
     "src/bof3/world/requestFrontSelectorContext4.c",
     "src/bof3/world/area14613DispatchTables.c",

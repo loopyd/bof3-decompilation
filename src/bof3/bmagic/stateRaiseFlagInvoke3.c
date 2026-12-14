@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044. The original loads it
  * once, before the 0x18-byte frame is created, into $v0 and reads work byte
@@ -40,6 +40,6 @@ void stateRaiseFlagInvoke(void) {
     u16 *flags = (u16 *)&D_801462E8;
 
     *flags |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

@@ -4,7 +4,7 @@
 extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Original callee returns a table-selected byte and consumes no arguments. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* @source 0x801F133C
  * @behavior Calls the helper at 0x800AFF98 with no arguments, stores its returned
@@ -18,7 +18,7 @@ u8 lookupParticipantByte(void);
 void stateSeedParticipant(void) {
   u8 value;
 
-  value = lookupParticipantByte();
+  value = lookupParticipantCountdown();
   g_battle_work[9] = value;
   g_battle_work[2]++;
 }

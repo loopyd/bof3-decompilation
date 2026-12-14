@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
-extern u8 countdownFlagByte[]; /* @source 0x80145E90 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
+extern u8 countdownFlags[]; /* @source 0x80145E90 @kind data */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* @source 0x801F7260
@@ -20,18 +20,18 @@ void tickCountdownRecordClear(void) {
   u8 *work;
   u32 address_or_index;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[9] != 0) {
-    countdownFlagByte[0] |= 0x40;
+    countdownFlags[0] |= 0x40;
     work[9]--;
   } else {
-    countdownFlagByte[0] &= ~0x40;
+    countdownFlags[0] &= ~0x40;
     /* The PSX address fits u32. Reuse it only after the byte store; the
      * second value is the freshly loaded unsigned record index, 0..255. */
     address_or_index = (u32)&workRecordTable[work[3] * 0x98];
     *(u8 *)address_or_index = 0;
-    address_or_index = D_1F800044[4];
+    address_or_index = scratchpadWorkPointer[4];
     workRecordTable[address_or_index * 0x98] = 0;
-    D_1F800044[1] = 2;
+    scratchpadWorkPointer[1] = 2;
   }
 }

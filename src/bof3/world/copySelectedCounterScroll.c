@@ -34,7 +34,7 @@ void copySelectedCounterScroll(void) {
     func_8014D8D4(3);
   }
   recordIndex = D_801E3208;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(s32*)(work + 0x34) = D_80146888[recordIndex].x_34;
   *(s32*)(work + 0x38) = D_80146888[recordIndex].y_38;
   *(u16*)(work + 0x3E) = *(u16*)((u8*)&D_80146888[recordIndex] + 0x3E);

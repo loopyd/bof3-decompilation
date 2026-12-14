@@ -33,7 +33,7 @@ segments:
     - func_801F2E58
   - - 804
     - asm
-    - func_801F2F24
+    - requestFlag88Step
   - - 896
     - textbin
     - D_801F2F80

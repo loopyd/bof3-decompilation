@@ -56,7 +56,7 @@ segments:
     - stateSeedDeltaAdvance
   - - 1256
     - asm
-    - workByteAdvanceDeadline
+    - advanceSubstepAtThreshold
   - - 1336
     - asm
     - decrementReleaseSlot

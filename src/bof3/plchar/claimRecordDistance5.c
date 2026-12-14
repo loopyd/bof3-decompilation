@@ -36,7 +36,7 @@ extern u8 D_80144006[];
 /* Front-end record allocator of the shared main-executable data segment: it
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
- * generated undefined_funcs_auto.txt, and the caller func_801D04F0 of this
+ * generated undefined_funcs_auto.txt, and the caller claimSizeItemRecord of this
  * payload calls it too, so that row stays current across this lift's
  * asm-to-c flip.
  */
@@ -53,7 +53,7 @@ extern s32 func_8015477C(s32 x, s32 y);
 
 /* @source 0x801D06E8
  * @behavior Claims one free front-end record and seeds it from a caller-supplied
- *           position pair. Three jal call sites inside func_801D04F0 of this
+ *           position pair. Three jal call sites inside claimSizeItemRecord of this
  *           payload reach it: 0x801D0560 and 0x801D0618 pass a zero state byte
  *           and 0x801D05DC passes 1, each with the first coordinate in $a1 and
  *           the second in $a2 as sign-extended halfwords. No word of this

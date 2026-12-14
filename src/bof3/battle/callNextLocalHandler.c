@@ -11,9 +11,9 @@ void NO_SIBLING_CALLS callNextLocalHandler(void) {
   Battle03Handler handler;
 
   if ((BATTLE_LOCAL_WORD_128(BATTLE_LOCAL_WORK_PTR) & 1u) != 0u) {
-    handler = D_801EB188;
+    handler = defaultClassHandler;
   } else {
-    handler = D_801EB15C[BATTLE_LOCAL_BYTE_79(BATTLE_LOCAL_WORK_PTR)];
+    handler = scratchTimerHandlers[BATTLE_LOCAL_BYTE_79(BATTLE_LOCAL_WORK_PTR)];
   }
 
   handler();

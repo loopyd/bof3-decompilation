@@ -12,5 +12,5 @@
  * @residual none
  */
 void dispatchStageState(void) {
-  D_801FCA10[D_80146872]();
+  stageStateCallbacks[D_80146872]();
 }

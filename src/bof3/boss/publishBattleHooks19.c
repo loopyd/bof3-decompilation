@@ -7,7 +7,7 @@ typedef void (*Boss02316Handler)(void);
  * writes scenario progress 0xA and calls 0x801DDED8 or calls 0x801DDF00; the
  * second walks owner ids 0, 1 and 2 through the main-program helper at
  * 0x800AC934; the third returns a zero result, which the void slot type drops. */
-void func_800C19C4(void);
+void initProgressFlagBit(void);
 void stateOwnerRecordHeads(void);
 s32  noopStub(void);
 
@@ -41,7 +41,7 @@ extern Boss02316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks19(void) {
-  D_801463A4 = func_800C19C4;
+  D_801463A4 = initProgressFlagBit;
   D_801463A8 = stateOwnerRecordHeads;
   D_801463AC = (Boss02316Handler)noopStub;
 }

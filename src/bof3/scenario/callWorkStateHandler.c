@@ -13,5 +13,5 @@
  * @residual none
  */
 void callWorkStateHandler(void) {
-  D_801FC980[D_1F800044[1] + 2]();
+  workStateCallbacks[scratchpadWorkPointer[1] + 2]();
 }

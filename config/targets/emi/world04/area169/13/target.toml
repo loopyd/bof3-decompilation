@@ -14,6 +14,7 @@ sources = [
     "src/bof3/world/loadWorkCellState.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area169_13_symbols.c",
     "src/bof3/support/area169_13_psyq.c",
     "src/bof3/world/area16913DispatchTables.c",
     "src/bof3/world/advanceRecordCoordinateWindow5.c",

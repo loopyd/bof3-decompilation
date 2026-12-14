@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
 renderLinkCellPackets = 0x800AF0F8;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 callStepDrawEndpoints = 0x801EEC44;
 func_801EEDA0 = 0x801EEDA0;
 incrementCounterAdvanceClear = 0x801EEE84;

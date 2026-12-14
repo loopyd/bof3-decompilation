@@ -2,7 +2,7 @@
 
 /* This overlay's first handler run at 0x800C1C24: twelve code pointers inside
  * the reviewed `textbin` row tableStepDataRow, holding this payload's own installer
- * func_800C1848 at entry 0 followed by the shared main-executable handlers
+ * installFlaggedIndexedStep at entry 0 followed by the shared main-executable handlers
  * 0x801E52E8, 0x801E35D8, 0x801E3638, 0x801E3980, 0x801E3A00, 0x801E3B68,
  * 0x801E4AE8, 0x801E4D8C, 0x801E4F64, 0x801E52E8 and 0x801E5288; the runs that
  * start at 0x800C1C54 and 0x800C1C60 follow it in the same row. Splat places
@@ -24,7 +24,7 @@ extern void (*D_800C1C24[])(void); /* @source 0x800C1C24 @kind data */
  * untouched, so this shim returns whatever that handler returns. No word and no
  * `jal` in this payload holds 0x800C1804, so its caller sits outside the
  * payload; it is the first code span of this overlay, directly behind the four
- * header bytes and ahead of the installer func_800C1848, whose address is
+ * header bytes and ahead of the installer installFlaggedIndexedStep, whose address is
  * entry 0 of the run it indexes. Seeded from the exact sibling
  * callStateTable0Boss of this same payload: one
  * payload cmp over the two 0x44-byte spans leaves a single differing byte, the

@@ -20,7 +20,7 @@ extern u8 coordinateScanRecords[];
  * 0x801FD674: eighteen overlay handler addresses from 0x801FD178 through
  * 0x801FD580, followed by a zero word at 0x801FD6BC. With two records the
  * lookup can only answer 0 or 1, so the reachable entries are word 0,
- * func_801FD178 (0x801FD178), and word 1, func_801FD208 (0x801FD208); both are
+ * requestFlag38Cue (0x801FD178), and word 1, requestFlag37Cue (0x801FD208); both are
  * still unlifted 0x90-byte spans of this overlay whose bytes differ only in the
  * constant 0x26 versus 0x25 they pass to func_8015B580 and the sub-state 1
  * versus 0x19 they store at D_80146875. The base sits inside the textbin rows

@@ -4,7 +4,7 @@ extern s8 D_80146870;  /* @source 0x80146870 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_801F39AC(void);
+void submitFlaggedTableEntries(void);
 
 /* @source 0x801F3964
  * @behavior Frame handler whose address is published in the local pointer
@@ -16,7 +16,7 @@ void func_801F39AC(void);
  * means the check has not completed (the sibling scenario handler
  * 0x801FD164 reads the same call as a pending wait), and in that one case the
  * handler returns without touching anything, while a zero return still calls
- * the activator. The activator func_801F39AC is the local record path of this
+ * the activator. The activator submitFlaggedTableEntries is the local record path of this
  * overlay: it selects one of the three record banks based at D_801F43D8 from
  * the byte at 0x80144982 together with the ids 0x77 and 0x0A of the same
  * shared wait, then walks six records of stride 0x11 and calls func_801A4D54
@@ -31,6 +31,6 @@ void func_801F39AC(void);
 void activateRecordsUnlessPending(
     void) {
   if (D_80146870 != 0x0E || func_8015B5D4(D_8014686C, 5) == 0) {
-    func_801F39AC();
+    submitFlaggedTableEntries();
   }
 }

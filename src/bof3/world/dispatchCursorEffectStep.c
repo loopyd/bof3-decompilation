@@ -8,4 +8,4 @@
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, dispatchCursorEffectStep, D_801F4908);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, dispatchCursorEffectStep, cursorEffectHandlers);

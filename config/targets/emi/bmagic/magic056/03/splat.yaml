@@ -153,8 +153,8 @@ segments:
     - callSharedRoutine
   - - 6980
     - textbin
-    - func_801F0744
+    - workStepHandlers
   - - 7012
-    - asm
-    - func_801F0764
+    - textbin
+    - workStateHandlerTail
 - - 7024

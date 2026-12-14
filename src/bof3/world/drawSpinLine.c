@@ -11,7 +11,7 @@
  *           the colour argument, projects the record's four packed corners
  *           through RotTransPers and appends the 0x1c-byte primitive through
  *           appendRenderPrim(1, 0x1c) only when either of the quad's two
- *           triangles survives the func_801F4158 cross-product test.
+ *           triangles survives the projectedEdgeCrossProduct cross-product test.
  * @status exact
  * @match 100.00
  * @residual none
@@ -34,8 +34,8 @@ s32 drawSpinLine(u8 color) {
 
   origin = D_801F2C04;
 
-  saved = D_1F800044;
-  D_1F800044 = (u8*)&D_80147A58;
+  saved = scratchpadWorkPointer;
+  scratchpadWorkPointer = (u8*)&D_80147A58;
 
   PushMatrix();
 
@@ -82,8 +82,8 @@ s32 drawSpinLine(u8 color) {
     RotTransPers(&corners[2], (long*)&primitive->x3, &depth, &flag);
     RotTransPers(&corners[3], (long*)&primitive->x2, &depth, &flag);
 
-    if (func_801F4158(&primitive->x0, &primitive->x1, &primitive->x2) > 0 ||
-        func_801F4158(&primitive->x2, &primitive->x3, &primitive->x0) > 0) {
+    if (projectedEdgeCrossProduct(&primitive->x0, &primitive->x1, &primitive->x2) > 0 ||
+        projectedEdgeCrossProduct(&primitive->x2, &primitive->x3, &primitive->x0) > 0) {
       appendRenderPrim(1u, 0x1cu);
     }
 
@@ -91,5 +91,5 @@ s32 drawSpinLine(u8 color) {
   }
 
   PopMatrix();
-  D_1F800044 = saved;
+  scratchpadWorkPointer = saved;
 }

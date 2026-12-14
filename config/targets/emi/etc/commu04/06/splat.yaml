@@ -27,13 +27,13 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801D0C04
+    - dispatchSelectedHandler
   - - 92
     - c
-    - callByte1Table1758
+    - dispatchMenuBank
   - - 152
     - asm
-    - func_801D0C98
+    - enterModeAndAdvance
   - - 244
     - c
     - initializeUnlessFrontend

@@ -14,9 +14,9 @@ void initializeStepGate(void) {
         return;
     }
     nextWorkState = 1;
-    if (modeByte != 0) {
+    if (selectionMode != 0) {
         return;
     }
-    D_1F800044[2] = nextWorkState;
-    D_1F800044[3] = 0;
+    scratchpadWorkPointer[2] = nextWorkState;
+    scratchpadWorkPointer[3] = 0;
 }

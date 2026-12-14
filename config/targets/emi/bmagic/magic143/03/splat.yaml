@@ -73,5 +73,5 @@ segments:
     - func_801EFC74
   - - 4840
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 4860

@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - dispatchWorkByte1Handler
+    - dispatchLocalHandlers
   - - 92
     - asm
     - resourceClaimBattlerSlots

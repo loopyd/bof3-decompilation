@@ -5,7 +5,7 @@ typedef void (*Boss01816Handler)(void);
 /* Overlay entrypoints this installer publishes. The first two are void
  * routines; the third is the overlay's mode dispatcher, which reads a byte
  * index in $a0, so it is stored through the void slot type. */
-void func_800C2820(void);
+void selectMode41Branch(void);
 void func_800C292C(void);
 void func_800C2714(u8 index);
 
@@ -18,7 +18,7 @@ extern Boss01816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C26DC
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * func_800C2820 (progress switch: reads the D_80146328 bit 0x2, selects
+ * selectMode41Branch (progress switch: reads the D_80146328 bit 0x2, selects
  * progress 0x1A/0x29 from the D_801462ED bit 0x2 or 0x1C/0x3A from
  * func_8015B5D4 probes, stores it to D_80146875, then copies four halfwords
  * into D_801FD6FC..D_801FD702) into 0x801463A4, func_800C292C (setup: starts
@@ -34,7 +34,7 @@ extern Boss01816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks21(void) {
-  D_801463A4 = func_800C2820;
+  D_801463A4 = selectMode41Branch;
   D_801463A8 = func_800C292C;
   D_801463AC = (Boss01816Handler)func_800C2714;
 }

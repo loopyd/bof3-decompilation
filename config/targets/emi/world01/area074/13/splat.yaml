@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 328
     - asm
-    - func_801F2D48
+    - updateFacingFlagsCue
   - - 628
     - c
     - clearWorkAnimBit0

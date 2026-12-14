@@ -147,7 +147,7 @@ def validate_compiler_flags(flags: tuple[str, ...] | None) -> None:
         raise ValueError("compiler profile cannot change the build operation or output")
 
 
-def validate_object_configuration(text: str) -> None:
+def _validate_object_configuration(text: str) -> None:
     normalized = text.replace("\r\n", "\n")
     if any(
         character not in "\t\n" and not " " <= character <= "~"
@@ -185,25 +185,38 @@ def validate_object_configuration(text: str) -> None:
                 raise ValueError("unsupported object compiler flag syntax")
 
 
+_CONFIG_CACHE_LIMIT = 4 * 1024 * 1024
+
+
 def parse_compiler_configuration(
     text: str,
+    *,
+    max_bytes: int | None = _CONFIG_CACHE_LIMIT,
 ) -> tuple[dict[str, list[str]], dict[str, str]]:
     """Decode bounded literal settings without evaluating CMake statements."""
-    if not isinstance(text, str) or len(text.encode("utf-8")) > 4 * 1024 * 1024:
+    if not isinstance(text, str):
         raise ValueError("object compiler configuration exceeds the text bound")
-    flags, compilers = _parse_configuration(text)
+    size = len(text.encode("utf-8"))
+    if max_bytes is not None and size > max_bytes:
+        raise ValueError("object compiler configuration exceeds the text bound")
+    parse = (
+        _cached_configuration if size <= _CONFIG_CACHE_LIMIT else _parse_configuration
+    )
+    flags, compilers = parse(text)
     return {key: list(value) for key, value in flags}, dict(compilers)
 
 
-@lru_cache(maxsize=8)
 def _parse_configuration(
     text: str,
 ) -> tuple[tuple[tuple[str, tuple[str, ...]], ...], tuple[tuple[str, str], ...]]:
-    validate_object_configuration(text)
+    _validate_object_configuration(text)
     return (
         tuple((key, tuple(value)) for key, value in parse_object_flags(text).items()),
         tuple(parse_object_compilers(text).items()),
     )
+
+
+_cached_configuration = lru_cache(maxsize=8)(_parse_configuration)
 
 
 def load_compiler_configuration(

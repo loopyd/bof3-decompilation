@@ -34,7 +34,7 @@ segments:
     - stateRouteNextCell
   - - 440
     - asm
-    - advanceWorkByte2Play
+    - stateAdvanceOnscreenStep
   - - 760
     - c
     - stateAdvanceAt100Draw
@@ -51,5 +51,5 @@ segments:
     - renderRecordTexturedQuad
   - - 2072
     - textbin
-    - D_801F3418
+    - workStateHandlers
 - - 2336

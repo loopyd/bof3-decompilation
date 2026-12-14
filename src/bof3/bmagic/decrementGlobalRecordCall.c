@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
  * This body reads the cell twice, so it keeps the named cell and each access
@@ -48,6 +48,6 @@ void decrementGlobalRecordCall(void) {
 
   if (g_battle_work[0x09] == 0) {
     D_801EB4E0[0x0B] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

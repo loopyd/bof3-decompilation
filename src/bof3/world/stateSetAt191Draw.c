@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_80146875;
 
 void renderTintedTextureQuad(s32 arg0, s32 arg1);
@@ -27,7 +27,7 @@ void stateSetAt191Draw(
   u8* next;
   s16* half;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   half = (s16*)(work + 0x2e);
   *half = (s16)(*half + 0x0a);
   if (*half >= 0x191) {
@@ -38,7 +38,7 @@ void stateSetAt191Draw(
     work[1] = 2;
   }
   renderTintedTextureQuad(0xdc, 0xc8);
-  next = D_1F800044;
+  next = scratchpadWorkPointer;
   renderSlantedSubtractiveBand(
       *(s16*)(next + 0x2e), 0xc8);
 }

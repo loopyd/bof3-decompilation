@@ -13,7 +13,7 @@
  * func_80153DE8, commits D_80143F84 = 0x5800000, runs func_80154FD8(0x580) and
  * seeds D_801492D8 = -0x30A, D_801492DC = 0x180, D_8014932C = 0x480 and the
  * 0x1E-frame countdown D_80146876 before advancing to state 5; state 5, while
- * the gate word D_80143C40 is clear, decrements that countdown and, at zero,
+ * the gate word frontModeGate is clear, decrements that countdown and, at zero,
  * reruns func_801C601C(2), recommits D_80143F84 = 0x5800000, runs
  * func_80154FD8 with the re-read high halfword of that committed word, stores the object byte func_8019601C() in
  * scratchpad 0x1F800000 and seeds that object's 0x74-byte row at 0x80143FC8
@@ -87,7 +87,7 @@ void stateRouteEntryChain(void) {
         u8  *scratch;
         u8   object_index;
 
-        if (D_80143C40 != 0u) {
+        if (frontModeGate != 0u) {
             break;
         }
 

@@ -12,7 +12,7 @@ typedef void (*Boss05216Handler)(void);
  * cell, then calls func_8014D6B8(5). The third returns a zero result, which the
  * void slot type drops. */
 void func_800C1B4C(void);
-void func_800C1D14(void);
+void publishBattleWorkPointer(void);
 s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
@@ -29,7 +29,7 @@ extern Boss05216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * publishing its record pointer to the scratchpad work cell and calling
  * func_8014D5F0, then stores 0x1A into D_80146875 and calls func_801DDED8, and
  * otherwise calls func_801DDF00) into 0x801463A4, the setup routine
- * func_800C1D14 (calls func_800AC844(0) and func_800AC754(0), publishes the
+ * publishBattleWorkPointer (calls func_800AC844(0) and func_800AC754(0), publishes the
  * result to D_80146884 and the scratchpad work cell, then calls
  * func_8014D6B8(5)) into 0x801463A8, and the zero-result accessor
  * noopStub into 0x801463AC; the accessor's s32 result
@@ -44,6 +44,6 @@ extern Boss05216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishBattleHooks26(void) {
   D_801463A4 = func_800C1B4C;
-  D_801463A8 = func_800C1D14;
+  D_801463A8 = publishBattleWorkPointer;
   D_801463AC = (Boss05216Handler)noopStub;
 }

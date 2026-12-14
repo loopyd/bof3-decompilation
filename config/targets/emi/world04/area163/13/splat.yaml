@@ -34,8 +34,8 @@ segments:
     - stateRouteNextCell
   - - 440
     - c
-    - advanceWorkByte2Play
-    - '@source: src/bof3/world/advanceWorkByte2Play2.c'
+    - stateAdvanceOnscreenStep
+    - '@source: src/bof3/world/stateAdvanceOnscreenStep3.c'
     - '@behavior: Advance work byte 2 and play cue 0x200 when the camera is inside the record coordinate window, then draw.'
   - - 760
     - asm
@@ -51,7 +51,7 @@ segments:
     - renderRecordTexturedQuad
   - - 2072
     - textbin
-    - D_801F3418
+    - workStateHandlers
   - - 2192
     - textbin
     - D_801F3490

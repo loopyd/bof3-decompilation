@@ -3,17 +3,17 @@
 extern u16 D_80145AA4;
 extern u8 D_801462E4;
 extern s32 D_8014632C;
-extern u16 sharedBattleWord; /* @source 0x801463B0 @kind data */
+extern u16 amountDrainStep; /* @source 0x801463B0 @kind data */
 
 /* EXE-side EMI loader ready test: the same-target dispatchers at 0x801EEFCC and
  * 0x801EF870 poll it with no arguments and branch on a nonzero answer. */
 s32 func_80162D00(void); /* @source 0x80162D00 */
 
-/* Shared accumulator helper of the main executable: it adds its argument into
- * the third word of every eligible local work record's 164-byte template
- * record and returns that argument (lifted exact at this address as
- * accumulateEligibleTemplateWord in the battle/03 target). This body only
- * wants the accumulation, so it discards the answer. */
+/* This handler passes either the drain step or the remaining amount and
+ * discards the return value. The Battle03 routine at this address adds
+ * the amount to eligible templates and returns it. Keep the numeric
+ * declaration because the transfer alone does not identify the loaded
+ * overlay. */
 s32 func_801DD59C(s32 arg0); /* @source 0x801DD59C */
 
 /* @source 0x801EEF14
@@ -35,14 +35,14 @@ s32 func_801DD59C(s32 arg0); /* @source 0x801DD59C */
  * @match 100.00
  * @residual none
  * 0x801EEF14 is entry 6 of the pointer run based at 0x801F0C98 that
- * callStateByteHandler indexes with the byte at
+ * dispatchBattleSubstates indexes with the byte at
  * 0x801462E3, and the substate byte it advances is the one the run-local
  * dispatchers scale into the handler runs based at 0x801F0CA4/0x801F0CB8.
- * The amount at 0x8014632C is the pool accumulateEnemyHalfwordsAndResetScratch
- * accumulates the enemy work halfwords +0x86 and +0x84 into and
- * stateAverageAccumulatedAmount divides by countEligibleBattlers; the step at
- * 0x801463B0 is what the entry before this one, statePublishAmountStep, publishes as
- * that amount divided by 0x1E with a floor of one.
+ * accumulateEnemyTotals adds the enemy field at +0x86 to 0x8014632C.
+ * stateAverageAccumulatedAmount divides that total by the eligible count.
+ * The preceding entry, statePublishAmountStep, divides the amount by 0x1E
+ * and stores the step at 0x801463B0. The minimum step is one.
+ *
  */
 void stateAccumulatedAmountSubstate(void) {
   s32* amount;
@@ -57,9 +57,9 @@ void stateAccumulatedAmountSubstate(void) {
     return;
   }
   amount = &D_8014632C;
-  if (*amount - sharedBattleWord > 0) {
-    func_801DD59C(sharedBattleWord);
-    *amount = *amount - sharedBattleWord;
+  if (*amount - amountDrainStep > 0) {
+    func_801DD59C(amountDrainStep);
+    *amount = *amount - amountDrainStep;
     return;
   }
   func_801DD59C(*amount);

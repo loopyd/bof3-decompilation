@@ -10,6 +10,7 @@ when it exists and the resident one otherwise.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 import re
 
@@ -49,6 +50,11 @@ def parse_sdk_map(
     text: str, *, source: str = "sdk map", base: Path | None = None
 ) -> list[SdkSymbol]:
     """Parse the combined map, rejecting a name that repeats a target."""
+    return list(_parse_locations(text, source))
+
+
+@lru_cache(maxsize=4)
+def _parse_locations(text: str, source: str) -> tuple[SdkSymbol, ...]:
     symbols: list[SdkSymbol] = []
     seen: set[tuple[str, str]] = set()
     for number, line in enumerate(text.splitlines(), 1):
@@ -69,7 +75,7 @@ def parse_sdk_map(
                 )
             seen.add((name, target))
             symbols.append(SdkSymbol(name, target, int(address, 16)))
-    return symbols
+    return tuple(symbols)
 
 
 def format_sdk_map(symbols: list[SdkSymbol]) -> str:
@@ -88,8 +94,15 @@ def format_sdk_map(symbols: list[SdkSymbol]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def load_sdk_map(path: Path) -> list[SdkSymbol]:
-    """Parse the map, treating an absent file as an empty map."""
+def load_sdk_map(path: Path, *, read_file=None) -> list[SdkSymbol]:
+    """Parse present bytes and preserve absent lookups for guarded callers."""
+    if read_file is not None:
+        content = read_file(path)
+        return (
+            []
+            if content is None
+            else parse_sdk_map(content.decode("utf-8"), source=str(path))
+        )
     if not path.is_file():
         return []
     return parse_sdk_map(path.read_text(encoding="utf-8"), source=str(path))

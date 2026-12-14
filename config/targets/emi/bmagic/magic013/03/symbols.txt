@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 runEachOccupiedStep = 0x801EEC14;
 setupResetRecordFlags = 0x801EED28;
 stateIncrementHandlerIndex = 0x801EEE68;

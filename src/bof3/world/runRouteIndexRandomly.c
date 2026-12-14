@@ -55,59 +55,59 @@ void runRouteIndexRandomly(
   s16 counter;
   u8 roll;
 
-  timer = D_1F800044;
+  timer = scratchpadWorkPointer;
   if (timer[9] == 0) {
     if (checkEntrySelect()) {
       u8 nextHandler;
       do {
         nextHandler = 3;
       } while (0);
-      phase = D_1F800044;
+      phase = scratchpadWorkPointer;
       phase[1] = nextHandler;
     } else {
       u32 initialRoll;
       initialRoll = rand();
       roll = initialRoll;
       if (D_801E3200 == 0) {
-        gateWork = D_1F800044;
+        gateWork = scratchpadWorkPointer;
         if (*(s16*)(gateWork + 0x3E) == 0 && (initialRoll & 3) == 0 &&
             D_80145E92 != 4 && gateWork[6] != 0x16) {
           D_801E3200 = 1;
           applyMainLookupRecord(D_801E2AB8[gateWork[6]].entry_12);
-          if ((D_1F800044[0] & 0x80) == 0) {
+          if ((scratchpadWorkPointer[0] & 0x80) == 0) {
             func_8015DF18(0x206);
           }
-          flags = D_1F800044;
+          flags = scratchpadWorkPointer;
           flags[0] = (u8)(flags[0] & 0xDF);
-          entryMarker = D_1F800044;
+          entryMarker = scratchpadWorkPointer;
           entryMarker[0x2A] = 0;
-          entry = D_1F800044;
+          entry = scratchpadWorkPointer;
           entry[0x48] = 0;
           selectActiveWorkSequence(0);
-          phase = D_1F800044;
+          phase = scratchpadWorkPointer;
           phase[1] = (u8)(phase[1] + 1u);
           return;
         }
       }
       if (roll & 4) {
         if (roll & 8) {
-          route = D_1F800044;
+          route = scratchpadWorkPointer;
           route[8] = (u8)((route[8] + 1u) & 7u);
         } else {
-          route = D_1F800044;
+          route = scratchpadWorkPointer;
           route[8] = (u8)((route[8] - 1u) & 7u);
         }
       }
       deriveReflectStepsReindex();
-      marker = D_1F800044;
+      marker = scratchpadWorkPointer;
       marker[0x2A] = D_801E2330[marker[8]].byte_01;
-      row = D_1F800044;
+      row = scratchpadWorkPointer;
       func_8014D8D4(D_801E2330[row[8]].request_00);
-      point = D_1F800044;
+      point = scratchpadWorkPointer;
       distance = sampleMapHeight(
           *(s32*)(point + 0x34) + (*(s32*)(point + 0x0C) << 4),
           *(s32*)(point + 0x38) + (*(s32*)(point + 0x10) << 4));
-      rateWork = D_1F800044;
+      rateWork = scratchpadWorkPointer;
       counter = *(s16*)(rateWork + 0x3E);
       if (counter < distance) {
         *(s32*)(rateWork + 0x14) = (distance - counter) / 16;
@@ -132,12 +132,12 @@ void runRouteIndexRandomly(
         }
       }
       if (roll & 0x40) {
-        clearWork = D_1F800044;
+        clearWork = scratchpadWorkPointer;
         *(s32*)(clearWork + 0x0C) = 0;
         *(s32*)(clearWork + 0x10) = 0;
         *(s32*)(clearWork + 0x14) = 0;
       }
-      D_1F800044[9] = 0x10;
+      scratchpadWorkPointer[9] = 0x10;
     }
   }
   stateTripleWhileActive();

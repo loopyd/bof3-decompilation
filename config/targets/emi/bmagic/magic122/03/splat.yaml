@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - dispatchWorkByte1Pair
+    - dispatchLocalHandlers
   - - 92
     - asm
     - setupActionSlotsBands
@@ -69,5 +69,5 @@ segments:
     - renderGouraudQuadTrail
   - - 5836
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 5860

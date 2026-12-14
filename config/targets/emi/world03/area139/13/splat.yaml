@@ -31,7 +31,7 @@ segments:
     - '@source: src/bof3/world/area13913DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - selectFlagPairStep
   - - 224
     - asm
     - func_801F2CE0
@@ -40,7 +40,7 @@ segments:
     - func_801F2E68
   - - 1008
     - asm
-    - func_801F2FF0
+    - checkModeFlagsCue
   - - 1164
     - c
     - probeAxisFoundOctant
@@ -83,13 +83,13 @@ segments:
     - func_801F3E04
   - - 4884
     - asm
-    - func_801F3F14
+    - advancePairCue
   - - 4996
     - asm
     - func_801F3F84
   - - 5876
     - asm
-    - func_801F42F4
+    - setFlag77ClearWork
   - - 5988
     - c
     - setTriggerRecordFlag

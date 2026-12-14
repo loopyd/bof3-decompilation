@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchStateTableAd20(void) {
-  D_801EAD20[BATTLE_GLOBAL_BYTE_62E2]();
+  battlerSnapshotHandlers[battleDispatchStep]();
 }

@@ -13,12 +13,12 @@ extern Boss00113Handler D_800C2270[]; /* @source 0x800C2270 @kind data */
  * @behavior Byte-indexed overlay dispatcher: masks the index argument with
  * 0xFF, scales it by four and calls the handler selected from the 0x800C2270
  * handler table, so the selected handler's result stays in the return
- * register. No instruction in this payload references this function's
- * address; the main program reaches it through the overlay entry point. Same
- * C shape as the already-exact dispatchers at 0x800C1E58 of
- * BIN/BOSS/BOSS013.EMI#16 and at 0x800C1B18 of BIN/BOSS/BOSS018.EMI#16; only
- * the table address in the load word differs, which is the two bytes that
- * separate this body from the boss013/16 sibling.
+ * register. The installer at 0x800C1B84 stores this dispatcher's address at
+ * offset 0xE4 in the record pointed to by 0x801EB4E8. Same C shape as the
+ * already-exact dispatchers at 0x800C1E58 of BIN/BOSS/BOSS013.EMI#16 and at
+ * 0x800C1B18 of BIN/BOSS/BOSS018.EMI#16; only the table address in the load
+ * word differs, which is the two bytes that separate this body from the
+ * boss013/16 sibling.
  * @status exact
  * @match 100.00
  * @residual none

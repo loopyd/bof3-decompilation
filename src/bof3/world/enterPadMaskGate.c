@@ -13,8 +13,8 @@
 u32 enterPadMaskGate(u16 mask) {
     if ((D_80145AA8 & mask) != 0) {
         func_8014ECAC(2);
-        D_1F800044[2] = 8;
-        D_1F800044[3] = 0;
+        scratchpadWorkPointer[2] = 8;
+        scratchpadWorkPointer[3] = 0;
         return 1;
     } else {
         return 0;

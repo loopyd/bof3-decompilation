@@ -58,7 +58,7 @@ void incrementNegativeOtherwiseDecrement(
  * @behavior Per-frame phase dispatcher and publisher of this overlay's work
  *           sequence: the 0x180-byte span is entry 1 of the three-word code
  *           pointer table at 0x801EEC38 (0x801EF5BC, 0x801EF620, 0x801EF81C),
- *           which the state handler func_801EF55C copies into its own frame and
+ *           which the state handler dispatchTimedStage copies into its own frame and
  *           indexes with work byte 0x02, so no jal word in the payload names
  *           this address. It first seeds the two phase handlers 0x801EF7A0 and
  *           0x801EF7E0 into a two-entry handler array in its own 0x20-byte frame

@@ -91,7 +91,7 @@ def _legacy_stub_candidates(root: Path, manifest) -> list[tuple[Path, Path, int]
     Upstream Splat writes a flat ``source_dir/<boundary-name>.c`` stub for such
     boundaries, keyed by the Splat boundary name — never by the authored
     destination basename, which may legitimately be collision-renamed (for
-    example ``advancePanelXTo320_game00_801996FC.c`` under boundary
+    example ``advancePanelXTo320_game00_ADDRESS.c`` under boundary
     ``advancePanelXTo320``). The flat stub path is the only path Splat may
     (re)generate; the metadata-tagged owner path is never touched by Splat.
     """

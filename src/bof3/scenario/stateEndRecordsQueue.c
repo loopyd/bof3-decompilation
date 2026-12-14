@@ -18,7 +18,7 @@ void stateEndRecordsQueue(void) {
   u8 index;
   u8 i;
 
-  D_801D2744 = (u8*)D_1F800044;
+  D_801D2744 = (u8*)scratchpadWorkPointer;
 
   index = func_8019601C();
   D_80143FC8[index].flags_00 = 1;
@@ -47,7 +47,7 @@ void stateEndRecordsQueue(void) {
     D_80143FC8[index].unk_03 = 0;
   }
 
-  ((u8*)D_1F800044)[0x0b] = 0;
-  ((u8*)D_1F800044)[1]++;
+  ((u8*)scratchpadWorkPointer)[0x0b] = 0;
+  ((u8*)scratchpadWorkPointer)[1]++;
   func_8015DF18(0x203);
 }

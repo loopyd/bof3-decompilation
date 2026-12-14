@@ -5,7 +5,7 @@
  * target's map instead of a fixed-address accessor: the fixed-address spelling
  * keeps the cell address live across the call in a saved register, which this
  * body does not have, while the named cell is rematerialised. */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Front-end phase byte of the shared main executable, outside this overlay's
  * payload; the shared symbol map and this target's generated undefined-syms map
@@ -82,14 +82,14 @@ void stateCountdownCueDraw(
   u8* work;
   u16 half;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   half = *(u16*)(work + 0x30) - 0x10;
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
       func_8015DF18(0x201);
     }
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[2] = 1;
   }
   func_801F3070(0);

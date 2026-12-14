@@ -40,11 +40,11 @@ void renderEntryFlare(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
   s32      tip_y;
   POLY_G3* prim;
 
-  origin = *(VECTOR*)(D_1F800044 + 0x64);
+  origin = *(VECTOR*)(scratchpadWorkPointer + 0x64);
 
-  *(s32*)(D_1F800044 + 0x64) = arg1;
-  *(s32*)(D_1F800044 + 0x68) = arg2;
-  *(s32*)(D_1F800044 + 0x6C) = arg3;
+  *(s32*)(scratchpadWorkPointer + 0x64) = arg1;
+  *(s32*)(scratchpadWorkPointer + 0x68) = arg2;
+  *(s32*)(scratchpadWorkPointer + 0x6C) = arg3;
 
   tip_x = (u32)(arg0 * func_801783C8(0x4F)) >> 8;
   tip_y = (u32)(arg0 * func_801782FC(0x4F)) >> 8;
@@ -77,8 +77,8 @@ void renderEntryFlare(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
   prim->g2 = 0x64;
   prim->b2 = 0x64;
   SetSemiTrans(prim, 1);
-  appendRenderPrim(D_1F800044[0x29], 0x1C);
+  appendRenderPrim(scratchpadWorkPointer[0x29], 0x1C);
   PopMatrix();
 
-  *(VECTOR*)(D_1F800044 + 0x64) = origin;
+  *(VECTOR*)(scratchpadWorkPointer + 0x64) = origin;
 }

@@ -45,7 +45,7 @@ segments:
     - '@behavior: Entry 1 of this overlay''s nine-word work-byte-1 handler run at 0x801FA180, reached only through the indirect call in callWorkStepHandler: loads the work-object pointer from the scratchpad cell 0x1F800044 and keeps it across both calls, derives a 0..16 even interpolation fraction from work byte 9 (0x10 - 2 * byte 9, masked with 0xFE) and advances three words entry 0 stamped, +0x24 by 0x10000, +0x34 by 0x2000 and +0x38 by 0x220000, then passes the fraction with intensity 0xFF to the five-segment drawer at 0x801F75BC and the record at the work object''s +0x0C to the quad builder at 0x801F7084. After both calls it decrements work byte 9 at byte width, and only when that countdown reaches zero re-arms byte 9 with 0x40 and advances work byte 1 so the next frame dispatches entry 2 at 0x801F6EA4; the 0x18-byte frame keeps $s0 and $ra across the two calls.'
   - - 676
     - asm
-    - func_801F6EA4
+    - stepTimedWorkEffect
   - - 812
     - c
     - stateScaleSegmentIntensity
@@ -224,5 +224,5 @@ segments:
     - noopHandler2
   - - 13696
     - textbin
-    - workByte1StepTable
+    - workStepHandlers
 - - 14176

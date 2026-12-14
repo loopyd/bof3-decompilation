@@ -74,7 +74,7 @@ segments:
     - func_801F31E8
   - - 2300
     - asm
-    - func_801F34FC
+    - selectFlagPairRequest
   - - 2516
     - c
     - stateClearFieldSubmit
@@ -96,7 +96,7 @@ segments:
     - stateClearCounter
   - - 2716
     - asm
-    - func_801F369C
+    - activatePositionedRecord
   - - 2852
     - c
     - stateSeedFixedPosition
@@ -112,7 +112,7 @@ segments:
     - '@behavior: dispatches the shared front-end mode byte 0x801448EC through the five-slot jump table at 0x801F2C1C: mode 0 runs func_801C601C with 0 and advances to 1; mode 1 seeds a front-end row of the table at 0x80143FC8 with occupancy 1, handler selector 0x9B and the position words 0x460000 and 0x340000 once the scenario progress byte reads 1, then arms the countdown 0x801448EE with 0x1E and advances to 2; mode 2 steps that countdown and at zero advances to 3 and increments the progress byte; mode 3 runs func_80150224 with 3, raises the shared phase byte 0x80143BB0 to 2 and advances to 4; mode 4 runs func_8015C058 and clears 0x801448EB and the mode byte once the phase byte leaves 2.'
   - - 3692
     - asm
-    - func_801F3A6C
+    - checkFlag51Bounds
   - - 3872
     - c
     - stateBankMarkerSize
@@ -120,14 +120,14 @@ segments:
     - '@behavior: sets bit 0x45 of the main-RAM flag bank 0x80144F28 through the shared set-bit helper func_8015B580, passes the pair 0x4A and 0x1E to the shared request helper func_8015507C, queues the fixed sound cue 0x109 through the shared cue dispatcher func_8015DF18, and then queues four world markers of size 0xA1 through the shared world-marker queue func_801A4BC0 at the two-cell columns x = 0x49 with y = 0x1E and 0x1F and x = 0x4D with y = 0x33 and 0x34.'
   - - 3996
     - asm
-    - func_801F3B9C
+    - publishFlag64Mode
   - - 4076
     - c
     - setupFrontMode2
     - '@source: src/bof3/world/setupFrontMode2.c'
   - - 4140
     - asm
-    - func_801F3C2C
+    - stampUnlessFlag69Set
   - - 4248
     - c
     - callWorkStepTable4

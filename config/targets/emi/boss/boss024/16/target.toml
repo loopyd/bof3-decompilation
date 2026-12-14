@@ -16,6 +16,7 @@ sources = [
     "src/bof3/boss/publishWorkStepFlag8.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss024_16_symbols.c",
     "src/bof3/boss/publishBattleHooks17.c",
     "src/bof3/boss/publishBattleHooks25.c",
     "src/bof3/boss/invokeHelperArg1.c",

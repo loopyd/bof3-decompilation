@@ -8,7 +8,7 @@ void func_8014D6B8(u32 resource);   /* @source 0x8014D6B8 */
 /* Scratchpad work-record cursor: the record returned by findOwnerRecord is
  * published here so the later steps read it without a second lookup, and every
  * byte store after the request re-reads the cell. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x800C1ABC
  * @behavior Battle setup hook of this overlay, published into the shared hook
@@ -42,9 +42,9 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  */
 void setupBattleRecordBoss(void) {
   clearOwnerRecordFlag40(0);
-  D_1F800044 = findOwnerRecord(0);
+  scratchpadWorkPointer = findOwnerRecord(0);
   func_8014DD3C(0xAA);
-  D_1F800044[0x2A] = 0;
-  D_1F800044[0x48] = 0;
+  scratchpadWorkPointer[0x2A] = 0;
+  scratchpadWorkPointer[0x48] = 0;
   func_8014D6B8(6);
 }

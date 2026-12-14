@@ -1,10 +1,180 @@
-"""Finite pre-edit byte capture for the paths in a naming dry run."""
+"""Capture naming plans and pin the inputs used for native comparisons."""
 
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
+import re
 import stat
+
+from harness.build.compiler import CONFIGURATION_PATH, sanitize_identifier
+from harness.domain.ids import parse_function_id
+
+
+_LIMIT = 64 * 1024 * 1024
+_DISCOVERY_SAMPLE_LIMIT = 32 * 1024 * 1024
+
+
+def _digest(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
+
+
+def _path(root: Path, name: str, *, evidence: bool = False) -> Path:
+    path = Path(name)
+    if path.is_absolute():
+        path = path.relative_to(root)
+    if path.as_posix() != name and not Path(name).is_absolute():
+        raise ValueError("preservation paths must be canonical")
+    if not path.parts or any(part in ("..", ".") for part in path.parts):
+        raise ValueError("preservation path leaves repository")
+    result = root / path
+    if result.resolve() != result or (evidence and path.parts[0] != "out"):
+        raise ValueError(
+            "preservation path is outside its allowed root or is a symlink"
+        )
+    return result
+
+
+def _read(path: Path) -> bytes:
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError(f"preservation input is not a single regular file: {path}")
+    if info.st_size > _LIMIT:
+        raise ValueError("preservation input exceeds byte bound")
+    return path.read_bytes()
+
+
+def _compiler_profile(root, source, content, configuration):
+    from harness.build.compiler import (
+        build_compiler_arguments,
+        resolve_compiler_settings,
+    )
+    from harness.build.dependencies import validate_include_search
+
+    settings = resolve_compiler_settings(
+        source, content.decode("utf-8"), *configuration
+    )
+    arguments = build_compiler_arguments(root, settings.flags)
+    validate_include_search(root, arguments)
+    return settings, arguments
+
+
+def _profile(root, source):
+    from harness.build.compiler import load_compiler_configuration
+
+    settings, arguments = _compiler_profile(
+        root, source, _read(root / source), load_compiler_configuration(root)
+    )
+    return _resolved_profile(root, settings, arguments)
+
+
+def _resolved_profile(root, settings, arguments):
+    from harness.build.compiler import select_configured_compiler
+
+    compiler = select_configured_compiler(root, settings.compiler_id).resolve(
+        strict=True
+    )
+    return {
+        "compiler": settings.compiler_id,
+        "arguments": arguments[1:],
+        "compiler_path": str(compiler),
+        "compiler_sha256": _digest(_read(compiler)),
+    }
+
+
+def _json(path: Path, content: bytes | None = None) -> dict:
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate preservation JSON key: {key}")
+            result[key] = value
+        return result
+
+    value = json.loads(
+        _read(path) if content is None else content, object_pairs_hook=unique
+    )
+    if not isinstance(value, dict):
+        raise ValueError("preservation input must be an object")
+    return value
+
+
+def _selectors(values, target, *, allow_empty=False):
+    if (
+        not isinstance(values, (list, tuple))
+        or not values
+        and not allow_empty
+        or any(not isinstance(value, str) for value in values)
+    ):
+        raise ValueError("preservation requires explicit target-qualified selectors")
+    parsed = [parse_function_id(value) for value in values]
+    canonical = [str(value) for value in parsed]
+    if any(value.target.value != target for value in parsed) or len(
+        set(canonical)
+    ) != len(canonical):
+        raise ValueError(
+            "preservation selectors are duplicate or belong to another target"
+        )
+    return sorted(canonical)
+
+
+def _baseline(root, name, target):
+    path = _path(root, name, evidence=True)
+    value = _json(path)
+    if (
+        value.get("operation") != "naming"
+        or value.get("action") != "check"
+        or value.get("scope", {}).get("target") != target
+        or value.get("truncated") is not False
+        or not isinstance(value.get("records"), list)
+    ):
+        raise ValueError(
+            "preservation baseline must be a complete naming check for its target"
+        )
+    return path, value
+
+
+def _rewrite(content: bytes, preview: dict, path: str) -> bytes:
+    text = content.decode("utf-8")
+    for move in preview.get("renames", ()):
+        text = text.replace(move["from"], move["to"])
+    scope = preview["scope"]
+    pattern = re.compile(
+        r"(?<![A-Za-z0-9_])" + re.escape(scope["old"]) + r"(?![A-Za-z0-9_])"
+    )
+    text = pattern.sub(scope["new"], text)
+    if path == CONFIGURATION_PATH:
+        for move in preview.get("renames", ()):
+            if move["from"] == preview.get("source"):
+                before = sanitize_identifier(
+                    Path(move["from"]).relative_to("src").as_posix()
+                )
+                after = sanitize_identifier(
+                    Path(move["to"]).relative_to("src").as_posix()
+                )
+                text = text.replace(before, after)
+    return text.encode("utf-8")
+
+
+def _observe(root, name, watch, inputs):
+    """Pin a current file or its absence before using its bytes."""
+    path = _path(root, name)
+    watch.add_paths({path})
+    content = _read(path) if path.exists() else None
+    _merge_inputs(
+        inputs, {name: None if content is None else {"sha256": _digest(content)}}
+    )
+    return content
+
+
+def _merge_inputs(inputs, observed):
+    for name, state in observed.items():
+        if name in inputs and inputs[name] != state:
+            raise ValueError(
+                f"preservation dependency changed during discovery: {name}"
+            )
+        inputs[name] = state
 
 
 def preview_identity(report: dict) -> dict:
@@ -17,10 +187,12 @@ def preview_identity(report: dict) -> dict:
         "source",
         "owned_aliases",
         "alias_consumers",
+        "retained_callers",
         "new",
         "edits",
         "renames",
         "foreign",
+        "caller_spellings",
         "refused_foreign",
         "inserts",
         "refusals",
@@ -34,13 +206,14 @@ def preview_identity(report: dict) -> dict:
 
 
 def planned_paths(report: dict) -> set[str]:
-    """Return the finite edit and rename path set, including grouped members."""
+    """Return the finite edit, rename and retained caller path set, including grouped members."""
     paths = set()
     pending = [report]
     while pending:
         row = pending.pop()
         pending.extend(row.get("members", ()))
         pending.extend(row.get("records", ()))
+        paths.update(row.get("retained_callers", ()))
         paths.update(item["file"] for item in row.get("edits", ()))
         for move in row.get("renames", ()):
             paths.update((move["from"], move["to"]))

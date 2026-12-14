@@ -33,13 +33,27 @@ class ExpandedFunction:
     invocation: str
 
 
-def _source_lines(root: Path, source: Path, expanded: str) -> dict[int, list[str]]:
-    lines: dict[int, list[str]] = {}
+def source_lines(root: Path, source: Path, expanded: str) -> dict[int, list[str]]:
+    """Group configured preprocessor output by nominal source line."""
+    return attributed_lines(root, (source,), expanded).get(source, {})
+
+
+def attributed_lines(
+    root: Path, sources: tuple[Path, ...], expanded: str
+) -> dict[Path, dict[int, list[str]]]:
+    """Group configured output for selected input paths by nominal line."""
+    selected = set(sources)
+    lines: dict[Path, dict[int, list[str]]] = {}
     current = None
+    selected_lines = None
     number = 0
     for line in expanded.splitlines(keepends=True):
-        marker = _MARKER.fullmatch(line.rstrip("\r\n"))
-        if marker:
+        if line.lstrip().startswith("#"):
+            marker = _MARKER.fullmatch(line.rstrip("\r\n"))
+            if not marker:
+                raise ValueError(
+                    "unsupported directive in configured preprocessing output"
+                )
             try:
                 spelling = ast.literal_eval(marker[2])
             except (SyntaxError, ValueError) as error:
@@ -50,19 +64,20 @@ def _source_lines(root: Path, source: Path, expanded: str) -> dict[int, list[str
             if not current.is_absolute():
                 current = root / current
             current = current.resolve()
+            selected_lines = lines.get(current) if current in selected else None
             number = int(marker[1])
             continue
-        if line.lstrip().startswith("#"):
-            raise ValueError("unsupported directive in configured preprocessing output")
-        if current == source:
-            lines.setdefault(number, []).append(line)
+        if selected_lines is not None:
+            selected_lines.setdefault(number, []).append(line)
+        elif current in selected:
+            selected_lines = lines[current] = {number: [line]}
         elif current is None and line.strip():
             raise ValueError("configured preprocessing output lacks source markers")
         number += 1
     return lines
 
 
-def _expanded_function(fragment: str, record: FunctionRecord) -> tuple[str, str]:
+def expanded_function(fragment: str, record: FunctionRecord) -> tuple[str, str]:
     prefix = f"/* @source 0x{record.address:08X}\n * @behavior Expanded native member.\n */\n"
     text = prefix + fragment
     records = parse_function_records(text, validate_progress=False)
@@ -93,7 +108,7 @@ def bind_expanded_members(
         raise ValueError(
             "expanded functions require metadata and explicit target ownership"
         )
-    lines = _source_lines(root, source, preprocessed_text)
+    lines = source_lines(root, source, preprocessed_text)
     members = {}
     for record in records:
         last_line = text.count("\n", 0, record.implementation_end - 1) + 1
@@ -103,7 +118,7 @@ def bind_expanded_members(
             for line in lines.get(number, ())
         )
         try:
-            symbol, implementation = _expanded_function(fragment, record)
+            symbol, implementation = expanded_function(fragment, record)
             expected = compiled_symbol_name(
                 root, source, record.address, manifest=manifest
             )
@@ -151,6 +166,21 @@ def preprocess_source(root: Path, source: Path) -> str:
     finally:
         if cleanup:
             shutil.rmtree(temporary)
+
+
+def preprocess_source_with_programs(root: Path, source: Path) -> tuple[str, dict]:
+    """Inspect preprocessing without publishing a second copy of the staged file."""
+    from harness.build.driver import inspect_preprocessor_input
+
+    root, source = root.resolve(), source.resolve()
+    output = (
+        root / "out/assembly-inspection" / source.relative_to(root).with_suffix(".i")
+    )
+    arguments, _ = configured_command(
+        root, source, output, allow_grouped=True, preprocess=True
+    )
+    content, programs = inspect_preprocessor_input(root, arguments[1:])
+    return content.decode("utf-8"), programs
 
 
 def expand_function_members(root: Path, source: Path) -> dict[int, ExpandedFunction]:

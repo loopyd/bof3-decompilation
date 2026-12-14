@@ -9,3 +9,6 @@ WEAK_SYMBOL_AT(claimRecordDistance, 0x801cef14);
 WEAK_SYMBOL_AT(checkProjectedMapCode, 0x801ceff8);
 WEAK_SYMBOL_AT(selectArrivalRouteReached, 0x801cf23c);
 WEAK_SYMBOL_AT(commitProjectedCueSlot, 0x801cf37c);
+
+/* This span contains 7 local function pointers. */
+WEAK_SYMBOL_AT(workSlotHandlers, 0x801cffe8);

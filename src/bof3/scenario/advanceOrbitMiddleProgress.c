@@ -21,22 +21,22 @@ void advanceOrbitMiddleProgress(void) {
   s32 phase;
   s32 delta;
 
-  ((u8*)D_1F800044)[0x0b]++;
+  ((u8*)scratchpadWorkPointer)[0x0b]++;
 
-  counter = D_1F800044->unk_0c + 1;
+  counter = scratchpadWorkPointer->unk_0c + 1;
   phase = (counter & 0x7f) << 5;
-  D_1F800044->unk_0c = counter;
+  scratchpadWorkPointer->unk_0c = counter;
   slot = &D_1F800004;
   *slot = phase;
   D_1F800000 = 0x18;
 
   delta = func_801783C8(phase) * D_1F800000;
-  D_1F800044->unk_34 = *(s32*)(D_801D2744 + 0x34) + delta;
+  scratchpadWorkPointer->unk_34 = *(s32*)(D_801D2744 + 0x34) + delta;
   delta = func_801782FC(*slot) * D_1F800000;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work->unk_38 = *(s32*)(D_801D2744 + 0x38) + delta;
-  ((u8*)D_1F800044)[0x0a] -= 2u;
-  if (((u8*)D_1F800044)[0x0a] == 0u) {
+  ((u8*)scratchpadWorkPointer)[0x0a] -= 2u;
+  if (((u8*)scratchpadWorkPointer)[0x0a] == 0u) {
     D_801D2744[0x0b]++;
     func_80196070();
   }

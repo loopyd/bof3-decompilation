@@ -10,8 +10,8 @@
 void selectModeTableProgress(void) {
   s32 mode;
 
-  mode = D_801490C7;
-  D_801490A8 = D_801F4CDC[mode];
+  mode = areaMode;
+  areaStatusCode = D_801F4CDC[mode];
   switch (mode) {
   case 0:
     g_ScenarioProgress = 0xBE;

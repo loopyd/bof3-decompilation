@@ -7,5 +7,5 @@
  * @residual none
  */
 void callModeRunner(void) {
-  D_801EACD4[D_801462E1[0]]();
+  battleModeRunners[D_801462E1[0]]();
 }

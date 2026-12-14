@@ -13,7 +13,7 @@
  * raises bit 0x4 in. 0x801462ED and 0x801462E0 are the flag byte and mode byte of
  * the case-3 arm. */
 extern u8 D_80146374;     /* @source 0x80146374 @kind unknown */
-extern u8 D_80146384;     /* @source 0x80146384 @kind unknown */
+extern u8 battleTargetCode;     /* @source 0x80146384 @kind unknown */
 extern u8 D_80145FAC[];   /* @source 0x80145FAC @kind table */
 extern s16 D_801EB728;    /* @source 0x801EB728 @kind unknown */
 extern u32 D_801EB730;    /* @source 0x801EB730 @kind unknown */
@@ -76,8 +76,8 @@ u32 accumulateCountersFlagsHook(u8 mode) {
   switch (mode) {
   case 0:
     if (D_80146374 == 3) {
-      if (D_80146384 < 3) {
-        s16 gain = *(s16 *)(void *)(D_80145FAC + D_80146384 * 0x140);
+      if (battleTargetCode < 3) {
+        s16 gain = *(s16 *)(void *)(D_80145FAC + battleTargetCode * 0x140);
 
         if (gain > 0) {
           D_801FE4F0 += gain;
@@ -85,7 +85,7 @@ u32 accumulateCountersFlagsHook(u8 mode) {
         }
       }
     }
-    if ((D_80146384 & 0xFF) == 3 || (D_80146384 & 0xC0) != 0) {
+    if ((battleTargetCode & 0xFF) == 3 || (battleTargetCode & 0xC0) != 0) {
       if ((D_801EB730 & 0x2) == 0) {
         if (D_801EB728 > 0) {
           D_801FE4E8 += D_801EB728;

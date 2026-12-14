@@ -156,10 +156,16 @@ transactions only, not authority. Batch commands retain default limits.
 
 For an authorized batch, `bin/harness naming batch --plan ROWS --json` previews
 `TARGET<TAB>OLD<TAB>NEW` rows or JSON `{target, old, new}` rows. Shared rows can carry
-`new` and `members`. Save its output with the supported exclusive output option,
-inspect it, then apply with `--apply --preview FILE`. Each row is a transaction;
-inspect re-resolution after earlier rows and refusal codes. A changed row/plan
+`new` and `members`. Use `{"target": "TARGET", "anchor": "NAME"}` to verify a
+name without writing it. Save the preview with the exclusive output option.
+Inspect it, then apply with `--apply --preview FILE`. The batch resolves all rows
+against one PRE and rolls back together. Inspect each refusal. A changed plan
 needs a new preview under the owning continuation decision.
+
+For foreign edits, capture PRE with `--capture-pre`. Check the reviewed direct
+calls and their `all-loads` evidence. The writer verifies the combined POST,
+including shared headers, forced inputs, assembler reads and support storage.
+Inspect `foreign_transaction` for preservation results and delivery blockers.
 
 ## Verify and hand off
 
@@ -242,23 +248,57 @@ Run the supported check with all authorized selectors:
 bin/harness naming check TARGET SELECTOR... --preserve-from out/lane/plan.json --json --output out/lane/preservation.json
 ```
 
-The check validates captured transaction bytes, derives complete affected coverage
-and compiles PRE and POST in isolated native views. It does not restore live
-sources. Every function must retain its complete linked image, compiler profile,
-progress claim and mismatch result. Exact records report `exact`; unchanged
-partials report `preserved-partial`, never exactness. Missing captures, stale
-inputs, omitted consumers or changed code fail verification. Keep its evidence
-directory and any failed attempts for independent review.
+For shared-header consumers, add a `consumers` array to the same plan. Each entry
+has a canonical `target` and an explicit list of target-qualified `selectors`.
+Targets and selectors cannot repeat. An entry for the primary target must match
+the CLI selectors. A consumer may use `selectors: []` only when guarded discovery
+proves its affected closure contains support translation units and no authored
+functions. This view records unverified companion builds, not a clean naming check.
+Add `before_check` only when a saved complete check exists.
+The primary target still requires its original check and owns every transaction;
+consumer views do not turn that history into another target's transaction.
 
-The installed native sandbox is required. This branch currently accepts only
-single-target spelling transactions without foreign edits or raw-alias rewrites;
-unsupported transactions remain blocked. The receipt lists grouped sources whose
-ordinary compiler-inspection step is unavailable; their grouped producer guards,
-profiles, dependencies and linked images still apply. Evidence binds absolute
-checkout paths and the sandbox executable, so it is not portable across checkouts.
-`lift gate` remains exact-only and is
-not replaced by a claim that retained partials match original bytes. Target-wide
-symbols, layout and normal existing delivery checks remain required separately.
+The check pins the complete manifest inventory, including empty branches. It
+follows literal and forced C includes and inspects raw assembly and the guarded
+compiler and maspsx output for every explicit source claim in PRE and POST.
+Discovery does not run the assembler. It follows repository-relative `.include`
+and `.incbin` operands from the assembler's working directory. It uses configured
+GCC and starts maspsx without Python site hooks. Unsupported programs, syntax and
+omitted consumers stop the check before matching. PRE uses captured bytes at
+their nominal paths. Neither phase restores live sources. Without a saved check, the
+receipt reports `computed-from-captured-header/current-pinned-consumer`. Saved
+measurements, claims and findings must agree for selected records. Unrelated
+records in a saved whole-target check do not expand the selection.
+
+Every function must retain its complete linked image, effective profile, progress
+metadata and mismatch result. Outcomes are `exact`, `preserved-partial` or
+`preserved-progress-mismatch`. The last preserves an existing claim/live mismatch
+but blocks delivery and earns no exact credit. Naming findings remain visible in
+each target's check and in `delivery.blockers`. For shared-header checks, a
+foreign naming lead blocks delivery only if its source was pinned by discovery,
+is unchanged by the transaction and contains neither a transaction spelling nor
+its raw function alias. The native consumer roster remains required.
+Use `bin/harness analysis query call-graph SELECTOR` or `symbol-tree SELECTOR`
+for Familiars evidence when the scope permits foreign reads. Naming context
+reports bounded owned call leads. Check omitted and unresolved edges before
+using a report. Foreign spelling propagation requires reviewed `all-loads`
+residency for the affected calls and retains the rename's native gates.
+`preservation.passed` describes byte preservation; root `passed` follows
+`delivery.passed`. Delivery findings exit 1 even when preservation succeeds;
+errors exit 2. Missing captures, unavailable native results, truncated coverage,
+omitted members or changed code fail preservation. Retain failed attempts.
+
+The installed native sandbox is required. `--preserve-from` accepts only
+target-local spelling edits and excludes foreign edits and raw-alias rewrites. Grouped sources
+retain producer guards, profiles, dependencies and linked images even where
+ordinary compiler inspection is unavailable. Affected units without authored
+functions, including directly edited support units, report companion builds for
+the affected phases. Build raw assembly in a fresh output tree or prove the object
+was regenerated. An incremental target run that reuses the object does not count.
+Pending builds block delivery. Evidence binds absolute checkout paths and
+the sandbox executable and is not portable across checkouts. `lift gate` remains
+exact-only and is not claimed by this receipt. Target-wide symbols, layout and
+existing delivery checks remain required separately.
 
 After a config rename, refresh `bin/harness analysis index` before another authorized
 readiness/analysis query consumes that target. Report stale recipes explicitly.

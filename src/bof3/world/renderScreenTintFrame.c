@@ -26,7 +26,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 /* Scratchpad pointer cell holding the overlay work record this body reads twice.
  * The target map already binds it, and the symbol spelling keeps each access a
  * load of the cell instead of a constant base held across the calls. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* @source 0x801F33D8
  * @behavior Full-screen overlay tint emitter. Selects the draw-mode texture
@@ -87,7 +87,7 @@ void renderScreenTintFrame(
   SetSemiTrans((void *)prim, 1);
   *(u8 *)(prim + 4) = 0;
   *(u8 *)(prim + 5) = 0x30;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(s16 *)(prim + 8) = 0;
   *(s16 *)(prim + 10) = 0;
   *(s16 *)(prim + 12) = 0x140;
@@ -99,6 +99,6 @@ void renderScreenTintFrame(
   *(u8 *)(prim + 6) = quadBlueLevels[work[2]] << 3;
   GpuAppendPrim(3, 0x18);
   if ((D_80143E6C & 7) == 0) {
-    D_1F800044[2] = (D_1F800044[2] + 1) & 3;
+    scratchpadWorkPointer[2] = (scratchpadWorkPointer[2] + 1) & 3;
   }
 }

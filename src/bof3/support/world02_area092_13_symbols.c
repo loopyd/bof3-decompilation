@@ -1,0 +1,11 @@
+#include "bof3/symbols.h"
+WEAK_SYMBOL_AT(selectGatedSubstate, 0x801f2c1c);
+WEAK_SYMBOL_AT(clearGatedSubstate, 0x801f2cd8);
+WEAK_SYMBOL_AT(seedGatedSubstate, 0x801f2d54);
+WEAK_SYMBOL_AT(seedSlot0Kind4Record, 0x801f2e9c);
+WEAK_SYMBOL_AT(seedSlot0Kind3Record, 0x801f304c);
+WEAK_SYMBOL_AT(seedSlot1Kind3Record, 0x801f31fc);
+WEAK_SYMBOL_AT(seedSlot2Kind3Record, 0x801f33ac);
+WEAK_SYMBOL_AT(seedSlot0Kind1Record, 0x801f355c);
+WEAK_SYMBOL_AT(seedSlot1Kind1Record, 0x801f3708);
+WEAK_SYMBOL_AT(selectFlaggedModePair, 0x801f2dd4);

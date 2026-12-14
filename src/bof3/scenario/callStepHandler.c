@@ -1,12 +1,8 @@
 #include "bof3/emi/dispatchers.h"
 
-/* Overlay handler run indexed from 0x801D27C0: three in-image code-pointer
- * words holding 0x801D0C48, 0x801D0CC4 and 0x801D0D18, the last of which is
- * the helper wrapper callWorkReset. The base word
- * sits inside the Splat `asm` row func_801D27B0, whose span 0x801D27B0 through
- * 0x801D27CC holds four packed halfword pairs followed by these three code
- * pointers, so no reviewed data row places the base; the dispatcher below is
- * its only reference.
+/* Eight signed position pairs precede three handler pointers at 0x801D27C0.
+ * This dispatcher indexes 0x801D0C48, 0x801D0CC4 and 0x801D0D18.
+ * The next table starts at 0x801D27CC.
  * @source 0x801D27C0 @kind table
  */
 extern void (*D_801D27C0[])(void);

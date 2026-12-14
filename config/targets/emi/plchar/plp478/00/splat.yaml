@@ -29,7 +29,7 @@ segments:
     - c
     - callWorkTablef6
     - '@source: src/bof3/plchar/callWorkTablef6.c'
-    - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CF6D8 with no arguments, discarding any result. It does not bound the index before the scaled table load, and that load reads the word at the run base, so entry 0 is 0x801CE448. The pointer-cell load precedes the 0x18-byte frame that keeps $ra at 0x10 across the indirect call. The only in-image reference to this body is the word 0x801CE404 at 0x801CF710, entry 14 of the twenty-word run the textbin row workByte2HandlerRun declares, so the overlay loader that steps that run enters it: it has no jal caller and takes no arguments.'
+    - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CF6D8 with no arguments, discarding any result. It does not bound the index before the scaled table load, and that load reads the word at the run base, so entry 0 is 0x801CE448. The pointer-cell load precedes the 0x18-byte frame that keeps $ra at 0x10 across the indirect call. The only in-image reference to this body is the word 0x801CE404 at 0x801CF710, entry 14 of the twenty-word run the textbin row routeStateHandlers declares, so the overlay loader that steps that run enters it: it has no jal caller and takes no arguments.'
   - - 72
     - asm
     - pickNearerRouteSign
@@ -43,13 +43,13 @@ segments:
     - c
     - dispatchWorkStep2
     - '@source: src/bof3/plchar/dispatchWorkStep25.c'
-    - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CF6E4 with no arguments, discarding any result. It does not bound the index before the scaled table load, so that load reads the word at the run base and entry 0 is 0x801CE664. The pointer-cell load precedes the 0x18-byte frame that keeps $ra at 0x10 across the indirect call. The only in-image reference to this body is the word 0x801CE620 at 0x801CF714, entry 15 of the twenty-word run the textbin row workByte2HandlerRun declares, so the overlay loader that steps that run enters it: it has no jal caller and takes no arguments.'
+    - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CF6E4 with no arguments, discarding any result. It does not bound the index before the scaled table load, so that load reads the word at the run base and entry 0 is 0x801CE664. The pointer-cell load precedes the 0x18-byte frame that keeps $ra at 0x10 across the indirect call. The only in-image reference to this body is the word 0x801CE620 at 0x801CF714, entry 15 of the twenty-word run the textbin row routeStateHandlers declares, so the overlay loader that steps that run enters it: it has no jal caller and takes no arguments.'
   - - 612
     - asm
-    - func_801CE664
+    - clearOrPickNearer
   - - 856
     - asm
-    - func_801CE758
+    - selectArrivalCentralPair
   - - 1108
     - c
     - dispatchWorkStep3
@@ -70,7 +70,7 @@ segments:
     - '@source: src/bof3/plchar/stepClearReportsDone4.c'
   - - 2668
     - asm
-    - func_801CEE6C
+    - claimSizeItemRecord
   - - 3172
     - c
     - claimRecordDistance
@@ -87,7 +87,7 @@ segments:
     - pickNearerSignChosen10
   - - 3980
     - asm
-    - func_801CF38C
+    - stepRouteArrivalSequence
   - - 4232
     - c
     - callWorkTablef708
@@ -107,5 +107,5 @@ segments:
     - dispatchWorkSlot2
   - - 4824
     - textbin
-    - workByte2HandlerRun
+    - routeStateHandlers
 - - 4904

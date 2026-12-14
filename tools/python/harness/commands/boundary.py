@@ -67,7 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("-o", "--output", help="new report under out/ (no overwrite)")
     add_example_argument(
         parser,
-        "bin/harness analysis boundary emi/etc/commu00/00@0x801F24FC --probe-textbin --json",
+        "bin/harness analysis boundary emi/etc/commu00/00@0xADDRESS --probe-textbin --json",
     )
     parser.set_defaults(handler=run)
     return parser

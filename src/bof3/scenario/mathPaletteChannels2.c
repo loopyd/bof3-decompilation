@@ -6,7 +6,7 @@
  * replaces any component above the caller's limit with the limit itself, packs
  * the three components back into 15 bits and stores the packed word into the
  * destination window. A non-zero packed word is re-stored with bit 15 set; a
- * packed word of zero is left as stored. The stage serial D_80145988 is bumped
+ * packed word of zero is left as stored. The stage serial paletteStageSerial is bumped
  * once per call.
  *
  * Instruction evidence for the shapes: the intensity argument is masked with
@@ -66,5 +66,5 @@ void mathPaletteChannels(u32 intensity) {
     offset += 2u;
   } while ((s32)src < (s32)src_end);
 
-  D_80145988 = (u8)(D_80145988 + 1u);
+  paletteStageSerial = (u8)(paletteStageSerial + 1u);
 }

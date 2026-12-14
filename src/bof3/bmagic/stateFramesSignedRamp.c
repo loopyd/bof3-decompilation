@@ -26,7 +26,7 @@ extern u8 *g_battle_work;
 /* @source 0x801EF218
  * @behavior Step handler 1 of this overlay's four-word step run at 0x801EEC04,
  * whose words are 0x801EEC80, 0x801EF218, 0x801EF2B8 and 0x801EFD7C: the
- * per-frame dispatcher dispatchWorkByte1Stamp copies those words into its frame and
+ * per-frame dispatcher dispatchWorkStep copies those words into its frame and
  * calls the one selected by unsigned work byte 0x01, so work byte 0x01 holds 1
  * while this body runs and no jal in the image targets the address. It advances
  * the scratchpad work object's byte 0x09 by one through a single pointer-cell

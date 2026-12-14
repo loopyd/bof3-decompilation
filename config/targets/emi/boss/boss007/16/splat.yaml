@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - textbin
-    - D_800C1804
+    - selectorCaseTargets
   - - 32
     - c
     - callWorkStepTable
@@ -71,7 +71,7 @@ segments:
     - noopHandler4
   - - 500
     - c
-    - stateClearRecordHalfword
+    - clearRecordField
   - - 516
     - c
     - noopHandler5

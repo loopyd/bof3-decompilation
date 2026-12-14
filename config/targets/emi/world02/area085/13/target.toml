@@ -11,7 +11,7 @@ sources = [
     "src/bof3/world/clearWorkTripletSubstate.c",
     "src/bof3/world/stateActiveRecordsBase.c",
     "src/bof3/world/stateResourceTripletTick.c",
-    "src/bof3/world/claimSlotsKeyedWords.c",
+    "src/bof3/world/claimWorkSlotPair.c",
     "src/bof3/world/advanceSubstateArm.c",
     "src/bof3/world/decrementCountdownRaise.c",
     "src/bof3/world/decrementCountdownLower.c",

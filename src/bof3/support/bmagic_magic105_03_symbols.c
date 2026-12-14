@@ -7,5 +7,5 @@ WEAK_SYMBOL_AT(forwardBattleIdleFlag, 0x801eef18);
 WEAK_SYMBOL_AT(dispatchActiveRecordRender, 0x801eec14);
 WEAK_SYMBOL_AT(stateSpawnRecordAdvance, 0x801ef124);
 WEAK_SYMBOL_AT(renderChainedQuadStrip, 0x801ef3a0);
-WEAK_SYMBOL_AT(callStateByte2Service, 0x801ef8c4);
+WEAK_SYMBOL_AT(dispatchSubstepService, 0x801ef8c4);
 WEAK_SYMBOL_AT(stateSeedRenderBlock, 0x801ef930);

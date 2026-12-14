@@ -78,7 +78,7 @@ extern u8 D_80149333;
  */
 extern u8 D_80143FC8[];
 
-u8 func_801F7A18(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
+u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 u8 func_8019601C(void);
 void func_801C601C(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -106,7 +106,7 @@ void signedTableStepScaled(
  *           0x801F6DA4; the byte is read with lbu, the bound test is `sltiu`
  *           against 0x22 and the state byte and its bound test are hoisted
  *           above the frame setup. Sub-states 0 and 1 hand action 0x13 to the
- *           overlay move helper func_801F7A18 with the shared position halfword
+ *           overlay move helper claimSignedVectorRecord with the shared position halfword
  *           D_801492DA as its second coordinate, the x -0x318 or -0x2AA, the
  *           step 0x150 or 0x200, 0x70 or 0x40 and 0 while the scenario progress
  *           byte reads 1 or 2, and advance to 1 or 2 when it reports a nonzero
@@ -204,7 +204,7 @@ void statePrimary5Steps(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    if (func_801F7A18(0x13, -0x318, D_801492DA, 0x150, 0x70, 0) == 0) {
+    if (claimSignedVectorRecord(0x13, -0x318, D_801492DA, 0x150, 0x70, 0) == 0) {
       return;
     }
     D_80146875 = 1;
@@ -213,7 +213,7 @@ void statePrimary5Steps(void) {
     if (g_ScenarioProgress != 2) {
       return;
     }
-    if (func_801F7A18(0x13, -0x2AA, D_801492DA, 0x200, 0x40, 0) == 0) {
+    if (claimSignedVectorRecord(0x13, -0x2AA, D_801492DA, 0x200, 0x40, 0) == 0) {
       return;
     }
     D_80146875 = 2;

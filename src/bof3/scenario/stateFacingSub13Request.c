@@ -47,11 +47,8 @@ void func_8015C088(void);
  * stateMirrorFacingPrimary
  * (0x801FD84C, table entry 9), which also clears the record halfword at 0x7E
  * and stores 0x0B, 0x10 and a single shared state byte, so those sites are
- * written from this span's own bytes; the shared state-byte clear run comes
- * from this target's own
- * stateSub28Request9
- * (0x801FD948). The two anchor values 0x0D and 0x0D are request parameters, so
- * the name keeps the address qualifier.
+ * written from this span's own bytes. Like clearProgressRequestState at
+ * 0x801FD948, this callback clears 0x80146864 through 0x80146867.
  * @status exact
  * @match 100.00
  * @residual none

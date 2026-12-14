@@ -4,7 +4,7 @@
  * 0x801CE448 through entry 15 = 0x801CF91C. This dispatcher indexes it from
  * 0x801CFBBC, so its base is entry 14 of that run, and the only entries it
  * reaches inside the run are 0x801CF750 at step 0 and 0x801CF91C at step 1; a
- * larger index continues into the seven-pointer row T_801CFBC4 that follows.
+ * larger index continues into the seven-pointer row routeGroupHandlers that follows.
  * Splat `textbin` rows of those two names place the words, so the run is only
  * referenced here. */
 extern void (*D_801CFBBC[])(void); /* @source 0x801CFBBC @kind data */

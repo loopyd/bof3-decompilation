@@ -4,7 +4,7 @@
  * calls it (jal 0x801E5988), so the generated undefined_funcs map keeps the raw
  * spelling and the address needs no map row; the prototype matches the one every
  * other exact body in src/bof3/bmagic gives this helper. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Scratchpad work-object pointer cell, bound by this target's own map row
  * g_battle_work = 0x1F800044 and spelled that way by this target's four other
@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map already binds the address because
- * the remaining assembly spans statePoolPointerHalfwords, func_801EF6B4, stateRandomNearRelease and
+ * the remaining assembly spans seedPoolAndCopy, func_801EF6B4, stateRandomNearRelease and
  * func_801EF8F8 load it, so the name needs no map row, and every access here is
  * byte-addressed, so the local declaration keeps the byte view only. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
@@ -52,6 +52,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void stateCountdownGlobalStep(void) {
   if (--g_battle_work[0x09] == 0) {
     D_801EB4E0[0x0B]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

@@ -21,8 +21,7 @@ extern void (*D_801D07B0[])(void); /* @source 0x801D07B0 @kind data */
  * the 0x18-byte frame only keeps $ra at 0x10 across the indirect call, and the
  * slots after the index byte and after the table load stay nops. Its only
  * in-image reference is the word 0x801CEC2C at 0x801D0800, entry 5 of the
- * seven-entry code-pointer run at 0x801D07EC, so the overlay loader that steps
- * that run is its caller.
+ * seven-entry code-pointer run at 0x801D07EC.
  * @status exact
  * @match 100.00
  * @residual none

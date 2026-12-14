@@ -10,7 +10,7 @@
  *
  * The field-address temporary is load-bearing: taking the address of y_38
  * before the counter store keeps the 0x801E3208 index load and the 0x98 index
- * chain in the head block, so the D_80144199_BYTE load/increment/store stay at
+ * chain in the head block, so the selectionCount load/increment/store stay at
  * their original positions. Folding the subscript into the store statement
  * instead lets the -O2 scheduler sink the counter trio behind the index chain
  * and reuse v1 for it.
@@ -21,13 +21,13 @@ void publishSelectedYStep(void) {
     s32* selectedY;
 
     D_8014419E = 2;
-    sharedCount = D_80144199_BYTE;
+    sharedCount = selectionCount;
     D_801440B1 = 0;
     selectedY = &D_80146888[D_801E3208].y_38;
-    D_80144199_BYTE = sharedCount + 1;
+    selectionCount = sharedCount + 1;
     D_8014930C = *selectedY;
     func_8015D4F8(0, 0, 100, 8);
-    work = D_1F800044;
-    modeByte = 7;
+    work = scratchpadWorkPointer;
+    selectionMode = 7;
     work[3]++;
 }

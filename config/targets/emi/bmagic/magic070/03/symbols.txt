@@ -1,12 +1,12 @@
 bootDriveActiveRecords = 0x801EEC28;
 statePoolSourceActivate = 0x801EED38;
-mathByte9EffectSubmit = 0x801EEFA4;
+stateCountdownSubmitEffect = 0x801EEFA4;
 stateCounterRecordAdvance = 0x801EF04C;
 stateFlagCountdownAdvance = 0x801EF15C;
 stateCountersSubmitRecord = 0x801EF1A4;
 forwardBattleIdleFlag = 0x801EF2DC;
 callWorkStepTable = 0x801EF33C;
-dispatchByte2DrawRotated = 0x801EF380;
+dispatchPhaseFan = 0x801EF380;
 mathRecordMotionStep = 0x801EF47C;
 mathAccumulateSampleLimit = 0x801EF67C;
 statePhaseCountdownExpire = 0x801EF72C;

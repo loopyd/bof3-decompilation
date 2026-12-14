@@ -13,6 +13,6 @@ noopHandler5 = 0x800C19CC;
 noopHandler6 = 0x800C19D4;
 publishHooksOwnerHeads = 0x800C19DC;
 noopStub = 0x800C1A14;
-func_800C1A1C = 0x800C1A1C;
+incrementFlaggedCounter = 0x800C1A1C;
 stateOwnerRecordHeads = 0x800C1A84;
 resourceStepData = 0x800C1AB4;

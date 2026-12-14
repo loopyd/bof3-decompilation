@@ -139,12 +139,6 @@ extern const AccessoryObject ACCESSORY_OBJECTS[];
 /* @source 0x801C8FDC @kind table */
 extern const KeyItemObject   KEY_ITEM_OBJECTS[];
 
-bool isEmiHeaderValid(const void* header, size_t size);
-u32  nextEmiPayloadOffset(u32 current_offset, u32 current_size);
-void buildEmiEntryLbas(u32 base_lba, const EmiTocEntry* entries,
-                          size_t entry_count, u32* entry_lbas);
-u32  emiSlotToLba(const u32* slot_lba_table, size_t slot_count, u32 slot_id);
-
 /* @source 0x8014ED6C @kind unknown */
 void frontLocalModeCallback(void);
 

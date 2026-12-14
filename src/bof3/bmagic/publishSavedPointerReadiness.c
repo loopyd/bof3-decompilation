@@ -41,7 +41,7 @@ void func_800A9820(u8 arg0);
 /* Shared helper of the shared EXE image at 0x801E5988, outside this overlay's
  * image and bound through this target's generated undefined_funcs_auto.txt. It
  * is invoked with no arguments. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * func_800A9820 consumes. It lives outside this overlay, so it keeps its
@@ -73,7 +73,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           published work object is zero it loads the shared battle byte at
  *           0x80146384 unsigned and passes it to the shared helper
  *           func_800A9820, raises bit 0x4 of the shared battle global halfword
- *           at 0x801462E8 and invokes the shared helper clearQueuedSlotBytes; a
+ *           at 0x801462E8 and invokes the shared helper clearQueuedSlotState; a
  *           non-zero byte 0xB skips the block. Takes no arguments and returns
  *           nothing; the 0x18-byte frame keeps ra at 0x14 and the saved cell
  *           value at 0x10 across the two calls, and no other state is read or
@@ -95,6 +95,6 @@ void publishSavedPointerReadiness(
   if (saved[0xB] == 0) {
     func_800A9820(D_80146384);
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

@@ -48,7 +48,7 @@ extern void computeKindSlotOrigin(s16 *outX, s16 *outY, s32 kind, s32 ordinal);
 /* The marker emitter narrows only its y argument with a signed halfword, so x
  * is declared wide here. */
 extern void renderMarkerTriangle(s32 x, s16 y, u8 selected);
-extern s16 computeListOriginY(void);
+extern s16 computeListTop(void);
 extern void drawEntryListPanel(s16 x, s16 y, u8 mode);
 extern s16 drawKindGridPanel(s16 x, s16 y, u8 kind, u8 mode);
 extern void func_801647C4(u16 x, u16 y, s32 mode);
@@ -71,7 +71,7 @@ extern void saveRequestSelect(void);
  * computeKindSlotOrigin, draws the marker triangle at that origin with selected
  * flag 1, and stacks three panels whose x is 52 times the quarter index of the
  * list row plus a fixed offset: the entry list panel in mode 1 at 0x42 on the
- * origin computeListOriginY returns, the kind grid of 0x801D4E1C in mode 1
+ * origin computeListTop returns, the kind grid of 0x801D4E1C in mode 1
  * at 0x4A twelve pixels below that panel plus sixteen per unit of 0x801D4E28,
  * and while 0x801D4E20 is not 0xFF the kind grid of that byte in mode 0 at 0x52
  * twelve pixels below the first grid plus sixteen per unit of 0x801D4E2C, each
@@ -111,7 +111,7 @@ void handleGridInput(void) {
   renderRowMarkerOutline(*row, 1);
   computeKindSlotOrigin(&x, &y, *row, 0);
   renderMarkerTriangle(x, y, 1);
-  y = computeListOriginY();
+  y = computeListTop();
   drawEntryListPanel((s16)(52 * ((*row - 1) % 4) + 0x42), y, 1);
   y = y + (12 + 16 * D_801D4E28);
   y = drawKindGridPanel((s16)(52 * ((*row - 1) % 4) + 0x4A), y, D_801D4E1C, 1);

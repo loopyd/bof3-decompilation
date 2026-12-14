@@ -14,6 +14,7 @@ sources = [
     "src/bof3/boss/publishStepSetup4.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss040_16_symbols.c",
     "src/bof3/boss/publishEarlyHooks.c",
     "src/bof3/boss/stateFlagModeSwitch.c",
     "src/bof3/boss/noopHandler84.c",

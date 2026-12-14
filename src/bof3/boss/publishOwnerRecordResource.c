@@ -10,7 +10,7 @@ void func_8014D6B8(u32 resource);   /* @source 0x8014D6B8 */
 extern u8 *D_80146884; /* @source 0x80146884 @kind unknown */
 /* Scratchpad work-record cursor: the same pointer is published here so the
  * later step handlers reach the record without re-running the owner lookup. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* @source 0x800C1BEC
  * @behavior Battle setup hook of this overlay. Strips the 0x40 flag of owner
@@ -45,6 +45,6 @@ void publishOwnerRecordResource(void) {
   clearOwnerRecordFlag40(0);
   record = findOwnerRecord(0);
   D_80146884 = record;
-  D_1F800044 = record;
+  scratchpadWorkPointer = record;
   func_8014D6B8(0);
 }

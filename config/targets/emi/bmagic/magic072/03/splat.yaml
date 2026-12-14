@@ -33,10 +33,10 @@ segments:
     - bootDriveActiveRecords
   - - 312
     - asm
-    - func_801EED38
+    - seedLinkedEffectPool
   - - 932
     - asm
-    - mathByte9EffectSubmit
+    - stateCountdownSubmitEffect
   - - 1100
     - c
     - stateCounterRecordAdvance
@@ -54,7 +54,7 @@ segments:
     - c
     - forwardBattleIdleFlag
     - '@source: src/bof3/bmagic/forwardBattleIdleFlag12.c'
-    - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and returns when the work object''s unsigned byte at offset 0xB is non-zero; otherwise it passes the shared battle byte at 0x80146384 to func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes clearQueuedSlotBytes, keeping $ra in a 0x18-byte frame.'
+    - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and returns when the work object''s unsigned byte at offset 0xB is non-zero; otherwise it passes the shared battle byte at 0x80146384 to func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes clearQueuedSlotState, keeping $ra in a 0x18-byte frame.'
   - - 1852
     - c
     - callWorkStepTable
@@ -62,7 +62,7 @@ segments:
     - '@behavior: Reads the work-record pointer cell at 0x801F17B4, scales that record''s unsigned byte at offset 1 by four, and invokes the selected entry of the code-pointer table based at 0x801F01B0 with no arguments; it keeps only $ra in a 0x18-byte frame and writes no state.'
   - - 1920
     - asm
-    - dispatchByte2DrawRotated
+    - dispatchPhaseFan
   - - 2172
     - asm
     - mathRecordMotionStep

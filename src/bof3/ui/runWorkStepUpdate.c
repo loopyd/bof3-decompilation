@@ -10,12 +10,12 @@
  * record at 0x801DA048, and writes the three saved bytes back before returning.
  * @source 0x801D2978
  */
-extern void rampWorkBytesDraw(void);
+extern void drawWithRecordRamp(void);
 
 /* @source 0x801D2D88
  * @behavior Step handler of the SHISU overlay that runs the record ramp and
  *           draw step
- *           rampWorkBytesDraw
+ *           drawWithRecordRamp
  *           with no handler-specific work of its own. Its only
  *           in-image reference is the word 0x801D2D88 at 0x801D9730, entry 4 of
  *           the step handler run based at 0x801D9720, and no jal in this
@@ -30,5 +30,5 @@ extern void rampWorkBytesDraw(void);
  */
 void runWorkStepUpdate(void)
 {
-    rampWorkBytesDraw();
+    drawWithRecordRamp();
 }

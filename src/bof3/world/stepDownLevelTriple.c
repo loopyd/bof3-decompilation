@@ -5,7 +5,7 @@
  * pair, so only those two opening accesses share one load, as a local pointer.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Pointer cell of the shared record whose halfword at 0x7E the non-reset arm of
  * this step consumes.
  * @source 0x80146884 @kind unknown
@@ -41,22 +41,22 @@ void stepDownLevelTriple(
   u8* levels;
   u8* work;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   *(u16*)(record + 0x3e) -= 0x14;
   if (*(s8*)(record + 0x5d) < -0x40) {
     *(s8*)(record + 0x5d) += 2;
   }
-  if (*(s8*)(D_1F800044 + 0x5e) < -0x40) {
-    *(s8*)(D_1F800044 + 0x5e) += 2;
+  if (*(s8*)(scratchpadWorkPointer + 0x5e) < -0x40) {
+    *(s8*)(scratchpadWorkPointer + 0x5e) += 2;
   }
-  if (*(s8*)(D_1F800044 + 0x5f) < -0x40) {
-    *(s8*)(D_1F800044 + 0x5f) += 2;
+  if (*(s8*)(scratchpadWorkPointer + 0x5f) < -0x40) {
+    *(s8*)(scratchpadWorkPointer + 0x5f) += 2;
   }
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   if (*(s16*)(record + 0x3e) == 0xa00) {
     record[0] &= 0xdf;
-    D_1F800044[0x5c] = 0;
-    levels = D_1F800044;
+    scratchpadWorkPointer[0x5c] = 0;
+    levels = scratchpadWorkPointer;
     levels[0x5f] = 0;
     levels[0x5e] = 0;
     levels[0x5d] = 0;

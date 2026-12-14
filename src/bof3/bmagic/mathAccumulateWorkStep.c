@@ -26,8 +26,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *
  *           The payload word at 0x801EFCD8 holds this address: it is the
  *           second entry of the three-pointer run at 0x801EFCD4 (0x801EEFF4,
- *           0x801EF0A4, 0x801EF108) that closes this payload, whose last
- *           declared asm row still reads those three cells as code. No jal in
+ *           0x801EF0A4, 0x801EF108) that closes this payload. No jal in
  *           this payload reaches it, which is the dispatch shape rather than a
  *           missing caller, so the parameter roles stay structural and no
  *           prototype is owed. A scan of every extracted payload under

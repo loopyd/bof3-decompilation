@@ -13,7 +13,7 @@ void stateIndexedBaseService(
  * @behavior Work-object step handler of this overlay, the word at 0x801FBF00:
  * entry 1 of the sub-run D_801FBEFC that the frame dispatcher func_801F7198
  * indexes with the work object's byte 0x01, and entry 4 of the twelve-word
- * handler table D_801FBEF0 that func_801F6EA4 indexes with the same byte. It
+ * handler table tintStepHandlers that func_801F6EA4 indexes with the same byte. It
  * takes no arguments and returns nothing. It first reads the shared main-RAM
  * byte D_80143BB0 with `lbu` (`lui $v1,0x8014` / `lbu $v1,0x3BB0($v1)`) and
  * compares it against 2 (`addiu $v0,$zero,0x2` / `beq $v1,$v0`); only while that

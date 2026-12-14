@@ -49,7 +49,7 @@ extern int rand(void);
 
 /* @source 0x801EEC9C
  * @behavior Stage 0 of this overlay's five-word handler table at 0x801EEC04,
- *           which dispatchWorkByte1Matrix copies into its frame and dispatches on the
+ *           which dispatchWorkMatrix copies into its frame and dispatches on the
  *           work object's byte 0x1. Reads the shared record pointer cell at
  *           0x8014638C once, then reads the scratchpad work-object pointer
  *           cell at 0x1F800044 once and copies that record's halfwords 0x2E

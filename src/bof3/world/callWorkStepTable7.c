@@ -1,7 +1,7 @@
 #include "bof3/world/area03004_internal.h"
 #include "bof3/emi/dispatchers.h"
 
-extern void (*stateByte3HandlerTable[])(void); /* @source 0x801E1FD4 @kind data */
+extern void (*panelSequenceHandlers[])(void); /* @source 0x801E1FD4 @kind data */
 
 /* @source 0x801D576C
  * @behavior Reads byte 3 of the work record published at scratchpad cell
@@ -11,4 +11,4 @@ extern void (*stateByte3HandlerTable[])(void); /* @source 0x801E1FD4 @kind data 
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, callWorkStepTable7, stateByte3HandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, callWorkStepTable7, panelSequenceHandlers);

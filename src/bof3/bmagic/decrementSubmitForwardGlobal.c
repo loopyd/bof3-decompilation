@@ -2,7 +2,7 @@
 
 void func_80196718(void *arg0);
 void func_800AF814(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
@@ -32,6 +32,6 @@ void decrementSubmitForwardGlobal(void)
         func_80196718(D_8014638C);
         func_800AF814(D_80146384);
         D_801EB4E0[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

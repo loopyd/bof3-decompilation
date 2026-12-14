@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined_syms_auto.txt already binds the address, so
@@ -47,6 +47,6 @@ void decrementCountdownBattleRecord(void) {
 
         object = D_801EB4E0;
         object[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

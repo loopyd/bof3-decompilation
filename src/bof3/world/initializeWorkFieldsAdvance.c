@@ -6,7 +6,7 @@
  * load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x801F3C14
  * @behavior Overlay step handler, entry 0 of the work-byte-2 handler table at
@@ -32,14 +32,14 @@ void initializeWorkFieldsAdvance(void) {
   u8* cursor;
   u8* step;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[9] = 0;
-  cursor = D_1F800044;
+  cursor = scratchpadWorkPointer;
   *(s32*)(work + 0x34) = 0x570000;
   *(s32*)(work + 0x38) = 0x140000;
   *(s16*)(work + 0x3E) = -0x100;
   *(s16*)(work + 0x32) = 0;
   cursor[0xB] = 0;
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[2]++;
 }

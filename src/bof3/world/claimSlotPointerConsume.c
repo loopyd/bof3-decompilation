@@ -5,7 +5,7 @@
  * form the original bytes show, so no local copy is kept.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Pointer cell of the shared record whose halfword at 0x0A the full-table arm
  * consumes two units of.
  * @source 0x80148210 @kind unknown
@@ -94,15 +94,15 @@ u8 func_8019601C(void);
  */
 void claimSlotPointerConsume(
     void) {
-  D_1F800044[0xb] = func_8019601C();
+  scratchpadWorkPointer[0xb] = func_8019601C();
 
-  if (D_1F800044[0xb] != 0xffu) {
-    D_80143FC8[(u32)D_1F800044[0xb] * 0x74u] = 1u;
-    D_80143FCD[(u32)D_1F800044[0xb] * 0x74u] = 0xa3u;
-    D_80143FCE[(u32)D_1F800044[0xb] * 0x74u] = 1u;
-    D_80143FCF[(u32)D_1F800044[0xb] * 0x74u] = 0u;
-    D_80143FD3[(u32)D_1F800044[0xb] * 0x74u] = 1u;
-    *(u32*)(D_80144014 + (u32)D_1F800044[0xb] * 0x74u) = (u32)D_1F800044;
+  if (scratchpadWorkPointer[0xb] != 0xffu) {
+    D_80143FC8[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
+    D_80143FCD[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 0xa3u;
+    D_80143FCE[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
+    D_80143FCF[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 0u;
+    D_80143FD3[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
+    *(u32*)(D_80144014 + (u32)scratchpadWorkPointer[0xb] * 0x74u) = (u32)scratchpadWorkPointer;
   } else {
     D_80148210[5] -= 2;
   }

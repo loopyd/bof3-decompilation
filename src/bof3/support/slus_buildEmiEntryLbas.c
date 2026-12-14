@@ -1,4 +1,4 @@
-#include "bof3/core/slus_internal.h"
+#include "bof3/core/slus_files.h"
 
 /* This authored helper derives entry LBAs from the base header LBA and TOC sizes. */
 void buildEmiEntryLbas(u32 base_lba, const EmiTocEntry* entries,

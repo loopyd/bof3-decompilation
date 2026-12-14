@@ -20,7 +20,7 @@ void emitRadialTranslucentQuads(void) {
   s32 zero;
   s32 i;
 
-  SPAD_REF(s32, 0) = (rand() & 7) + D_1F800044->color_0a * 3;
+  SPAD_REF(s32, 0) = (rand() & 7) + scratchpadWorkPointer->color_0a * 3;
 
   if (GetGraphType() == 1) {
     graph_value = 0xa5;
@@ -41,25 +41,25 @@ void emitRadialTranslucentQuads(void) {
     func_8017A97C(primitive);
     SetSemiTrans(primitive, 1);
 
-    *(u16*)(primitive + 8) = D_1F800044->screen_x_2e;
-    *(u16*)(primitive + 10) = D_1F800044->screen_y_30;
+    *(u16*)(primitive + 8) = scratchpadWorkPointer->screen_x_2e;
+    *(u16*)(primitive + 10) = scratchpadWorkPointer->screen_y_30;
 
     phase = i << 9;
-    *(u16*)(primitive + 16) = D_1F800044->screen_x_2e +
+    *(u16*)(primitive + 16) = scratchpadWorkPointer->screen_x_2e +
         ((func_801782FC(phase) * *radius) >> 12);
-    *(u16*)(primitive + 18) = D_1F800044->screen_y_30 +
+    *(u16*)(primitive + 18) = scratchpadWorkPointer->screen_y_30 +
         ((func_801783C8(phase) * *radius) >> 12);
 
     i++;
     phase = i << 9;
-    *(u16*)(primitive + 24) = D_1F800044->screen_x_2e +
+    *(u16*)(primitive + 24) = scratchpadWorkPointer->screen_x_2e +
         ((func_801782FC(phase) * *radius) >> 12);
-    *(u16*)(primitive + 26) = D_1F800044->screen_y_30 +
+    *(u16*)(primitive + 26) = scratchpadWorkPointer->screen_y_30 +
         ((func_801783C8(phase) * *radius) >> 12);
 
-    primitive[4] = D_1F800044->color_0a << 3;
-    primitive[5] = D_1F800044->color_0a << 3;
-    color = D_1F800044->color_0a;
+    primitive[4] = scratchpadWorkPointer->color_0a << 3;
+    primitive[5] = scratchpadWorkPointer->color_0a << 3;
+    color = scratchpadWorkPointer->color_0a;
     primitive[12] = 1;
     primitive[13] = 1;
     primitive[14] = 1;

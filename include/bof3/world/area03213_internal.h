@@ -55,7 +55,7 @@ extern u16 D_1F800034;
 /* @source 0x1F800036 @kind unknown */
 extern u16 D_1F800036;
 /* @source 0x1F800044 @kind unknown */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x80143FC8 @kind unknown */
 extern World00Area032Record D_80143FC8[];
 /* @source 0x801448EB @kind unknown */
@@ -80,9 +80,9 @@ extern u8 D_80146888[];
 /* @source 0x80146250 @kind unknown */
 extern u8* D_80146250;
 /* @source 0x801490A8 @kind unknown */
-extern u16 D_801490A8;
+extern u16 areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
-extern s8 D_801490C7;
+extern s8 areaMode;
 /* @source 0x801F3F6C @kind table — handler table selected by scratch cursor
  * byte 1 at 0x801F2C04; the adjacent table at 0x801F3F80 is the one byte 1
  * selects at 0x801F30A8. */
@@ -93,9 +93,9 @@ extern void (*scratchHandlerTable[])(void);
  * hands to func_801A4D54 while activating the two selected work records. */
 extern u8 D_801F3F8C[];
 /* @source 0x801F4900 @kind table */
-extern void (*D_801F4900[])(void);
+extern void (*cursorPaletteHandlers[])(void);
 /* @source 0x801F4908 @kind table */
-extern void (*D_801F4908[])(void);
+extern void (*cursorEffectHandlers[])(void);
 
 void func_80196070(void);
 

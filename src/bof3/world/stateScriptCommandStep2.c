@@ -28,7 +28,7 @@ extern u8* D_80148210;
  * the resource call, so the store goes through a fresh cell load.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared main-executable resource request: the first argument is the resource
  * id and the second one the mode or unit count it is requested with. Callers in
@@ -77,7 +77,7 @@ void stateScriptCommandStep(
   offset = *(u16*)(work + 0xA);
   cursor = script + offset;
   next = cursor[3];
-  func_8014D6DC(cursor[2], (*(u16*)(D_1F800044 + 0x58) - 2) & 0xFFFFu);
-  D_1F800044[0x2A] = next;
+  func_8014D6DC(cursor[2], (*(u16*)(scratchpadWorkPointer + 0x58) - 2) & 0xFFFFu);
+  scratchpadWorkPointer[0x2A] = next;
   *(u16*)(D_80148210 + 0xA) += 2;
 }

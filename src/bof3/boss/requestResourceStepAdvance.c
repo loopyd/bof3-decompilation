@@ -6,7 +6,7 @@
  * the original does after the resource request. Splat binds the address through
  * this target's generated undefined_syms_auto.txt, so no target-map row is added
  * here. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable resource request helper, reached through the generated
  * undefined_funcs_auto row this target already carries because its remaining asm
@@ -40,5 +40,5 @@ extern void func_8014D6B8(u32 flag);
  */
 void requestResourceStepAdvance(void) {
   func_8014D6B8(0);
-  D_1F800044[2]++;
+  scratchpadWorkPointer[2]++;
 }

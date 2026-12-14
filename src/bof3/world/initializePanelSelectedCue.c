@@ -18,27 +18,27 @@ void initializePanelSelectedCue(void) {
 
   applyMainLookupRecord(43);
 
-  geometryWork = (u8*)D_1F800044;
+  geometryWork = (u8*)scratchpadWorkPointer;
   *(volatile s16*)(geometryWork + 0x2Eu) = 390;
   geometryWork[0x24u] = 128u;
-  clearWork = (u8*)D_1F800044;
+  clearWork = (u8*)scratchpadWorkPointer;
   *(volatile s16*)(geometryWork + 0x30u) = 110;
   clearWork[0x48u] = 0u;
-  setupWork = (u8*)D_1F800044;
+  setupWork = (u8*)scratchpadWorkPointer;
   setupWork[0x29u] = 2u;
-  ((u8*)D_1F800044)[0x5Du] = 0u;
-  ((u8*)D_1F800044)[0x5Eu] = 0u;
-  ((u8*)D_1F800044)[0x5Fu] = 0u;
-  ((u8*)D_1F800044)[0x2Au] = 0u;
+  ((u8*)scratchpadWorkPointer)[0x5Du] = 0u;
+  ((u8*)scratchpadWorkPointer)[0x5Eu] = 0u;
+  ((u8*)scratchpadWorkPointer)[0x5Fu] = 0u;
+  ((u8*)scratchpadWorkPointer)[0x2Au] = 0u;
 
-  selectorWork = (u8*)D_1F800044;
+  selectorWork = (u8*)scratchpadWorkPointer;
   selectActiveWorkSequence(selectorWork[6u]);
 
-  cue = D_801E1DA0[((u8*)D_1F800044)[6u]];
+  cue = D_801E1DA0[((u8*)scratchpadWorkPointer)[6u]];
   if (cue != 0xFFFFu) {
     func_8015DF18(cue);
   }
 
-  dispatchWork = (u8*)D_1F800044;
+  dispatchWork = (u8*)scratchpadWorkPointer;
   dispatchWork[1u] = (u8)(dispatchWork[1u] + 1u);
 }

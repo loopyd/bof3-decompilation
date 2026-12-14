@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - textbin
-    - D_801D0C04
+    - fractionFormat
   - - 76
     - c
     - initializeRowCountsCursor

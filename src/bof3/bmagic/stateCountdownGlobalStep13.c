@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays
  * and bound by this target's own map row to 0x1F800044. This body reads the cell
@@ -47,6 +47,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void stateCountdownGlobalStep(void) {
     if ((g_battle_work[9] -= 4) == 0) {
         D_801EB4E0[0xB] -= 1;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

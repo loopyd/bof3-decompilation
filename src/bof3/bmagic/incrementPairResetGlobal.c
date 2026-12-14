@@ -19,7 +19,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Shared battle helper in main RAM. The generated undefined_funcs_auto.txt row
  * covers the address, and the still-asm row func_801EED40 of this target calls
  * it too, so no target-map row is needed. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EEF5C
  * @behavior Per-frame handler of the battle work object published at the
@@ -62,6 +62,6 @@ void incrementPairResetGlobal(void)
   slots[0x11][0x0A] -= 1;
   if (slots[0x11][0x0A] == 0) {
     D_801EB4E0[0x0B] = 0xFF;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

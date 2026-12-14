@@ -9,7 +9,7 @@ void func_8014D6B8(u32 resource);   /* @source 0x8014D6B8 */
  * 0x98-byte work record. */
 extern u8 *D_80146884; /* @source 0x80146884 @kind unknown */
 /* Scratchpad work-record pointer cell. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* @source 0x800C1A6C
  * @behavior Owner-zero battle entry of this overlay. Takes the record of owner
@@ -42,7 +42,7 @@ void publishOwnerRequestResource(void) {
   clearOwnerRecordFlag40(0);
   record = findOwnerRecord(0);
   D_80146884 = record;
-  D_1F800044 = record;
+  scratchpadWorkPointer = record;
   func_8014D6B8(1);
-  D_1F800044[0x2A] = 1;
+  scratchpadWorkPointer[0x2A] = 1;
 }

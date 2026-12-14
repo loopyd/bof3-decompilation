@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from harness.domain.psx import CACHED_SEGMENT, RAM_END
 from dataclasses import dataclass
 
 from harness.domain.mips import word_fields
@@ -123,7 +124,7 @@ def derive_byte_comparison_leaf(member, source) -> LeafFacts:
             and compare.rs == xor.rt
             and compare.rt == 2
             and compare.signed_immediate == 1
-            and 0x80000000 <= effective < 0x80200000
+            and CACHED_SEGMENT <= effective < RAM_END
         )
     if not supported:
         return LeafFacts(

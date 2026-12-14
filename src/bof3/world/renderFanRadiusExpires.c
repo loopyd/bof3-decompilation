@@ -11,10 +11,10 @@
  * Live audit: 32/32 instructions, 128 -> 128 bytes, exact on the first shape.
  */
 void renderFanRadiusExpires(void) {
-  renderGouraudFanTriangles(*(s16*)(D_1F800044 + 0x2e), *(s16*)(D_1F800044 + 0x30),
-                            D_1F800044[9], 0x80, 0);
-  D_1F800044[9]--;
-  if ((s8)D_1F800044[9] < 0) {
-    D_1F800044[1]++;
+  renderGouraudFanTriangles(*(s16*)(scratchpadWorkPointer + 0x2e), *(s16*)(scratchpadWorkPointer + 0x30),
+                            scratchpadWorkPointer[9], 0x80, 0);
+  scratchpadWorkPointer[9]--;
+  if ((s8)scratchpadWorkPointer[9] < 0) {
+    scratchpadWorkPointer[1]++;
   }
 }

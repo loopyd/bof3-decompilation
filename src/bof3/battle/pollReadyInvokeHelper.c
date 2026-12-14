@@ -11,6 +11,6 @@
 void pollReadyInvokeHelper(void) {
   checkLocalReadySequence();
   if (D_801EB4E0->unk_01 == 5) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

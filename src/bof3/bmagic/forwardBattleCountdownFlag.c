@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row g_battle_work, the name its other exact lifts use. The original takes the
@@ -32,7 +32,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           countdown 0x1E into work byte 0x9 at byte width, raises bit 0x4 of
  *           the shared battle global halfword 0x801462E8 (unsigned halfword
  *           load, ori, halfword store through $at) and then invokes the shared
- *           helper clearQueuedSlotBytes. It takes no arguments, returns nothing and
+ *           helper clearQueuedSlotState. It takes no arguments, returns nothing and
  *           writes no other state; the 0x18-byte frame only keeps $ra at 0x10
  *           across the two calls. The pointer cell is re-read after the first
  *           call rather than kept in a register, so the store after it observes
@@ -68,6 +68,6 @@ void forwardBattleCountdownFlag(void) {
     func_800A9820(D_80146384);
     g_battle_work[9] = 0x1E;
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

@@ -12,7 +12,7 @@ extern u8 stateRecordFlags[]; /* @source 0x801F01B0 @kind data */
  *           Records have stride 0x2C. The original re-materializes the pool
  *           address for the flags load and again for the store, and returns
  *           0xFF once all 128 records are occupied. Its only caller is
- *           func_801EED38 at 0x801EEE6C, which compares the returned byte
+ *           seedLinkedEffectPool at 0x801EEE6C, which compares the returned byte
  *           against 0xFF and then steps the reserved record by index * 0x2C to
  *           clear its bytes at offsets 0x01 and 0x02, store the scratchpad
  *           work pointer at 0x28 and seed the byte at 0x03 with rand() & 3, so

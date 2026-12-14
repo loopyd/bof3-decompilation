@@ -44,7 +44,7 @@ typedef struct World03Area13413ScreenPoint {
  *           The record is reached through the scratchpad pointer cell
  *           0x1F800044 by the byte-1 handler entries 1 and 2 of the table based
  *           at 0x801F5828,
- *           advanceWorkWord1C
+ *           advanceRibbonSweep
  *           and retreatSweepResetWorkarea,
  *           which own the step word at +0x24 and the phase halfword at +0x20
  *           this body reads and both call it with no argument register set.

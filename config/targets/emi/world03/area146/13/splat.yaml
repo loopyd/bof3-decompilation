@@ -42,7 +42,7 @@ segments:
     - '@behavior: Entry 2 of the three-entry handler run at 0x801F3AB0, which the overlay names through the pointer word at 0x801F3AF8: clears bit 0 of the flags byte at 0x12C of the record published at 0x80146250, then stores the shared main-executable byte 0x8014933E into byte 0x29 of the work record reached through the scratchpad pointer cell 0x1F800044. It takes no arguments, returns nothing, calls nothing and reserves no frame.'
   - - 156
     - asm
-    - func_801F2C9C
+    - checkFlag51Bounds
   - - 336
     - c
     - setupFrontendState2C

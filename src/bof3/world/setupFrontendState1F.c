@@ -23,7 +23,7 @@ void func_8015C088(void);
  * initArea093State and initArea07714State, which all call func_8015C088 and
  * then write the same pair of shared mode bytes at 0x801448EB/0x801448EC;
  * they differ only in the stored tuple (0x2C/0/0xF, 0x2C/0/9, 0x2C/0). This
- * one writes 0x1F/0xA, matching the preceding gate variant func_801F4108,
+ * one writes 0x1F/0xA, matching the preceding gate variant requestStateInStrip,
  * which writes 0x1F/0 on its success path.
  * @status exact
  * @match 100.00

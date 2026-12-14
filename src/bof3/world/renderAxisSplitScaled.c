@@ -19,7 +19,7 @@ extern SVECTOR D_1F800014[];
 /* Scratchpad work-record pointer cell this overlay publishes and every record
  * handler of the target reads. */
 /* @source 0x1F800044 @kind bss */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Shared primitive cursor of the main executable. */
 /* @source 0x8014598C @kind bss */
 extern u8* g_PrimCursor;
@@ -101,12 +101,12 @@ void renderAxisSplitScaled(
   long depth;
   long flag;
 
-  if (FIELD_REF(u8, D_1F800044, 0x08) != 0) {
-    axis = FIELD_REF(s16, D_1F800044, 0x3A);
+  if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) != 0) {
+    axis = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
     SPAD_REF(s16, 0x16u) = SPAD_REF(s16, 0x1eu) = SPAD_REF(s16, 0x26u) =
         SPAD_REF(s16, 0x2eu) = ((axis - 0x80) << 7) | 0x40;
   } else {
-    axis = FIELD_REF(s16, D_1F800044, 0x36);
+    axis = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
     SPAD_REF(s16, 0x14u) = SPAD_REF(s16, 0x1cu) = SPAD_REF(s16, 0x24u) =
         SPAD_REF(s16, 0x2cu) = ((axis - 0x80) << 7) | 0x40;
   }
@@ -125,52 +125,52 @@ void renderAxisSplitScaled(
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    if (FIELD_REF(u8, D_1F800044, 0x08) != 0) {
+    if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) != 0) {
       {
         s32 axis;
-        axis = FIELD_REF(s16, D_1F800044, 0x36);
+        axis = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
         v[0].vx = v[2].vx =
             ((axis - 0x7F) << 7) +
-            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, D_1F800044, 0x30) + 0x40);
+            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, scratchpadWorkPointer, 0x30) + 0x40);
       }
       {
         s32 axis;
-        axis = FIELD_REF(s16, D_1F800044, 0x36);
+        axis = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
         v[1].vx = v[3].vx =
             ((axis - 0x80) << 7) +
-            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, D_1F800044, 0x30) - 0x40);
+            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, scratchpadWorkPointer, 0x30) - 0x40);
       }
     } else {
       {
         s32 axis;
-        axis = FIELD_REF(s16, D_1F800044, 0x3A);
+        axis = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
         vy[0] = vy[8] =
             ((axis - 0x7F) << 7) +
-            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, D_1F800044, 0x30) + 0x40);
+            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, scratchpadWorkPointer, 0x30) + 0x40);
       }
       {
         s32 axis;
-        axis = FIELD_REF(s16, D_1F800044, 0x3A);
+        axis = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
         vy[4] = vy[0xC] =
             ((axis - 0x80) << 7) +
-            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, D_1F800044, 0x30) - 0x40);
+            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, scratchpadWorkPointer, 0x30) - 0x40);
       }
     }
     x = v[0].vx;
     y = v[0].vy;
     v[0].vz = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
-              FIELD_REF(u16, D_1F800044, 0x3E) - 0x180;
+              FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - 0x180;
     v[2].vz = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
-              FIELD_REF(u16, D_1F800044, 0x3E);
+              FIELD_REF(u16, scratchpadWorkPointer, 0x3E);
     x = v[1].vx;
     y = v[1].vy;
     v[1].vz = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
-              FIELD_REF(u16, D_1F800044, 0x3E) - 0x180;
+              FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - 0x180;
     v[3].vz = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
-              FIELD_REF(u16, D_1F800044, 0x3E);
+              FIELD_REF(u16, scratchpadWorkPointer, 0x3E);
     RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
-    func_80155560((FIELD_REF(u8, D_1F800044, 0x08) << 21) |
+    func_80155560((FIELD_REF(u8, scratchpadWorkPointer, 0x08) << 21) |
                       (0x25510000 | (0x127 - i)),
                   (void*)prim, 1);
     appendRenderPrim(6, 0x28);

@@ -45,8 +45,8 @@ void drawSlotBattleOutcome(void) {
   state = D_801455CA[*slot * 8];
   if (state == 3) {
     func_80150224(0x52);
-    activeRecordBytes[*slot].progress_anchor = D_8014502C;
-    activeRecordBytes[*slot].record_state = 0;
+    fairyRecords[*slot].progress_anchor = D_8014502C;
+    fairyRecords[*slot].record_state = 0;
     currentTask->label_id = 0x51;
   } else if (state == 2) {
     value = rand() & 0x7F;
@@ -85,8 +85,8 @@ void drawSlotBattleOutcome(void) {
       D_801490E4[0] = 0;
       func_80150224(0x4F);
       fresh = &fairySlotIndex;
-      activeRecordBytes[*fresh].progress_anchor = D_8014502C;
-      activeRecordBytes[*fresh].record_state = 0;
+      fairyRecords[*fresh].progress_anchor = D_8014502C;
+      fairyRecords[*fresh].record_state = 0;
       currentTask->label_id = 0x51;
     }
   }

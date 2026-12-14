@@ -27,10 +27,10 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - selectStatusByMode
   - - 84
     - asm
-    - func_801F2C54
+    - clearMapSquare
   - - 172
     - c
     - advanceCounterUnlessMode
@@ -41,7 +41,7 @@ segments:
     - func_801F2CEC
   - - 392
     - asm
-    - func_801F2D88
+    - publishVerticalDistance
   - - 536
     - c
     - rotateFacingDirection

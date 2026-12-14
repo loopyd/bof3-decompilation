@@ -26,7 +26,7 @@ support_sources = [
     "src/bof3/bmagic/stateCountdownAdvance5.c",
     "src/bof3/bmagic/callSharedRoutine18.c",
     "src/bof3/bmagic/magic11103DispatchTables.c",
-    "src/bof3/bmagic/setWorkByte29Increment.c",
+    "src/bof3/bmagic/setConstantAndAdvance.c",
     "src/bof3/support/emi_bmagic_magic111_03_symbols.c",
     "src/bof3/support/magic111_03_psyq.c",
 ]

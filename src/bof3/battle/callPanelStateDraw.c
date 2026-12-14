@@ -18,8 +18,8 @@ void func_800B3324(u8 index, u16 x, u16 y, u32 field_20, u8 flags,
 void callPanelStateDraw(void) {
     PanelTask *panel;
 
-    D_800B6E40[panelTaskRoot->state]();
-    panel = panelTaskRoot;
+    D_800B6E40[battlePanelRoot->state]();
+    panel = battlePanelRoot;
     func_800B3324(D_80181B10[D_80144F5D[FIELD_REF(u8, panel, 0x0C)]],
                   panel->x, panel->field_06, FIELD_REF(u32, panel, 0x20),
                   FIELD_REF(u8, panel, 0x0D), panel);

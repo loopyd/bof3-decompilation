@@ -8,7 +8,7 @@
  * nothing at the address, and the `D_` spelling auto-binds.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Reset routine of this target at 0x801F35B8, still on its asm row. It stores
  * 0x250000 into work record word +0x34, 0x748000 into word +0x38 and the
@@ -51,9 +51,9 @@ void step0ResetEffectRefill(
   u8* stage;
 
   stateClearRecordSlots();
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[6] = 0;
-  stage = D_1F800044;
+  stage = scratchpadWorkPointer;
   *(u16*)(work + 0x32) = 0x78;
   stage[1]++;
   func_8015DF18(0x201);

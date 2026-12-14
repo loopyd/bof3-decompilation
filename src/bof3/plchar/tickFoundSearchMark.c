@@ -79,7 +79,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
  * coordinates are its whole argument list, and this body tests only the low byte
  * of its answer.
  */
-u8 func_801CF940(s16 col, s16 row);
+u8 claimMapCodesCue(s16 col, s16 row);
 
 /* @source 0x801CF4E0
  * @behavior Work byte 3 equal to 1 step of this overlay's handler run. The body
@@ -107,7 +107,7 @@ u8 func_801CF940(s16 col, s16 row);
  *           0x801468FC plus the found slot scaled by the 0x98-byte work record
  *           stride and queue the same literal cue 0x10B. It then claims a
  *           front-end row at the projected point through this payload's own map
- *           cell claim func_801CF940, passing the high half of each projected
+ *           cell claim claimMapCodesCue, passing the high half of each projected
  *           word: when that claim answers zero and the first word has a nonzero
  *           low half it retries one unit further on that axis, and when the retry
  *           also answers zero and the second word has a nonzero low half it
@@ -196,13 +196,13 @@ void tickFoundSearchMark(
         }
         cx = x >> 16;
         cy = y >> 16;
-        claimed = func_801CF940(cx, cy);
+        claimed = claimMapCodesCue(cx, cy);
         if (claimed == 0) {
           if ((x & 0xFFFF) != 0) {
-            claimed = func_801CF940(cx + 1, cy);
+            claimed = claimMapCodesCue(cx + 1, cy);
           }
           if (claimed == 0 && (y & 0xFFFF) != 0) {
-            func_801CF940(cx, cy + 1);
+            claimMapCodesCue(cx, cy + 1);
           }
         }
       }

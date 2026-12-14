@@ -16,7 +16,7 @@ sources = [
     "src/bof3/bmagic/stateRangeRearmAdvance.c",
     "src/bof3/bmagic/renderWorkObjectMatrix5.c",
     "src/bof3/bmagic/stateCountdownAdvance3.c",
-    "src/bof3/bmagic/func_801F00A0.c",
+    "src/bof3/bmagic/advanceOnLinkedState.c",
     "src/bof3/bmagic/stateSubstepRampAdvance3.c",
     "src/bof3/bmagic/stateCountdownExpireFlag.c",
     "src/bof3/bmagic/stateSeedCountdownAdvance4.c",

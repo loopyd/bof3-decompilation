@@ -62,7 +62,7 @@ class TestLoadObjectFlags:
     def test_semantic_destination_key_preserves_relocated_profile(self) -> None:
         root = Path(__file__).resolve().parents[4]
         result = load_object_flags(root)
-        assert result["bof3_ui_preDispatchGate_game01_801D104C_c"] == [
+        assert result["bof3_ui_preDispatchGate_c"] == [
             "-O2",
             "-fno-rerun-cse-after-loop",
         ]

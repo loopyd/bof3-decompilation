@@ -16,11 +16,11 @@ void spawnEntryWorkLink(void) {
   u8 index;
 
   index = func_8019601C();
-  D_1F800044[0xB] = index;
-  if (D_1F800044[0xB] != 0xFF) {
-    D_80143FC8[D_1F800044[0xB]].flags_00 = 1;
-    D_80143FC8[D_1F800044[0xB]].unk_05 = 0x4F;
-    D_80143FC8[D_1F800044[0xB]].unk_0B =
+  scratchpadWorkPointer[0xB] = index;
+  if (scratchpadWorkPointer[0xB] != 0xFF) {
+    D_80143FC8[scratchpadWorkPointer[0xB]].flags_00 = 1;
+    D_80143FC8[scratchpadWorkPointer[0xB]].unk_05 = 0x4F;
+    D_80143FC8[scratchpadWorkPointer[0xB]].unk_0B =
         (u8)((World00Area032WorkRecord*)D_80146884 -
              (World00Area032WorkRecord*)D_80146888);
   }

@@ -11,18 +11,18 @@
  */
 void stateWorkStepsSelect(void) {
   u8* dispatchWork;
-  u8* invokeHelper;
+  u8* resetWork;
 
   stateCursorsNonzeroIndices();
-  invokeHelper = D_1F800044;
+  resetWork = scratchpadWorkPointer;
   D_801E3208 = 0xFF;
-  *(u32*)(invokeHelper + 0x0C) = 0;
-  *(u32*)(invokeHelper + 0x10) = 0;
-  *(u32*)(invokeHelper + 0x14) = 0;
-  *(u32*)(invokeHelper + 0x18) = 0;
-  *(u32*)(invokeHelper + 0x1C) = 0;
-  *(u32*)(invokeHelper + 0x20) = 0;
-  invokeHelper[9] = 0;
+  *(u32*)(resetWork + 0x0C) = 0;
+  *(u32*)(resetWork + 0x10) = 0;
+  *(u32*)(resetWork + 0x14) = 0;
+  *(u32*)(resetWork + 0x18) = 0;
+  *(u32*)(resetWork + 0x1C) = 0;
+  *(u32*)(resetWork + 0x20) = 0;
+  resetWork[9] = 0;
   if (D_80145026 == 0 || D_80145028 == 0) {
     stateRequestedSelectedModes(6);
   } else {

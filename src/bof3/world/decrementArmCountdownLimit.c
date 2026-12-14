@@ -14,12 +14,12 @@ void decrementArmCountdownLimit(void) {
   u8* handlerWork;
   s32 halfwordValue;
 
-  cursor = (u8*)D_1F800044;
+  cursor = (u8*)scratchpadWorkPointer;
   halfwordValue = *(volatile u16*)(cursor + 0x2Eu) - 30;
   *(volatile s16*)(cursor + 0x2Eu) = (s16)halfwordValue;
   if ((s16)halfwordValue < 161) {
     cursor[9u] = 30u;
-    handlerWork = (u8*)D_1F800044;
+    handlerWork = (u8*)scratchpadWorkPointer;
     *(volatile s16*)(cursor + 0x2Eu) = 160;
     handlerWork[1u] = (u8)(handlerWork[1u] + 1u);
   }

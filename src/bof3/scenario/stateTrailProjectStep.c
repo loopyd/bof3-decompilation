@@ -18,10 +18,10 @@
  * @match 100.00
  * @residual none
  * Live audit: 69/69 instructions, 276 -> 276 bytes. The four leading accesses
- * spell the published pointer cell D_1F800044 directly, and the halfword store
+ * spell the published pointer cell scratchpadWorkPointer directly, and the halfword store
  * at offset 0x3E does not invalidate that cell, so one `lui/lw` pair is emitted
  * and reused for all four accesses exactly as the original does; binding the
- * same block to a local (`u8* work = D_1F800044;`) gave the pointer $a0 and the
+ * same block to a local (`u8* work = scratchpadWorkPointer;`) gave the pointer $a0 and the
  * cursor-x load $v1 instead (61/69, first=+0x0000). The byte stores in the fade
  * arm do invalidate the cell, so those keep a fresh load per statement.
  */
@@ -31,20 +31,20 @@ void stateTrailProjectStep(void) {
   s8     fade;
 
   sxy = (long*)&D_1F800034;
-  *(u16*)(D_1F800044 + 0x3E) += 0x20;
-  point.vx = *(s32*)(D_1F800044 + 0x34);
-  point.vy = *(s32*)(D_1F800044 + 0x38);
-  point.vz = *(s32*)(D_1F800044 + 0x3C);
+  *(u16*)(scratchpadWorkPointer + 0x3E) += 0x20;
+  point.vx = *(s32*)(scratchpadWorkPointer + 0x34);
+  point.vy = *(s32*)(scratchpadWorkPointer + 0x38);
+  point.vz = *(s32*)(scratchpadWorkPointer + 0x3C);
   func_801AFF04(&point, sxy);
-  *(u16*)(D_1F800044 + 0x2E) = *(u16*)sxy;
-  *(u16*)(D_1F800044 + 0x30) = D_1F800036;
-  fade = *(s8*)(D_1F800044 + 0x5D);
+  *(u16*)(scratchpadWorkPointer + 0x2E) = *(u16*)sxy;
+  *(u16*)(scratchpadWorkPointer + 0x30) = D_1F800036;
+  fade = *(s8*)(scratchpadWorkPointer + 0x5D);
   if (fade != 0) {
-    *(s8*)(D_1F800044 + 0x5D) = fade - 4;
-    *(u8*)(D_1F800044 + 0x5F) -= 4;
-    *(u8*)(D_1F800044 + 0x5E) -= 4;
-    if ((D_1F800044[9] & 7) == 0) {
-      D_1F800044[6]++;
+    *(s8*)(scratchpadWorkPointer + 0x5D) = fade - 4;
+    *(u8*)(scratchpadWorkPointer + 0x5F) -= 4;
+    *(u8*)(scratchpadWorkPointer + 0x5E) -= 4;
+    if ((scratchpadWorkPointer[9] & 7) == 0) {
+      scratchpadWorkPointer[6]++;
     }
     emitObjectTexturedQuad();
   } else {

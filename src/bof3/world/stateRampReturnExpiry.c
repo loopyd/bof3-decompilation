@@ -16,7 +16,7 @@ void renderPassTexturedSpread(
  * per access.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x801F3DF0
  * @behavior Step 5 of the work-byte-2 handler run this overlay dispatches
@@ -43,22 +43,22 @@ void stateRampReturnExpiry(
     void) {
   u8* work;
   u8* readWork;
-  u8* invokeHelper;
+  u8* nextStepWork;
   s32 magnitude;
   s32 ramp;
   u8 step;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[9]++;
-  readWork = D_1F800044;
+  readWork = scratchpadWorkPointer;
   step = readWork[9];
   magnitude = 8 - step;
   magnitude = __builtin_abs(magnitude);
   ramp = 8 - magnitude;
   if (step >= 0x10) {
     readWork[9] = 0;
-    invokeHelper = D_1F800044;
-    invokeHelper[2] = 2;
+    nextStepWork = scratchpadWorkPointer;
+    nextStepWork[2] = 2;
   }
   renderPassTexturedSpread(
       0x80, 0x40, 1, -ramp << 4);

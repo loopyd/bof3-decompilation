@@ -9,7 +9,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * byte-indexed dispatcher callIndexedHandler32 reads
  * starts 0x24 bytes earlier, so this base is that run's word 9, and the payload
  * ends at 0x800C21C8 with these three words. The last two are the words the
- * reviewed Splat layout labels T_800C21C0, so only the indexed word is named
+ * reviewed Splat layout labels workStepHandlerTail, so only the indexed word is named
  * here.
  */
 extern void (*D_800C21BC[])(void); /* @source 0x800C21BC @kind data */

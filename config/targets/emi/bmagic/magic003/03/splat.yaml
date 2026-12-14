@@ -78,7 +78,7 @@ segments:
     - statePublishFlagClear
   - - 1740
     - c
-    - dispatchWorkByte1Local
+    - dispatchLocalHandlers
   - - 1828
     - asm
     - dispatchStepTable
@@ -111,7 +111,7 @@ segments:
     # @behavior Decrement work byte 9, seed motion triplet, set flag 0x20, submit indexed effect and advance byte 2.
   - - 3352
     - c
-    - stepWordTripletHelper
+    - stepAccumulatedTriplet
     # @source 0x801EF918
     # @behavior Step work word triplet and word 0x14, invoke helper, and advance byte 2 at word 0x44.
   - - 3500

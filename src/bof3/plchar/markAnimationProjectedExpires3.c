@@ -49,7 +49,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
  * when a record was claimed and zero otherwise. It is a boundary of its own, so
  * its name stays address-anchored here and this body only calls it.
  */
-u8 func_801CEE6C(s16 x, s16 y);
+u8 claimSizeItemRecord(s16 x, s16 y);
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it on both paths and discards the returned byte. */
@@ -109,5 +109,5 @@ PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     markAnimationProjectedExpires3,
     D_1F800044, D_80181B94, D_80181B98, D_801468FC,
     func_801BDE14,
-    func_801CEE6C,
+    claimSizeItemRecord,
     func_8014DAEC)

@@ -11,8 +11,8 @@ void retreatStateGateClear(void) {
   volatile u8* counter;
   u8 value;
 
-  if (D_80143C40 == 0) {
-    counter = &BATTLE_GLOBAL_BYTE_62E2;
+  if (frontModeGate == 0) {
+    counter = &battleDispatchStep;
     value = *counter;
     D_8014832E = 0;
     *counter = value - 1;

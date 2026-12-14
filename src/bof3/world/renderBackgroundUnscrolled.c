@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F2E80(s32 arg0);
+void renderScrolledBackgroundTiled(s32 arg0);
 /* @source 0x801F2CC0
  * @behavior Thin overlay wrapper: calls the helper at 0x801F2E80 with argument zero.
  * @status exact
@@ -8,5 +8,5 @@ void func_801F2E80(s32 arg0);
  * @residual none
  */
 void renderBackgroundUnscrolled(void) {
-  func_801F2E80(0);
+  renderScrolledBackgroundTiled(0);
 }

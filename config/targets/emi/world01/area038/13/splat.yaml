@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - clearMapColumn
   - - 76
     - c
     - queueElementBlockSize
@@ -35,11 +35,11 @@ segments:
     - '@behavior: queues three shared world-marker elements through the shared queue func_801A4BC0 at (0xC, 0x1E), (0xC, 0x1C) and (0xC, 0x1D) with size 0xC0; takes no arguments and returns nothing, and its 0x18-byte frame only keeps $ra across the calls.'
   - - 148
     - asm
-    - func_801F2C94
+    - seedGatedSlot1Record
   - - 608
     - c
-    - statePublishSeedKind3
-    - '@source: src/bof3/world/statePublishSeedKind3.c'
+    - seedSelectedRecord
+    - '@source: src/bof3/world/seedSelectedRecord2.c'
     - '@behavior: while the shared selector byte 0x80144F5C reads zero, publishes work base 0x80146110 as the scratchpad cursor at 0x1F800044 and seeds front-end record kind 3 for the index the allocator returns in work byte 0x0B, with word +0x10 from the byte table 0x801F302C and halfwords +0x2E/+0x30 copied from that work base.'
   - - 1068
     - textbin

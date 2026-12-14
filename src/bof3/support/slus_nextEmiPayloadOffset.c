@@ -1,4 +1,4 @@
-#include "bof3/core/slus_internal.h"
+#include "bof3/core/slus_files.h"
 
 /* This authored helper advances a payload offset by a sector-aligned size. */
 u32 nextEmiPayloadOffset(u32 current_offset, u32 current_size) {

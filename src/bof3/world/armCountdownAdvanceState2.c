@@ -7,7 +7,7 @@
  *           the state byte at +0x01 of the work record published through the
  *           scratchpad pointer cell 0x1F800044: stores 0xB4 (180) into that
  *           record's byte at +0x09, then stores 1 into the state byte at +0x01,
- *           the index of the handler func_801F2C6C in the same table, so the
+ *           the index of the handler selectSequence111Step in the same table, so the
  *           next dispatch enters it. The pointer cell is re-read with its own
  *           `lui`/`lw` pair for the second store, which fills the `jr $ra`
  *           delay slot. Takes no arguments, returns nothing and uses no frame.

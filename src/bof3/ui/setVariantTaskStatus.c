@@ -14,6 +14,6 @@ void setVariantTaskStatus(u8 task_index, u8 record_kind_index) {
   ptr[6] = 1;
 
   offset = (task_index & 0xFF) * 76;
-  FIELD_REF(u16, taskLabelWords, offset * 2) =
+  FIELD_REF(u16, taskLabelCodes, offset * 2) =
       (u16)(variantRotation[record_kind_index & 0xFF] - 0x3FFB);
 }

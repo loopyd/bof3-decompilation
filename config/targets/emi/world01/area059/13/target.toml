@@ -17,6 +17,7 @@ sources = [
     "src/bof3/world/stateClearFieldSubmit2.c",
 ]
 support_sources = [
+    "src/bof3/support/world01_area059_13_symbols.c",
     "src/bof3/support/area059_13_psyq.c",
     "src/bof3/world/area05913DispatchTables.c",
     "src/bof3/world/setHandlerIndex5Gate9.c",

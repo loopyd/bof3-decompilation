@@ -28,7 +28,7 @@ segments:
   - - 152
     - c
     - callWorkStepTable
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
   - - 220
     - rodata
     - T_801D0CDC
@@ -82,7 +82,7 @@ segments:
   - - 3856
     - c
     - callWorkStepTable3
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
   - - 3924
     - c
     - initializePanelStepState
@@ -110,7 +110,7 @@ segments:
   - - 5320
     - c
     - dispatchCursorModeTable
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
   - - 5388
     - c
     - initializeModePanelStep
@@ -135,7 +135,7 @@ segments:
   - - 7544
     - c
     - callWorkStepTable4
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
   - - 7612
     - c
     - initializeParametersAdvanceHandler
@@ -147,7 +147,7 @@ segments:
   - - 8176
     - c
     - callWorkStepTable5
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
   - - 8244
     - c
     - renderMirroredCellQuad
@@ -170,7 +170,7 @@ segments:
   - - 10072
     - c
     - dispatchTable1d8c
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
   - - 10140
     - c
     - initializePanelSelectedCue
@@ -248,7 +248,7 @@ segments:
   - - 13984
     - c
     - callWorkStepTable6
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
   - - 14052
     - c
     - initializeMotionCountdownHandler
@@ -512,7 +512,7 @@ segments:
   - - 36628
     - c
     - callWorkStepTable13
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
     - '@behavior: dispatches the byte at offset 2 of the scratch work-record cursor (0x1F800044) through the local handler table at 0x801E21E0.'
   - - 36696
     - c
@@ -603,7 +603,7 @@ segments:
     - c
     - statePadConfirmCancel
     - '@source: src/bof3/world/statePadConfirmCancel.c'
-    - '@behavior: AREA030 work-record pad decision step, the index-1 handler of the record step table at 0x801E2248: when the shared pad state D_80145AA8 shares a bit with the mask D_80145AC2 it clears the shared word D_801440C8, plays sound cue 0x200 through func_8015DF18, disables the selected-record cue bytes D_801E31FC and D_801E31F8 with 0xFF, requests resource 2 through func_8014D8D4, then restarts the work record published at the scratchpad cursor 0x1F800044 with the position word 0x410000 at offset 0x38, a cleared slide count byte 9 and step byte 3 set to 2; otherwise, when the pad state shares a bit with the second mask D_80145AC4 and the shared mode byte modeByte is clear, it clears the shared counter D_801440B1, stores 1 in the record state byte 2 and returns the record to step 0. The shared helper func_8014D978 runs last on every path.'
+    - '@behavior: AREA030 work-record pad decision step, the index-1 handler of the record step table at 0x801E2248: when the shared pad state D_80145AA8 shares a bit with the mask D_80145AC2 it clears the shared word D_801440C8, plays sound cue 0x200 through func_8015DF18, disables the selected-record cue bytes D_801E31FC and D_801E31F8 with 0xFF, requests resource 2 through func_8014D8D4, then restarts the work record published at the scratchpad cursor 0x1F800044 with the position word 0x410000 at offset 0x38, a cleared slide count byte 9 and step byte 3 set to 2; otherwise, when the pad state shares a bit with the second mask D_80145AC4 and the shared mode byte selectionMode is clear, it clears the shared counter D_801440B1, stores 1 in the record state byte 2 and returns the record to step 0. The shared helper func_8014D978 runs last on every path.'
   - - 39700
     - c
     - stateAdvanceEntryState
@@ -623,12 +623,12 @@ segments:
     - c
     - stateCountersTextCounts
     - '@source: src/bof3/world/stateCountersTextCounts.c'
-    - '@behavior: AREA030 mode-entry step: stores 1 in the shared state byte D_8014419E, increments the shared step counter byte D_8014403E, advances the shared selection counter D_80144199_BYTE, stores 1 in byte 6 of the work record published at the scratchpad cursor 0x1F800044, clears the four D_801E31E0 slot character counters, clears record byte 0x07 and (before the func_8014D8D4(3) call) record byte 0x0B, then increments record byte 3.'
+    - '@behavior: AREA030 mode-entry step: stores 1 in the shared state byte D_8014419E, increments the shared step counter byte D_8014403E, advances the shared selection counter selectionCount, stores 1 in byte 6 of the work record published at the scratchpad cursor 0x1F800044, clears the four D_801E31E0 slot character counters, clears record byte 0x07 and (before the func_8014D8D4(3) call) record byte 0x0B, then increments record byte 3.'
   - - 40412
     - c
     - stepPadClampChannels
     - '@source: src/bof3/world/stepPadClampChannels.c'
-    - '@behavior: AREA030 front-end entry-record motion step, handler index 1 of the 0x801E2258 table dispatched through work-record byte 3. It first retires the scratch record byte 6 through stateRequestedSelectedModes(1) once the shared selection gate D_80144199 holds 3; while the pad state D_80145AA8 carries Up and that gate is 0 it queues cue 0x203, advances scratch record byte 3, clears D_801440B1 and D_80143FC9 and stores 7 in modeByte; while the shared word D_80144000 exceeds 0x3E7FFF it queues the same cue, clears those two bytes, stores 1 in scratch record byte 2 and clears byte 3. Otherwise, once the map height sampled at the shared coordinates D_80143FFC/D_80144000 reaches the signed halfword D_80144006 and both the selected entry byte 0x11 and the frame-counter nibble of D_80143E6C pass their random gate, it clears the entry record words 0x0C/0x10/0x14, lifts D_8014930C to D_80144000 when that word trails it, stores 0x10 in D_8014932E, sets scratch record byte 2 to 5 and clears byte 3; a failed random gate instead republishes the map height sampled at the record coordinates into record halfword 0x3E. It then runs the hold-marker step stateMarkerPadFlags, the message step stateTextCompletedLimit and publishes the selected value D_801E31F8 into D_801E31FC; while entry record byte 0x0B is clear it applies the pad direction to the record motion triple 0x0C/0x10/0x14 and the selected value D_801E31F8 - Square (0x8000) with the third word from selected entry word 8 and request 6, Circle (0x2000) with the same word and request 5, Down (0x40) with the selection state 2/1 and request 4/3 split by scratch byte 0 and the third word from selected entry word 8/4, and no direction at all with request 4/3 split the same way - passing that request to func_8014D8D4. Finally it plays the selection cue audioCueChangedValue, publishes record word 0x38 into D_8014930C, derives D_8014932E from record word 0x10 (>> 8, or 0x10 when clear), clamps D_8014930C into 0x150000..0x3C0000, stops record word 0x0C at the 0x80000/0x11FFFF x walls and runs func_8014D978 while record word 0x10 stays positive.'
+    - '@behavior: AREA030 front-end entry-record motion step, handler index 1 of the 0x801E2258 table dispatched through work-record byte 3. It first retires the scratch record byte 6 through stateRequestedSelectedModes(1) once the shared selection gate D_80144199 holds 3; while the pad state D_80145AA8 carries Up and that gate is 0 it queues cue 0x203, advances scratch record byte 3, clears D_801440B1 and D_80143FC9 and stores 7 in selectionMode; while the shared word D_80144000 exceeds 0x3E7FFF it queues the same cue, clears those two bytes, stores 1 in scratch record byte 2 and clears byte 3. Otherwise, once the map height sampled at the shared coordinates D_80143FFC/D_80144000 reaches the signed halfword D_80144006 and both the selected entry byte 0x11 and the frame-counter nibble of D_80143E6C pass their random gate, it clears the entry record words 0x0C/0x10/0x14, lifts D_8014930C to D_80144000 when that word trails it, stores 0x10 in D_8014932E, sets scratch record byte 2 to 5 and clears byte 3; a failed random gate instead republishes the map height sampled at the record coordinates into record halfword 0x3E. It then runs the hold-marker step stateMarkerPadFlags, the message step stateTextCompletedLimit and publishes the selected value D_801E31F8 into D_801E31FC; while entry record byte 0x0B is clear it applies the pad direction to the record motion triple 0x0C/0x10/0x14 and the selected value D_801E31F8 - Square (0x8000) with the third word from selected entry word 8 and request 6, Circle (0x2000) with the same word and request 5, Down (0x40) with the selection state 2/1 and request 4/3 split by scratch byte 0 and the third word from selected entry word 8/4, and no direction at all with request 4/3 split the same way - passing that request to func_8014D8D4. Finally it plays the selection cue audioCueChangedValue, publishes record word 0x38 into D_8014930C, derives D_8014932E from record word 0x10 (>> 8, or 0x10 when clear), clamps D_8014930C into 0x150000..0x3C0000, stops record word 0x0C at the 0x80000/0x11FFFF x walls and runs func_8014D978 while record word 0x10 stays positive.'
   - - 41532
     - c
     - stateSharedValuesGate
@@ -651,9 +651,9 @@ segments:
     - '@behavior: Advance the shared selection counters, clear D_801440B1 and publish the selected record''s y word to D_8014930C. Call func_8015D4F8(0, 0, 100, 8), select shared mode 7 and advance work byte 3.'
   - - 41916
     - c
-    - requestTwoThreeSequence
-    - '@source: src/bof3/world/requestTwoThreeSequence.c'
-    - '@behavior: When D_80144199_BYTE is 3, call func_8015D404(0, 0) and func_80161C20(0x29, 100, 8), request state 2, advance D_8014420D, clear work byte 9 and advance work byte 3. Always call the pair-sequence step func_8014D978 afterwards.'
+    - advanceSelectionSequence
+    - '@source: src/bof3/world/advanceSelectionSequence.c'
+    - '@behavior: When selectionCount is 3, call func_8015D404(0, 0) and func_80161C20(0x29, 100, 8), request state 2, advance D_8014420D, clear work byte 9 and advance work byte 3. Always call the pair-sequence step func_8014D978 afterwards.'
   - - 42060
     - c
     - selectRecordValueSlot
@@ -741,9 +741,9 @@ segments:
     - '@behavior: Attempts to consume one unit of the entry ID in byte 0x80145026 through func_801665A0(3, entry ID, 1, 0). A zero low-byte result clears bytes 0x80145026 and 0x80145027. Always runs confirmSelectionStep afterward.'
   - - 47380
     - c
-    - requestThreeIsThree
-    - '@source: src/bof3/world/requestThreeIsThree.c'
-    - '@behavior: AREA030 mode-3 handler: when the shared selection gate byte D_80144199_BYTE holds 3, requests state 3 from stateRequestedSelectedModes and advances byte 3 of the scratch work-record cursor at 0x1F800044, then always calls the shared helper func_8014D978.'
+    - requestState3Selection
+    - '@source: src/bof3/world/requestState3Selection.c'
+    - '@behavior: AREA030 mode-3 handler: when the shared selection gate byte selectionCount holds 3, requests state 3 from stateRequestedSelectedModes and advances byte 3 of the scratch work-record cursor at 0x1F800044, then always calls the shared helper func_8014D978.'
   - - 47464
     - c
     - enterPadMaskHandler
@@ -756,9 +756,9 @@ segments:
     - '@behavior: dispatches the byte at offset 3 of the scratch work-record cursor (0x1F800044) through the local handler table at 0x801E22B0.'
   - - 47572
     - c
-    - requestFourIsThree
-    - '@source: src/bof3/world/requestFourIsThree.c'
-    - '@behavior: AREA030 work-record dispatch step, handler 1 of the local table at 0x801E22B0 selected by byte 3 of the scratch work record published at 0x1F800044: while the shared selection gate byte D_80144199_BYTE holds 3 it calls the frontend effect helper func_8015D404 with (0, 1), queues the frontend cue func_80161C20(0x28, 100, 8), dispatches sound cue 0x203 through func_8015DF18, requests state 4 from the target-local state helper stateRequestedSelectedModes and advances that record dispatch byte 3; the shared helper func_8014D978 runs unconditionally afterwards.'
+    - requestState4Cue
+    - '@source: src/bof3/world/requestState4Cue.c'
+    - '@behavior: AREA030 work-record dispatch step, handler 1 of the local table at 0x801E22B0 selected by byte 3 of the scratch work record published at 0x1F800044: while the shared selection gate byte selectionCount holds 3 it calls the frontend effect helper func_8015D404 with (0, 1), queues the frontend cue func_80161C20(0x28, 100, 8), dispatches sound cue 0x203 through func_8015DF18, requests state 4 from the target-local state helper stateRequestedSelectedModes and advances that record dispatch byte 3; the shared helper func_8014D978 runs unconditionally afterwards.'
   - - 47692
     - c
     - callWorkStepTable21
@@ -766,9 +766,9 @@ segments:
     - '@behavior: dispatches the byte at offset 3 of the scratch work-record cursor (0x1F800044) through the local handler table at 0x801E22BC.'
   - - 47760
     - c
-    - requestFiveIsThree
-    - '@source: src/bof3/world/requestFiveIsThree.c'
-    - '@behavior: AREA030 work-record dispatch step, handler 1 of the local table at 0x801E22BC selected by byte 3 of the scratch work record published at 0x1F800044: while the shared selection gate byte D_80144199_BYTE holds 3, it calls the frontend effect helper func_8015D404 with (0, 1), queues the frontend cue func_80161C20(0x28, 100, 8), dispatches sound cue 0x203 through func_8015DF18, requests state 5 from the target-local state helper stateRequestedSelectedModes and advances that record dispatch byte 3; the shared helper func_8014D978 runs unconditionally afterwards.'
+    - requestState5Cue
+    - '@source: src/bof3/world/requestState5Cue.c'
+    - '@behavior: AREA030 work-record dispatch step, handler 1 of the local table at 0x801E22BC selected by byte 3 of the scratch work record published at 0x1F800044: while the shared selection gate byte selectionCount holds 3, it calls the frontend effect helper func_8015D404 with (0, 1), queues the frontend cue func_80161C20(0x28, 100, 8), dispatches sound cue 0x203 through func_8015DF18, requests state 5 from the target-local state helper stateRequestedSelectedModes and advances that record dispatch byte 3; the shared helper func_8014D978 runs unconditionally afterwards.'
   - - 47880
     - c
     - callWorkStepTable22
@@ -778,7 +778,7 @@ segments:
     - c
     - stateChannelPairDispatch
     - '@source: src/bof3/world/stateChannelPairDispatch.c'
-    - '@behavior: AREA030 work-record dispatch step, handler 0 of the local handler table at 0x801E22C8 selected by byte 3 of the scratch work record published at 0x1F800044: while the shared gate halfword D_80143C40 is clear it arms the callback scheduler through func_8014B87C(1), commits the shared fixed-point channel pair D_80149308 = 0xF0000/D_8014930C = 0x3C0000, resets the overlay through func_80153DE8, clears the shared front-end entry table through stateResetEntryTable and requests front-end mode 3 through func_8014ECAC; it then requests resource 0xA with the second argument 2 (func_8014D6DC) while byte 0x79 of the record at D_80146250 is clear and selects active-work sequence 0xB through selectActiveWorkSequence otherwise, and finally stores 1 in that dispatch byte, the step the sibling handler initializeModeGateStep continues from.'
+    - '@behavior: AREA030 work-record dispatch step, handler 0 of the local handler table at 0x801E22C8 selected by byte 3 of the scratch work record published at 0x1F800044: while the shared gate halfword frontModeGate is clear it arms the callback scheduler through func_8014B87C(1), commits the shared fixed-point channel pair D_80149308 = 0xF0000/D_8014930C = 0x3C0000, resets the overlay through func_80153DE8, clears the shared front-end entry table through stateResetEntryTable and requests front-end mode 3 through func_8014ECAC; it then requests resource 0xA with the second argument 2 (func_8014D6DC) while byte 0x79 of the record at D_80146250 is clear and selects active-work sequence 0xB through selectActiveWorkSequence otherwise, and finally stores 1 in that dispatch byte, the step the sibling handler initializeModeGateStep continues from.'
   - - 48108
     - c
     - initializeModeGateStep
@@ -793,11 +793,11 @@ segments:
     - c
     - stateStartSelectionFx
     - '@source: src/bof3/world/stateStartSelectionFx.c'
-    - '@behavior: While modeByte is zero, call func_8015D4F8(0, 0, 0x14, 0x10), request cue 0x102, increment D_80144281, clear work byte 6 and advance work handler byte 3.'
+    - '@behavior: While selectionMode is zero, call func_8015D4F8(0, 0, 0x14, 0x10), request cue 0x102, increment D_80144281, clear work byte 6 and advance work handler byte 3.'
   - - 48388
     - c
-    - stateStepIsThree
-    - '@source: src/bof3/world/stateStepIsThree.c'
+    - advanceState3Step
+    - '@source: src/bof3/world/advanceState3Step.c'
     - '@behavior: Increments scratch-record byte 3 while state byte 0x80144281 is 3.'
   - - 48444
     - c
@@ -828,7 +828,7 @@ segments:
     - c
     - stateSelectedListPad
     - '@source: src/bof3/world/stateSelectedListPad.c'
-    - '@behavior: Decode shared pad direction and handle entry 2 of D_801E22F0. Cancel plays cue 0x106, clears flag mask 2 and decrements work byte 4. Otherwise flag bit 0 selects one of two record-list paths. Each draws its fixed text row, handles confirmation and directional list movement, and publishes a record value or 0xFFFF followed by the list marker position. Confirmation tests the selected record''s byte at stride 0x14 against 0x0B or 0x0A, invokes the existing slot helpers when permitted, plays cue 0x103, clears flag mask 2 and decrements work byte 4. The second path also handles nine-row paging and its existing gate/countdown stores.'
+    - '@behavior: Decode shared pad direction and handle entry 2 of selectedListHandlers. Cancel plays cue 0x106, clears flag mask 2 and decrements work byte 4. Otherwise flag bit 0 selects one of two record-list paths. Each draws its fixed text row, handles confirmation and directional list movement, and publishes a record value or 0xFFFF followed by the list marker position. Confirmation tests the selected record''s byte at stride 0x14 against 0x0B or 0x0A, invokes the existing slot helpers when permitted, plays cue 0x103, clears flag mask 2 and decrements work byte 4. The second path also handles nine-row paging and its existing gate/countdown stores.'
   - - 51812
     - c
     - stepIndexLatchPad
@@ -959,7 +959,7 @@ segments:
   - - 62376
     - c
     - callWorkStepTable26
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
     - '@behavior: dispatches the byte at offset 2 of the scratch work-record cursor (0x1F800044) through the local handler table at 0x801E2340.'
   - - 62444
     - c
@@ -974,7 +974,7 @@ segments:
   - - 62688
     - c
     - callWorkStepTable27
-    - '@source: src/bof3/world/area03004DispatchSlotOne.c'
+    - '@source: src/bof3/world/dispatchCursorModes.c'
     - '@behavior: dispatches the byte at offset 2 of the scratch work-record cursor (0x1F800044) through the local handler table at 0x801E2348.'
   - - 62756
     - c

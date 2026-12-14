@@ -6,7 +6,7 @@
  * through the loaded pointer may alias the cell the original re-reads the cell
  * after the record byte store instead of carrying the entry value into the
  * displacement store. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Battle state byte in main RAM, outside this overlay's image. The sibling boss
  * handlers of this module raise it to 3, 4 and 5 and gate their own writes on
@@ -80,7 +80,7 @@ void stateWhileBelowSide(
   u8 *work;
   u8 side;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (*(s32 *)(work + 0x3C) < *(s32 *)(work + 0x20)) {
     *(s32 *)(work + 0x3C) += 0x1000000;
   } else {
@@ -89,14 +89,14 @@ void stateWhileBelowSide(
       side = D_801462EC;
     } else {
       work[8] ^= 2;
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       *(s32 *)(work + 0x34) =
           D_80149308[0] + D_800B44C0[(D_801462EC ^ 2) * 2];
       side = D_801462EC ^ 2;
     }
     *(s32 *)(work + 0x38) = D_8014930C[0] + D_800B44C0[side * 2 + 1];
     func_8014D6B8(4);
-    D_1F800044[2]++;
+    scratchpadWorkPointer[2]++;
   }
   func_8014DAEC();
 }

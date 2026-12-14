@@ -3,3 +3,5 @@
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
 WEAK_SYMBOL_AT(publishStepSetup, 0x800c1848);
+WEAK_SYMBOL_AT(initModeFlagBit, 0x800c193c);
+WEAK_SYMBOL_AT(resourceStepData, 0x800c1990);

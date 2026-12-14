@@ -58,7 +58,7 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * the shared helpers consume. It lives outside this overlay, so it keeps its
  * address-qualified name. */
-extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
+extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
 
 /* @source 0x801EEE20
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once
@@ -92,7 +92,7 @@ void decrementCountersSubmit(void) {
   D_80145BD6[g_battle_work[0xB]].counter_02--;
   if (--g_battle_work[9] == 0) {
     func_80196718(D_8014638C);
-    func_800AF814(D_80146384);
+    func_800AF814(battleTargetCode);
     g_battle_work[1]++;
   }
 }

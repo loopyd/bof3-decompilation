@@ -26,7 +26,7 @@
  * queues frontend cue 0x204 and, when D_80146866 reads 0x15, clears both turn
  * accumulators and advances to state 7; state 7 advances to state 8 when
  * D_80146866 reads 0x17; state 8 runs func_8014ECAC(0) and advances to state 9;
- * state 9, while the gate word D_80143C40 is clear, clears D_8014832E, masks
+ * state 9, while the gate word frontModeGate is clear, clears D_8014832E, masks
  * D_80146258 with 0xFFB7 and D_80145EB4 with 0xDF, seeds the front selector
  * context (9, 0x570000, 0x40000, 7) and runs func_801A78F8.
  * @status partial
@@ -137,7 +137,7 @@ void stateTurnInputChain(void)
             slot = (*pad >> 12) * 2;
 
             if (D_801FCA64[slot] != 0) {
-                D_1F800044 = &D_80146888;
+                scratchpadWorkPointer = &D_80146888;
                 D_80146890 = D_801FCA65[slot];
                 func_8014D8D4(D_80146890);
             }
@@ -189,7 +189,7 @@ void stateTurnInputChain(void)
         }
 
         if ((D_80143E6C & 0x3) == 0) {
-            D_1F800044 = &D_80146888;
+            scratchpadWorkPointer = &D_80146888;
             D_80146890 = (u8)((D_80146890 + 1) & 3);
             func_8014D8D4(D_80146890);
         }
@@ -213,7 +213,7 @@ void stateTurnInputChain(void)
         D_80146875 = 9;
         break;
     case 9:
-        if (D_80143C40 == 0) {
+        if (frontModeGate == 0) {
             u8 *pad_flag = &D_80145EB4;
 
             D_8014832E = 0;

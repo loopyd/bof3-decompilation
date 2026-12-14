@@ -14,7 +14,7 @@ void initializePanelStepState(void) {
   u8 state;
 
   value = (u8)D_801E320C[0];
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   state = work[1];
   *(u32*)(work + 0x0C) = 0;
   *(u32*)(work + 0x10) = 0;

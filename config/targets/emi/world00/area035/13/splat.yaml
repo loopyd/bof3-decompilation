@@ -27,13 +27,13 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - requestProgress1Scene
   - - 116
     - asm
-    - func_801F2C74
+    - requestProgress2Scene
   - - 228
     - asm
-    - func_801F2CE4
+    - requestProgress3Scene
   - - 340
     - c
     - stateAnimClearScratch

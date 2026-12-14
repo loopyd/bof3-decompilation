@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
-func_801EEC04 = 0x801EEC04;
+clearQueuedSlotState = 0x801E5988;
+dispatchWorkState = 0x801EEC04;
 stateChannelDistanceRandom = 0x801EEC5C;
 decayDrawRaiseExpires = 0x801EECE4;
 renderTileLowerPage = 0x801EED94;

@@ -7,5 +7,5 @@
  * @residual none
  */
 void NO_SIBLING_CALLS dispatchLocalState4Table(void) {
-  D_801EB210[D_1F800044->unk_04]();
+  queueFlagHandlers[D_1F800044->unk_04]();
 }

@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC10;
 resourceReserveActionSlots = 0x801EEC70;
 stateDoubleIntoTriplet = 0x801EEDE0;
@@ -11,4 +11,4 @@ decrementEffectAngularSamples = 0x801EF0D0;
 incrementGlobalHelperReady = 0x801EF2A8;
 renderTriangleParityJitter = 0x801EF2F4;
 renderGouraudRadiusBand = 0x801EF500;
-func_801EF7A0 = 0x801EF7A0;
+workStepHandlers = 0x801EF7A0;

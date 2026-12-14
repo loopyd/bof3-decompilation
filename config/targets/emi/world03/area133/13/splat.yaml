@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 28
     - asm
-    - func_801F2C1C
+    - loadRecordPairDispatch
   - - 236
     - c
     - publishWorkBaseSeed
@@ -47,5 +47,5 @@ segments:
     - stateCopyMode
   - - 468
     - textbin
-    - tableModeBytes
+    - partyModeTable
 - - 4604

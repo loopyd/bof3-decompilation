@@ -41,7 +41,7 @@ extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
  * HelperAFF98AndAdvanceWorkByte2BmagicMagic00800_801F133C also stores in work
  * byte 9. Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is added. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* @source 0x801F0E54
  * @behavior Work byte 2 state 0 of this overlay: entry 0 of the six-entry code
@@ -97,6 +97,6 @@ void stateTintFieldsTransform(
   *(s32 *)(work + 0xC) = D_801F1C04[work[0xB] * 2];
   *(s32 *)(work + 0x10) = D_801F1C08[work[0xB] * 2];
   func_801DD350(work);
-  g_battle_work[9] = lookupParticipantByte();
+  g_battle_work[9] = lookupParticipantCountdown();
   g_battle_work[2]++;
 }

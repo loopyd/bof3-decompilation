@@ -44,7 +44,7 @@ extern void func_801F3950(s32 arg0, s32 arg1);
  *           a measurement of 100.00, and its draw tail from the reload of the
  *           pointer cell through the 0x801F3950 call is byte-identical here,
  *           so that source supplied the statement order, the pointer-local
- *           spelling and the tail. Handler func_801F37C4 at 0x801F37C4, entry
+ *           spelling and the tail. Handler updatePositionPairCue at 0x801F37C4, entry
  *           10, supplied the in-block call pair, the incremented
  *           re-truncated argument form and the state-byte increment. A
  *           little-endian masked scan of every payload under out/binaries with

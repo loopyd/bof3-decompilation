@@ -30,7 +30,7 @@
 # and break 6. The selector-specific flag search verified this expansion.
 set(BOF3_OBJFLAGS_bof3_battle_computeAverageLocalValue_c -O2 -Wa,--expand-div)
 
-set(BOF3_OBJFLAGS_bof3_ui_armFadeDelay_game01_801D0D5C_c -O1)
+set(BOF3_OBJFLAGS_bof3_ui_armFadeDelay_c -O1)
 
 # preDispatchGate keeps &GAME_FRONT_INPUT_GATE in a base register and reaches the
 # nearby front-state fields as negative displacements (lhu/sh -0xF3/-0x23/-0x13).
@@ -39,7 +39,7 @@ set(BOF3_OBJFLAGS_bof3_ui_armFadeDelay_game01_801D0D5C_c -O1)
 # into a fresh symbol-relative lui+lhu per access. Disabling that pass keeps the
 # access register-relative off the single base, matching the original byte-for-
 # byte with no register pinning. Verified by bin/harness lift flag-search (100% exact).
-set(BOF3_OBJFLAGS_bof3_ui_preDispatchGate_game01_801D104C_c -O2 -fno-rerun-cse-after-loop)
+set(BOF3_OBJFLAGS_bof3_ui_preDispatchGate_c -O2 -fno-rerun-cse-after-loop)
 
 # pickRandomUnblockedId (battle/03) uses a signed modulo (rand() % count) whose original expansion
 # includes the full MIPS division-trap sequence (break 7 / break 6). The
@@ -50,7 +50,7 @@ set(BOF3_OBJFLAGS_bof3_battle_pickRandomUnblockedId_c -O2 -Wa,--expand-div)
 # pickRandomUnblockedId is a byte-identical duplicate of pickRandomUnblockedId (battle/03).
 # Same signed modulo (rand() % count) requiring --expand-div for the MIPS
 # division-trap sequence.
-set(BOF3_OBJFLAGS_bof3_battle_pickRandomUnblockedId_battle15_800AB760_c -O2 -Wa,--expand-div)
+set(BOF3_OBJFLAGS_bof3_battle_pickRandomUnblockedId2_c -O2 -Wa,--expand-div)
 
 # markBattlersMeetingOpposing keeps the original's signed division-trap
 # sequences (break 7 / break 6). This object-local assembler expansion restores

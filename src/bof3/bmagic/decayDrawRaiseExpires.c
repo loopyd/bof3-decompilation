@@ -17,7 +17,7 @@ void renderTileUpperPage(
     void);
 
 void func_800A9820(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map.
  * The original reads the cell once before the byte 0x0B dispatch and once more
@@ -37,7 +37,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EECE4
  * @behavior Work byte 1 state 1 of the MAGIC080 overlay: entry 1 of the
- *   two-entry handler table func_801EEC04 builds in its own frame and
+ *   two-entry handler table dispatchWorkState builds in its own frame and
  *   dispatches on the scratchpad work object state byte 1, which state 0 at
  *   0x801EEC5C advances into. It first calls the shared update pass
  *   func_800AF764, re-reads the work-object pointer cell 0x1F800044 and
@@ -53,7 +53,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *   read-modify-write whose stored value truncated to eight bits supplies the
  *   test, so the countdown byte reaching zero loads the shared battle byte at
  *   0x80146384 unsigned and passes it to func_800A9820, raises bit 0x4 of the
- *   shared battle halfword at 0x801462E8 and invokes clearQueuedSlotBytes. It takes no
+ *   shared battle halfword at 0x801462E8 and invokes clearQueuedSlotState. It takes no
  *   argument, returns nothing, and the 0x18-byte frame only keeps $ra across the
  *   calls. Statement order, operand forms and declaration style follow the exact
  *   siblings of this family, in particular
@@ -82,6 +82,6 @@ void decayDrawRaiseExpires(
   if (--g_battle_work[9] == 0) {
     func_800A9820(D_80146384);
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

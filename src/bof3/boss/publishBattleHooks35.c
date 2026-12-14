@@ -15,7 +15,7 @@ typedef void (*Boss03516Handler)(void);
 void stateInitFlagBit(
     void); /* @source 0x800C1BF0 */
 void raiseFlagEnterFrontend1(void);
-void func_800C1B84(u8 index);
+void requestIndexedFlag(u8 index);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -32,7 +32,7 @@ extern Boss03516Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * calls initModeTuple520) into 0x801463A4, the flag-raising frontend
  * mode request raiseFlagEnterFrontend1 (sets
  * the 0x2 bit of the halfword at D_801462E8 and calls func_8014ECAC with 4)
- * into 0x801463A8, and the indexed handler dispatcher func_800C1B84 into
+ * into 0x801463A8, and the indexed handler dispatcher requestIndexedFlag into
  * 0x801463AC;
  * that dispatcher's byte index parameter is dropped by the void slot type. Same
  * trio shape as the sibling installers of this archive family, which write the
@@ -48,5 +48,5 @@ void publishBattleHooks35(void) {
   D_801463A4 =
       stateInitFlagBit;
   D_801463A8 = raiseFlagEnterFrontend1;
-  D_801463AC = (Boss03516Handler)func_800C1B84;
+  D_801463AC = (Boss03516Handler)requestIndexedFlag;
 }

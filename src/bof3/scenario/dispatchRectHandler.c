@@ -2,7 +2,7 @@
 
 typedef void (*Scena0300WorkByte1Handler)(void);
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* @source 0x801FCFA0 @kind data */
 extern Scena0300WorkByte1Handler rectHandlerTable[];
 
@@ -17,5 +17,5 @@ extern Scena0300WorkByte1Handler rectHandlerTable[];
  * @residual none
  */
 void dispatchRectHandler(void) {
-  rectHandlerTable[D_1F800044[1]]();
+  rectHandlerTable[scratchpadWorkPointer[1]]();
 }

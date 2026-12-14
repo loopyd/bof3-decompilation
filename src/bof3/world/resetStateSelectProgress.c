@@ -10,8 +10,8 @@
 void resetStateSelectProgress(void) {
   s32 flags;
 
-  flags = D_801490C7;
-  D_801490A8 = 0xFFFF;
+  flags = areaMode;
+  areaStatusCode = 0xFFFF;
   switch (flags) {
   case 0:
     g_ScenarioProgress = 8;

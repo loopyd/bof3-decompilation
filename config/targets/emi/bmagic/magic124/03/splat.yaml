@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 20
     - asm
-    - dispatchWorkByte1Render
+    - dispatchDrawStage
   - - 472
     - asm
     - stateSpawnPoolRecords
@@ -83,7 +83,7 @@ segments:
     - renderGouraudQuadBand
   - - 5644
     - asm
-    - dispatchByte2DrawFans
+    - dispatchFanQuads
   - - 5772
     - c
     - stateTintTripletCountdown
@@ -116,5 +116,5 @@ segments:
     - stateClearWorkHead
   - - 7388
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 15104

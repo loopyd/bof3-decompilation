@@ -42,7 +42,7 @@ segments:
     - '@source: src/bof3/bmagic/magic14403DispatchTables.c'
   - - 736
     - asm
-    - func_801EEEE0
+    - dispatchWorkSubstep
   - - 872
     - asm
     - func_801EEF68
@@ -98,7 +98,7 @@ segments:
     - '@source: src/bof3/bmagic/stateFrameParityStep.c'
   - - 3096
     - asm
-    - func_801EF818
+    - renderPerSteppingTexels
   - - 4980
     - c
     - callShiftBetweenHelpers
@@ -124,7 +124,7 @@ segments:
     - '@behavior: Entry 14 of the fifteen non-zero words of the in-image handler-pointer run based at 0x801F04D0, whose word 0x801F0508 is the only word in this payload that holds this address, so no jal names this body. It decrements work byte 9 through the pointer cell at 0x1F800044 and tests the stored byte truncated to eight bits; only when that countdown reaches zero does it decrement byte 0xB of the shared record at 0x801EB4E0 and then clear work bytes 0x00 through 0x04, each clear re-reading the pointer cell. Leaf with no frame that takes no arguments and returns nothing through the jr $ra at 0x801F01C8; work bytes 9 and 0x00..0x04 and record byte 0xB stay offset-anchored.'
   - - 5584
     - asm
-    - func_801F01D0
+    - renderJitteredScreenFan
   - - 6252
     - c
     - resourceClaimFreeRecord
@@ -132,5 +132,5 @@ segments:
     - '@behavior: Reserves the first of 48 stride-0x78 records at 0x801F050C with flag bit 0 clear, sets that bit and returns its byte index, or 0xFF when full.'
   - - 6352
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 12172

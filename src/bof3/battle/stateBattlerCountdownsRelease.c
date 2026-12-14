@@ -2,7 +2,6 @@
 
 /* Non-volatile view of the countdown byte: the original never reloads it
  * after the decrement store, which a volatile pointee would forbid. */
-#define BATTLE_GLOBAL_BYTE_63CE_NV (*(u8*)&BATTLE_GLOBAL_BYTE_63CE)
 
 /* @behavior advances several battler-local countdown bytes and, when the global
  * suppression countdown expires, clears the shared `0x10` flag across all
@@ -64,9 +63,9 @@ void stateBattlerCountdownsRelease(void) {
     index += 1u;
   } while (index < 0x0bu);
 
-  if (BATTLE_GLOBAL_BYTE_63CE_NV != 0u) {
-    BATTLE_GLOBAL_BYTE_63CE_NV -= 1u;
-    if (BATTLE_GLOBAL_BYTE_63CE_NV == 0u) {
+  if ((*(u8*)&suppressionCountdown) != 0u) {
+    (*(u8*)&suppressionCountdown) -= 1u;
+    if ((*(u8*)&suppressionCountdown) == 0u) {
       index = 0u;
       do {
         if (checkBattlerInactiveFlag4000(index) == 0u) {

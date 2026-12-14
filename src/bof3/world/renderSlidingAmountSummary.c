@@ -43,7 +43,7 @@ void renderSlidingAmountSummary(s32 entryId, s32 amount, s32 slideCount) {
 
   textCursor = D_80145AD4;
   if ((entryId & 0xff) == 0x16) {
-    for (index = 0; index < 12; index++) *textCursor++ = D_801E28C4[index];
+    for (index = 0; index < 12; index++) *textCursor++ = manilloName[index];
   } else if ((entryId & 0xff) == 0xff) {
     for (index = 0; index < 12; index++) *textCursor++ = D_801E28D0[index];
   } else {

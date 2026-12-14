@@ -23,7 +23,7 @@ void func_8014D6B8(s32 resource);
 /* Work-sequence selector of the shared EXE image, outside this payload: it takes
  * a zero-extended byte sequence id and answers a word this body ignores. The
  * exact sibling
- * selectArrival41For3
+ * stepRouteArrivalSequence
  * of this same target declares the same prototype, and this target's generated
  * undefined_funcs_auto.txt binds the address. */
 u32 func_8014D8D4(u8 arg0);

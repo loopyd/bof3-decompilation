@@ -18,14 +18,14 @@ extern Boss00113Handler D_800C2210[]; /* @source 0x800C2210 @kind data */
  * handler table, so the selected handler's result stays in the return
  * register. The chosen entry is read from the table itself, not from a frame
  * copy, and the original does not bound the index before the scaled table
- * load. It reads no other state and writes none; the 0x18-byte frame only keeps
- * $ra at 0x10 across the indirect call, the load-delay slot after the table
- * load and the call delay slot both stay nops, and the epilogue leaves the
- * handler's $v0 untouched. No word and no call in this payload names
- * 0x800C1AF0, so its caller stays outside this overlay. Same C shape as the
- * sibling at 0x800C1E00, whose own gate measured exact: the two bodies differ
- * in the table address word alone, and both tables sit in the 0x800C page, so
- * only the %lo half of the load word differs.
+ * load. It reads no other state and writes none; the 0x18-byte frame only
+ * keeps $ra at 0x10 across the indirect call, the load-delay slot after the
+ * table load and the call delay slot both stay nops, and the epilogue leaves
+ * the handler's $v0 untouched. The installer at 0x800C1864 stores this
+ * dispatcher's address at offset 0xE4 in the record pointed to by 0x801EB4E8.
+ * Same C shape as the sibling at 0x800C1E00, whose own gate measured exact:
+ * the two bodies differ in the table address word alone, and both tables sit
+ * in the 0x800C page, so only the %lo half of the load word differs.
  * @status exact
  * @match 100.00
  * @residual none

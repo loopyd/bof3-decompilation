@@ -1,12 +1,12 @@
 D_80143FC8 = 0x80143FC8;
 D_80145AA8 = 0x80145AA8;
 func_8019601C = 0x8019601C;
-dispatchProgressHandler_scena19 = 0x801F6C04;
+dispatchWorkProgress = 0x801F6C04;
 stateSeedState1 = 0x801F6C40;
 stateAdvanceProgress = 0x801F6C54;
 callProgressHandler7 = 0x801F6C68;
 stateSeedRecord = 0x801F6CA4;
-dispatchRecordCallback_scena19 = 0x801F6D10;
+dispatchWorkRecord = 0x801F6D10;
 noopHandler = 0x801F6D50;
 noopStub = 0x801F6D58;
 noopStub2 = 0x801F6D60;

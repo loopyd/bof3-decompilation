@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
 
 /* @source 0x801F47F0
@@ -31,28 +31,28 @@ void stateLevelAccumulatorsMarker(void) {
   u8* cursor;
   u8* work;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   *(s32*)(record + 0x34) += *(s32*)(record + 0x0c);
   *(s32*)(record + 0x38) += *(s32*)(record + 0x10);
   if (*(s8*)(record + 0x5d) < -0x40) {
     *(s8*)(record + 0x5d) += 2;
   }
-  if (((s8*)D_1F800044)[0x5e] < -0x40) {
-    ((s8*)D_1F800044)[0x5e] += 2;
+  if (((s8*)scratchpadWorkPointer)[0x5e] < -0x40) {
+    ((s8*)scratchpadWorkPointer)[0x5e] += 2;
   }
-  if (((s8*)D_1F800044)[0x5f] < -0x40) {
-    ((s8*)D_1F800044)[0x5f] += 2;
+  if (((s8*)scratchpadWorkPointer)[0x5f] < -0x40) {
+    ((s8*)scratchpadWorkPointer)[0x5f] += 2;
   }
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   if ((*(u32*)(record + 0x5c) & 0xffffff00) == 0xc0c0c000) {
     record[0] &= 0xdf;
-    D_1F800044[0x5c] = 0;
-    cursor = D_1F800044;
+    scratchpadWorkPointer[0x5c] = 0;
+    cursor = scratchpadWorkPointer;
     cursor[0x5f] = 0;
     cursor[0x5e] = 0;
     cursor[0x5d] = 0;
-    D_1F800044[4] = 0;
+    scratchpadWorkPointer[4] = 0;
   } else {
     work = D_80146884;
     *(u16*)(work + 0x7e) -= 2;

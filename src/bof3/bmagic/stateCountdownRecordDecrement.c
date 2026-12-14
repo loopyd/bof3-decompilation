@@ -20,13 +20,13 @@ void func_800A9820(u8 slot);
 
 /* Shared helper of this overlay family, outside this overlay's image. Its role
  * is not established, so it stays address-anchored. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF6B8
  * @behavior Handler of the scratchpad work object, the sixth and last of the
  *           six code pointers in the run at 0x801EEC04
  *           (0x801EF06C, 0x801EF2DC, 0x801EF3D4, 0x801EF4E4, 0x801EF52C,
- *           0x801EF6B8) that the byte-2 dispatcher dispatchWorkByte2Handler copies into
+ *           0x801EF6B8) that the byte-2 dispatcher dispatchWorkHandler copies into
  *           its own 0x30-byte frame and indexes with the work object unsigned
  *           byte 2, so it runs with no arguments; the word at 0x801EEC18 is the
  *           only word in the payload that names this address and no `jal` does,
@@ -66,6 +66,6 @@ void stateCountdownRecordDecrement(
   if (D_1F800044[0x0B] == 0) {
     D_801EB4E0[0x0B]--;
     func_800A9820(D_1F800044[0x04]);
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

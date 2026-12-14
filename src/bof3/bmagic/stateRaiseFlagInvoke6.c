@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF284
  * @behavior Reads the scratchpad work pointer once and, when work byte 0xB
@@ -20,6 +20,6 @@ void stateRaiseFlagInvoke(void) {
     u16 *flags = (u16 *)&D_801462E8;
 
     *flags |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

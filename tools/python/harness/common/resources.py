@@ -45,6 +45,39 @@ def _read_cpu_capacity(allowed: set[int]) -> float:
     return capacity
 
 
+def cpu_capacity() -> int:
+    """Bound short jobs by affinity and quota without an idle-time sample."""
+    try:
+        return max(1, math.floor(_read_cpu_capacity(os.sched_getaffinity(0))))
+    except (AttributeError, OSError):
+        return os.cpu_count() or 1
+
+
+def compile_jobs(sources: int, limit: int | None = None) -> int:
+    """Share the native compiler limit across simultaneous target builds."""
+    if sources <= 1:
+        return 1
+    # Nested compiler invocations each allocate several inotify instances.
+    available = select_build_jobs() if limit is None else limit
+    return max(1, min(sources, 8, available))
+
+
+def target_compile_limits(sizes: dict[str, int]) -> tuple[int, dict[str, int]]:
+    """Budget for the largest possible set of concurrent compiler jobs."""
+    if not sizes:
+        return 1, {}
+    budget = compile_jobs(sum(max(1, n) for n in sizes.values()))
+    workers = min(4, len(sizes), budget)
+    # Each sandbox holds its own file watches beyond those of the compiler.
+    # Reserve a share for later targets even after the largest one finishes.
+    share, extra = divmod(budget, workers)
+    limits = {key: max(1, min(size, share)) for key, size in sizes.items()}
+    for key in sorted(sizes, key=sizes.get, reverse=True)[:extra]:
+        if sizes[key] > share:
+            limits[key] += 1
+    return workers, limits
+
+
 def select_build_jobs() -> int:
     """Use 75% of a 200 ms idle-CPU sample, capped by affinity and CPU quota."""
     try:

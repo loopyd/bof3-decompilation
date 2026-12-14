@@ -106,7 +106,7 @@ void resolveSlotBattleOutcomes(void) {
     off = 0;
     cell = D_801F2708;
     for (; record < 60; record++, off += 8, cell += 9) {
-      if (((volatile u8*)activeRecordBytes)[off] == 0) {
+      if (((volatile u8*)fairyRecords)[off] == 0) {
         continue;
       }
       if (D_801455C9[off] != slot + 1) {
@@ -141,7 +141,7 @@ void resolveSlotBattleOutcomes(void) {
         band += 1;
       }
       need = D_801F2530[band].requirement;
-      elapsed = D_8014502C - *(u32 *)((u8 *)activeRecordBytes + off + 4);
+      elapsed = D_8014502C - *(u32 *)((u8 *)fairyRecords + off + 4);
       if (elapsed < need) {
         continue;
       }

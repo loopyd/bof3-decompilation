@@ -3,6 +3,9 @@
 /**
  * @source 0x801ACE10
  * @behavior Dispatches a work callback selected by the active record or argument.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void dispatchWorkCallback(s32 arg0) {
   s32 index;

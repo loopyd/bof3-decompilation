@@ -14,6 +14,7 @@ sources = [
     "src/bof3/boss/publishStepDataSet.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss008_16_symbols.c",
     "src/bof3/boss/publishNoopStepSetup.c",
     "src/bof3/boss/callStateTable2744Boss.c",
     "src/bof3/boss/publishNoopStepSetup2.c",

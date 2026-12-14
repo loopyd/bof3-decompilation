@@ -3,8 +3,8 @@
 /* @source 0x801D8AE4
  * @behavior Draws the battle status panel of the battler whose panel index is
  * arg2 at the anchor (arg0, arg1): opens the 0x3C0-texture draw mode, emits the
- * D_801EAE50 row-8 panel tile at (arg0, arg1 + 2), the row-9 colour tile at
- * (arg0 + 6, arg1 + 0xB) and the two quadrangle caps from D_801EAD30 rows 2 and
+ * tileDimensions row-8 panel tile at (arg0, arg1 + 2), the row-9 colour tile at
+ * (arg0 + 6, arg1 + 0xB) and the two quadrangle caps from quadCornerOffsets rows 2 and
  * 3 at (arg0, arg1) and (arg0, arg1 + 0x13); the red/green/blue channels come
  * from palette entry 1 of the CLUT bank byte D_80144952. It then reads byte
  * +0x7F of the 0x118-byte D_801EB630 record selected by arg2 - 3: when that
@@ -51,7 +51,7 @@ void drawBattlerStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
   y = arg1;
   if (D_801EB6AF[index * 0x118] == 1) {
     renderBattlerStatusGauge((s16)(arg0 + 6), (s16)(arg1 + 0xa),
-                              ((u8*)panelTaskRoot)[0xb], ((u8*)panelTaskRoot)[0xd], 1);
+                              ((u8*)battlePanelRoot)[0xb], ((u8*)battlePanelRoot)[0xd], 1);
   } else {
     drawDecimalGlyphRun((s16)(arg0 + 0x24), (s16)(arg1 + 0xc), 0, 0xffff);
   }

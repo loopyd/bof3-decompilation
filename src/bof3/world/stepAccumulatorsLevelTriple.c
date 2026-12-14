@@ -5,7 +5,7 @@
  * pointer is one local of this body and the cell keeps the named form.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Signed 16-entry phase table of this overlay's own image, the interior word
  * 0x801F43B0 of the pointer run the Splat row D_801F3F10 places. Its bytes
@@ -122,7 +122,7 @@ void stepAccumulatorsLevelTriple(
   s32 angle;
   u16* shared;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(s32*)(work + 0x34) += D_801F43B0[work[0x0A] & 0x0F] << 11;
   *(s32*)(work + 0x38) -= D_801F43B0[work[0x0A] & 0x0F] << 11;
   angle = D_801F43B0[work[0x0A] & 0x0F] << 4;
@@ -139,19 +139,19 @@ void stepAccumulatorsLevelTriple(
       D_80143FCD[(u32)slot * 0x74u] = 0xAC;
     }
     *flag = 0;
-    levels = D_1F800044;
+    levels = scratchpadWorkPointer;
     *(s8*)(levels + 0x5F) = -0x40;
     *(s8*)(levels + 0x5E) = -0x40;
     *(s8*)(levels + 0x5D) = -0x40;
   } else {
-    if (((s8*)D_1F800044)[0x5D] != 0) {
-      ((s8*)D_1F800044)[0x5D] += 8;
+    if (((s8*)scratchpadWorkPointer)[0x5D] != 0) {
+      ((s8*)scratchpadWorkPointer)[0x5D] += 8;
     }
-    if (((s8*)D_1F800044)[0x5E] != 0) {
-      ((s8*)D_1F800044)[0x5E] += 8;
+    if (((s8*)scratchpadWorkPointer)[0x5E] != 0) {
+      ((s8*)scratchpadWorkPointer)[0x5E] += 8;
     }
-    if (((s8*)D_1F800044)[0x5F] != 0) {
-      ((s8*)D_1F800044)[0x5F] += 8;
+    if (((s8*)scratchpadWorkPointer)[0x5F] != 0) {
+      ((s8*)scratchpadWorkPointer)[0x5F] += 8;
     }
   }
 }

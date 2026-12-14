@@ -4,7 +4,7 @@
  * reviewed name to the payload address so the map row is tracked. */
 WEAK_SYMBOL_AT(stateCountdownGlobalStep2, 0x801f0684);
 WEAK_SYMBOL_AT(setupActionSlotPool, 0x801eec90);
-WEAK_SYMBOL_AT(dispatchStepTableRender, 0x801eee50);
+WEAK_SYMBOL_AT(dispatchStepTableRender, 0x801eee48);
 WEAK_SYMBOL_AT(stateCountdownStep, 0x801ef0b8);
 WEAK_SYMBOL_AT(stateAimRecordHeading, 0x801ef118);
 WEAK_SYMBOL_AT(renderTranslucentQuadFan, 0x801ef478);

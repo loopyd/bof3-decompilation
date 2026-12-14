@@ -9,6 +9,7 @@ load_address = 0x801F2C00
 
 sources = []
 support_sources = [
+    "src/bof3/support/world01_area044_13_symbols.c",
     "src/bof3/world/stepTaskCues.c",
     "src/bof3/support/area044_13_psyq.c",
 ]

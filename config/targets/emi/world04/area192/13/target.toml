@@ -11,6 +11,7 @@ sources = [
     "src/bof3/world/stateStatusPrimaryGate2.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area192_13_symbols.c",
     "src/bof3/world/stateActivateRecordBank.c",
     "src/bof3/world/invokeHelper13.c",
     "src/bof3/world/queryRowCodeEntry.c",

@@ -3,8 +3,8 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F0BCC[])(void); /* @source 0x801F0BCC @kind data */
 
-extern void renderWorkObjectMatrix(void); /* @source 0x801EF440 @kind function */
-extern void renderFadeGouraudQuads(void); /* @source 0x801F02CC @kind function */
+extern void renderWorkObjectMatrix(void); /* @source 0x801EF440 */
+extern void renderFadeGouraudQuads(void); /* @source 0x801F02CC */
 
 /* @source 0x801F0140
  * @behavior Calls the handler indexed by unsigned work byte 2 through the

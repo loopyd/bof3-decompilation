@@ -26,7 +26,7 @@ extern ScenarioScena0400RecordCallback D_801FA224[];
  * targets this address; its only image word is 0x801FA1F4, word 4 of the
  * eight-word code-pointer run at 0x801FA1E4 (0x801F7AC8, 0x801F7B00, 0x801F7BC0,
  * 0x801F8124, 0x801F9D48, 0x801F9DB4, 0x801F9DAC, 0x801FA010) that sits just
- * ahead of the D_801FA204 progress table. Its 64 bytes are
+ * ahead of the stageChainCallbacks progress table. Its 64 bytes are
  * instruction-for-instruction identical to the exact record-callback dispatchers
  * dispatchRecordCallbackScenarioScena0300_801FC46C (0x801FC46C),
  * dispatchRecordCallbackScenarioScena0800_801FE018 (0x801FE018) and

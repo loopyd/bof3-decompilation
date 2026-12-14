@@ -19,7 +19,7 @@ void consumeDispatchSlotMode(void) {
   volatile u8* mask;
   u16          half;
 
-  slot = D_801EB4DC;
+  slot = dispatchSlot;
   mask = &D_80146329;
   *mask |= slot[1];
 
@@ -28,7 +28,7 @@ void consumeDispatchSlotMode(void) {
     FIELD_REF(u16, slot, 8) = half - 1u;
   }
 
-  next = D_801EB4DC;
+  next = dispatchSlot;
   half = FIELD_REF(u16, next, 8);
   if (half == 0u) {
     next[0] = 0;

@@ -94,7 +94,7 @@ void renderMoveBlockWrap(
   u8* drawWork;
   u8* incWork;
   u8* gateWork;
-  u8* invokeHelper;
+  u8* nextStepWork;
   u8* rowWork;
   u8 step;
 
@@ -107,8 +107,8 @@ void renderMoveBlockWrap(
   gateWork = workRecordCursor1F800044;
   if (gateWork[0x09] >= 7u) {
     gateWork[0x09] = 0;
-    invokeHelper = workRecordCursor1F800044;
-    invokeHelper[0x02] = 3;
+    nextStepWork = workRecordCursor1F800044;
+    nextStepWork[0x02] = 3;
   }
   rowWork = workRecordCursor1F800044;
   renderGridRowPrimitives(FIELD_REF(s16, rowWork, 0x36));

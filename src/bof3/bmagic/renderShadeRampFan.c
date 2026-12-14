@@ -30,7 +30,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 
 /* Shade ramp at 0x801F037C: sixteen words, the last 0x40 bytes of this overlay's
- * trailing read-only block D_801F02A4, whose values step 0x60, 0x40, 0x20, 0x10,
+ * trailing read-only block workStepHandlers, whose values step 0x60, 0x40, 0x20, 0x10,
  * 0x10, 0x20, 0x40, 0x60, 0x80, 0xA0, 0xC0, 0xE0, 0xE0, 0xC0, 0xA0, 0x80. This
  * body indexes it with the low nibble of work byte 0xA, so only the four-bit
  * index is proven; the entries are addressed as words and truncated to the byte

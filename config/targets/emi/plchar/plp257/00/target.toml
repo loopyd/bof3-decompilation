@@ -9,7 +9,7 @@ load_address = 0x801CE400
 
 sources = [
     "src/bof3/plchar/callWorkTablefedc.c",
-    "src/bof3/plchar/callWorkTablefee8.c",
+    "src/bof3/plchar/dispatchProjectedCue3.c",
     "src/bof3/plchar/callWorkTablefef0.c",
     "src/bof3/plchar/callWorkTablefefc.c",
 ]
@@ -19,7 +19,7 @@ support_sources = [
     "src/bof3/plchar/callWorkTableff08.c",
     "src/bof3/plchar/callWorkTableff14.c",
     "src/bof3/plchar/callWorkTableff20.c",
-    "src/bof3/plchar/callWorkHalfword2Tableff2.c",
+    "src/bof3/plchar/dispatchProjectedCues.c",
     "src/bof3/plchar/claimRecordDistance4.c",
     "src/bof3/plchar/stateRouteWalkInverted.c",
     "src/bof3/support/plp257_00_psyq.c",

@@ -11,7 +11,7 @@ void clearWorkTableField(void);
  * address-anchored name.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x801F2C48
  * @behavior Run initialiser of this overlay's work-byte-1 state machine: entry 0
@@ -46,9 +46,9 @@ extern u8* D_1F800044;
  */
 void stateTableSetClear(
     void) {
-  if (D_1F800044[6] != 0) {
+  if (scratchpadWorkPointer[6] != 0) {
     clearWorkTableField();
   }
-  D_1F800044[9] = 0;
-  D_1F800044[1] += 1;
+  scratchpadWorkPointer[9] = 0;
+  scratchpadWorkPointer[1] += 1;
 }

@@ -8,14 +8,14 @@ splat = "config/targets/emi/plchar/plp278/00/splat.yaml"
 load_address = 0x801CE400
 
 sources = [
-    "src/bof3/plchar/callWorkTablefcb4.c",
-    "src/bof3/plchar/callWorkTablefcc0.c",
-    "src/bof3/plchar/callWorkTablefcc8.c",
-    "src/bof3/plchar/callWorkTablefcd4.c",
-    "src/bof3/plchar/callWorkTablefcec.c",
-    "src/bof3/plchar/callWorkTablefce0.c",
-    "src/bof3/plchar/callWorkTablefcf4.c",
-    "src/bof3/plchar/callWorkTablefd00.c",
+    "src/bof3/plchar/dispatchRouteWalk.c",
+    "src/bof3/plchar/dispatchProjectedCue.c",
+    "src/bof3/plchar/dispatchResetRouteWalk.c",
+    "src/bof3/plchar/dispatchRouteProbe.c",
+    "src/bof3/plchar/dispatchSequenceCue.c",
+    "src/bof3/plchar/dispatchRouteWalk2.c",
+    "src/bof3/plchar/dispatchRouteSigns.c",
+    "src/bof3/plchar/dispatchRouteCues.c",
     "src/bof3/plchar/clearFreeRowState3.c",
     "src/bof3/plchar/pickNearerSignStore.c",
 ]

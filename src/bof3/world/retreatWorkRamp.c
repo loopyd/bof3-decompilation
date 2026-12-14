@@ -17,17 +17,17 @@ void retreatWorkRamp(void) {
   World00Area016Scratch* state;
 
   stateSeedWorkDefaults();
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   scratch->unk_04[5]--;
   scratch->unk_40 -= 0x2000;
 
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   if (state->unk_04[5] == 0) {
     if (D_80143BB0 == 5) {
       func_80196070();
     } else {
       state->unk_48 = 0;
-      scratch = D_1F800044;
+      scratch = scratchpadWorkPointer;
       scratch->mode = 1;
     }
   } else {

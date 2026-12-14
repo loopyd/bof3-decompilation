@@ -6,7 +6,7 @@
  * through the loaded pointer may alias the cell, and it materializes the cell
  * address once per read (lui $vN,0x1F80 / lw $vN,68($vN)); the named cell is the
  * spelling that reproduces that, as in the exact sibling lift at 0x800C1CE4. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work pointer the main program publishes and its battle
  * overlays read back: the bmagic lifts read this cell as the shared battle work
@@ -67,22 +67,22 @@ void stateClassRowOffset(
   u16 x;
   u16 y;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[1]++;
-  slot = D_1F800044;
+  slot = scratchpadWorkPointer;
   slot[9] = PSX_REF(u8, 0x800E40CEu + D_801EB710[0] * 0x88u);
-  countdown = D_1F800044;
+  countdown = scratchpadWorkPointer;
   countdown[0xA] = 0x2D;
   shared = D_801EB4E0;
-  previous = D_1F800044;
-  D_1F800044 = shared;
+  previous = scratchpadWorkPointer;
+  scratchpadWorkPointer = shared;
   shared[0x24] |= 0x80;
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   record[0x29] = 2;
   x = *(u16 *)(record + 0x2E);
   y = *(u16 *)(record + 0x30);
   *(u16 *)(record + 0x2E) = x + 0x30;
   *(u16 *)(record + 0x30) = y - 0x10;
   func_8014D6B8(2);
-  D_1F800044 = previous;
+  scratchpadWorkPointer = previous;
 }

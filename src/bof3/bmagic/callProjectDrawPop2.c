@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void (*tableHandlerByte2C[])(void); /* @source 0x801F0384 @kind data */
+extern void (*projectDrawHandlers[])(void); /* @source 0x801F0384 @kind data */
 extern void renderWorkObjectMatrix(void); /* @source 0x801EF1C8 @kind function */
 extern void renderTranslucentTriangle(void); /* @source 0x801F01A8 @kind function */
 
@@ -21,7 +21,7 @@ extern void renderTranslucentTriangle(void); /* @source 0x801F01A8 @kind functio
  */
 void callProjectDrawPop(
     void) {
-  tableHandlerByte2C[g_battle_work[2]]();
+  projectDrawHandlers[g_battle_work[2]]();
   if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
     renderWorkObjectMatrix();
     renderTranslucentTriangle();

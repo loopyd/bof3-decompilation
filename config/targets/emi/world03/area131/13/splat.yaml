@@ -30,10 +30,10 @@ segments:
   subsegments:
   - - 64
     - asm
-    - func_801F2C40
+    - seedRecordWithSubstate
   - - 224
     - asm
-    - func_801F2CE0
+    - seedRecordWithoutSubstate
   - - 376
     - c
     - stateCounterRetreat0a

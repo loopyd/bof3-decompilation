@@ -27,10 +27,10 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - dispatchWorkState
   - - 260
     - asm
-    - func_801EED04
+    - seedLinkedEffectPool
   - - 656
     - asm
     - forwardBattleIdleFlag
@@ -40,7 +40,7 @@ segments:
     - '@source: src/bof3/bmagic/magic15803DispatchTables.c'
   - - 820
     - asm
-    - func_801EEF34
+    - dispatchWorkSubstep
   - - 956
     - asm
     - func_801EEFBC

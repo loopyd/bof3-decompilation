@@ -57,7 +57,7 @@ u8 func_801F4E7C(void);
  *           +0x2E, stores zero at +0x30 and then advances the state byte - so
  *           +0x2E is the phase countdown in frames and +0x30 the phase frame
  *           counter.
- *           Entries 2 and 3, func_801F3F50 and func_801F400C, keep the same two
+ *           Entries 2 and 3, advanceThresholdRampCue and tickClampedCounter, keep the same two
  *           halfwords as phase timer and fade counter, the latter with the same
  *           decrement, store, shift-and-branch countdown tail this span carries
  *           at the same offset. The record byte at +0x09 counts down in the
@@ -75,7 +75,7 @@ u8 func_801F4E7C(void);
  *           null check around the spawn and the named-cell reload before the
  *           countdown tail follow the exact 3BD4 lift of this target; the
  *           halfword decrement, store and zero test follow the byte-identical
- *           form of func_801F400C's tail. The spawn's triple-position seeds
+ *           form of tickClampedCounter's tail. The spawn's triple-position seeds
  *           belong to the still-anchored callee and are read only to describe
  *           that call's role here.
  *

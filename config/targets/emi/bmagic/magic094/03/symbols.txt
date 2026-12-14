@@ -1,8 +1,8 @@
 g_battle_work = 0x1F800044;
 func_800A9610 = 0x800A9610;
 func_8019651C = 0x8019651C;
-clearQueuedSlotBytes = 0x801E5988;
-dispatchWorkByte1Pair = 0x801EEC04;
+clearQueuedSlotState = 0x801E5988;
+dispatchLocalHandlers = 0x801EEC04;
 stateSeedWorkPosition = 0x801EEC5C;
 copyIntoBattlerForward = 0x801EED60;
 callUpdateWhileRunning = 0x801EEE4C;
@@ -13,4 +13,4 @@ stateSetGlobalCall = 0x801EF0FC;
 renderSpiralBandsProfile = 0x801EF14C;
 renderProjectAngle = 0x801EF654;
 renderRingQuadSweep = 0x801EF710;
-workByte1HandlerTable = 0x801EF988;
+workStepHandlers = 0x801EF988;

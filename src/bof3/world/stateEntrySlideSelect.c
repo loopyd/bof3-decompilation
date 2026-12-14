@@ -21,20 +21,20 @@ void stateEntrySlideSelect(void) {
   u8* state;
   u32 mask;
 
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[9]++;
-  header = D_1F800044;
+  header = scratchpadWorkPointer;
   if (header[0xB] == 0) {
     renderFilledInsetBorder(20, (18 - header[9] * 16) & 0xFFFE, 280, 19, 0);
-    entries = D_1F800044;
+    entries = scratchpadWorkPointer;
     renderLabeledStatusCells((u16)(88 + entries[9] * 45), 40, 0);
   } else {
     WORLD00_AREA030_DRAW_HEADER_AND_STATUS(mode, mask);
   }
-  panel = D_1F800044;
+  panel = scratchpadWorkPointer;
   renderEntryStripEntry(
       39, (s16)(64 + panel[9] * 60));
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   if (state[9] == 4) {
     if (state[0xB] == 0) {
       state[1] = 0;

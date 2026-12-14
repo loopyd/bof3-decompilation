@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC14;
 copySavedPointerAll = 0x801EEC80;
 stateSwapWorkReady = 0x801EED2C;

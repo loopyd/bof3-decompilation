@@ -16,7 +16,7 @@ extern u8 D_80146914[];
 
 /* Scratchpad cursor cell that every overlay step reads its current work slot
  * from, and the shared main-executable copy of the same pointer. */
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 *D_80146884;
 
 /* Shared 0x140-byte work-record array of the main executable, entered at the
@@ -55,7 +55,7 @@ void func_801A4914(void);
  * @status partial
  * @match 94.21
  * @residual Live audit 114/121 instructions; 484 original bytes versus 484
- * current, so the size and every stored value agree and nine `D_1F800044`
+ * current, so the size and every stored value agree and nine `scratchpadWorkPointer`
  * pointer reads appear in both bodies. Two adjacent scheduling groups differ.
  * In the coordinate group the original issues the second shared work-record
  * word load after the 0x80146908 store, keeps that word in $v0 and emits a
@@ -86,31 +86,31 @@ s32 claimSlotIndexedPosition(s32 arg0) {
   }
   offset = (u8)index * 0x98;
   slot = &workRecordTable[offset];
-  D_1F800044 = slot;
+  scratchpadWorkPointer = slot;
   D_80146884 = slot;
 
   func_801A4AA8();
   applyMainLookupRecord(0x67);
 
-  D_1F800044[0] = 1;
+  scratchpadWorkPointer[0] = 1;
 
   position_offset = (u8)arg0 * 0x140;
   coord_x = PSX_REF(s32, D_80145EC4 + position_offset) + 0x8000;
-  FIELD_REF(s32, D_1F800044, 0x34) = coord_x;
+  FIELD_REF(s32, scratchpadWorkPointer, 0x34) = coord_x;
   PSX_REF(s32, D_80146908 + offset) = coord_x;
   coord_y = PSX_REF(s32, D_80145EC8 + position_offset);
-  FIELD_REF(s32, D_1F800044, 0x38) = coord_y;
+  FIELD_REF(s32, scratchpadWorkPointer, 0x38) = coord_y;
   PSX_REF(s32, D_8014690C + offset) = coord_y;
   PSX_REF(s32, D_80146910 + offset) = 0;
 
-  distance = func_8015477C(FIELD_REF(s32, D_1F800044, 0x34),
-                           FIELD_REF(s32, D_1F800044, 0x38));
+  distance = func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                           FIELD_REF(s32, scratchpadWorkPointer, 0x38));
 
-  D_1F800044[1] = 4;
-  FIELD_REF(u16, D_1F800044, 0x3E) = distance;
-  D_1F800044[2] = 0;
-  D_1F800044[8] = 0;
-  D_1F800044[6] = 0;
+  scratchpadWorkPointer[1] = 4;
+  FIELD_REF(u16, scratchpadWorkPointer, 0x3E) = distance;
+  scratchpadWorkPointer[2] = 0;
+  scratchpadWorkPointer[8] = 0;
+  scratchpadWorkPointer[6] = 0;
   FIELD_REF(u16, slot, 0x8E) = 0;
   PSX_REF(u8, D_801468FF + offset) = 2;
   PSX_REF(u8, D_80146900 + offset) = 2;
@@ -120,12 +120,12 @@ s32 claimSlotIndexedPosition(s32 arg0) {
   descriptor = 0x88;
   func_801A4990(&descriptor);
 
-  D_1F800044[0] = D_1F800044[0] | 0x20;
-  work = D_1F800044;
+  scratchpadWorkPointer[0] = scratchpadWorkPointer[0] | 0x20;
+  work = scratchpadWorkPointer;
   work[0x5F] = 0;
   work[0x5E] = 0;
   work[0x5D] = 0;
-  D_1F800044[0x5C] = 1;
+  scratchpadWorkPointer[0x5C] = 1;
 
   func_801A4914();
   return 1;

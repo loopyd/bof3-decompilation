@@ -35,7 +35,7 @@ from harness.match.clone import (
 )
 
 EXAMPLE = (
-    "bin/harness lift clone emi/bmagic/magic003/03@0x801F0A28 "
+    "bin/harness lift clone emi/bmagic/magic003/03@0xADDRESS "
     "--from src/bof3/battle/clearSharedWorkCells.c --json"
 )
 _SHARED_MAP = "config/targets/shared/symbols.txt"

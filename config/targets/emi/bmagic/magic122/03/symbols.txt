@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
-dispatchWorkByte1Pair = 0x801EEC04;
+clearQueuedSlotState = 0x801E5988;
+dispatchLocalHandlers = 0x801EEC04;
 setupActionSlotsBands = 0x801EEC5C;
 forwardBattleRaiseIs = 0x801EEDFC;
 callWorkStepTable = 0x801EEE5C;
@@ -12,4 +12,4 @@ incrementWorkAdvanceWork4 = 0x801EF24C;
 incrementStepSetGlobal = 0x801EF29C;
 renderClutQuadTrail = 0x801EF324;
 renderGouraudQuadTrail = 0x801EFBA8;
-workByte1HandlerTable = 0x801F02CC;
+workStepHandlers = 0x801F02CC;

@@ -47,7 +47,7 @@ s32 func_801783C8(s32 arg0);
 
 /* @source 0x801EF604
  * @behavior Quad emitter of this overlay's work-byte-2 draw step. Its only
- *           in-image reference is the jal at 0x801EF3A0 in func_801EF340, which
+ *           in-image reference is the jal at 0x801EF3A0 in dispatchWorkSubstep, which
  *           dispatches the handler table through work byte 0x2 and then reaches
  *           this body with no arguments once work bytes 0x0 and 0x2 are both
  *           non-zero; the body reads no incoming register, so it takes none.

@@ -3,11 +3,11 @@
 /* Shared gate byte this overlay's entry handlers branch on. It is read with lb,
  * so it is declared signed here.
  * @source 0x801490C7 @kind unknown */
-extern s8 D_801490C7;
+extern s8 areaMode;
 
 /* Shared status halfword the entry handlers latch, stored with sh.
  * @source 0x801490A8 @kind unknown */
-extern u16 D_801490A8;
+extern u16 areaStatusCode;
 
 /* Shared area status byte the entry handlers seed, stored with one sb.
  * @source 0x80146865 @kind unknown */
@@ -44,8 +44,8 @@ void stateGateStepStatus(
     void) {
   s32 areaStatus;
 
-  D_801490A8 = 0xFFFFu;
-  if (D_801490C7 == 0) {
+  areaStatusCode = 0xFFFFu;
+  if (areaMode == 0) {
     func_801BE1B0(1);
     areaStatus = 0xA;
   } else {

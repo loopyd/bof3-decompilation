@@ -13,6 +13,7 @@ sources = [
     "src/bof3/boss/callWorkStepTable521.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss035_16_symbols.c",
     "src/bof3/boss/stateBattleTargetSelect2.c",
     "src/bof3/boss/noopHandler82.c",
     "src/bof3/boss/noopStub20.c",

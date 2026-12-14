@@ -8,7 +8,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Helper of the main executable; the sibling bmagic lifts declare the same
  * prototype per caller, so no shared header owns it. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF3D8
  * @behavior Work-byte-2 handler, entry 3 of this overlay's eight-entry
@@ -33,5 +33,5 @@ void clearQueuedSlotBytes(void);
  */
 void decrementGlobalStateFlush(void) {
   D_801EB4E0[0xB]--;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

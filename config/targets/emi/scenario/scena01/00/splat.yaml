@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 1472
     - asm
-    - func_801F71C0
+    - submitBlackQuad
   - - 1692
     - asm
     - func_801F729C
@@ -171,7 +171,7 @@ segments:
     - noopHandler6
   - - 26764
     - asm
-    - func_801FD48C
+    - setFlag20Mode
   - - 26864
     - c
     - stateClearWindowMode
@@ -210,7 +210,7 @@ segments:
     - stateStore104
   - - 27976
     - c
-    - stateSub28Request9
+    - clearProgressRequestState
   - - 28064
     - c
     - requestState17Clear
@@ -231,13 +231,13 @@ segments:
     - callCoordinateLookup
   - - 29860
     - asm
-    - func_801FE0A4
+    - requestFlagPairMode
   - - 29964
     - c
     - stateIndexedEffectGroup
   - - 30128
     - asm
-    - func_801FE1B0
+    - clearIndexedField
   - - 30244
     - c
     - callHelperArg4Solo
@@ -246,5 +246,5 @@ segments:
     - callHelperArg4Pair
   - - 30316
     - textbin
-    - workByteHandlerTable
+    - workStateHandlers
 - - 30580

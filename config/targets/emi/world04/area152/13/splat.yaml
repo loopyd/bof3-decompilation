@@ -32,13 +32,13 @@ segments:
     - '@behavior: Reads the shared gate byte D_801490C7 and, when that byte is zero, writes 2 to the shared mode byte D_801448EC before storing 0xFFFF into the shared status halfword D_801490A8, which every path writes.'
   - - 56
     - asm
-    - func_801F2C38
+    - clearProgressBits
   - - 168
     - asm
-    - func_801F2CA8
+    - selectIndexedRequest
   - - 432
     - asm
-    - func_801F2DB0
+    - renderProjectScrollScratch
   - - 804
     - c
     - prepareWorkRecordLookup1
@@ -46,20 +46,20 @@ segments:
     - '@behavior: Entry 0 of the five-entry work-byte-1 handler run based at 0x801F4D58 in this overlay, which the overlay update 0x801F2DB0 indexes with work record byte 0x01. It stores 0x80 into work byte 0x24 of the record published at the scratchpad pointer cell 0x1F800044, requests main lookup entry 0x1D1 through the shared 0x8014DD3C helper, stores 5 into work byte 0x29, clears work byte 0x2A and work bytes 0x5D, 0x5E and 0x5F, and finally sets work byte 0x01 to 1 so the next dispatch takes entry 1 of the same run at 0x801F2FB0.'
   - - 944
     - asm
-    - func_801F2FB0
+    - selectCellWorkSequence
   - - 1256
     - asm
-    - func_801F30E8
+    - advanceWorkRamp
   - - 1380
     - asm
-    - func_801F3164
+    - rearmWorkRamp
   - - 1572
     - asm
-    - func_801F3224
+    - retreatWorkRamp
   - - 1732
     - c
     - stateSeedWorkDefaults
-    - '@source: src/bof3/world/area15213_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults9.c'
   - - 1760
     - c
     - dispatchTable4d6c
@@ -67,7 +67,7 @@ segments:
   - - 1828
     - c
     - stateAdvanceScratchClone
-    - '@source: src/bof3/world/area15213_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults9.c'
   - - 1892
     - c
     - dispatchAdvanceStates
@@ -121,7 +121,7 @@ segments:
     - '@behavior: Byte-3 state handler 3 of this overlay handler run based at 0x801F4D84, whose four words are 0x801F3594, 0x801F3614, 0x801F36EC and 0x801F37EC: adds 0x0A to the signed halfword at work record offset 0x30 of the record published at scratchpad pointer cell 0x1F800044 and clears work byte 0x03 once that stored value reaches 0xF0, writes 1 to work byte 0x03 through a second read of that cell unless the shared byte 0x801454F2 is nonzero, byte 0x80143BB0 reads 2, or bit 0x100 of halfword 0x80146258 is set, then passes mode 0x5C and the signed work halfword 0x30 to the overlay drawer 0x801F3F88.'
   - - 3228
     - asm
-    - func_801F389C
+    - emitSemiTransparentSprite
   - - 3524
     - c
     - drawMarkerSpriteLayers
@@ -139,12 +139,12 @@ segments:
     - '@source: src/bof3/world/area15213DispatchTables.c'
   - - 5244
     - c
-    - spawnRowsNibbleAngle
-    - '@source: src/bof3/world/spawnRowsNibbleAngle.c'
+    - spawnRandomRows
+    - '@source: src/bof3/world/spawnRandomRows.c'
     - '@behavior: Gated spawner for rows of the shared 0x74-byte table based at 0x80143FC8: while bit 0 of shared byte 0x80146871 is set it calls the shared helper 0x80196070 and returns, and while shared word 0x80143E6C reads nonzero under mask 0x3FF it returns unspawned; otherwise it keeps the rand() answer masked by 0x33 and shifted right four as a nibble and the same answer masked by 3 as a row count, and for each row asks the shared helper 0x8019601C for a slot, abandons the loop on the masked answer 0xFF, scales the slot by the 0x74-byte stride and stores 1 at row byte 0x00, 0x16 at row byte 0x05, 1 at row byte 0x01, the loop index at row byte 0x06, the nibble at row byte 0x08 and the 0x400-biased answer of the shared helper 0x8015477C, called with the coordinate pair at 0x80145EC4, at row halfword 0x3E.'
   - - 5560
     - asm
-    - func_801F41B8
+    - seedIndexedMotionVector
   - - 6120
     - c
     - stepWorkPositionPair

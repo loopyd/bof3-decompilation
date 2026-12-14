@@ -2,7 +2,7 @@
 
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
 extern u8 D_801F5198[];
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void renderCellTexturedQuad(s32 arg0, s32 arg1);
@@ -32,9 +32,9 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1);
  */
 void stateIndexedFlagDraw(
     void) {
-  if (func_8015B5D4((u32)&D_80144ED0, D_801F5198[D_1F800044[0xB]]) != 0) {
-    D_1F800044[9] = 9;
-    D_1F800044[2]++;
+  if (func_8015B5D4((u32)&D_80144ED0, D_801F5198[scratchpadWorkPointer[0xB]]) != 0) {
+    scratchpadWorkPointer[9] = 9;
+    scratchpadWorkPointer[2]++;
   }
   renderCellTexturedQuad(0, 0x40);
 }

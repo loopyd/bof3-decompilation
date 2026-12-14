@@ -38,7 +38,7 @@ u8 func_80166CB0(s16 col, s16 row);
 /* @source 0x801D01F0
  * @behavior Candidate-route probe of the front-end work object read through the
  *           scratchpad pointer cell 0x1F800044, reached twice from
- *           func_801CF940, the asm row of this payload that carried the two
+ *           adjustEvenSampleProbe, the asm row of this payload that carried the two
  *           call words at 0x801CF970 and 0x801CF9A0 when this body was lifted.
  *           That caller tests the low bit of work byte 0x08 and skips both
  *           calls when the bit is set. Otherwise it rewinds the byte by one

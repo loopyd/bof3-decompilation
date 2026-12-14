@@ -64,17 +64,17 @@ segments:
     - stepIdleSelectQueue2
   - - 2056
     - asm
-    - func_801F3408
+    - stepIndexedSequence
   - - 2192
     - asm
     - func_801F3490
   - - 2608
     - asm
-    - func_801F3630
+    - restoreChannelBelowThreshold
   - - 2740
     - asm
     - func_801F36B4
   - - 3376
     - textbin
-    - D_801F3930
+    - workStateHandlers
 - - 3792

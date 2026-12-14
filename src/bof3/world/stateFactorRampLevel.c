@@ -6,7 +6,7 @@
  * the four closing stores reuse a single cell load.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Pointer cell of the shared work record whose byte 0x13D selects the 12-byte
  * record this step ramps down.
  * @source 0x80146250 @kind unknown
@@ -86,17 +86,17 @@ void stateFactorRampLevel(
   u32 offset;
   u8* record;
 
-  *(s32*)(D_1F800044 + 0x14) += *(s32*)(D_1F800044 + 0x20);
+  *(s32*)(scratchpadWorkPointer + 0x14) += *(s32*)(scratchpadWorkPointer + 0x20);
   func_801B0DFC();
-  result = func_80154F28(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38));
+  result = func_80154F28(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38));
   distance = (s16)result;
-  if (*(s16*)(D_1F800044 + 0x3e) < distance) {
-    D_1F800044[0] &= 0xdf;
-    D_1F800044[0x5c] = 0;
-    D_1F800044[0x5d] = 0;
-    D_1F800044[0x5e] = 0;
-    D_1F800044[0x5f] = 0;
-    record = D_1F800044;
+  if (*(s16*)(scratchpadWorkPointer + 0x3e) < distance) {
+    scratchpadWorkPointer[0] &= 0xdf;
+    scratchpadWorkPointer[0x5c] = 0;
+    scratchpadWorkPointer[0x5d] = 0;
+    scratchpadWorkPointer[0x5e] = 0;
+    scratchpadWorkPointer[0x5f] = 0;
+    record = scratchpadWorkPointer;
     *(s16*)(record + 0x3e) = result;
     *(s32*)(record + 0x14) = 0;
     *(s32*)(record + 0x20) = 0;
@@ -112,11 +112,11 @@ void stateFactorRampLevel(
   *(u8*)(D_80145BD6 + offset + 1) -= 2;
   offset = D_80146250[0x13d] * 12;
   *(u8*)(D_80145BD6 + offset + 2) -= 2;
-  if (*(s8*)(D_1F800044 + 0x5d) != 0x40) {
-    *(s8*)(D_1F800044 + 0x5d) = *(s8*)(D_1F800044 + 0x5d) + 4;
-    D_1F800044[0x5e] += 4;
-    D_1F800044[0x5f] += 4;
+  if (*(s8*)(scratchpadWorkPointer + 0x5d) != 0x40) {
+    *(s8*)(scratchpadWorkPointer + 0x5d) = *(s8*)(scratchpadWorkPointer + 0x5d) + 4;
+    scratchpadWorkPointer[0x5e] += 4;
+    scratchpadWorkPointer[0x5f] += 4;
   }
-  D_80143F84 = *(u32*)(D_1F800044 + 0x3c);
-  func_80154FD8(*(s16*)(D_1F800044 + 0x3e));
+  D_80143F84 = *(u32*)(scratchpadWorkPointer + 0x3c);
+  func_80154FD8(*(s16*)(scratchpadWorkPointer + 0x3e));
 }

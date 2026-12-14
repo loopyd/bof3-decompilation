@@ -1,5 +1,7 @@
 #include "bof3/bof3.h"
 
+extern void (*workStateHandlerTail[])(void); /* @source 0x801F0764 @kind table */
+
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Word 7 of the in-image code pointer run at 0x801F0744, which is where this

@@ -12,12 +12,12 @@
 void decrementEntrySlideStep(void) {
   u8* work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[9] = work[9] - 1;
   submitPanelPair(0, 78);
   configureSpriteClut(0x80, 91, D_80146888[D_801E3208].unk_02[4]);
-  renderSlidingAmountSummary(D_80146888[D_801E3208].unk_02[4], 0, D_1F800044[9]);
-  work = D_1F800044;
+  renderSlidingAmountSummary(D_80146888[D_801E3208].unk_02[4], 0, scratchpadWorkPointer[9]);
+  work = scratchpadWorkPointer;
   if (work[9] == 0) {
     work[3]++;
   }

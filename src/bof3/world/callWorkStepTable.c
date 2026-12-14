@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-extern void (*D_8011818C[])(void);
+extern void (*workStepHandlers[])(void); /* @source 0x8011818C @kind table */
 
 /* @source 0x80117004
  * @behavior Overlay step dispatch of this target: reads byte +1 of the work
@@ -15,4 +15,4 @@ extern void (*D_8011818C[])(void);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable, D_8011818C);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable, workStepHandlers);

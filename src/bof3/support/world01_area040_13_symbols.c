@@ -1,0 +1,9 @@
+#include "bof3/symbols.h"
+WEAK_SYMBOL_AT(requestOrClearState, 0x801f2f80);
+WEAK_SYMBOL_AT(setFlag11Cue, 0x801f2d28);
+WEAK_SYMBOL_AT(setFlag10Cue, 0x801f2d7c);
+WEAK_SYMBOL_AT(setFlag9Cue, 0x801f2dd0);
+WEAK_SYMBOL_AT(setFlag8Cue, 0x801f2e24);
+WEAK_SYMBOL_AT(matchGridCue, 0x801f3570);
+WEAK_SYMBOL_AT(clearModeSetFlag, 0x801f2cb4);
+WEAK_SYMBOL_AT(activateSlotOrRetry, 0x801f2c04);

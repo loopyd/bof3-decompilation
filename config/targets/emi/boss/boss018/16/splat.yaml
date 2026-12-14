@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - textbin
-    - func_800C1804
+    - selectorCaseTargets
   - - 68
     - textbin
     - D_800C1844
@@ -37,7 +37,7 @@ segments:
     - '@source: src/bof3/boss/callStateTable2Boss.c'
   - - 144
     - asm
-    - func_800C1890
+    - installFlag53Handlers
   - - 320
     - asm
     - stateHelperReadyBoss
@@ -64,7 +64,7 @@ segments:
     - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay''s handler table based at 0x800C2CE8 with no arguments, so the selected handler''s result stays in the return register.'
   - - 556
     - asm
-    - func_800C1A2C
+    - installFlag54Handlers
   - - 732
     - asm
     - stateHelperReadyBoss2
@@ -88,7 +88,7 @@ segments:
     - '@source: src/bof3/boss/callWorkStepTable23.c'
   - - 968
     - asm
-    - func_800C1BC8
+    - installFlag55Handlers
   - - 1132
     - c
     - callIndexedHandler11
@@ -103,10 +103,10 @@ segments:
     - noopHandler6
   - - 1240
     - asm
-    - func_800C1CD8
+    - selectFlagStepData
   - - 1476
     - asm
-    - func_800C1DC4
+    - configureFlagStepFields
   - - 1764
     - c
     - callSecondaryHandler
@@ -132,10 +132,10 @@ segments:
     - callIndexedHandler12
   - - 2220
     - c
-    - clearBossStateByte
+    - resetBossState
   - - 2236
     - asm
-    - func_800C20BC
+    - selectPairByParity
   - - 2316
     - c
     - noopHandler9
@@ -147,7 +147,7 @@ segments:
     - func_800C214C
   - - 2648
     - asm
-    - func_800C2258
+    - selectMode27Branch
   - - 2936
     - asm
     - func_800C2378
@@ -159,7 +159,7 @@ segments:
     - func_800C2430
   - - 3388
     - asm
-    - func_800C253C
+    - selectMode35Branch
   - - 3676
     - asm
     - func_800C265C
@@ -171,7 +171,7 @@ segments:
     - func_800C2714
   - - 4128
     - asm
-    - func_800C2820
+    - selectMode41Branch
   - - 4396
     - asm
     - func_800C292C

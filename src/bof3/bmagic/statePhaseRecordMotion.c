@@ -4,7 +4,7 @@ extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
 extern u8 D_801F1C54[]; /* @source 0x801F1C54 @kind data */
 extern u8 D_801F1C74[]; /* @source 0x801F1C74 @kind data */
 extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u32 word80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 primaryMotionBase[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
@@ -49,7 +49,7 @@ void statePhaseRecordMotion(
   phase = &D_1F800006;
   *phase = speed << 6;
   sine = func_801782FC(speed << 6);
-  *(s32 *)(workRecord801F24E0 + 0x14) = word80149308[0] + ((sine << 6) >> 3);
+  *(s32 *)(workRecord801F24E0 + 0x14) = primaryMotionBase[0] + ((sine << 6) >> 3);
   cosine = func_801783C8(*phase);
   words = (u32 *)workRecord801F24E0;
   words[6] = D_8014930C[0] + ((cosine << 6) >> 3);

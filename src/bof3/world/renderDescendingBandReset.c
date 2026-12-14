@@ -6,12 +6,12 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Block drawer at 0x801F4E70, still unlifted assembly inside this target, so
  * only its prototype is declared. It draws the four-way block set that the
  * ramp and step handlers of this overlay select with a variant index. */
-void func_801F4E70(u32 variant);
+void submitIndexedBlockCopy(u32 variant);
 
 /* Drawing pass at 0x801F49A0, still unlifted assembly inside this target; the
  * sibling step handlers run it with pass 1 after advancing the band counter. */
@@ -33,7 +33,7 @@ extern void func_80196070(void);
  *           handler hands the sequence to the shared work-area reset helper
  *           func_80196070 and advances nothing. Otherwise, on every tick whose
  *           byte 0x09 is a multiple of five, it hands the block drawer
- *           func_801F4E70 the descending band variant 7 - band index; it then
+ *           submitIndexedBlockCopy the descending band variant 7 - band index; it then
  *           re-reads the cell, advances byte 0x09 by one and runs the drawing
  *           pass func_801F49A0(1). Takes no arguments, returns nothing and uses
  *           a 0x18-byte frame that holds only the return address at 0x10. The
@@ -50,7 +50,7 @@ void renderDescendingBandReset(
   u32 ticks;
   u8 band;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   ticks = work[9];
   band = (u8)(ticks / 5);
   if (band == 4) {
@@ -58,9 +58,9 @@ void renderDescendingBandReset(
     return;
   }
   if ((u8)(ticks % 5) == 0) {
-    func_801F4E70(7 - band);
+    submitIndexedBlockCopy(7 - band);
   }
-  tickCursor = D_1F800044;
+  tickCursor = scratchpadWorkPointer;
   tickCursor[9]++;
   func_801F49A0(1);
 }

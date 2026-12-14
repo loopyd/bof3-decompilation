@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared live count of the 0x140-byte local work records based at 0x80145E90. */
 extern u8 D_80146254; /* @source 0x80146254 @kind unknown */
@@ -53,11 +53,11 @@ void publishRecordsOtRun(
   u32 index;
   u32 i;
 
-  saved = D_1F800044;
+  saved = scratchpadWorkPointer;
 
   for (i = 0; (i & 0xFF) < 6; i++) {
     game_record = &D_80146888[(i & 0xFF) * 0x98];
-    D_1F800044 = game_record;
+    scratchpadWorkPointer = game_record;
     game_record[0x29] = 2;
     func_8014D290();
   }
@@ -68,7 +68,7 @@ void publishRecordsOtRun(
       index = i & 0xFF;
       if (D_80145E90[index].party_79 == 7) {
         local_record = (u8 *)&D_80145E90[index];
-        D_1F800044 = local_record;
+        scratchpadWorkPointer = local_record;
         local_record[0x29] = 2;
         func_8014D290();
       }
@@ -76,5 +76,5 @@ void publishRecordsOtRun(
     } while ((u32)(i & 0xFF) < D_80146254);
   }
 
-  D_1F800044 = saved;
+  scratchpadWorkPointer = saved;
 }

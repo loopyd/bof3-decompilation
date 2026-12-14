@@ -18,17 +18,17 @@ sources = [
 ]
 support_sources = [
     "src/bof3/support/world03_area130_13_symbols.c",
-    "src/bof3/world/callFourConstantArgs.c",
+    "src/bof3/world/requestSlot0Sequence.c",
     "src/bof3/world/audioStopSelectionEffect3.c",
     "src/bof3/world/stateTickCountdown.c",
     "src/bof3/world/invokeHelperArg.c",
     "src/bof3/world/area13013DispatchTables.c",
     "src/bof3/world/callWorkReset14.c",
-    "src/bof3/world/publishSecondBaseEnd.c",
+    "src/bof3/world/seedSlot1Kind1Record.c",
     "src/bof3/world/armCountdownClearSeed.c",
     "src/bof3/support/area130_13_psyq.c",
     "src/bof3/world/publishSeedClearFlags.c",
-    "src/bof3/world/publishThirdWorkBase2.c",
+    "src/bof3/world/seedSlot2Kind1Record2.c",
     "src/bof3/world/stateFrontEndPosition.c",
     "src/bof3/world/renderTriangleOffsetsBlue.c",
 ]

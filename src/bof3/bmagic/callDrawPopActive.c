@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void (*workByte2HandlerTable[])(void); /* @source 0x801F09A0 @kind data */
+extern void (*ribbonStageHandlers[])(void); /* @source 0x801F09A0 @kind data */
 
 /* @source 0x800AF764 */
 extern void func_800AF764(void);
@@ -23,7 +23,7 @@ extern void renderJitteredQuadRibbon(s32, s32, s32);
  * @residual none
  */
 void callDrawPopActive(void) {
-    workByte2HandlerTable[g_battle_work[2]]();
+    ribbonStageHandlers[g_battle_work[2]]();
     func_800AF764();
     if (g_battle_work[2] != 0) {
         installWorkTransform();

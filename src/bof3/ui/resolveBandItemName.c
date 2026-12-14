@@ -26,7 +26,7 @@ void resolveBandItemName(void) {
   __builtin_memcpy(bands, commu00BandTable, sizeof(bands));
 
   i = 0;
-  elapsed = D_8014502C - activeRecordBytes[fairySlotIndex].progress_anchor;
+  elapsed = D_8014502C - fairyRecords[fairySlotIndex].progress_anchor;
   for (; i < 20; i++) {
     if (elapsed < bands[i].threshold) {
       break;
@@ -46,7 +46,7 @@ void resolveBandItemName(void) {
     if (func_801650B4(bands[i].unk_03, bands[i].unk_02, 1, 0) == 0) {
       fairyProgress[0] += 1;
     } else {
-      activeRecordBytes[fairySlotIndex].progress_anchor = D_8014502C;
+      fairyRecords[fairySlotIndex].progress_anchor = D_8014502C;
     }
   }
 

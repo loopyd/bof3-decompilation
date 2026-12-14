@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801490C7;
-extern u16 D_801490A8;
+extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
+extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u16 D_801F5678[];
 extern u32 D_8014686C;
 
@@ -13,9 +13,9 @@ void func_8015B580(u32 arg0, s32 arg1);
 /* @source 0x801F3B48
  * @behavior Overlay status setter with one activation sequence. It indexes the
  *           two-entry halfword table at 0x801F5678 with the shared gate byte
- *           D_801490C7 (`lb`, `sll $v1,$v0,1`, `addu $at,$at,$v1`, `lhu`) and
+ *           areaMode (`lb`, `sll $v1,$v0,1`, `addu $at,$at,$v1`, `lhu`) and
  *           stores the selected halfword into the shared status halfword
- *           D_801490A8; the table holds 0x54 at index 0 and 0xFFFF at index 1,
+ *           areaStatusCode; the table holds 0x54 at index 0 and 0xFFFF at index 1,
  *           so a clear gate publishes status 0x54 and a set gate publishes
  *           0xFFFF. On the clear-gate arm only it then tests shared scenario
  *           flag 6 of the flag word D_8014686C through func_8015B5D4: while
@@ -55,8 +55,8 @@ void stateWaitClaimFlag(
     void) {
   s8 gate;
 
-  gate = D_801490C7;
-  D_801490A8 = D_801F5678[gate];
+  gate = areaMode;
+  areaStatusCode = D_801F5678[gate];
   if (gate == 0) {
     if (func_8015B5D4(D_8014686C, 6) == 0) {
       func_8015DF18(0x106);

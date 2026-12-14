@@ -84,7 +84,7 @@ extern u32 checkBattlerInactiveFlag4000(u32 arg0); /* @source 0x801DB524 */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x801EED04
- * @behavior Stage 0 of this overlay. The frame dispatcher callByte1Publish builds
+ * @behavior Stage 0 of this overlay. The frame dispatcher dispatchActiveSlots builds
  *           the two-word pointer run func_801EED04/stateRaiseFlagInvoke in its frame
  *           and calls the word selected by scratchpad work byte 1 scaled by
  *           four, so this body runs while that byte is 0 and no jal in the

@@ -62,20 +62,40 @@ def classify_raw_symbol(name: str) -> str | None:
     return None
 
 
-def collect_naming_debt(root: Path, manifests: dict[str, TargetManifest]) -> NamingDebt:
+def source_file_debt(root: Path, path: Path) -> str | None:
+    """Classify one authored C filename using the inventory rules."""
+    if path.suffix != ".c" or not path.is_relative_to(root / "src" / "bof3"):
+        return None
+    if _RAW_FUNCTION.fullmatch(path.stem):
+        return "raw_function_file"
+    if path.parent != root / "src" / "bof3" / "support" and (
+        not _SEMANTIC_FILE.fullmatch(path.name)
+        or position_spelling(path.stem) is not None
+        or size_words(path.stem)
+    ):
+        return "invalid_semantic_file"
+    return None
+
+
+def collect_naming_debt(
+    root: Path, manifests: dict[str, TargetManifest], *, claimed_only: bool = False
+) -> NamingDebt:
     raw_function_files: set[str] = set()
     invalid_semantic_files: set[str] = set()
 
-    for path in (root / "src" / "bof3").rglob("*.c"):
-        relative = path.relative_to(root).as_posix()
-        if _RAW_FUNCTION.fullmatch(path.stem):
-            raw_function_files.add(relative)
-        elif path.parent != root / "src" / "bof3" / "support" and (
-            not _SEMANTIC_FILE.fullmatch(path.name)
-            or position_spelling(path.stem) is not None
-            or bool(size_words(path.stem))
-        ):
-            invalid_semantic_files.add(relative)
+    paths = (
+        (root / name for manifest in manifests.values() for name in manifest.sources)
+        if claimed_only
+        else (root / "src" / "bof3").rglob("*.c")
+    )
+    for path in paths:
+        if claimed_only and not path.is_file():
+            continue
+        kind = source_file_debt(root, path)
+        if kind == "raw_function_file":
+            raw_function_files.add(path.relative_to(root).as_posix())
+        elif kind == "invalid_semantic_file":
+            invalid_semantic_files.add(path.relative_to(root).as_posix())
 
     raw_functions, raw_data = collect_symbol_debt(root, manifests)
     ordinal_names = collect_ordinal_debt(root, manifests)

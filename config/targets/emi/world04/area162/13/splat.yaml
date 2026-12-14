@@ -31,7 +31,7 @@ segments:
     - '@source: src/bof3/world/area16213DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - stateRouteNextCell
   - - 440
     - c
     - stateAdvanceOnscreenStep
@@ -51,5 +51,5 @@ segments:
     - renderRecordTexturedQuad
   - - 2072
     - textbin
-    - D_801F3418
+    - workStateHandlers
 - - 2380

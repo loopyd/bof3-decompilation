@@ -102,7 +102,7 @@ void emiCdReadyCallback(u8 status, u8* result) {
       next = D_80146481;
       D_80146481 = next + 1;
       if (stageEmiTransferSlot(next) == 0) {
-        selectEmiLoaderMode6();
+        selectEmiPauseMode();
       }
     }
 

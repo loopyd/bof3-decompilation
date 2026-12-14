@@ -33,13 +33,13 @@ segments:
     - c
     - armCountdownAdvanceState
     - '@source: src/bof3/world/armCountdownAdvanceState2.c'
-    - '@behavior: Overlay step handler at index 0 of the local handler table at 0x801F3FF4 that the local dispatcher dispatchStateByte1Table3ff4World01Area06813 selects from with the work record byte at +1: stores 0xB4 (180) into the record byte at +9, then arms the state byte at +1 with 1, the index of the handler func_801F2C6C in the same table. The scratchpad pointer cell 0x1F800044 is read twice, once per store, and the second store fills the return delay slot. Takes no arguments and returns nothing. Leaf, no frame.'
+    - '@behavior: Overlay step handler at index 0 of the local handler table at 0x801F3FF4 that the local dispatcher dispatchStateByte1Table3ff4World01Area06813 selects from with the work record byte at +1: stores 0xB4 (180) into the record byte at +9, then arms the state byte at +1 with 1, the index of the handler selectSequence111Step in the same table. The scratchpad pointer cell 0x1F800044 is read twice, once per store, and the second store fills the return delay slot. Takes no arguments and returns nothing. Leaf, no frame.'
   - - 108
     - asm
-    - func_801F2C6C
+    - selectSequence111Step
   - - 248
     - asm
-    - func_801F2CF8
+    - selectSequence110Step
   - - 392
     - c
     - stateStoryProgressArm
@@ -51,10 +51,10 @@ segments:
     - '@source: src/bof3/world/area06813DispatchTables.c'
   - - 488
     - asm
-    - func_801F2DE8
+    - seedIndexedPair
   - - 616
     - asm
-    - func_801F2E68
+    - countdownCue512State
   - - 796
     - c
     - noopHandler
@@ -65,7 +65,7 @@ segments:
     - '@behavior: Overlay step handler, entry 3 of the local handler table at 0x801F4004 that the dispatcher dispatchStateByte1Table4004World01Area06813 selects from with the work record byte at +1: while the shared pad halfword D_80145AA8 reads exactly 0x10 it advances this overlay''s own 16-bit counter D_801F4E04 by one, then always advances the attempt byte D_801F4E0C by one and branches on the truncated new value, storing 0x16 (22, the substate-8 reset handler at that index of the same table) into the record byte at +1 once the value has reached 0x1C (28) and 4 (entry 4 of that table) below it. Both arms read the scratchpad pointer cell 0x1F800044 and the compiler merges their byte stores into the one that follows the branch. Leaf, no frame; takes no arguments and returns nothing.'
   - - 920
     - asm
-    - func_801F2F98
+    - countdownCue513State
   - - 1100
     - c
     - noopHandler2
@@ -132,7 +132,7 @@ segments:
     - '@behavior: Reads the recorded pad-match count 0x801F4E08 and the live press counter 0x801F4E04, then selects the state byte at +0x01 of the work record published at the scratchpad pointer cell 0x1F800044, the byte the local dispatchers at 0x801F2C04 and 0x801F2DA4 index their handler tables with: while the live counter lies outside the band one press either side of the recorded count it arms state 0x16, otherwise it clears the attempt byte 0x801F4E0C and arms state 0x15. Both arms read the pointer cell through the same base, so the two record-byte stores merge into one store after the branch. Leaf, no frame.'
   - - 3004
     - asm
-    - func_801F37BC
+    - resetProgressClearWork
   - - 3056
     - c
     - stateClearWorkFlags
@@ -169,13 +169,13 @@ segments:
     - '@behavior: Publishes the shared status halfword 0x801490A8 and the shared mode index byte 0x801D4285: while the gate byte 0x801490C7 is nonzero it stores 0x84 into the status and 6 into the mode index; when the gate byte is zero it stores 0xFFFF into the status instead and touches nothing else. Takes no arguments and returns nothing. Leaf, no frame; the 0x84 constant is materialised in $v0 and fills the branch delay slot of the gate test, and each arm stores the status at its own site.'
   - - 3608
     - c
-    - publishSecondBaseSeed
-    - '@source: src/bof3/world/publishSecondBaseSeed.c'
+    - seedSlot1Kind4Record
+    - '@source: src/bof3/world/seedSlot1Kind4Record.c'
     - '@behavior: Publishes the second shared work base 0x80145FD0 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-indexed byte of this payload''s mode table at 0x801F4060 and halfwords +0x2E/+0x30 from 0x80145FFE/0x80146000, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 3736
     - c
-    - publishThirdBaseSeed
-    - '@source: src/bof3/world/publishThirdBaseSeed.c'
+    - seedSlot2Kind4Record
+    - '@source: src/bof3/world/seedSlot2Kind4Record2.c'
     - '@behavior: Publishes the third shared work base 0x80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-indexed byte of this payload''s byte table at 0x801F4060 and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 3864
     - c
@@ -208,21 +208,21 @@ segments:
     - '@behavior: Steps the work record published through the scratchpad pointer cell 0x1F800044 by the signed 16-entry phase table at 0x801F4DEC, whose values repeat -1, 0, 1, 0 then -2, 0, 2, 0: while the record phase byte 0x0A is nonzero it adds the entry selected by that byte''s low nibble, scaled by 0x800, to the record word 0x34, subtracts the same scaled entry from the word 0x38, decrements the phase byte, and consumes two units of the halfword 0x122 of the record published through the global pointer cell 0x80146250. Once the phase byte reads zero it instead clears the handler byte 0x04. Leaf, no frame.'
   - - 4416
     - asm
-    - func_801F3D40
+    - seedSlot1Kind1Record
   - - 4544
     - c
-    - publishThirdKind1
-    - '@source: src/bof3/world/publishThirdKind1.c'
+    - seedSlot2Kind1Record
+    - '@source: src/bof3/world/seedSlot2Kind1Record.c'
   - - 4672
     - c
     - noopHandler9
   - - 4680
     - asm
-    - func_801F3E48
+    - seedSlot1Kind3Record
   - - 4808
     - c
-    - publishThirdKind3
-    - '@source: src/bof3/world/publishThirdKind3.c'
+    - seedSlot2Kind3Record
+    - '@source: src/bof3/world/seedSlot2Kind3Record3.c'
     - '@behavior: Publishes the third shared work base 0x80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-indexed byte of this payload''s byte table at 0x801F406C and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 4936
     - c

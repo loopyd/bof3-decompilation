@@ -6,7 +6,7 @@ void stateActiveRecordsMatch(
 
 /* @source 0x801F6F24
  * @behavior Entry 1 of this overlay's twelve-word work-object handler table
- * D_801FBEF0 (its word at 0x801FBEF4), the entry the byte-1 dispatcher
+ * tintStepHandlers (its word at 0x801FBEF4), the entry the byte-1 dispatcher
  * func_801F6EA4 selects once the previous step
  * stateTintArmCountdown has
  * zeroed that object's tint triplet, armed its countdown byte 0x09 with 0xF and

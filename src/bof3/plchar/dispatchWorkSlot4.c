@@ -1,12 +1,9 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's handler run at 0x801D07EC: seven code pointers, entry 0 =
- * 0x801D0208 through entry 6 = 0x801CFCDC, holding this payload's functions. That
- * row currently sits inside the `asm func_801D07EC` boundary, so the run is only
- * referenced here. This dispatcher indexes it from 0x801D07F0, its base is entry
- * 1 of that run, and the three entries it reaches are 0x801CE404, 0x801CEA00 and
- * 0x801CFAA8. The neighbouring base 0x801D07FC used by the sibling dispatcher at
- * 0x801D0748 holds the next three entries. */
+extern void (*routeHandlerTail[])(void); /* @source 0x801D07EC @kind table */
+
+/* The halfword selector indexes the run at 0x801D07EC from entry 1.
+ * The dispatcher at 0x801D0748 starts at entry 4. */
 extern void (*D_801D07F0[])(void); /* @source 0x801D07F0 @kind data */
 
 /* @source 0x801D0704

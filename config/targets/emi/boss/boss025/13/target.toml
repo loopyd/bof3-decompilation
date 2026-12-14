@@ -18,6 +18,7 @@ sources = [
     "src/bof3/boss/callStateTable3220Boss.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss025_13_symbols.c",
     "src/bof3/boss/callEnemyCountDown.c",
     "src/bof3/boss/accumulateCountersFlagsHook.c",
     "src/bof3/boss/callStateTable3274Boss.c",

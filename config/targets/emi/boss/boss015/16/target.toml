@@ -14,7 +14,7 @@ sources = [
 ]
 support_sources = [
     "src/bof3/boss/publishBattleHooks9.c",
-    "src/bof3/boss/callIndexedTable19e0.c",
+    "src/bof3/boss/dispatchIndexedHandler8.c",
     "src/bof3/boss/invokeHelperArg.c",
     "src/bof3/boss/noopStub8.c",
     "src/bof3/boss/noopHandler35.c",

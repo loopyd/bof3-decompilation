@@ -20,15 +20,15 @@ extern u8 D_80144970[]; /* @source 0x80144970 @kind unknown */
  * 0x80145F09 + battler * 0x140, so it is bound as a flat byte run. */
 extern u8 D_80145F09[]; /* @source 0x80145F09 @kind unknown */
 
-/* The EXE state-byte lookup at 0x801DD7AC (lifted as lookupStateByteMapped in
- * the battle/03 target): returns one indexed state byte and maps value seven
- * to zero. Outside this overlay, so it is declared here for its address. */
+/* The lookup result selects a character row. The Battle03 routine at
+ * this address maps seven to zero. The numeric declaration keeps the
+ * loaded overlay unspecified. */
 extern u8 func_801DD7AC(s32 arg0);
 
 /* @source 0x801F0BB0
  * @behavior Remaining-experience readout for one local battler: takes byte
  *   +0x79 of the battler's 0x140-byte battle work record, maps it through the
- *   EXE state-byte lookup func_801DD7AC (value seven becomes zero) and uses the
+ *   state-byte lookup func_801DD7AC (value seven becomes zero) and uses the
  *   result as the character row of the shared level tables. It sums the u16
  *   thresholds of D_801CB8DC for that row from index zero through N inclusive,
  *   where N is byte +0x06 of the row's 164-byte record and is re-read from

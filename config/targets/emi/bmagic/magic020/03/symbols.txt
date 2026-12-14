@@ -1,5 +1,5 @@
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC48;
 stateActingMirroredOrdinals = 0x801EECC0;
 setupActionSlotPool = 0x801EF0F8;

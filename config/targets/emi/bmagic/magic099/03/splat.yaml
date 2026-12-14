@@ -129,14 +129,14 @@ segments:
     - renderFanTintedJittered
   - - 7572
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
   - - 7584
     - textbin
-    - workByte2HandlerTable
+    - ribbonStageHandlers
   - - 7600
     - textbin
-    - workByte2HandlerTable2
+    - fanStageHandlers
   - - 7616
     - textbin
-    - workByte2PopTable
+    - activePopHandlers
 - - 7632

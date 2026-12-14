@@ -32,10 +32,10 @@ segments:
     - '@behavior: Overlay work-state dispatcher of this payload, and its first code word: it loads the work-object pointer published at the scratchpad pointer cell 0x1F800044 before it creates its 0x18-byte frame, takes that object byte at +0x1, scales it by four and calls that entry of the three-word in-image code-pointer run at 0x801D27C0 with no arguments, discarding the result. That run holds 0x801D0C48, 0x801D0CC4 and 0x801D0D18, the last being the helper wrapper callWorkReset, so work bytes 0 through 2 select the handlers of this dispatcher; the index is not bounded before the scaled table load. It reads no other state and writes none, and the frame only keeps $ra at 0x10 across the indirect call. Neither a jal nor any word of this payload addresses 0x801D0C04, so the overlay loader enters it from outside the payload. Its 68 bytes are the 17-instruction dispatcher shape the five exact siblings callStepHandler2, ..._801D0EAC, ..._801D1068, ..._801D13DC and ..._801D1588 record; a span comparison leaves one differing byte at 0x24 against the first three and that byte plus the page low byte at 0x25 against the last two, the table-address low immediate (0xC0 here).'
   - - 72
     - asm
-    - func_801D0C48
+    - seedWorkPositionTimer
   - - 196
     - asm
-    - func_801D0CC4
+    - advanceOrCallPair
   - - 280
     - c
     - callWorkReset
@@ -51,10 +51,10 @@ segments:
     - '@behavior: Entry 0 of the overlay work-state handler table at 0x801D27CC (D_801D27CC), which the dispatcher at 0x801D0D38 selects with the unsigned work byte at scratchpad pointer slot 0x1F800044 + 0x1 and calls with no arguments: it stores 8 into that work object byte at +0x9, then advances the work byte at +0x1 to 1 so the next dispatch selects entry 1 (0x801D0DAC). Takes no arguments, returns nothing and reads no other state. Its 0x30-byte instruction stream is byte-identical apart from the immediate (0xF there, 8 here) to the exact lift armCountdownAndAdvanceWorkByte1ScenarioScena0300_801F7AE0, whose documentation reads the +0x9 byte as the work object countdown.'
   - - 428
     - asm
-    - func_801D0DAC
+    - stepNegatedCountdown
   - - 568
     - asm
-    - func_801D0E38
+    - tickScaledCountdown
   - - 684
     - c
     - callStepHandler3
@@ -65,7 +65,7 @@ segments:
     - func_801D0EF0
   - - 916
     - asm
-    - func_801D0F94
+    - raiseUntilPhase
   - - 1032
     - c
     - stateAdvanceDispatch
@@ -82,10 +82,10 @@ segments:
     - '@behavior: Overlay work-state dispatcher: it reads the work-object pointer cell at 0x1F800044 before it creates its 0x18-byte frame, takes that object''s unsigned byte at +0x1, scales it by four and calls that entry of the overlay handler run at 0x801D27EC with no arguments, discarding the result. That run holds eleven in-image code pointers, entry 0 = 0x801D10AC through entry 10 = 0x801D16BC at 0x801D2814, so work bytes 0 through 10 select handlers; the index is not bounded before the scaled load. It reads no other state and writes none, and the frame only keeps $ra at 0x10 across the indirect call. Neither a jal nor any word of this payload addresses 0x801D1068, so the overlay loader enters it from outside the payload. Its 68 bytes are the 17-instruction dispatcher shape the exact siblings callStepHandler2 and callStepHandler3 record; a span comparison leaves one differing halfword at 0x24, the table-address low immediate.'
   - - 1196
     - asm
-    - func_801D10AC
+    - seedProjectedPositionCue
   - - 1480
     - asm
-    - func_801D11C8
+    - lowerWorkDuringCountdown
   - - 1616
     - asm
     - func_801D1250
@@ -94,7 +94,7 @@ segments:
     - func_801D12E0
   - - 1904
     - asm
-    - func_801D1370
+    - shrinkPairCountdown
   - - 2012
     - c
     - callStepHandler5
@@ -107,10 +107,10 @@ segments:
     - '@behavior: Entry 0 of the overlay work-state handler table at 0x801D2800 (D_801D2800), which the dispatcher callStepHandler5 selects with the unsigned work byte at offset +0x1 of the scratchpad work object published at pointer slot 0x1F800044 and calls with no arguments: it clears that object byte at +0x9, writes 0x10 to its byte at +0x6, then increments the work byte at +0x1 to 1 so the next dispatch selects entry 1 (0x801D1460). The 0x40-byte instruction stream re-reads the scratchpad pointer cell before each byte store, and the +0x9 byte is the work countdown the exact sibling stateArmCountdown documents.'
   - - 2144
     - asm
-    - func_801D1460
+    - stepChannelUntilWrap
   - - 2268
     - asm
-    - func_801D14DC
+    - decreaseGatedCounter
   - - 2440
     - c
     - callStepHandler6
@@ -118,7 +118,7 @@ segments:
     - '@behavior: Overlay work-state dispatcher: it loads the work-object pointer published at the scratchpad pointer cell 0x1F800044 before it creates its 0x18-byte frame, takes that object''s unsigned byte at +0x1, scales it by four and calls that entry of the overlay handler run at 0x801D280C with no arguments, discarding the result. That base is entry 16 of the nineteen-word run at 0x801D27CC, so only three of its words lie in the payload: entry 0 = 0x801D15CC, entry 1 = 0x801D1614 and entry 2 = 0x801D16BC at 0x801D2814, the last word before the payload ends at 0x801D2818. Work bytes 0 through 2 therefore select this dispatcher''s handlers, and the index is not bounded before the scaled load, so a larger byte reads past the payload end. It reads no other state and writes none, and the frame only keeps $ra at 0x10 across the indirect call. Neither a jal nor any word of this payload addresses 0x801D1588, so the overlay loader enters it from outside the payload. Its 68 bytes are the 17-instruction dispatcher shape the four exact siblings callStepHandler2, ..._801D0EAC, ..._801D1068 and ..._801D13DC record; a span comparison against each leaves the same two differing bytes at 0x24, the table-address low immediate.'
   - - 2508
     - asm
-    - func_801D15CC
+    - seedCounterAdvance
   - - 2580
     - asm
     - func_801D1614
@@ -159,7 +159,7 @@ segments:
     - func_801D230C
   - - 6060
     - asm
-    - func_801D23AC
+    - submitRedScreenTile
   - - 6180
     - asm
     - renderRedCenteredHeight
@@ -170,17 +170,17 @@ segments:
     - '@behavior: Overlay init helper: clears the lead byte of each of the 16 6-byte-stride entries of the record table at 0x800E60A0 in main RAM, walking the table with an unsigned byte counter in a bottom-tested loop; it takes no arguments, returns nothing and touches no other state. Its only in-payload caller is the work-state handler at 0x801D15CC (entry 16 of the handler table at 0x801D27CC), and the same table is swept at 0x801D2634, which reads those lead bytes as active flags. The 44-byte instruction shape is already exact in this tree as clearWorkTableAt800E4800ScenarioScena0100_801F7AB8; only the base, stride and count immediates differ.'
   - - 6636
     - asm
-    - func_801D25EC
+    - claimFreeRecord
   - - 6708
     - asm
     - func_801D2634
   - - 7088
-    - asm
-    - func_801D27B0
+    - textbin
+    - signedPositionPairs
   - - 7120
     - textbin
     - workStepHandlerTable
   - - 7184
-    - asm
-    - func_801D2810
+    - textbin
+    - workStepHandlerTail
 - - 7192

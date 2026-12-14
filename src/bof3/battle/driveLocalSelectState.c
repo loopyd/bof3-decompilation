@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 /* @behavior Drives the local select state: dispatches scratch byte +0x02 through the
- * D_801EB154 handler table, clears the scratch triple +0x5D..+0x5F, then reseeds that
+ * localSelectionHandlers handler table, clears the scratch triple +0x5D..+0x5F, then reseeds that
  * triple with 120 or -30 when global bytes +0xE0/+0xE1 select the select phase and the
  * current work byte +0x79 differs from the per-record byte D_80145F09[index*0x140];
  * while global byte +0xE0 is 5 it republishes the work position pair +0x34/+0x38 from
@@ -27,7 +27,7 @@ void driveLocalSelectState(void) {
   u8 count;
   u8 index;
 
-  D_801EB154[battleWork[2]]();
+  localSelectionHandlers[battleWork[2]]();
 
   clear_work = (Battle03LocalWork*)battleWork;
   clear_work->unk_5f = 0u;

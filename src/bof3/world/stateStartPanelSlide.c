@@ -11,10 +11,10 @@
  * @residual none
  */
 void stateStartPanelSlide(void) {
-  if (modeByte == 0 && D_8014403D == 1) {
-    D_1F800044[9] = 4;
+  if (selectionMode == 0 && D_8014403D == 1) {
+    scratchpadWorkPointer[9] = 4;
     func_8015DF18(0x102);
-    D_1F800044[3]++;
+    scratchpadWorkPointer[3]++;
   }
   appendDimTile();
 }

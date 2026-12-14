@@ -132,7 +132,7 @@ segments:
     - '@behavior: Projects the work position and installs an axis turn selected by work byte 8.'
   - - 7340
     - asm
-    - statePublishWorkBytes
+    - renderEligibleRecords
   - - 7540
     - asm
     - renderAngleWedgeTriangle
@@ -143,5 +143,5 @@ segments:
     - '@behavior: Projects the work-record position, builds zero rotation, composes the shared matrix, and installs the transform.'
   - - 8360
     - textbin
-    - D_801F0CA8
+    - workStepHandlers
 - - 8468

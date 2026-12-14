@@ -55,4 +55,4 @@ callPartyPartyGroup = 0x801FBDD8;
 stateTearEffect4 = 0x801FBE98;
 stateTearEffect2 = 0x801FBEC0;
 noopHandler2 = 0x801FBEE8;
-D_801FBEF0 = 0x801FBEF0;
+tintStepHandlers = 0x801FBEF0;

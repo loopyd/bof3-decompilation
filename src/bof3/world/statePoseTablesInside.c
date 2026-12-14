@@ -3,7 +3,7 @@
 /* Shared work-record pointer cell of the scratchpad. The original
  * re-materialises the cell address and reloads the pointer once per access
  * group, so the fixed-address cell keeps its own loads. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* Pose tables of this overlay's own data span at 0x801F511C. Each is an interior
  * word of that reviewed run and a D_<ADDRESS> name, so the generated
@@ -94,31 +94,31 @@ void statePoseTablesInside(
   s32 cur;
   s32 dist;
 
-  col = FIELD_REF(s16, D_1F800044, 0x36);
+  col = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
   index = col * 2;
-  FIELD_REF(u8, D_1F800044, 0x0A) = 8 - col;
-  FIELD_REF(u8, D_1F800044, 0x0B) =
-      D_801F5138[FIELD_REF(s16, D_1F800044, 0x3A)];
-  FIELD_REF(s16, D_1F800044, 0x36) = D_801F515C[index];
-  FIELD_REF(s16, D_1F800044, 0x3A) = D_801F515D[index];
-  FIELD_REF(u8, D_1F800044, 0x08) = col == 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x0A) = 8 - col;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x0B) =
+      D_801F5138[FIELD_REF(s16, scratchpadWorkPointer, 0x3A)];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x36) = D_801F515C[index];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x3A) = D_801F515D[index];
+  FIELD_REF(u8, scratchpadWorkPointer, 0x08) = col == 0;
 
-  dist = func_8015477C(FIELD_REF(s32, D_1F800044, 0x34),
-                       FIELD_REF(s32, D_1F800044, 0x38));
-  FIELD_REF(s16, D_1F800044, 0x3E) = -dist / 2 - D_801F513C[col];
-  FIELD_REF(s16, D_1F800044, 0x32) = D_801F513C[col];
+  dist = func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                       FIELD_REF(s32, scratchpadWorkPointer, 0x38));
+  FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - D_801F513C[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x32) = D_801F513C[col];
 
   stride = PSX_PTR(u8, 0x80104000u);
-  FIELD_REF(s16, D_1F800044, 0x2E) = D_801F514C[col];
-  FIELD_REF(s16, D_1F800044, 0x30) = 0;
+  FIELD_REF(s16, scratchpadWorkPointer, 0x2E) = D_801F514C[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x30) = 0;
 
-  *(u8*)(D_8014931C + FIELD_REF(s16, D_1F800044, 0x3A) * stride[0] +
-         FIELD_REF(s16, D_1F800044, 0x36)) = 0x52;
-  *(u8*)(D_8014931C + (FIELD_REF(s16, D_1F800044, 0x3A) + 1) * stride[0] +
-         FIELD_REF(s16, D_1F800044, 0x36)) = 0x52;
-  ++FIELD_REF(u8, D_1F800044, 0x02);
+  *(u8*)(D_8014931C + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
+         FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0x52;
+  *(u8*)(D_8014931C + (FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) * stride[0] +
+         FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0x52;
+  ++FIELD_REF(u8, scratchpadWorkPointer, 0x02);
 
-  cur = FIELD_REF(s16, D_1F800044, 0x36);
+  cur = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
   {
     s32 diff;
 
@@ -131,7 +131,7 @@ void statePoseTablesInside(
     }
   }
 
-  row = FIELD_REF(s16, D_1F800044, 0x3A);
+  row = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
   {
     s32 diff;
 
@@ -151,10 +151,10 @@ void statePoseTablesInside(
   }
 
   *(u8*)(D_8014931C + row * stride[0] + cur) = 0xA1;
-  *(u8*)(D_8014931C + (FIELD_REF(s16, D_1F800044, 0x3A) + 1) * stride[0] +
-         FIELD_REF(s16, D_1F800044, 0x36)) = 0xA1;
-  FIELD_REF(s16, D_1F800044, 0x30) = -0x100;
-  FIELD_REF(u8, D_1F800044, 0x02) = 3;
+  *(u8*)(D_8014931C + (FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) * stride[0] +
+         FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0xA1;
+  FIELD_REF(s16, scratchpadWorkPointer, 0x30) = -0x100;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 3;
 
 draw:
   func_801F381C(0);

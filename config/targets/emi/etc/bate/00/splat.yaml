@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - textbin
-    - D_801D0C04
+    - paddedDecimalFormat
   - - 3768
     - c
     - buildEquipStatComparison
@@ -85,7 +85,7 @@ segments:
     - c
     - setupSlotRampLimits
     - '@source: src/bof3/ui/setupSlotRampLimits.c'
-    - '@behavior: seeds the six-slot ramp state of the BATE overlay once a phase handler reaches it: it zeroes the six per-slot ramp values D_801D8F00 and then fills the six per-slot ramp limits D_801D8EE8 from the shared battle work counters - the slot 1 limit from the work-counter word 0x801FE4E8, the slot 2 limit from the work-counter word 0x801FE4F0, the slot 0 and slot 3 limits from the work-counter byte 0x801FE4EF, the slot 4 limit from that word divided by twenty and the slot 5 limit from the class the word 0x801FE4F0 selects, which is 2 below 0x32, 4 from 0x32 to 0x4F and 6 from 0x50 up - and then pushes the slot 3, slot 4 and slot 5 limits into the halfword fields 0x42 and 0x22, 0x3C and 0x1C, and 0x40 and 0x20 of the shared field record D_80144DE4 through the main-exe adjusters func_801654F4 and func_8016546C, discarding every answer, its 0x20-byte frame keeping the return address at 0x18 and two saved registers at 0x10 and 0x14 across those six calls'
+    - '@behavior: seeds the six-slot ramp state of the BATE overlay once a phase handler reaches it: it zeroes the six per-slot ramp values D_801D8F00 and then fills the six per-slot ramp limits D_801D8EE8 from the shared battle work counters - the slot 1 limit from the work-counter word 0x801FE4E8, the slot 2 limit from the work-counter word 0x801FE4F0, the slot 0 and slot 3 limits from the work-counter byte 0x801FE4EF, the slot 4 limit from that word divided by twenty and the slot 5 limit from the class the word 0x801FE4F0 selects, which is 2 below 0x32, 4 from 0x32 to 0x4F and 6 from 0x50 up - and then pushes the slot 3, slot 4 and slot 5 limits into the halfword fields 0x42 and 0x22, 0x3C and 0x1C, and 0x40 and 0x20 of the shared field record D_80144DE4 through the main-exe adjusters addDeltaWith999Cap and func_8016546C, discarding every answer, its 0x20-byte frame keeping the return address at 0x18 and two saved registers at 0x10 and 0x14 across those six calls'
   - - 6880
     - c
     - renderSemiGreyCross

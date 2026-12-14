@@ -1,4 +1,4 @@
-#include "bof3/core/slus_internal.h"
+#include "bof3/core/slus_files.h"
 
 /* This authored table records shipped-file metadata for selected loader slots.
  * emiSlotLbaTable is the native u32 LBA table. */

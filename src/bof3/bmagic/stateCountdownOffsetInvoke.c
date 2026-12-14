@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EFFB0
  * @behavior Decrements work byte 9 at byte width, subtracts 5 from work word
@@ -22,6 +22,6 @@ void stateCountdownOffsetInvoke(void) {
   work[8] -= 5;
   work[5] += 2;
   if (remaining == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

@@ -39,7 +39,7 @@ u8 resolveKindResultMode(void) {
       }
     }
 
-    if (BATTLE_GLOBAL_BYTE_6374 < 3u) {
+    if (actingBattlerIndex < 3u) {
       if ((kind_flags & 0x20u) != 0u) {
         return 0x40u;
       }
@@ -53,10 +53,10 @@ u8 resolveKindResultMode(void) {
   }
 
   if ((kind_flags & 0x40u) == 0u) {
-    return BATTLE_GLOBAL_BYTE_6374;
+    return actingBattlerIndex;
   }
 
-  if (BATTLE_GLOBAL_BYTE_6374 < 3u) {
+  if (actingBattlerIndex < 3u) {
     if ((kind_flags & 0x20u) != 0u) {
       return pickRandomEnemyId();
     }

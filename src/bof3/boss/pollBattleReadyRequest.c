@@ -32,7 +32,7 @@ void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
  * AdvanceWorkByte2BossBoss01316_800C1D9C. The address-constant macro form
  * SPAD_PTR_SLOT is measured here to hoist the cell address into a saved
  * register instead, which diverges. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x800C1CE4
  * @behavior Step 2 handler of this overlay's step table at 0x800C1804 (entries
@@ -70,13 +70,13 @@ void pollBattleReadyRequest(
     void) {
   u8 *previous;
 
-  previous = D_1F800044;
-  D_1F800044 = D_801EB4E0;
+  previous = scratchpadWorkPointer;
+  scratchpadWorkPointer = D_801EB4E0;
   if (func_8014DAEC() != 0u) {
     func_8014D6B8(0);
-    D_1F800044[0x24] &= 0x7Fu;
-    D_1F800044[0x29] = 4;
+    scratchpadWorkPointer[0x24] &= 0x7Fu;
+    scratchpadWorkPointer[0x29] = 4;
     previous[1]++;
   }
-  D_1F800044 = previous;
+  scratchpadWorkPointer = previous;
 }

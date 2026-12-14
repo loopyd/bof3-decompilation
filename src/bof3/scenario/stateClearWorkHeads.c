@@ -8,7 +8,7 @@
  * second base two bytes higher for the bytes at 0x1 and 0x2, stepping both by
  * 0x18 and an unsigned 16-bit counter by 1 in a bottom-tested loop; it takes no
  * arguments, returns nothing and reads no other state. The only in-payload
- * caller is the init path func_801D0C48 (jal at 0x801D0C7C), which stores the
+ * caller is the init path seedWorkPositionTimer (jal at 0x801D0C7C), which stores the
  * three words at +0x34, +0x38 and +0x3C of the scratchpad work object at
  * 0x1F800044 from 0x80145EC4 through 0x80145ECC, resets this table, calls
  * func_801D19A0, then writes 0x78 to the work object's byte at +0x9 and

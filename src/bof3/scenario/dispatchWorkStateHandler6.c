@@ -2,8 +2,8 @@
 
 typedef void (*Scena1500FrameHandler)(void);
 
-extern u8* D_1F800044;
-extern Scena1500FrameHandler func_801FE57C[];
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
+extern Scena1500FrameHandler workStepHandlers[]; /* @source 0x801FE57C @kind table */
 
 /* @source 0x801F6F38
  * @behavior Dispatches the overlay's per-frame handler from the scratchpad work
@@ -18,5 +18,5 @@ extern Scena1500FrameHandler func_801FE57C[];
  * @residual none
  */
 void dispatchWorkStateHandler(void) {
-  func_801FE57C[D_1F800044[1]]();
+  workStepHandlers[scratchpadWorkPointer[1]]();
 }

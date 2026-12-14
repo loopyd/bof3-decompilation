@@ -46,5 +46,5 @@ void pickEnemyTargetSlot(void) {
     slot += 1u;
   } while (slot < 0x0Bu);
 
-  D_80146384 = selected;
+  battleTargetCode = selected;
 }

@@ -1,19 +1,9 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's work-state handler run based at 0x801D280C: it is entry 16 of
- * the nineteen-entry run that begins at 0x801D27CC, so only three of its words
- * lie inside the payload - 0x801D280C, 0x801D2810 and 0x801D2814 holding
- * 0x801D15CC, 0x801D1614 and 0x801D16BC, the last being the final word before
- * the payload ends at 0x801D2818. Entry 0 is therefore the handler at
- * 0x801D15CC, which writes 0x12C to the work object halfword at +0x2E, clears
- * its byte at +0x9, sweeps the record table at 0x800E60A0 through
- * stateClearRecordTable and only then advances
- * this dispatcher's own index byte, so a work byte of 0 here does not re-enter
- * it. The base word is the last word of the workStepHandlerTable `textbin` span
- * (0x801D27D0 through 0x801D280F) and the following two fall inside the Splat
- * `asm` span labelled func_801D2810, whose eight bytes are those pointer words
- * rather than instructions, so no reviewed data row places the base; this
- * dispatcher is its only reference.
+extern void (*workStepHandlerTail[])(void); /* @source 0x801D2810 @kind table */
+
+/* This view starts at entry 16 of the nineteen pointers at 0x801D27CC.
+ * The final two pointers occupy the data span at 0x801D2810.
  * @source 0x801D280C @kind table
  */
 extern void (*D_801D280C[])(void);

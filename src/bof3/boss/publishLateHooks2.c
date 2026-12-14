@@ -7,7 +7,7 @@ typedef void (*Boss04916Handler)(void);
  * when its 0x2 bit is set stores 10 into D_80146875 and calls func_801DDED8,
  * and otherwise calls func_801DDF00. The second is an inert handler of this
  * overlay. The third returns a zero result, which the void slot type drops. */
-void func_800C1AC8(void);
+void initModeFlagBit(void);
 void noopHandler8(void);
 s32  noopStub2(void);
 
@@ -21,7 +21,7 @@ extern Boss04916Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1A88
  * @behavior Publishes this overlay's late-phase handler trio into the shared
- * hook slots: func_800C1AC8 (mode-transition handler: tests the 0x2 bit of
+ * hook slots: initModeFlagBit (mode-transition handler: tests the 0x2 bit of
  * D_80146328 and, when it is set, stores 10 into D_80146875 and calls
  * func_801DDED8, and otherwise calls func_801DDF00) into 0x801463A4, the inert
  * handler noopHandler8 into 0x801463A8, and the
@@ -45,7 +45,7 @@ extern Boss04916Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishLateHooks(void) {
-  D_801463A4 = func_800C1AC8;
+  D_801463A4 = initModeFlagBit;
   D_801463A8 = noopHandler8;
   D_801463AC = (Boss04916Handler)noopStub2;
 }

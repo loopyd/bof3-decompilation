@@ -22,7 +22,7 @@ void func_801A4BC0(s16 x, s16 y, u32 size);
  * queueSharedUiElement9x3Size50World04Area17213_801F4D58. The 0x48-byte body
  * with its own prologue, its three calls and its own jr $ra is code, not data,
  * and a full payload search for these 0x48 bytes finds only this copy, so the
- * clone lever does not apply. The sibling func_801F2FD0 at 0x801F2FD0 is
+ * clone lever does not apply. The sibling stampUniformMapColumn at 0x801F2FD0 is
  * instruction-identical except that its three delay slots carry size 0x10, so
  * it supplies shape evidence only and this function writes its own literal.
  */

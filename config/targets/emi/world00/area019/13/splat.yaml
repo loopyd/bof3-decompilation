@@ -46,7 +46,7 @@ segments:
     - callResetSelector3
   - - 180
     - c
-    - callWindowReset4
+    - callResetSelector4
   - - 212
     - asm
     - queueUiBlockCells

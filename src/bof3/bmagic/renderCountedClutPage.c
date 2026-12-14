@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
 
 /* Overlay tile-size table at 0x801F0080, the interior word of the payload data
- * span that the target map keeps as the single textbin row D_801F0048. Every
+ * span that the target map keeps as the single textbin row workStepHandlers. Every
  * entry is a byte pair and the body reads the pair of entry (record byte 0 and
  * 0xF): the byte at 0x801F0080 becomes the sprite width and the byte at
  * 0x801F0081, one past it, its height, so the run is a byte table of two-byte

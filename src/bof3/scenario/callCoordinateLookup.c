@@ -30,7 +30,7 @@ extern ScenarioScena0100LookupHandler coordinateHandlersTable[];
  * no-argument handler of the six-word run at 0x801FE35C and returns that
  * handler's signed low byte. Only indices 0 and 1 are reachable with two
  * records and both hold 0x801FE0A4, and the two records are identical, so a
- * matching pair always runs func_801FE0A4. It writes no memory; the 0x18-byte
+ * matching pair always runs requestFlagPairMode. It writes no memory; the 0x18-byte
  * frame only keeps $ra across the two calls. This address is reached only
  * indirectly: it is word 4 of the code-pointer run at 0x801FE288, the word
  * stored at 0x801FE298, and no in-image jal targets it.

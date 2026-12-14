@@ -3,9 +3,9 @@
 /* @source 0x8015C088 @kind function */
 extern void func_8015C088(void);
 /* @source 0x801490C7 @kind data */
-extern s8 D_801490C7;
+extern s8 areaMode;
 /* @source 0x801490A8 @kind data */
-extern u16 D_801490A8;
+extern u16 areaStatusCode;
 /* @source 0x80146874 @kind data */
 extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
@@ -34,19 +34,19 @@ extern u8 *D_80148208;
 void selectOr4GateClear(void) {
   u8 *record;
 
-  if (D_801490C7 == 0) {
+  if (areaMode == 0) {
     func_8015C088();
     D_80146874 = 8;
-    if (D_801490A8 == 0x44) {
+    if (areaStatusCode == 0x44) {
       record = D_80148208;
       D_80146875 = 8;
-      D_801490A8 = 0x4B;
+      areaStatusCode = 0x4B;
       *(u16 *)(record + 0x7E) += 1;
     } else {
       D_80146875 = 0xA;
-      D_801490A8 = 0xFFFF;
+      areaStatusCode = 0xFFFF;
     }
   } else {
-    D_801490A8 = 0x4C;
+    areaStatusCode = 0x4C;
   }
 }

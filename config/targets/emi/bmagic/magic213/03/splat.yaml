@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - dispatchWorkState
   - - 260
     - asm
     - func_801EED04
@@ -63,13 +63,13 @@ segments:
     - '@source: src/bof3/bmagic/magic21303DispatchTables.c'
   - - 2340
     - asm
-    - func_801EF524
+    - dispatchSubstepSwapBase
   - - 2492
     - asm
     - func_801EF5BC
   - - 2976
     - asm
-    - func_801EF7A0
+    - tickGatedCountdown
   - - 3052
     - c
     - resourceReserveFreeRecord
@@ -80,5 +80,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead15.c'
   - - 3232
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 10944

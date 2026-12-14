@@ -9,7 +9,7 @@
  * cursor 0x1F800044 with the position word 0x410000 at offset 0x38, a cleared
  * slide count byte 9 and step byte 3 set to 2. Otherwise, when the pad state
  * shares a bit with the second mask D_80145AC4 and the shared mode byte
- * modeByte is clear, it clears the shared counter D_801440B1, stores 1 in the
+ * selectionMode is clear, it clears the shared counter D_801440B1, stores 1 in the
  * record state byte 2 and returns the record to step 0. The shared helper
  * func_8014D978 runs last on every path.
  * @source 0x801DA638
@@ -29,18 +29,18 @@ void statePadConfirmCancel(void) {
     D_801E31FC = 0xFF;
     D_801E31F8 = 0xFF;
     func_8014D8D4(2);
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     *(u32*)(work + 0x38) = 0x410000;
     work[9] = 0;
-    D_1F800044[3] = 2;
-  } else if ((padMask & D_80145AC4) && modeByte == 0) {
+    scratchpadWorkPointer[3] = 2;
+  } else if ((padMask & D_80145AC4) && selectionMode == 0) {
     do {
       padMask = 1;
     } while (0);
-    stateWork = D_1F800044;
+    stateWork = scratchpadWorkPointer;
     D_801440B1 = 0;
     stateWork[2] = padMask;
-    D_1F800044[3] = 0;
+    scratchpadWorkPointer[3] = 0;
   }
   func_8014D978();
 }

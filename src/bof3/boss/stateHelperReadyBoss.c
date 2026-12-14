@@ -2,7 +2,7 @@
 
 /* Work-object pointer cell in scratchpad. The original loads the cell once and
  * stores the byte through that one pointer, so the source reads the cell once. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-program readiness helper, outside this payload: it answers an
  * unsigned byte and this body tests only that byte for zero. */
@@ -29,6 +29,6 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
  */
 void stateHelperReadyBoss(void) {
   if (func_8014DAEC()) {
-    D_1F800044[1] = 2u;
+    scratchpadWorkPointer[1] = 2u;
   }
 }

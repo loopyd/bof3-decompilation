@@ -1,3 +1,3 @@
 decrementAboveMinus1400Set = 0x801F2C04;
-func_801F2C44 = 0x801F2C44;
-func_801F2CC4 = 0x801F2CC4;
+seedBase0Party2Record = 0x801F2C44;
+patchFlaggedEntryPair = 0x801F2CC4;

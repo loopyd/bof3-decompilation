@@ -24,17 +24,17 @@ u8 checkLocalQueuedBranch(void) {
   if ((BATTLE_LOCAL_WORD_124(BATTLE_LOCAL_WORK_PTR) & 1u) != 0u) {
     return 0u;
   }
-  if (BATTLE_GLOBAL_BYTE_6374 < 3u) {
+  if (actingBattlerIndex < 3u) {
     return 0u;
   }
   if ((BATTLE_LOCAL_FLAGS_80(BATTLE_LOCAL_WORK_PTR) & 0x4864u) != 0u) {
     return 0u;
   }
-  if ((*(u8*)&BATTLE_GLOBAL_BYTE_6375 == 4u) &&
+  if ((*(u8*)&battleActionMode == 4u) &&
       (*(u16*)&BATTLE_GLOBAL_HALF_63C0 == 0xa1u)) {
     return 0u;
   }
-  if ((BATTLE_GLOBAL_BYTE_63CE != 0u) &&
+  if ((suppressionCountdown != 0u) &&
       ((BATTLE_LOCAL_WORD_128(BATTLE_LOCAL_WORK_PTR) & 0x10u) == 0u)) {
     return 0u;
   }

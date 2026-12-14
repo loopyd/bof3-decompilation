@@ -99,7 +99,7 @@ void statePublishEnemyWork(u8 index, u8 scriptByte);
 /* Shared seed helper of the main executable at 0x800AFF98, outside this
  * overlay's image: its returned byte seeds work byte 9 in this body and in the
  * sibling lift above. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* PsyQ libc random source at 0x8017E3D4, the address this body's jal word
  * encodes. The answer is truncated to its low three bits and tested against
@@ -137,7 +137,7 @@ extern int rand(void);
  *           0x80145A54 and 0x80145A7C; for 3 and above (an enemy panel slot) it
  *           stores 0xFF into work byte 0x4B and runs statePublishEnemyWork with that
  *           byte as the enemy work index and 2 as the script byte. Both of
- *           those arms then seed work byte 9 from the byte lookupParticipantByte
+ *           those arms then seed work byte 9 from the byte lookupParticipantCountdown
  *           returns and add 1 to work byte 2 with a byte-width add, moving
  *           dispatch to the next entry of the run.
  *           The two selector arms carry that whole tail twice, so the helper
@@ -204,7 +204,7 @@ void callNonQueuedRepark(void) {
         g_battle_work[0x4B] = 0xFF;
         statePublishEnemyWork(D_80146374, 2);
       }
-      g_battle_work[9] = lookupParticipantByte();
+      g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;
       next = work[2] + 1;
     } else {
@@ -222,7 +222,7 @@ void callNonQueuedRepark(void) {
         g_battle_work[0x4B] = 0xFF;
         statePublishEnemyWork(D_80146374, 2);
       }
-      g_battle_work[9] = lookupParticipantByte();
+      g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;
       next = work[2];
       next++;

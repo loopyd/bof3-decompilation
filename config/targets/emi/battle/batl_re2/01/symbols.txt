@@ -1,4 +1,4 @@
-D_80143C40 = 0x80143C40;
-D_80145029 = 0x80145029;
-D_80145988 = 0x80145988;
-D_801462E2 = 0x801462E2;
+frontModeGate = 0x80143C40;
+frontSelection = 0x80145029;
+paletteStageSerial = 0x80145988;
+battleDispatchStep = 0x801462E2;

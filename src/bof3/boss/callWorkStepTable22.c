@@ -1,8 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-/* Interior base of the overlay's pointer run: the run the payload keeps from
- * 0x800C1B34 to 0x800C1BBC sits inside the unreviewed Splat asm span at
- * 0x800C1B28, so only the entry base this dispatcher indexes is named here.
+/* The pointer run from 0x800C1B44 to 0x800C1BBC lies in resourceStepData.
  * From 0x800C1B80 the twelve words are code pointers: 0x800C1934, 0x801E52E8,
  * 0x801E35D8, 0x801E3638, 0x801E3980, 0x801E3A00, 0x801E3B68, 0x801E4AE8,
  * 0x801E4D8C, 0x801E4F64, 0x801E52E8 and 0x801E5288. The generated

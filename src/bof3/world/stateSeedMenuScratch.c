@@ -9,5 +9,5 @@
  */
 void stateSeedMenuScratch(void) {
     seedMenuScratch();
-    D_1F800044[0xB] = 0x37;
+    scratchpadWorkPointer[0xB] = 0x37;
 }

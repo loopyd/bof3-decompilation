@@ -14,7 +14,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EECCC
  * @behavior First handler in the five-word run at 0x801EEC04, dispatched by
- *           dispatchWorkByte1Render using work byte 1. Copies record byte 8 from the
+ *           dispatchDrawStage using work byte 1. Copies record byte 8 from the
  *           pointer at 0x8014637C into work byte 8 when flag 0x40 at 0x80146384
  *           is set and byte 0x80146374 is at least 3, or when that flag is clear
  *           and the byte is below 3; otherwise XORs the copied byte with 2.

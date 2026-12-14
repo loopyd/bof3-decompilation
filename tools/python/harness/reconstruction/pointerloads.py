@@ -15,6 +15,14 @@ profile owned by :mod:`harness.reconstruction.copies`.
 
 from __future__ import annotations
 
+from harness.domain.psx import (
+    RAM_BYTES,
+    CACHED_SEGMENT,
+    PHYSICAL_MASK,
+    SEGMENT_MASK,
+    RAM_SEGMENTS,
+)
+
 from collections import Counter
 from dataclasses import dataclass
 import hashlib
@@ -31,7 +39,6 @@ from harness.runtime.origin import decode_object
 CAPTURE_KIND = "psx-observed-pointer-load-capture/v1"
 RECORD_KIND = "psx-observed-pointer-load/v1"
 MAPPING = "ordinary-ram-v1"
-RAM_BYTES = 0x200000
 EVENT_FIELDS = frozenset(
     {
         "sequence",
@@ -150,11 +157,11 @@ def physical(address):
 
     _require(
         _integer(address, 0, 0xFFFFFFFF)
-        and address & 0xE0000000 in (0, 0x80000000, 0xA0000000)
-        and address & 0x1FFFFFFF < RAM_BYTES,
+        and address & SEGMENT_MASK in RAM_SEGMENTS
+        and address & PHYSICAL_MASK < RAM_BYTES,
         "pointer load address is outside ordinary RAM",
     )
-    return address & 0x1FFFFFFF
+    return address & PHYSICAL_MASK
 
 
 def _little(words, offset):
@@ -289,7 +296,7 @@ def validate_descriptor(value):
         and _integer(interval["bytes"], 4, RAM_BYTES)
         and interval["bytes"] % 4 == 0
         and interval["mapping_start"] + interval["bytes"] <= RAM_BYTES
-        and interval["mapping_start"] == (entry & 0x1FFFFFFF),
+        and interval["mapping_start"] == (entry & PHYSICAL_MASK),
         "pointer load RAM interval differs",
     )
     _require(
@@ -322,7 +329,7 @@ def validate_descriptor(value):
     start = interval["mapping_start"]
     _require(
         all(
-            start <= (row["pc"] & 0x1FFFFFFF) <= start + interval["bytes"] - 4
+            start <= (row["pc"] & PHYSICAL_MASK) <= start + interval["bytes"] - 4
             for row in rows
         ),
         "pointer load occurrence escapes the captured interval",
@@ -443,7 +450,7 @@ def _replay(descriptor, rows, payload, *, boundary_ram):
             _require(
                 _integer(index, 0, length - 4)
                 and index % 4 == 0
-                and (fields.get("pc") & 0x1FFFFFFF) == start + index
+                and (fields.get("pc") & PHYSICAL_MASK) == start + index
                 and fields.get("consumed_word") == fields.get("backing_word")
                 and fields["consumed_word"] == _little(bytes(image), index)
                 and fields.get("delay_slot") in (0, 1),
@@ -663,13 +670,13 @@ def derive(replay):
             ) & 0xFFFFFFFF
             if address % 4:
                 reason = UNALIGNED
-            elif address & 0xE0000000 not in (0, 0x80000000, 0xA0000000) or (
-                address & 0x1FFFFFFF >= RAM_BYTES
+            elif address & SEGMENT_MASK not in RAM_SEGMENTS or (
+                address & PHYSICAL_MASK >= RAM_BYTES
             ):
                 reason = NOT_ORDINARY
             elif not (
                 replay.start
-                <= (address & 0x1FFFFFFF)
+                <= (address & PHYSICAL_MASK)
                 <= replay.start + replay.length - 4
             ):
                 reason = OUTSIDE_INTERVAL
@@ -699,7 +706,7 @@ def derive(replay):
                 {"sequence": sequence, "pc": pc, "word": word, "reason": reason}
             )
             continue
-        offset = (address & 0x1FFFFFFF) - replay.start
+        offset = (address & PHYSICAL_MASK) - replay.start
         visible = occurrences[index + 2]
         admitted.append(
             {
@@ -718,8 +725,8 @@ def derive(replay):
                     "word": prefix["word"],
                 },
                 "address": {
-                    "canonical": (address & 0x1FFFFFFF) | 0x80000000,
-                    "physical": address & 0x1FFFFFFF,
+                    "canonical": (address & PHYSICAL_MASK) | CACHED_SEGMENT,
+                    "physical": address & PHYSICAL_MASK,
                     "mapping": MAPPING,
                 },
                 "value": list(replay.initial[offset : offset + 4]),

@@ -9,4 +9,4 @@ WEAK_SYMBOL_AT(dispatchLocalPanelSlots, 0x8009bbe8);
 WEAK_SYMBOL_AT(renderOptionPanelRow, 0x800b4220);
 WEAK_SYMBOL_AT(appendRenderPrim, 0x8014e5a0);
 WEAK_SYMBOL_AT(resolveBattlerDamageAmount, 0x801dc044);
-WEAK_SYMBOL_AT(clearQueuedSlotBytes, 0x801e5988);
+WEAK_SYMBOL_AT(clearQueuedSlotState, 0x801e5988);

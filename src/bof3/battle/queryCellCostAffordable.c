@@ -19,12 +19,12 @@ s32 queryCellCostAffordable(void) {
     return 0;
   }
 
-  sum = byteValueTable[D_80145500[D_801485C8 + D_801485CA][0]];
+  sum = entryCostTable[D_80145500[D_801485C8 + D_801485CA][0]];
   if (D_80145500[D_801485C8 + D_801485CA][1] != 0xFF) {
-    sum += byteValueTable[D_80145500[D_801485C8 + D_801485CA][1]];
+    sum += entryCostTable[D_80145500[D_801485C8 + D_801485CA][1]];
   }
   if (D_80145500[D_801485C8 + D_801485CA][2] != 0xFF) {
-    sum += byteValueTable[D_80145500[D_801485C8 + D_801485CA][2]];
+    sum += entryCostTable[D_80145500[D_801485C8 + D_801485CA][2]];
   }
 
   battler_index = D_801EBF08[5];

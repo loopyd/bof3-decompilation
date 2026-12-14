@@ -30,7 +30,7 @@ support_sources = [
     "src/bof3/boss/noopHandler37.c",
     "src/bof3/boss/noopHandler29.c",
     "src/bof3/boss/noopHandler21.c",
-    "src/bof3/boss/clearBossStateByte.c",
+    "src/bof3/boss/resetBossState.c",
     "src/bof3/boss/stateBossAdvance3.c",
     "src/bof3/boss/stateCursorFrameParity.c",
     "src/bof3/boss/callSecondaryHandlerTail.c",

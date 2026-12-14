@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from harness.domain.psx import CACHED_SEGMENT, RAM_END
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
 import tomllib
 from typing import Any, Callable
+
+from harness.common.paths import is_path_within
 
 from .cache import ClaimFiles
 from .ids import TargetId, normalize_target_id
@@ -46,6 +49,25 @@ class CompanionOverlay:
     static_calls: tuple[CompanionStaticCall, ...]
     evidence: str
     abi: CompanionAbi | None = None
+
+
+@dataclass(frozen=True)
+class ResidentImage:
+    disc_id: str
+    payload_sha256: str
+    load_address: int
+    size: int
+
+
+@dataclass(frozen=True)
+class GameResidency:
+    caller: ResidentImage
+    supplier: ResidentImage
+    caller_address: int
+    supplier_address: int
+    context: str
+    evidence: str
+    evidence_sha256: str
 
 
 @dataclass(frozen=True)
@@ -97,6 +119,7 @@ class TargetManifest:
     )
     companions: tuple[CompanionOverlay, ...] = ()
     replicas: tuple[ReplicaOverlay, ...] = ()
+    game_residency: tuple[GameResidency, ...] = ()
 
     @property
     def has_explicit_sources(self) -> bool:
@@ -161,9 +184,9 @@ def _parse_companions(
             raise ValueError(f"invalid companion payload SHA-256: {target.value}")
         load_address = int(value["load_address"])
         size = int(value["size"])
-        if load_address % 4 or not 0x80000000 <= load_address < 0x80200000:
+        if load_address % 4 or not CACHED_SEGMENT <= load_address < RAM_END:
             raise ValueError(f"invalid companion load address: {target.value}")
-        if size <= 0 or load_address + size > 0x80200000:
+        if size <= 0 or load_address + size > RAM_END:
             raise ValueError(f"invalid companion payload size: {target.value}")
         calls = value.get("static_calls", [])
         if not isinstance(calls, list) or not calls:
@@ -247,9 +270,9 @@ def _parse_replicas(
             )
         load_address = raw_address
         size = raw_size
-        if load_address % 4 or not 0x80000000 <= load_address < 0x80200000:
+        if load_address % 4 or not CACHED_SEGMENT <= load_address < RAM_END:
             raise ValueError(f"invalid replica load address: {disc_id}")
-        if size <= 0 or load_address + size > 0x80200000:
+        if size <= 0 or load_address + size > RAM_END:
             raise ValueError(f"invalid replica payload size: {disc_id}")
         evidence = str(value["evidence"]).strip()
         if not evidence:
@@ -285,7 +308,7 @@ def _parse_path_claims(raw: dict[str, Any], key: str) -> tuple[str, ...]:
             or not re.fullmatch(r"[A-Za-z0-9_./-]+", value)
         ):
             raise ValueError(f"invalid {key} path: {value!r}")
-        canonical = str(Path(*path.parts))
+        canonical = str(path)
         if canonical != value:
             raise ValueError(f"non-canonical {key} path: {value!r} (use {canonical!r})")
         if value in seen:
@@ -311,6 +334,96 @@ def _parse_single_path_claim(raw: dict[str, Any], key: str) -> str:
     if parsed[0] != value:
         raise ValueError(f"invalid {key} path: {value!r}")
     return value
+
+
+def _parse_resident_image(raw: Any) -> ResidentImage:
+    if not isinstance(raw, dict) or set(raw) != {
+        "disc_id",
+        "payload_sha256",
+        "load_address",
+        "size",
+    }:
+        raise ValueError("game residency requires a complete image identity")
+    disc_id, digest, start, size = (
+        raw[key] for key in ("disc_id", "payload_sha256", "load_address", "size")
+    )
+    if (
+        not isinstance(disc_id, str)
+        or not disc_id
+        or not isinstance(digest, str)
+        or _SHA256.fullmatch(digest) is None
+        or type(start) is not int
+        or type(size) is not int
+        or start % 4
+        or not CACHED_SEGMENT <= start < start + size <= RAM_END
+    ):
+        raise ValueError("invalid game residency image identity")
+    return ResidentImage(disc_id, digest, start, size)
+
+
+def _parse_game_residency(raw: dict[str, Any]) -> tuple[GameResidency, ...]:
+    values = raw.get("game_residency", [])
+    if not isinstance(values, list):
+        raise ValueError("game_residency must be an array of tables")
+    result = []
+    for value in values:
+        if not isinstance(value, dict) or set(value) != {
+            "caller",
+            "supplier",
+            "caller_address",
+            "supplier_address",
+            "context",
+            "evidence",
+            "evidence_sha256",
+        }:
+            raise ValueError("invalid game residency declaration fields")
+        caller = _parse_resident_image(value["caller"])
+        supplier = _parse_resident_image(value["supplier"])
+        caller_address, supplier_address = (
+            value["caller_address"],
+            value["supplier_address"],
+        )
+        if caller.disc_id != raw.get("disc_id") or caller.disc_id == supplier.disc_id:
+            raise ValueError(
+                "game residency belongs to a different caller or names itself"
+            )
+        if any(
+            type(address) is not int
+            or address % 4
+            or not image.load_address <= address <= image.load_address + image.size - 4
+            for address, image in (
+                (caller_address, caller),
+                (supplier_address, supplier),
+            )
+        ):
+            raise ValueError(
+                "game residency sites must be aligned and inside their images"
+            )
+        context, digest = value["context"], value["evidence_sha256"]
+        path = _parse_single_path_claim(value, "evidence")
+        if (
+            not isinstance(context, str)
+            or not context.strip()
+            or not path.startswith("config/")
+            or Path(path).suffix != ".json"
+            or not isinstance(digest, str)
+            or _SHA256.fullmatch(digest) is None
+        ):
+            raise ValueError(
+                "game residency requires scoped, hash-bound reviewed JSON evidence under config/"
+            )
+        result.append(
+            GameResidency(
+                caller,
+                supplier,
+                caller_address,
+                supplier_address,
+                context,
+                path,
+                digest,
+            )
+        )
+    return tuple(result)
 
 
 def _validate_replicas(manifests: dict[str, TargetManifest]) -> None:
@@ -386,7 +499,7 @@ def _validate_claim_files(
                         f"{manifest.id.value}: {claimed} "
                         f"(expected one of {sorted(kinds[key])})"
                     )
-                if not path.is_relative_to(root_resolved):
+                if not is_path_within(path, root_resolved):
                     raise ValueError(
                         f"claimed {key} path escapes repository for "
                         f"{manifest.id.value}: {claimed}"
@@ -511,6 +624,7 @@ def _parse_manifest(path: Path, content: bytes) -> TargetManifest:
         },
         companions=_parse_companions(raw, target_id),
         replicas=_parse_replicas(raw, target_id),
+        game_residency=_parse_game_residency(raw),
     )
 
 

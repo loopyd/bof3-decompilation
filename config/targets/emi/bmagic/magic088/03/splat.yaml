@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 32
     - asm
-    - callWorkByte1Handlers
+    - dispatchWorkStep
   - - 164
     - asm
     - stateInitSubmitRecords
@@ -90,13 +90,7 @@ segments:
     - '@source: src/bof3/bmagic/renderGreyDiscFan.c'
   - - 3328
     - asm
-    - func_801EF900
-  - - 3392
-    - textbin
-    - T_801EF940
-  - - 3456
-    - asm
-    - func_801EF980
+    - dispatchStepGatedCalls
   - - 3472
     - asm
     - decrementCountdownAdvanceStep

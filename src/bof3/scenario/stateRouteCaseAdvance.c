@@ -9,7 +9,7 @@
  * by storing D_80146874 = 8 and D_80146875 = 0. Case 1 takes
  * func_8015B5D4(D_8014686C, 3) and, on a nonzero return, copies the 16-halfword
  * tails of the fixed buffers at 0x80033E00 and 0x80037E00 (elements 0x50..0x5F
- * onto elements 0x40..0x4F), publishes 1 in D_80145988 and then, when
+ * onto elements 0x40..0x4F), publishes 1 in paletteStageSerial and then, when
  * func_8015B5D4(D_8014686C, 5) reports zero, arms the effect bank
  * D_8014832E = 0x1F, clears the progress word and runs func_801BE1B0(1),
  * otherwise just runs func_8015C058; on a zero return from that first wait it
@@ -90,7 +90,7 @@ void stateRouteCaseAdvance(void) {
         mirror[0x40u + i] = mirror[0x50u + i];
       }
 
-      D_80145988 = 1u;
+      paletteStageSerial = 1u;
       /* Same non-volatile view as the first arm: the plain load also keeps
        * this wait's constant in its `jal` delay slot. */
       flag_word = *(u32 *)&D_8014686C;

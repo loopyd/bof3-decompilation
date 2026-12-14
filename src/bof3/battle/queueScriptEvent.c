@@ -16,7 +16,7 @@ void queueScriptEvent(u32 arg0, u32 arg1) {
   u16        event_id;
 
   event_row_index = arg0 & 0xffu;
-  event_table = D_801EB09C;
+  event_table = scriptEventIds;
   event_row = &event_table[event_row_index * 10u];
   event_slot_offset = (arg1 & 0xffu) * 2u;
   event_slot = (const u16*)(event_slot_offset + (u32)event_row);

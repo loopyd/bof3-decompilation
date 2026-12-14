@@ -31,8 +31,12 @@ def macros_payload(
 ) -> list[dict[str, Any]]:
     clauses, params = [], []
     if target:
-        clauses.append("(owner_target = ? OR owner_target = '__shared__')")
-        params.append(target)
+        clauses.append(
+            "(owner_target = ? OR (owner_target = '__shared__' AND ("
+            "source_path IN (SELECT source_path FROM macro_input_fingerprints WHERE target_id = ?) "
+            "OR id IN (SELECT definition_id FROM macro_uses WHERE target_id = ?))))"
+        )
+        params.extend((target, target, target))
     if pattern:
         clauses.append("name LIKE ?")
         params.append(f"%{pattern}%")

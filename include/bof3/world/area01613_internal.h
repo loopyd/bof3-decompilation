@@ -56,7 +56,7 @@ typedef struct World00Area016Scratch {
 /* @source 0x1F800014 @kind unknown */
 extern SVECTOR D_1F800014[];
 /* @source 0x1F800044 @kind unknown */
-extern volatile World00Area016Scratch* D_1F800044;
+extern volatile World00Area016Scratch* scratchpadWorkPointer;
 /* @source 0x801F4D7C @kind unknown */
 extern const World00Area016MarkerEntry D_801F4D7C[];
 /* @source 0x801F4DA0 @kind unknown */
@@ -140,9 +140,9 @@ extern s8 D_80146870;
 /* @source 0x80146871 @kind unknown */
 extern u8 D_80146871;
 /* @source 0x801490A8 @kind unknown */
-extern u16 D_801490A8;
+extern u16 areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
-extern s8 D_801490C7;
+extern s8 areaMode;
 /* @source 0x801490D8 @kind unknown */
 extern u8 D_801490D8[];
 /* @source 0x801490E4 @kind unknown */

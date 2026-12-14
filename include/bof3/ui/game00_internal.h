@@ -374,6 +374,7 @@ typedef struct GameWorldIdHandlerEntry {
 } GameWorldIdHandlerEntry;
 
 /* @source 0x80148648 @kind unknown */
+extern PanelTask* gamePanelRoot;
 /* @source 0x801C8090 @kind table */
 extern GameEntry0StateHandler D_801C8090[];
 /* @source 0x801C80E0 @kind table */
@@ -717,7 +718,7 @@ extern u8          D_801462E0;
 /* @source 0x801462E1 @kind unknown */
 extern u8          D_801462E1;
 /* @source 0x801462E2 @kind unknown */
-extern u8          BATTLE_GLOBAL_BYTE_62E2;
+extern u8          battleDispatchStep;
 /* @source 0x80145E9B @kind unknown */
 extern u8          D_80145E9B;
 /* @source 0x80145FDB @kind unknown */
@@ -1225,7 +1226,7 @@ void refreshPendingRequestKind(void);
  * without resolving.
  * @source 0x801A0380
  */
-void func_801A0380(s32 x, s32 y, u32 selector);
+void selectFlaggedRowValue(s32 x, s32 y, u32 selector);
 /* @behavior Walks 30 game-work records of size 0x98 and publishes each record through
  * the scratch work pointer. For records with flag byte 0 bit 0 set and byte
  * 6 other than 9, sets byte 0x29 to 4 when byte 0x24 bit 0x10 is set,

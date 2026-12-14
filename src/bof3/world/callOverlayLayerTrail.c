@@ -20,7 +20,7 @@ renderPairsAdvancedClock(
 
 /* Textured-quad draw routine of this overlay: it issues SetDrawMode,
  * SetPolyFT4, SetShadeTex and SetSemiTrans packets over its three passes. */
-/* @source 0x801F400C @kind function */
+/* @source 0x801F400C */
 extern void renderTexturedQuadPasses(void);
 
 /* @source 0x801F2C04

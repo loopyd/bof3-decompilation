@@ -52,18 +52,18 @@ void initializeSelectedColumnCounts(void) {
     if (remaining > 0) {
       do {
         record = (u8*)&D_80146888[recordIndex];
-        D_1F800044 = record;
+        scratchpadWorkPointer = record;
         D_80146884 = (Area030WorkRecord*)record;
         record[0] = 0x21;
 
-        seedWork = D_1F800044;
+        seedWork = scratchpadWorkPointer;
         seedWork[5] = (u8)recordIndex;
-        seedWork = D_1F800044;
+        seedWork = scratchpadWorkPointer;
         seedWork[6] = (u8)column;
 
         pendingAmount = rand() & 0xFF;
         amountLimit = (u32)D_80146884;
-        amountWork = D_1F800044;
+        amountWork = scratchpadWorkPointer;
         *(u16*)(amountLimit + 0x90u) = pendingAmount;
         amountRecord = (u8*)amountLimit;
         for (;;) {
@@ -89,7 +89,7 @@ void initializeSelectedColumnCounts(void) {
         }
 
         range = D_80146884;
-        scaleWork = D_1F800044;
+        scaleWork = scratchpadWorkPointer;
         scaleOffset = scaleWork[6] * sizeof(Area030ScaleRecord);
         amount = *(u16*)((u8*)range + 0x90u);
         scaled = (s32)*((u8*)D_801E2AB8 + scaleOffset + 0x1Eu) *
@@ -119,15 +119,15 @@ void initializeSelectedColumnCounts(void) {
           }
         }
 
-        clearWork = D_1F800044;
+        clearWork = scratchpadWorkPointer;
         clearWork[1] = 0;
-        clearWork = D_1F800044;
+        clearWork = scratchpadWorkPointer;
         clearWork[2] = 0;
-        clearWork = D_1F800044;
+        clearWork = scratchpadWorkPointer;
         clearWork[3] = 0;
-        clearWork = D_1F800044;
+        clearWork = scratchpadWorkPointer;
         clearWork[4] = 0;
-        clearWork = D_1F800044;
+        clearWork = scratchpadWorkPointer;
         clearWork[0x5C] = 0;
 
         recordIndex++;

@@ -9,12 +9,12 @@ typedef struct Boss03616StepTable {
 /*
  * Three-word in-image code pointer run at 0x800C1804: entry 0 = 0x800C1F44,
  * entry 1 = 0x800C1FA4, entry 2 = 0x800C2000, the three step handlers that
- * follow this dispatcher in the payload. The reviewed `textbin` row D_800C1804
+ * follow this dispatcher in the payload. The reviewed `textbin` row workPhaseHandlers
  * covers the twelve bytes 0x800C1804 through 0x800C180F and ends where this
  * payload's dispatcher row at 0x800C1810 begins, so the run is placed by the
  * reviewed Splat layout and this declaration only references its prefix.
  */
-extern Boss03616StepTable D_800C1804; /* @source 0x800C1804 @kind data */
+extern Boss03616StepTable workPhaseHandlers; /* @source 0x800C1804 @kind data */
 
 /* @source 0x800C1EE4
  * @behavior Overlay step dispatch on work-record byte 2: copies the three
@@ -42,6 +42,6 @@ extern Boss03616StepTable D_800C1804; /* @source 0x800C1804 @kind data */
 void dispatchWorkHandler(void) {
   Boss03616StepTable handlers;
 
-  handlers = D_800C1804;
+  handlers = workPhaseHandlers;
   handlers.handlers[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

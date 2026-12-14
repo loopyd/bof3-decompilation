@@ -41,7 +41,7 @@ extern const World02Area08813MarkerEntry D_801F6234[];
 
 /* Local drawer that emits one semi-transparent sprite layer from the indexed
  * table entry its third argument selects. */
-void func_801F453C(s16 arg0, s16 arg1, u8 arg2);
+void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2);
 
 /* Local panel the last layer is followed by. */
 void renderAnchorQuadPanel(s16 arg0, s16 arg1);
@@ -105,16 +105,16 @@ void renderMapMarkerLayers2(
                                   : (GetGraphType() == 2 ? 0x22c : 0x9c),
               0);
   appendRenderPrim(1, 0x0c);
-  func_801F453C((s16)arg0, (s16)arg1, 0);
+  emitSemiTransparentSprite((s16)arg0, (s16)arg1, 0);
 
   marker = func_80166CB0(PSX_REF(s16, 0x8014930au),
                          PSX_REF(s16, 0x8014930eu));
   if (((u32)((marker + 0x60) & 0xff) >= 2) && ((marker & 0xff) != 0xae) &&
       !(PSX_REF(u16, 0x8014625au) & 0x1000)) {
-    func_801F453C((s16)(arg0 + 0x30), (s16)arg1, 1);
+    emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)arg1, 1);
     for (i = 0; i < 6; i++) {
       if (D_80145AB4 & (D_801F6234[i].mask)) {
-        func_801F453C((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
+        emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
                       (u8)(D_801F6234[i].field_02 + 1));
         break;
       }
@@ -122,7 +122,7 @@ void renderMapMarkerLayers2(
   } else {
     for (i = 0; i < 6; i++) {
       if (D_80145AB4 & (D_801F6234[i].mask)) {
-        func_801F453C((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
+        emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
                       D_801F6234[i].field_02);
         break;
       }
@@ -130,10 +130,10 @@ void renderMapMarkerLayers2(
   }
 
   if ((u32)((marker + 0x60) & 0xff) >= 2) {
-    func_801F453C((s16)(arg0 + 0x30), (s16)(arg1 + 0x10), 2);
+    emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)(arg1 + 0x10), 2);
     for (i = 0; i < 8; i++) {
       if (D_80145AC0 & (D_801F6234[i].mask)) {
-        func_801F453C((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
+        emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
                       (u8)(D_801F6234[i].field_02 + 1));
         break;
       }
@@ -141,7 +141,7 @@ void renderMapMarkerLayers2(
   } else {
     for (i = 0; i < 8; i++) {
       if (D_80145AC0 & (D_801F6234[i].mask)) {
-        func_801F453C((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
+        emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
                       D_801F6234[i].field_02);
         break;
       }
@@ -153,7 +153,7 @@ void renderMapMarkerLayers2(
       (PSX_REF(u16, 0x8014625au) & 0x1000) ||
       ((PSX_REF(u8, 0x80145024u) & 0x7f) == 0x0c) ||
       (D_80146258 & 0x4000)) {
-    func_801F453C((s16)(arg0 + 0x30), (s16)(arg1 + 0x18), 3);
+    emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)(arg1 + 0x18), 3);
   }
   func_801F4A30((s16)(arg0 + 0x18), (s16)(arg1 + 0x18));
 }

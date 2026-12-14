@@ -34,20 +34,20 @@ void renderMasterSummaryPanel(s32 x, u16 y, u8 entry) {
   table = base + 0x16;
   record = (SisyouEntry*)(table + offset);
 
-  func_8014F800((s16)(x + 0xB), (s16)(y + 8), 0, 0xFF, (u32)D_801D4038);
-  sprintf((char*)D_80145AD4, D_801D0C04, record->unk_20);
+  func_8014F800((s16)(x + 0xB), (s16)(y + 8), 0, 0xFF, (u32)powerLabel);
+  sprintf((char*)D_80145AD4, statDecimalFormat, record->unk_20);
   func_80150098((s16)(x + 0x30), (s16)(y + 0xA), 0, D_80145AD4);
 
-  func_8014F800((s16)(x + 0xB), (s16)(y + 0x15), 0, 0xFF, (u32)D_801D403C);
-  sprintf((char*)D_80145AD4, D_801D0C04, record->unk_22);
+  func_8014F800((s16)(x + 0xB), (s16)(y + 0x15), 0, 0xFF, (u32)defenseLabel);
+  sprintf((char*)D_80145AD4, statDecimalFormat, record->unk_22);
   func_80150098((s16)(x + 0x30), (s16)(y + 0x17), 0, D_80145AD4);
 
-  func_8014F800((s16)(x + 0x53), (s16)(y + 8), 0, 0xFF, (u32)D_801D4040);
-  sprintf((char*)D_80145AD4, D_801D0C04, record->unk_26);
+  func_8014F800((s16)(x + 0x53), (s16)(y + 8), 0, 0xFF, (u32)intelligenceLabel);
+  sprintf((char*)D_80145AD4, statDecimalFormat, record->unk_26);
   func_80150098((s16)(x + 0x78), (s16)(y + 0xA), 0, D_80145AD4);
 
-  func_8014F800((s16)(x + 0x53), (s16)(y + 0x15), 0, 0xFF, (u32)D_801D4044);
-  sprintf((char*)D_80145AD4, D_801D0C04, record->unk_24);
+  func_8014F800((s16)(x + 0x53), (s16)(y + 0x15), 0, 0xFF, (u32)agilityLabel);
+  sprintf((char*)D_80145AD4, statDecimalFormat, record->unk_24);
   func_80150098((s16)(x + 0x78), (s16)(y + 0x17), 0, D_80145AD4);
 
   if (record->unk_1B != 0xFF) {

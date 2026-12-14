@@ -26,7 +26,12 @@ def select_manifests(
 ) -> list[tuple[str, TargetManifest]]:
     """Resolve optional target operands and retain canonical target ordering."""
 
-    manifests = load_target_manifests(root)
+    return _select_targets(load_target_manifests(root), target_ids)
+
+
+def _select_targets(
+    manifests: dict[str, TargetManifest], target_ids: Iterable[str]
+) -> list[tuple[str, TargetManifest]]:
     requested = list(target_ids)
     if not requested:
         return sorted(manifests.items())
@@ -179,8 +184,9 @@ def build_metadata_report(root: Path, target_ids: Iterable[str] = ()) -> dict[st
     metadata-valid lift is reported ``uncompared`` instead of compiled.
     """
 
-    manifests = select_manifests(root, target_ids)
-    ready, worklist = _build_preflight(root, manifests, None)
+    inventory = load_target_manifests(root)
+    manifests = _select_targets(inventory, target_ids)
+    ready, worklist = _build_preflight(root, manifests, None, all_manifests=inventory)
     records = list(ready)
     for items in worklist.values():
         records.extend(_metadata_record(item) for item in items)

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle record pointer cell in main RAM, outside this overlay image.
  * Splat binds the address through this target generated undefined_syms_auto.txt
@@ -10,7 +10,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF528
  * @behavior Advances the shared battle record by one frame and then runs the
- *           shared helper clearQueuedSlotBytes with no arguments. It reads the record
+ *           shared helper clearQueuedSlotState with no arguments. It reads the record
  *           pointer cell at 0x801EB4E0 once, before it reserves its frame,
  *           increments that record byte 0x0A by one at byte width (lbu 0x0A,
  *           addiu 1, sb 0x0A) and stores it back through the pointer it already
@@ -33,5 +33,5 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void incrementGlobalStateFlush(void) {
   D_801EB4E0[0xA]++;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

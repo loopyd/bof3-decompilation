@@ -29,7 +29,7 @@ from harness.domain.manifests import load_target_manifests
 from .boundary import BoundaryInputs
 from .probe import probe_carve
 
-EXAMPLE = "bin/harness analysis carve emi/etc/shop/00@0x801D3828 0x2C28:0x2D78 --json"
+EXAMPLE = "bin/harness analysis carve emi/etc/shop/00@0xADDRESS 0x2C28:0x2D78 --json"
 
 
 def _parse_range(text: str) -> tuple[int, int]:

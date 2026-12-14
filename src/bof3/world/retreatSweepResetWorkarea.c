@@ -34,13 +34,11 @@ extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
  * Shape evidence: the countdown spelling (a u8 local assigned from the cell
  * byte minus one, stored back through the same pointer and then tested for
  * zero, which emits the andi and the branch of the original), the cell reload
- * points and the statement order follow this target's exact
- * advanceWorkWord1C
- * and stateTableSeedDispatch;
- * the sweep-then-word-then-call order and the relocated-word store in the call
- * delay slot are read from this function's own original bytes, whose 0x7C-byte
- * span matches no other payload span in the shipped binaries with the two jal
- * immediates masked.
+ * points and the statement order follow advanceRibbonSweep and
+ * stateTableSeedDispatch. The original instructions establish the
+ * sweep-then-word-then-call order and the relocated-word store in the call
+ * delay slot. This function's 0x7C-byte span matches no other payload
+ * span in the shipped binaries with the two jal immediates masked.
  * @status exact
  * @match 100.00
  * @residual none

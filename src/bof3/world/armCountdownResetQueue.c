@@ -5,7 +5,7 @@
 extern void dispatchSoundCue(u32 cue_id); /* @source 0x8015DF18 @kind unknown */
 
 /* Work record pointer cell of the scratchpad. */
-extern u8* volatile D_1F800044;
+extern u8* volatile scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F2E48
  * @behavior State-2 reset handler of this overlay work-byte-1 dispatcher (its
@@ -31,9 +31,9 @@ void armCountdownResetQueue(
   u8* work;
   u8* state_work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[9] = 0x5A;
-  state_work = D_1F800044;
+  state_work = scratchpadWorkPointer;
   FIELD_REF(u16, work, 0x10u) = 0;
   FIELD_REF(u16, work, 0x12u) = 0;
   state_work[1]++;

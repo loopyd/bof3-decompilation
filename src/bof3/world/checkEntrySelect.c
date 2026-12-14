@@ -18,7 +18,7 @@ u8 checkEntrySelect(void) {
   s32 referenceByte;
 
   if (D_80143FC9 == 4 && D_801E3208 == 0xFF && D_80145E92 == 3) {
-    if (D_1F800044[6] == 0x16 && (D_801E3210[0x0E] & 0xF) == D_80143FC9) {
+    if (scratchpadWorkPointer[6] == 0x16 && (D_801E3210[0x0E] & 0xF) == D_80143FC9) {
       return 1;
     }
     sharedBytes = D_801E3210;
@@ -27,13 +27,13 @@ u8 checkEntrySelect(void) {
     /* The sharedBytes byte enters the range difference as a promoted word value. */
     referenceByte = sharedBytes[0x0F];
     sharedEntryBase = sharedByteAddress - 7;
-    workRecord = (Area030WorkRecord*)D_1F800044;
+    workRecord = (Area030WorkRecord*)scratchpadWorkPointer;
     if (matchesProjectedWorkBounds(workRecord->x_34, workRecord->y_38, workRecord->counter_3E,
                       (u8)(sharedByteValue - referenceByte + 3),
                       sharedEntryBase) != 0) {
       return 1;
     }
   }
-  D_1F800044[1] = 1;
+  scratchpadWorkPointer[1] = 1;
   return 0;
 }

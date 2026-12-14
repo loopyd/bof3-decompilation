@@ -7,7 +7,7 @@ extern u8 D_80143F03; /* @source 0x80143F03 @kind unknown */
  * bit-clear service 0x8015B5A8 and bit 3 to the shared bit-set service
  * 0x8015B580, both on the shared flag bank 0x80144F28. This declaration binds
  * the call target by that map row. */
-void stateSharedSetFlag3(void);
+void transitionSharedFlags(void);
 
 /* @source 0x801F2CC0
  * @behavior Overlay dispatch handler. When the argument word is exactly
@@ -37,7 +37,7 @@ void stateSharedSetFlag3(void);
 s32 stateSharedFrontSide(u32 arg0) {
   if (arg0 == 0x4D8000) {
     if (D_80143F03 == 0) {
-      stateSharedSetFlag3();
+      transitionSharedFlags();
     }
   }
   return 0;

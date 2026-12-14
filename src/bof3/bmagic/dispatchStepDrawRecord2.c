@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x801F0B74 (the run the byte-1 dispatcher at 0x801EEE38 indexes from its
  * head); four packed coefficient words follow the pointers. The work record's
  * byte 2 scales by four and is added to 0x801F0B90, so the extern is declared
- * at the indexed word and the run stays the single D_801F0B74 row in this
+ * at the indexed word and the run stays the single drawRecordSteps row in this
  * target's map; the generated undefined_syms_auto.txt row for 0x801F0B90
  * already names this word. */
 extern void (*D_801F0B90[])(void); /* @source 0x801F0B90 @kind data */

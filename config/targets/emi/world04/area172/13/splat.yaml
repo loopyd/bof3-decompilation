@@ -42,7 +42,7 @@ segments:
     - invokeHelperArgHelper
   - - 328
     - asm
-    - func_801F2D48
+    - seedWorkTriple
   - - 408
     - c
     - decrementSemiTransTile
@@ -212,7 +212,7 @@ segments:
     - '@behavior: Clears flag bit 0x20 of the scratch work record byte 0, writes 0 into its 0x5C marker byte, and zeroes the signed level bytes 0x5D-0x5F.'
   - - 7996
     - asm
-    - func_801F4B3C
+    - selectFlag18Mode
   - - 8128
     - c
     - stepStartRequestSelector
@@ -255,5 +255,5 @@ segments:
     - '@behavior: Arms the shared draw mode for the subtract-blended texture page GetTPage(0, 2, 0x3C0, 0) with dithering off and frame-buffer dithering on, queues the 0x0C-byte mode primitive at ordering table index 1, then fills the POLY_G4 at the shared primitive cursor with the slanted gouraud band whose top edge runs from x arg0 - 0x40 to x 0x140 at y arg1 and whose bottom edge runs from x arg0 to x 0x140 at y arg1 + 0x30, tinted 0x00, 0xFF, 0x40 and 0xFF grey at those corners; marks it semi-transparent with shading disabled and queues the finished 0x24-byte primitive at the same index. Takes the moving left-edge reference and the band top edge and returns nothing; the only in-image caller at 0x801F4DE0 passes the work record halfword at 0x2E and 0xC8.'
   - - 9340
     - textbin
-    - D_801F507C
+    - workStepHandlers
 - - 15260

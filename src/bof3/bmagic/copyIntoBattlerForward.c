@@ -3,7 +3,7 @@
 void func_800AF814(u8 arg0);
 void func_800A9820(u8 arg0);
 void func_80196718(void *arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell shared with the battle overlays. This
  * body reads the cell once and keeps the loaded pointer in a register across
@@ -58,7 +58,7 @@ extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
  *           target byte, read again after that call through a local pointer to
  *           0x80146384, to func_800AF814 and func_800A9820, raise bit 0x4 of the
  *           shared battle global halfword at 0x801462E8 (unsigned halfword load,
- *           ori, halfword store) and invoke the shared helper clearQueuedSlotBytes. It
+ *           ori, halfword store) and invoke the shared helper clearQueuedSlotState. It
  *           takes no arguments, returns nothing, and the 0x18-byte frame keeps
  *           $ra and that $s0 pointer base across the four calls.
  *           Statement order, operand forms, offset-local spelling and
@@ -71,7 +71,7 @@ extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
  *           forwardBattleByteThenRaiseFlag4AndInvokeHelperBmagicMagic01000_801EEF58
  *           and
  *           forwardBattleByteThenRaiseFlag4AndInvokeHelperWhenWorkByteBZeroBmagicMagic10603_801EEE80
- *           (the func_800A9820 forward, the flag-0x4 raise and the clearQueuedSlotBytes
+ *           (the func_800A9820 forward, the flag-0x4 raise and the clearQueuedSlotState
  *           invoke, and the byte-0xB work test that leaves the pointer cell in a
  *           register before the frame is created). This function's own
  *           halfword pair, its 0xFF test, its -0x10 adjustment and its
@@ -105,6 +105,6 @@ void copyIntoBattlerForward(void) {
     func_800AF814(*state);
     func_800A9820(*state);
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

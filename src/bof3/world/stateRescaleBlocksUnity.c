@@ -13,11 +13,11 @@ void func_80196070(void);
  * re-reads the cell for every access, so the body names the cell instead of
  * the constant-address accessor, whose single `lui`/`ori` base the compiler
  * keeps live across both calls. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F2CB8
  * @behavior Overlay step handler, entry 2 of the handler run that opens the
- *           reviewed textbin row D_801F3DFC: its first three words are the
+ *           reviewed textbin row workStateHandlers: its first three words are the
  *           code pointers 0x801F2C48, 0x801F2C80 and 0x801F2CB8, and the
  *           bytes after them are table data, so state 2 is this body and no
  *           jal names it. It advances the palette scale carried in byte 0x09
@@ -42,9 +42,9 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  */
 void stateRescaleBlocksUnity(
     void) {
-  D_1F800044[9]++;
-  scalePaletteBlocks(D_1F800044[9]);
-  if (D_1F800044[9] >= 0x80) {
+  scratchpadWorkPointer[9]++;
+  scalePaletteBlocks(scratchpadWorkPointer[9]);
+  if (scratchpadWorkPointer[9] >= 0x80) {
     func_80196070();
   }
 }

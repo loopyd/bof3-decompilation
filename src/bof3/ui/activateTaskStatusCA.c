@@ -11,10 +11,10 @@ void activateTaskStatusCA(u8 task_index, u8 record_kind_index) {
     commu00ScratchTask->active = 5;
     commu00ScratchTask->variant_arg_0 = 1;
     commu00ScratchTask->variant_arg_1 = 1;
-    taskLabelWords[(task_index & 0xFF) * 76] = 0xCA;
+    taskLabelCodes[(task_index & 0xFF) * 76] = 0xCA;
   } else {
     commu00ScratchTask->active = 1;
-    taskLabelWords[(task_index & 0xFF) * 76] =
+    taskLabelCodes[(task_index & 0xFF) * 76] =
         (u16)(variantRotation[record_kind_index & 0xFF] | 0xC000);
   }
 }

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 20
     - asm
-    - dispatchWorkByte1Stamp
+    - dispatchWorkStep
   - - 128
     - c
     - submitStoreEffectClear
@@ -38,8 +38,8 @@ segments:
     - '@behavior: Loads the battle record pointer published at 0x8014638C once per call, submits it through func_80196718, submits its positional effect through func_8019651C with the 0/0/0 offsets and mode 1, stores the low return byte in work byte 0xB, then clears work byte 9 and advances work byte 1. The work-object pointer cell at 0x1F800044 is re-read for each of the three access groups.'
   - - 268
     - c
-    - incrementByteRecordCounters
-    - '@source: src/bof3/bmagic/incrementByteRecordCounters.c'
+    - incrementRecordCountersStep
+    - '@source: src/bof3/bmagic/incrementRecordCountersStep3.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once per access and increments the +0, +1 and (via 0x80145BD8) +2 counter bytes of the 12-byte record at 0x80145BD6 selected by the work object''s byte 0xB, then increments the work object''s byte at offset 0x9 and its byte at offset 0x1 when the truncated result reaches 0x10.'
   - - 544
     - c
@@ -50,5 +50,5 @@ segments:
     - c
     - forwardBattleRaiseHelper
     - '@source: src/bof3/bmagic/forwardBattleRaiseHelper.c'
-    - '@behavior: Loads the shared battle byte at 0x80146384 unsigned, passes it to the shared helper func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes the shared helper clearQueuedSlotBytes; it takes no arguments, returns nothing and keeps $ra in a 0x18-byte frame.'
+    - '@behavior: Loads the shared battle byte at 0x80146384 unsigned, passes it to the shared helper func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes the shared helper clearQueuedSlotState; it takes no arguments, returns nothing and keeps $ra in a 0x18-byte frame.'
 - - 928

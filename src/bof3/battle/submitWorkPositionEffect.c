@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 /* @source 0x801E383C
- * @behavior Index 0 of the enemy byte-2 handler table D_801EB3FC dispatched by
+ * @behavior Index 0 of the enemy byte-2 handler table slotCountdownHandlers dispatched by
  * stateAdvanceSlotCountdown. While the battle selection gate byte 0x801462EF is set and the
  * active selection slot byte D_801EB4D8 either equals scratch work byte +0x05 or
  * carries bit 0x40, submits the scratch work record's own positional effect

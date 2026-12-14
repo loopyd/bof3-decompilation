@@ -62,7 +62,7 @@ segments:
     - c
     - stateTintRampStep
     - '@source: src/bof3/scenario/stateTintRampStep.c'
-    - '@behavior: Work-object step handler of this overlay, the word at 0x801FBF04: entry 5 of the twelve-word work-object handler run D_801FBEF0 that the frame dispatcher func_801F6EA4 indexes with byte 1 of the scratchpad work object at pointer slot 0x1F800044, and entry 2 of the run the second byte-1 dispatcher func_801F7198 indexes from the same base run at 0x801FBEFC, so no jal of the payload names it. It reads the work pointer cell, decrements the object countdown byte 0x09, and then branches: while that byte stays non-zero it ramps the object tint triplet at 0x5D, 0x5E and 0x5F up by 2 each, re-reading the pointer cell before the 0x5E and 0x5F channels so each keeps its own load and leaving the 0x5F store in the j delay slot; when the byte reads zero it stores 0x1E back into that same byte and stores 3 into the object dispatch byte 0x01, handing the next frame to entry 3 of D_801FBEF0 at 0x801F71DC. Both arms then call renderFullscreenColorTile2 and stateIndexedBaseService, in that order and with no arguments. It takes no arguments, returns nothing and its 0x18-byte frame keeps only $ra.'
+    - '@behavior: Work-object step handler of this overlay, the word at 0x801FBF04: entry 5 of the twelve-word work-object handler run tintStepHandlers that the frame dispatcher func_801F6EA4 indexes with byte 1 of the scratchpad work object at pointer slot 0x1F800044, and entry 2 of the run the second byte-1 dispatcher func_801F7198 indexes from the same base run at 0x801FBEFC, so no jal of the payload names it. It reads the work pointer cell, decrements the object countdown byte 0x09, and then branches: while that byte stays non-zero it ramps the object tint triplet at 0x5D, 0x5E and 0x5F up by 2 each, re-reading the pointer cell before the 0x5E and 0x5F channels so each keeps its own load and leaving the 0x5F store in the j delay slot; when the byte reads zero it stores 0x1E back into that same byte and stores 3 into the object dispatch byte 0x01, handing the next frame to entry 3 of tintStepHandlers at 0x801F71DC. Both arms then call renderFullscreenColorTile2 and stateIndexedBaseService, in that order and with no arguments. It takes no arguments, returns nothing and its 0x18-byte frame keeps only $ra.'
   - - 1884
     - asm
     - func_801F735C
@@ -85,7 +85,7 @@ segments:
     - c
     - claimActivateBothOpen
     - '@source: src/bof3/scenario/claimActivateBothOpen.c'
-    - '@behavior: Work-byte-1 handler of this overlay, entry 8 (the word at 0x801FBF10) of the twelve-word work-object handler table D_801FBEF0 that dispatchWorkStateHandler indexes with the scratchpad work object byte 1. It asks the shared allocator func_8015CA48 for a free record identifier and stores it at cursor byte 3, returning when it is 0xFF, otherwise sets the flag byte of the 0x80146888 record it scales, asks for a second identifier at cursor byte 4 and clears that first flag byte again when the second is 0xFF. With two identifiers it sets the second record flag byte, publishes each identifier as the scratchpad halfword 0x1F800000 and hands the in-image entry at 0x801FBF20 to func_801A4D54 twice, republishing the work object at 0x1F800044. It then opens the 0x38 word of the two records by -0x10000 and +0x10000, sets bit 0x20 of both flag bytes, stores 1 into the 0x801468E4 byte of both records, submits both through func_8019651C with the 0xF mask and mode 1, and arms cursor byte 9 to 0x20 and cursor byte 1 to 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra at 0x30 and $s0 to $s3 at 0x20 to 0x2C.'
+    - '@behavior: Work-byte-1 handler of this overlay, entry 8 (the word at 0x801FBF10) of the twelve-word work-object handler table tintStepHandlers that dispatchWorkStateHandler indexes with the scratchpad work object byte 1. It asks the shared allocator func_8015CA48 for a free record identifier and stores it at cursor byte 3, returning when it is 0xFF, otherwise sets the flag byte of the 0x80146888 record it scales, asks for a second identifier at cursor byte 4 and clears that first flag byte again when the second is 0xFF. With two identifiers it sets the second record flag byte, publishes each identifier as the scratchpad halfword 0x1F800000 and hands the in-image entry at 0x801FBF20 to func_801A4D54 twice, republishing the work object at 0x1F800044. It then opens the 0x38 word of the two records by -0x10000 and +0x10000, sets bit 0x20 of both flag bytes, stores 1 into the 0x801468E4 byte of both records, submits both through func_8019651C with the 0xF mask and mode 1, and arms cursor byte 9 to 0x20 and cursor byte 1 to 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra at 0x30 and $s0 to $s3 at 0x20 to 0x2C.'
   - - 3416
     - c
     - convergePairYOver
@@ -96,7 +96,7 @@ segments:
     - c
     - stateFlagsSubmitBoth
     - '@source: src/bof3/scenario/stateFlagsSubmitBoth.c'
-    - '@behavior: Work-record release handler of this overlay, entry 11 of the twelve-word in-image pointer run D_801FBEF0 at 0x801FBF1C. It reloads the scratchpad pointer cell 0x1F800044 before each of its four record references, scales the selected work-object byte by 0x98 into the shared record table at 0x80146888, clears the record flags byte 0 of the record selected by object byte 3 and then of the one selected by byte 4, submits both selected records to the shared main-executable routine func_80196718 through the base it keeps in a saved register, then calls the shared work-area reset func_80196070 and returns. The 0x18-byte frame keeps only the return address and that saved base.'
+    - '@behavior: Work-record release handler of this overlay, entry 11 of the twelve-word in-image pointer run tintStepHandlers at 0x801FBF1C. It reloads the scratchpad pointer cell 0x1F800044 before each of its four record references, scales the selected work-object byte by 0x98 into the shared record table at 0x80146888, clears the record flags byte 0 of the record selected by object byte 3 and then of the one selected by byte 4, submits both selected records to the shared main-executable routine func_80196718 through the base it keeps in a saved register, then calls the shared work-area reset func_80196070 and returns. The 0x18-byte frame keeps only the return address and that saved base.'
   - - 4372
     - c
     - callStateHandler3
@@ -207,7 +207,7 @@ segments:
     - c
     - stateArmEffect756Tear
     - '@source: src/bof3/scenario/stateArmEffect756Tear.c'
-    - '@behavior: Overlay per-record callback, entry 4 of the thirteen-entry callback-pointer table at 0x801FBFB8 inside the in-image pointer run D_801FBEF0, so its only image word is the word at 0x801FBFC8. It re-arms the overlay effect group for the ids 7, 5 and 6 through func_80166E88(7, 5, 6, 0), clears the shared live-local work-record count byte D_80146254 to zero, and then runs the per-id effect teardown func_801C187C for ids 7, 6 and 5 in that order. It takes no arguments, returns nothing, reads no memory of its own and writes only that D_80146254 byte; the 0x18-byte frame only keeps $ra across the four calls, the three leading arm immediates are materialised in $a0/$a1/$a2 before the first jal with the zero fourth one in that jal delay slot, and each teardown id is materialised in $a0 inside its own jal delay slot.'
+    - '@behavior: Overlay per-record callback, entry 4 of the thirteen-entry callback-pointer table at 0x801FBFB8 inside the in-image pointer run tintStepHandlers, so its only image word is the word at 0x801FBFC8. It re-arms the overlay effect group for the ids 7, 5 and 6 through func_80166E88(7, 5, 6, 0), clears the shared live-local work-record count byte D_80146254 to zero, and then runs the per-id effect teardown func_801C187C for ids 7, 6 and 5 in that order. It takes no arguments, returns nothing, reads no memory of its own and writes only that D_80146254 byte; the 0x18-byte frame only keeps $ra across the four calls, the three leading arm immediates are materialised in $a0/$a1/$a2 before the first jal with the zero fourth one in that jal delay slot, and each teardown id is materialised in $a0 inside its own jal delay slot.'
   - - 20420
     - c
     - copyListIntoMirror
@@ -242,5 +242,5 @@ segments:
     - noopHandler2
   - - 21232
     - textbin
-    - D_801FBEF0
+    - tintStepHandlers
 - - 21488

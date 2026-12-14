@@ -34,7 +34,7 @@ segments:
     - '@source: src/bof3/world/area05213DispatchTables.c'
   - - 264
     - asm
-    - func_801F2D08
+    - scanHandlerCue
   - - 460
     - c
     - stepWorkRecordPhase
@@ -108,7 +108,7 @@ segments:
     - '@behavior: Tests work position halfwords against mode-selected modular bounds.'
   - - 4628
     - asm
-    - func_801F3E14
+    - matchProgressFlagCue
   - - 4916
     - c
     - callSharedModeTable
@@ -121,7 +121,7 @@ segments:
     - '@behavior: Clears bit 0x25 of the shared main-RAM flag bank at 0x80144F28 through the shared bit-clear helper func_8015B5A8, passing the bank base by address and the flag id as the immediate 0x25.'
   - - 5776
     - asm
-    - func_801F4290
+    - seedFixedPositionRecord
   - - 5916
     - c
     - claimFixedStoreDistance
@@ -134,5 +134,5 @@ segments:
     - '@behavior: Projects the work position into two words through 0x801F3980 and keeps the low halfword of each as the cell coordinate this step works on, then for the cell one step down in the first coordinate and one step up in the second: runs the shared 0x80155038 helper with the size 0x10, ORs the byte answered by the shared map probe 0x80166CB0 into work word +0x18 and +0x1C, and queues a size-0x11 shared cue through 0x801A4BC0 at each pair. Finally writes 7 into work byte 8, arms the work record published at 0x80148210 with level 7 through 0x801ABBA8 and stores 2 into that record byte 7.'
   - - 6328
     - textbin
-    - D_801F44B8
+    - workStepHandlers
 - - 9512

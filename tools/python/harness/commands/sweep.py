@@ -39,7 +39,7 @@ USAGE = (
     "usage: bin/harness lift sweep SELECTOR SOURCE_PATH "
     "[--keep-best] [--subprocess] VARIANT1.c [VARIANT2.c ...]"
 )
-EXAMPLE = "bin/harness lift sweep exe/logo@0x801CE758 src/x.c a.c b.c"
+EXAMPLE = "bin/harness lift sweep exe/logo@0xADDRESS src/x.c a.c b.c"
 
 _LINE_RE = re.compile(r"^(?:MATCH|DIFF)")
 _INSNS_RE = re.compile(r".*insn=([0-9]+)/([0-9]+).*")

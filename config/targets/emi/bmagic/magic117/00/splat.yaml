@@ -53,13 +53,13 @@ segments:
     - forwardBattleRaiseHelper
   - - 1024
     - asm
-    - dispatchWorkByte1Clear
+    - dispatchAlternateWorkStep
   - - 1132
     - asm
     - submitStoreEffectClear
   - - 1272
     - asm
-    - decrementByteRecordCounters
+    - decrementRecordTriplet
   - - 1548
     - asm
     - incrementCountersSubmitStep

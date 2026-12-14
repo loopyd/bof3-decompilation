@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - dispatchWorkByte1Inline
+    - dispatchLocalHandlers
   - - 92
     - asm
     - stateClaimEligibleSlots
@@ -76,5 +76,5 @@ segments:
     - '@source: src/bof3/bmagic/renderFanTintedJittered.c'
   - - 7872
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 7892

@@ -5,9 +5,9 @@
 WEAK_SYMBOL_AT(stateCountdownStepAdvance, 0x801eeed4);
 WEAK_SYMBOL_AT(renderWorkObjectMatrix, 0x801eefcc);
 WEAK_SYMBOL_AT(forwardBattleIdleFlag, 0x801eef6c);
-WEAK_SYMBOL_AT(dispatchWorkByte1Render, 0x801eec18);
+WEAK_SYMBOL_AT(dispatchDrawStage, 0x801eec18);
 WEAK_SYMBOL_AT(stateRampRaiseTarget, 0x801eee68);
-WEAK_SYMBOL_AT(dispatchWorkByte2Render, 0x801ef354);
+WEAK_SYMBOL_AT(dispatchAndRenderSubstep, 0x801ef354);
 WEAK_SYMBOL_AT(stateSeedWorkMotion, 0x801ef3dc);
 WEAK_SYMBOL_AT(statePhaseDepthRamp, 0x801ef4dc);
 WEAK_SYMBOL_AT(stateRollReseedAdvance, 0x801ef580);

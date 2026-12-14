@@ -10,7 +10,7 @@ extern void func_800A9820(u8 arg0); /* @source 0x800A9820 @kind function */
  * generated undefined_funcs_auto.txt bound the address while this span was still
  * an asm row, and the sibling lifts of this target name the same address through
  * the same prototype. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* Unsigned battle byte in main RAM, outside this overlay's image. This target's
  * generated undefined_syms_auto.txt binds the address, so no target-map row is
@@ -37,7 +37,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           At zero it forwards the unsigned battle byte at 0x80146384 to the
  *           shared main-executable helper func_800A9820 (lbu $a0 / jal), raises
  *           mask 0x4 in the shared battle halfword at 0x801462E8 (lhu / ori 0x4
- *           / sh) and then calls the shared no-argument helper clearQueuedSlotBytes.
+ *           / sh) and then calls the shared no-argument helper clearQueuedSlotState.
  *           The 0x18-byte frame keeps only $ra at 0x10; the handler takes no
  *           arguments, returns nothing and reads or writes no other state. The
  *           roles of battle byte 0x80146384 and of the flag bit 0x4 are not
@@ -55,6 +55,6 @@ void forwardBattleIdleFlag(
   if (work[0xB] == 0) {
     func_800A9820(D_80146384);
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

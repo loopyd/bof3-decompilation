@@ -16,4 +16,4 @@ stateApplyPositionOffset = 0x801EF430;
 renderRotatedSpokes = 0x801EF600;
 renderGouraudDiscFan = 0x801EF7FC;
 renderGreyCircleLines = 0x801EFA3C;
-D_801EFC6C = 0x801EFC6C;
+workStepHandlers = 0x801EFC6C;

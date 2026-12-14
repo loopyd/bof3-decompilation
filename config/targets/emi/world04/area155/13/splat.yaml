@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - publishCountFlagCue
   - - 192
     - textbin
     - D_801F2CC0

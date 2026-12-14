@@ -20,8 +20,7 @@ extern void (*D_801CF930[])(void); /* @source 0x801CF930 @kind data */
  * indirect call, and the slot after the index byte and the slot after the table
  * load stay nops. Its only in-image reference is the word 0x801CEE50 at
  * 0x801CF950, entry 20 of the twenty-one-entry code-pointer run at 0x801CF900,
- * which this dispatcher's own run reaches at byte-2 index 8, so the overlay
- * loader that steps that run is what calls it.
+ * which this dispatcher's own run reaches at byte-2 index 8.
  * @status exact
  * @match 100.00
  * @residual none

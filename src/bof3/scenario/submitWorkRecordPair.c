@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 void func_80196718(void *arg0);
@@ -20,7 +20,7 @@ void func_80196070(void);
  * @residual none
  */
 void submitWorkRecordPair(void) {
-  func_80196718(&workRecordTable[D_1F800044[3] * 0x98]);
-  func_80196718(&workRecordTable[D_1F800044[4] * 0x98]);
+  func_80196718(&workRecordTable[scratchpadWorkPointer[3] * 0x98]);
+  func_80196718(&workRecordTable[scratchpadWorkPointer[4] * 0x98]);
   func_80196070();
 }

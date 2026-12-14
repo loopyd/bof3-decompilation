@@ -35,7 +35,7 @@ void stepIndexLatchPad(
         if (D_801442BC >= 0x17) {
             D_801442BC = 0;
         }
-        stateGateByte = 0;
+        padIndexGate = 0;
         *state = *state + 1;
     } else if (D_80145AA8 & 0x8000) {
         func_8015DF18(0x102);
@@ -43,12 +43,12 @@ void stepIndexLatchPad(
         if ((s16)D_801442BC < 0) {
             D_801442BC = 0x16;
         }
-        stateGateByte = 1;
+        padIndexGate = 1;
         *state = *state + 1;
     } else if (D_80145AA8 & D_80145AC4) {
         func_8015DF18(0x106);
-        D_1F800044[4] = 0;
-        work = D_1F800044;
+        scratchpadWorkPointer[4] = 0;
+        work = scratchpadWorkPointer;
         work[3] = work[3] - 1;
     }
 }

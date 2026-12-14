@@ -13,11 +13,11 @@ void bootInitSubsystems(s32 work_base, u_long disc_lba) {
   u8 scratch[0x30];
 
   (void)scratch;
-  D_801EB448 = work_base + 0x2D00;
-  D_801EB444 = work_base;
-  D_801EB454 = 0;
-  D_801EB44C = work_base + 0xA500;
-  D_801EB450 = work_base + 0x10480;
+  streamRingBuffer = work_base + 0x2D00;
+  streamColumnBuffer = work_base;
+  streamInitClear = 0;
+  streamVlcBufferBase = work_base + 0xA500;
+  streamAlternateVlcBuffer = work_base + 0x10480;
   CdReadSync(0, 0);
   PadInit(0);
   setupStreamDisplay();

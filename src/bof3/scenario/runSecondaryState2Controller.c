@@ -9,7 +9,7 @@
 
 /* @behavior Runs the secondary SCENA16 controller selected by the state byte
  * D_80146875 through a twelve-entry absolute jump table: state 0, while the gate
- * word D_80143C40 is clear, runs func_8014ECAC(1), func_8016C0C0(0, 0) and
+ * word frontModeGate is clear, runs func_8014ECAC(1), func_8016C0C0(0, 0) and
  * func_80161C20(6, 0x50, 8), raises flag 0x80 in the mode word D_80146258 and
  * advances; state 1 draws the 0x7A/0x64 window from D_80010020 over the shared
  * VRAM base and, while the gate word is clear, clears D_80146876 and advances;
@@ -49,7 +49,7 @@ void runSecondaryState2Controller(void) {
       u8  step;
       u16 flags;
 
-      if (D_80143C40 == 0u) {
+      if (frontModeGate == 0u) {
         func_8014ECAC(1u);
         func_8016C0C0(0, 0);
         func_80161C20(6u, 0x50, 8);
@@ -65,7 +65,7 @@ void runSecondaryState2Controller(void) {
 
     case 1:
       SCENA16_DRAW_TEXT_OFFSET(0x7a, 100, D_80010020);
-      if (D_80143C40 == 0u) {
+      if (frontModeGate == 0u) {
         D_80146876 = 0u;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
@@ -86,7 +86,7 @@ void runSecondaryState2Controller(void) {
     }
 
     case 3:
-      if (D_80143C40 != 0u) {
+      if (frontModeGate != 0u) {
         SCENA16_DRAW_TEXT_OFFSET(0x7a, 100, D_80010020);
         break;
       }
@@ -113,7 +113,7 @@ void runSecondaryState2Controller(void) {
     case 5: {
       u8* next;
 
-      if (D_80143C40 == 0u) {
+      if (frontModeGate == 0u) {
         D_8014832E = 0u;
         func_8014ECAC(1u);
         next = &D_80146875;
@@ -124,7 +124,7 @@ void runSecondaryState2Controller(void) {
 
     case 6:
       SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010022);
-      if (D_80143C40 == 0u) {
+      if (frontModeGate == 0u) {
         D_80146876 = 0x7fu;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
@@ -145,7 +145,7 @@ void runSecondaryState2Controller(void) {
     case 8: {
       u8* next;
 
-      if (D_80143C40 != 0u) {
+      if (frontModeGate != 0u) {
         SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010022);
         break;
       }

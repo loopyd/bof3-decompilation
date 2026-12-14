@@ -27,9 +27,9 @@ extern void (*D_801D0798[])(void); /* @source 0x801D0798 @kind data */
  *           none; the pointer-cell load precedes frame creation, the 0x18-byte
  *           frame only keeps $ra at 0x10 across the indirect call, and the slots
  *           after the index byte and after the table load stay nops. Its only
- *           in-image reference is the word 0x801CE610 at 0x801D07FC, entry 3 of
- *           the seven-word code-pointer run at 0x801D07EC, so the overlay loader
- *           that steps that run is its caller and the body takes no parameters.
+ *           in-image reference is the word 0x801CE610 at 0x801D07FC, entry 4 of
+ *           the seven-word code-pointer run at 0x801D07EC. The caller is unverified.
+ *           The body takes no parameters.
  * @status exact
  * @match 100.00
  * @residual none

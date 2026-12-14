@@ -13,10 +13,10 @@ void rampCdMixLevel(void) {
   s32 level;
 
   for (level = 0; level <= 0x80; level += 2) {
-    D_801EB470.val0 = level;
-    D_801EB470.val1 = 0;
-    D_801EB470.val2 = level;
-    D_801EB470.val3 = 0;
-    CdMix(&D_801EB470);
+    streamCdMix.val0 = level;
+    streamCdMix.val1 = 0;
+    streamCdMix.val2 = level;
+    streamCdMix.val3 = 0;
+    CdMix(&streamCdMix);
   }
 }

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 28
     - asm
-    - dispatchWorkByteStep
+    - dispatchWorkStep
   - - 124
     - c
     - stateArmCounters

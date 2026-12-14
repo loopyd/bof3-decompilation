@@ -13,5 +13,5 @@
  * @residual none
  */
 void dispatchPrimaryStateHandler(void) {
-  D_801FCA1C[D_80146874]();
+  primaryStateCallbacks[D_80146874]();
 }

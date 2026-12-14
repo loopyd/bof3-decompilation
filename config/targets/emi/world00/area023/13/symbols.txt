@@ -1,7 +1,7 @@
-D_8014932A = 0x8014932A;
+areaStepCounter = 0x8014932A;
 setProgress5GateClear = 0x801F2C04;
 setEntryGateClear = 0x801F2C48;
-renderQueueUiBlock48 = 0x801F2C88;
+queueUiSquare = 0x801F2C88;
 queueElementXSize = 0x801F2CE0;
 stateCounterRetreat12 = 0x801F2D38;
 stateCounterAdvance12 = 0x801F2D60;

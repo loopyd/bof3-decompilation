@@ -7,10 +7,8 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
  * stateNoCallbackRan2 (the exact sibling
  * whose own metadata records itself as entry 2 of this work-state handler table
  * and names the dispatcher below as the function indexing it). The separate
- * label D_801FDDC0 closes the run. The address sits inside the overlay's final
- * Splat asm block (the code-shaped boundary func_801FDD14), which defines the
- * label; the target map does not own it. */
-extern ScenarioScena0700WorkSubStateHandler workByte2HandlerTable[]; /* @source 0x801FDDB4 @kind table */
+ * label D_801FDDC0 closes the run. */
+extern ScenarioScena0700WorkSubStateHandler distanceStateHandlers[]; /* @source 0x801FDDB4 @kind table */
 
 /* @source 0x801F79EC
  * @behavior Overlay handler dispatcher for the scratchpad work object's byte at
@@ -46,5 +44,5 @@ extern ScenarioScena0700WorkSubStateHandler workByte2HandlerTable[]; /* @source 
  * @residual none
  */
 void callWorkSubState7(void) {
-  workByte2HandlerTable[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
+  distanceStateHandlers[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
 }

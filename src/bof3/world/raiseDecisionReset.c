@@ -21,7 +21,7 @@ void func_80196070(void);
 
 /* @source 0x801F318C
  * @behavior Work-record state handler of this overlay: word 7 of the state-byte
- *           handler table D_801F4624, whose own word at 0x801F4640 holds this
+ *           handler table growthStepHandlers, whose own word at 0x801F4640 holds this
  *           address and which the overlay dispatcher
  *           callWorkStepTable indexes with
  *           byte +1 of the record published at the scratchpad pointer cell

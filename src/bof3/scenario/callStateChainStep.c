@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern s8 D_80146872;
-extern u32 D_801FD1B8[];
+extern u32 stageChainCallbacks[]; /* @source 0x801FD1B8 @kind table */
 
 /* @source 0x801F7F28
  * @behavior Dispatches one frame of this overlay's scenario state chain from
@@ -25,5 +25,5 @@ extern u32 D_801FD1B8[];
  * @residual none
  */
 void callStateChainStep(void) {
-  ((void (*)(void))D_801FD1B8[(s8)D_80146872])();
+  ((void (*)(void))stageChainCallbacks[(s8)D_80146872])();
 }

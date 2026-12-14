@@ -28,7 +28,7 @@ void countdownGroupSelectionRefresh(void) {
   u16 group_flags;
 
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x400u) != 0u
-      && (D_801EB4E0->unk_05 == BATTLE_GLOBAL_BYTE_6374
+      && (D_801EB4E0->unk_05 == actingBattlerIndex
           || (D_80146375 == 4u
               && (D_801463C0 == 0x97u || D_801463C0 == 0xe1u)))) {
     D_1F800044->unk_01++;
@@ -38,7 +38,7 @@ void countdownGroupSelectionRefresh(void) {
   if (((u8*)D_1F800044)[0x0a] == 0u) {
     index = selectNextMaskBit();
     if (index == 0xffu) {
-      clearQueuedSlotBytes();
+      clearQueuedSlotState();
       return;
     }
     ((u8*)D_1F800044)[0x27] = 0xff;

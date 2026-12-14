@@ -15,7 +15,7 @@ void submitEnemyScriptBlock(u32 arg0) {
   shift = 2;
   data = D_801490D8;
   func_801501E4(data,
-                 (u32)(D_801EB35C + (((((arg0 << 3) + arg0) << shift) - arg0)
+                 (u32)(battlerScriptFields + (((((arg0 << 3) + arg0) << shift) - arg0)
                                       << 3)),
                  8u);
 }

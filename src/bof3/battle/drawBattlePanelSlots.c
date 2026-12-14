@@ -37,16 +37,16 @@ void drawBattlePanelSlots(s16 base_x, s16 base_y) {
       active = selection & 0x7F;
       if (slot == active) {
         func_8014F800((s16)(slot_x + 4), (s16)cursor_y, 0, 0x10,
-                      (u32)&D_800B6D30[slot * 3]);
+                      (u32)&panelSlotLabels[slot * 3]);
         func_801AF390(slot_x, base_y, D_800B6D28, 1);
       } else {
         func_8014F800((s16)(slot_x + 4), (s16)cursor_y, 7, 0x10,
-                      (u32)&D_800B6D30[slot * 3]);
+                      (u32)&panelSlotLabels[slot * 3]);
         func_801AF390(slot_x, base_y, D_800B6D20, 1);
       }
     } else {
       func_8014F800((s16)(slot_x + 4), (s16)cursor_y, 0, 0x10,
-                    (u32)&D_800B6D30[slot * 3]);
+                    (u32)&panelSlotLabels[slot * 3]);
       func_801AF390(slot_x, base_y, D_800B6D20, 1);
     }
     slot++;

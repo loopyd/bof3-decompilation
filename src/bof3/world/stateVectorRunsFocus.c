@@ -5,7 +5,7 @@
  * inside the seeding block and once inside the drawing block, so each of those
  * sites names the cell. */
 /* @source 0x1F800044 @kind data */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* The three coordinate runs of this overlay's own payload tail, which starts at
  * 0x801F3B34. Each run is addressed by the work byte at offset 0x0B alone, and
@@ -93,10 +93,10 @@ void stateVectorRunsFocus(
   s32 dx;
   s32 dz;
 
-  head = D_1F800044;
+  head = scratchpadWorkPointer;
   if (FIELD_REF(u8, head, 0x02) == 0) {
     FIELD_REF(u8, head, 0x0B) = FIELD_REF(u16, head, 0x36);
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     FIELD_REF(s32, work, 0x34) =
         ((D_801F3B34[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7) + 0x38;
     FIELD_REF(s32, work, 0x38) =
@@ -105,7 +105,7 @@ void stateVectorRunsFocus(
     FIELD_REF(u8, work, 0x02) = FIELD_REF(u8, work, 0x02) + 1;
   }
   if ((D_8014832E & 4) != 0) {
-    index = D_1F800044[0x0B];
+    index = scratchpadWorkPointer[0x0B];
     dx = D_8014930A;
     dx += 6;
     dx -= D_801F3B34[index];

@@ -196,87 +196,87 @@ segments:
     - c
     - stateSeedTrailPhase
     - '@source: src/bof3/scenario/stateSeedTrailPhase.c'
-    - '@behavior: Seeds the scratchpad work object published at 0x1F800044 for the trail phase: stores the fixed cursor 0x638000 (x) and 0xD0000 (y) in the words at offsets 0x34 and 0x38, stores 0x300 in the halfword at offset 0x3E, arms the countdown byte at offset 0x09 with 0x78, zeroes the words at offsets 0x64, 0x68 and 0x6C, sets the three tint channels at offsets 0x5F, 0x5E and 0x5D to 0xFF, stores 1 in the word at offset 0x0C, zeroes the words at offsets 0x10, 0x20, 0x1C and 0x18 and the bytes at offsets 0x0A, 0x0B, 0x08, 0x07 and 0x06, queues frontend cue 0x20E and advances the object''s dispatch byte at offset 0x01 to 1. Takes no arguments and returns nothing; the address is entry 11 of the per-frame handler table at 0x801FC980 indexed by byte 0x01 of that work object and the first entry of the second table level at 0x801FC9AC.'
-- name: renderFirstEntryEffect
+    - '@behavior: Seeds the scratchpad work object published at 0x1F800044 for the trail phase: stores the fixed cursor 0x638000 (x) and 0xD0000 (y) in the words at offsets 0x34 and 0x38, stores 0x300 in the halfword at offset 0x3E, arms the countdown byte at offset 0x09 with 0x78, zeroes the words at offsets 0x64, 0x68 and 0x6C, sets the three tint channels at offsets 0x5F, 0x5E and 0x5D to 0xFF, stores 1 in the word at offset 0x0C, zeroes the words at offsets 0x10, 0x20, 0x1C and 0x18 and the bytes at offsets 0x0A, 0x0B, 0x08, 0x07 and 0x06, queues frontend cue 0x20E and advances the object''s dispatch byte at offset 0x01 to 1. Takes no arguments and returns nothing; the address is entry 0 of the per-frame handler table at 0x801FC9AC indexed by byte 0x01 of that work object.'
+- name: growOpeningFlare
   type: code
   start: 3852
   vram: 2149546764
   subsegments:
   - - 3852
     - c
-    - renderFirstEntryEffect
-    - '@source: src/bof3/scenario/renderFirstEntryEffect.c'
+    - growOpeningFlare
+    - '@source: src/bof3/scenario/growOpeningFlare.c'
     - '@behavior: Runs one per-frame step of the scratchpad work object published at 0x1F800044: it passes the object''s word at offset 0x18 and the three fixed words 0x200/0/0 to renderEntryFlare, then re-reads the object pointer, advances that word at offset 0x18 by 8, and once the word reads exactly 0x60 queues the frontend cue 0x20E and moves the object''s dispatch byte at offset 0x01 to 2. Takes no arguments and returns nothing.'
-- name: renderSecondEntryEffect
+- name: growWideFlare
   type: code
   start: 3968
   vram: 2149546880
   subsegments:
   - - 3968
     - c
-    - renderSecondEntryEffect
-    - '@source: src/bof3/scenario/renderSecondEntryEffect.c'
+    - growWideFlare
+    - '@source: src/bof3/scenario/growWideFlare.c'
     - '@behavior: Advances the scratch work object''s entry-effect handler: re-reads the published work-object pointer cell at 0x1F800044 and emits two renderEntryFlare draws, the first from that object''s word at offset 0x18 with (0x200, 0, 0) and the second from the word at offset 0x1C with (0x71, 0, 0x8E3); then adds 0x10 to the word at offset 0x1C and queues frontend cue 0x20E when it reads 0x20, and queues the same cue and sets the object''s dispatch byte at offset 0x01 to 3 when it reads 0xA0. Takes no arguments and returns nothing.'
-- name: renderThirdEntryEffect
+- name: growZ200Flare
   type: code
   start: 4148
   vram: 2149547060
   subsegments:
   - - 4148
     - c
-    - renderThirdEntryEffect
-    - '@source: src/bof3/scenario/renderThirdEntryEffect.c'
-    - '@behavior: Advances the scratch work object''s entry-effect handler: re-reads the published work-object pointer cell at 0x1F800044 and emits two renderEntryFlare draws, the first from that object''s word at offset 0x18 with (0x200, 0, 0) and the second from the word at offset 0x1C with (0x71, 0, 0x8E3), then a third draw from the object''s byte at offset 0x0B with (0x155, 0, 0x200); it then adds 0x10 to that byte at offset 0x0B and, once the byte reads 0x60, queues frontend cue 0x20E and sets the object''s dispatch byte at offset 0x01 to 4. Takes no arguments and returns nothing; the address is entry 14 of the per-frame handler table at 0x801FC980 indexed by byte 0x01 of that work object.'
-- name: renderObjectEntryEffect
+    - growZ200Flare
+    - '@source: src/bof3/scenario/growZ200Flare.c'
+    - '@behavior: Advances the scratch work object''s entry-effect handler: re-reads the published work-object pointer cell at 0x1F800044 and emits two renderEntryFlare draws, the first from that object''s word at offset 0x18 with (0x200, 0, 0) and the second from the word at offset 0x1C with (0x71, 0, 0x8E3), then a third draw from the object''s byte at offset 0x0B with (0x155, 0, 0x200); it then adds 0x10 to that byte at offset 0x0B and, once the byte reads 0x60, queues frontend cue 0x20E and sets the object''s dispatch byte at offset 0x01 to 4. Takes no arguments and returns nothing; the address is entry 3 of the per-frame handler table at 0x801FC9AC indexed by byte 0x01 of that work object.'
+- name: growZE38Flare
   type: code
   start: 4336
   vram: 2149547248
   subsegments:
   - - 4336
     - c
-    - renderObjectEntryEffect
-    - '@source: src/bof3/scenario/renderObjectEntryEffect.c'
-    - '@behavior: Emits the scratch work object''s staged entry-effect draws for the per-frame handler table at 0x801FC980 (entry 15, selected by the object''s dispatch byte at offset 0x01): re-reads the published work-object pointer cell at 0x1F800044 and passes four renderEntryFlare draws in order, the first from that object''s word at offset 0x18 with (0x200, 0, 0), the second from the word at offset 0x1C with (0x71, 0, 0x8E3), the third from the object''s byte at offset 0x0B with (0x155, 0, 0x200) and the fourth from the byte at offset 0x08 with (0xE3, 0, 0xE38); it then advances that byte at offset 0x08 by 8 and, once the byte reads exactly 0x60, queues frontend cue 0x20E and moves the object''s dispatch byte at offset 0x01 to 5. Takes no arguments and returns nothing.'
-- name: renderFifthEntryEffect
+    - growZE38Flare
+    - '@source: src/bof3/scenario/growZE38Flare.c'
+    - '@behavior: Emits the scratch work object''s staged entry-effect draws for the per-frame handler table at 0x801FC9AC (entry 4, selected by the object''s dispatch byte at offset 0x01): re-reads the published work-object pointer cell at 0x1F800044 and passes four renderEntryFlare draws in order, the first from that object''s word at offset 0x18 with (0x200, 0, 0), the second from the word at offset 0x1C with (0x71, 0, 0x8E3), the third from the object''s byte at offset 0x0B with (0x155, 0, 0x200) and the fourth from the byte at offset 0x08 with (0xE3, 0, 0xE38); it then advances that byte at offset 0x08 by 8 and, once the byte reads exactly 0x60, queues frontend cue 0x20E and moves the object''s dispatch byte at offset 0x01 to 5. Takes no arguments and returns nothing.'
+- name: growZ555Flare
   type: code
   start: 4552
   vram: 2149547464
   subsegments:
   - - 4552
     - c
-    - renderFifthEntryEffect
-    - '@source: src/bof3/scenario/renderFifthEntryEffect.c'
-    - '@behavior: Advances the scratch work object entry-effect handler: re-reads the published work-object pointer cell at 0x1F800044 and emits five renderEntryFlare draws, the first from that object word at offset 0x18 with (0x200, 0, 0) and the second from the word at offset 0x1C with (0x71, 0, 0x8E3), then three byte draws from the object bytes at offsets 0x0B, 0x08 and 0x0A with (0x155, 0, 0x200), (0xE3, 0, 0xE38) and (0x31C, 0, 0x555); it then adds 8 to the byte at offset 0x0A and, once that byte reads exactly 0x10 or exactly 0x60, queues frontend cue 0x20E, the 0x60 case also setting the object dispatch byte at offset 0x01 to 6. Takes no arguments and returns nothing; the address is entry 16 (word at 0x801FC9C0) of the per-frame handler table at 0x801FC980 indexed by byte 0x01 of that work object.'
-- name: renderSixthEntryEffect
+    - growZ555Flare
+    - '@source: src/bof3/scenario/growZ555Flare.c'
+    - '@behavior: Advances the scratch work object entry-effect handler: re-reads the published work-object pointer cell at 0x1F800044 and emits five renderEntryFlare draws, the first from that object word at offset 0x18 with (0x200, 0, 0) and the second from the word at offset 0x1C with (0x71, 0, 0x8E3), then three byte draws from the object bytes at offsets 0x0B, 0x08 and 0x0A with (0x155, 0, 0x200), (0xE3, 0, 0xE38) and (0x31C, 0, 0x555); it then adds 8 to the byte at offset 0x0A and, once that byte reads exactly 0x10 or exactly 0x60, queues frontend cue 0x20E, the 0x60 case also setting the object dispatch byte at offset 0x01 to 6. Takes no arguments and returns nothing; the address is entry 5 (word at 0x801FC9C0) of the per-frame handler table at 0x801FC9AC indexed by byte 0x01 of that work object.'
+- name: growZAAAFlare
   type: code
   start: 4832
   vram: 2149547744
   subsegments:
   - - 4832
     - c
-    - renderSixthEntryEffect
-    - '@source: src/bof3/scenario/renderSixthEntryEffect.c'
-    - '@behavior: Advances the scratch work object''s entry-effect handler: re-reads the published work-object pointer cell at 0x1F800044 and emits six renderEntryFlare draws, the first from that object''s word at offset 0x18 with (0x200, 0, 0) and the second from the word at 0x1C with (0x71, 0, 0x8E3), then four byte draws from the object''s bytes at offsets 0x0B, 0x08, 0x0A and 0x06 with (0x155, 0, 0x200), (0xE3, 0, 0xE38), (0x31C, 0, 0x555) and (0x238, 0, 0xAAA); it then adds 8 to the byte at offset 0x06 and, once that byte reads exactly 0x10 or exactly 0x60, queues frontend cue 0x20E, the 0x60 case also setting the object''s dispatch byte at offset 0x01 to 7. Takes no arguments and returns nothing; the address is entry 17 (word at 0x801FC9C4) of the per-frame handler table at 0x801FC980 indexed by byte 0x01 of that work object.'
-- name: renderSeventhEntryEffect
+    - growZAAAFlare
+    - '@source: src/bof3/scenario/growZAAAFlare.c'
+    - '@behavior: Advances the scratch work object''s entry-effect handler: re-reads the published work-object pointer cell at 0x1F800044 and emits six renderEntryFlare draws, the first from that object''s word at offset 0x18 with (0x200, 0, 0) and the second from the word at 0x1C with (0x71, 0, 0x8E3), then four byte draws from the object''s bytes at offsets 0x0B, 0x08, 0x0A and 0x06 with (0x155, 0, 0x200), (0xE3, 0, 0xE38), (0x31C, 0, 0x555) and (0x238, 0, 0xAAA); it then adds 8 to the byte at offset 0x06 and, once that byte reads exactly 0x10 or exactly 0x60, queues frontend cue 0x20E, the 0x60 case also setting the object''s dispatch byte at offset 0x01 to 7. Takes no arguments and returns nothing; the address is entry 6 (word at 0x801FC9C4) of the per-frame handler table at 0x801FC9AC indexed by byte 0x01 of that work object.'
+- name: growZ71CFlare
   type: code
   start: 5140
   vram: 2149548052
   subsegments:
   - - 5140
     - c
-    - renderSeventhEntryEffect
-    - '@source: src/bof3/scenario/renderSeventhEntryEffect.c'
+    - growZ71CFlare
+    - '@source: src/bof3/scenario/growZ71CFlare.c'
     - '@behavior: Advances the scratch work object''s entry-effect handler: re-reads the published work-object pointer cell at 0x1F800044 and emits seven renderEntryFlare draws -- the object''s word at offset 0x18 with (0x200, 0, 0), the word at 0x1C with (0x71, 0, 0x8E3), and the bytes at 0x0B, 0x08, 0x0A, 0x06 and 0x07 with (0x155, 0, 0x200), (0xE3, 0, 0xE38), (0x31C, 0, 0x555), (0x238, 0, 0xAAA) and (0, 0, 0x71C); it then adds 8 to the byte at offset 0x07 and, once that byte reads exactly 0x60, queues frontend cue 0x20E and sets the object''s dispatch byte at offset 0x01 to 8. Takes no arguments and returns nothing; the address is the per-frame handler table entry selected by byte 0x01 of that work object.'
-- name: renderEighthEntryEffect
+- name: finishEntryFlares
   type: code
   start: 5440
   vram: 2149548352
   subsegments:
   - - 5440
     - c
-    - renderEighthEntryEffect
-    - '@source: src/bof3/scenario/renderEighthEntryEffect.c'
-    - '@behavior: Advances the scratchpad work object entry-effect handler to its higher stage: re-reads the published work-object pointer cell at 0x1F800044 and emits eight renderEntryFlare draws -- the object word at offset 0x18 with (0x200, 0, 0), the word at 0x1C with (0x71, 0, 0x8E3), the bytes at 0x0B, 0x08, 0x0A, 0x06 and 0x07 with (0x155, 0, 0x200), (0xE3, 0, 0xE38), (0x31C, 0, 0x555), (0x238, 0, 0xAAA) and (0, 0, 0x71C), and the word at 0x20 with (0, 0, 0xC00); it then adds 8 to the word at offset 0x20, queues frontend cue 0x20E once that word reads exactly 0x10, and once it reads 0x60 queues frontend cue 0x203, increments the scenario progress byte g_ScenarioProgress and sets the object dispatch byte at offset 0x01 to 9. Takes no arguments and returns nothing; the address is entry 19 of the per-frame handler table at 0x801FC980 indexed by byte 0x01 of that work object.'
+    - finishEntryFlares
+    - '@source: src/bof3/scenario/finishEntryFlares.c'
+    - '@behavior: Advances the scratchpad work object entry-effect handler to its higher stage: re-reads the published work-object pointer cell at 0x1F800044 and emits eight renderEntryFlare draws -- the object word at offset 0x18 with (0x200, 0, 0), the word at 0x1C with (0x71, 0, 0x8E3), the bytes at 0x0B, 0x08, 0x0A, 0x06 and 0x07 with (0x155, 0, 0x200), (0xE3, 0, 0xE38), (0x31C, 0, 0x555), (0x238, 0, 0xAAA) and (0, 0, 0x71C), and the word at 0x20 with (0, 0, 0xC00); it then adds 8 to the word at offset 0x20, queues frontend cue 0x20E once that word reads exactly 0x10, and once it reads 0x60 queues frontend cue 0x203, increments the scenario progress byte g_ScenarioProgress and sets the object dispatch byte at offset 0x01 to 9. Takes no arguments and returns nothing; the address is entry 8 of the per-frame handler table at 0x801FC9AC indexed by byte 0x01 of that work object.'
 - name: stateEntryFadeTick
   type: code
   start: 5812
@@ -286,7 +286,7 @@ segments:
     - c
     - stateEntryFadeTick
     - '@source: src/bof3/scenario/stateEntryFadeTick.c'
-    - '@behavior: Runs one frame of the scratchpad work object''s entry-effect fade for dispatch byte 0x14 (entry 20, the word at 0x801FC9D0, of the per-frame handler table at 0x801FC980 indexed by byte 0x01 of that object published at 0x1F800044): when the object''s byte at offset 0x09 is non-zero it runs renderEntrySpinShapes, advances the object''s word at offset 0x0C by 4 while that word is below 0x80, raises its word at offset 0x10 by 2 while that word is below 0xB6 and otherwise pins the word at 0xB6, then decrements the byte at offset 0x09 by one; when the byte at offset 0x09 is already zero the frame is just the shared func_80196070 work-flag reset. Takes no arguments and returns nothing.'
+    - '@behavior: Runs one frame of the scratchpad work object''s entry-effect fade for dispatch byte 0x09 (entry 9, the word at 0x801FC9D0, of the per-frame handler table at 0x801FC9AC indexed by byte 0x01 of that object published at 0x1F800044): when the object''s byte at offset 0x09 is non-zero it runs renderEntrySpinShapes, advances the object''s word at offset 0x0C by 4 while that word is below 0x80, raises its word at offset 0x10 by 2 while that word is below 0xB6 and otherwise pins the word at 0xB6, then decrements the byte at offset 0x09 by one; when the byte at offset 0x09 is already zero the frame is just the shared func_80196070 work-flag reset. Takes no arguments and returns nothing.'
 - name: renderEntrySpinShapes
   type: code
   start: 5984
@@ -446,7 +446,7 @@ segments:
     - c
     - stateRouteCaseAdvance
     - '@source: src/bof3/scenario/stateRouteCaseAdvance.c'
-    - '@behavior: Runs the SCENA00 route-path-3 (0x18) step gated on the route word D_80143F00 reading 0x18 and dispatched by the front-side byte D_80143F03; the route-stage handler stateRouteStageHandler runs it as its unconditional third step. Case 0 clears the scenario progress word and waits through func_8015B5D4(D_8014686C, 6): on a zero return it requests primary state 8 by storing D_80146874 = 8 and D_80146875 = 0. Case 1 takes func_8015B5D4(D_8014686C, 3) and, on a nonzero return, copies the 16-halfword tails of the fixed buffers at 0x80033E00 and 0x80037E00 (elements 0x50..0x5F onto elements 0x40..0x4F), publishes 1 in D_80145988 and then, when func_8015B5D4(D_8014686C, 5) reports zero, arms the effect bank D_8014832E = 0x1F, clears the progress word and runs func_801BE1B0(1), otherwise just runs func_8015C058; on a zero return from that first wait it instead runs func_80161BBC(3), polls func_80162D00 in a loop that reruns func_8014B87C(1), then arms D_8014832E = 0x1F, clears the progress word, runs func_8015B580(D_8014686C, 3) and func_80154FD8(0x480), seeds D_8014932C = 0x480 and D_801492DC = 0x350, runs func_801BE1B0(0) and func_801C601C(0), stores the object byte func_8019601C() in scratchpad 0x1F800000 and, unless that byte is 0xFF, seeds that object''s 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, the signed channel words D_801492D8/D_801492DA at +0x64/+0x68, word 0x200 at +0x6C and +9 = 0x90). Cases 2 and 4 wait through func_8015B5D4(D_8014686C, 8) and func_8015B5D4(D_8014686C, 9) and, on a zero return, clear the progress word and request primary state 6 by storing D_80146874 = 6 and D_80146875 = 0. Takes no arguments and returns nothing.'
+    - '@behavior: Runs the SCENA00 route-path-3 (0x18) step gated on the route word D_80143F00 reading 0x18 and dispatched by the front-side byte D_80143F03; the route-stage handler stateRouteStageHandler runs it as its unconditional third step. Case 0 clears the scenario progress word and waits through func_8015B5D4(D_8014686C, 6): on a zero return it requests primary state 8 by storing D_80146874 = 8 and D_80146875 = 0. Case 1 takes func_8015B5D4(D_8014686C, 3) and, on a nonzero return, copies the 16-halfword tails of the fixed buffers at 0x80033E00 and 0x80037E00 (elements 0x50..0x5F onto elements 0x40..0x4F), publishes 1 in paletteStageSerial and then, when func_8015B5D4(D_8014686C, 5) reports zero, arms the effect bank D_8014832E = 0x1F, clears the progress word and runs func_801BE1B0(1), otherwise just runs func_8015C058; on a zero return from that first wait it instead runs func_80161BBC(3), polls func_80162D00 in a loop that reruns func_8014B87C(1), then arms D_8014832E = 0x1F, clears the progress word, runs func_8015B580(D_8014686C, 3) and func_80154FD8(0x480), seeds D_8014932C = 0x480 and D_801492DC = 0x350, runs func_801BE1B0(0) and func_801C601C(0), stores the object byte func_8019601C() in scratchpad 0x1F800000 and, unless that byte is 0xFF, seeds that object''s 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, the signed channel words D_801492D8/D_801492DA at +0x64/+0x68, word 0x200 at +0x6C and +9 = 0x90). Cases 2 and 4 wait through func_8015B5D4(D_8014686C, 8) and func_8015B5D4(D_8014686C, 9) and, on a zero return, clear the progress word and request primary state 6 by storing D_80146874 = 6 and D_80146875 = 0. Takes no arguments and returns nothing.'
 - name: dispatchPrimaryStateHandler
   type: code
   start: 12184
@@ -466,7 +466,7 @@ segments:
     - c
     - noopHandler
     - '@source: src/bof3/scenario/noopHandler.c'
-    - '@behavior: Empty primary-state handler: takes no arguments, reads and writes no state and returns immediately. Its address is entry 3 of the overlay-local handler table D_801FCA10 and, equivalently, entry 0 of the secondary table D_801FCA1C, so primary state 0 of the state dispatcher dispatchPrimaryStateHandler has no per-frame work.'
+    - '@behavior: Empty primary-state handler: takes no arguments, reads and writes no state and returns immediately. Its address is entry 3 of the overlay-local handler table stageStateCallbacks and, equivalently, entry 0 of the secondary table primaryStateCallbacks, so primary state 0 of the state dispatcher dispatchPrimaryStateHandler has no per-frame work.'
 - name: noopHandler2
   type: code
   start: 12252
@@ -476,7 +476,7 @@ segments:
     - c
     - noopHandler2
     - '@source: src/bof3/scenario/noopHandler2.c'
-    - '@behavior: Empty primary-state handler: takes no arguments, reads and writes no state and returns immediately. Its address is entry 4 of the overlay-local handler table D_801FCA10 and, equivalently, entry 1 of the secondary table D_801FCA1C, so primary state 1 of the state dispatcher dispatchPrimaryStateHandler has no per-frame work.'
+    - '@behavior: Empty primary-state handler: takes no arguments, reads and writes no state and returns immediately. Its address is entry 4 of the overlay-local handler table stageStateCallbacks and, equivalently, entry 1 of the secondary table primaryStateCallbacks, so primary state 1 of the state dispatcher dispatchPrimaryStateHandler has no per-frame work.'
 - name: main
   type: code
   start: 12260
@@ -486,7 +486,7 @@ segments:
     - c
     - statePrimaryStageChain
     - '@source: src/bof3/scenario/statePrimaryStageChain.c'
-    - '@behavior: Runs the primary SCENA00 state controller selected by the state byte D_80146875: state 0 clears the tick word D_80146876 and raises flag 0x80 in the mode word D_80146258 when the gate word D_80143C40 is clear; state 1 ticks D_80146876 up to 0x7C before arming effect bank 0x1F in D_8014832E, D_80146867 = 1 and state 2; state 2 advances to state 3 when D_80146867 reads 0x54; state 3 clears D_8014832E and requests primary mode 2 in D_80143BB0; state 4 seeds the front selector context (4, 0x440000, 0x80000, 5); state 5 sets D_8014832E = 0x1F and advances to state 6; state 6, when the shared mode byte D_80146866 reads 0x23, stores the object byte func_8019601C() in scratchpad 0x1F800000 and seeds that object''s 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x60 and the s16 words D_801492D8 + 0x180, D_801492DA, D_801492DC at +0x64/+0x68/+0x6C) unless the byte is 0xFF; state 7, when D_80146867 reads 0x60, seeds the front selector context (0x1F, 0x70000, 0x140000, 0) and requests primary state 3 by storing D_80146874 = 3 and D_80146875 = 0.'
+    - '@behavior: Runs the primary SCENA00 state controller selected by the state byte D_80146875: state 0 clears the tick word D_80146876 and raises flag 0x80 in the mode word D_80146258 when the gate word frontModeGate is clear; state 1 ticks D_80146876 up to 0x7C before arming effect bank 0x1F in D_8014832E, D_80146867 = 1 and state 2; state 2 advances to state 3 when D_80146867 reads 0x54; state 3 clears D_8014832E and requests primary mode 2 in D_80143BB0; state 4 seeds the front selector context (4, 0x440000, 0x80000, 5); state 5 sets D_8014832E = 0x1F and advances to state 6; state 6, when the shared mode byte D_80146866 reads 0x23, stores the object byte func_8019601C() in scratchpad 0x1F800000 and seeds that object''s 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x60 and the s16 words D_801492D8 + 0x180, D_801492DA, D_801492DC at +0x64/+0x68/+0x6C) unless the byte is 0xFF; state 7, when D_80146867 reads 0x60, seeds the front selector context (0x1F, 0x70000, 0x140000, 0) and requests primary state 3 by storing D_80146874 = 3 and D_80146875 = 0.'
   - - 13240
     - c
     - stateSecondaryStageChain
@@ -496,12 +496,12 @@ segments:
     - c
     - stateProgressCueChain
     - '@source: src/bof3/scenario/stateProgressCueChain.c'
-    - '@behavior: Ticks the SCENA00 progress controller selected by the state byte D_80146875: state 0, while the gate word D_80143C40 is clear, queues front-end mode 1 through func_80150224, arms D_80143BB0 = 2 and advances to state 1; state 1 advances to state 2 once that mode byte leaves 2; state 2 waits for scenario progress byte 3 and state 3 for progress byte 4, each queueing func_80150224(2)/func_80150224(3) and arming D_80143BB0 = 2, with state 3 also loading the 0x130-frame countdown D_80146876; state 4 counts that countdown down and, while it still runs, publishes the ramp ((0x130 - remaining) * 0x57943) >> 16 in D_8014932C, advancing to state 5 at zero; state 5, on progress byte 5, stores the object byte func_8019601C() in scratchpad 0x1F800000 and seeds that object''s 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x60, the word -0x34A at +0x64 and the s16 words D_801492DA/D_801492DC at +0x68/+0x6C) unless that byte is 0xFF, then advances to state 6; state 6 repeats that seeding on progress byte 8 (+9 = 0x20, -0x2AC at +0x64), arms the 0x200-frame countdown and advances to state 7; state 7 counts that countdown down, publishing (remaining * 0xD) >> 2 in D_8014932C while it runs, and advances to state 8 at zero; state 8, on progress byte 0xB, runs func_8014ECAC(0) and advances to state 9; state 9, while D_80143C40 is clear, clears the effect bank D_8014832E, queues func_80150224(4), arms D_80143BB0 = 2 and queues the front-end cue func_80161CD0(2, 0x64, 0x20) before advancing to state 10; state 10, once D_80143BB0 leaves 2, seeds the front selector context (0x18, 0x630000, 0xC0000, 3), requests primary state 5 in D_80146874 and returns the state byte to 0.'
+    - '@behavior: Ticks the SCENA00 progress controller selected by the state byte D_80146875: state 0, while the gate word frontModeGate is clear, queues front-end mode 1 through func_80150224, arms D_80143BB0 = 2 and advances to state 1; state 1 advances to state 2 once that mode byte leaves 2; state 2 waits for scenario progress byte 3 and state 3 for progress byte 4, each queueing func_80150224(2)/func_80150224(3) and arming D_80143BB0 = 2, with state 3 also loading the 0x130-frame countdown D_80146876; state 4 counts that countdown down and, while it still runs, publishes the ramp ((0x130 - remaining) * 0x57943) >> 16 in D_8014932C, advancing to state 5 at zero; state 5, on progress byte 5, stores the object byte func_8019601C() in scratchpad 0x1F800000 and seeds that object''s 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x60, the word -0x34A at +0x64 and the s16 words D_801492DA/D_801492DC at +0x68/+0x6C) unless that byte is 0xFF, then advances to state 6; state 6 repeats that seeding on progress byte 8 (+9 = 0x20, -0x2AC at +0x64), arms the 0x200-frame countdown and advances to state 7; state 7 counts that countdown down, publishing (remaining * 0xD) >> 2 in D_8014932C while it runs, and advances to state 8 at zero; state 8, on progress byte 0xB, runs func_8014ECAC(0) and advances to state 9; state 9, while frontModeGate is clear, clears the effect bank D_8014832E, queues func_80150224(4), arms D_80143BB0 = 2 and queues the front-end cue func_80161CD0(2, 0x64, 0x20) before advancing to state 10; state 10, once D_80143BB0 leaves 2, seeds the front selector context (0x18, 0x630000, 0xC0000, 3), requests primary state 5 in D_80146874 and returns the state byte to 0.'
   - - 15320
     - c
     - stateCameraStageChain
     - '@source: src/bof3/scenario/stateCameraStageChain.c'
-    - '@behavior: Runs the third SCENA00 controller selected by the state byte D_80146875: while that byte sits in 4..6 and the shared frame word D_80143E6C has its low nibble clear, it reseeds D_80146867 with 1 << (rand() % 3) and bumps D_80146866 by 0x10 when that byte leaves 0/1; state 0 raises flag 0x80 in the mode word D_80146258, runs func_8015B580(D_8014686C, 0..3), arms D_80146876 = 0x90 and advances to state 1; states 1/2 count D_80146876 down while publishing (count * 8) in D_8014932C and, at zero, store 2 in D_80149333, clear D_8014932C and advance to state 3; state 3, on progress byte 0xC, arms 0x3C frames, clears D_80146866 and advances to state 4; state 4 counts down and, at zero, stores state 5 and increments the scenario progress byte before, while D_80146866 is set, decrementing it and stepping D_80147A96 by the signed D_801FCA4C entry for (D_80143E6C & 0xF) times 4; state 5 re-arms 0x3C frames and advances to state 6 on progress byte 0x11 and then repeats that decrement/step; state 6 counts down, stores the object byte func_8019601C() in scratchpad 0x1F800000 and, unless that byte is 0xFF, seeds that object row at 0x80143FC8 (+0 = 1, +5 = 0x1E, the D_80145EC4/D_80145EC8 pair at +0x34/+0x38, the func_8015477C distance of that pair scaled by 0x10000 at +0x3C and 0 at +0x29) before reloading 0x84 frames, incrementing the progress byte and requesting state 7; state 7 counts down and, at exactly 0x20, runs func_8014ECAC(8) and advances to state 8; state 8 counts down, clearing D_8014832E while D_80143C40 is clear, and at zero sets progress byte 0x14 and 0x40 frames before requesting state 10; state 9, on progress byte 0x14, runs func_80164020(0, 1) and arms 0x25C frames before requesting state 10; state 10 counts down and, at zero, runs func_8015B580(D_8014686C, 4), seeds the front selector context (0x18, 0x630000, 0x110000, 3), stores 9/0xFF in D_80143F1D/D_80143F1E and advances to state 11; state 11, while D_80143C40 is clear, stores progress byte 1 and advances to state 12; state 12, on progress byte 4 with func_80162D00 ready, queues the frontend cue func_80161C20(3, 0x69, 8) and advances to state 13; state 13, on progress byte 5, arms 0x20 frames and advances to state 14; state 14 counts down while adding the signed D_801FCA4C entry for (D_80143E6C & 0xF) shifted by 11 to D_801469EC and subtracting it from D_801469F0, advancing to state 15 at zero; state 15, on progress byte 7, passes the D_80145EC4/D_80145EC8 pair with 1 to func_801BFE34, runs func_801C7A54(1) and func_8015B580(D_8014686C, 5) before advancing to state 16; state 16 is not handled (its jump-table slot is the switch default) and state 17 increments the progress byte, runs func_8015C058 and func_801BE1B0(6) and clears D_80146874 and D_80146875.'
+    - '@behavior: Runs the third SCENA00 controller selected by the state byte D_80146875: while that byte sits in 4..6 and the shared frame word D_80143E6C has its low nibble clear, it reseeds D_80146867 with 1 << (rand() % 3) and bumps D_80146866 by 0x10 when that byte leaves 0/1; state 0 raises flag 0x80 in the mode word D_80146258, runs func_8015B580(D_8014686C, 0..3), arms D_80146876 = 0x90 and advances to state 1; states 1/2 count D_80146876 down while publishing (count * 8) in D_8014932C and, at zero, store 2 in D_80149333, clear D_8014932C and advance to state 3; state 3, on progress byte 0xC, arms 0x3C frames, clears D_80146866 and advances to state 4; state 4 counts down and, at zero, stores state 5 and increments the scenario progress byte before, while D_80146866 is set, decrementing it and stepping D_80147A96 by the signed D_801FCA4C entry for (D_80143E6C & 0xF) times 4; state 5 re-arms 0x3C frames and advances to state 6 on progress byte 0x11 and then repeats that decrement/step; state 6 counts down, stores the object byte func_8019601C() in scratchpad 0x1F800000 and, unless that byte is 0xFF, seeds that object row at 0x80143FC8 (+0 = 1, +5 = 0x1E, the D_80145EC4/D_80145EC8 pair at +0x34/+0x38, the func_8015477C distance of that pair scaled by 0x10000 at +0x3C and 0 at +0x29) before reloading 0x84 frames, incrementing the progress byte and requesting state 7; state 7 counts down and, at exactly 0x20, runs func_8014ECAC(8) and advances to state 8; state 8 counts down, clearing D_8014832E while frontModeGate is clear, and at zero sets progress byte 0x14 and 0x40 frames before requesting state 10; state 9, on progress byte 0x14, runs func_80164020(0, 1) and arms 0x25C frames before requesting state 10; state 10 counts down and, at zero, runs func_8015B580(D_8014686C, 4), seeds the front selector context (0x18, 0x630000, 0x110000, 3), stores 9/0xFF in D_80143F1D/D_80143F1E and advances to state 11; state 11, while frontModeGate is clear, stores progress byte 1 and advances to state 12; state 12, on progress byte 4 with func_80162D00 ready, queues the frontend cue func_80161C20(3, 0x69, 8) and advances to state 13; state 13, on progress byte 5, arms 0x20 frames and advances to state 14; state 14 counts down while adding the signed D_801FCA4C entry for (D_80143E6C & 0xF) shifted by 11 to D_801469EC and subtracting it from D_801469F0, advancing to state 15 at zero; state 15, on progress byte 7, passes the D_80145EC4/D_80145EC8 pair with 1 to func_801BFE34, runs func_801C7A54(1) and func_8015B580(D_8014686C, 5) before advancing to state 16; state 16 is not handled (its jump-table slot is the switch default) and state 17 increments the progress byte, runs func_8015C058 and func_801BE1B0(6) and clears D_80146874 and D_80146875.'
   - - 17260
     - c
     - stateRouteExitChain
@@ -511,7 +511,7 @@ segments:
     - c
     - stateRouteEntryChain
     - '@source: src/bof3/scenario/stateRouteEntryChain.c'
-    - '@behavior: Runs the SCENA00 route-entry controller selected by the state byte D_80146875 with nine states: state 0 stores 10 in the scenario progress byte and runs func_801BE1B0(1) and func_801C601C(1) before advancing to state 1; state 1 waits for progress byte 0xD, passes the D_80145EC4/D_80145EC8 pair with 7 to func_801BFE34 and runs func_801C7A54(7) before advancing to state 2; state 2 is idle; state 3 raises flag 0x180 in the mode word D_80146258, queues func_80150224(0xE), arms D_80143BB0 = 2 and advances to state 4; state 4, once D_80143BB0 leaves 2, stores progress byte 0x1E, arms the effect bank D_8014832E = 0x1F, runs func_8014ECAC(3), rebases the D_80143F7C/D_80149308 pair to 0x2F0000 and the D_80143F80/D_8014930C pair to 0x1D0000, runs func_80153DE8, commits D_80143F84 = 0x5800000, runs func_80154FD8(0x580), seeds D_801492D8 = -0x30A, D_801492DC = 0x180, D_8014932C = 0x480 and the 0x1E-frame countdown D_80146876 and advances to state 5; state 5, while the gate word D_80143C40 is clear, decrements that countdown and, at zero, reruns func_801C601C(2), recommits D_80143F84 = 0x5800000, runs func_80154FD8 with the high halfword of that committed word, stores the object byte func_8019601C() in scratchpad 0x1F800000 and seeds that object''s 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, word -0x2AA at +0x64, lh D_801492DA at +0x68, word 0x200 at +0x6C, +9 = 0x20) unless that byte is 0xFF, then reloads the countdown with 0x20 and advances to state 6; state 6 counts that countdown down while subtracting 0x24 from the fixed-point channel D_8014932C and, at zero, arms state 7 before incrementing the scenario progress byte; state 7, on progress byte 0x24, queues the frontend cue func_80161C20(4, 0x69, 8) and advances to state 8; state 8, on progress byte 0x25, seeds the front selector context through func_8019FA28(0x1F, 0x40000, 0x240000, 1) and clears D_80146874 and D_80146875.'
+    - '@behavior: Runs the SCENA00 route-entry controller selected by the state byte D_80146875 with nine states: state 0 stores 10 in the scenario progress byte and runs func_801BE1B0(1) and func_801C601C(1) before advancing to state 1; state 1 waits for progress byte 0xD, passes the D_80145EC4/D_80145EC8 pair with 7 to func_801BFE34 and runs func_801C7A54(7) before advancing to state 2; state 2 is idle; state 3 raises flag 0x180 in the mode word D_80146258, queues func_80150224(0xE), arms D_80143BB0 = 2 and advances to state 4; state 4, once D_80143BB0 leaves 2, stores progress byte 0x1E, arms the effect bank D_8014832E = 0x1F, runs func_8014ECAC(3), rebases the D_80143F7C/D_80149308 pair to 0x2F0000 and the D_80143F80/D_8014930C pair to 0x1D0000, runs func_80153DE8, commits D_80143F84 = 0x5800000, runs func_80154FD8(0x580), seeds D_801492D8 = -0x30A, D_801492DC = 0x180, D_8014932C = 0x480 and the 0x1E-frame countdown D_80146876 and advances to state 5; state 5, while the gate word frontModeGate is clear, decrements that countdown and, at zero, reruns func_801C601C(2), recommits D_80143F84 = 0x5800000, runs func_80154FD8 with the high halfword of that committed word, stores the object byte func_8019601C() in scratchpad 0x1F800000 and seeds that object''s 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, word -0x2AA at +0x64, lh D_801492DA at +0x68, word 0x200 at +0x6C, +9 = 0x20) unless that byte is 0xFF, then reloads the countdown with 0x20 and advances to state 6; state 6 counts that countdown down while subtracting 0x24 from the fixed-point channel D_8014932C and, at zero, arms state 7 before incrementing the scenario progress byte; state 7, on progress byte 0x24, queues the frontend cue func_80161C20(4, 0x69, 8) and advances to state 8; state 8, on progress byte 0x25, seeds the front selector context through func_8019FA28(0x1F, 0x40000, 0x240000, 1) and clears D_80146874 and D_80146875.'
   - - 18976
     - c
     - stateFlagOpenWindow
@@ -531,7 +531,7 @@ segments:
     - c
     - stateTurnInputChain
     - '@source: src/bof3/scenario/stateTurnInputChain.c'
-    - '@behavior: Runs the SCENA00 turn controller selected by the state byte D_80146875: it gates on D_80146866 < 0x14 with D_80149314 still reading 0x5000 to rebase D_80149322, D_8014930C, D_80147A90, D_80147B28 and D_80143F80 by 0x200000 and run func_80154698; state 0 counts D_80146876 down and seeds 0x10/0x1F, func_8014ECAC(1), frontend cue 0x203 and 0x3C frames before advancing to state 3; state 3 branches on that countdown into 0x384 frames and state 4; state 4 clears D_80146865 and the progress byte, sets 0x12, runs applyFieldTurnInput and advances to state 5; state 5 clears D_80147BEC/D_80147BF0 and either steps the held-button nibble through the two-byte table D_801FCA64 into D_80146888/D_80146890/func_8014D8D4 or walks the progress byte, then arms state 6 once D_80146865 reaches 0x1F or the countdown expires; state 6 repoints scratchpad 0x1F800010 at the record delta pair, rolls both deltas into +-0x40 turn steps on D_80147BEC/D_80147BF0, refreshes the 0x1F800044 scratchpad pointer while D_80143E6C bit 1 is clear, queues frontend cue 0x204 and advances to state 7 on D_80146866 == 0x15; state 7 advances to state 8 on 0x17; state 8 runs func_8014ECAC(0) and advances to state 9; state 9, while D_80143C40 is clear, clears D_8014832E, masks D_80146258/D_80145EB4, seeds the front selector context (9, 0x570000, 0x40000, 7) and runs func_801A78F8.'
+    - '@behavior: Runs the SCENA00 turn controller selected by the state byte D_80146875: it gates on D_80146866 < 0x14 with D_80149314 still reading 0x5000 to rebase D_80149322, D_8014930C, D_80147A90, D_80147B28 and D_80143F80 by 0x200000 and run func_80154698; state 0 counts D_80146876 down and seeds 0x10/0x1F, func_8014ECAC(1), frontend cue 0x203 and 0x3C frames before advancing to state 3; state 3 branches on that countdown into 0x384 frames and state 4; state 4 clears D_80146865 and the progress byte, sets 0x12, runs applyFieldTurnInput and advances to state 5; state 5 clears D_80147BEC/D_80147BF0 and either steps the held-button nibble through the two-byte table D_801FCA64 into D_80146888/D_80146890/func_8014D8D4 or walks the progress byte, then arms state 6 once D_80146865 reaches 0x1F or the countdown expires; state 6 repoints scratchpad 0x1F800010 at the record delta pair, rolls both deltas into +-0x40 turn steps on D_80147BEC/D_80147BF0, refreshes the 0x1F800044 scratchpad pointer while D_80143E6C bit 1 is clear, queues frontend cue 0x204 and advances to state 7 on D_80146866 == 0x15; state 7 advances to state 8 on 0x17; state 8 runs func_8014ECAC(0) and advances to state 9; state 9, while frontModeGate is clear, clears D_8014832E, masks D_80146258/D_80145EB4, seeds the front selector context (9, 0x570000, 0x40000, 7) and runs func_801A78F8.'
   - - 21128
     - c
     - applyFieldTurnInput
@@ -570,7 +570,7 @@ segments:
   - - 23804
     - c
     - resetEffectBank
-    - '@source: src/bof3/scenario/resetEffectBank_801FC8FC.c'
+    - '@source: src/bof3/scenario/resetEffectBank.c'
     - '@behavior: Resets one local effect bank and marks the frontend flag byte.'
   - - 23936
     - textbin

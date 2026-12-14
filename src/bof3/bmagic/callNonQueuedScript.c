@@ -91,7 +91,7 @@ void statePublishEnemyWork(u8 index, u8 scriptByte); /* @source 0x801E257C @kind
  * addWord0CToWord34AndWord10ToWord38And4ToTintTripletThenDecrementWorkByte9And
  * OnZeroDecrementGlobalWorkByteBOrClearFlag20ResetWorkAdvanceWorkByte2
  * BmagicMagic01703_801EF460. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* @source 0x801F1474
  * @behavior Entry 3 of the seven-entry handler run at 0x801EECAC (0x801F133C,
@@ -121,7 +121,7 @@ u8 lookupParticipantByte(void);
  *           above (an enemy panel slot) it stores 0xFF into work byte 0x4B and
  *           runs statePublishEnemyWork with that byte as the enemy work index and 2 as
  *           the script byte. Both of those arms then seed countdown byte 9 from
- *           the byte lookupParticipantByte returns and add 1 to work byte 2 with a
+ *           the byte lookupParticipantCountdown returns and add 1 to work byte 2 with a
  *           byte-width add, moving dispatch to the next entry of the run. The
  *           two selector arms carry that whole tail twice, so the helper call,
  *           the byte-9 seed and the increment appear in each, and only the final
@@ -178,7 +178,7 @@ void callNonQueuedScript(void) {
         g_battle_work[0x4B] = 0xFF;
         statePublishEnemyWork(D_80146374, 2);
       }
-      g_battle_work[9] = lookupParticipantByte();
+      g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;
       next = work[2] + 1;
     }
@@ -196,7 +196,7 @@ void callNonQueuedScript(void) {
         g_battle_work[0x4B] = 0xFF;
         statePublishEnemyWork(D_80146374, 2);
       }
-      g_battle_work[9] = lookupParticipantByte();
+      g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;
       next = work[2] + 1;
     }

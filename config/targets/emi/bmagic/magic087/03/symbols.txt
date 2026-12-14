@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
-callByte1Publish = 0x801EEC04;
+clearQueuedSlotState = 0x801E5988;
+dispatchActiveSlots = 0x801EEC04;
 stateResetClaimRecords = 0x801EED04;
 forwardBattleIdleFlag = 0x801EF048;
 callStateTable0508 = 0x801EF0A8;
@@ -23,4 +23,4 @@ stateCountdownDropTransform = 0x801EFE90;
 renderComposeWorkMatrix = 0x801EFF50;
 renderFadeTexturedTriangles = 0x801F0014;
 stateAllocateSlot = 0x801F04A4;
-D_801F0508 = 0x801F0508;
+workStepHandlers = 0x801F0508;

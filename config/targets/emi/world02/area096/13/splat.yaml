@@ -31,22 +31,22 @@ segments:
     - '@source: src/bof3/world/area09613DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - resetFlag32Position
   - - 260
     - asm
-    - func_801F2D04
+    - setFlag32Offset
   - - 388
     - asm
-    - func_801F2D84
+    - clearTimedMapPair
   - - 592
     - asm
-    - func_801F2E50
+    - advanceMaskedOffset
   - - 716
     - asm
-    - func_801F2ECC
+    - drawCoordinateList
   - - 1144
     - asm
-    - func_801F3078
+    - scanActivePosition
   - - 1416
     - c
     - stateFixedPendingBump
@@ -59,10 +59,10 @@ segments:
     - func_801F33E0
   - - 2220
     - asm
-    - func_801F34AC
+    - selectStepByCoordinates
   - - 2356
     - asm
-    - func_801F3534
+    - selectCoordinateMask
   - - 2432
     - c
     - stateToggleAlternate
@@ -73,5 +73,5 @@ segments:
     - '@source: src/bof3/world/publishPairDistanceEqual.c'
   - - 2580
     - textbin
-    - D_801F3614
+    - workStateHandlers
 - - 4624

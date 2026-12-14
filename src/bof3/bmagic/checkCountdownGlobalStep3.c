@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF744
  * @behavior Reads the scratchpad work pointer once and, when work byte 0xB
@@ -18,6 +18,6 @@ void checkCountdownGlobalStep(void) {
 
   if (work[0xB] == 0) {
     D_801EB4E0[0xB]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

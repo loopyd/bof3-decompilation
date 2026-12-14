@@ -15,7 +15,7 @@
  * 0x800E4800, stride 0x14, 0x80 entries), its scena08/00 twins, and the
  * scena15/00 twin at 0x801F75AC; only the base, stride and count immediates
  * differ. The only in-payload reference in the tracked disassembly is the jal
- * at 0x801F7434 inside func_801F7408.
+ * at 0x801F7434 inside seedDistanceCountdownCue.
  * @status exact
  * @match 100.00
  * @residual none

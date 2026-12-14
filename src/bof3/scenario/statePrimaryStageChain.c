@@ -2,7 +2,7 @@
 
 /* @behavior Runs the primary SCENA00 state controller selected by the state byte
  * D_80146875: state 0 clears the tick word D_80146876 and raises flag 0x80 in the
- * mode word D_80146258 when the gate word D_80143C40 is clear; state 1 ticks
+ * mode word D_80146258 when the gate word frontModeGate is clear; state 1 ticks
  * D_80146876 up to 0x7C before arming effect bank 0x1F in D_8014832E,
  * D_80146867 = 1 and state 2; state 2 advances to state 3 when D_80146867 reads
  * 0x54; state 3 clears D_8014832E and requests primary mode 2 in D_80143BB0;
@@ -23,7 +23,7 @@
 void statePrimaryStageChain(void) {
   switch (D_80146875) {
     case 0:
-      if (D_80143C40 != 0u) {
+      if (frontModeGate != 0u) {
         break;
       }
 
@@ -67,7 +67,7 @@ void statePrimaryStageChain(void) {
       break;
 
     case 3:
-      if (D_80143C40 == 0u) {
+      if (frontModeGate == 0u) {
         D_8014832E = 0u;
         func_80150224(0x11u);
         D_80143BB0 = 2u;

@@ -62,7 +62,7 @@ segments:
     - '@behavior: Clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, reloads that cell and passes the record to the shared main-executable submitter func_80196718. No jal encodes this address and the word 0x801F2D80 occurs only as data at 0x801F347C, the tenth entry of the code-pointer run beginning at 0x801F3458 in the tail blob, so the entry takes no arguments and returns nothing. The role of record byte 0x48 is unknown.'
   - - 436
     - asm
-    - func_801F2DB4
+    - checkFlag51Bounds
   - - 616
     - c
     - stateFrontendStartupSelect

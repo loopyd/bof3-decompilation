@@ -2,7 +2,7 @@
 
 /* Per-evaluation reload of the scratch cursor cell, matching the original's
  * repeated lui/lw pairs before each store group. */
-#define AREA030_SCRATCH ((u8*)D_1F800044)
+#define AREA030_SCRATCH ((u8*)scratchpadWorkPointer)
 
 /* @behavior seeds the AREA030 scratch record for the selected mode: publishes
  * the two shared panel words, derives the level from the mode byte and the
@@ -16,7 +16,7 @@
  */
 void initializeModePanelStep(void) {
   u32 modeWord;
-  u32 modeByte;
+  u32 levelFactor;
   u8* seedWork;
   u8* levelWork;
   u8* indexWork;
@@ -48,9 +48,9 @@ void initializeModePanelStep(void) {
   *(volatile u16*)(levelWork + 0x3Eu) = (u16)(level + 0x100);
 
   do {
-    modeByte = *(u8*)(modeWord + 2);
+    levelFactor = *(u8*)(modeWord + 2);
     modeWord = D_801440BC;
-    level = (s32)(modeByte * modeWord) / 255 + 8;
+    level = (s32)(levelFactor * modeWord) / 255 + 8;
     levelWork[6] = (u8)(level / 15);
   } while (0);
   indexWork = AREA030_SCRATCH;

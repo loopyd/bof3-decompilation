@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -48,6 +50,10 @@ _INPUTS = (
     "tools/python/harness/match/grouped.py",
     "tools/python/harness/match/members.py",
     "tools/python/harness/match/extraction.py",
+    "tools/python/harness/match/callsites.py",
+    "tools/python/harness/build/support.py",
+    "tools/python/harness/match/support.py",
+    "tools/python/harness/match/storage.py",
     "tools/python/harness/match/status_cache.py",
     "tools/python/harness/match/status_programs.py",
     "tools/python/harness/decomp/preflight.py",
@@ -83,7 +89,7 @@ def _inspection(root: Path, source: Path) -> dict:
         output_limit=1 << 20,
     )
     if result["failure"] or result["exit_code"] != 0:
-        raise ValueError("configured compiler inspection failed")
+        raise ValueError(f"configured compiler inspection failed for {source}")
     value = json.loads(result["stdout"], object_pairs_hook=unique_object)
     if (
         not isinstance(value, dict)
@@ -195,6 +201,39 @@ class StatusPrograms:
         if self.inspections is not None:
             self.inspections.put_inspection(key, value)
         return value
+
+    def observe_sources(self, sources: dict[Path, bool], jobs: int) -> None:
+        """Overlap fresh driver queries, retaining program watches in source order."""
+        self.watch.validate()
+        ordinary = (path for path, grouped in sources.items() if not grouped)
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            inspections = pool.map(partial(_inspection, self.root), ordinary)
+            for source, grouped in sources.items():
+                if grouped:
+                    self.observe_grouped(source)
+                else:
+                    self._capture(next(inspections)["program_inputs"])
+                self.watch.validate()
+
+    def observe_grouped(self, source: Path) -> None:
+        """Hold the configured grouped producer's programs without caching a member."""
+        from harness.build.dispatch import (
+            close_dispatch,
+            prepare_configured_dispatch,
+            validate_dispatch,
+        )
+
+        output = self.root / "build" / source.relative_to(self.root).with_suffix(".o")
+        dispatch = prepare_configured_dispatch(self.root, source, output)
+        try:
+            if not dispatch.state["grouped"]:
+                raise ValueError(f"expected a grouped source: {source}")
+            description = self._capture(describe_inputs(dispatch.invocation))
+            if not dispatch.programs.matches(description):
+                raise ValueError(f"grouped compiler inputs changed: {source}")
+            validate_dispatch(dispatch)
+        finally:
+            close_dispatch(dispatch)
 
     def fingerprint(self, source: Path) -> str:
         self.watch.validate()

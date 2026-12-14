@@ -54,7 +54,7 @@ segments:
     - incrementSetCounter
   - - 2388
     - asm
-    - func_801F7554
+    - seedCountdownPositionRecord
   - - 2624
     - c
     - callWorkReset2
@@ -176,7 +176,7 @@ segments:
     - noopHandler6
   - - 24224
     - asm
-    - func_801FCAA0
+    - setFlag2Mode
   - - 24348
     - c
     - stateFlagClearProgress
@@ -225,13 +225,13 @@ segments:
     - '@behavior: Overlay coordinate-record selector: it passes its two unsigned halfword coordinates and the two five-byte lookup records at 0x801FD668, with length 2, to the resident helper 0x801A7AD8, reads the answer as a signed byte, returns -1 when it is negative and otherwise calls that entry of the eighteen-word code-pointer run at 0x801FD674 with no arguments, returning the handler signed low byte; only indices 0 and 1 are reachable and hold 0x801FD178 and 0x801FD208. It makes no stores, its 0x18-byte frame only keeps $ra across the two calls, no in-image jal targets it and its only image word is 0x801FD5D8, word 4 of the five-word code-pointer run at 0x801FD5C8.'
   - - 25976
     - asm
-    - func_801FD178
+    - requestFlag38Cue
   - - 26120
     - asm
-    - func_801FD208
+    - requestFlag37Cue
   - - 26264
     - asm
-    - func_801FD298
+    - markIndexedRecord
   - - 26380
     - c
     - tearEffectId
@@ -243,7 +243,7 @@ segments:
     - tearEffectId3
   - - 26476
     - c
-    - callZeroArg
+    - addId0ToParty
   - - 26508
     - c
     - armEffectGroupTear
@@ -252,7 +252,7 @@ segments:
     - armEffectGroupTear2
   - - 26628
     - asm
-    - func_801FD404
+    - requestSinglePartyMember
   - - 26688
     - c
     - tearEffectId4
@@ -282,8 +282,8 @@ segments:
     - '@behavior: Thin overlay wrapper calling the helper at 0x801C1ABC with the constant argument 6 and then the helper at 0x801C1630 with no arguments; the 0x18-byte frame only keeps $ra across the two calls.'
   - - 27008
     - c
-    - tearEffectCommitZero
-    - '@source: src/bof3/scenario/tearEffectCommitZero.c'
+    - removeId0FromParty
+    - '@source: src/bof3/scenario/removeId0FromParty.c'
     - '@behavior: Thin overlay wrapper calling the helper at 0x801C1ABC with the constant argument 0 and then the helper at 0x801C1630 with no arguments; the 0x18-byte frame only keeps $ra across the two calls.'
   - - 27048
     - textbin
@@ -293,8 +293,8 @@ segments:
     - coordinateScanRecords
   - - 27272
     - textbin
-    - T_801FD688
+    - coordinateHandlerSpan
   - - 27304
-    - asm
-    - func_801FD6A8
+    - textbin
+    - coordinateHandlerTail
 - - 27396

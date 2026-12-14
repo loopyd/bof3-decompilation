@@ -3,7 +3,7 @@
 /* Published scratch work object of the shared main executable: the original
  * materialises this cell with a lui plus a 0x44 offset load and keeps the
  * pointer in one register for the three word reads below. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x80117864
  * @behavior Spawn step of this overlay's 0x800E4800 work table: it takes the
@@ -36,7 +36,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 void claimRecordSeedPosition(u8* record) {
   u8* work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(u32*)(record + 0x04) = *(u32*)(work + 0x34);
   *(u32*)(record + 0x08) = *(u32*)(work + 0x38);
   *(u32*)(record + 0x0C) = *(u32*)(work + 0x3C);

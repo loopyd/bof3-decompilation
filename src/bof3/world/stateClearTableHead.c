@@ -6,7 +6,7 @@
  *           area this overlay shares with the world and scenario overlays),
  *           walking the block with an unsigned byte counter in a bottom-tested
  *           loop; it takes no arguments, returns nothing and touches no other
- *           state. Its only caller inside this payload is func_801F3994 at
+ *           state. Its only caller inside this payload is decreaseAngleBatchCue at
  *           0x801F3994, a handler that calls it when the countdown at scratchpad
  *           offset 0x9 expires, immediately before walking the 0x10-entry,
  *           0x2C-byte-stride block that starts at 0x800E48C0 - i.e. at

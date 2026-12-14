@@ -27,18 +27,18 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - configureFlaggedMode
   - - 220
     - c
-    - stateBy15WorkNot7
-    - '@source: src/bof3/world/stateBy15WorkNot7.c'
+    - advanceCounterUnlessMode
+    - '@source: src/bof3/world/advanceCounterUnlessMode2.c'
     - '@behavior: reads the +0x79 byte of the work record published through the global pointer cell 0x80146250 and, when that byte is not 7, advances the halfword at offset 0x0A of the record published through the global pointer cell 0x80148210 by 0x15; mode 7 returns before the halfword is touched'
   - - 284
     - asm
-    - func_801F2D1C
+    - seedStep6DistanceRecord
   - - 452
     - asm
-    - func_801F2DC4
+    - setFlag109CheckGroup
   - - 564
     - asm
     - func_801F2E34

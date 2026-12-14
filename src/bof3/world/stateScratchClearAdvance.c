@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F3034
  * @behavior Writes 8 to byte +9 of the scratchpad work record at pointer
@@ -15,9 +15,9 @@ void stateScratchClearAdvance(void) {
   u8* work;
   u8* next;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[9] = 8;
-  next = D_1F800044;
+  next = scratchpadWorkPointer;
   *(u16*)(work + 0x2e) = 0;
   next[1]++;
 }

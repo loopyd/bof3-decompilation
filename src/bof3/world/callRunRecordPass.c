@@ -1,13 +1,13 @@
 #include "bof3/emi/dispatchers.h"
 
-/* Handler pointer run of this overlay. The Splat textbin row D_8011818C places
+/* Handler pointer run of this overlay. The Splat textbin row workStepHandlers places
  * thirteen in-image code pointers, 0x8011818C through 0x801181BC. This
  * dispatcher indexes it from 0x8011819C, so the base is entry 4 and the nine
  * reachable entries begin with
  * raiseFlagReseedRecords,
  * followed by claimFixedSpawn, claimDescendSpawn,
  * stateResetClearFlag,
- * mathRedBlueHalf, func_80117ACC, func_80117C38, func_80117C58 and
+ * mathRedBlueHalf, resetFlaggedWorkState, func_80117C38, func_80117C58 and
  * stateFramesComplementShade, the last word of the run. The run stays one row, so this
  * declaration binds the interior word through the generated
  * undefined_syms_auto.txt row and owes no target-map row. */
@@ -23,7 +23,7 @@ extern void stateRunRecordPass(void); /* @source 0x80117900 */
  * the work-record pointer published at the scratchpad pointer cell 0x1F800044,
  * takes that record's unsigned byte at offset 1, scales it by four and calls the
  * matching entry of the handler run based at 0x8011819C, entry 4 of the
- * thirteen-pointer run the Splat textbin row D_8011818C places, with no
+ * thirteen-pointer run the Splat textbin row workStepHandlers places, with no
  * arguments. The original does not bound the index before the scaled load. Once
  * the handler returns it runs the overlay's record pass stateRunRecordPass. It reads
  * no other state and writes none; the pointer-cell load precedes frame creation,

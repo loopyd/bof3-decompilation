@@ -34,7 +34,7 @@ segments:
     - func_801F2C48
   - - 424
     - asm
-    - func_801F2DA8
+    - advanceFlaggedSubstep
   - - 572
     - asm
     - func_801F2E3C
@@ -50,7 +50,7 @@ segments:
     - '@source: src/bof3/world/area04113DispatchTables.c'
   - - 1520
     - asm
-    - func_801F31F0
+    - selectFlag6Offset
   - - 1680
     - c
     - stateTickStepPolygons
@@ -62,10 +62,10 @@ segments:
     - '@behavior: increments the work record''s tick byte at 0x09, stores 0xFFFFD480 plus eight times that byte''s low bit into the position word at 0x34, and on the tick that reaches 8 also clears the tick byte, restores 0xFFFFD480 and bumps the state byte at 0x02; then calls the local polygon helpers at 0x801F2EFC and 0x801F3064.'
   - - 1932
     - asm
-    - func_801F338C
+    - advanceFlag6Substep
   - - 2048
     - asm
-    - func_801F3400
+    - advanceTableCountdownCue
   - - 2220
     - c
     - renderTickQuadSpread
@@ -83,22 +83,22 @@ segments:
     - c
     - stateGateStepStatus
     - '@source: src/bof3/world/stateGateStepStatus.c'
-    - '@behavior: latches 0xFFFF into the shared status halfword D_801490A8, then reads the shared gate byte D_801490C7: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 1 and stores 0x0A into the shared area status byte D_80146865, and once the gate byte is set it runs the same helper with 2 and stores 0x14 there instead.'
+    - '@behavior: latches 0xFFFF into the shared status halfword areaStatusCode, then reads the shared gate byte areaMode: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 1 and stores 0x0A into the shared area status byte D_80146865, and once the gate byte is set it runs the same helper with 2 and stores 0x14 there instead.'
   - - 3744
     - c
     - stateGateStepRecord
     - '@source: src/bof3/world/stateGateStepRecord.c'
-    - '@behavior: latches 0xFFFF into the shared status halfword D_801490A8, then reads the shared gate byte D_801490C7: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 3 and yields 0x1E, and once the gate byte is set it runs the same helper with 4, clears the byte the work-record pointer cell D_80148208 addresses and yields 0x28; both arms converge on one sb of that value to the shared area status byte D_80146865.'
+    - '@behavior: latches 0xFFFF into the shared status halfword areaStatusCode, then reads the shared gate byte areaMode: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 3 and yields 0x1E, and once the gate byte is set it runs the same helper with 4, clears the byte the work-record pointer cell D_80148208 addresses and yields 0x28; both arms converge on one sb of that value to the shared area status byte D_80146865.'
   - - 3848
     - c
     - setEntryGateClear
     - '@source: src/bof3/world/setEntryGateClear6.c'
-    - '@behavior: stores 0xFFFF into the shared status halfword D_801490A8 on every path; when the shared gate byte D_801490C7 is zero it writes the state-entry tuple D_801448EB = 0x0A, D_801448EC = 0 and D_801448ED = 0xFF.'
+    - '@behavior: stores 0xFFFF into the shared status halfword areaStatusCode on every path; when the shared gate byte areaMode is zero it writes the state-entry tuple D_801448EB = 0x0A, D_801448EC = 0 and D_801448ED = 0xFF.'
   - - 3912
     - c
     - stateWaitClaimFlag
     - '@source: src/bof3/world/stateWaitClaimFlag.c'
-    - '@behavior: indexes the two-entry halfword status table 0x801F5678 with the shared gate byte D_801490C7 and stores the result (0x54 when the gate is clear, 0xFFFF when it is set) into the shared status halfword D_801490A8; on the clear-gate arm it waits on shared scenario flag 6 of the flag word D_8014686C and, once that flag reads clear, sends sound cue 0x106, runs the availability gate func_801650B4(0, 0x28, 1, 0) with a discarded result and sets flag 6 again.'
+    - '@behavior: indexes the two-entry halfword status table 0x801F5678 with the shared gate byte areaMode and stores the result (0x54 when the gate is clear, 0xFFFF when it is set) into the shared status halfword areaStatusCode; on the clear-gate arm it waits on shared scenario flag 6 of the flag word D_8014686C and, once that flag reads clear, sends sound cue 0x106, runs the availability gate func_801650B4(0, 0x28, 1, 0) with a discarded result and sets flag 6 again.'
   - - 4044
     - asm
     - func_801F3BCC
@@ -106,22 +106,22 @@ segments:
     - c
     - setHandlerIndex3Gate
     - '@source: src/bof3/world/setHandlerIndex3Gate5.c'
-    - '@behavior: loads the shared gate byte D_801490C7; while that byte is nonzero it sets the handler index byte at 0x801D4286 to 3, and it then stores 0xFFFF into the shared status halfword D_801490A8 on every path.'
+    - '@behavior: loads the shared gate byte areaMode; while that byte is nonzero it sets the handler index byte at 0x801D4286 to 3, and it then stores 0xFFFF into the shared status halfword areaStatusCode on every path.'
   - - 4356
     - c
     - setHandlerIndex5Gate
     - '@source: src/bof3/world/setHandlerIndex5Gate6.c'
-    - '@behavior: loads the shared gate byte D_801490C7; while that byte is nonzero it sets the handler index byte at 0x801D4286 to 5, and it then stores 0xFFFF into the shared status halfword D_801490A8 on every path.'
+    - '@behavior: loads the shared gate byte areaMode; while that byte is nonzero it sets the handler index byte at 0x801D4286 to 5, and it then stores 0xFFFF into the shared status halfword areaStatusCode on every path.'
   - - 4404
     - c
     - stateStatus64ModeGate
     - '@source: src/bof3/world/stateStatus64ModeGate.c'
-    - '@behavior: loads the shared gate byte D_801490C7; while that byte is nonzero it stores 0x64 into the shared status halfword D_801490A8 and 6 into the shared mode index byte at 0x801D4285, and when the gate byte is zero it stores 0xFFFF into D_801490A8 instead.'
+    - '@behavior: loads the shared gate byte areaMode; while that byte is nonzero it stores 0x64 into the shared status halfword areaStatusCode and 6 into the shared mode index byte at 0x801D4285, and when the gate byte is zero it stores 0xFFFF into areaStatusCode instead.'
   - - 4472
     - c
     - stateStatusModeGate
     - '@source: src/bof3/world/stateStatusModeGate.c'
-    - '@behavior: loads the shared gate byte D_801490C7; while that byte is nonzero it stores 0x64 into the shared status halfword D_801490A8 and 6 into the shared mode index byte at 0x801D4285, and when the gate byte is zero it stores 0xFFFF into D_801490A8 instead.'
+    - '@behavior: loads the shared gate byte areaMode; while that byte is nonzero it stores 0x64 into the shared status halfword areaStatusCode and 6 into the shared mode index byte at 0x801D4285, and when the gate byte is zero it stores 0xFFFF into areaStatusCode instead.'
   - - 4540
     - c
     - setProgress5GateClear
@@ -180,7 +180,7 @@ segments:
     - '@behavior: runs the shared front-end startup helper 0x8015C088 then writes 4 into the shared front-end state selector byte 0x801448EB and 0x0A into the shared second state byte 0x801448ED, leaving 0x801448EC untouched; takes no arguments and returns 0, and no in-image jal or pointer word addresses the span.'
   - - 5768
     - asm
-    - func_801F4288
+    - setIndexedFlagCue
   - - 5832
     - textbin
     - D_801F42C8

@@ -6,7 +6,7 @@ extern int rand(void);
  * reads its emitter origin from, and this target's own symbol map binds it. The
  * cell sits outside every overlay payload, so the loads below stay shared with
  * the rest of the corpus. */
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* One 0x1C-byte entry of the 0x100-entry effect table at 0x800E4800. The lead
  * byte marks an entry live, the three bytes behind it hold the frame countdown,
@@ -95,10 +95,10 @@ s32 stateStatesRenderActive(void) {
       switch (record->state_02) {
       case 0:
         record->timer_01 = 0x20;
-        record->pos_x_0c = FIELD_REF(s32, D_1F800044, 0x34u);
-        record->pos_y_10 = FIELD_REF(s32, D_1F800044, 0x38u) +
+        record->pos_x_0c = FIELD_REF(s32, scratchpadWorkPointer, 0x34u);
+        record->pos_y_10 = FIELD_REF(s32, scratchpadWorkPointer, 0x38u) +
                            (record->dir_03 != 0 ? 0x28000 : -0x28000);
-        record->vel_14 = FIELD_REF(s32, D_1F800044, 0x3Cu) + 0x1800000;
+        record->vel_14 = FIELD_REF(s32, scratchpadWorkPointer, 0x3Cu) + 0x1800000;
         record->speed_04 = (((rand() & 0x1FF) - 0x180) << 16) / 32;
         record->state_02 += 1;
         break;
@@ -108,15 +108,15 @@ s32 stateStatesRenderActive(void) {
         record->vel_14 += record->speed_04;
         if (--record->timer_01 == 0) {
           record->angle_08 = (rand() & 0x1F) | (record->dir_03 != 0 ? 0x400 : 0xFC00);
-          record->state_02 += FIELD_REF(u8, D_1F800044, 0x06u) + 1;
+          record->state_02 += FIELD_REF(u8, scratchpadWorkPointer, 0x06u) + 1;
           record->timer_01 = 0x20;
         }
         break;
       case 2:
         record->pos_x_0c = (func_801783C8(record->angle_08) << 4) +
-                           FIELD_REF(s32, D_1F800044, 0x34u) - 0x58000;
+                           FIELD_REF(s32, scratchpadWorkPointer, 0x34u) - 0x58000;
         record->pos_y_10 =
-            (func_801782FC(record->angle_08) << 4) + FIELD_REF(s32, D_1F800044, 0x38u);
+            (func_801782FC(record->angle_08) << 4) + FIELD_REF(s32, scratchpadWorkPointer, 0x38u);
         record->angle_08 = (record->angle_08 + (record->dir_03 != 0 ? 0x80 : -0x80)) &
                            0xFFF;
         if (--record->timer_01 == 0) {
@@ -125,12 +125,12 @@ s32 stateStatesRenderActive(void) {
         break;
       case 3:
         record->pos_x_0c = (func_801783C8(record->angle_08) << 4) +
-                           FIELD_REF(s32, D_1F800044, 0x34u) - 0x58000;
+                           FIELD_REF(s32, scratchpadWorkPointer, 0x34u) - 0x58000;
         record->pos_y_10 =
-            (func_801782FC(record->angle_08) << 4) + FIELD_REF(s32, D_1F800044, 0x38u);
+            (func_801782FC(record->angle_08) << 4) + FIELD_REF(s32, scratchpadWorkPointer, 0x38u);
         record->angle_08 = (record->angle_08 + (record->dir_03 != 0 ? 0x80 : -0x80)) &
                            0xFFF;
-        if (FIELD_REF(u8, D_1F800044, 0x06u) == 2) {
+        if (FIELD_REF(u8, scratchpadWorkPointer, 0x06u) == 2) {
           record->speed_04 = (rand() & 0x7F) + 0x80;
           record->timer_01 = 0x10;
           record->state_02 += 1;

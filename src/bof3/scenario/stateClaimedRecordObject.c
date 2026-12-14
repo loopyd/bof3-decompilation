@@ -24,7 +24,7 @@ extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
  * Name evidence: this target's querySharedWorkSlot2
  * scans the 0x8 entries of the 0x1C-byte-stride record table at 0x800E4800 for
  * the first entry whose lead byte reads zero, and the only call site of this
- * address in the payload - jal 0x801F8B50 at 0x801F7A44 inside func_801F79EC -
+ * address in the payload - jal 0x801F8B50 at 0x801F7A44 inside advancePeriodicCountdownCue -
  * is reached only when that scan returned a non-zero record, which it then
  * passes here in $a0. The same neighbour records the field roles this function
  * writes: byte 0 is the claim flag, byte 1 the state byte the work-byte-1

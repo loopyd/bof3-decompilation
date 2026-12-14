@@ -12,8 +12,8 @@ void initializeDispatchCounterClear(void) {
 
     if (D_80144281 == 0) {
         D_8014403D++;
-        work = D_1F800044;
+        work = scratchpadWorkPointer;
         work[2] = 1;
-        D_1F800044[3] = 0;
+        scratchpadWorkPointer[3] = 0;
     }
 }

@@ -3,7 +3,7 @@
 /* @source 0x801F40FC
  * @kind data
  */
-extern void (*workByte4SequenceTable[])(void);
+extern void (*sequenceSelectionHandlers[])(void);
 
 /* @source 0x801F2EE8
  * @behavior Calls the local handler selected by byte +4 of the work record
@@ -19,4 +19,4 @@ extern void (*workByte4SequenceTable[])(void);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, callSequenceTableHandler, workByte4SequenceTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, callSequenceTableHandler, sequenceSelectionHandlers);

@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - decrementUnlessFlagged
   - - 80
     - textbin
     - D_801F2C50

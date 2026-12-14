@@ -1,13 +1,13 @@
 g_battle_work = 0x1F800044;
-func_801EEC04 = 0x801EEC04;
-func_801EED04 = 0x801EED04;
+dispatchWorkState = 0x801EEC04;
+seedLinkedEffectPool = 0x801EED04;
 forwardBattleIdleFlag = 0x801EEE90;
 callStateTablef718 = 0x801EEEF0;
 dispatchDrawPop = 0x801EEF34;
 func_801EEFBC = 0x801EEFBC;
 func_801EF138 = 0x801EF138;
 func_801EF284 = 0x801EF284;
-func_801EF380 = 0x801EF380;
+renderFlatWedgesRadii = 0x801EF380;
 reserveFreeRecord = 0x801EF69C;
 D_801EF700 = 0x801EF700;
 stateRecordFlags = 0x801EF724;

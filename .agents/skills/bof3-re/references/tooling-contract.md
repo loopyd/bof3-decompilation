@@ -6,6 +6,10 @@ Read before changing Python harness, CLI or skill scripts. Source lifting follow
 
 ## Names and ownership
 
+- Never hardcode addresses or macro names in the harness. Resolve them from
+  the selected inputs, including maps, layouts, declarations, macro definitions
+  and decoded instructions. Apply the same checks to every target. Report
+  ambiguous bindings instead of adding exceptions for individual cases.
 - Keep one owning definition and migrate importers. Functions use
   verb-led `snake_case`; predicates `is_`/`has_`/`can_`. Constructors/protocols keep
   conventional names. Classes `PascalCase`, constants `UPPER_SNAKE`. Private
@@ -20,9 +24,12 @@ Read before changing Python harness, CLI or skill scripts. Source lifting follow
   or opaque synonyms. `__init__.py`/`__main__.py` remain protocol exceptions.
   Count normally Ruff-formatted lines; do not compress lines to fit.
 - `harness.naming` owns naming facts/checks; `types` owns representation facts/checks;
-  `macros` owns macro facts/checks; `combiner` owns source membership/checks. Shared function
-  identity/metadata stays in `domain`, compiler selection in `build`, Markdown
-  operations in `docs`, not facts or approvals described there.
+  `macros` owns macro facts/checks; `combiner` owns source membership/checks.
+  `familiars` owns call, supplier, sibling and consumer resolution. Keep identity
+  and metadata in `domain`, compiler selection in `build`, and index storage in
+  `analysis`. Target manifests declare game-code residency; the EMI catalog
+  owner verifies original payloads and reviewed context. `docs` owns Markdown
+  operations, not the facts described there.
 - `opportunities.py` discovers/describes leads; `cli.py` adapts arguments. Discovery
   is not ranking, evidence closure or edit authority. Cross-domain queries dispatch
   to owners. One concern skill owns its modes; route references separate authority.
@@ -114,9 +121,24 @@ spelling recorded: regenerate it after a rename and expect stale rows to stay.
 For explicitly authorized retained-partial naming, `naming check --preserve-from
 PLAN` validates ordered captured transactions and compares complete linked PRE/POST
 function images, profiles, progress claims and mismatch results in isolated native
-views. It covers every affected function and labels unchanged partials
-`preserved-partial`, not exact. Unsupported foreign or raw-alias transactions stay
-blocked. This does not change `lift gate` exactness or replace target-wide symbols,
+views. Explicit plan `consumers` bind target-qualified shared-header membership;
+a missing consumer `before_check` means computed PRE/POST evidence, not a historical
+measurement. Discovery pins manifest membership and checks literal and forced C
+includes and assembler file inputs for every explicit source claim in PRE and
+POST. It inspects raw assembly and guarded compiler and maspsx output without
+running the assembler. Discovery rejects compiler and maspsx overrides and runs
+maspsx without Python site hooks. Omitted consumers and unsupported dependencies
+stop the check before matching. A support-only consumer can use empty selectors.
+Its builds and builds for directly edited support units remain unverified.
+Raw-assembly obligations require fresh objects, not incremental reuse. Saved baseline facts must agree for current
+affected records without selecting unrelated history. Unchanged partials report
+`preserved-partial`, not exact. An unchanged claim/live discrepancy reports
+`preserved-progress-mismatch` and blocks delivery. Naming findings remain visible;
+root `passed` follows `delivery.passed`, separately from `preservation.passed`.
+Delivery findings exit 1. Errors exit 2. `--preserve-from` rejects foreign and
+raw-alias transactions. The rename writer verifies foreign calls against reviewed
+`all-loads` evidence and checks the combined native POST before publication.
+It rechecks dependencies after writing and rolls back on drift. This does not change `lift gate` exactness or replace target-wide symbols,
 layout and existing delivery checks.
 
 Run relevant existing unit checks, Ruff and scoped `git diff --check`. `justfile`

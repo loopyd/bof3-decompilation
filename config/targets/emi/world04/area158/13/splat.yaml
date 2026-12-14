@@ -31,10 +31,10 @@ segments:
     - '@source: src/bof3/world/area15813DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - stateRouteNextCell
   - - 440
     - asm
-    - advanceWorkByte2Play
+    - stateAdvanceOnscreenStep
   - - 760
     - c
     - decrementMinusFfDraw
@@ -51,5 +51,5 @@ segments:
     - func_801F30D4
   - - 2080
     - textbin
-    - D_801F3420
+    - workStateHandlers
 - - 2412

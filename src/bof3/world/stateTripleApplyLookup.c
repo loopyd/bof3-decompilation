@@ -6,7 +6,7 @@
  * local.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* The position-word triple of the 0x98-byte record table based at 0x80146888 of
  * the shared main executable, bound at the word 0x801468BC the scaled index
@@ -135,15 +135,15 @@ void stateTripleApplyLookup(
     void) {
   u8* work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(u32*)(work + 0x34) = D_801468BC[(u32)work[7]].word_34;
   *(u32*)(work + 0x38) = D_801468BC[(u32)work[7]].word_38;
   *(u32*)(work + 0x3C) = D_801468BC[(u32)work[7]].word_3C;
-  applyMainLookupRecord(D_801F43D8[(u32)D_1F800044[6]].entry_00);
-  D_1F800044[0x48] = 1;
-  D_1F800044[0x24] = 0;
-  D_1F800044[0x2A] = 0;
-  func_8014D6B8(D_801F43D8[(u32)D_1F800044[6]].resource_02);
-  D_1F800044[1] = 1;
+  applyMainLookupRecord(D_801F43D8[(u32)scratchpadWorkPointer[6]].entry_00);
+  scratchpadWorkPointer[0x48] = 1;
+  scratchpadWorkPointer[0x24] = 0;
+  scratchpadWorkPointer[0x2A] = 0;
+  func_8014D6B8(D_801F43D8[(u32)scratchpadWorkPointer[6]].resource_02);
+  scratchpadWorkPointer[1] = 1;
   stateApplyModeVelocity();
 }

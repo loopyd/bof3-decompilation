@@ -17,8 +17,8 @@ extern Boss02916Handler D_800C19EC[]; /* @source 0x800C19EC @kind data */
  * handler table, so the selected handler's result stays in the return
  * register. The original does not bound the index before the scaled table
  * load, and the 0x18-byte frame only keeps $ra at 0x10 across the indirect
- * call. No word of this payload names this function's address, so it is an
- * overlay entry reached from outside the payload. Same C shape as the exact
+ * call. The installer at 0x800C1848 stores this dispatcher's address at offset
+ * 0xE4 in the record pointed to by 0x801EB4E8. Same C shape as the exact
  * indexed dispatchers at 0x800C1AF0 of BIN/BOSS/BOSS028.EMI#16, 0x800C18B8 of
  * BIN/BOSS/BOSS050.EMI#16 and 0x800C1C88 of BIN/BOSS/BOSS008.EMI#16; only the
  * table address in the load word differs.

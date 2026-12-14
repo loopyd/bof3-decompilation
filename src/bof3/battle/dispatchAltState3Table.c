@@ -10,5 +10,5 @@ void NO_SIBLING_CALLS dispatchAltState3Table(void) {
   volatile Battle03LocalWork* work;
 
   work = BATTLE_LOCAL_SCRATCH_PTR;
-  D_801EB218[work->unk_03]();
+  alternateSubstateHandlers[work->unk_03]();
 }

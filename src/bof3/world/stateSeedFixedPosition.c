@@ -46,7 +46,7 @@ extern u8 func_8019601C(void);
  * order is this span's own. The discriminating selector 0xB7 appears in no
  * other payload, so no byte-identical twin exists to clone: a word compare of
  * this span against all 13058 generated sibling disassemblies leaves one near
- * sibling, this target's still-unlifted func_801F369C at 0x801F369C, whose
+ * sibling, this target's still-unlifted activatePositionedRecord at 0x801F369C, whose
  * single differing word is that same addiu literal (0x9B there).
  *
  * Entry: no jal in this payload names the body. The word 0x801F3724 at

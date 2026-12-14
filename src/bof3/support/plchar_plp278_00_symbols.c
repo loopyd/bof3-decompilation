@@ -18,3 +18,4 @@ WEAK_SYMBOL_AT(checkProjectedMapCode, 0x801cf724);
 WEAK_SYMBOL_AT(commitProjectedCueSlot, 0x801ce654);
 WEAK_SYMBOL_AT(selectArrivalRouteReached, 0x801ce514);
 WEAK_SYMBOL_AT(selectRouteArrivalStep, 0x801ced34);
+WEAK_SYMBOL_AT(selectArrivalRouteReached2, 0x801cf968);

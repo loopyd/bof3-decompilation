@@ -28,6 +28,7 @@ def match_target_source(
     source_path,
     *,
     diagnostics: bool = True,
+    preserve_partial_table: bool = False,
     image_evidence: bool = False,
 ):
     """Compile one authored source and compare it against its original range.
@@ -46,6 +47,7 @@ def match_target_source(
             section_placements=manifest.section_placements.get(address, ()),
             diagnostics=diagnostics,
             image_evidence=image_evidence,
+            preserve_partial_table=preserve_partial_table,
             manifests={manifest.id.value: manifest} if manifest is not None else None,
         )
     )

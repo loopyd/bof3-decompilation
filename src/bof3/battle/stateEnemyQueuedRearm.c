@@ -32,7 +32,7 @@ void stateEnemyQueuedRearm(void) {
     flags = (u16*)&BATTLE_GLOBAL_HALF_62E8;
     if ((*flags & 0x40u) != 0u) {
       *flags = (*flags & 0xffbfu) | 0x1000u;
-    } else if ((D_80146384 & 0xc0u) == 0u) {
+    } else if ((battleTargetCode & 0xc0u) == 0u) {
       if (D_80146375 == 1u) {
         if (checkEnemyQueuedPredicate() != 0u) {
           *flags |= 0x40u;

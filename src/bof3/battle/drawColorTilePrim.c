@@ -2,7 +2,7 @@
 
 /* @source 0x801D9DBC
  * @behavior Emits one colored tile primitive at the current primitive cursor:
- * the tile dimensions come from the 2-entry row of D_801EAE50 selected by the
+ * the tile dimensions come from the 2-entry row of tileDimensions selected by the
  * low byte of arg2, the colour bytes take the three 5-bit channels of the
  * 15-bit value in arg3 (bits 10-14 at +0x04, bits 5-9 at +0x05 and bits 0-4 at
  * +0x06), the primitive is marked semi-transparent with the arg4 byte and the
@@ -32,8 +32,8 @@ void drawColorTilePrim(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4) {
   SetTile(tile);
   tile->x0 = arg0;
   tile->y0 = arg1;
-  tile->w = D_801EAE50[(u8)arg2][0];
-  tile->h = D_801EAE50[(u8)arg2][1];
+  tile->w = tileDimensions[(u8)arg2][0];
+  tile->h = tileDimensions[(u8)arg2][1];
   tile->r0 = (color >> 7) & 0xF8;
   tile->g0 = (color >> 2) & 0xF8;
   tile->b0 = (arg3 & 0x1F) << 3;

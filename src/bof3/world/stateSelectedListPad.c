@@ -13,7 +13,7 @@ extern s16 D_801442BA;   /* @source 0x801442BA @kind unknown */
 extern u8 D_801C9E8A[];  /* @source 0x801C9E8A @kind unknown */
 
 /* @source 0x801DCFD0
- * @behavior Decode shared pad direction and handle entry 2 of D_801E22F0.
+ * @behavior Decode shared pad direction and handle entry 2 of selectedListHandlers.
  * Cancel plays cue 0x106, clears flag mask 2 and decrements work byte 4.
  * Otherwise flag bit 0 selects one of two record-list paths. Each draws its
  * fixed text row, handles confirmation and directional list movement, and
@@ -148,7 +148,7 @@ finish_selection:
     func_8015DF18(cue);
     flag = &D_80144287;
     flags = *flag;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     *flag = flags & 0xFD;
     work[4] = work[4] - 1;
     return;
@@ -162,7 +162,7 @@ navigate_second_record:
             if (position == 0) {
                 if (D_801442B8 != 0) {
                     func_8015DF18(0x100);
-                    stateGateByte = 4;
+                    padIndexGate = 4;
                     page = D_801442B8;
                     D_8014428A = 3;
                     D_801442B8 = page - 1;
@@ -184,7 +184,7 @@ navigate_second_record:
                 if (page + 8 < limit) {
                     func_8015DF18(0x100);
                     page_after_cue = D_801442B8;
-                    stateGateByte = 0;
+                    padIndexGate = 0;
                     D_8014428A = 3;
                     D_801442B8 = page_after_cue + 1;
                 }

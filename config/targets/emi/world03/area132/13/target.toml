@@ -17,6 +17,7 @@ sources = [
     "src/bof3/world/requestResource40PerWork.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area132_13_symbols.c",
     "src/bof3/world/noopHandler2.c",
     "src/bof3/world/area13213DispatchTables.c",
     "src/bof3/world/stateClearOverlayState.c",

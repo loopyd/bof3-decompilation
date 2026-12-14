@@ -264,12 +264,15 @@ def _statement_declarations(body: str) -> list[str]:
     return declarations
 
 
-def collect_source_identifiers(root: Path, target: str) -> list[dict[str, Any]]:
+def collect_source_identifiers(
+    root: Path, target: str, *, manifests=None
+) -> list[dict[str, Any]]:
     """Report lexical names; unsupported source forms remain explicit failures."""
     from harness.domain.ids import normalize_target_id
 
     target = normalize_target_id(target).value
-    manifests = load_target_manifests(root)
+    if manifests is None:
+        manifests = load_target_manifests(root)
     if target not in manifests:
         raise ValueError(f"unknown target: {target}")
     manifest = manifests[target]

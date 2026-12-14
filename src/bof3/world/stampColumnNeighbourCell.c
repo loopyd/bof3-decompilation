@@ -12,7 +12,7 @@ void func_801F381C(s32 arg0);
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
 
 /* Work record pointer cell of the scratchpad. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* Resident map base pointer of the main executable, the same cell the overlay
  * steps at 0x801F3FD0 and 0x801F4610 stamp through. It lies outside this
@@ -60,13 +60,13 @@ void stampColumnNeighbourCell(
   s32 col;
   s32 row;
 
-  if (func_8015B5D4((u32)&D_80144ED0, D_1F800044[0xB]) != 0) {
+  if (func_8015B5D4((u32)&D_80144ED0, scratchpadWorkPointer[0xB]) != 0) {
     stride = PSX_PTR(u8, 0x80104000u);
-    record = D_1F800044;
+    record = scratchpadWorkPointer;
     *(u8*)(D_8014931C + FIELD_REF(s16, record, 0x3A) * stride[0] +
            FIELD_REF(s16, record, 0x36)) = 0xA1;
 
-    record = D_1F800044;
+    record = scratchpadWorkPointer;
     col = FIELD_REF(s16, record, 0x36) + FIELD_REF(u8, record, 0x08);
     row = FIELD_REF(s16, record, 0x3A);
     if (FIELD_REF(u8, record, 0x08) == 0) {
@@ -74,7 +74,7 @@ void stampColumnNeighbourCell(
     }
     *(s8*)(D_8014931C + row * stride[0] + col) = -95;
 
-    record = D_1F800044;
+    record = scratchpadWorkPointer;
     FIELD_REF(u8, record, 0x02) = 1;
   }
 

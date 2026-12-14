@@ -11,10 +11,10 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * The exact sibling lifts in this tree call it with no arguments and keep no
  * result, so its role stays address-anchored and the generated undefined-funcs
  * map supplies the binding; no target-map row is added. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* @source 0x801EF03C
- * @behavior Entry stage 3 of this overlay: the frame dispatcher func_801EEC38
+ * @behavior Entry stage 3 of this overlay: the frame dispatcher dispatchWorkState
  *           copies the four words of the code pointer run at 0x801EEC04 onto
  *           its own frame and calls the one selected by work-object byte 0x1
  *           scaled by four, so the word at 0x801EEC10 names this body and no
@@ -41,5 +41,5 @@ void stateRaiseFlagCall(void) {
   u16 *flags = (u16 *)&D_801462E8;
 
   *flags |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

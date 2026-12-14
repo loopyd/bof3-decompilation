@@ -16,7 +16,7 @@ sources = [
     "src/bof3/world/advanceGatedDraw.c",
     "src/bof3/world/stepWorkPositionPair.c",
     "src/bof3/world/initializeWorkStampMap.c",
-    "src/bof3/world/spawnRowsNibbleAngle.c",
+    "src/bof3/world/spawnRandomRows.c",
     "src/bof3/world/drawMarkerSpriteLayers2.c",
     "src/bof3/world/drawPulsingTexturedPanel.c",
     "src/bof3/world/stateArmGatedRecord10.c",
@@ -27,7 +27,7 @@ sources = [
 support_sources = [
     "src/bof3/support/world04_area152_13_symbols.c",
     "src/bof3/world/dispatchGatedRun.c",
-    "src/bof3/world/area15213_work_state.c",
+    "src/bof3/world/scratchStateDefaults9.c",
     "src/bof3/world/area15213DispatchTables.c",
     "src/bof3/world/callSharedRoutinePair10.c",
     "src/bof3/world/dispatchAdvanceStates4.c",

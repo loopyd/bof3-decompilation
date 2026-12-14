@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - setFlag49ClearWork
   - - 116
     - asm
     - func_801F2C74

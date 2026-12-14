@@ -4,7 +4,7 @@
  * work record here and every access reaches it through this cell. Declared as a
  * named cell so the load folds to lui plus an offset load. The original loads
  * the cell once and reaches every seeded field through that one pointer. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Battle selection byte in main RAM, outside this overlay's image. The battle
  * targets own the address; this lift only reads it as the enemy action record
@@ -83,7 +83,7 @@ void stateAxisDeltasEnemy(
 
   if (func_8014DAEC()) {
     sel = &D_80146374;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     *(s32 *)(work + 0xC) =
         (D_801EB664[sel[0] - 3u].unk_00 - *(s32 *)(work + 0x34)) / 16;
     *(s32 *)(work + 0x10) =

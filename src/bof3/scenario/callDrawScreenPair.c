@@ -1,12 +1,8 @@
 #include "bof3/bof3.h"
 
-/* The overlay handler run at 0x801D1B1C is one fourteen-word code-pointer run,
- * so this dispatcher base 0x801D1B38 is the run word 7 that armCountdown10ClearScreenPairAndAdvanceWorkByte
- * (0x801D0F68, entry 7) occupies. The target's Splat `textbin` row labels the
- * run's first eight words func_801D1B1C and the remaining six sit in the
- * neighbour span labelled func_801D1B3C, so no reviewed data row places this
- * dispatcher's base; the generated D_ row for its interior word and this
- * reference are all that bind it. */
+extern void (*workStepHandlerTail[])(void); /* @source 0x801D1B3C @kind table */
+
+/* This dispatcher starts at entry 7 of the fourteen pointers at 0x801D1B1C. */
 extern void (*D_801D1B38[])(void); /* @source 0x801D1B38 @kind data */
 
 /* The draw helper at 0x801D17A0 is an exact lift: its body takes the two signed

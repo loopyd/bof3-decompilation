@@ -24,11 +24,11 @@ extern u32 D_80143E6C;
  * group.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x80117DF0
  * @behavior State-12 handler of the thirteen in-image pointers the Splat textbin
- * row D_8011818C places: word 12 at 0x801181BC, the last entry of the run. On a
+ * row workStepHandlers places: word 12 at 0x801181BC, the last entry of the run. On a
  * frame whose shared per-frame counter 0x80143E6C has bit 0 clear it increments
  * the work object's byte at offset 9, the byte this overlay's earlier handlers
  * arm as a countdown, and here ramps upward instead. Once that byte reads 0x80
@@ -49,12 +49,12 @@ extern u8* D_1F800044;
 void stateFramesComplementShade(
     void) {
   if ((D_80143E6C & 1) == 0) {
-    D_1F800044[9]++;
+    scratchpadWorkPointer[9]++;
   }
 
-  if (D_1F800044[9] >= 0x80u) {
+  if (scratchpadWorkPointer[9] >= 0x80u) {
     func_80196070();
   }
 
-  renderShadedBandQuads(0x80 - D_1F800044[9], 0);
+  renderShadedBandQuads(0x80 - scratchpadWorkPointer[9], 0);
 }

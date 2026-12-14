@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 /* @source 0x801E320C
- * @behavior Publishes D_801EB288 as the current enemy work's script pointer at
+ * @behavior Publishes frontScriptData as the current enemy work's script pointer at
  * +0xEC, registers requestFrontSelector and enterFrontendMode
  * as the battle hooks at
  * 0x801463A4/0x801463A8, runs the enemy script byte helper stateDeriveScriptFlag for
@@ -13,7 +13,7 @@
  * @residual none
  */
 void setupFrontScriptHooks(void) {
-  FIELD_REF(volatile u8*, battleCurrentEnemyWork, 0xecu) = D_801EB288;
+  FIELD_REF(volatile u8*, battleCurrentEnemyWork, 0xecu) = frontScriptData;
   D_801463A4 = requestFrontSelector;
   D_801463A8 = enterFrontendMode;
   stateDeriveScriptFlag(0);

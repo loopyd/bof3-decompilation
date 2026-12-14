@@ -16,14 +16,14 @@ void activateTaskStatusC009(u8 task_index, u8 record_kind_index) {
   variant = D_801F2928[record_kind_index & 0xFF];
 
   if (variant == 0) {
-    taskLabelWords[(task_index & 0xFF) * 76] = 0xC009;
+    taskLabelCodes[(task_index & 0xFF) * 76] = 0xC009;
   } else if (variant == 1) {
     if (func_8015B5D4((u32)D_80144F28, 0x92) != 0) {
-      taskLabelWords[(task_index & 0xFF) * 76] = 0xC00B;
+      taskLabelCodes[(task_index & 0xFF) * 76] = 0xC00B;
     } else {
-      taskLabelWords[(task_index & 0xFF) * 76] = 0xD4;
+      taskLabelCodes[(task_index & 0xFF) * 76] = 0xD4;
     }
   } else {
-    taskLabelWords[(task_index & 0xFF) * 76] = 0xD5;
+    taskLabelCodes[(task_index & 0xFF) * 76] = 0xD5;
   }
 }

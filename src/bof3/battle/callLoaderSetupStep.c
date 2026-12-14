@@ -8,5 +8,5 @@
  */
 void callLoaderSetupStep(void)
 {
-    D_801EACF4[BATTLE_GLOBAL_BYTE_62E2]();
+    loaderSetupHandlers[battleDispatchStep]();
 }

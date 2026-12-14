@@ -2,7 +2,7 @@
 #include "game/workarea.h"
 
 /* @source 0x801F2DD8
- * @behavior entry-4 handler of the overlay entry table (D_801F4200):
+ * @behavior entry-4 handler of the overlay entry table (workStepHandlers):
  * calls the shared work-area reset helper.
  * @status exact
  * @match 100.00

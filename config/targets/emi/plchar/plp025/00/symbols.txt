@@ -28,4 +28,4 @@ selectRouteSelectedUnseeded = 0x801CFE4C;
 callWorkTableffec = 0x801CFF20;
 dispatchWorkSlot = 0x801CFF64;
 workStepHandlerTable = 0x801CFFA8;
-T_801CFFE8 = 0x801CFFE8;
+workSlotHandlers = 0x801CFFE8;

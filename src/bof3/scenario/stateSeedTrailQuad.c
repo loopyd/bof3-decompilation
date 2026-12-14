@@ -25,17 +25,17 @@ void stateSeedTrailQuad(void) {
   u8 *tint;
   u8 *state;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(u16 *)(work + 0x2E) = *(u16 *)(D_80147A58 + 0x2E) + (s8)D_801FC9E8[0];
   *(u16 *)(work + 0x30) = *(u16 *)(D_80147A58 + 0x30) + (s8)D_801FC9E8[1];
   *(u8 *)(work + 0x09) = 0;
-  flags = D_1F800044;
+  flags = scratchpadWorkPointer;
   *(u8 *)(flags + 0x06) = 0x20;
-  tint = D_1F800044;
+  tint = scratchpadWorkPointer;
   *(s8 *)(tint + 0x5F) = -128;
   *(s8 *)(tint + 0x5E) = -128;
   *(s8 *)(tint + 0x5D) = -128;
   emitObjectTexturedQuad();
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   *(u8 *)(state + 0x01) = state[0x07];
 }

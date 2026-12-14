@@ -15,7 +15,8 @@ u8 enemyReadyOrHelper1(void) {
   if ((FIELD_REF(u16, ew, 0x82u) & 0x44u) != 0u) {
     return 1u;
   }
-  if (BATTLE_GLOBAL_BYTE_63CE != 0u && (FIELD_REF(u32, ew, 0x104u) & 0x10u) == 0u) {
+  if (suppressionCountdown != 0u &&
+      (FIELD_REF(u32, ew, 0x104u) & 0x10u) == 0u) {
     return 1u;
   }
   return func_8014D978();

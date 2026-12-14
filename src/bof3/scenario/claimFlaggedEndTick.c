@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* @source 0x80143FC8 @kind table */
 extern u8 D_80143FC8[];
 
@@ -31,7 +31,7 @@ void claimFlaggedEndTick(
   u8 *record;
   u8 index;
 
-  if (D_1F800044[9] & 4) {
+  if (scratchpadWorkPointer[9] & 4) {
     index = func_8019601C();
     if (index != 0xFFu) {
       record = &D_80143FC8[index * 0x74];
@@ -39,7 +39,7 @@ void claimFlaggedEndTick(
       record[5] = 0x24;
     }
   }
-  if (--D_1F800044[9] == 0) {
-    D_1F800044[1]++;
+  if (--scratchpadWorkPointer[9] == 0) {
+    scratchpadWorkPointer[1]++;
   }
 }

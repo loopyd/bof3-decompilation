@@ -73,7 +73,7 @@ void queueEligibleWorkRecord(void) {
   {
     volatile u8* state;
 
-    state = &BATTLE_GLOBAL_BYTE_62E2;
+    state = &battleDispatchStep;
     *state += 1u;
   }
 }

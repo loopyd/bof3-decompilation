@@ -1,6 +1,6 @@
 requestFrontSelectorSeed = 0x801F2C04;
 stateClearFieldSubmit = 0x801F2C30;
-func_801F2C64 = 0x801F2C64;
+checkFlag51Bounds = 0x801F2C64;
 callCursorStepTable = 0x801F2D18;
 stateStoreCursorDistance = 0x801F2D5C;
 renderCursorQuad = 0x801F2DA8;

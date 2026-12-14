@@ -13,12 +13,12 @@ sources = [
     "src/bof3/scenario/noopStub23.c",
     "src/bof3/scenario/noopStub10.c",
     "src/bof3/scenario/noopHandler215.c",
-    "src/bof3/scenario/dispatchRecordCallback_scena18.c",
+    "src/bof3/scenario/dispatchWorkRecord.c",
     "src/bof3/scenario/noopHandler21.c",
     "src/bof3/scenario/callProgressHandler6.c",
     "src/bof3/scenario/stateAdvanceProgress.c",
     "src/bof3/scenario/stateSeedState16.c",
-    "src/bof3/scenario/dispatchProgressHandler_scena18.c",
+    "src/bof3/scenario/dispatchWorkProgress.c",
 ]
 support_sources = [
     "src/bof3/support/scena18_00_psyq.c",

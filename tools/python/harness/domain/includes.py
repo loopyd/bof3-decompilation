@@ -39,12 +39,32 @@ def _strip_comments(text: str) -> str:
 
 
 @lru_cache(maxsize=8192)
-def _include_text(text: str) -> str:
-    return _strip_comments(re.sub(r"\\\r?\n", "", text))
+def _include_names(text: str, require_literal: bool) -> tuple[tuple[str, str], ...]:
+    text = _strip_comments(re.sub(r"\\\r?\n", "", text))
+    if require_literal:
+        for directive in re.finditer(r"^\s*#\s*include\b[^\n]*", text, re.MULTILINE):
+            if _LOCAL_INCLUDE_RE.fullmatch(directive.group().rstrip()) is None:
+                raise ValueError("unresolved nonliteral include")
+    return tuple(_LOCAL_INCLUDE_RE.findall(text))
+
+
+@lru_cache(maxsize=8192)
+def _include_candidates(
+    parent: Path | None, roots: tuple[Path, ...], name: str
+) -> tuple[Path, ...]:
+    """Share lexical search paths without caching which candidate exists."""
+    directories = roots if parent is None else (parent, *roots)
+    return tuple(directory / name for directory in directories)
 
 
 def parse_literal_includes(text: str, *, source: str) -> list[tuple[str, bool]]:
     """Parse conservative literal dependencies, rejecting unsupported directives."""
+    if len(text) > 65536:
+        return list(_parse_directives(text, source))
+    return list(_cached_directives(text, source))
+
+
+def _parse_directives(text: str, source: str) -> tuple[tuple[str, bool], ...]:
     if (
         "\x00" in text
         or re.search(r"\?\?[=/'()!<>-]", text)
@@ -100,7 +120,11 @@ def parse_literal_includes(text: str, *, source: str) -> list[tuple[str, bool]]:
         result.append((filename, quoted is not None))
         if len(result) > 16384:
             raise ValueError(f"include directive count exceeds its bound: {source}")
-    return result
+    return tuple(result)
+
+
+# Cache only syntax. Each include search still checks current files and missing paths.
+_cached_directives = lru_cache(maxsize=512)(_parse_directives)
 
 
 def local_include_files(
@@ -113,12 +137,14 @@ def local_include_files(
     strict: bool = False,
     require_literal: bool = False,
     read_source: Callable[[Path], str] | None = None,
+    completed: set[Path] | None = None,
 ) -> list[Path]:
     """Follow literal includes once per file, retaining repository containment.
 
     Defaults preserve quoted local/root/include lookup. Explicit include roots
     and angle lookup support one traversal across compiler search directories;
-    angle includes do not search the including file's directory.
+    angle includes do not search the including file's directory. Completed
+    paths must cover their full closure in the same traversal context.
     """
     roots = (root, root / "include") if include_roots is None else include_roots
     replacements = {path.resolve(): text for path, text in (replacements or {}).items()}
@@ -134,20 +160,17 @@ def local_include_files(
         if path not in replacements and not path.is_file():
             continue
         try:
-            text = _include_text(
+            text = (
                 replacements[path]
                 if path in replacements
                 else read_source(path)
                 if read_source is not None
                 else path.read_text(encoding="utf-8")
             )
-            if require_literal:
-                for directive in re.finditer(
-                    r"^\s*#\s*include\b[^\n]*", text, re.MULTILINE
-                ):
-                    if _LOCAL_INCLUDE_RE.fullmatch(directive.group().rstrip()) is None:
-                        raise ValueError(f"unresolved nonliteral include in {path}")
-            names = _LOCAL_INCLUDE_RE.findall(text)
+            try:
+                names = _include_names(text, require_literal)
+            except ValueError as error:
+                raise ValueError(f"{error} in {path}") from error
         except (OSError, UnicodeDecodeError):
             if strict:
                 raise
@@ -156,9 +179,9 @@ def local_include_files(
             if not quoted and not include_angle:
                 continue
             name = quoted or angle
-            candidates = ([path.parent / name] if quoted else []) + [
-                base / name for base in roots
-            ]
+            candidates = _include_candidates(
+                path.parent if quoted else None, roots, name
+            )
             resolved = next(
                 (
                     candidate
@@ -168,6 +191,8 @@ def local_include_files(
                 None,
             )
             if resolved is None:
+                continue
+            if completed is not None and resolved in completed:
                 continue
             key = resolved.as_posix()
             if key.startswith(base) and key not in seen:

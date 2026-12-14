@@ -36,7 +36,7 @@ extern u8 checkBattlerInactiveFlag4000(u8 arg0);
  * @status exact
  * @match 100.00
  * @residual none
- * The only caller, func_801EF348, walks the same records for its own per-slot
+ * The only caller, prepareAmountDrain, walks the same records for its own per-slot
  * pass and multiplies the shared word at 0x80146330 by 1.5 (`v += v >> 1`)
  * after this body reports a match. The pair tested here is the +0x86/+0x87
  * half of the +0x85..+0x87 identity triple that battle/03's func_801E0E0C and

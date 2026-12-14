@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 56
     - asm
-    - func_801F2C38
+    - requestRemainingCountCue
   - - 176
     - c
     - publishModeStatusTable3808

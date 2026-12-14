@@ -4,7 +4,7 @@
  * and re-reads it for every store, so the source keeps the named symbol form.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Front-end record table base 0x80143FC8 and the field bases of its 0x74-byte
  * rows. The original re-materialises `lui at,0x8014` for every store, so each
  * field is addressed as its own address-derived symbol rather than through one
@@ -35,7 +35,7 @@ extern u8 D_80144026[];
  */
 void stateFrontEndRecord(
     void) {
-  D_80143FC9[(u32)D_1F800044[0x0B] * 0x74u] = 3u;
-  D_80144025[(u32)D_1F800044[0x0B] * 0x74u] = 0x70u;
-  D_80144026[(u32)D_1F800044[0x0B] * 0x74u] = 0x30u;
+  D_80143FC9[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 3u;
+  D_80144025[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 0x70u;
+  D_80144026[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 0x30u;
 }

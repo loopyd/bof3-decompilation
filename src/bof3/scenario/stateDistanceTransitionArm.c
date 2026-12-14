@@ -32,7 +32,7 @@ void stateClearClaimFlags(void);
 
 /* @source 0x801F7A30
  * @behavior One-shot overlay handler, word 0 of the three-word in-image
- * code-pointer run labelled workByte2HandlerTable at 0x801FDDB4, which
+ * code-pointer run labelled distanceStateHandlers at 0x801FDDB4, which
  * callWorkSubState7 indexes with the scratchpad work object's unsigned byte at
  * offset 0x02, so it runs while that
  * byte reads 0. No in-image `jal` reaches the address and that run word is the

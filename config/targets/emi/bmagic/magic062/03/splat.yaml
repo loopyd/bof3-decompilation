@@ -38,7 +38,7 @@ segments:
     - setupEffectWork
   - - 704
     - asm
-    - mathByte9EffectSubmit
+    - stateCountdownSubmitEffect
   - - 872
     - c
     - stateCounterRecordAdvance
@@ -101,7 +101,7 @@ segments:
     - func_801EFD80
   - - 4724
     - asm
-    - func_801EFE74
+    - integrateHeightCountdown
   - - 4968
     - asm
     - stateRampWorkStage
@@ -115,6 +115,6 @@ segments:
     - asm
     - renderArgumentGreyCentre
   - - 8100
-    - asm
-    - func_801F0BA4
+    - textbin
+    - effectChannelTriplets
 - - 8252

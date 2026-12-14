@@ -119,8 +119,8 @@ segments:
       previous scratch work pointer.'
   - - 2300
     - c
-    - func_801F34FC
-    - '@source: src/bof3/world/func_801F34FC.c'
+    - selectEntityMode
+    - '@source: src/bof3/world/selectEntityMode.c'
     - '@behavior: installs the entity selected by the scratch state entity index as the scratch work pointer, selects mode 14 for the shared high-bit flag or mode 5 for the entity halfword 0x58 == 2 / byte 0x4A == 1 pair, then restores the previous scratch work pointer.'
   - - 2428
     - c
@@ -277,7 +277,22 @@ segments:
     - queueUiBlock
     - '@source: src/bof3/world/queueUiBlock2.c'
     - '@behavior: queues four shared UI elements through func_801A4BC0: the element at (0x55, 0x1C) with size 0, the element at (0x55, 0x1D) with size 0, the element at (0x54, 0x1C) with size 0 and the element at (0x54, 0x1D) with size 0.'
-- - 6772
+  - - 6772
+    - textbin
+    - D_801F4674
+  - - 6784
+    - textbin
+    - D_801F4680
+  - - 6792
+    - textbin
+    - modeHandlerTable
+  - - 6832
+    - textbin
+    - areaModeHandlerTable
+  - - 6892
+    - textbin
+    - statusCountdownHandlers
+- - 6904
   - bin
   - data
 - - 10232

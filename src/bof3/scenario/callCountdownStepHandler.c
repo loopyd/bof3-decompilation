@@ -1,15 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's handler run at 0x801D1B1C: fourteen in-image code pointers from
- * 0x801D0C70 (entry 0) through 0x801D11A4 (entry 13) at 0x801D1B50, the last word
- * of the 3924-byte payload, which ends at 0x801D1B54. The target's Splat
- * `textbin` row labels the first eight words func_801D1B1C and the remaining six
- * sit in the neighbour `asm` span labelled func_801D1B3C, so no reviewed data row
- * places this dispatcher's base; the generated D_ row for that interior word and
- * this reference are all that bind it. This base is entry 11 of the run, the
- * neighbour arm handler 0x801D10E8, which the sibling dispatcher
- * callStepRunHandler reaches as its entry 7
- * from base 0x801D1B2C. */
+/* This dispatcher starts at entry 11 of the fourteen pointers at 0x801D1B1C. */
 extern void (*D_801D1B48[])(void); /* @source 0x801D1B48 @kind data */
 
 /* @source 0x801D10A4

@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
 /* @source 0x801469EA @kind unknown */
-extern u16 D_801469EA;
+extern u16 ringTickAccumulator;
 /* @source 0x801F3400 @kind function */
 extern void func_801F3400(s32 value2e, s32 value30, s32 value0c, s32 value10);
 
@@ -34,7 +34,7 @@ void stateTickReset(
   s32 word0c;
   s32 word10;
 
-  seed = &D_801469EA;
+  seed = &ringTickAccumulator;
   *seed += 0xF00;
   work = workRecordCursor1F800044;
   word0c = *(s32*)(work + 0x0C) + 0xF;

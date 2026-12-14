@@ -1,5 +1,5 @@
 appendRenderPrim = 0x8014E5A0;
-D_801D0C04 = 0x801D0C04;
+rightAlignedDecimalFormat = 0x801D0C04;
 renderWideMarkerTriangle = 0x801D269C;
 pickValueThroughBound = 0x801D2750;
 renderCardRowOffsets = 0x801D2794;
@@ -20,7 +20,7 @@ drawCardSlotRow = 0x801D4F88;
 dispatchStepHandler = 0x801D5034;
 dispatchSubstepHandler = 0x801D5070;
 stateFrontLocalStep = 0x801D50AC;
-func_801D5AD0 = 0x801D5AD0;
+reduceMaskedSample = 0x801D5AD0;
 renderComposedLabelRows = 0x801D5B2C;
 dispatchActionStep = 0x801D5D5C;
 audioLatchAlreadyBusy = 0x801D5D98;

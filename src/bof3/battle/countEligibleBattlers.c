@@ -7,14 +7,14 @@ extern volatile u8 localBattlerCount;
 
 /* Flags word at the start of the 0x140-byte per-slot flag records based at
  * 0x80145FB8. The original scales the slot index by 0x140 and reads the record
- * word as `lui $at,%hi(D_80145FB8)` + `addu $at,$at,index*0x140` +
- * `lw %lo(D_80145FB8)($at)`; the record form keeps that addressing. */
+ * word as `lui $at,%hi(battlerFlagRecords)` + `addu $at,$at,index*0x140` +
+ * `lw %lo(battlerFlagRecords)($at)`; the record form keeps that addressing. */
 typedef struct BatlEndFlagRecord {
   volatile u32 flags_00;
   u8           pad_04[0x13c];
 } BatlEndFlagRecord;
 
-extern volatile BatlEndFlagRecord D_80145FB8[];
+extern volatile BatlEndFlagRecord battlerFlagRecords[]; /* @source 0x80145FB8 @kind unknown */
 
 /* The EXE-side per-slot availability test at 0x801DB524 (lifted as
  * isBattlerInactiveOrFlag4000 in the battle/03 target): it reports nonzero
@@ -26,7 +26,7 @@ extern u8 checkBattlerInactiveFlag4000(u8 arg0);
  * @behavior Counts the party slots below the volatile count byte at
  *   0x801462F0 that pass both eligibility tests: the per-slot availability
  *   test checkBattlerInactiveFlag4000 reports the slot available (zero), and bit 0x400 of the
- *   flags word at the start of that slot's 0x140-byte record in D_80145FB8 is
+ *   flags word at the start of that slot's 0x140-byte record in battlerFlagRecords is
  *   clear. The count byte is re-read on every loop test, so the loop stops as
  *   soon as it shrinks below the running index, and the running count is
  *   masked to eight bits only on return. The body runs before the first test,
@@ -46,7 +46,7 @@ u8 countEligibleBattlers(void) {
   if (localBattlerCount != 0) {
     do {
       if (checkBattlerInactiveFlag4000(index) == 0) {
-        if ((D_80145FB8[index].flags_00 & 0x400) == 0) {
+        if ((battlerFlagRecords[index].flags_00 & 0x400) == 0) {
           count += 1;
         }
       }

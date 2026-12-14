@@ -35,7 +35,7 @@ u32 func_8014D8D4(u8 arg0);
  * @behavior Entry 0 of the work-byte-3 handler table at 0x801EEC24
  *           (0x801EEEA8, 0x801EEF24, 0x801EF388, 0x801EF484, 0x801EF2A0) and
  *           also entry 0 of the three-entry table at 0x801EEC10 that
- *           func_801EEE38 copies (0x801EEEA8, 0x801EEF24, 0x801EF070). It
+ *           dispatchWorkPhase copies (0x801EEEA8, 0x801EEF24, 0x801EF070). It
  *           reads the acting battler byte D_80146374, saves the scratchpad
  *           work-object pointer cell 0x1F800044, and publishes the
  *           0x140-byte-stride local work record D_80145E90 + battler * 0x140

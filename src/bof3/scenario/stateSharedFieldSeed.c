@@ -20,35 +20,34 @@ extern u8 stateSelectionCounter;
 /* @source 0x80144DF5 @kind data */
 extern u8 stateSelectionCounter2;
 /* @source 0x80144DF8 @kind data */
-extern u16 sharedFieldHalfword;
+extern u16 sharedCurrentHp;
 /* @source 0x80144E00 @kind data */
-extern u16 sharedFieldHalfword2;
+extern u16 sharedMaxHp;
 /* @source 0x80144E04 @kind data */
-extern u16 sharedFieldHalfword3;
+extern u16 sharedPower;
 /* @source 0x80144E06 @kind data */
-extern u16 sharedFieldHalfword4;
+extern u16 sharedDefense;
 /* @source 0x80144E08 @kind data */
-extern u16 sharedFieldHalfword5;
+extern u16 sharedAgility;
 /* @source 0x80144E0A @kind data */
-extern u16 sharedFieldHalfword6;
+extern u16 sharedIntelligence;
 /* @source 0x80144E20 @kind data */
-extern u16 stateSharedFieldHalfword;
+extern u16 sharedBaseMaxHp;
 /* @source 0x80144E24 @kind data */
-extern u16 sharedFieldHalfword8;
+extern u16 sharedBasePower;
 /* @source 0x80144E26 @kind data */
-extern u16 sharedFieldHalfword9;
+extern u16 sharedBaseDefense;
 /* @source 0x80144E28 @kind data */
-extern u16 sharedFieldHalfword10;
+extern u16 sharedBaseAgility;
 /* @source 0x80144E2A @kind data */
-extern u16 sharedFieldHalfword11;
+extern u16 sharedBaseIntelligence;
 
 /* @source 0x801FD29C
  * @behavior Load the eight overlay seed bytes at 0x801FE464..0x801FE46B
- * before writing shared RAM fields. Seed 0 initializes halfword 0x80144DF8;
- * seeds 6 and 7 initialize bytes 0x80144DF2 and 0x80144DF5. Seeds 1 through
- * 5 initialize halfwords 0x80144E00, 0x80144E04, 0x80144E06, 0x80144E08,
- * 0x80144E0A and their mirrors at +0x20. Takes no arguments and returns
- * nothing. The field roles beyond this initialization are unknown.
+ * before writing shared RAM. Seed 0 sets current HP. Seeds 1 through 5
+ * set maximum HP, power, defense, agility and intelligence, along with
+ * their base values at +0x20. Seeds 6 and 7 initialize the bytes at
+ * 0x80144DF2 and 0x80144DF5. Takes no arguments and returns nothing.
  * @status exact
  * @match 100.00
  * @residual none
@@ -72,17 +71,17 @@ void stateSharedFieldSeed(void) {
   seed4 = sharedFieldSeed4;
   seed5 = sharedFieldSeed5;
 
-  sharedFieldHalfword = seed0;
+  sharedCurrentHp = seed0;
   stateSelectionCounter = seed6;
   stateSelectionCounter2 = seed7;
-  sharedFieldHalfword2 = seed1;
-  stateSharedFieldHalfword = seed1;
-  sharedFieldHalfword3 = seed2;
-  sharedFieldHalfword8 = seed2;
-  sharedFieldHalfword4 = seed3;
-  sharedFieldHalfword9 = seed3;
-  sharedFieldHalfword5 = seed4;
-  sharedFieldHalfword10 = seed4;
-  sharedFieldHalfword6 = seed5;
-  sharedFieldHalfword11 = seed5;
+  sharedMaxHp = seed1;
+  sharedBaseMaxHp = seed1;
+  sharedPower = seed2;
+  sharedBasePower = seed2;
+  sharedDefense = seed3;
+  sharedBaseDefense = seed3;
+  sharedAgility = seed4;
+  sharedBaseAgility = seed4;
+  sharedIntelligence = seed5;
+  sharedBaseIntelligence = seed5;
 }

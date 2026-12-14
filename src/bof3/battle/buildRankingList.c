@@ -41,7 +41,7 @@ void buildRankingList(void) {
     maximum_one = 0u;
     count = 0u;
     while (count < 3u) {
-      if ((BATTLE_GLOBAL_BYTE_63BA == 0u) ||
+      if ((flaggedActorMode == 0u) ||
           ((D_80145FB8[count].flags_00 & 0x8000u) != 0u)) {
         if (isBattlerActorEligible(count) != 0u) {
           u16 value;
@@ -62,7 +62,7 @@ void buildRankingList(void) {
     maximum_one = 1u;
     phase_value = 0u;
     while ((u8)phase_value < 3u) {
-      if ((BATTLE_GLOBAL_BYTE_63BA == 0u) ||
+      if ((flaggedActorMode == 0u) ||
           ((D_80145FB8[(u8)phase_value].flags_00 & 0x8000u) != 0u)) {
         if (isBattlerActorEligible((u8)phase_value) != 0u) {
           u32 local_row_offset;
@@ -72,10 +72,10 @@ void buildRankingList(void) {
           u32 rank_entry_offset;
           u32 rank_table_offset;
 
-          D_801EB550[count].index = (u8)phase_value;
+          rankingEntries[count].index = (u8)phase_value;
           do {
             local_row_offset = (u32)(u8)phase_value * 0x140u;
-            D_801EB550[count].value = 0;
+            rankingEntries[count].value = 0;
           } while (0);
           if (FIELD_REF(volatile u8, (u8*)D_80145FA9 + local_row_offset, 0u) == 4u) {
             kind = D_801CA718[((u32)FIELD_REF(volatile u16, &D_80145FA9[(u8)phase_value], 1u) * 0x14u) + 1u];
@@ -95,28 +95,28 @@ void buildRankingList(void) {
             }
             goto kind_done;
           store_kind_four:
-            D_801EB550[count].value = 4;
+            rankingEntries[count].value = 4;
             goto kind_done;
           store_kind_two:
-            D_801EB550[count].value = 2;
+            rankingEntries[count].value = 2;
           }
         kind_done:
           rank = 5u;
           mode_or_argument = D_80145FA9[(u8)phase_value].byte_00;
           if (mode_or_argument == rank) {
-            D_801EB550[count].value = maximum_one;
+            rankingEntries[count].value = maximum_one;
           }
           mode_or_argument = D_80145F0A[(u8)phase_value].byte_00;
           rank = findThresholdRank(mode_or_argument, 1u);
           rank_entry_offset = (u32)count * 4u;
           rank_table_offset = (u32)(u8)rank * 2u;
           do {
-            FIELD_REF(s16, D_801EB550, rank_entry_offset) =
-                (s16)(FIELD_REF(s16, D_801EB550, rank_entry_offset) *
-                      FIELD_REF(u16, D_801EAF3C, rank_table_offset)) / 100;
+            FIELD_REF(s16, rankingEntries, rank_entry_offset) =
+                (s16)(FIELD_REF(s16, rankingEntries, rank_entry_offset) *
+                      FIELD_REF(u16, rankPercentages, rank_table_offset)) / 100;
           } while (0);
-          FIELD_REF(s16, D_801EB550, rank_entry_offset) =
-              (s16)(FIELD_REF(s16, D_801EB550, rank_entry_offset) +
+          FIELD_REF(s16, rankingEntries, rank_entry_offset) =
+              (s16)(FIELD_REF(s16, rankingEntries, rank_entry_offset) +
                     D_80145F28[(u8)phase_value].half_00);
           count += 1u;
         }
@@ -130,9 +130,9 @@ void buildRankingList(void) {
     const s8 *bonus_base;
 
     phase_value = 3u;
-    bonus_base = D_801EAF48;
+    bonus_base = enemyRankBonuses;
     while ((u8)phase_value < 0x0bu) {
-      if ((BATTLE_GLOBAL_BYTE_63BA == 0u) ||
+      if ((flaggedActorMode == 0u) ||
           ((D_801EB734[(u8)phase_value - 3u].word_00 & 0x8000u) != 0u)) {
         if (isBattlerActorEligible(admitted_enemy = (u8)phase_value) != 0u) {
           u32 rank;
@@ -147,15 +147,15 @@ void buildRankingList(void) {
 
           enemy_index = admitted_enemy - 3u;
           enemy_row_offset = (u32)enemy_index * 0x118u;
-          rank = findThresholdRank(FIELD_REF(volatile u8, D_801EB6D8, enemy_row_offset - 0x20u), 0u);
+          rank = findThresholdRank(FIELD_REF(volatile u8, enemyThresholdValues, enemy_row_offset - 0x20u), 0u);
           random_value = rand();
           enemy_rank_entry_offset = (u32)count * 4u;
           scaled_offset = (u8)rank * 0x10u;
           row_address = scaled_offset + (u32)bonus_base;
           random_bonus = PSX_PTR(const s8, row_address)[random_value & 0xfu];
-          enemy_value = FIELD_REF(volatile u16, D_801EB6D8, enemy_row_offset);
-          FIELD_REF(u16, D_801EB550, enemy_rank_entry_offset + 2u) = (u8)phase_value;
-          FIELD_REF(s16, D_801EB550, enemy_rank_entry_offset) =
+          enemy_value = FIELD_REF(volatile u16, enemyThresholdValues, enemy_row_offset);
+          FIELD_REF(u16, rankingEntries, enemy_rank_entry_offset + 2u) = (u8)phase_value;
+          FIELD_REF(s16, rankingEntries, enemy_rank_entry_offset) =
               (s16)(enemy_value + random_bonus);
           count += 1u;
         }
@@ -167,7 +167,7 @@ void buildRankingList(void) {
   {
   u8 *published_count;
 
-  published_count = (u8 *)&BATTLE_GLOBAL_BYTE_6323;
+  published_count = (u8 *)&rankingCount;
   *published_count = count;
   if (count > 1u) {
     s32 sampled_count;
@@ -176,7 +176,7 @@ void buildRankingList(void) {
     sampled_count = (s32)count;
     phase_value = 0u;
     while ((u8)phase_value < sampled_count - 1) {
-      entry_count = &BATTLE_GLOBAL_BYTE_6323;
+      entry_count = &rankingCount;
       {
       u32 entry_index;
 
@@ -191,15 +191,15 @@ void buildRankingList(void) {
 
         do {
           left_entry_offset = (u32)(u8)phase_value * 4u;
-          left_swap = FIELD_ADDR(Battle03RankEntry, D_801EB550, left_entry_offset);
+          left_swap = FIELD_ADDR(Battle03RankEntry, rankingEntries, left_entry_offset);
         } while (0);
-        latch_count = &BATTLE_GLOBAL_BYTE_6323;
-        if (FIELD_REF(s16, D_801EB550, left_entry_offset) < D_801EB550[entry_index].value) {
+        latch_count = &rankingCount;
+        if (FIELD_REF(s16, rankingEntries, left_entry_offset) < rankingEntries[entry_index].value) {
           Battle03RankEntry temp;
 
           temp = *left_swap;
-          *left_swap = D_801EB550[entry_index];
-          D_801EB550[entry_index] = temp;
+          *left_swap = rankingEntries[entry_index];
+          rankingEntries[entry_index] = temp;
         }
         count += 1u;
         entry_index = count;
@@ -209,7 +209,7 @@ void buildRankingList(void) {
       do {
         phase_value += 1u;
       } while (0);
-      sampled_count = BATTLE_GLOBAL_BYTE_6323;
+      sampled_count = rankingCount;
     }
   }
 
@@ -223,15 +223,15 @@ void buildRankingList(void) {
   {
   volatile u8 *copy_count;
 
-  copy_count = &BATTLE_GLOBAL_BYTE_6323;
+  copy_count = &rankingCount;
   if (*copy_count != 0u) {
     do {
-      FIELD_REF(volatile u8, &D_8014630C, count) = (u8)D_801EB550[count].index;
+      FIELD_REF(volatile u8, &D_8014630C, count) = (u8)rankingEntries[count].index;
       count += 1u;
     } while (count < *copy_count);
   }
 
   }
   }
-  BATTLE_GLOBAL_BYTE_6322 = 0u;
+  rankingCursor = 0u;
 }

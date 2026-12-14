@@ -18,7 +18,7 @@ void setupUiBundleSlot(u8 arg0) {
   *(u8*)0x80148357u = arg0;
   mode = localBattlerCount;
   *(u8*)0x8014835Eu = mode;
-  value = D_801EAF27[mode];
+  value = uiByBattlerCount[mode];
   *(u16*)0x8014835Au = 0xF0;
   *(u8*)0x8014835Cu = 0;
   *(u8*)0x8014835Du = 0;

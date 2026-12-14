@@ -4,7 +4,7 @@
  * frame's $ra save, and reads work byte 5 through that one load.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared main-executable palette block row helper, outside this payload. It
  * receives the 0x80035600 palette block base plus the work byte scaled by 0x40
@@ -37,5 +37,5 @@ void func_80166C48(u8* row, u32 flag); /* @source 0x80166C48 */
  */
 void passPalettePaletteBlock(
     void) {
-  func_80166C48((u8*)(0x80035600u + (D_1F800044[5] << 6)), 1);
+  func_80166C48((u8*)(0x80035600u + (scratchpadWorkPointer[5] << 6)), 1);
 }

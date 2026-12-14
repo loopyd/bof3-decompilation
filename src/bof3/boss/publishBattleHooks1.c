@@ -6,7 +6,7 @@ typedef void (*Boss00216Handler)(void);
  * other payload word names them and no jal reaches them. The third entry is the
  * overlay's third battle hook, which takes the hook mode byte and returns the
  * zero result the slot type drops. */
-void func_800C1DD4(void);
+void selectFlaggedAction(void);
 void noopHandler8(void);
 u32 latchStartHookBit(
     u8 mode);
@@ -32,7 +32,7 @@ extern Boss00216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks1(void) {
-  D_801463A4 = func_800C1DD4;
+  D_801463A4 = selectFlaggedAction;
   D_801463A8 = noopHandler8;
   D_801463AC =
       (Boss00216Handler)

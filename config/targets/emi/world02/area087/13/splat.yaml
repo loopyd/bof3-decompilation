@@ -37,10 +37,10 @@ segments:
     - '@behavior: When the shared gate halfword D_80143F04 reads 0x3C it clears bit 0x2000 of the shared world-flags halfword D_80146258 with one halfword read-modify-write and otherwise writes nothing; no frame, no arguments and no return value.'
   - - 108
     - asm
-    - func_801F2C6C
+    - selectPositionRequest
   - - 800
     - asm
-    - func_801F2F20
+    - renderProjectScrollScratch
   - - 1172
     - c
     - statePrepareRecordLookup
@@ -48,20 +48,20 @@ segments:
     - '@behavior: entry 0 of the overlay state-1 handler table at 0x801F5734: stores 0x80 in work byte 0x24, applies main lookup entry 0x156 through the resident func_8014DD3C helper, stores 5 in work byte 0x29, clears work bytes 0x2A and 0x5D..0x5F, then arms the state byte at 0x01 with 1.'
   - - 1312
     - asm
-    - func_801F3120
+    - selectCellWorkSequence
   - - 1624
     - asm
-    - func_801F3258
+    - advanceWorkRamp
   - - 1748
     - asm
-    - func_801F32D4
+    - rearmWorkRamp
   - - 1940
     - asm
-    - func_801F3394
+    - retreatWorkRamp
   - - 2100
     - c
     - stateSeedWorkDefaults
-    - '@source: src/bof3/world/area08713_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults4.c'
   - - 2128
     - c
     - callWorkStepTable
@@ -69,7 +69,7 @@ segments:
   - - 2196
     - c
     - stateAdvanceScratchClone
-    - '@source: src/bof3/world/area08713_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults4.c'
   - - 2260
     - c
     - invokeLocalHandlerPair2
@@ -120,7 +120,7 @@ segments:
     - '@behavior: Entry 3 of the four-entry work-byte-3 handler run based at 0x801F5760, whose fourth pointer word 0x801F576C names this address and which the byte-3 dispatcher 0x801F36C0 indexes with record byte 0x03 of the work record published at the scratchpad pointer cell 0x1F800044. It adds 0x0A to the halfword at record offset 0x30, stores the truncated halfword and clears work byte 0x03 once that stored signed halfword has reached 0xF0, then writes 1 to work byte 0x03 through a second read of the pointer cell unless the shared mode byte 0x801454F2 is nonzero, the byte at 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, and finally reads the cell once more to pass 0x5C and the signed halfword at 0x30 to the local emitter 0x801F40F8. No arguments, no return value.'
   - - 3596
     - asm
-    - func_801F3A0C
+    - emitSemiTransparentSprite
   - - 3892
     - c
     - renderMapMarkerLayers
@@ -140,7 +140,7 @@ segments:
     - '@source: src/bof3/world/area08713DispatchTables.c'
   - - 5612
     - asm
-    - func_801F41EC
+    - claimRandomFrontRecords
   - - 5928
     - c
     - stateFacingStepResource2
@@ -157,13 +157,13 @@ segments:
     - '@source: src/bof3/world/area08713DispatchTables.c'
   - - 6720
     - asm
-    - func_801F4640
+    - stampMapCellCode
   - - 7024
     - c
     - callSharedRoutinePair
   - - 7064
     - asm
-    - func_801F4798
+    - stepWrappedVerticalGrid
 - - 8620
   - bin
   - tail

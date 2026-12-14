@@ -84,7 +84,7 @@ extern u8           D_8014688E[];
  */
 extern Commu00TaskSlot D_80146888[];
 /* @source 0x80146904 @kind bss */
-extern u16          taskLabelWords[1];
+extern u16          taskLabelCodes[1];
 /* @source 0x801448EB @kind bss: commu00 UI mode byte; requested values 0, 14, and 23. */
 extern u8           uiMode;
 /* @source 0x801448EC @kind bss: fairy progress byte; cleared on selection reset, advanced by
@@ -112,7 +112,7 @@ extern u8           D_80144F28[];
  * 0x801F2944 pair and indexes the shared 4-byte-stride record pair at
  * 0x80181EBA with it.
  */
-extern u8           D_80145029;
+extern u8           frontSelection;
 /* @source 0x801F2928 @kind rodata: address-derived non-volatile alias of the
  * variant rotation bytes; the 0x801F1110 translation unit reads the byte once,
  * so its read must not go through the volatile view used by the two-read
@@ -195,7 +195,7 @@ extern u8           D_80146854;
  * publish as 0xFFFF; the commu00 progress advance takes its 0xF9 arm when this
  * word holds 0xF9.
  */
-extern u16          D_801490A8;
+extern u16          areaStatusCode;
 /* @source 0x8014625A @kind unknown: shared front/world flag word; the commu00
  * settle path clears its low three bits.
  */
@@ -213,7 +213,7 @@ extern u8           D_801455C5;
  */
 extern u8           D_801455C6;
 /* @source 0x801455C8 @kind unknown: typed view of the active-record region. */
-extern volatile Commu00ActiveRecord activeRecordBytes[];
+extern volatile Commu00ActiveRecord fairyRecords[];
 extern u8           D_801455C9[];
 /* @source 0x801455CA @kind unknown: state byte at +2 of the stride-8 active
  * record slots; the non-volatile byte view the fairy outcome draw
@@ -236,7 +236,7 @@ extern const u8     D_80181EBA[];
 /* @source 0x80145988 @kind unknown: shared byte published as 1 by commitStreamedSlotState
  * once the EMI loader reports the streamed slot ready.
  */
-extern u8           D_80145988;
+extern u8           paletteStageSerial;
 
 /* Shared commu00 item-name buffer and its terminator byte. */
 /* @source 0x801490D8 @kind unknown: twelve-byte item-name buffer filled from
@@ -397,7 +397,6 @@ void activateTaskRandomLabel(u8 task_index);
 #define COMMU00_TASK_SLOTS PSX_PTR(volatile Commu00TaskSlot, 0x80146888u)
 
 #define COMMU00_ACTIVE_RECORD_BASE   ((u32)0x801455c8u)
-#define COMMU00_ACTIVE_RECORDS       activeRecordBytes
 #define COMMU00_RECORD_KIND_TABLE    PSX_PTR(const volatile u8, 0x801457a8u)
 #define COMMU00_ACTIVE_TEMPLATE_BASE ((u32)0x801457e8u)
 #define COMMU00_FAIRY_PROGRESS       PSX_PTR(volatile u8, 0x801448ecu)

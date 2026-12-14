@@ -46,10 +46,10 @@ void renderEntrySpinShapes(void) {
   s32      tip_work_y;
   s32      tip_fixed_y;
 
-  *(s32*)(D_1F800044 + 0x6C) = (D_1F800044[0x09] << 12) / 0x168;
+  *(s32*)(scratchpadWorkPointer + 0x6C) = (scratchpadWorkPointer[0x09] << 12) / 0x168;
 
-  angle = *(s32*)(D_1F800044 + 0x10);
-  radius = *(s32*)(D_1F800044 + 0x0C);
+  angle = *(s32*)(scratchpadWorkPointer + 0x10);
+  radius = *(s32*)(scratchpadWorkPointer + 0x0C);
 
   tip_x = (u32)(radius * func_801783C8(angle)) >> 8;
   tip_work_y = (u32)(radius * func_801782FC(angle)) >> 8;
@@ -94,10 +94,10 @@ void renderEntrySpinShapes(void) {
                     &depth, &flag);
     }
 
-    fade = -(D_1F800044[0x09] << 1);
-    prim->r0 = D_1F800044[0x5D];
-    prim->g0 = D_1F800044[0x5E];
-    prim->b0 = D_1F800044[0x5F];
+    fade = -(scratchpadWorkPointer[0x09] << 1);
+    prim->r0 = scratchpadWorkPointer[0x5D];
+    prim->g0 = scratchpadWorkPointer[0x5E];
+    prim->b0 = scratchpadWorkPointer[0x5F];
     prim->r1 = fade;
     prim->g1 = fade;
     prim->b1 = fade;
@@ -106,9 +106,9 @@ void renderEntrySpinShapes(void) {
     prim->b2 = fade;
 
     SetSemiTrans(prim, 1);
-    appendRenderPrim(D_1F800044[0x29], 0x1C);
+    appendRenderPrim(scratchpadWorkPointer[0x29], 0x1C);
     PopMatrix();
 
-    *(s32*)(D_1F800044 + 0x6C) += 0xAA;
+    *(s32*)(scratchpadWorkPointer + 0x6C) += 0xAA;
   }
 }

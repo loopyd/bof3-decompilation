@@ -61,7 +61,7 @@ segments:
     - '@behavior: Overlay step dispatcher on work-record byte 2: reads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, before the frame is created, takes that record unsigned byte 2, scales it by four and calls the matching entry of this overlay handler run based at 0x801CFAD0 with no arguments, discarding any result; no index bound, no other state read or written, and the 0x18-byte frame only holds $ra across the indirect call. Base 0x801CFAD0 is entry 6 of the twenty-three-word run at 0x801CFAB8, and its own address sits at pointer word 0x801CFB00, entry 18 of that same run.'
   - - 1604
     - asm
-    - func_801CEA44
+    - clearOrPickNearer
   - - 1848
     - c
     - selectArrivalRouteStep3
@@ -113,7 +113,7 @@ segments:
     - '@behavior: Overlay step of the front-end work object read through the scratchpad pointer cell 0x1F800044. It takes the unsigned route index byte 0x08 and compares its distance from the candidate route indices 3 and 5: when the distance to 5 is the smaller one it asks the shared helper func_801B2D00 for the step sign towards 5 and stores that answer in byte 0x0B, otherwise it asks for the sign towards 3 and stores that. Both paths then store the chosen candidate index in byte 0x03, sharing one store, and the body sets the countdown byte 0x09 to 2 and increments the step counter byte 0x02, which re-arms the work object for the selected route. It takes no arguments and returns nothing. The pointer cell is re-read before every store because a store through the pointer may alias the cell itself; the first pointer load precedes frame creation and the 0x18-byte frame only keeps $ra at 0x10 across the calls. The only word of this payload that names this body is the pointer 0x801CF6A0 stored at 0x801CFAE8, entry 12 of the twenty-three-word handler run based at 0x801CFAB8, so it has no jal caller.'
   - - 4972
     - asm
-    - func_801CF76C
+    - stepRouteArrivalSequence
   - - 5224
     - c
     - callWorkTablefaf4
@@ -139,8 +139,8 @@ segments:
     - '@behavior: Overlay step dispatch on the work-record halfword at offset 0x2C: reads the scratchpad work-record pointer cell at 0x1F800044 once, before the frame is created, takes that record unsigned halfword at offset 0x2C, scales it by four and calls the matching entry of this overlay handler run based at 0x801CFB08 with no arguments, discarding any result; no index bound, no other state read or written, and the 0x18-byte frame only holds $ra across the indirect call. Base 0x801CFB08 is entry 20 of the twenty-three-word run at 0x801CFAB8 and holds the three byte-2 dispatchers 0x801CE610, 0x801CEC34 and 0x801CF868; neither this body nor its base appears in any word of the payload, so the overlay loader reaches it from outside the payload.'
   - - 5816
     - textbin
-    - workByte2HandlerTable
+    - routeStateHandlers
   - - 5880
     - textbin
-    - workByte2RunTail
+    - routeStateHandlerTail
 - - 5908

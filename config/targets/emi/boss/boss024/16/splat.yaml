@@ -81,7 +81,7 @@ segments:
     - noopStub
   - - 552
     - asm
-    - func_800C1A28
+    - setFlaggedAction
   - - 656
     - c
     - invokeHelperArg1
@@ -89,13 +89,13 @@ segments:
     - c
     - publishBattleHooks17
     - '@source: src/bof3/boss/publishBattleHooks17.c'
-    - '@behavior: Publishes a second overlay handler trio into the shared hook slots: func_800C1AF0 into 0x801463A4, noopHandler7 into 0x801463A8 and noopStub2 into 0x801463AC.'
+    - '@behavior: Publishes a second overlay handler trio into the shared hook slots: initModeFlagBit into 0x801463A4, noopHandler7 into 0x801463A8 and noopStub2 into 0x801463AC.'
   - - 744
     - c
     - noopStub2
   - - 752
     - asm
-    - func_800C1AF0
+    - initModeFlagBit
   - - 828
     - c
     - noopHandler7

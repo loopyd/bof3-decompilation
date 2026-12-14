@@ -2,7 +2,7 @@
 
 /* Shared signed halfword at 0x8014932C. Step 0 of this overlay's 0x801F4580
  * handler run compares it against 0x880, the neighbouring step handler
- * func_801F2FC4 against 0x680, and the already-exact world03/area121/14 lift
+ * spawnOffsetPairCue against 0x680, and the already-exact world03/area121/14 lift
  * advanceHalfword932cTo1500World03Area12114_801F2CBC against 1500, all with a
  * signed halfword load.
  * @source 0x8014932C @kind data
@@ -10,7 +10,7 @@
 extern s16 D_8014932C;
 
 /* Shared flag byte at 0x80147AD0. This step stores 1 into it and the next step
- * handler func_801F2FC4 stores 3, so the role stays address-anchored. Store
+ * handler spawnOffsetPairCue stores 3, so the role stays address-anchored. Store
  * width comes from the original's single sb.
  * @source 0x80147AD0 @kind data
  */
@@ -35,7 +35,7 @@ void func_8015DF18(u16 cue_id);
 
 /* Local step helper at 0x801F3140. The four handlers of the 0x801F4580 run
  * call it with -4, -3, -2 and -1, so step 0 passes -4. */
-void func_801F3140(s16 step_code);
+void seedOffsetPositionRecords(s16 step_code);
 
 /* @source 0x801F2F40
  * @behavior Step 0 of this overlay's four-entry handler run based at 0x801F4580,
@@ -46,7 +46,7 @@ void func_801F3140(s16 step_code);
  * scenario progress byte, queues front-end cue 1 through func_8015DF18, and
  * increments byte 4 of the scratchpad work record published at pointer cell
  * 0x1F800044 so the dispatcher advances to step 1. Whether or not that gate
- * fires it then calls the local step helper func_801F3140 with -4 and subtracts
+ * fires it then calls the local step helper seedOffsetPositionRecords with -4 and subtracts
  * 2 from the +0x0A halfword of the record published through 0x80148210. Takes
  * no arguments and returns nothing; the 0x18-byte frame keeps $ra at +0x10 and
  * the original's two unfilled load delay slots stay nops.
@@ -63,7 +63,7 @@ void func_801F3140(s16 step_code);
  * than this step's identity. No in-image caller exists beyond the 0x801F4580
  * word; the overlay is reached through its dispatch tables.
  *
- * Shape evidence: func_801F2FC4 (0x801F2FC4) is the neighbouring step and
+ * Shape evidence: spawnOffsetPairCue (0x801F2FC4) is the neighbouring step and
  * carries the same 0x18-byte frame, the same signed-halfword gate on 0x8014932C
  * read before the prologue, the same cue-then-advance byte-4 idiom, the same
  * -N call into 0x801F3140 and the same "subtract 2 from the +0x0A halfword"
@@ -91,6 +91,6 @@ void requestStepHelperDecrement(
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[4] += 1;
   }
-  func_801F3140(-4);
+  seedOffsetPositionRecords(-4);
   D_80148210[5] -= 2;
 }

@@ -4,6 +4,9 @@
  * @source 0x801BE920
  * @behavior Swap two indexed records, optionally preserving their secondary
  * fields, then invalidate both records' byte at offset 0x43.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void swapWorkRecords(u8 first, u8 second, u8 preserve_secondary)
 {

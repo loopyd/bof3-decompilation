@@ -18,7 +18,7 @@ extern void func_8016728C(u32 slot_id, u32 mode);
  * @behavior Returns while any of the localBattlerCount 0x140-byte local work
  * record flag words at D_80145FB4 still carries the queued-slot flag 0x2000.
  * When the D_801462E5 queue cursor differs from that count the battle state
- * byte BATTLE_GLOBAL_BYTE_62E2 steps back by one and the body returns;
+ * byte battleDispatchStep steps back by one and the body returns;
  * otherwise it resets the layout bank through func_80161808, submits every
  * active record with the 0xBF5F-masked status halfword at D_80145F10 through
  * stateClearStatusBits and func_80196718, publishes each record whose flag byte
@@ -26,7 +26,7 @@ extern void func_8016728C(u32 slot_id, u32 mode);
  * func_8014D664 with the 0x800F0800 row and the 0x1800 flags, starts the EMI
  * stream slot selected by the low seven bits of D_80145024 through
  * func_8016728C, and then advances the battle state byte
- * BATTLE_GLOBAL_BYTE_62E2.
+ * battleDispatchStep.
  * @status partial
  * @match 98.33
  * @residual 118/120 instructions at the original 480 bytes. The first live
@@ -65,7 +65,7 @@ void submitActiveBattlerRecords(void) {
     } while (index < count);
   }
   if (D_801462E5 != *(u8*)&localBattlerCount) {
-    BATTLE_GLOBAL_BYTE_62E2 -= 1;
+    battleDispatchStep -= 1;
   } else {
     func_80161808(0);
     for (index = 0; index < localBattlerCount; index++) {
@@ -85,7 +85,7 @@ void submitActiveBattlerRecords(void) {
       }
     }
     func_8016728C(D_80145024 & 0x7Fu, 0);
-    state = &BATTLE_GLOBAL_BYTE_62E2;
+    state = &battleDispatchStep;
     *state += 1;
   }
 }

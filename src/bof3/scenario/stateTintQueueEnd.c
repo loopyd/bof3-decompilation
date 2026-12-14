@@ -9,7 +9,7 @@ extern void func_80150224(s32 action_id); /* @source 0x80150224 */
 
 /* @source 0x801F71DC
  * @behavior Work-object step handler of this overlay, the word at 0x801FBF00:
- * entry 3 of the twelve-word handler table D_801FBEF0 that the frame dispatcher
+ * entry 3 of the twelve-word handler table tintStepHandlers that the frame dispatcher
  * func_801F6EA4 indexes with byte 0x01 of the scratchpad work object published
  * at pointer slot 0x1F800044, and entry 0 of the sub-run D_801FBEFC that
  * func_801F7198 indexes with the same byte (both tables hold 0x801F71DC at those

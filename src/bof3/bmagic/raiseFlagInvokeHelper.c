@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. It sits outside this overlay
  * image, which the generated undefined_syms_auto.txt row of this target already
@@ -17,7 +17,7 @@ extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           0x9 and 0xB. When both tested bytes are zero it raises bit 0x4 of the
  *           shared battle global halfword at 0x801462E8 (unsigned halfword load,
  *           ori and halfword store) and then invokes the shared helper
- *           clearQueuedSlotBytes; otherwise it returns without touching either. It takes
+ *           clearQueuedSlotState; otherwise it returns without touching either. It takes
  *           no arguments, returns nothing and writes no other state, and its
  *           0x18-byte frame only keeps $ra at 0x10 across that call. The pointer
  *           cell load and the mask's lui are scheduled ahead of the frame's store
@@ -49,6 +49,6 @@ void raiseFlagInvokeHelper(void) {
     u16 *flags = &D_801462E8;
 
     *flags |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

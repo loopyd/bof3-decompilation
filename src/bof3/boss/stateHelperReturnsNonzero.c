@@ -4,7 +4,7 @@
  * 0x1F800044. The original re-materialises the cell before each store below,
  * emitting its own `lui`/`lw` pair per access, so the source names the cell
  * extern and evaluates it again at every store. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-program helper of the boss overlays; the caller below masks the
  * returned word down to one byte, so the declared result is the wider word the
@@ -47,8 +47,8 @@ s32 func_8014D978(void); /* @source 0x8014D978 */
 void stateHelperReturnsNonzero(
     void) {
   if (func_8014D978() & 0xFF) {
-    D_1F800044[9] = 0x40u;
-    D_1F800044[10] = 0x20u;
-    D_1F800044[3] = 1u;
+    scratchpadWorkPointer[9] = 0x40u;
+    scratchpadWorkPointer[10] = 0x20u;
+    scratchpadWorkPointer[3] = 1u;
   }
 }

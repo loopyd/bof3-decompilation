@@ -119,10 +119,10 @@ segments:
     - queryClearRow2
   - - 5240
     - c
-    - callWorkTablef92
+    - dispatchRouteGroup
   - - 5308
     - c
-    - callWorkHalfword2Tablef938
+    - dispatchRouteGroupTail
   - - 5376
     - textbin
     - codePointerTable

@@ -24,7 +24,7 @@ void func_801A4BC0(s16 x, s16 y, u32 size);
  * queueSharedUiElementBlock9x59To5BSize51World03Area13613_801F2E08.
  *
  * Shape notes from the original bytes: a payload cmp of this 0x48-byte span
- * against the exact sibling func_801F2FD0 at 0x801F2FD0 of
+ * against the exact sibling stampUniformMapColumn at 0x801F2FD0 of
  * emi/world03/area136/13 finds the same body with nine differing words, all of
  * them the three argument literals of each call (a0 0x52 here against 0x9
  * there, a1 0x32/0x33/0x34 against 0x59/0x5A/0x5B, a2 0 against 0x10), so

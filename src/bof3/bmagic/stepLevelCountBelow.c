@@ -31,7 +31,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * 0x801F1640, selected by the work-object level byte 0xB minus one, so row n
  * occupies the bytes at 0x801F1640 + n * 2 and 0x801F1641 + n * 2, read as a
  * level lookup. The table base sits at word 4 of the 0x14-byte textbin run
- * workByte1WordTable that follows the code, whose generated undefined-syms row already
+ * frameStepHandlers that follows the code, whose generated undefined-syms row already
  * names it, so the run stays one row and no target-map row is added. The first
  * two rows read 4/3 and 3/2. */
 extern u8 D_801F1640[][2]; /* @source 0x801F1640 @kind data */
@@ -54,7 +54,7 @@ extern void func_800AF4A0(u8 *record, s32 value, s32 extra); /* @source 0x800AF4
  * and no target-local name substitution are needed. Its role is not
  * established, so the raw address name stays. The same-target lift
  * callSharedRoutine2 calls it as a thin wrapper. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801F0864
  * @behavior Per-frame step of the overlay work object, the word the tabledata
@@ -137,7 +137,7 @@ void stepLevelCountBelow(void) {
     if (*(s32 *)(work + 0x3C) < *(s32 *)(D_8014638C + 0x3C)) {
       if (work[0xB] != 0) {
         D_801EB4E0[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
       } else {
         work[0x5D] = 0;
         D_1F800044[0x5E] = 0;

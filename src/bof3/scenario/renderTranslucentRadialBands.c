@@ -80,7 +80,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
   long     depth;
   long     flag;
 
-  scratch = (u8*)D_1F800044;
+  scratch = (u8*)scratchpadWorkPointer;
   size = (s32*)&D_1F800000;
   *size = 0x10;
   phase = (s32)(((scratch[0x0b] & 0x0fu) << 8));
@@ -107,7 +107,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
   color = stage + 1;
 
   for (i = 1; i < 0x12; i++) {
-    scratch = (u8*)D_1F800044;
+    scratch = (u8*)scratchpadWorkPointer;
     phase = (s32)(((scratch[0x0b] + i) & 0x0fu) << 8);
     stage[0] = phase;
 

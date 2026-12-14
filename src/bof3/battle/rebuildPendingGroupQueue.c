@@ -7,7 +7,7 @@ typedef struct Battle03GroupQueueEntry {
 
 /* @source 0x801DA7D4
  * @behavior Rebuilds the pending group queue from the eligible battler slots:
- * it sums the enemy slot values at `D_801EB6D8[index - 3]` and keeps the largest
+ * it sums the enemy slot values at `enemyThresholdValues[index - 3]` and keeps the largest
  * one for the slots 3..10 that pass the 0x801EB734 flag-word bit 0x8000, then
  * collects the eligible local slots 0..2 (values at `D_80145F28`) into a stack
  * list ordered by descending value, clears the three bytes of `groupQueueTable`
@@ -40,12 +40,12 @@ void rebuildPendingGroupQueue(void) {
   maximum = 0u;
   index = 3u;
   while (index < 0x0bu) {
-    if ((BATTLE_GLOBAL_BYTE_63BA == 0u) ||
+    if ((flaggedActorMode == 0u) ||
         ((D_801EB734[index - 3u].word_00 & 0x8000u) != 0u)) {
       u16 value;
 
       if (isBattlerActorEligible(index) != 0u) {
-        value = D_801EB6D8[index - 3u].half_00;
+        value = enemyThresholdValues[index - 3u].half_00;
         total += value;
         if (maximum < value) {
           maximum = value;
@@ -57,7 +57,7 @@ void rebuildPendingGroupQueue(void) {
   count = 0u;
   index = 0u;
   while (index < 3u) {
-    if ((BATTLE_GLOBAL_BYTE_63BA == 0u) ||
+    if ((flaggedActorMode == 0u) ||
         ((D_80145FB8[index].flags_00 & 0x8000u) != 0u)) {
       u16 value;
 

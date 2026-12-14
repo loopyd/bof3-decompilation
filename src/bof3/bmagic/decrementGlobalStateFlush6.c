@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle record pointer published by the main executable at 0x801EB4E0,
  * outside this overlay image and already bound by this target's generated
@@ -33,5 +33,5 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void decrementGlobalStateFlush(void) {
   D_801EB4E0[0xB]--;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

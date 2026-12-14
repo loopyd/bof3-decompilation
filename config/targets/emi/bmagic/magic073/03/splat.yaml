@@ -30,21 +30,21 @@ segments:
   subsegments:
   - - 40
     - asm
-    - func_801EEC28
+    - dispatchWorkState
   - - 280
     - c
     - statePerEligibleOrdinal
     - '@source: src/bof3/bmagic/statePerEligibleOrdinal.c'
   - - 848
     - asm
-    - func_801EEF50
+    - finishWhenGateClear
   - - 944
     - c
     - callStateTable0668
     - '@source: src/bof3/bmagic/magic07303DispatchTables.c'
   - - 1012
     - asm
-    - dispatchWorkByte2Handler
+    - dispatchWorkHandler
   - - 1132
     - asm
     - stateSpawnBattlerRecords
@@ -67,7 +67,7 @@ segments:
     - c
     - stateCountdownRecordDecrement
     - '@source: src/bof3/bmagic/stateCountdownRecordDecrement.c'
-    - '@behavior: Handler of the scratchpad work object, the sixth and last of the six code pointers in the run at 0x801EEC04 that the byte-2 dispatcher dispatchWorkByte2Handler copies into its own 0x30-byte frame and indexes with the work object unsigned byte 2, so it runs with no arguments; the word at 0x801EEC18 names this address and no jal in the payload does. It loads the work-object pointer cell at 0x1F800044 once before the 0x18-byte frame is created and tests work byte 0x0B for zero. Only when that byte is zero it loads the shared battle work record pointer at 0x801EB4E0 and decrements that record byte 0x0B at byte width, the stored value never tested, then re-reads the 0x1F800044 cell because the record store may alias the cell object and passes work byte 0x04 to the main-executable helper at 0x800A9820, and finally invokes the shared helper at 0x801E5988 with no arguments. The frame keeps only $ra at 0x10 and the body returns through the jr $ra at 0x801EF71C. The roles of work byte 0x0B, work byte 0x04 and record byte 0x0B are not established, so they stay offset-anchored.'
+    - '@behavior: Handler of the scratchpad work object, the sixth and last of the six code pointers in the run at 0x801EEC04 that the byte-2 dispatcher dispatchWorkHandler copies into its own 0x30-byte frame and indexes with the work object unsigned byte 2, so it runs with no arguments; the word at 0x801EEC18 names this address and no jal in the payload does. It loads the work-object pointer cell at 0x1F800044 once before the 0x18-byte frame is created and tests work byte 0x0B for zero. Only when that byte is zero it loads the shared battle work record pointer at 0x801EB4E0 and decrements that record byte 0x0B at byte width, the stored value never tested, then re-reads the 0x1F800044 cell because the record store may alias the cell object and passes work byte 0x04 to the main-executable helper at 0x800A9820, and finally invokes the shared helper at 0x801E5988 with no arguments. The frame keeps only $ra at 0x10 and the body returns through the jr $ra at 0x801EF71C. The roles of work byte 0x0B, work byte 0x04 and record byte 0x0B are not established, so they stay offset-anchored.'
   - - 2852
     - c
     - callWorkStepTable

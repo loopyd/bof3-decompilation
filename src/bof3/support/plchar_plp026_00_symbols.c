@@ -17,3 +17,4 @@ WEAK_SYMBOL_AT(checkProjectedWorkRecords, 0x801cf808);
 WEAK_SYMBOL_AT(selectArrivalRouteReached, 0x801cf23c);
 WEAK_SYMBOL_AT(commitProjectedCueSlot, 0x801cf37c);
 WEAK_SYMBOL_AT(markAnimationBitExpires, 0x801cea94);
+WEAK_SYMBOL_AT(selectArrivalCentralPair, 0x801cfa34);

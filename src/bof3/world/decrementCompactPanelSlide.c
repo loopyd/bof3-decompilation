@@ -17,17 +17,17 @@
 void decrementCompactPanelSlide(void) {
     u8 *slideWork;
 
-    slideWork = D_1F800044;
+    slideWork = scratchpadWorkPointer;
     slideWork[9] = slideWork[9] - 1;
-    renderCompactPanel((s16)(D_1F800044[9] * 0x50 + 0x6C), 0x56);
-    slideWork = D_1F800044;
+    renderCompactPanel((s16)(scratchpadWorkPointer[9] * 0x50 + 0x6C), 0x56);
+    slideWork = scratchpadWorkPointer;
     if (slideWork[9] == 0) {
         slideWork[6] = 1;
-        slideWork = D_1F800044;
+        slideWork = scratchpadWorkPointer;
         slideWork[3]++;
     }
     appendDimTile();
-    renderFilledInsetBorder(0x14, (0x12 - D_1F800044[9] * 8) & 0xFFFE, 0x118, 0x13, 0);
-    drawEncodedTextAt(0x1D, (s16)(0x15 - D_1F800044[9] * 8), 0, 0xFF,
+    renderFilledInsetBorder(0x14, (0x12 - scratchpadWorkPointer[9] * 8) & 0xFFFE, 0x118, 0x13, 0);
+    drawEncodedTextAt(0x1D, (s16)(0x15 - scratchpadWorkPointer[9] * 8), 0, 0xFF,
                   0x80010000u + PSX_PTR(u16, 0x80010000u)[0x40]);
 }

@@ -20,7 +20,7 @@ void stateRandomAroundObject(
  *           stateRandomAroundObject,
  *           again with the record base in $a0. The pass takes no arguments,
  *           returns nothing and keeps a 0x20-byte frame for $s0-$s2 and $ra.
- *           Its only in-payload caller is the state handler func_801F2F5C (jal
+ *           Its only in-payload caller is the state handler advanceCounterSequenceCue (jal
  *           at 0x801F2FB4), which runs it once per frame after its own draw
  *           helper, so this is the overlay's work-record tick.
  *

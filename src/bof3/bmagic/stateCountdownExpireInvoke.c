@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell 0x1F800044, bound by this target's map row
  * g_battle_work. Declared as the named cell this target's lifted sources use: the
@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * @behavior Per-frame step of the work object published at the scratchpad
  *           pointer cell 0x1F800044, dispatched as the last of the fourteen
  *           code pointers in the run at 0x801F02A4 (payload offset 0x16A4, inside
- *           this target's reviewed textbin row D_801F02A4) that the overlay entry
+ *           this target's reviewed textbin row workStepHandlers) that the overlay entry
  *           selects with work byte 1; no in-image jal reaches this entry. It
  *           increments the object byte 0xA at byte width (lbu $v0,10($v1) /
  *           addiu $v0,$v0,1 / sb $v0,10($v1)), then re-reads the pointer cell with
@@ -34,6 +34,6 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 void stateCountdownExpireInvoke(void) {
   g_battle_work[0xA]++;
   if (--g_battle_work[0xB] == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

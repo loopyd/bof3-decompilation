@@ -35,7 +35,7 @@ def read_leaf_state(
 ) -> tuple[bytes | None, os.stat_result | None]:
     """Read through a held parent, optionally binding pre-read file metadata."""
     validate_repo_path(leaf)
-    if len(Path(leaf).parts) != 1:
+    if "/" in leaf:
         raise ValueError("file leaf must be one path component")
     if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
         raise ValueError("invalid transaction file capture limit")
@@ -130,7 +130,21 @@ def atomic_write(
     expected: bytes | None | object = _MISSING,
     exclusive: bool = False,
 ) -> str | None:
-    """Publish verified content through the native or cooperative move backend."""
+    """Publish verified content, returning any displaced file's quarantine."""
+    return publish_verified_bytes(
+        root, name, content, expected=expected, exclusive=exclusive
+    )[0]
+
+
+def publish_verified_bytes(
+    root: Path,
+    name: str,
+    content: bytes,
+    *,
+    expected: bytes | None | object = _MISSING,
+    exclusive: bool = False,
+) -> tuple[str | None, tuple[int, int]]:
+    """Publish exact bytes and return the staged inode identity and quarantine."""
 
     descriptors, leaf = open_parent_chain(root, name, create=True)
     parent = descriptors[-1]
@@ -157,6 +171,7 @@ def atomic_write(
             stream.write(content)
             stream.flush()
             os.fsync(stream.fileno())
+            staged = os.fstat(stream.fileno())
         verify_parent_chain(root, name, descriptors)
         if current_stat is not None:
             quarantine = safe_unlink(
@@ -183,8 +198,13 @@ def atomic_write(
                 f"{recovery} for manual recovery"
             ) from error
         verify_parent_chain(root, name, descriptors)
+        destination = os.stat(leaf, dir_fd=parent, follow_symlinks=False)
+        if not matches_identity(destination, staged) or destination.st_nlink != 1:
+            raise RuntimeError(
+                f"published inode differs at {name}; outcome requires recovery"
+            )
         os.fsync(parent)
-        return quarantine
+        return quarantine, (staged.st_dev, staged.st_ino)
     finally:
         if descriptor >= 0:
             os.close(descriptor)

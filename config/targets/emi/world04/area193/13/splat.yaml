@@ -30,16 +30,16 @@ segments:
   subsegments:
   - - 156
     - asm
-    - func_801F2C9C
+    - loadStatusGateScene
   - - 252
     - asm
-    - func_801F2CFC
+    - requestRemainingCountCue
   - - 368
     - asm
-    - func_801F2D70
+    - setFromGateRow
   - - 456
     - asm
-    - func_801F2DC8
+    - publishIndexedPair
   - - 568
     - c
     - stateClearBitStartup

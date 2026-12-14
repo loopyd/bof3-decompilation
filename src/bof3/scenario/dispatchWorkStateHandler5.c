@@ -10,7 +10,7 @@ typedef void (*ScenarioScena1300WorkStateHandler)(void);
  * non-pointer data that follows the run. The address is the Splat `textbin`
  * boundary at payload offset 0x52F0, so the reviewed spelling is the raw map
  * name. */
-extern ScenarioScena1300WorkStateHandler D_801FBEF0[];
+extern ScenarioScena1300WorkStateHandler tintStepHandlers[]; /* @source 0x801FBEF0 @kind table */
 
 /* @source 0x801F6EA4
  * @behavior This overlay's per-frame handler dispatcher for the scratchpad work
@@ -37,5 +37,5 @@ extern ScenarioScena1300WorkStateHandler D_801FBEF0[];
  * @residual none
  */
 void dispatchWorkStateHandler(void) {
-  D_801FBEF0[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
+  tintStepHandlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

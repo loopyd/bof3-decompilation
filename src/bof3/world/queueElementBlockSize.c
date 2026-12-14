@@ -28,7 +28,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * call order and the shared size last.
  *
  * Shape evidence: the body has its own prologue, its three calls and its own
- * jr $ra, so it is code rather than data. The same payload's func_801F2C04 at
+ * jr $ra, so it is code rather than data. The same payload's clearMapColumn at
  * 0x801F2C04 is instruction for instruction the same stream and differs only in
  * the three a2 immediates (0 there, 0xC0 here), so the shape is fixed by that
  * pair while this function writes its own literals; that twin is still on its

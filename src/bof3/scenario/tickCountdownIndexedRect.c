@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 typedef struct {
@@ -47,23 +47,23 @@ void tickCountdownIndexedRect(void) {
   RECT rect;
   DR_MOVE* prim;
 
-  if (D_1F800044[9] == 0) {
+  if (scratchpadWorkPointer[9] == 0) {
     prim = (DR_MOVE*)g_PrimCursor;
-    rect.x = D_801FCF40[D_1F800044[1] * 2] / 4 + 0x2C0;
-    rect.y = D_801FCF42[D_1F800044[1] * 2] + 0x100;
+    rect.x = D_801FCF40[scratchpadWorkPointer[1] * 2] / 4 + 0x2C0;
+    rect.y = D_801FCF42[scratchpadWorkPointer[1] * 2] + 0x100;
     rect.w = 0x10;
     rect.h = 0x28;
     SetDrawMove(prim, &rect, renderOrigin.x / 4 + 0x2C0,
                 renderOrigin.y + 0x100);
 
-    D_1F800044[1]++;
-    D_1F800044[0x29] = 0;
-    D_1F800044[9] = D_1F800044[1];
-    appendRenderPrim(D_1F800044[0x29], 0x18);
-    if (D_1F800044[1] == 4) {
+    scratchpadWorkPointer[1]++;
+    scratchpadWorkPointer[0x29] = 0;
+    scratchpadWorkPointer[9] = scratchpadWorkPointer[1];
+    appendRenderPrim(scratchpadWorkPointer[0x29], 0x18);
+    if (scratchpadWorkPointer[1] == 4) {
       func_80196070();
     }
   } else {
-    D_1F800044[9]--;
+    scratchpadWorkPointer[9]--;
   }
 }

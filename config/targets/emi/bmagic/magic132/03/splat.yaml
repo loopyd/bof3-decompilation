@@ -41,7 +41,7 @@ segments:
     - '@behavior: Increments work-byte-A-selected record counters and work byte 9; at 0x10 sets global work byte 0x29 to 2 and advances work byte 1.'
   - - 756
     - asm
-    - decrementByteCountersGlobal
+    - decrementTripletReset
   - - 1084
     - asm
     - decrementRaiseTargetZero2
@@ -69,7 +69,7 @@ segments:
     - '@source: src/bof3/bmagic/decrementRampAdvanceStep.c'
   - - 2016
     - asm
-    - decrementByteShrinkPair
+    - stateShrinkPairAdvance
   - - 2124
     - asm
     - decrementPairSignalDone
@@ -84,5 +84,5 @@ segments:
     - renderGouraudQuadPair
   - - 4440
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 4464

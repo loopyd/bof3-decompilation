@@ -41,7 +41,7 @@ segments:
     - stateCountdownInitStream
   - - 1024
     - asm
-    - stateBattlerSlotHalfwords
+    - seedSlotAndCopy
   - - 1296
     - asm
     - claimSlotPublishWork
@@ -104,16 +104,16 @@ segments:
     - '@source: src/bof3/bmagic/callHandlerDrawActive.c'
   - - 5496
     - c
-    - clearWorkByte9Increment
+    - clearCountdownAdvance
   - - 5544
     - c
     - workAdvanceAt10
   - - 5624
     - asm
-    - stateSeedByteCountdown
+    - armCountdownIfReady
   - - 5732
     - c
-    - stateCountdownByteAdvance
+    - stateCountdownAdvance
   - - 5808
     - c
     - stateCountdownGlobalStep
@@ -127,7 +127,7 @@ segments:
     - callHandlerRipplePop
   - - 6336
     - c
-    - stateWordPairFlags
+    - seedTripletAndFlags
   - - 6460
     - c
     - workAdvanceAt40
@@ -152,13 +152,13 @@ segments:
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 ahead of its 0x18-byte frame and calls the three-entry handler-table entry at 0x801F1C24 selected by unsigned work byte 2 scaled by four, without bounding the index. Re-reads the same cell after the handler returns and tests work byte 0 and then work byte 2 from that single second load; only when both are nonzero does it call the in-payload helper at 0x801F0D44, then the ring-band draw helper at 0x801F0DF4, then the SDK routine PopMatrix. The handler run ends at 0x801F1C30, which this target names recordStepHandlerTable. The frame only keeps $ra at 0x10, and nothing is stored or returned.'
   - - 8140
     - c
-    - stateWordTripletSet
+    - seedTripletAndStep
   - - 8268
     - c
-    - stateSetByte
+    - advanceAtRampLimit
   - - 8344
     - asm
-    - stateCountdownByteAdvance2
+    - stateCountdownAdvance2
   - - 8420
     - c
     - stateAdvanceCountdownGlobal
@@ -234,5 +234,5 @@ segments:
     - '@behavior: Builds an eight-byte vector inside its 0x20-byte frame from the work record pointer cell at 0x801F24E0 and projects it through the primitive cursor. The record word at 0x14 shifted down nine bits and biased by -0x4000 becomes the halfword at stack offset 0x10, the record word at 0x18 the same way the halfword at 0x12, and the signed record halfword at 0x1E halved toward zero and negated the halfword at 0x14. Calls the shared helper at 0x8017AA30 with the primitive cursor, then RotTransPers with the frame vector, the cursor plus eight, the frame slot at 0x10 and the halfword slot at 0x14. A second read of the record cell stores the projected primitive halfwords at +8 and +0xA into the record halfwords at 0x20 and 0x22. Reads no other state and returns nothing.'
   - - 12228
     - rodata
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 14564

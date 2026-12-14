@@ -1,6 +1,6 @@
 #include "bof3/world/area03004_internal.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @behavior entry 1 of the local handler table at 0x801E1D80, which the
  *           dispatcher callWorkStepTable5 indexes with the work record's unsigned step
@@ -21,11 +21,11 @@ void stateClearStepFields(void) {
   u8* work;
   u8* cur;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[9] = 0;
-  cur = D_1F800044;
+  cur = scratchpadWorkPointer;
   *(u16*)(work + 0x30) = 0;
   cur[0xA] = 0;
-  D_1F800044[0xB] = 0;
-  D_1F800044[1]++;
+  scratchpadWorkPointer[0xB] = 0;
+  scratchpadWorkPointer[1]++;
 }

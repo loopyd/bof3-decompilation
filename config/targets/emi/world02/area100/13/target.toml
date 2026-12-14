@@ -23,6 +23,7 @@ sources = [
     "src/bof3/world/stateSeedCursorTriple.c",
 ]
 support_sources = [
+    "src/bof3/support/world02_area100_13_symbols.c",
     "src/bof3/world/stateClearCounter.c",
     "src/bof3/world/area10013DispatchTables.c",
     "src/bof3/world/noopHandler20.c",

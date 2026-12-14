@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801490C7 @kind data */
-extern s8 D_801490C7;
+extern s8 areaMode;
 /* @source 0x80145548 @kind data */
 extern u32 D_80145548;
 /* @source 0x801490A8 @kind data */
-extern u16 D_801490A8;
+extern u16 areaStatusCode;
 /* @source 0x801D4285 @kind data */
 extern u8 D_801D4285;
 
@@ -19,13 +19,13 @@ extern u8 D_801D4285;
  * @residual none
  */
 void stateSelectGateStatus(void) {
-  if (D_801490C7 != 0) {
-    D_801490A8 = 0x54;
+  if (areaMode != 0) {
+    areaStatusCode = 0x54;
     D_801D4285 = 6;
   } else if (D_80145548 == 0x3FFFF) {
-    D_801490A8 = 0x52;
+    areaStatusCode = 0x52;
   } else {
-    D_801490A8 = 0x53;
+    areaStatusCode = 0x53;
     D_801D4285 = 6;
   }
 }

@@ -60,7 +60,7 @@ segments:
     - '@behavior: Overlay progress step handler, entry 1 of the twelve-word handler row based at 0x801F5F7C: compares the work record byte at +0x0A with its frame interval byte at +0x06 and, while they differ, advances +0x0A and leaves through the tail; on the frame they are equal it calls the record spawn 0x801F40D0, subtracts 2 from the interval at +0x06 and clears +0x0A, so the interval between spawns shrinks by two frames per spawn until it reaches zero. Either path runs the draw pass 0x801F42E8 and, when the shared state byte 0x80143BB0 does not read 2 and the shared status halfword 0x801490A8 reads 0x12 and the shared byte 0x80146875 reads 0xC, clears the countdown byte at +0x09, stores 0xA000 and 0xB000 into the motion words at +0x0C and +0x10, clears the offset words at +0x18 and +0x1C and advances the state byte at +0x01, which hands the record to entry 2 of the row.'
   - - 2720
     - asm
-    - func_801F36A0
+    - advancePositionTimerCue
   - - 3024
     - c
     - callWorkStepTable3
@@ -71,7 +71,7 @@ segments:
     - '@source: src/bof3/world/stateSeedCountdownAdvance.c'
   - - 3192
     - asm
-    - func_801F3878
+    - increaseAngleCountdownCue
   - - 3344
     - c
     - callBlockTickCountdown
@@ -79,7 +79,7 @@ segments:
     - '@behavior: Overlay progress step handler, entry 2 of the handler row based at 0x801F5F88 which callWorkStepTable2 indexes with the work record state byte at +0x01: calls the draw helper 0x801F46EC with the work record block at +0x64, the signed halfword at +0x2E and the channel mask 6, decrements the countdown byte at +0x09 as an unsigned byte and returns while it is nonzero, and on the frame it reaches zero re-arms that byte with 0x20 and increments the state byte at +0x01, which hands the record to entry 3.'
   - - 3476
     - asm
-    - func_801F3994
+    - decreaseAngleBatchCue
   - - 3752
     - c
     - stateCountdownRewindAdvance
@@ -97,10 +97,10 @@ segments:
     - '@behavior: Overlay progress step handler, entry 6 of the nine-word handler row at 0x801F5F88: post-increments the work record byte at +0x06 and, whenever the pre-increment low two bits are clear, calls the work-record spawn 0x801F526C; then runs the per-frame passes 0x801F5308 and 0x801F5940, renders the record through 0x801F48E8 with the triple at +0x18, the triple at +0x34 and the channel mask 0x40, subtracts 0x200 from the work word at +0x10 and 0x800 from the word at +0x0C, subtracts 4 from the byte at +0x03, adds the updated +0x0C word into +0x18 and the updated +0x10 word into +0x1C, decrements the countdown byte at +0x09 and, when it reaches zero, reloads it with 0x80 and advances the state byte at +0x01.'
   - - 4316
     - asm
-    - func_801F3CDC
+    - stepCycleCue
   - - 4504
     - asm
-    - func_801F3D98
+    - decreaseWorkPairCountdown
   - - 4640
     - c
     - callWorkStepTable4
@@ -117,10 +117,10 @@ segments:
     - '@behavior: Overlay progress step handler, entry 1 of the four-word handler row based at 0x801F5FAC: increments the per-phase frame counter halfword at +0x30 of the work record published at 0x1F800044, and whenever the low two bits of that record countdown halfword at +0x2E read clear it claims a free record through 0x801F4D80 and spawns it through 0x801F4DBC when that scan returns a record; then runs the per-frame record pass 0x801F4E7C, re-reads the work record through the cell, decrements the countdown halfword at +0x2E and, on the frame that countdown reaches zero, clears the record byte at +0x09 and advances the state byte at +0x01.'
   - - 4944
     - asm
-    - func_801F3F50
+    - advanceThresholdRampCue
   - - 5132
     - asm
-    - func_801F400C
+    - tickClampedCounter
   - - 5284
     - c
     - stateClearEntryTable
@@ -194,7 +194,7 @@ segments:
     - renderConvertedCentreRim
   - - 10624
     - asm
-    - func_801F5580
+    - renderRotatedOffsetsBlue
   - - 11296
     - asm
     - seedEffectEntryFrom
@@ -203,7 +203,7 @@ segments:
     - func_801F5940
   - - 11764
     - asm
-    - func_801F59F4
+    - setConditionalFlagPair
   - - 11880
     - c
     - setHandlerIndex3Gate
@@ -227,7 +227,7 @@ segments:
     - '@behavior: Overlay handler, entry 4 of the handler table based at 0x801F64B8: stores 0xFFFF into the shared status halfword D_801490A8 on every path, reads the shared gate byte D_801490C7 as a signed byte and returns while it is nonzero, and on the frame that gate byte reads zero calls the shared helper 0x8015C088, stores 0x2D into the shared state entry byte D_801448EB and zero into the shared byte 0x801448EC whose role is not established. It takes no arguments and returns nothing.'
   - - 12192
     - asm
-    - func_801F5BA0
+    - seedPositionCueRecord
   - - 12752
     - c
     - queueSharedUiElement
@@ -246,7 +246,7 @@ segments:
     - func_801F5F58
   - - 13176
     - textbin
-    - T_801F5F78
+    - workStepHandlerSpan
   - - 13240
     - textbin
     - T_801F5FB8

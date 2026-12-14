@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - textbin
-    - D_801D0C04
+    - rightAlignedDecimalFormat
   - - 6812
     - c
     - renderWideMarkerTriangle
@@ -105,7 +105,7 @@ segments:
     - func_801D50E4
   - - 20176
     - asm
-    - func_801D5AD0
+    - reduceMaskedSample
   - - 20268
     - c
     - renderComposedLabelRows
@@ -132,9 +132,11 @@ segments:
   - - 29284
     - c
     - countActiveRecords
+    - '@source: src/bof3/ui/countActiveRecords3.c'
   - - 29344
     - c
     - findActiveRecordSlot
+    - '@source: src/bof3/ui/findActiveRecordSlot.c'
   - - 29424
     - c
     - drawWindowFrame

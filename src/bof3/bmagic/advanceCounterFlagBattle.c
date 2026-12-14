@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Four encoded addresses read by the work-byte-1 dispatcher. The selector
  * bounds and callback signatures remain unresolved.
@@ -38,6 +38,6 @@ void advanceCounterFlagBattle(void)
     work[0x0A] = value;
     if (value == 0x10) {
         D_801EB4E0[0x0B] = 0xFF;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

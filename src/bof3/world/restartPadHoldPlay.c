@@ -18,7 +18,7 @@
  * @match 100.00
  * @residual none
  *
- * The two single-access countdown updates read the published D_1F800044
+ * The two single-access countdown updates read the published scratchpadWorkPointer
  * symbol directly, while the groups that write and then advance the same
  * record keep the reassigned `work` local: the direct reads keep the reload
  * behind the record index arithmetic the original shows, where a pointer
@@ -29,22 +29,22 @@ void restartPadHoldPlay(void) {
   u8* work;
 
   if (D_80145AA8 & 0x40) {
-    D_1F800044[9] = *(u16*)&D_80146888[D_801E3208].unk_90[0];
+    scratchpadWorkPointer[9] = *(u16*)&D_80146888[D_801E3208].unk_90[0];
   } else {
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[9] = work[9] + 1;
   }
   submitPanelPair(0, 78);
   configureSpriteClut(0x80, 91, D_80146888[D_801E3208].unk_02[4]);
-  renderSlidingAmountSummary(D_80146888[D_801E3208].unk_02[4], D_1F800044[9], 0);
-  if (D_1F800044[9] == *(u16*)&D_80146888[D_801E3208].unk_90[0]) {
+  renderSlidingAmountSummary(D_80146888[D_801E3208].unk_02[4], scratchpadWorkPointer[9], 0);
+  if (scratchpadWorkPointer[9] == *(u16*)&D_80146888[D_801E3208].unk_90[0]) {
     if (D_801E3214) {
       func_8015DF18(0x20D);
     }
     func_8015DF18(0x102);
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[9] = 4;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[3]++;
   }
   func_8014D978();

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_80144F5A; /* @source 0x80144F5A @kind unknown */
 extern s16 D_80145EBE; /* @source 0x80145EBE @kind unknown */
 extern s16 D_80145EC0; /* @source 0x80145EC0 @kind unknown */
@@ -35,7 +35,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * forms and declaration style are taken from that sibling (itself derived from
  * publishWorkBaseAndSeedFrontEndRecordFromModeTableWorld02Area07714_801F5AAC at
  * 0x801F5AAC) and only this function's symbol bindings are written here. The
- * table row is byte 0x20 of this payload's D_801F4624 blob, which opens with the
+ * table row is byte 0x20 of this payload's growthStepHandlers blob, which opens with the
  * eight-entry code-pointer run of the area's state handlers, so 0x801F4644 is the
  * first of the three eight-byte mode tables. The scratchpad cell is re-read after
  * the call, so the index lands in the record the callee saw rather than in the
@@ -45,9 +45,9 @@ void publishBaseSeedEnd(
     void) {
   u8 result;
 
-  D_1F800044 = D_80145E90;
+  scratchpadWorkPointer = D_80145E90;
   result = func_8015CB18(3, 0, D_801F4644[D_80144F5A], D_80145EBE, D_80145EC0);
   if (result != 0xFF) {
-    D_1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

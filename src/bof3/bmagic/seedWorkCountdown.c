@@ -7,7 +7,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Out-of-payload callee already bound by this target's generated function map;
  * returns a table-selected byte and consumes no arguments. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* @source 0x801EF9A0
  * @behavior Calls the helper at 0x800AFF98 with no arguments, stores its
@@ -27,7 +27,7 @@ u8 lookupParticipantByte(void);
 void seedWorkCountdown(void) {
   u8 value;
 
-  value = lookupParticipantByte();
+  value = lookupParticipantCountdown();
   g_battle_work[9] = value;
   g_battle_work[2]++;
 }

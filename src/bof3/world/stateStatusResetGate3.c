@@ -9,10 +9,10 @@
  * @residual none
  */
 void stateStatusResetGate(void) {
-  if (D_801490C7 == 0) {
+  if (areaMode == 0) {
     D_801448EC[0] = 2;
-    D_801490A8 = 0xFFFFu;
+    areaStatusCode = 0xFFFFu;
   } else {
-    D_801490A8 = 0xFFFFu;
+    areaStatusCode = 0xFFFFu;
   }
 }

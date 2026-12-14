@@ -9,7 +9,7 @@ extern u32 D_801FE288[];
  * scales it by four and loads the selected word from the overlay-local
  * code-pointer run at 0x801FE288, then invokes that word with `jalr` and no
  * arguments. The run holds 31 words (0x801FE288 through 0x801FE300) and its
- * entry 0 is stateSharedByteProgress
+ * entry 0 is resetScenarioProgress
  * (0x801F71D8, this overlay, exact), which writes 1 to D_80146872 itself, so the
  * byte walks the chain forward one entry at a time; entry 30 is the front-end
  * completion stepper

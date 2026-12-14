@@ -4,7 +4,7 @@
  * row. Reading it through the named cell emits the original's lui %hi plus
  * offset lw at every store group instead of holding one folded base in a saved
  * register. */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared resident main-lookup helper at 0x8014DD3C: copies the record whose
  * 16-bit key matches the entry id into the active work record and returns
@@ -27,12 +27,12 @@ void applyMainLookupRecord(u16 entry);
  * @residual none
  */
 void prepareWorkRecordArm(void) {
-  D_1F800044[0x24] = 0x80;
+  scratchpadWorkPointer[0x24] = 0x80;
   applyMainLookupRecord(0x1C7);
-  D_1F800044[0x29] = 5;
-  D_1F800044[0x2A] = 0;
-  D_1F800044[0x5D] = 0;
-  D_1F800044[0x5E] = 0;
-  D_1F800044[0x5F] = 0;
-  D_1F800044[0x01] = 1;
+  scratchpadWorkPointer[0x29] = 5;
+  scratchpadWorkPointer[0x2A] = 0;
+  scratchpadWorkPointer[0x5D] = 0;
+  scratchpadWorkPointer[0x5E] = 0;
+  scratchpadWorkPointer[0x5F] = 0;
+  scratchpadWorkPointer[0x01] = 1;
 }

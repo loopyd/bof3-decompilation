@@ -15,13 +15,13 @@ void stateTripleWhileActive(void)
   u8* countdownWork;
   u8 countdown;
 
-  countdownWork = D_1F800044;
+  countdownWork = scratchpadWorkPointer;
   countdown = countdownWork[9];
   if (countdown != 0) {
     u8* stepWork;
 
     countdownWork[9] = countdown - 1;
-    stepWork = D_1F800044;
+    stepWork = scratchpadWorkPointer;
     *(s32*)(stepWork + 0x34) += *(s32*)(stepWork + 0x0C);
     *(s32*)(stepWork + 0x38) += *(s32*)(stepWork + 0x10);
     *(u16*)(stepWork + 0x3E) += *(s32*)(stepWork + 0x14);

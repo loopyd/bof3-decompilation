@@ -10,9 +10,7 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
  * callWorkReset2 (the word at 0x801FDDEC), and the
  * separate label D_801FDDF0 at 0x801FDDF0 - the work-table callback row the
  * exact countdownAdvanceHandler belongs
- * to - closes it. The address sits inside the overlay's final Splat asm block
- * (the code-shaped boundary func_801FDD14), which defines the label; the target
- * map does not own it. */
+ * to - closes it. */
 extern ScenarioScena0700WorkSubStateHandler D_801FDDC0[];
 
 /* @source 0x801F7B9C

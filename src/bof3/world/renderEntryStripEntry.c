@@ -72,14 +72,14 @@ void renderEntryStripEntry(s32 x,
 
   drawFramedTexturedPanel((u16)x, (u16)y, 0xF2, 0x9F, 0xF0, D_80144952);
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[8] != 0) {
     if (work[9] == 0) {
       if (FIELD_REF(s16, work, 0x3E) != FIELD_REF(u16, work, 0x3C)) {
         FIELD_REF(s32, work, 0x20) = FIELD_REF(u16, work, 0x3C) * 9;
         FIELD_REF(u16, work, 0x3E) = FIELD_REF(u16, work, 0x3C);
       }
-      clock = D_1F800044;
+      clock = scratchpadWorkPointer;
       if ((s8)clock[8] > 0) {
         tick = FIELD_REF(s32, clock, 0x14);
         tick = tick - 1;
@@ -87,21 +87,21 @@ void renderEntryStripEntry(s32 x,
         if (tick < 0) {
           FIELD_REF(s32, clock, 0x14) = 0x35;
         }
-        clock = D_1F800044;
+        clock = scratchpadWorkPointer;
       }
       clock[9]++;
-      step = D_1F800044;
+      step = scratchpadWorkPointer;
       step[10]++;
     }
-    phase = D_1F800044;
+    phase = scratchpadWorkPointer;
     if (phase[10] == 0) {
       limit = FIELD_REF(s32, phase, 0x14);
       if (limit == FIELD_REF(s32, phase, 0x20)) {
         phase[9] = 0;
-        D_1F800044[8] = 0;
+        scratchpadWorkPointer[8] = 0;
         index = (u8)findFreeRecord();
         WORLD00_AREA030_ARM_PANEL_ENTRY(index);
-        values = D_1F800044;
+        values = scratchpadWorkPointer;
         D_80143FC8[index].unk_02 = FIELD_REF(u16, values, 0x3E);
       } else {
         if ((s8)phase[8] > 0) {
@@ -110,15 +110,15 @@ void renderEntryStripEntry(s32 x,
             FIELD_REF(s32, phase, 0x14) = 0x35;
           }
         }
-        phase = D_1F800044;
+        phase = scratchpadWorkPointer;
         phase[10]++;
       }
     } else {
       phase[10]++;
-      restart = D_1F800044;
+      restart = scratchpadWorkPointer;
       if (restart[10] == 4) {
         restart[10] = 0;
-        step = D_1F800044;
+        step = scratchpadWorkPointer;
         if ((s8)step[8] < 0) {
           stepTick = FIELD_REF(s32, step, 0x14);
           stepTick = stepTick + 1;
@@ -131,7 +131,7 @@ void renderEntryStripEntry(s32 x,
     }
   }
 
-  panel = D_1F800044;
+  panel = scratchpadWorkPointer;
   if (panel[10] != 0) {
     if (panel[8] == 1) {
       span = panel[10] * 3 + 0xC;
@@ -146,7 +146,7 @@ void renderEntryStripEntry(s32 x,
     count = 9;
   }
 
-  strip = D_1F800044;
+  strip = scratchpadWorkPointer;
   frame = strip[0x14];
   for (row = 0; row < count; row++) {
     sprite = D_801E2120[frame];
@@ -166,9 +166,9 @@ void renderEntryStripEntry(s32 x,
   drawEncodedTextAt((s16)(x + 0x3D), (s16)(y + 6), 0, 0xFF,
                 0x80010000u +
                     PSX_PTR(u16, 0x80010000u)[D_801E2114[FIELD_REF(
-                        u16, D_1F800044, 0x3C)]]);
+                        u16, scratchpadWorkPointer, 0x3C)]]);
   renderWidePanelFrame(x, y);
   sprintf((char*)D_80145AD4, (const char*)D_801D0C08,
-          FIELD_REF(u16, D_1F800044, 0x3C) + 1);
+          FIELD_REF(u16, scratchpadWorkPointer, 0x3C) + 1);
   func_80150098((s16)(x + 0xCA), (s16)(y + 0x92), 0, D_80145AD4);
 }

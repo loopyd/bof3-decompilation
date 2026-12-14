@@ -13,3 +13,5 @@ WEAK_SYMBOL_AT(commitProjectedCueSlot, 0x801ce654);
 WEAK_SYMBOL_AT(pickNearerSignIndex, 0x801cec40);
 WEAK_SYMBOL_AT(selectArrivalRouteStep, 0x801ced0c);
 WEAK_SYMBOL_AT(selectArrivalRouteReached, 0x801ce514);
+WEAK_SYMBOL_AT(stepClearReportsDone, 0x801d0404);
+WEAK_SYMBOL_AT(claimSizeItemRecord, 0x801d04f0);

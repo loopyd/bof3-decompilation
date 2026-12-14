@@ -83,5 +83,5 @@ segments:
     - '@behavior: Clears work-record bytes 0x00 through 0x04 through the pointer cell at 0x801F05F8, re-reading the cell before each byte store. Takes no arguments and returns nothing.'
   - - 3520
     - textbin
-    - D_801EF9C0
+    - radiusStepHandlers
 - - 6652

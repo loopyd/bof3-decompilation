@@ -3,7 +3,7 @@
 /* Scratchpad work-record pointer cell published by the front end. The original
  * re-reads the cell once per access group, so it is named through this target's
  * map instead of a fixed-address accessor. */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Front-end phase byte of the main executable, outside this overlay's payload.
  * The cue below only fires while that phase holds zero. */
@@ -42,14 +42,14 @@ void stateDecrementCountdownDraw(
   u8* work;
   u16 half;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   half = *(u16*)(work + 0x30) - 0x10;
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
       func_8015DF18(0x201);
     }
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[2]++;
   }
   renderRecordTexturedQuad();

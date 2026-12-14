@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* @source 0x801EFD40
  * @behavior Increments scratchpad work-object byte 0xA modulo 256. When the
@@ -24,6 +24,6 @@ void incrementDecrementGlobalHelper2(void) {
     work[0xA] = value;
     if (value == 12) {
         D_801EB4E0[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

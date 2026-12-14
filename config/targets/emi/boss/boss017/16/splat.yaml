@@ -69,7 +69,7 @@ segments:
     - noopStub
   - - 516
     - asm
-    - func_800C1A04
+    - initProgressFlagBit
   - - 592
     - c
     - callOwnerRecordFlag

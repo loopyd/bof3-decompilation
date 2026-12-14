@@ -9,6 +9,6 @@
 void enterPhase4LoaderReady(void) {
   if (func_80162D00() != 0) {
     *D_801462E1 = 4;
-    BATTLE_GLOBAL_BYTE_62E2 = 0;
+    battleDispatchStep = 0;
   }
 }

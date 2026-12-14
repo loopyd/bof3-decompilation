@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 28
     - asm
-    - dispatchWorkByte1Copy
+    - dispatchWorkStep
   - - 148
     - asm
     - func_801EEC94
@@ -61,7 +61,7 @@ segments:
     - '@source: src/bof3/bmagic/magic16703DispatchTables.c'
   - - 1820
     - asm
-    - func_801EF31C
+    - dispatchWorkSubstep
   - - 1984
     - asm
     - stateIncrementStepAdvance
@@ -87,7 +87,7 @@ segments:
     - '@behavior: Dispatches work byte 2, then invokes the guarded F228 and FC44 helpers, the 05C8 pair, and PopMatrix when work bytes 0 and 2 are nonzero.'
   - - 3696
     - asm
-    - func_801EFA70
+    - tickSubstepCountdown
   - - 3788
     - c
     - stateRampClimbStep
@@ -100,7 +100,7 @@ segments:
     - '@behavior: Adds two to work byte B, increments byte 9, decrements byte A, and advances byte 2 when byte 9 is 0x28.'
   - - 4068
     - asm
-    - func_801EFBE4
+    - decrementOnTimer
   - - 4164
     - asm
     - func_801EFC44
@@ -109,5 +109,5 @@ segments:
     - func_801F05C8
   - - 7344
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 7380

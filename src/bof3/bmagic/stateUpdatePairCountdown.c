@@ -2,7 +2,7 @@
 
 extern u8 func_8014D978(void); /* @source 0x8014D978 @kind function */
 extern void func_8014D290(void); /* @source 0x8014D290 @kind function */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F0044
@@ -23,6 +23,6 @@ void stateUpdatePairCountdown(
   func_8014D978();
   func_8014D290();
   if (--g_battle_work[0x09] == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

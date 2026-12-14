@@ -1,14 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
-/* The dispatcher table this body indexes is the six-word code-pointer run at
- * 0x801CF62C: entry 0 = 0x801CE404 through entry 5 = 0x801CF554. This target's
- * Splat row at 0x801CF62C still declares that run as the function func_801CF62C
- * although every one of its six words is a code pointer, so the run is only
- * referenced here. This dispatcher indexes it from 0x801CF638, word 3 of the
- * six, so its base is that interior word and the three entries it reaches are
- * 0x801CE610, 0x801CF534 and 0x801CF554. The sixteen-word pointer run at
- * 0x801CF5EC, which the byte-slot dispatchers of this overlay index, ends three
- * words below this run and is a separate table. */
+/* The halfword selector indexes routeSlotHandlers from entry 3.
+ * The three stored pointers are 0x801CE610, 0x801CF534 and 0x801CF554. */
 extern void (*D_801CF638[])(void); /* @source 0x801CF638 @kind data */
 
 /* @source 0x801CF5A8

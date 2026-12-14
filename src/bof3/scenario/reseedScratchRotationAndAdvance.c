@@ -25,22 +25,22 @@ void reseedScratchRotationPhase(void) {
   u8* source;
   u16 length;
 
-  ((u8*)D_1F800044)[0x0b] = (u8)(rand() & 0x0f);
-  ((u8*)D_1F800044)[0x09] = 0;
-  ((u8*)D_1F800044)[0x0a] = 0;
+  ((u8*)scratchpadWorkPointer)[0x0b] = (u8)(rand() & 0x0f);
+  ((u8*)scratchpadWorkPointer)[0x09] = 0;
+  ((u8*)scratchpadWorkPointer)[0x0a] = 0;
 
-  counter = ((u8*)D_1F800044)[0x04] << 5;
+  counter = ((u8*)scratchpadWorkPointer)[0x04] << 5;
   phase = (counter & 0x7f) << 5;
-  D_1F800044->unk_0c = counter;
+  scratchpadWorkPointer->unk_0c = counter;
   slot = &D_1F800004;
   *slot = phase;
   D_1F800000 = 0x20;
 
   delta = func_801783C8(phase) * D_1F800000;
-  D_1F800044->unk_34 = *(s32*)(D_801D2744 + 0x34) + delta;
+  scratchpadWorkPointer->unk_34 = *(s32*)(D_801D2744 + 0x34) + delta;
   delta = func_801782FC(*slot) * D_1F800000;
   source = D_801D2744;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work->unk_38 = *(s32*)(source + 0x38) + delta;
   length = *(u16*)(source + 0x3e);
   ((u8*)work)[0x03]++;

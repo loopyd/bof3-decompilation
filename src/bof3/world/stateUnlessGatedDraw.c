@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_801454F2;
 extern u8 D_80143BB0;
 extern u16 D_80146258;
@@ -37,15 +37,15 @@ void stateUnlessGatedDraw(
   u8* emitter;
   s16* half;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   half = (s16*)(record + 0x30);
   *half = (s16)(*half + 0x0A);
   if (*half >= 0xF0) {
     record[3] = 0;
   }
   if (D_801454F2 == 0 && D_80143BB0 != 2 && (D_80146258 & 0x100u) == 0) {
-    D_1F800044[3] = 1;
+    scratchpadWorkPointer[3] = 1;
   }
-  emitter = D_1F800044;
+  emitter = scratchpadWorkPointer;
   func_801F40C8(0x5C, FIELD_REF(s16, emitter, 0x30));
 }

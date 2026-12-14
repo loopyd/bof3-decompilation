@@ -5,7 +5,7 @@
  * register, so the prototype follows the call site and returns nothing. Splat
  * binds the address through this target's generated undefined_funcs_auto.txt,
  * so no target-map row is added here. */
-void stateCopyHalfwordBuffer(void);
+void copyBattleBuffer(void);
 
 /* Shared battle event dispatcher at 0x800AEF98, outside this overlay's image
  * and owned by the battle targets. This lift only calls it, so the prototype
@@ -31,7 +31,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @behavior Work byte 1 state 1 of the second handler run of this overlay: the
  *           word the four-entry code pointer run at 0x801EEC14 stores at
  *           0x801EEC18, index 1 of 0x801EF2B4, 0x801EF594, 0x801EF610 and
- *           0x801EF200. The dispatcher dispatchWorkByte1Clear
+ *           0x801EF200. The dispatcher dispatchAlternateWorkStep
  *           copies those four words into its 0x28-byte frame and selects one
  *           with unsigned byte 1 of the work object held in scratchpad cell
  *           0x1F800044 scaled by four. It reads that object's byte 0xB and,
@@ -57,7 +57,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void stateEventClearStep2(
     void) {
   if (D_1F800044[0xB] == 0) {
-    stateCopyHalfwordBuffer();
+    copyBattleBuffer();
     func_800AEF98(4, 0);
     D_801EB4E0[0] &= 0xBF;
     D_1F800044[1]++;

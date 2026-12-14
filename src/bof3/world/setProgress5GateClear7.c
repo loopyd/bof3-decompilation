@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801490C7;
-extern u16 D_801490A8;
+extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
+extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 D_801448EB;
 extern u8 D_801448EC;
 extern u8 D_801448ED;
@@ -19,8 +19,8 @@ extern u8 D_801448ED;
  * @residual none
  */
 void setProgress5GateClear(void) {
-  D_801490A8 = 0xFFFFu;
-  if (D_801490C7 == 0) {
+  areaStatusCode = 0xFFFFu;
+  if (areaMode == 0) {
     D_801448EB = 0xA;
     D_801448EC = 5;
     D_801448ED = 0xFF;

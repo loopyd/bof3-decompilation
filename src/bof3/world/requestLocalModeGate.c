@@ -11,7 +11,7 @@
 void requestLocalModeGate(void) {
   u8* work;
 
-  if (modeByte == 0u) {
+  if (selectionMode == 0u) {
     func_8014ECAC(0u);
     work = WORLD00_AREA030_SCRATCH_PTR;
     work[3] = (u8)(work[3] + 1u);

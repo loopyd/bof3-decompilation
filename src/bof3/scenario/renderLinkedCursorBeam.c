@@ -45,7 +45,7 @@ void renderLinkedCursorBeam(void) {
   long             depth;
   long             flag;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   prim = g_PrimCursor;
   work_cell = (Scena00WorkCell*)work;
   first = (Scena00WorkCell*)(D_80147A58 + *(s32*)(work + 0x0C) * 152);
@@ -54,13 +54,13 @@ void renderLinkedCursorBeam(void) {
   work_cell->cursor_34.coord_y_04 = first->cursor_34.coord_y_04;
   work_cell->cursor_34.scale_08.word = first->cursor_34.scale_08.word;
   g_PrimCursor = prim + 8;
-  D_1F800044 = (u8*)first;
+  scratchpadWorkPointer = (u8*)first;
   *(s16*)(prim + 0) = 0;
   *(s16*)(prim + 2) = 240;
   *(s16*)(prim + 4) = 16;
   *(s16*)(prim + 6) = 16;
   func_8017C1A8((DR_TWIN*)(prim + 8), (RECT*)prim);
-  func_80155A08(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 0x11,
+  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x0C);
 
   poly = (POLY_FT4*)g_PrimCursor;
@@ -68,9 +68,9 @@ void renderLinkedCursorBeam(void) {
 
   func_801AC1DC(origin, work[0x10]);
 
-  projection.vx = ((origin[0] + *(s32*)(D_1F800044 + 0x34)) >> 9) - 0x4000;
-  projection.vy = ((origin[1] + *(s32*)(D_1F800044 + 0x38)) >> 9) - 0x4000;
-  projection.vz = -(origin[2] + *(s16*)(D_1F800044 + 0x3E)) / 2;
+  projection.vx = ((origin[0] + *(s32*)(scratchpadWorkPointer + 0x34)) >> 9) - 0x4000;
+  projection.vy = ((origin[1] + *(s32*)(scratchpadWorkPointer + 0x38)) >> 9) - 0x4000;
+  projection.vz = -(origin[2] + *(s16*)(scratchpadWorkPointer + 0x3E)) / 2;
 
   *(s32*)(work + 0x60) =
       RotTransPers(&projection, (long*)((u8*)poly + 8), &depth, &flag);
@@ -80,12 +80,12 @@ void renderLinkedCursorBeam(void) {
   poly->y1 = poly->y0;
 
   second = (Scena00WorkCell*)(D_80147A58 + *(s32*)(work + 0x18) * 152);
-  D_1F800044 = (u8*)second;
+  scratchpadWorkPointer = (u8*)second;
   func_801AC1DC(origin, work[0x1C]);
 
-  projection.vx = ((origin[0] + *(s32*)(D_1F800044 + 0x34)) >> 9) - 0x4000;
-  projection.vy = ((origin[1] + *(s32*)(D_1F800044 + 0x38)) >> 9) - 0x4000;
-  projection.vz = -(origin[2] + *(s16*)(D_1F800044 + 0x3E)) / 2;
+  projection.vx = ((origin[0] + *(s32*)(scratchpadWorkPointer + 0x34)) >> 9) - 0x4000;
+  projection.vy = ((origin[1] + *(s32*)(scratchpadWorkPointer + 0x38)) >> 9) - 0x4000;
+  projection.vz = -(origin[2] + *(s16*)(scratchpadWorkPointer + 0x3E)) / 2;
 
   *(s32*)(work + 0x60) =
       RotTransPers(&projection, (long*)((u8*)poly + 0x18), &depth, &flag);
@@ -93,7 +93,7 @@ void renderLinkedCursorBeam(void) {
   poly->x3 = poly->x2 + 8;
   poly->x2 = poly->x2 - 8;
   poly->y3 = poly->y2;
-  D_1F800044 = work;
+  scratchpadWorkPointer = work;
 
   poly->clut = GetClut(176, 483);
   poly->tpage = GetTPage(0, 0, 704, 256);
@@ -113,7 +113,7 @@ void renderLinkedCursorBeam(void) {
 
   SetShadeTex(poly, 1);
 
-  func_80155A08(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 0x11,
+  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x28);
 
   prim = g_PrimCursor;
@@ -124,6 +124,6 @@ void renderLinkedCursorBeam(void) {
   *(s16*)(prim + 6) = 256;
   func_8017C1A8((DR_TWIN*)(prim + 8), (RECT*)prim);
 
-  func_80155A08(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 0x11,
+  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x0C);
 }

@@ -14,13 +14,13 @@ void statePanelYRectangle(void) {
   u8* drawWork;
   s16* panelY;
 
-  cursor = (u8*)D_1F800044;
+  cursor = (u8*)scratchpadWorkPointer;
   panelY = (s16*)(cursor + 0x30u);
   *panelY = (s16)(*panelY + 8);
   if (*panelY >= 19) {
     cursor[1u] = (u8)(cursor[1u] + 1u);
     *panelY = 18;
   }
-  drawWork = (u8*)D_1F800044;
+  drawWork = (u8*)scratchpadWorkPointer;
   renderFilledInsetBorder(20, *(s16*)(drawWork + 0x30u), 280, 19, 0);
 }

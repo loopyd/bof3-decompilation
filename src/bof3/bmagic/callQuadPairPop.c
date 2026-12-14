@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * three work byte 2 handlers that follow this dispatcher: 0x801F1CCC,
  * 0x801F1D28 and 0x801F1D60. The sub-table address is bound by this target's
  * symbols.txt because the run's own row starts 0x68 bytes earlier. */
-extern void (*workByte2HandlerTable[])(void); /* @source 0x801F250C @kind data */
+extern void (*ringStageHandlers[])(void); /* @source 0x801F250C @kind data */
 
 /* Installs the work record's transform: pushes the GTE matrix stack, builds the
  * record's translation and rotation and sets both GTE matrices. */
@@ -70,7 +70,7 @@ void callQuadPairPop(
   u8 *draw_record;
 
   step_record = g_battle_work;
-  workByte2HandlerTable[step_record[2]]();
+  ringStageHandlers[step_record[2]]();
   draw_record = g_battle_work;
   if (draw_record[0] != 0 && draw_record[2] != 0) {
     renderWorkObjectMatrix2();

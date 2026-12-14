@@ -1,5 +1,10 @@
 #include "bof3/battle/battle15_internal.h"
 
+/* @source 0x801654F4 */
+extern s16 addDeltaWith999Cap(u16* target, s32 value);
+/* @source 0x80165694 */
+extern s32 addDeltaWith100Cap(volatile u8* target, s32 value);
+
 /* @behavior Adjusts battle work fields according to mode values 1 through 4.
  * Cases 2 and 3 scan counted slots and skip unavailable battlers. The gameplay
  * meanings of the mode values and adjusted fields are not established.
@@ -14,10 +19,9 @@ void adjustBattleWorkValues(void) {
     u8* workBase;
 
     workBase = battleWorkAdjustmentFields;
-    adjustHalfwordWith999Cap((volatile u16*)workBase, (u32)(*(volatile u16*)workBase) >> 1u);
-    adjustHalfwordWith999Cap((volatile u16*)(workBase + 2),
-                  -(s32)((u32)(*(volatile u16*)(workBase + 2)) >> 2u));
-    adjustByteWith100Cap(workBase + 21, *(volatile u8*)(workBase + 21));
+    addDeltaWith999Cap((u16*)workBase, (u32)(*(volatile u16*)workBase) >> 1u);
+    addDeltaWith999Cap((u16*)(workBase + 2), -(s32)((u32)(*(volatile u16*)(workBase + 2)) >> 2u));
+    addDeltaWith100Cap(workBase + 21, *(volatile u8*)(workBase + 21));
     return;
   }
   case 2u: {
@@ -31,8 +35,7 @@ void adjustBattleWorkValues(void) {
 
         recordOffset = (u32)battlerSlot * 0x140u;
         recordBase = (volatile u16*)(battleWorkRecordBase + recordOffset);
-        adjustHalfwordWith999Cap(recordBase + 0x22,
-                      -(s32)((u32)(*(volatile u16*)(battleWorkRecordBase + recordOffset + 0x44u)) >> 2u));
+        addDeltaWith999Cap((u16*)recordBase + 0x22, -(s32)((u32)(*(volatile u16*)(battleWorkRecordBase + recordOffset + 0x44u)) >> 2u));
       }
       battlerSlot += 1u;
     }
@@ -60,7 +63,7 @@ void adjustBattleWorkValues(void) {
         do {
           addressOrDelta = -(s32)halfValue;
         } while (0);
-        adjustHalfwordWith999Cap(valueAddress, addressOrDelta);
+        addDeltaWith999Cap((u16*)valueAddress, addressOrDelta);
       }
       battlerSlot += 1u;
     }
@@ -70,11 +73,9 @@ void adjustBattleWorkValues(void) {
     u8* workBase;
 
     workBase = battleCalculationInputAdjustment;
-    adjustHalfwordWith999Cap((volatile u16*)workBase, (u32)(*(volatile u16*)workBase) >> 1u);
-    adjustHalfwordWith999Cap((volatile u16*)(workBase - 0x280),
-                  -(s32)((u32)(*(volatile u16*)(workBase - 0x280)) >> 2u));
-    adjustHalfwordWith999Cap((volatile u16*)(workBase - 0x140),
-                  -(s32)((u32)(*(volatile u16*)(workBase - 0x140)) >> 2u));
+    addDeltaWith999Cap((u16*)workBase, (u32)(*(volatile u16*)workBase) >> 1u);
+    addDeltaWith999Cap((u16*)(workBase - 0x280), -(s32)((u32)(*(volatile u16*)(workBase - 0x280)) >> 2u));
+    addDeltaWith999Cap((u16*)(workBase - 0x140), -(s32)((u32)(*(volatile u16*)(workBase - 0x140)) >> 2u));
     break;
   }
   }

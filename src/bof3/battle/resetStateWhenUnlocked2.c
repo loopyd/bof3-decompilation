@@ -2,7 +2,7 @@
 
 /* @source 0x800989B4
  * @behavior when the byte at 0x80148573 is clear, writes 1, 0, 0 to
- * 0x801462E1..0x801462E3 and calls runPanelTasks16To19.
+ * 0x801462E1..0x801462E3 and calls runSelectionPanelTasks.
  * @status exact
  * @match 100.00
  * @residual none
@@ -20,5 +20,5 @@ void NO_SIBLING_CALLS resetStateWhenUnlocked2(void) {
   battle_selection_state[0x62e1u] = 1u;
   battle_selection_state[0x62e2u] = 0u;
   battle_selection_state[0x62e3u] = 0u;
-  runPanelTasks16To19();
+  runSelectionPanelTasks();
 }

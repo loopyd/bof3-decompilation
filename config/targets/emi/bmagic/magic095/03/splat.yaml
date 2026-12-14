@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 24
     - asm
-    - dispatchWorkByte1Matrix
+    - dispatchWorkMatrix
   - - 156
     - c
     - stateSeedActionSlots

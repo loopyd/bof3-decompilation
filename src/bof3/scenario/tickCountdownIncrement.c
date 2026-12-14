@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 void setupVerticesCentreAngles(
     u8 *work);
 void renderTranslucentGouraudQuad(
@@ -25,17 +25,17 @@ void tickCountdownIncrement(void) {
   u8 *countdown_work;
   u32 halfword;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   helper_work = work + 0x0C;
   setupVerticesCentreAngles(
       helper_work);
   renderTranslucentGouraudQuad(
       helper_work);
   halfword = *(u16 *)(work + 0x5E);
-  countdown_work = D_1F800044;
+  countdown_work = scratchpadWorkPointer;
   *(u16 *)(work + 0x5E) = halfword + 1;
   if (--countdown_work[9] == 0) {
-    D_1F800044[9] = 8;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[9] = 8;
+    scratchpadWorkPointer[1]++;
   }
 }

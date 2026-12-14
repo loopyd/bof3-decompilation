@@ -19,9 +19,9 @@ void activateTaskKindLabel(u8 task_index, u8 record_kind_index) {
   if ((D_801455C4 == 7 && D_801457A9[(record_kind_index & 0xFF) * 8] != 0) ||
       (D_801455C3 == 0xA &&
        D_801457A9[(record_kind_index & 0xFF) * 8] == 0)) {
-    taskLabelWords[(task_index & 0xFF) * 76] = 0xCC;
+    taskLabelCodes[(task_index & 0xFF) * 76] = 0xCC;
   } else {
-    taskLabelWords[(task_index & 0xFF) * 76] =
+    taskLabelCodes[(task_index & 0xFF) * 76] =
         D_801457A9[(record_kind_index & 0xFF) * 8] + 0xC8;
   }
 }

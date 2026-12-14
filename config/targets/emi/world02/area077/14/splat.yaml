@@ -31,7 +31,7 @@ segments:
     - '@source: src/bof3/world/area07714DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - resetPairTableCue
   - - 268
     - asm
     - func_801F2D0C
@@ -40,13 +40,13 @@ segments:
     - func_801F2EC0
   - - 1148
     - asm
-    - func_801F307C
+    - selectFlagPairCue
   - - 1256
     - asm
     - func_801F30E8
   - - 1432
     - asm
-    - func_801F3198
+    - forwardMaskedIndex
   - - 1516
     - asm
     - func_801F31EC
@@ -55,7 +55,7 @@ segments:
     - func_801F35E0
   - - 2792
     - asm
-    - func_801F36E8
+    - renderTrailWindow
   - - 2936
     - c
     - renderFadingTrailRange
@@ -66,7 +66,7 @@ segments:
     - func_801F3898
   - - 3912
     - asm
-    - func_801F3B48
+    - submitGrayTile
   - - 4036
     - asm
     - func_801F3BC4
@@ -218,7 +218,7 @@ segments:
     - '@source: src/bof3/world/area07714DispatchTables.c'
   - - 10828
     - asm
-    - func_801F564C
+    - selectFlag7Substep
   - - 10948
     - c
     - incrementStepSharedSet
@@ -265,31 +265,31 @@ segments:
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F6B28 and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 12076
     - c
-    - publishFirstKind4Mode
-    - '@source: src/bof3/world/publishFirstKind4Mode.c'
+    - seedSlot0Kind4Record
+    - '@source: src/bof3/world/seedSlot0Kind4Record.c'
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F6B30 and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 12204
     - c
-    - func_801F5BAC
-    - '@source: src/bof3/world/func_801F5BAC.c'
-    - '@behavior: calls external helper func_801665A0 with (1, 71, 1, 0), discarding its declared u8 result. Callee purpose and argument roles remain unverified in this payload; the wrapper retains its raw name.'
+    - decrementCategoryEntry
+    - '@source: src/bof3/world/decrementCategoryEntry.c'
+    - '@behavior: Calls func_801665A0(1, 71, 1, 0) to subtract one from the count for entry 71 in category 1. The callee scans up to 128 IDs, clears the ID if its count reaches zero and leaves the lists unchanged if the entry is absent or its count is insufficient. This wrapper ignores the result, takes no arguments and returns nothing.'
   - - 12248
     - c
     - stateSharedFlagBit4
   - - 12288
     - c
-    - publishFirstKind2Mode
-    - '@source: src/bof3/world/publishFirstKind2Mode.c'
+    - seedSlot0Kind2Record
+    - '@source: src/bof3/world/seedSlot0Kind2Record.c'
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 2 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F6B38 and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 12416
     - c
-    - publishSecondKind3Party
-    - '@source: src/bof3/world/publishSecondKind3Party.c'
+    - seedSlot1Kind3Record
+    - '@source: src/bof3/world/seedSlot1Kind3Record2.c'
     - '@behavior: publishes the second shared work base D_80145FD0 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F6B40 (indexed by the second shared party-id byte D_80144F5B) and halfwords +0x2E/+0x30 from 0x80145FFE/0x80146000, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 12544
     - c
-    - publishThirdKind3Party2
-    - '@source: src/bof3/world/publishThirdKind3Party2.c'
+    - seedSlot2Kind3Record
+    - '@source: src/bof3/world/seedSlot2Kind3Record4.c'
     - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F6B48 (indexed by the third shared party-id byte D_80144F5C) and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 12672
     - c
@@ -305,13 +305,13 @@ segments:
     - stateClearCounter
   - - 12804
     - c
-    - publishSecondKind4Party
-    - '@source: src/bof3/world/publishSecondKind4Party.c'
+    - seedSlot1Kind4Record
+    - '@source: src/bof3/world/seedSlot1Kind4Record2.c'
     - '@behavior: publishes the second shared work base D_80145FD0 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-id-indexed byte of the mode table at 0x801F62EC and halfwords +0x2E/+0x30 from 0x80145FFE/0x80146000, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 12932
     - c
-    - publishThirdKind4Party
-    - '@source: src/bof3/world/publishThirdKind4Party.c'
+    - seedSlot2Kind4Record
+    - '@source: src/bof3/world/seedSlot2Kind4Record3.c'
     - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the third party-id-indexed byte of the mode table at 0x801F62EC and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 13060
     - c
@@ -320,13 +320,13 @@ segments:
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the first party-id-indexed byte of the mode table at 0x801F62EC and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 13188
     - c
-    - publishFirstKind1Party
-    - '@source: src/bof3/world/publishFirstKind1Party.c'
+    - seedSlot0Kind1Record
+    - '@source: src/bof3/world/seedSlot0Kind1Record2.c'
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 1 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the first party-id-indexed byte of the mode table at 0x801F6B50 and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 13316
     - c
-    - publishFirstKind3Party
-    - '@source: src/bof3/world/publishFirstKind3Party.c'
+    - seedSlot0Kind3Record
+    - '@source: src/bof3/world/seedSlot0Kind3Record.c'
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the first party-id-indexed byte of the mode table at 0x801F6B58 and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 13444
     - c
@@ -349,7 +349,7 @@ segments:
     - '@behavior: reads the shared object index from func_8019601C, masks it to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 active (byte +0 = 1) and stores the caller-supplied value in record byte +5.'
   - - 13904
     - textbin
-    - D_801F6250
+    - workStepHandlers
   - - 14280
     - textbin
     - D_801F63C8

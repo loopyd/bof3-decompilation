@@ -23,5 +23,5 @@ queryClearRow2 = 0x801CF544;
 queryClearRow3 = 0x801CF554;
 callWorkTablef62 = 0x801CF564;
 callWorkTablef638 = 0x801CF5A8;
-func_801CF5EC = 0x801CF5EC;
-func_801CF62C = 0x801CF62C;
+workStateHandlers = 0x801CF5EC;
+routeSlotHandlers = 0x801CF62C;

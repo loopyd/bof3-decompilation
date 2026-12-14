@@ -5,7 +5,7 @@
  * opening halfword/level accesses share one load, as a local pointer.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Pointer cell of the shared record whose halfword at 0x0A this step consumes.
  * @source 0x80148210 @kind unknown
  */
@@ -37,15 +37,15 @@ void decrementScratchLevelTriple(
     void) {
   u8* record;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   *(u16*)(record + 0x3e) += 8;
   if (*(s8*)(record + 0x5d) != -0x80) {
     *(s8*)(record + 0x5d) = *(s8*)(record + 0x5d) - 4;
-    D_1F800044[0x5e] -= 4;
-    D_1F800044[0x5f] -= 4;
+    scratchpadWorkPointer[0x5e] -= 4;
+    scratchpadWorkPointer[0x5f] -= 4;
     D_80148210[5] -= 2;
   } else {
     record[0] |= 0x40;
-    D_1F800044[4] = 0;
+    scratchpadWorkPointer[4] = 0;
   }
 }

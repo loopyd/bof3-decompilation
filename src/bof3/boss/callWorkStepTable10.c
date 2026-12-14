@@ -1,15 +1,12 @@
 #include "bof3/emi/dispatchers.h"
 
-/* Interior base of this overlay's pointer run: the words from 0x800C19BC
- * through 0x800C19F4 sit inside the 0x800C19A8 asm row this payload keeps for
- * its last code span, and the reviewed Splat layout places that row whole, so
- * only the entry base this dispatcher indexes is named here. From 0x800C19BC
- * its own table holds twelve code pointers: 0x800C1848, 0x801E52E8,
+/* The handler table at 0x800C19BC begins 0x14 bytes into resourceStepData.
+ * Its twelve code pointers are 0x800C1848, 0x801E52E8,
  * 0x801E35D8, 0x801E3638, 0x801E3980, 0x801E3A00, 0x801E3B68, 0x801E4AE8,
  * 0x801E4D8C, 0x801E4F64, 0x801E52E8 and 0x801E5288. The first entry is the
- * function at 0x800C1848, this overlay's next code span; the remaining eleven
+ * function at 0x800C1848, this overlay's next code span. The remaining eleven
  * are outside the payload. The three words from 0x800C19EC belong to the
- * byte-indexed dispatcher at 0x800C18A0, not to this table. */
+ * byte-indexed dispatcher at 0x800C18A0. */
 extern void (*D_800C19BC[])(void); /* @source 0x800C19BC @kind data */
 
 /* @source 0x800C1804

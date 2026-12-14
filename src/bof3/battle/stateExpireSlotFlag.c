@@ -23,6 +23,6 @@ void stateExpireSlotFlag(void) {
     } else {
       D_801EB630[selection - 3u].unk_100 &= ~0x80u;
     }
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

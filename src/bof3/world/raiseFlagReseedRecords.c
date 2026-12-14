@@ -19,11 +19,11 @@ extern u16 D_80146258;
  * symbol twice.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x8011765C
  * @behavior Step handler 4 of the thirteen in-image pointers the Splat textbin
- * row D_8011818C places: word 4 at 0x8011819C, the base
+ * row workStepHandlers places: word 4 at 0x8011819C, the base
  * callRunRecordPass indexes
  * from the work object's byte at offset 1. It raises bit 0x40 of the shared
  * world/mode flag halfword 0x80146258, runs the work-table seed func_801172D0,
@@ -48,8 +48,8 @@ void raiseFlagReseedRecords(
 
   D_80146258 |= 0x40;
   func_801172D0();
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[9] = 0xB4;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[1] = work[1] + 1;
 }

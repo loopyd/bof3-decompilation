@@ -26,32 +26,32 @@ void stepMotionScriptMarker(void) {
   u8*  motionWork;
   u8*  stepWork;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[9] == 0) {
     stepIndex = work[10];
     if (D_801E207C[stepIndex].unk_00 == -1) {
       work[10] = D_801E207C[stepIndex].count_01;
     }
-    func_8014D8D4(((Area030StepRecordBytes*)D_801E207C)[D_1F800044[10]].unk_00 &
+    func_8014D8D4(((Area030StepRecordBytes*)D_801E207C)[scratchpadWorkPointer[10]].unk_00 &
                   0x7F);
-    stepWork = D_1F800044;
+    stepWork = scratchpadWorkPointer;
     stepWork[9] = D_801E207C[stepWork[10]].count_01;
-    stepWork = D_1F800044;
+    stepWork = scratchpadWorkPointer;
     stepWork[10] = stepWork[10] + 1;
   } else {
     work[9] = work[9] - 1;
-    if ((D_801E207C[D_1F800044[10] - 1].unk_00 & 0x80) == 0) {
+    if ((D_801E207C[scratchpadWorkPointer[10] - 1].unk_00 & 0x80) == 0) {
       func_8014D978();
     }
   }
 
-  motionWork = D_1F800044;
+  motionWork = scratchpadWorkPointer;
   *(s32*)(motionWork + 0x0C) =
       *(s32*)(motionWork + 0x0C) + D_801E207C[motionWork[10] - 1].unk_02;
   *(s32*)(motionWork + 0x10) =
       *(s32*)(motionWork + 0x10) + D_801E207C[motionWork[10] - 1].unk_03;
   motionWork[6] = motionWork[6] - (u8)D_801E207C[motionWork[10] - 1].unk_02;
-  if (D_801E207C[D_1F800044[10] - 1].unk_03 < 0) {
+  if (D_801E207C[scratchpadWorkPointer[10] - 1].unk_03 < 0) {
     mathMarkerPositionsRow(0);
   } else {
     mathMarkerPositionsRow(1);

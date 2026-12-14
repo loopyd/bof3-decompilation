@@ -8,7 +8,7 @@
  * @residual none
  */
 void resetShopStateGate(void) {
-  if (D_80143C40 == 0) {
+  if (frontModeGate == 0) {
     phaseTimer = 0;
     D_80148650 = 1;
     D_80148651 = 0;

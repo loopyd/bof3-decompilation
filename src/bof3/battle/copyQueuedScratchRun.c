@@ -42,9 +42,9 @@ void copyQueuedScratchRun(void) {
   FIELD_REF(u32, position_scratch, 0x3c) = FIELD_REF(volatile u32, position, 0x3c);
   func_8014D290();
   if ((D_801EB4E0->flags_00 & 1) == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
   if (D_801462E0 != 1) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

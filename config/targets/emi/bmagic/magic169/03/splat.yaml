@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 56
     - asm
-    - func_801EEC38
+    - dispatchWorkState
   - - 396
     - c
     - stateResetRecordPool
@@ -85,14 +85,14 @@ segments:
     - func_801EF688
   - - 3024
     - asm
-    - func_801EF7D0
+    - decrementLinkedCounter
   - - 3168
     - c
     - callStateTable0420
     - '@source: src/bof3/bmagic/magic16903DispatchTables.c'
   - - 3236
     - asm
-    - dispatchWorkByte2Handler
+    - dispatchDiscRing
   - - 3608
     - asm
     - func_801EFA18
@@ -103,7 +103,7 @@ segments:
     - '@behavior: Advances a staged rotation: adds two to work word 0x0C, publishes (work byte 0xB and 15) shifted left eight to scratchpad halfword 4, accumulates two 0x801782FC/0x801783C8 samples times work word 0x0C onto shared record words 0x34 and 0x38 into work words 0x34 and 0x38, subtracts work word 0x20 from word 0x14 and accumulates the remainder into word 0x3C when word 0x14 is larger, then adds two to work byte 9 and advances work byte 2 when byte 9 reaches 16.'
   - - 4340
     - asm
-    - func_801EFCF4
+    - incrementDecayAccumulateParity
   - - 4668
     - c
     - renderTintedDiscFan
@@ -123,5 +123,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead14.c'
   - - 6172
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 15780

@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
 D_801463C0 = 0x801463C0;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC34;
 setupActionSlotsBands = 0x801EEC94;
 stateIncrementHandlerIndex = 0x801EEEA8;

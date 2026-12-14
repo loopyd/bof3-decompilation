@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map binds the address through the row
@@ -32,5 +32,5 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void decrementGlobalStateFlush(void) {
   D_801EB4E0[0xB]--;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

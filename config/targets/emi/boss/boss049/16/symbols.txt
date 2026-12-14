@@ -16,6 +16,6 @@ stateFlagModeSwitch = 0x800C1A34;
 noopHandler7 = 0x800C1A80;
 publishLateHooks = 0x800C1A88;
 noopStub2 = 0x800C1AC0;
-func_800C1AC8 = 0x800C1AC8;
+initModeFlagBit = 0x800C1AC8;
 noopHandler8 = 0x800C1B14;
 tableStateDispatchRow = 0x800C1B1C;

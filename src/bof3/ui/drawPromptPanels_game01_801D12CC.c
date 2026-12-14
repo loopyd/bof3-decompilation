@@ -33,7 +33,7 @@ void drawPromptPanels(u8 selected, u8 alpha) {
   primitive = drawGlyph(172, 212, 9, 2, selected);
   setGlyphAlpha(primitive, alpha);
 
-  if ((GAME_FRONT_POPUP_WORD & GAME_FRONT_POPUP_PENDING_MASK) ==
+  if ((GAME_FRONT_POPUP_STATE & GAME_FRONT_POPUP_PENDING_MASK) ==
       GAME_FRONT_POPUP_PENDING_OPEN) {
     primitive = drawGlyph(48, 184, 7, 2, 0);
     pulse_counter = D_80143C2A + 1u;

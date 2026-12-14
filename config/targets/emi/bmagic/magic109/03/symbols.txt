@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-dispatchWorkByte1Stamp = 0x801EEC14;
+dispatchWorkStep = 0x801EEC14;
 stateModeQuadAdvance = 0x801EEC80;
 workSeedCountdownDraw = 0x801EEEAC;
 stateCountdownSwingRamp = 0x801EEF30;

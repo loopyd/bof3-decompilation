@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchLocalHandlers = 0x801EEC04;
 queueActionPointerTriplet = 0x801EEC5C;
 forwardBattleRaiseIs = 0x801EED1C;
@@ -15,4 +15,4 @@ projectAxisPhaseTransform = 0x801EF180;
 renderTintedLineSweep = 0x801EF2D4;
 projectQuarterPhaseTransform = 0x801EF5C0;
 renderTintedGouraudQuads = 0x801EF6C0;
-workByte1HandlerTable = 0x801EFC9C;
+workStepHandlers = 0x801EFC9C;

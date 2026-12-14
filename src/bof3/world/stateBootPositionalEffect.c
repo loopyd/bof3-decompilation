@@ -17,15 +17,15 @@ void stateBootPositionalEffect(void) {
   u8* cursor;
   u8* work;
 
-  D_80146884[0x93] = func_8019651C(D_1F800044, 0, 0, 0, 1);
-  D_1F800044[0] |= 0x20;
-  D_1F800044[0] &= 0xbf;
-  D_1F800044[0x5c] = 1;
-  record = D_1F800044;
+  D_80146884[0x93] = func_8019651C(scratchpadWorkPointer, 0, 0, 0, 1);
+  scratchpadWorkPointer[0] |= 0x20;
+  scratchpadWorkPointer[0] &= 0xbf;
+  scratchpadWorkPointer[0x5c] = 1;
+  record = scratchpadWorkPointer;
   *(s8*)(record + 0x5f) = -0x80;
   *(s8*)(record + 0x5e) = -0x80;
   *(s8*)(record + 0x5d) = -0x80;
-  cursor = D_1F800044;
+  cursor = scratchpadWorkPointer;
   *(s32*)(cursor + 0x0c) = 0x2000;
   cursor[4] = 1;
   work = D_80146884;

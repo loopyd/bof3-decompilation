@@ -15,7 +15,7 @@ void stateScrollActiveRecords(void) {
     for (recordIndex = 0; recordIndex < 0x1E; recordIndex++) {
         if (D_80146888[recordIndex].flags_00 != 0) {
             record = &D_80146888[recordIndex];
-            D_1F800044 = (u8 *)record;
+            scratchpadWorkPointer = (u8 *)record;
             stateComputeScrollStep();
         }
     }

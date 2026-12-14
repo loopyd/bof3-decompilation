@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 16
     - asm
-    - func_801EEC10
+    - dispatchWorkState
   - - 280
     - asm
     - func_801EED18
@@ -46,7 +46,7 @@ segments:
     - '@source: src/bof3/bmagic/magic22003DispatchTables.c'
   - - 956
     - asm
-    - func_801EEFBC
+    - dispatchSubstepSwapBase
   - - 1144
     - asm
     - func_801EF078
@@ -74,7 +74,7 @@ segments:
     - '@behavior: Reads the shared battle work pointer at 0x801EB4E0 and, only when that work record byte at offset 0xB is below three (unsigned bound), reads the scratchpad work-object pointer cell at 0x1F800044 once and increments its byte at offset 0x2 by one.'
   - - 3276
     - asm
-    - func_801EF8CC
+    - decayAndTest
   - - 3384
     - asm
     - renderProjectRecord
@@ -125,5 +125,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead18.c'
   - - 6876
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 14608

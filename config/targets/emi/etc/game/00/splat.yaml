@@ -306,7 +306,7 @@ segments:
     - c
     - callPanelStateHandler
     - '@source: src/bof3/ui/callPanelStateHandler.c'
-    - '@behavior: calls the panel state handler D_801C7C00[D_80148648->state] with no arguments, then runs the panel task update func_801999F8 over the same task root.'
+    - '@behavior: calls the panel state handler D_801C7C00[gamePanelRoot->state] with no arguments, then runs the panel task update func_801999F8 over the same task root.'
   - - 15864
     - c
     - retreatPanelXNeg170
@@ -325,7 +325,7 @@ segments:
     - c
     - callPanelStateHandler2
     - '@source: src/bof3/ui/callPanelStateHandler2.c'
-    - '@behavior: panel state dispatcher: calls the handler selected by the panel task root state byte (D_801C7C0C[D_80148648->state]) with no arguments (framed jalr), then runs the panel task update func_801D7AD0 over the same task root.'
+    - '@behavior: panel state dispatcher: calls the handler selected by the panel task root state byte (D_801C7C0C[gamePanelRoot->state]) with no arguments (framed jalr), then runs the panel task update func_801D7AD0 over the same task root.'
   - - 16124
     - c
     - advancePanelXClamp
@@ -415,8 +415,8 @@ segments:
     - '@behavior: calls handler 4 of the eleven 0x1C-byte world-slot records at 0x801C7F5C for the world-slot index queryCurrentWorldIndex returns for the current world state ID.'
   - - 19384
     - c
-    - callByte1Table090
-    - '@source: src/bof3/ui/callByte1Table090.c'
+    - dispatchWorkKind
+    - '@source: src/bof3/ui/dispatchWorkKind.c'
     - '@behavior: Dispatches the handler table (0x801C8090) indexed by the work-area byte (work+0x01) through a tail-style jalr call.'
   - - 19452
     - asm
@@ -442,7 +442,7 @@ segments:
     - '@behavior: clears work-area status bytes then clears work flags'
   - - 20484
     - c
-    - callByte1Table0bc
+    - dispatchCoordinateDeltas
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C80BC) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 20552
@@ -452,8 +452,8 @@ segments:
     - '@behavior: dispatches the work-area handler selected by field 0x06, then applies signed coordinate deltas to the halfwords at offsets 0x2E/0x30.'
   - - 20660
     - c
-    - callByte1Table0e0
-    - '@source: src/bof3/ui/callByte1Table0e0.c'
+    - dispatchPanelAccumulation
+    - '@source: src/bof3/ui/dispatchPanelAccumulation.c'
     - '@behavior: Dispatch the handler selected by work byte 1, then set state 2.'
   - - 20740
     - asm
@@ -478,8 +478,8 @@ segments:
     - func_8019ABB0
   - - 21556
     - c
-    - callByte1Table0ec
-    - '@source: src/bof3/ui/callByte1Table0ec.c'
+    - dispatchWorkShadow
+    - '@source: src/bof3/ui/dispatchWorkShadow.c'
     - '@behavior: Dispatches the handler table (0x801C80EC) indexed by the work-area byte (work+0x01), then sets the shared state byte to 2.'
   - - 21636
     - asm
@@ -513,7 +513,7 @@ segments:
     - '@behavior: calls the shared work-area reset helper.'
   - - 22796
     - c
-    - callByte1Table120
+    - dispatchWorkReset
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C8120) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 22864
@@ -527,7 +527,7 @@ segments:
     - func_8019B284
   - - 23396
     - c
-    - callByte1Table12c
+    - dispatchWorkStage
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C812C) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 23464
@@ -580,7 +580,7 @@ segments:
     - func_8019C4F0
   - - 28192
     - c
-    - callByte1Table144
+    - dispatchWorkFlags
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C8144) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 28260
@@ -602,7 +602,7 @@ segments:
     - func_8019CAB4
   - - 29588
     - c
-    - callByte1Table154
+    - dispatchWorkStage2
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C8154) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 29656
@@ -649,7 +649,7 @@ segments:
     - func_8019DC6C
   - - 34252
     - c
-    - callByte1Table164
+    - dispatchActionBranches
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C8164) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 34320
@@ -730,7 +730,7 @@ segments:
     - '@behavior: calls the shared work-area reset helper.'
   - - 37620
     - c
-    - callByte1Table1c0
+    - dispatchRouteSetup
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C81C0) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 37688
@@ -754,7 +754,7 @@ segments:
     - func_8019EEE4
   - - 39628
     - c
-    - callByte1Table1cc
+    - dispatchMovementSetup
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C81CC) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 39696
@@ -787,7 +787,7 @@ segments:
     - func_8019F840
   - - 41356
     - c
-    - dispatchWorkByte1Handler
+    - dispatchWorkStage3
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801C81DC) indexed by the work-area byte (work+0x01) through a framed jalr call.'
   - - 41424
@@ -798,8 +798,8 @@ segments:
   - - 41512
     - c
     - func_8019FA28
-    - '@source: src/bof3/ui/func_8019FA28.c'
-    - '@behavior: copies the active front selection/context into the shared cells D_80143F10 (seed), D_80143F14/D_80143F18 (the two 16.16 context words) and D_80143F1C (kind), refreshes the pending request kind for that seed through refreshPendingRequestKind, resolves the request through func_801A0380 with the context words taken as whole units and the stored seed, then sets the front-end phase byte D_80143BB0 to 5.'
+    - '@source: src/bof3/ui/resolveFrontSelection.c'
+    - '@behavior: copies the active front selection/context into the shared cells D_80143F10 (seed), D_80143F14/D_80143F18 (the two 16.16 context words) and D_80143F1C (kind), refreshes the pending request kind for that seed through refreshPendingRequestKind, resolves the request through selectFlaggedRowValue with the context words taken as whole units and the stored seed, then sets the front-end phase byte D_80143BB0 to 5.'
   - - 41632
     - asm
     - func_8019FAA0
@@ -823,7 +823,7 @@ segments:
     - '@behavior: returns byte 5 of the eight-byte bounding-box record that contains the point (x, y) in the box list of the pending world id D_80143F00, i.e. the byte behind the findIndexedBoundsRecord pointer for that point.'
   - - 43904
     - asm
-    - func_801A0380
+    - selectFlaggedRowValue
   - - 44176
     - c
     - findIndexedBoundsRecord
@@ -869,7 +869,7 @@ segments:
   - - 49752
     - c
     - projectedPositionWithinRange
-    - '@source: src/bof3/ui/projectedPositionWithinRange_game00_801A1A58.c'
+    - '@source: src/bof3/ui/projectedPositionWithinRange.c'
     - '@behavior: projects the work record 16.16 coordinates along the movement offset pair selected by its route index and reports whether the projected position lies inside the record axis ranges: 0 when the X range at 0x8C is smaller than the absolute X delta, otherwise whether the Y range at 0x8E is not smaller than the absolute Y delta.'
   - - 49892
     - c
@@ -881,6 +881,15 @@ segments:
     - projectRoutePosition
     - '@source: src/bof3/ui/projectRoutePosition.c'
     - '@behavior: projects the supplied coordinates along the active scratch route, dispatches by movement speed, and returns the low byte of the result.'
+  - - 50268
+    - asm
+    - probeIncreasedSpeedRoute
+  - - 50904
+    - asm
+    - probeBaseSpeedRoute
+  - - 51448
+    - asm
+    - testRouteTileClass
   - - 72496
     - c
     - spawnEntityFromRecord
@@ -987,7 +996,7 @@ segments:
   - - 79028
     - c
     - dispatchWorldIdHandler
-    - '@source: src/bof3/ui/dispatchWorldIdHandler_game00_801A8CB4.c'
+    - '@source: src/bof3/ui/dispatchWorldIdHandler.c'
     - '@behavior: searches the 28 world-handler entries at worldIdHandlerTable (byte key at +0, handler pointer at +4, 8-byte stride) for the entry whose key equals the pending world id D_80143F00 and calls the matching handler with the low halfwords of the two arguments, returning its signed byte result; returns 0 when no entry matches.'
   - - 79160
     - asm
@@ -1121,8 +1130,8 @@ segments:
     - '@behavior: clears bit 0 of the byte at offset 0x74 in the current work area.'
   - - 97388
     - c
-    - dispatchModeTableFive
-    - '@source: src/bof3/ui/dispatchModeTableFive.c'
+    - dispatchSharedCallbackSteps
+    - '@source: src/bof3/ui/dispatchSharedCallbackSteps.c'
     - '@behavior: Dispatches through a five-entry handler table using work field 04.'
   - - 97500
     - asm
@@ -1134,8 +1143,8 @@ segments:
     - '@behavior: clears bit 0 of the byte at offset 0x74 in the current work area.'
   - - 97980
     - c
-    - dispatchModeTableSix
-    - '@source: src/bof3/ui/dispatchModeTableSix.c'
+    - dispatchCallback5Steps
+    - '@source: src/bof3/ui/dispatchCallback5Steps.c'
     - '@behavior: Dispatches the handler selected by the work area''s field_04.'
   - - 98100
     - asm
@@ -1165,6 +1174,15 @@ segments:
     - applyLevelGrowth
     - '@source: src/bof3/ui/applyLevelGrowth.c'
     - '@behavior: applies each newly reached level''s packed growth row to the mutable character record, clamps the six base stats to 0..999, registers both ability bytes, then recalculates the character.'
+  - - 100884
+    - asm
+    - queueHorizontalLine
+  - - 101040
+    - asm
+    - queueYellowRectangle
+  - - 101360
+    - asm
+    - drawFramedTexturedPanel
   - - 105072
     - c
     - getSpriteRectEntry
@@ -1180,6 +1198,9 @@ segments:
     - drawSpriteRecordTable
     - '@source: src/bof3/ui/drawSpriteRecordTable.c'
     - '@behavior: iterates a packed sprite-record table (3 bytes per entry: x-offset, y-offset, sprite_id, terminated by sprite_id == 0xff), applies signed offsets shifted by 3 to the base coordinates, and draws each sprite via drawSprite.'
+  - - 105620
+    - asm
+    - checkCategoryEligibility
   - - 105904
     - c
     - checkAbilitySelectable
@@ -1228,7 +1249,7 @@ segments:
     - func_801B31F0
   - - 121440
     - c
-    - dispatchWorkByte2Handler1
+    - dispatchSelectionStages
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD130) indexed by the work-area byte (work+0x02) through a framed jalr call.'
   - - 121508
@@ -1238,7 +1259,7 @@ segments:
     - '@behavior: runs the shared work-area select service selectWorkSequence, then publishes state 2 into the work-area flags byte at offset 0x02.'
   - - 121552
     - c
-    - dispatchWorkByte3Handler1
+    - dispatchTurnAndCue
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD140) indexed by the work-area byte (work+0x03) through a framed jalr call.'
   - - 121620
@@ -1269,7 +1290,7 @@ segments:
     - func_801B3488
   - - 122176
     - c
-    - dispatchWorkByte3Handler2
+    - dispatchPaletteArrival
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD154) indexed by the work-area byte (work+0x03) through a framed jalr call.'
   - - 122244
@@ -1421,7 +1442,7 @@ segments:
     - func_801B690C
   - - 135616
     - c
-    - dispatchWorkByte2Handler2
+    - dispatchTintSequence
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD2B0) indexed by the work-area byte (work+0x02) through a framed jalr call.'
   - - 135684
@@ -1456,7 +1477,7 @@ segments:
     - func_801B70D4
   - - 137836
     - c
-    - dispatchWorkByte3Handler3
+    - dispatchTintReset
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD2EC) indexed by the work-area byte (work+0x03) through a framed jalr call.'
   - - 137904
@@ -1469,7 +1490,7 @@ segments:
     - func_801B7344
   - - 138160
     - c
-    - dispatchWorkByte3Handler4
+    - dispatchSequenceFactor
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD2F4) indexed by the work-area byte (work+0x03) through a framed jalr call.'
   - - 138228
@@ -1494,12 +1515,12 @@ segments:
     - func_801B781C
   - - 139444
     - c
-    - dispatchStateThreeHandler
-    - '@source: src/bof3/ui/dispatchStateThreeHandler.c'
+    - dispatchObjectState3Steps
+    - '@source: src/bof3/ui/dispatchObjectState3Steps.c'
     - '@behavior: Sets the active object''s state and dispatches a work-area handler.'
   - - 139532
     - c
-    - dispatchWorkByte4Handler
+    - dispatchSelectionFade
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD310) indexed by the work-area byte (work+0x04) through a framed jalr call.'
   - - 139600
@@ -1518,8 +1539,8 @@ segments:
     - func_801B7B54
   - - 140304
     - c
-    - advanceFirstGateIndex
-    - '@source: src/bof3/ui/advanceFirstGateIndex.c'
+    - advanceWorkOnReadiness
+    - '@source: src/bof3/ui/advanceWorkOnReadiness.c'
     - '@behavior: runs the shared work-area readiness service func_801C520C and, when it reports success, advances the work-state handler index byte at g_game_work + 0x04 by one.'
   - - 140376
     - c
@@ -1531,7 +1552,7 @@ segments:
     - func_801B7CA0
   - - 140544
     - c
-    - dispatchWorkByte4Handler2
+    - dispatchCountdownRamp
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD330) indexed by the work-area byte (work+0x04) through a framed jalr call.'
   - - 140612
@@ -1578,8 +1599,8 @@ segments:
     - '@behavior: runs the shared tint-fade step func_801C27E0 with the +8 ramp delta and, when it reports the fade complete, advances the work-area handler index byte at 0x04 (the index byte of the D_801CD310 / D_801CD330 dispatch tables) by one.'
   - - 141876
     - c
-    - publishStateByteTwo
-    - '@source: src/bof3/ui/publishStateByteTwo.c'
+    - publishModeAndDispatch
+    - '@source: src/bof3/ui/publishModeAndDispatch.c'
     - '@behavior: set state byte and dispatch the current work handler'
   - - 141964
     - asm
@@ -1623,8 +1644,8 @@ segments:
     - func_801B8D18
   - - 145480
     - c
-    - publishStateByteSix
-    - '@source: src/bof3/ui/publishStateByteSix.c'
+    - publishModeAndDispatch2
+    - '@source: src/bof3/ui/publishModeAndDispatch2.c'
     - '@behavior: Set the active work mode and dispatch the handler selected by the current game-work state.'
   - - 145568
     - asm
@@ -1634,7 +1655,7 @@ segments:
     - func_801B9100
   - - 145868
     - c
-    - dispatchWorkByte3Handler5
+    - dispatchMotionClear
     - '@source: src/bof3/ui/workDispatchGame00.c'
     - '@behavior: Dispatches the handler table (0x801CD37C) indexed by the work-area byte (work+0x03) through a framed jalr call.'
   - - 145936
@@ -1731,7 +1752,7 @@ segments:
   - - 165396
     - c
     - func_801BDE14
-    - '@source: src/bof3/ui/func_801BDE14.c'
+    - '@source: src/bof3/ui/findProjectedWorkSlot.c'
     - '@behavior: finds the first active work record, other than the current scratchpad record, whose flags byte is non-zero, whose byte 0x07 has bit 0x80 clear and whose coordinate/range test passes, and returns its signed slot index; returns -1 when no record qualifies.'
   - - 165640
     - asm
@@ -1821,7 +1842,7 @@ segments:
     - func_801C0CDC
   - - 177460
     - c
-    - submitWorkRequestFour
+    - submitMode4Request
   - - 177492
     - asm
     - func_801C0D54
@@ -1892,6 +1913,7 @@ segments:
   - - 183504
     - c
     - func_801C24D0
+    - '@source: src/bof3/ui/gateEntityViewScale.c'
   - - 183608
     - asm
     - func_801C2538

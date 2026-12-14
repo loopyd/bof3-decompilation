@@ -27,7 +27,7 @@ extern u8* D_80148210;
  * through eight values.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Three-entry table of pointers at the end of this payload, one per pair table.
  * Every pointed-to table holds eight two-byte records, the shape the resident
@@ -93,7 +93,7 @@ void cycleWorkStepDown(
   u16 offset;
 
   work = D_80148210;
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   states = *(u32**)((u8*)D_8017F974[D_80143F00] + 0x10);
   entry = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
@@ -101,7 +101,7 @@ void cycleWorkStepDown(
     scratch[8] = (scratch[8] - 1) & 7;
     cursor = entry + *(u16*)(D_80148210 + 0xA);
     audioPlayPairRecord(
-        D_801F6748[cursor[3]], D_1F800044[8]);
+        D_801F6748[cursor[3]], scratchpadWorkPointer[8]);
     *(u16*)(D_80148210 + 0xA) -= 2;
   } else {
     *(u16*)(work + 0xA) = offset + 2;

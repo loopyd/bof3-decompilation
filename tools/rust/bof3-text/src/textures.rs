@@ -107,7 +107,7 @@ impl Owner {
             .map_err(|error| invalid(error.to_string()))
     }
 
-    fn classify(&self, bytes: &[u8], original_us: bool) -> Result<Source> {
+    fn classify(&self, bytes: &[u8], digest: &str, original_us: bool) -> Result<Source> {
         let mut child = Command::new(&self.binary)
             .args(["ranges", "--stdin", "--json"])
             .stdin(Stdio::piped())
@@ -137,7 +137,7 @@ impl Owner {
         let source = response
             .source
             .ok_or_else(|| invalid("original source was not qualified"))?;
-        if source.size != bytes.len() || source.sha256 != sha256_hex(bytes) {
+        if source.size != bytes.len() || source.sha256 != digest {
             return Err(invalid("range source does not match the current bytes"));
         }
         validate_ranges(&source.executable_ranges, bytes.len())?;
@@ -165,11 +165,11 @@ impl Owner {
 
 impl ArchiveContext {
     pub fn load(bytes: &[u8], owner: Option<&Owner>) -> Result<Self> {
-        let original_us = crate::original::archive(bytes)?;
+        let (original_us, digest) = crate::original::archive_identity(bytes)?;
         let source = if let Some(owner) = owner
-            && (original_us || sha256_hex(bytes) == crate::original::US_EXECUTABLE_SHA256)
+            && (original_us || digest == crate::original::US_EXECUTABLE_SHA256)
         {
-            Some(owner.classify(bytes, original_us)?)
+            Some(owner.classify(bytes, &digest, original_us)?)
         } else {
             None
         };

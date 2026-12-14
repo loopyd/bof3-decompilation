@@ -109,8 +109,21 @@ def compile_sources(
     return subprocess.CompletedProcess([], int(bool(failures)), "\n".join(failures), "")
 
 
+def compiler_log(result: subprocess.CompletedProcess[str]) -> str:
+    log_text = result.stdout
+    if result.stderr:
+        if log_text:
+            log_text += "\n"
+        log_text += result.stderr
+    return log_text
+
+
 def compile_objects_parallel(
-    root: Path, sources: list[Path], *, jobs: int = 4
+    root: Path,
+    sources: list[Path],
+    *,
+    jobs: int = 4,
+    logs: dict[Path, str] | None = None,
 ) -> dict[Path, str]:
     """Produce several objects through the same guarded driver, concurrently.
 
@@ -124,19 +137,24 @@ def compile_objects_parallel(
     if not unique:
         return {}
 
-    def build(source: Path) -> tuple[Path, str | None]:
+    def build(source: Path) -> tuple[Path, str | None, str]:
         output = root / "build" / source.relative_to(root).with_suffix(".o")
         try:
             result = compile_object(root, source, output)
+        except ProcessCleanupError:
+            raise
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
             # A grouped unit needs its address-scoped route; the batch only warms
             # what one object can carry, so record it and keep the wave moving.
-            return source, str(error)
-        return source, None if result.returncode == 0 else (result.stderr or "failed")
+            return source, str(error), ""
+        failure = None if result.returncode == 0 else (result.stderr or "failed")
+        return source, failure, compiler_log(result) if logs is not None else ""
 
+    failures = {}
     with ThreadPoolExecutor(max_workers=min(jobs, len(unique))) as pool:
-        return {
-            source: error
-            for source, error in pool.map(build, unique)
-            if error is not None
-        }
+        for source, error, log in pool.map(build, unique):
+            if logs is not None:
+                logs[source] = log
+            if error is not None:
+                failures[source] = error
+    return failures

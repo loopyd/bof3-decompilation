@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Pointer cell at 0x801F21F0 in this overlay's trailing data block. It holds
- * the bmagic work record that is being stepped: func_801EEC28 publishes the
+ * the bmagic work record that is being stepped: dispatchWorkState publishes the
  * record there with one store, the dispatcher at 0x801EF724 selects a handler
  * with that record's byte 1, and the spoke drawing step
  * renderRotatedSpokesPublished,

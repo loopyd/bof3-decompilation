@@ -2,8 +2,8 @@
 
 /* @source 0x801D8450
  * @behavior Draws the battle command strip of the command selected by the low
- * byte of arg0: opens the 0x3C0-texture draw mode, emits the D_801EAE50 panel
- * tile row 5 at (x, y + 2) and the two quadrangle caps from D_801EAD30 rows
+ * byte of arg0: opens the 0x3C0-texture draw mode, emits the tileDimensions panel
+ * tile row 5 at (x, y + 2) and the two quadrangle caps from quadCornerOffsets rows
  * 0x0A and 0x0B at (x, y) and (x, y + 0x11), then outlines the rectangle inset
  * to (x + 2, y + 2) through (x + 0x25, y + 0x10) with four semi-transparent
  * sprite prims, drawing the top and left edges from texture page 1 and the

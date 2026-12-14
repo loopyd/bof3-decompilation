@@ -32,7 +32,7 @@ segments:
     - '@behavior: Stores 0xFFFF into the shared status halfword D_801490A8 on every path, and first writes 2 to the shared mode byte D_801448EC when the shared gate byte D_801490C7 is zero.'
   - - 56
     - asm
-    - func_801F2C38
+    - clearSeparatedMapSquares
   - - 208
     - c
     - queueUiCornerBlock
@@ -40,10 +40,10 @@ segments:
     - '@behavior: Queues shared UI elements at (0x11, 0x15), (0x11, 0x16) and (0x12, 0x16), all with size zero, through func_801A4BC0.'
   - - 280
     - asm
-    - func_801F2D18
+    - selectIndexedRequest
   - - 544
     - asm
-    - func_801F2E20
+    - renderProjectScrollScratch
   - - 916
     - c
     - initializeWorkCycle
@@ -51,7 +51,7 @@ segments:
     - '@behavior: State-handler word 0 of the handler run at 0x801F4F64 that the overlay update 0x801F2E20 indexes with work byte 0x01. Stores 0x80 in work byte 0x24, applies main lookup entry 0xF through the shared 0x8014DD3C helper, stores 5 in work byte 0x29, clears work bytes 0x2A and 0x5D..0x5F, and arms work byte 0x01 with 1, re-reading the scratchpad cell 0x1F800044 before every store.'
   - - 1056
     - asm
-    - func_801F3020
+    - selectCellWorkSequence
   - - 1368
     - c
     - stateAdvanceRampExpiry
@@ -69,7 +69,7 @@ segments:
   - - 1844
     - c
     - stateSeedWorkDefaults
-    - '@source: src/bof3/world/area03313_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults.c'
   - - 1872
     - c
     - dispatchModeStep
@@ -77,7 +77,7 @@ segments:
   - - 1940
     - c
     - stateAdvanceScratchClone
-    - '@source: src/bof3/world/area03313_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults.c'
   - - 2004
     - c
     - invokeLocalHandlerPair
@@ -148,7 +148,7 @@ segments:
     - '@source: src/bof3/world/area03313DispatchTables.c'
   - - 5360
     - asm
-    - func_801F40F0
+    - claimRandomFrontRecords
   - - 5676
     - c
     - stateFacingStepResource
@@ -156,14 +156,14 @@ segments:
     - '@behavior: Seeds the facing-selected step pair and shared position, adjusts position halfwords, advances mode byte 0x01 and requests the facing-selected resource.'
   - - 6236
     - asm
-    - func_801F445C
+    - advanceWorkSequenceStep
   - - 6400
     - c
     - dispatchResetStep
     - '@source: src/bof3/world/area03313DispatchTables.c'
   - - 6468
     - asm
-    - func_801F4544
+    - stampMapCellCode
   - - 6772
     - c
     - callSharedRoutinePair

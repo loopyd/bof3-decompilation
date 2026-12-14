@@ -6,11 +6,11 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
 /* @source 0x801469E6 @kind unknown */
-extern u16 D_801469E6;
+extern u16 ringCenterXSeed;
 /* @source 0x801469E8 @kind unknown */
-extern u16 D_801469E8;
+extern u16 ringCenterYSeed;
 /* @source 0x801469EA @kind unknown */
-extern u16 D_801469EA;
+extern u16 ringTickAccumulator;
 
 /* @source 0x801F322C
  * @behavior Overlay step handler: entry 3 of the seven-word handler run based
@@ -42,13 +42,13 @@ void armCountdownClearSeed(
   u16 seed32;
 
   work = workRecordCursor1F800044;
-  seed32 = D_801469EA;
+  seed32 = ringTickAccumulator;
   work[9] = 0x14;
   state = workRecordCursor1F800044;
   *(u16*)(work + 0x32) = seed32;
   *(s32*)(state + 0x0C) = 0;
   *(s32*)(state + 0x10) = 0;
-  *(u16*)(state + 0x2E) = D_801469E6;
-  *(u16*)(state + 0x30) = D_801469E8;
+  *(u16*)(state + 0x2E) = ringCenterXSeed;
+  *(u16*)(state + 0x30) = ringCenterYSeed;
   state[1] += 1;
 }

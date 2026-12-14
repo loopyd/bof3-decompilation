@@ -38,10 +38,10 @@ segments:
     - '@source: src/bof3/world/stateOverlayAdvanceStep.c'
   - - 180
     - asm
-    - func_801F2CB4
+    - resetCounterAdvance
   - - 268
     - asm
-    - func_801F2D0C
+    - advanceTableFlagCue
   - - 476
     - c
     - stateTableCallsReset
@@ -58,13 +58,13 @@ segments:
     - renderSampledTileRing
   - - 3304
     - asm
-    - func_801F38E8
+    - clearRecordFlag
   - - 3392
     - asm
-    - func_801F3940
+    - chooseFlag81Position
   - - 3680
     - asm
-    - func_801F3A60
+    - chooseFlag82Position
   - - 3916
     - asm
     - func_801F3B4C

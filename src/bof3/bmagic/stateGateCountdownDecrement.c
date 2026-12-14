@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 void func_800A9820(u8 slot);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF2E4
  * @behavior Step handler of the battle work object, entry 4 (last) of this
@@ -54,6 +54,6 @@ void stateGateCountdownDecrement(void) {
   if (g_battle_work[0x0B] == 0) {
     func_800A9820(g_battle_work[0x04]);
     D_801EB4E0[0x0B]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

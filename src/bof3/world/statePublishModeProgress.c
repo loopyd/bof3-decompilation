@@ -11,8 +11,8 @@
 void statePublishModeProgress(void) {
   s32 mode;
 
-  mode = D_801490C7;
-  D_801490A8 = D_801F53F0[mode];
+  mode = areaMode;
+  areaStatusCode = D_801F53F0[mode];
   switch (mode) {
   case 0:
     g_ScenarioProgress = 1;

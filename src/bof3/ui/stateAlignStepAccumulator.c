@@ -7,7 +7,7 @@
  * 0x801DA0A7 around its drawing call and then writes the saved bytes back.
  * @source 0x801D2978
  */
-extern void rampWorkBytesDraw(void);
+extern void drawWithRecordRamp(void);
 
 /* The overlay's step accumulator, part of the work block 0x801DA028..0x801DA12D:
  * initializeUiRecords clears it while setting up that
@@ -31,7 +31,7 @@ extern u8 D_801DA04E; /* @source 0x801DA04E @kind data */
  *           back and lowering the byte to zero; a word whose low twelve bits are
  *           already zero is left untouched and raises that byte to one. It then
  *           calls the record ramp and draw step
- *           rampWorkBytesDraw
+ *           drawWithRecordRamp
  *           with no arguments. Its
  *           only in-image reference is the word 0x801D2C84 at 0x801D9728, entry
  *           2 of the step handler run based at 0x801D9720 that the dispatcher at
@@ -55,5 +55,5 @@ void stateAlignStepAccumulator(void)
         D_801DA04E = 1;
     }
 
-    rampWorkBytesDraw();
+    drawWithRecordRamp();
 }

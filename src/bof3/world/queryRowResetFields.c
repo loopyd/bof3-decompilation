@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Two-byte row of the work step row table at 0x801F35C0. The original scales
  * the signed step selector in work halfword +0x36 by two and reads both bytes
@@ -35,10 +35,10 @@ void queryRowResetFields(
   u8* next;
   s32 index;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   index = *(s16*)(work + 0x36);
   *(u8*)(work + 8) = (*(s16*)(work + 0x3A) == 0);
-  next = D_1F800044;
+  next = scratchpadWorkPointer;
   *(u16*)(next + 0x36) = workStepRowTable35[index].field_00;
   *(u16*)(next + 0x3A) = workStepRowTable35[index].field_01;
   *(s16*)(next + 0x3E) = -0x80;

@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC50;
 stateCopyRecordTriplet = 0x801EECB0;
 dispatchWorkHandler = 0x801EED2C;
@@ -14,7 +14,7 @@ callBracketedStageRun = 0x801EF08C;
 stateSeedRandomizedPose = 0x801EF134;
 advanceRandomRetarget = 0x801EF3C4;
 incrementGlobalStateFlush = 0x801EF528;
-func_801EF55C = 0x801EF55C;
+dispatchTimedStage = 0x801EF55C;
 stateStageTableIncrement = 0x801EF5BC;
 callDownStageTimer = 0x801EF620;
 decrementAdvanceBelow = 0x801EF7A0;

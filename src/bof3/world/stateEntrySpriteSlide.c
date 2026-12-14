@@ -21,10 +21,10 @@ void stateEntrySpriteSlide(void) {
   u32 amount;
   u32 mask;
 
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[9]++;
   submitPanelPair(0, 78);
-  entry = D_1F800044;
+  entry = scratchpadWorkPointer;
   index = FIELD_REF(s16, entry, 0x3E);
   amount = D_80144FE4[index];
   if (amount != 0) {
@@ -32,7 +32,7 @@ void stateEntrySpriteSlide(void) {
   } else {
     renderSlidingAmountSummary(255, 0, 0);
   }
-  sprite = D_1F800044;
+  sprite = scratchpadWorkPointer;
   if (sprite[8] == 0) {
     s16 slide_index = FIELD_REF(s16, sprite, 0x3E);
 
@@ -54,7 +54,7 @@ void stateEntrySpriteSlide(void) {
   renderSpriteOptionalIndexed(8, 148, 0xFFFF);
   renderEntryCounterRow();
   WORLD00_AREA030_DRAW_HEADER_AND_STATUS(mode, mask);
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   if (state[9] == 4) {
     FIELD_REF(u16, state, 0x3E) = FIELD_REF(u16, state, 0x3C);
     state[1]++;

@@ -31,14 +31,14 @@ void stateCounterMapHeight(void)
   u8* phase;
   s16 distance;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   D_801E3200 = 0;
   D_801E3204 = 0;
   D_801E3214 = 0;
   work[0x29] = 5;
-  args = D_1F800044;
+  args = scratchpadWorkPointer;
   distance = sampleMapHeight(*(s32*)(args + 0x34), *(s32*)(args + 0x38));
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   level = D_80146250;
   *(s16*)(record + 0x3E) = distance;
   if (level[0x79] == 0) {
@@ -46,6 +46,6 @@ void stateCounterMapHeight(void)
   } else {
     selectActiveWorkSequence(0xB);
   }
-  phase = D_1F800044;
+  phase = scratchpadWorkPointer;
   phase[3] = (u8)(phase[3] + 1u);
 }

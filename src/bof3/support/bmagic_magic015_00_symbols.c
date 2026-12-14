@@ -8,4 +8,5 @@ WEAK_SYMBOL_AT(setupActionSlotGroup, 0x801ef2b4);
 WEAK_SYMBOL_AT(setupActionSlotSeed, 0x801ef6b0);
 WEAK_SYMBOL_AT(dispatchWorkStepsProject, 0x801eff1c);
 WEAK_SYMBOL_AT(dispatchStepDrawFan, 0x801f0334);
-WEAK_SYMBOL_AT(stateByteRangeHit, 0x801f0e54);
+WEAK_SYMBOL_AT(stateRampGateAdvance, 0x801f0e54);
+WEAK_SYMBOL_AT(clearLinkedFlagAdvance, 0x801ef93c);

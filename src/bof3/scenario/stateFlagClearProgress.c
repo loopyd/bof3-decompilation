@@ -41,7 +41,7 @@ void func_8015C088(void);
  * the exact in-target sibling
  * stateClearProgressRequest13
  * (0x801FCBD4) preceded by that flag-bit call. The neighbouring word 1
- * callback func_801FCAA0 differs by guarding the whole body on the shared flag
+ * callback setFlag2Mode differs by guarding the whole body on the shared flag
  * test func_8015B5D4 (0x8015B5D4) and by its own bit index 2 and stored
  * 0x15, and word 3's
  * stateClearProgressRequest12

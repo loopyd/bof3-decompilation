@@ -48,7 +48,7 @@ void func_8015DF18(u16 cue_id);
 
 /* Local step helper at 0x801F3140. The four handlers of the 0x801F4580 run call
  * it with -4, -3, -2 and -1, so step 2 passes -2. */
-void func_801F3140(s16 step_code);
+void seedOffsetPositionRecords(s16 step_code);
 
 /* @source 0x801F3068
  * @behavior Step 2 of this overlay's four-entry handler run based at 0x801F4580,
@@ -61,7 +61,7 @@ void func_801F3140(s16 step_code);
  * that gate fires it then compares the shared coordinate word 0x80147A8C
  * against the shared X channel 0x80149308 widened by a 0x20000 window, stores 3
  * into the flag byte 0x80147AD0 while the coordinate is still below that window,
- * calls the local step helper func_801F3140 with -2 and subtracts 2 from the
+ * calls the local step helper seedOffsetPositionRecords with -2 and subtracts 2 from the
  * +0x0A halfword of the record published through 0x80148210. Takes no arguments
  * and returns nothing; the 0x18-byte frame keeps $ra at +0x10 and the
  * original's four unfilled load delay slots stay nops.
@@ -80,7 +80,7 @@ void func_801F3140(s16 step_code);
  * read before the prologue, the cue-then-advance byte-4 idiom, the -N call into
  * 0x801F3140 and the subtract-2 tail on the record's +0x0A halfword, so its
  * statement order, pointer-cell spelling and record-offset arithmetic are reused
- * here. func_801F2FC4, a row that was still asm, carries the same 0x80147A8C
+ * here. spawnOffsetPairCue, a row that was still asm, carries the same 0x80147A8C
  * against 0x80149308 plus 0x20000 window store and differs only in its own gate
  * (0x8014932C below 0x680), progress value (0xF), cue argument (0) and helper
  * code (-3), so it is shape evidence for that store and not a clone. The store
@@ -107,6 +107,6 @@ void requestWhileCoordBelow(
   if (D_80147A8C < D_80149308 + 0x20000) {
     D_80147AD0 = 3;
   }
-  func_801F3140(-2);
+  seedOffsetPositionRecords(-2);
   D_80148210[5] -= 2;
 }

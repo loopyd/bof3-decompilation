@@ -94,14 +94,14 @@ typedef struct World00Area024ScreenPoint {
 
 /* @source 0x1F800044
  * @kind unknown — scratchpad pointer cell: current overlay work record. */
-extern u8*                             D_1F800044;
+extern u8*                             scratchpadWorkPointer;
 /* @source 0x80147A58
  * @kind unknown — raw fixed-RAM byte; cleared by the entry-3 handler. */
 extern volatile u8  D_80147A58;
 /* @source 0x801490A8
  * @kind unknown — raw fixed-RAM halfword; set to -1 by both state-flag
  * reset callbacks. */
-extern u16          D_801490A8;
+extern u16          areaStatusCode;
 /* @source 0x801F5B00
  * @kind bss — current 0x28-byte work entry cursor; seeded from the work base
  * and walked by the dispatcher. */
@@ -116,7 +116,7 @@ extern VECTOR                           D_801F2C04;
  * dispatcher on each active entry's byte +0x01. */
 extern const World00Area024Handler      stateTable[];
 /* @source 0x801F4200 @kind unknown */
-extern World00Area024Handler            D_801F4200[];
+extern World00Area024Handler            workStepHandlers[];
 /* shared frame counter; owned by the shared map (0x80143E6C) and read as the
  * frame-parity bit by the motion integrator. */
 extern s32                              D_80143E6C;
@@ -178,7 +178,7 @@ void initSpinWorkEntry(void* arg0);
 void initSpinWork(void);
 void drawSpin(void);
 s32  drawSpinLine(u8 arg0);
-s16  func_801F4158(const u16* arg0, const u16* arg1, const u16* arg2);
+s16  projectedEdgeCrossProduct(const u16* arg0, const u16* arg1, const u16* arg2);
 
 #define WORLD00_AREA024_PRIMITIVE_PTR  PSX_REF(volatile u8*, 0x8014598cu)
 #define WORLD00_AREA024_WORK_PTR       PSX_REF(volatile u8*, 0x801f5b00u)

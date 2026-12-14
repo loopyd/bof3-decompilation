@@ -84,16 +84,16 @@ segments:
     - '@behavior: State-byte-2 handler of this overlay: word 1 of the payload handler table 0x801F4368 holds this address, so no jal immediate names it. Every frame it calls the overlay-local routine 0x801F3768 with the full first argument 0x80 and the second argument 0. When bit 0x0E of the main-RAM flag-bank word 0x80144EF8 is clear through the shared flag tester 0x8015B5D4 the body returns after that call and the record stays on this handler; when the tester reports the bit set the body also clears the work-record byte at +9 and increments the dispatch byte at +2, so the byte-2 dispatch run moves to word 2 of the same table, the handler 0x801F36F0, which advances byte +9 toward 0x10 and shrinks the first argument by 8 per step.'
   - - 2800
     - asm
-    - func_801F36F0
+    - advanceWorkCounter
   - - 2920
     - asm
     - renderBandColumns
   - - 3552
     - asm
-    - func_801F39E0
+    - startBase2PartyAction
   - - 3748
     - asm
-    - func_801F3AA4
+    - startBase6PartyAction
   - - 3944
     - c
     - stateCallPartyMatch1
@@ -101,13 +101,13 @@ segments:
     - '@behavior: Handler slot of the overlay front-end party scan: it walks the four candidate party bytes of the local table at 0x801F4A44 and scans the live 0x140-byte work records for a row whose party byte +0x79 equals the candidate, then starts the paired halfword action of the local table at 0x801F4A48 through func_80150224, publishes phase 2 in the shared phase byte D_80143BB0 and returns.'
   - - 4140
     - asm
-    - func_801F3C2C
+    - startBase14PartyAction
   - - 4336
     - asm
-    - func_801F3CF0
+    - startBase20PartyAction
   - - 4532
     - asm
-    - func_801F3DB4
+    - startBase24PartyAction
   - - 4728
     - c
     - stateCallPartyMatch2
@@ -146,7 +146,7 @@ segments:
     - func_801F41F4
   - - 5916
     - textbin
-    - workByte1HandlerTable
+    - workInitHandlers
   - - 6812
     - textbin
     - T_801F469C

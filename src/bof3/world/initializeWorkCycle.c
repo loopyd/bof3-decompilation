@@ -9,12 +9,12 @@
  * @residual none
  */
 void initializeWorkCycle(void) {
-  FIELD_REF(u8, D_1F800044, 0x24u) = 0x80;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x24u) = 0x80;
   applyMainLookupRecord(0x0F);
-  FIELD_REF(u8, D_1F800044, 0x29u) = 5;
-  FIELD_REF(u8, D_1F800044, 0x2Au) = 0;
-  FIELD_REF(u8, D_1F800044, 0x5Du) = 0;
-  FIELD_REF(u8, D_1F800044, 0x5Eu) = 0;
-  FIELD_REF(u8, D_1F800044, 0x5Fu) = 0;
-  FIELD_REF(u8, D_1F800044, 0x01u) = 1;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x29u) = 5;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x2Au) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Du) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Eu) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Fu) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x01u) = 1;
 }

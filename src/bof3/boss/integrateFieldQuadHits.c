@@ -4,7 +4,7 @@
  * per handler and keeps it in a caller-saved register for the whole body, and
  * it does not re-read the cell after any of the stores, so the source takes the
  * cell into one local and reaches every field through it. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype and discard or test its returned byte; this
@@ -43,7 +43,7 @@ void integrateFieldQuadHits(
     void) {
   u8 *work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(u32 *)(work + 0x34) += *(u32 *)(work + 0x0C);
   *(u32 *)(work + 0x38) += *(u32 *)(work + 0x10);
   *(u16 *)(work + 0x3E) += *(u32 *)(work + 0x14);

@@ -13,7 +13,7 @@ sources = [
     "src/bof3/plchar/callWorkTablefd98.c",
     "src/bof3/plchar/callWorkTablefda4.c",
     "src/bof3/plchar/callWorkTablefdac.c",
-    "src/bof3/plchar/callWorkTablefdb8.c",
+    "src/bof3/plchar/dispatchProjectedCue2.c",
     "src/bof3/plchar/clearFreeRowState2.c",
 ]
 support_sources = [
@@ -31,7 +31,7 @@ support_sources = [
     "src/bof3/plchar/selectRouteArrivalStep.c",
     "src/bof3/plchar/checkRecordWorkBounds.c",
     "src/bof3/plchar/checkProjectedWorkRecords.c",
-    "src/bof3/plchar/selectArrival41For3.c",
+    "src/bof3/plchar/stepRouteArrivalSequence.c",
     "src/bof3/support/plp012_00_psyq.c",
     "src/bof3/plchar/checkProjectedMapCode.c",
 ]

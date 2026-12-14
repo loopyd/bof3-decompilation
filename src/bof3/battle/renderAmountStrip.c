@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
-extern s32 D_80144F50;
-extern u8 D_80149118[];
-extern u8 D_801EEC4C[];
-extern u8 D_801F0CD0[];
+extern s32 partyMoney; /* @source 0x80144F50 @kind unknown */
+extern u8 battleTextBuffer[]; /* @source 0x80149118 @kind unknown */
+extern u8 amountFormat[]; /* @source 0x801EEC4C @kind data */
+extern u8 amountUnitGlyph[]; /* @source 0x801F0CD0 @kind data */
 
 extern int sprintf(char* buffer, const char* format, ...);
 
@@ -51,8 +51,8 @@ void renderAmountStrip(void) {
   char* buffer;
 
   func_801D8270(0x6e, 0x28);
-  buffer = (char*)D_80149118;
-  sprintf(buffer, (const char*)D_801EEC4C, D_80144F50);
+  buffer = (char*)battleTextBuffer;
+  sprintf(buffer, (const char*)amountFormat, partyMoney);
   func_8014FF0C(0x7e, 0x2a, 0, buffer);
-  func_8014F800(0xb6, 0x2a, 0, 0xff, (u32)D_801F0CD0);
+  func_8014F800(0xb6, 0x2a, 0, 0xff, (u32)amountUnitGlyph);
 }

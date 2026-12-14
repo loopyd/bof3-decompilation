@@ -5,6 +5,7 @@ from __future__ import annotations
 import errno
 import fcntl
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ from pathlib import Path
 
 from harness.build.inventory import has_current_inventory
 from harness.common.process import ProcessCleanupError
+from harness.common.resources import cpu_capacity
 from harness.domain.cache import collect_manifest_paths
 
 
@@ -29,15 +31,16 @@ def cmake_target_for_directory(source_directory: str) -> str:
 
 def _has_missing_source(root: Path, generated: Path) -> bool:
     """Detect removed repository sources without treating build outputs as inputs."""
-    text = generated.read_text(encoding="utf-8", errors="ignore")
-    sources = {
-        Path(source)
-        for token in text.split()
-        if "/src/" in token
-        for source in re.findall(
-            r"(?:[A-Za-z]:)?[^\s:|]+/src/[^\s:|]+\.(?:c|s|S)", token
-        )
-    }
+    pattern = re.compile(r"(?:[A-Za-z]:)?[^\s:|]+/src/[^\s:|]+\.(?:c|s|S)")
+    with generated.open(encoding="utf-8", errors="ignore") as graph:
+        candidates = {
+            token
+            for line in graph
+            if "/src/" in line
+            for token in line.split()
+            if "/src/" in token and (".c" in token or ".s" in token or ".S" in token)
+        }
+    sources = {Path(name) for token in candidates for name in pattern.findall(token)}
     source_root = root.resolve() / "src"
     return any(
         source.is_relative_to(source_root) and not source.is_file()
@@ -161,16 +164,7 @@ def _reconfigure_in_place(root: Path, build_tree: Path) -> Path:
 
 
 def build(root: Path, target: str = "lifts") -> subprocess.CompletedProcess[str]:
-    build_tree = configure(root)
-    command = ["cmake", "--build", str(build_tree), "--target", target]
-    if not (build_tree / "build.ninja").is_file():
-        command.extend(["--parallel", "1"])
-    return subprocess.run(
-        command,
-        cwd=root,
-        text=True,
-        capture_output=True,
-    )
+    return _build_targets(root, [target], keep_going=False)
 
 
 def batch_build(root: Path, targets: list[str]) -> subprocess.CompletedProcess[str]:
@@ -182,15 +176,22 @@ def batch_build(root: Path, targets: list[str]) -> subprocess.CompletedProcess[s
     """
     if not targets:
         raise ValueError("batch_build requires at least one target")
+    return _build_targets(root, targets, keep_going=True)
+
+
+def _build_targets(
+    root: Path, targets: list[str], *, keep_going: bool
+) -> subprocess.CompletedProcess[str]:
     build_tree = configure(root)
-    command = ["cmake", "--build", str(build_tree), "--target", *targets]
-    if (build_tree / "build.ninja").is_file():
-        command.extend(["--", "-k", "0"])
-    else:
+    command = ["cmake", "--build", str(build_tree)]
+    ninja = (build_tree / "build.ninja").is_file()
+    if not ninja:
         command.extend(["--parallel", "1"])
-    return subprocess.run(
-        command,
-        cwd=root,
-        text=True,
-        capture_output=True,
-    )
+    elif not os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL"):
+        # Each compiler job opens multiple inotify instances for its nested
+        # dispatches. Ninja's CPU-based default can exhaust the user's quota.
+        command.extend(["--parallel", str(min(6, cpu_capacity()))])
+    command.extend(["--target", *targets])
+    if ninja and keep_going:
+        command.extend(["--", "-k", "0"])
+    return subprocess.run(command, cwd=root, text=True, capture_output=True)

@@ -6,7 +6,7 @@
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * because the original re-materialises its address for every access with a
  * `lui %hi` plus `%lo` load pair instead of keeping one base live. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared overlay-focus halfwords at 0x8014930A/0x8014930E, the point the
  * sibling lifts compare against the work record halfwords 0x36/0x3A. The
@@ -95,8 +95,8 @@ void renderWarpNearPoint(
   s32 projected;
   s32 depth;
 
-  if (abs(D_8014930A - FIELD_REF(s16, D_1F800044, 0x36)) +
-          abs(D_8014930E - FIELD_REF(s16, D_1F800044, 0x3a)) >= 0x15) {
+  if (abs(D_8014930A - FIELD_REF(s16, scratchpadWorkPointer, 0x36)) +
+          abs(D_8014930E - FIELD_REF(s16, scratchpadWorkPointer, 0x3a)) >= 0x15) {
     return;
   }
 
@@ -107,17 +107,17 @@ void renderWarpNearPoint(
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, graph_value, 0);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                FIELD_REF(s32, D_1F800044, 0x38), 1, 0xc);
+  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xc);
 
-  D_1F800044[9] += 2;
+  scratchpadWorkPointer[9] += 2;
 
   row = 0;
   vtx = (SVECTOR*)&D_1F800014;
   row_bias = 0;
   do {
     column = 0;
-    tint = ~(D_1F800044[9] - row_bias) & 0xff;
+    tint = ~(scratchpadWorkPointer[9] - row_bias) & 0xff;
     parity = row & 1;
     do {
       prim = g_PrimCursor;
@@ -128,24 +128,24 @@ void renderWarpNearPoint(
       prim[6] = tint;
 
       phase = column << 8;
-      vtx->vx = (FIELD_REF(s32, D_1F800044, 0x34) >> 9) - 0x4000 +
+      vtx->vx = (FIELD_REF(s32, scratchpadWorkPointer, 0x34) >> 9) - 0x4000 +
                 (func_801782FC(phase + (((D_80143E6C << 4) & 0xff) *
                                         D_801F355C[parity])) >>
                  6) *
                     3;
       column++;
-      vtx->vy = (FIELD_REF(s32, D_1F800044, 0x38) >> 9) - 0x4000 +
+      vtx->vy = (FIELD_REF(s32, scratchpadWorkPointer, 0x38) >> 9) - 0x4000 +
                 (func_801783C8(phase + (((D_80143E6C << 4) & 0xff) *
                                         D_801F355C[parity])) >>
                  6) *
                     3;
-      vtx->vz = -0x180 - (((D_1F800044[9] - row_bias) & 0xff) * 2);
+      vtx->vz = -0x180 - (((scratchpadWorkPointer[9] - row_bias) & 0xff) * 2);
 
       RotTransPers(vtx, (long*)(prim + 8), (long*)&projected,
                    (long*)&depth);
 
-      func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                    FIELD_REF(s32, D_1F800044, 0x38), 1, 0xc);
+      func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                    FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xc);
     } while (column < 0x10);
     row++;
     row_bias += 0x10;
@@ -158,6 +158,6 @@ void renderWarpNearPoint(
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, graph_value, 0);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                FIELD_REF(s32, D_1F800044, 0x38), 1, 0xc);
+  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xc);
 }

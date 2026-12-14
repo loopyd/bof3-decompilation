@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. It sits outside this overlay
  * image, and this target's generated undefined-symbol table already binds the
@@ -37,5 +37,5 @@ void stateRaiseFlagCall(void) {
   u16 *flags = (u16 *)&D_801462E8;
 
   *flags |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

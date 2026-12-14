@@ -31,7 +31,7 @@ void statePanelSequenceReload(void) {
   u8 *cursor;
   u8 step;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[9] == 0) {
     step = work[0xA];
     if (panelStepResourceTable[step].resource == 0xFF) {
@@ -40,11 +40,11 @@ void statePanelSequenceReload(void) {
     /* Separate quantity for this reload point: the original keeps the call
      * group's cursor in its own register and coalesces the shifted index into
      * it, while the two later store groups share one cursor register. */
-    cursor = D_1F800044;
+    cursor = scratchpadWorkPointer;
     selectActiveWorkSequence(panelStepResourceTable[cursor[0xA]].resource);
-    reload = D_1F800044;
+    reload = scratchpadWorkPointer;
     reload[9] = panelStepResourceTable[reload[0xA]].countdown;
-    reload = D_1F800044;
+    reload = scratchpadWorkPointer;
     reload[0xA] = reload[0xA] + 1;
   } else {
     work[9] = work[9] - 1;

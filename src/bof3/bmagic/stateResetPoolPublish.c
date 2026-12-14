@@ -2,7 +2,7 @@
 
 /* Record pool of this overlay at 0x801F04A4: 0x40 records of stride 0x78, the
  * 0x1E00-byte span that fills the payload from offset 0x18A4 to its end. The
- * frame dispatcher func_801EEC28 walks the pool record by record after it
+ * frame dispatcher dispatchWorkState walks the pool record by record after it
  * returns from the stage this file seeds. Byte 0 of every record plus the two
  * bytes that follow it are cleared here, so the original addresses the base and
  * the two following bytes with their own `lui` / `addu` / `sb` triple. The map
@@ -74,7 +74,7 @@ extern void func_8015D71C(u16 selector); /* @source 0x8015D71C */
 /* @source 0x801EED48
  * @behavior Entry stage 0 of this overlay: word 0 of the nine-word code pointer
  *           run at 0x801EEC04, whose first six words the frame dispatcher
- *           func_801EEC28 copies onto its own stack and calls through the
+ *           dispatchWorkState copies onto its own stack and calls through the
  *           work-object byte 0x1 scaled by four, so no jal in this payload
  *           names the body. It clears bytes 0x00, 0x01 and 0x02 of all 0x40
  *           records of the 0x78-byte-stride pool at 0x801F04A4 with one sb per

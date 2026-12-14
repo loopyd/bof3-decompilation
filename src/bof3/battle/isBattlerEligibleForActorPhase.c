@@ -30,11 +30,11 @@ u8 isBattlerActorEligible(u32 arg0) {
     if ((D_80145E90[index].unk_80 & 0x4944u) != 0u) {
       return 0u;
     }
-    if ((BATTLE_GLOBAL_BYTE_63CE != 0u) &&
+    if ((suppressionCountdown != 0u) &&
         ((D_80145E90[index].unk_128 & 0x10u) == 0u)) {
       return 0u;
     }
-    state = BATTLE_GLOBAL_BYTE_6324;
+    state = actorPhaseExclusion;
     phase = 2u;
   } else {
     if ((D_801EB630[(u8)(arg0 - 3u)].unk_00 & 1u) == 0u) {
@@ -43,11 +43,11 @@ u8 isBattlerActorEligible(u32 arg0) {
     if ((D_801EB630[(u8)(arg0 - 3u)].unk_82 & 0x4144u) != 0u) {
       return 0u;
     }
-    if ((BATTLE_GLOBAL_BYTE_63CE != 0u) &&
+    if ((suppressionCountdown != 0u) &&
         ((D_801EB630[(u8)(arg0 - 3u)].unk_104 & 0x10u) == 0u)) {
       return 0u;
     }
-    state = BATTLE_GLOBAL_BYTE_6324;
+    state = actorPhaseExclusion;
     phase = 1u;
   }
 

@@ -62,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--compiler", type=str, help="catalog ID for a historical GCC variant"
     )
     parser.add_argument("-o", "--out", type=Path)
-    add_example_argument(parser, "bin/harness lift flag-search exe/logo@0x801CE758")
+    add_example_argument(parser, "bin/harness lift flag-search exe/logo@0xADDRESS")
     parser.set_defaults(handler=run)
     return parser
 

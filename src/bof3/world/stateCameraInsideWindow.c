@@ -3,7 +3,7 @@
 /* Work record pointer cell of the scratchpad. The original re-materialises the
  * cell address and reloads the pointer once per access group, so the
  * fixed-address cell keeps its own loads. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* Shared camera coordinate words of the main executable, published by the
  * front-end selectors and projected by the world overlays. Both lie outside
@@ -71,14 +71,14 @@ void stateCameraInsideWindow(
   s32 limit;
 
   if (D_80143F03 == 0 &&
-      D_8014933B == FIELD_REF(u8, D_1F800044, 0x0A)) {
+      D_8014933B == FIELD_REF(u8, scratchpadWorkPointer, 0x0A)) {
     if (D_80143BB0 == 0) {
       dispatchSoundCue(0x200);
     }
-    FIELD_REF(u8, D_1F800044, 0x02) = 2;
+    FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 2;
   }
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
 
   if (work[8] != 0) {
     s32 d;
@@ -130,7 +130,7 @@ void stateCameraInsideWindow(
   if (D_80143BB0 == 0) {
     dispatchSoundCue(0x200);
   }
-  FIELD_REF(u8, D_1F800044, 0x02) = 2;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 2;
 draw:
   func_801F381C(1);
 }

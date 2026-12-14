@@ -16,11 +16,12 @@ from .psx import binary_offset_for
 from .claims import (
     manifest_header_paths,
     manifest_source_paths,
-    resolve_manifest_source_for_address,
+    collect_manifest_source_addresses,
 )
 from .ids import FunctionId, TargetId, normalize_target_id, parse_function_id
 from .manifests import TargetManifest, load_target_manifests
 from .sources import CompiledSymbolError, reviewed_function_name
+from .symbols import load_map, map_path
 
 
 @dataclass(frozen=True)
@@ -101,8 +102,21 @@ def resolve_function(
     """
 
     function = parse_function_id(value) if isinstance(value, str) else value
-    # Callers resolving many selectors load the manifests once and pass them in;
-    # each lookup otherwise re-reads and re-validates every target manifest.
+    return resolve_target_functions(root, (function,), manifests=manifests)[0]
+
+
+def resolve_target_functions(
+    root: Path,
+    functions: tuple[FunctionId, ...],
+    *,
+    manifests: dict[str, TargetManifest] | None = None,
+) -> list[ResolvedFunction]:
+    """Resolve an ordered selection from one fresh scan of a single target."""
+    if not functions:
+        return []
+    function = functions[0]
+    if any(item.target.value != function.target.value for item in functions):
+        raise ValueError("function selection spans multiple targets")
     manifest = (
         manifests.get(normalize_target_id(function.target.value).value)
         if manifests is not None
@@ -116,26 +130,40 @@ def resolve_function(
         raise FileNotFoundError(f"target manifest missing: {manifest_path}")
     _validate_manifest_identity(root, target_id, manifest, manifest_path)
     target = _resolved_target(root, target_id, manifest)
-    source = resolve_manifest_source_for_address(root, manifest, function.address)
+    sources = {
+        address: path
+        for path, address in collect_manifest_source_addresses(root, manifest)
+    }
     try:
-        compiled_symbol = reviewed_function_name(
-            root,
-            target.id.value,
-            function.address,
-            layout=parse_splat_layout(root / manifest.splat, manifest.load_address),
-            manifest=manifest,
-        )
+        layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
+        symbols = load_map(map_path(root, target.id.value))
     except (CompiledSymbolError, OSError):
-        # Missing layout or a not-yet-owned map entry means no agreed
-        # compiled symbol; callers that require one report the absence.
+        layout = None
+    results = []
+    for item in functions:
         compiled_symbol = None
-    return ResolvedFunction(
-        id=function,
-        target=target,
-        manifest=manifest,
-        source=source,
-        compiled_symbol=compiled_symbol,
-    )
+        if layout is not None:
+            try:
+                compiled_symbol = reviewed_function_name(
+                    root,
+                    target.id.value,
+                    item.address,
+                    layout=layout,
+                    manifest=manifest,
+                    symbols=symbols,
+                )
+            except (CompiledSymbolError, OSError):
+                pass
+        results.append(
+            ResolvedFunction(
+                id=item,
+                target=target,
+                manifest=manifest,
+                source=sources.get(item.address),
+                compiled_symbol=compiled_symbol,
+            )
+        )
+    return results
 
 
 def payload_end_for(root: Path, manifest: TargetManifest) -> int:
@@ -254,5 +282,6 @@ __all__ = [
     "payload_end_for",
     "resolve_all_targets",
     "resolve_function",
+    "resolve_target_functions",
     "resolve_target",
 ]

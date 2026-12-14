@@ -13,7 +13,7 @@ void renderFixedSelectedMessage(void) {
   u8 messageIndex;
 
   renderFilledInsetBorder(20, 18, 280, 19, 0);
-  cursor = (u8*)D_1F800044;
+  cursor = (u8*)scratchpadWorkPointer;
   messageIndex = cursor[0x4Bu];
   drawEncodedTextAt(29, 20, 0, D_801E1E78[messageIndex].byte_00, D_801E1E78[messageIndex].word_04);
 }

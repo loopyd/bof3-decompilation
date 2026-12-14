@@ -23,14 +23,14 @@
  * +0x29), then reloads the countdown with 0x84, advances the progress byte and
  * requests state 7; state 7 counts down and, at exactly 0x20, runs
  * func_8014ECAC(8) and advances to state 8; state 8 counts down, clearing the
- * effect bank D_8014832E while the gate word D_80143C40 is clear, and at zero
+ * effect bank D_8014832E while the gate word frontModeGate is clear, and at zero
  * sets progress byte 0x14 and reloads 0x40 frames before requesting state 10;
  * state 9, on progress byte 0x14, runs func_80164020(0, 1) and arms 0x25C
  * frames before requesting state 10; state 10 counts down and, at zero, runs
  * func_8015B580(D_8014686C, 4), seeds the front selector context
  * (0x18, 0x630000, 0x110000, 3) through func_8019FA28, stores 9/0xFF in
  * D_80143F1D/D_80143F1E and advances to state 11; state 11, while the gate word
- * D_80143C40 is clear, stores progress byte 1 and advances to state 12; state
+ * frontModeGate is clear, stores progress byte 1 and advances to state 12; state
  * 12, on progress byte 4 once func_80162D00 reports ready, queues the frontend
  * cue func_80161C20(3, 0x69, 8) and advances to state 13; state 13, on progress
  * byte 5, arms 0x20 frames and advances to state 14; state 14 counts down while
@@ -198,7 +198,7 @@ void stateCameraStageChain(void) {
         if (*counter != 0u) {
             /* Preserve the original counter-store-before-clear order. */
             *counter = (u16)(*counter - 1u);
-            if (D_80143C40 == 0u) {
+            if (frontModeGate == 0u) {
                 D_8014832E = 0u;
             }
             break;
@@ -235,7 +235,7 @@ void stateCameraStageChain(void) {
     }
 
     case 11:
-        if (D_80143C40 == 0u) {
+        if (frontModeGate == 0u) {
             *(u8 *)&g_ScenarioProgress = 1u;
             D_80146875 = 0xcu;
         }

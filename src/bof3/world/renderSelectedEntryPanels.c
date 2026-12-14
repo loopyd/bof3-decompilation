@@ -20,14 +20,14 @@ void renderSelectedEntryPanels(void) {
   u32 mask;
 
   submitPanelPair(0, 78);
-  entry = D_1F800044;
+  entry = scratchpadWorkPointer;
   index = FIELD_REF(s16, entry, 0x3E);
   amount = D_80144FE4[index];
   if (amount != 0) {
     renderSlidingAmountSummary((u8)index, amount, 0);
-    sprite = D_1F800044;
+    sprite = scratchpadWorkPointer;
     configureSpriteClut(128, 91, sprite[0x3E]);
-    texture = D_1F800044;
+    texture = scratchpadWorkPointer;
     renderSpriteOptionalIndexed(8, 148, FIELD_REF(u16, texture, 0x3E));
   } else {
     renderSlidingAmountSummary(255, 0, 0);

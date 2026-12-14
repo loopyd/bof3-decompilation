@@ -14,13 +14,13 @@
 void incrementPanelSlideLimit(void) {
     u8 *work;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[9] = work[9] + 1;
-    renderInsetPanel((s16)(0x44 - D_1F800044[9] * 0x50), 0x4E);
-    if (D_1F800044[9] == 4) {
+    renderInsetPanel((s16)(0x44 - scratchpadWorkPointer[9] * 0x50), 0x4E);
+    if (scratchpadWorkPointer[9] == 4) {
         func_8015DF18(0x102);
-        D_1F800044[6] = 1;
-        D_1F800044[3] = 4;
+        scratchpadWorkPointer[6] = 1;
+        scratchpadWorkPointer[3] = 4;
     }
     appendDimTile();
 }

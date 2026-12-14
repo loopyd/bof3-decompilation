@@ -3,7 +3,7 @@
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
 WEAK_SYMBOL_AT(forwardBattleIdleFlag, 0x801ef048);
-WEAK_SYMBOL_AT(callByte1Publish, 0x801eec04);
+WEAK_SYMBOL_AT(dispatchActiveSlots, 0x801eec04);
 WEAK_SYMBOL_AT(stateResetClaimRecords, 0x801eed04);
 WEAK_SYMBOL_AT(stateSpawnSlotGroups, 0x801ef130);
 WEAK_SYMBOL_AT(stateCountdownSpawnSlots, 0x801ef324);

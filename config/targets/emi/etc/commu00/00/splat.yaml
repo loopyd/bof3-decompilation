@@ -226,14 +226,14 @@ segments:
     - '@behavior: Unless the shared frontend phase byte is already 2, advances the fairy progress byte when the shared flag word 0x801490A8 equals 0xF9, otherwise requests action 0xF8 and latches the phase byte to 2.'
   - - 11120
     - c
-    - selectMessage259
-    - '@source: src/bof3/ui/selectMessage259.c'
+    - advanceFairyMessage
+    - '@source: src/bof3/ui/advanceFairyMessage.c'
     - '@behavior: Selects message 0x259 and advances its local state byte.'
   - - 11172
     - c
     - commitStreamedSlotState
     - '@source: src/bof3/ui/commitStreamedSlotState.c'
-    - '@behavior: Once the EMI loader reports the streamed slot ready, calls the shared 0x8014E284 routine, publishes 1 into D_80145988, clears the four bytes at D_801F294C and the two bytes at D_801F2944, and advances the fairy progress byte.'
+    - '@behavior: Once the EMI loader reports the streamed slot ready, calls the shared 0x8014E284 routine, publishes 1 into paletteStageSerial, clears the four bytes at D_801F294C and the two bytes at D_801F2944, and advances the fairy progress byte.'
   - - 11300
     - c
     - requestStreamSlotProgress

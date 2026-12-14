@@ -33,7 +33,7 @@ segments:
     - dispatchWorkStateHandler
   - - 908
     - asm
-    - func_801F6F8C
+    - clearTableAdvanceState
   - - 964
     - c
     - tickCountdownBit
@@ -81,7 +81,7 @@ segments:
     - '@behavior: Call helper 0x801F85F0 with signed work halfwords 0x2E, 0x30 and 0x32, reload the work pointer, decrement halfword 0x5A and add 16 to halfword 0x32 modulo 65536, then reset work flags when the countdown reaches zero.'
   - - 2108
     - asm
-    - func_801F743C
+    - seedRandomLoopCue
   - - 2272
     - c
     - tickRandomCountdownExpire2
@@ -127,7 +127,7 @@ segments:
     - '@behavior: Overlay work-state handler (work-object byte 1 = 0x11): calls the table-clearing helper at 0x801F8AE8, which zeroes the lead byte of each of the 0x8 entries of the 0x1C-byte-stride record table at 0x800E4800, then reloads the scratchpad work object published at pointer slot 0x1F800044 + 0x44, stores 0x40 into its halfword at offset 0x5A and increments its byte at offset 0x02; takes no arguments, returns nothing.'
   - - 3564
     - asm
-    - func_801F79EC
+    - advancePeriodicCountdownCue
   - - 3740
     - c
     - stateIdleFlagReset
@@ -145,7 +145,7 @@ segments:
     - '@behavior: Overlay per-frame work-state handler, entry 0 of the work-byte-2 handler table at 0x801FE8E4: seeds the shared halfword at 0x800E4C1E with 0xC0, reads the work pointer from scratchpad slot 0x44 and stores the position pair 0x6B0000/0x460000 in its words at offsets 0x34 and 0x38, publishes the func_8015477C distance of that pair scaled by 0x10000 in word 0x3C, stores 0x20 in its countdown byte 0x09, increments its work-byte-2 dispatch state modulo 256 and queues sound cue 0x202.'
   - - 4008
     - asm
-    - func_801F7BA8
+    - addTimedFixedStep
   - - 4104
     - c
     - tickDistancePairArm
@@ -375,6 +375,7 @@ segments:
   - - 14032
     - c
     - stateProgressEnter
+    - '@source: src/bof3/scenario/stateProgressEnter.c'
   - - 14124
     - c
     - reinitializeAllKeepFlagged
@@ -466,7 +467,7 @@ segments:
     - '@behavior: Overlay per-record callback, entry 2 of the eleven-entry callback table at 0x801FE9C0: it clears the shared scenario progress byte g_ScenarioProgress (0x80146864), runs the shared front-end startup helper func_8015C088, requests primary scene state 0x0A with sub-state 0 by storing 0x0A in D_80146874 and 0 in D_80146875, and sets flag bit 0x13 of the shared scenario flag word D_8014686C through the shared bit-set helper func_8015B580. It ignores the record pointer and the second argument its caller passes, reads no other memory, writes none and keeps $ra across its two calls in its 0x18-byte frame.'
   - - 29996
     - asm
-    - func_801FE12C
+    - replaceMatchingCodes
   - - 30064
     - c
     - requestClearedPackedMatch
@@ -513,7 +514,7 @@ segments:
     - callHelperArg3
   - - 31892
     - textbin
-    - func_801FE894
+    - workStepHandlers
   - - 32148
     - textbin
     - T_801FE994

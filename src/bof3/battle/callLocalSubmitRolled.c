@@ -3,8 +3,8 @@
 extern int rand(void);
 
 /* @source 0x801DFA60
- * @behavior Index 0 of the local byte-2 handler table D_801EB1B4 dispatched by
- * dispatchLocalByte2Table. Runs the second local readiness helper
+ * @behavior Index 0 of the local byte-2 handler table localSubmissionHandlers dispatched by
+ * dispatchLocalSubmission. Runs the second local readiness helper
  * localReadyOrHelper2 for its side effects and drops its result, then counts down
  * the scratch work byte at +0x09 and returns while it is nonzero. Once that
  * countdown expires it asks the gate func_800A8F58 for its low byte and, while the

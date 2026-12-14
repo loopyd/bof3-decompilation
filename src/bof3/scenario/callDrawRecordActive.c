@@ -1,12 +1,8 @@
 #include "bof3/bof3.h"
 
-/* This overlay's handler run at 0x801D1B1C: fourteen in-image code pointers from
- * 0x801D0C70 (entry 0) through 0x801D11A4 (entry 13) at 0x801D1B50, the last word
- * before the payload's zero padding. The target's Splat `textbin` row binds the run
- * base as func_801D1B1C and the generated `undefined_syms_auto` rows name the three
- * interior words the step dispatchers index, so this entry reaches the run through
- * the row's own base name. */
-extern void (*func_801D1B1C[])(void);
+/* The work byte indexes fourteen pointers from 0x801D1B1C. The final
+ * six occupy the adjacent data span at 0x801D1B3C. */
+extern void (*workStepHandlers[])(void); /* @source 0x801D1B1C @kind table */
 
 /* The draw helper at 0x801D1218 is a separate payload span with its own source:
  * it takes the record this call site passes at work +0x34 as the point it projects,
@@ -53,7 +49,7 @@ void callDrawRecordActive(
 
   slot_offset = 0x44u;
   work = PSX_REF(u8*, SPAD_BASE + slot_offset);
-  func_801D1B1C[work[1]]();
+  workStepHandlers[work[1]]();
   next = PSX_REF(u8*, SPAD_BASE + slot_offset);
   if (next[1] != 0) {
     renderOpaqueSectorConverted(

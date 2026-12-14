@@ -76,5 +76,5 @@ segments:
     - renderTintedGouraudQuads
   - - 4252
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 4276

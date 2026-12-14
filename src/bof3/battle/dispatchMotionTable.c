@@ -11,5 +11,5 @@ void NO_SIBLING_CALLS dispatchMotionTable(void) {
   volatile u8* scratch;
 
   scratch = BATTLE_SCRATCH_CELL_U8PTR;
-  D_801EB430[scratch[3]]();
+  motionSubstateHandlers[scratch[3]]();
 }

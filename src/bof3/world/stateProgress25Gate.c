@@ -13,12 +13,12 @@ void stateProgress25Gate(void) {
   Area028SpriteSlot* slot;
 
   if (g_ScenarioProgress == 0x19) {
-    slot = D_1F800044;
+    slot = scratchpadWorkPointer;
     slot->unk_01++;
   } else {
-    drawTrailGouraudRing(D_1F800044->unk_2e);
+    drawTrailGouraudRing(scratchpadWorkPointer->unk_2e);
     refreshSpriteSlots();
-    slot = D_1F800044;
+    slot = scratchpadWorkPointer;
     slot->unk_2e += 0x40;
     if (slot->unk_2e >= 0x400) {
       slot->unk_2e = 0x400;

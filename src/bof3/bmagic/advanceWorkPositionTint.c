@@ -36,14 +36,14 @@ extern void statePublishEnemyWork(u8 index, u8 arg1); /* @source 0x801E257C @kin
 /* Shared helper of the main executable, outside this overlay's image; the
  * bmagic call sites invoke it with no argument set and discard $v0, so it is
  * declared void with no arguments. */
-extern void clearQueuedSlotBytes(void);
+extern void clearQueuedSlotState(void);
 
-/* Shared helper of the main executable, outside this overlay's image; this call
- * site stores the result straight into the work object's countdown byte, so
- * only the byte width of the result matters here. The lift
- * src/bof3/battle/lookupParticipantByte_battle15.c defines the same unsigned byte
- * return. */
-extern u8 lookupParticipantByte(void); /* @source 0x800AFF98 @kind data */
+/* This call stores the result in the work object's countdown field.
+ * The Battle15 function at the same address reads the current
+ * participant's index and uses it to select a table entry.
+ * The caller uses only the low eight bits of the return value.
+ * The loaded supplier remains unresolved. */
+extern u8 lookupParticipantCountdown(void); /* @source 0x800AFF98 @kind data */
 
 /* @source 0x801EF460
  * @behavior Step handler of this overlay's work-byte-2 handler run: the word at
@@ -74,7 +74,7 @@ extern u8 lookupParticipantByte(void); /* @source 0x800AFF98 @kind data */
  *           when that byte is non-zero the handler leaves the object untouched
  *           and instead reads the shared battle work record pointer at
  *           0x801EB4E0, decrements that record's byte 0xB and invokes the shared
- *           helper clearQueuedSlotBytes, the store filling the call delay slot. When
+ *           helper clearQueuedSlotState, the store filling the call delay slot. When
  *           byte 0xB is zero it clears bit 0x20 of the object's byte 0 through
  *           the 0xDF mask, zeroes mode byte 0x5C, work byte 0x2B and the three
  *           colour channels at 0x5D, 0x5E and 0x5F, re-reading the pointer cell
@@ -83,7 +83,7 @@ extern u8 lookupParticipantByte(void); /* @source 0x800AFF98 @kind data */
  *           invokes statePublishEnemyWork with that byte zero-extended as the enemy work
  *           index and 2 as the script byte selector. Finally it re-reads the
  *           pointer cell and stores the byte result of the shared helper
- *           lookupParticipantByte into countdown byte 9, re-reads the cell once more and
+ *           lookupParticipantCountdown into countdown byte 9, re-reads the cell once more and
  *           increments work byte 2 with a byte-width add, moving the run to
  *           index 4 at 0x801EF5FC. The 0x18-byte frame only keeps $ra at 0x10
  *           across the two calls; the function takes no arguments, returns
@@ -125,11 +125,11 @@ void advanceWorkPositionTint(void) {
       if (D_80146374 >= 3) {
         statePublishEnemyWork(D_80146374, 2);
       }
-      D_1F800044[9] = lookupParticipantByte();
+      D_1F800044[9] = lookupParticipantCountdown();
       D_1F800044[2]++;
     } else {
       D_801EB4E0[0xB]--;
-      clearQueuedSlotBytes();
+      clearQueuedSlotState();
     }
   }
 }

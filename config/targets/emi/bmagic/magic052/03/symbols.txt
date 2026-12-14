@@ -1,7 +1,7 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
-dispatchWorkByteStep = 0x801EEC1C;
+clearQueuedSlotState = 0x801E5988;
+dispatchWorkStep = 0x801EEC1C;
 stateArmCounters = 0x801EEC7C;
 decrementJitterPointerExpiry = 0x801EECBC;
 forwardBattleExpiryFlag = 0x801EEE30;

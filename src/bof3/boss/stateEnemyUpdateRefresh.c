@@ -13,7 +13,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * their address-anchored spelling. This target's generated
  * undefined_funcs_auto.txt binds all three. */
 extern u8 func_801E3160(void); /* @source 0x801E3160 */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 extern void func_8014D4E0(void); /* @source 0x8014D4E0 */
 
 /* This overlay's own work-refresh step, defined in its own source file. */
@@ -49,7 +49,7 @@ void stateEnemyUpdateRefresh(void) {
   if (func_801E3160() != 0) {
     D_801EB4E0[1]++;
     D_801EB4E0[2] = 0;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   } else {
     func_8014D4E0();
     refreshPositionModeScale();

@@ -12,6 +12,6 @@ void callPanelStateTable63(void)
 {
     BattleSelectionDispatchTable handlers;
 
-    handlers = byteIndexedHandlerTable;
+    handlers = panelTaskStateHandlers;
     handlers.handlers[panelTaskRoot->state]();
 }

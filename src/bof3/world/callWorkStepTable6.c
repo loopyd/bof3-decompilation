@@ -3,7 +3,7 @@
 /* @source 0x801F3B44
  * @kind data
  */
-extern void (*byte4DispatchTable[])(void);
+extern void (*workPhaseHandlers[])(void);
 
 /* @source 0x801F2D6C
  * @behavior Overlay step dispatch: the leading two instructions read the work
@@ -40,4 +40,4 @@ extern void (*byte4DispatchTable[])(void);
  */
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4,
                       callWorkStepTable,
-                      byte4DispatchTable);
+                      workPhaseHandlers);

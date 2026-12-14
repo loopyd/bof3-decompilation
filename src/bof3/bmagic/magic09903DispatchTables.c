@@ -1,11 +1,11 @@
 #include "bof3/emi/dispatchers.h"
 
-extern void (*workByte1HandlerTable[])(void); /* @source 0x801F0994 @kind table */
+extern void (*workStepHandlers[])(void); /* @source 0x801F0994 @kind table */
 
 /* Encoded addresses read by the work-byte-2 dispatcher at 0x801EF4C4.
  * Selector bounds and callback signatures remain unresolved.
  * @source 0x801F09B0 @kind table */
-extern u32 workByte2HandlerTable2[];
+extern u32 fanStageHandlers[];
 
 /* @source 0x801EF16C
  * @behavior Overlay step dispatch: reads the state byte at +1 of
@@ -17,4 +17,4 @@ extern u32 workByte2HandlerTable2[];
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStateTable0994, workByte1HandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStateTable0994, workStepHandlers);

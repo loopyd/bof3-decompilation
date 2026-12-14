@@ -11,7 +11,7 @@ extern int rand(void);
  * seeding record halfword +0xF6 from the eight-byte candidate run at +0x8C when
  * the kind path opens. A record whose halfword +0x82 holds bit 0x20, or whose
  * word +0x104 holds bit 0x4000, keeps mode 1 and picks a target through
- * pickTargetStoreGlobal; otherwise selectEnemyResultByte supplies the selected target
+ * pickTargetStoreGlobal; otherwise selectEnemyResult supplies the selected target
  * byte 0x80146384. While the battle mode byte 0x801462EA is set it also
  * publishes the record as the current enemy work (0x801EB4E8 and scratchpad
  * +0x44) and runs its +0xE4 handler. It ends by copying the mode into record
@@ -26,7 +26,7 @@ void stateEnemyTargetPublish(u8 arg0) {
   /* The original reaches the mode byte through a const pointer, so the address
    * is rematerialized at every site and each mode store is a single instruction
    * that can fill a branch delay slot. */
-  u8* const mode = (u8*)&BATTLE_GLOBAL_BYTE_6375;
+  u8* const mode = (u8*)&battleActionMode;
 
   *mode =
       (D_800B51F8[D_801EB630[arg0].unk_7e] >> ((rand() & 3) << 1)) & 3;
@@ -65,23 +65,23 @@ void stateEnemyTargetPublish(u8 arg0) {
   }
   if (((D_801EB630[arg0].unk_82 & 0x20) != 0) ||
       ((D_801EB630[arg0].unk_104 & 0x4000) != 0)) {
-    BATTLE_GLOBAL_BYTE_6375 = 1;
+    battleActionMode = 1;
     if (func_800A9304((u8)(arg0 + 3)) != 0) {
       pickTargetStoreGlobal(arg0);
     }
   } else if (func_800A9304((u8)(arg0 + 3)) != 0) {
-    D_80146384 = selectEnemyResultByte(arg0);
+    battleTargetCode = selectEnemyResult(arg0);
   }
-  if (BATTLE_GLOBAL_BYTE_62EA != 0) {
+  if (enemyHandlerMode != 0) {
     work = &D_801EB630[arg0];
     battleCurrentEnemyWork = work;
     BATTLE_ENEMY_SCRATCH_PTR = work;
     work->unk_e4(0);
   }
-  if (D_80146384 == 0xFF) {
-    BATTLE_GLOBAL_BYTE_6375 = 0;
+  if (battleTargetCode == 0xFF) {
+    battleActionMode = 0;
     D_801EB630[arg0].unk_f5 = 0;
   } else {
-    D_801EB630[arg0].unk_f5 = BATTLE_GLOBAL_BYTE_6375;
+    D_801EB630[arg0].unk_f5 = battleActionMode;
   }
 }

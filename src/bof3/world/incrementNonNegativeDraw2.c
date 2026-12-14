@@ -17,7 +17,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 /* Work record pointer cell of the scratchpad, addressed as its own absolute
  * symbol so each of the three reads below rematerialises the cell address from
  * one lui/offset-load pair, as the original does. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* @source 0x801F36B4
  * @behavior Byte-2 state handler that both byte-2 dispatch tables of this
@@ -54,19 +54,19 @@ void incrementNonNegativeDraw(
   u8* work;
   u16 half;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   half = *(u16*)(work + 0x30) + 0x20;
   *(u16*)(work + 0x30) = half;
   if ((s16)half >= 0) {
     stateCameraInsideWindow(
         );
-    if (D_1F800044[2] == 2) {
+    if (scratchpadWorkPointer[2] == 2) {
       return;
     }
     if (D_80143BB0 == 0) {
       dispatchSoundCue(0x201);
     }
-    D_1F800044[2] = 1;
+    scratchpadWorkPointer[2] = 1;
   }
   func_801F381C(0);
 }

@@ -24,15 +24,15 @@ extern u16 D_800100C2;    /* @source 0x800100C2 @kind unknown */
  * The step at 0x801DC93C adds 0x80010000 and submits the selected byte stream
  * to drawEncodedTextAt. Live contents and resource ownership remain unresolved. */
 extern u16 handlerSelectorTextOffset;    /* @source 0x800100A0 @kind unknown */
-extern u16 stateHandlerSelectorOne;    /* @source 0x800100C0 @kind unknown */
-extern u16 stateHandlerSelectorTwo;    /* @source 0x800100DE @kind unknown */
+extern u16 selector1TextOffset;    /* @source 0x800100C0 @kind unknown */
+extern u16 selector2TextOffset;    /* @source 0x800100DE @kind unknown */
 /* Shared main-executable equipment record table: the AREA030 name steps scale
  * the selected equipment index by 20 bytes, the serialized record stride whose
  * leading 0x0C bytes are the record name the shared text drawer prints. */
 extern u8  D_801C9E7C[];  /* @source 0x801C9E7C @kind table */
 /* Shared mode byte; stored small mode values (4/6/7/...) and compared
  * against them by the area030 mode handlers. */
-extern u16 D_80143C40;    /* @source 0x80143C40 @kind unknown */
+extern u16 frontModeGate;    /* @source 0x80143C40 @kind unknown */
 extern s32 D_80143E6C;    /* shared frame counter */
 extern u16 D_80143B92;    /* @source 0x80143B92 @kind unknown */
 extern u8  D_8014832E;    /* @source 0x8014832E @kind unknown */
@@ -135,7 +135,7 @@ u32 findFreeRecord(void);
 /* Shared palette-stage serial byte published as 1 by the AREA030 color-row
  * builder setupColorStartTint after it
  * rewrites the 0x800396C0 color row. */
-extern u8  D_80145988;    /* @source 0x80145988 @kind unknown */
+extern u8  paletteStageSerial;    /* @source 0x80145988 @kind unknown */
 /* Signed limit byte (and its +3 companion byte) of the AREA030 message state
  * advanced by stateTextCompletedLimit. */
 extern s8  D_80143FCF;    /* @source 0x80143FCF @kind unknown */
@@ -168,13 +168,13 @@ extern u8  D_8014403E[];  /* @source 0x8014403E @kind unknown */
 extern u8  D_801440B1;    /* @source 0x801440B1 @kind unknown */
 extern u8  D_80144FE4[];  /* @source 0x80144FE4 @kind unknown */
 extern u8  D_80144281;    /* @source 0x80144281 @kind unknown */
-extern u8  modeByte;      /* @source 0x80144125 @kind bss */
+extern u8  selectionMode;      /* @source 0x80144125 @kind bss */
 extern u8  D_8014412A;    /* @source 0x8014412A @kind unknown */
 extern u8  D_8014412B;    /* @source 0x8014412B @kind unknown */
 extern u8  D_80144199[];  /* @source 0x80144199 @kind unknown */
 /* @source 0x80144199 @kind unknown: byte-scalar view of the shared AREA030
  * selection gate, alongside the array view at the same address. */
-extern u8  D_80144199_BYTE;
+extern u8  selectionCount;
 extern u8  D_8014419E;    /* @source 0x8014419E @kind unknown */
 extern u8  D_80144286;    /* @source 0x80144286 @kind unknown */
 /* Shared AREA030 panel flag byte: the 0x801DCCF4 handler masks it to seven
@@ -189,7 +189,7 @@ extern u8  padPressedTransitionCleared; /* @source 0x8014428B @kind unknown */
  * republishes 0xFF while the pad Cross bit D_80145AA8/0x4000 is set and 1
  * while the Triangle bit 0x1000 is set, and both 0x801DD7CC and 0x801D56F4
  * bail out while it reads nonzero. */
-extern u8  stateGateByte; /* @source 0x80144288 @kind unknown */
+extern u8  padIndexGate; /* @source 0x80144288 @kind unknown */
 /* Shared AREA030 list index stepped by the pad handlers: 0x801DD7CC cycles it
  * over 0..5 on the Cross/Triangle bits and 0x801DD664 cycles it over 0..0x16
  * before publishing 0x80144281 + 1. */
@@ -229,9 +229,9 @@ extern u16 D_80145EEA;    /* @source 0x80145EEA @kind unknown */
  * initializer stateWorkStepsSelect gates its resource request on byte 0x79 of the
  * record it points at. */
 extern u8* D_80146250;    /* @source 0x80146250 @kind unknown */
-extern void (*D_801E2000[])(void); /* @source 0x801E2000 @kind table */
-extern void (*D_801E2014[])(void); /* @source 0x801E2014 @kind table */
-extern void (*D_801E2048[])(void); /* @source 0x801E2048 @kind table */
+extern void (*gradientBarHandlers[])(void); /* @source 0x801E2000 @kind table */
+extern void (*markerScrollHandlers[])(void); /* @source 0x801E2014 @kind table */
+extern void (*gridHighlightHandlers[])(void); /* @source 0x801E2048 @kind table */
 /* Four-by-eight cell table at 0x801E2050 of the AREA030 grid handler
  * 0x801D6684: one byte per cell, 0xFF ending the drawn run of a row, and the
  * value of a live cell (0 or 1) selecting both its shade and the one-character
@@ -242,7 +242,7 @@ extern u8 D_801E2050[][8]; /* @source 0x801E2050 @kind rodata */
  * 0x92 for the value 0 and 0x81 for the value 1, each followed by its
  * terminator. */
 extern u8 D_801E2070[][2]; /* @source 0x801E2070 @kind rodata */
-extern void (*D_801E2074[])(void); /* @source 0x801E2074 @kind table */
+extern void (*motionScriptMarkerHandlers[])(void); /* @source 0x801E2074 @kind table */
 /* Four-byte AREA030 step records at 0x801E207C walked by stepMotionScriptMarker through
  * the work-record step byte (offset 10 of the record published at the scratchpad
  * cursor 0x1F800044): byte 0 is the 0xFF end marker and the 0x80/0x7F request
@@ -270,7 +270,7 @@ typedef struct Area030StepRecordBytes {
 } Area030StepRecordBytes;
 ASSERT_SIZE(Area030StepRecordBytes, 4);
 extern Area030StepRecord D_801E207C[]; /* @source 0x801E207C @kind table */
-extern void (*D_801E20C4[])(void); /* @source 0x801E20C4 @kind table */
+extern void (*menuEntryCountHandlers[])(void); /* @source 0x801E20C4 @kind table */
 /* Second four-byte step chain, walked by 0x801D6F34: 17 records occupy
  * [0x801E20CC, 0x801E2110), followed by FF 00 00 00 at 0x801E2110.
  * Byte 0 carries the func_8014D978 gate and request id; byte 1 reloads work
@@ -279,19 +279,19 @@ extern void (*D_801E20C4[])(void); /* @source 0x801E20C4 @kind table */
  * bytes; end-marker, delta and marker-sense reads cast individual bytes to s8. */
 extern Area030StepRecordBytes panelStepRecordTable[]; /* @source 0x801E20CC @kind table */
 extern void (*D_801E21E0[])(void); /* @source 0x801E21E0 @kind table */
-extern void (*D_801E2210[])(void); /* @source 0x801E2210 @kind table */
-extern void (*D_801E221C[])(void); /* @source 0x801E221C @kind table */
-extern void (*D_801E2248[])(void); /* @source 0x801E2248 @kind table */
-extern void (*D_801E2258[])(void); /* @source 0x801E2258 @kind table */
-extern void (*D_801E2268[])(void); /* @source 0x801E2268 @kind table */
-extern void (*D_801E22A4[])(void); /* @source 0x801E22A4 @kind table */
-extern void (*D_801E22B0[])(void); /* @source 0x801E22B0 @kind table */
-extern void (*D_801E22BC[])(void); /* @source 0x801E22BC @kind table */
-extern void (*D_801E22C8[])(void); /* @source 0x801E22C8 @kind table */
+extern void (*mapHeightCounterHandlers[])(void); /* @source 0x801E2210 @kind table */
+extern void (*panelSlideHandlers[])(void); /* @source 0x801E221C @kind table */
+extern void (*padConfirmCancelHandlers[])(void); /* @source 0x801E2248 @kind table */
+extern void (*channelClampHandlers[])(void); /* @source 0x801E2258 @kind table */
+extern void (*entrySelectionHandlers[])(void); /* @source 0x801E2268 @kind table */
+extern void (*pairedConfirmSelectionHandlers[])(void); /* @source 0x801E22A4 @kind table */
+extern void (*pairedConfirmCueHandlers[])(void); /* @source 0x801E22B0 @kind table */
+extern void (*selectionCueHandlers[])(void); /* @source 0x801E22BC @kind table */
+extern void (*channelPairHandlers[])(void); /* @source 0x801E22C8 @kind table */
 extern void (*D_801E22D0[])(void); /* @source 0x801E22D0 @kind table */
-extern void (*D_801E22F0[])(void); /* @source 0x801E22F0 @kind table */
-extern void (*D_801E22FC[])(void); /* @source 0x801E22FC @kind table */
-extern void (*D_801E2304[])(void); /* @source 0x801E2304 @kind table */
+extern void (*selectedListHandlers[])(void); /* @source 0x801E22F0 @kind table */
+extern void (*viewLineHandlers[])(void); /* @source 0x801E22FC @kind table */
+extern void (*frontendModeHandlers[])(void); /* @source 0x801E2304 @kind table */
 extern void (*D_801E2340[])(void); /* @source 0x801E2340 @kind table */
 extern void (*D_801E2348[])(void); /* @source 0x801E2348 @kind table */
 /* Per-index halfword limits compared by stateIndexedOffsetSequence with the work-record
@@ -311,7 +311,7 @@ typedef struct ThresholdData {
 } ThresholdData;
 extern IconData D_801D0C3C; /* @source 0x801D0C3C @kind rodata */
 extern ThresholdData D_801D0C70; /* @source 0x801D0C70 @kind rodata */
-extern u8 D_801D0C8C[]; /* @source 0x801D0C8C @kind rodata */
+extern u8 summaryTotalFormat[]; /* @source 0x801D0C8C @kind rodata */
 extern u8  D_801C8964[];  /* @source 0x801C8964 @kind unknown */
 /* Three-entry AREA030 work-record stage-handler table at 0x801E1D00, indexed
  * by the record stage byte at scratch offset 3 by
@@ -320,11 +320,11 @@ extern u8  D_801C8964[];  /* @source 0x801C8964 @kind unknown */
  * consecutive stage handlers 0x801D130C, 0x801D1434 and 0x801D1538. It sits
  * inside the T_801E1CD4 data blob, preceded there by an unrelated pointer
  * block, so the table base is the address the original code indexes from. */
-extern void (*D_801E1D00[])(void); /* @source 0x801E1D00 @kind table */
+extern void (*tintTransitionHandlers[])(void); /* @source 0x801E1D00 @kind table */
 /* Four-byte AREA030 texture-cell u0 table (bytes C0 D0 E0 D0) indexed by bits
  * 3-4 of the shared frame counter D_80143E6C by renderCounterCellSprite. */
 extern u8 D_801E1D0C[]; /* @source 0x801E1D0C @kind table */
-extern u8  D_801E28C4[];  /* @source 0x801E28C4 @kind rodata */
+extern u8  manilloName[];  /* @source 0x801E28C4 @kind rodata */
 extern u8  D_801E28D0[];  /* @source 0x801E28D0 @kind rodata */
 /* Four 8-byte AREA030 text slot records read by stateTextCompletedLimit: a text pointer
  * followed by the slot index byte. D_801E28F8 is an s8 byte-offset view of the
@@ -347,7 +347,7 @@ extern u8  D_801453CC[];  /* @source 0x801453CC @kind table */
 /* Shared main-executable mode byte the AREA030 lure column reads at index zero:
  * it marks the selected row only while the byte reads two. */
 extern u8  D_80145E94[];  /* @source 0x80145E94 @kind table */
-extern const char D_801D0C04[]; /* @source 0x801D0C04 @kind rodata */
+extern const char counterDecimalFormat[]; /* @source 0x801D0C04 @kind rodata */
 /* NUL-terminated "%d/6" format for the selected step counter. */
 extern const char D_801D0C08[]; /* @source 0x801D0C08 @kind rodata */
 /* Two-character rodata label "23" (bytes 0x32 0x33 0x00 0x00) that the AREA030
@@ -401,9 +401,9 @@ extern s32 D_8014421C;     /* @source 0x8014421C @kind unknown */
  * Element zero and the scalar below name the same byte. Its initial value,
  * complete domain, storage owner and downstream interpretation are unresolved. */
 extern u8  recordSelectionProgressState[];
-extern u8  recordSelectionProgressByte; /* @source 0x80144216 @kind unknown */
+extern u8  selectionProgress; /* @source 0x80144216 @kind unknown */
 /* Shared AREA030 selection-step byte at the head of the 0x8014421C region: the
- * dispatch step requestTwoThreeSequence advances it once per pass through its gate. */
+ * dispatch step advanceSelectionSequence advances it once per pass through its gate. */
 extern u8  D_8014420D;     /* @source 0x8014420D @kind unknown */
 extern u16 D_80145AA8;     /* @source 0x80145AA8 @kind unknown */
 extern u16 D_80145AC2;     /* @source 0x80145AC2 @kind unknown */
@@ -540,7 +540,7 @@ extern Area030ScaleRecord D_801E2AB8[]; /* @source 0x801E2AB8 @kind table */
 
 /* Scratchpad work-record cursor cell; reloaded per store group by the
  * AREA030 handlers (volatile cell, plain RAM pointee). */
-extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* volatile scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* Scoped companion-call ABI for func_801E0C20; not a callback contract. */
 void callCompanionHandler(void); /* @source 0x800F500C */
@@ -646,7 +646,7 @@ void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
  * The gate's meaning and the preceding halfword writes remain unresolved. */
 extern void requestAudioGainIncrease(u32 arg0, u32 arg1, s32 arg2, s32 arg3); /* @source 0x8015D49C */
 /* Same-binary frontend selection-effect helper at 0x8015D404 (executable
- * space): the AREA030 dispatch step requestTwoThreeSequence calls it with both arguments
+ * space): the AREA030 dispatch step advanceSelectionSequence calls it with both arguments
  * zero, which is the same shape the commu00 and world00/area007 views declare
  * as (effect index, value). */
 void func_8015D404(u32 arg0, s32 arg1);
@@ -811,7 +811,7 @@ void appendDimTile(void);
   (renderFilledInsetBorder(20, 18, 280, 19, 0), \
    (mask) = 0u, \
    (D_80145E93 >= 3u \
-        ? ((cursor) = D_1F800044, \
+        ? ((cursor) = scratchpadWorkPointer, \
            (mask) = (u8)(1u << (cursor)[6])) \
         : 0u), \
    renderLabeledStatusCells(88, 40, (mask)))
@@ -857,7 +857,7 @@ void appendDimTile(void);
 
 #define WORLD00_AREA030_DISPATCH_SLOT_TWO(name, table)                         \
   void NO_SIBLING_CALLS name(void) {                                           \
-    table[D_1F800044[2]]();                                                    \
+    table[scratchpadWorkPointer[2]]();                                                    \
   }
 
 #endif

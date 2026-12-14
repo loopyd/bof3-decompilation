@@ -51,7 +51,13 @@ def store_validation(
 
 def collect_manifest_paths(root: Path) -> list[str]:
     """Discover the complete repository-relative TOML set consumed by the loader."""
-    paths = []
+    paths, _ = collect_manifest_inventory(root)
+    return paths
+
+
+def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
+    """Return the manifests and all directories visited, including empty branches."""
+    paths, directories = [], []
     pending = ["config/targets"]
     seen = set()
     entries_seen = 0
@@ -69,7 +75,7 @@ def collect_manifest_paths(root: Path) -> list[str]:
                 os.close(parent)
         except FileNotFoundError:
             if name == "config/targets":
-                return []
+                return [], []
             raise
         try:
             status = os.fstat(descriptor)
@@ -77,6 +83,7 @@ def collect_manifest_paths(root: Path) -> list[str]:
             if identity in seen or len(seen) >= 16384:
                 raise ValueError("manifest directory inventory is aliased or oversized")
             seen.add(identity)
+            directories.append(name)
             with os.scandir(descriptor) as entries:
                 for entry in entries:
                     entries_seen += 1
@@ -96,8 +103,7 @@ def collect_manifest_paths(root: Path) -> list[str]:
                         pending.append(relative)
         finally:
             os.close(descriptor)
-    paths.sort()
-    return paths
+    return sorted(paths), sorted(directories)
 
 
 def read_manifest_inputs(
@@ -176,25 +182,27 @@ def collect_claim_files(
         if read_claim is not None:
             content = read_claim(relative_path)
         else:
-            observation = parents.get(path.parent)
+            directory = path.parent
+            observation = parents.get(directory)
             if observation is None:
-                parent = path.parent.resolve(strict=False)
-                parents[path.parent] = (parent, _observe_claim_parent(parent))
+                parent = directory.resolve(strict=False)
+                parents[directory] = (parent, _observe_claim_parent(parent))
             else:
                 parent = observation[0]
             if not is_path_within(parent, root):
                 raise InputBoundaryError(relative_path)
-            resolved = parent / path.name
+            resolved = path if parent == directory else parent / path.name
             if resolved.is_symlink():
                 resolved = resolved.resolve(strict=False)
                 aliases[path] = resolved
-            if not is_path_within(resolved, root):
-                raise InputBoundaryError(relative_path)
-            if resolved.parent != parent and resolved.parent not in parents:
-                parents[resolved.parent] = (
-                    resolved.parent,
-                    _observe_claim_parent(resolved.parent),
-                )
+                if not is_path_within(resolved, root):
+                    raise InputBoundaryError(relative_path)
+                destination = resolved.parent
+                if destination != parent and destination not in parents:
+                    parents[destination] = (
+                        destination,
+                        _observe_claim_parent(destination),
+                    )
             state, content = read_input(resolved)
         if content is not None and not isinstance(content, bytes):
             raise ValueError(

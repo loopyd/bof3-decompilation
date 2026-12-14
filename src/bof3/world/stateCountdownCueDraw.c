@@ -5,7 +5,7 @@
  * is named through this target's map instead of a fixed-address accessor: the
  * fixed-address spelling keeps the cell address live across the call in a
  * saved register, while the named cell is rematerialised. */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Front-end phase byte of the main executable, outside this overlay's payload;
  * Splat binds it through this target's generated undefined-syms map. The exact
@@ -35,7 +35,7 @@ void renderAxisSplitScaled(
  *           so the next dispatch takes entry 1 at 0x801F3DE8 of the same table.
  *           The draw routine at 0x801F40F0 runs on every call, including the
  *           frame that expires the countdown, and re-reads the same record. The
- *           pointer cell D_1F800044 is loaded before the frame is created and is
+ *           pointer cell scratchpadWorkPointer is loaded before the frame is created and is
  *           re-read after the cue gate, both times as `lui` plus the offset load
  *           into $v1. Takes no arguments and returns nothing; the 0x18-byte frame
  *           only keeps $ra at 0x10, and the slots after the halfword load and
@@ -68,14 +68,14 @@ void stateCountdownCueDraw(
   u8* work;
   u16 half;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   half = *(u16*)(work + 0x30) - 0x10;
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
       func_8015DF18(0x201);
     }
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[2] = 1;
   }
   renderAxisSplitScaled();

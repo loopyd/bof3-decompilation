@@ -16,7 +16,7 @@ s32 noopStub(void);
  * named cell so each access folds to its own lui plus the offset store, which is
  * what the original emits for the store and for the load that follows the call.
  * Splat binds this address through this target's own map row. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Work record this entry publishes into the scratchpad cell. The body reads the
  * record's word pair at 0x34 and 0x38, the same position pair the exact battle
@@ -103,9 +103,9 @@ void publishHooksCenterChannel(
   D_801463A8 = noopHandler7;
   D_801463AC = (Boss03816Handler)noopStub;
   D_80146384 = 0x40;
-  D_1F800044 = &D_801EBDD8;
+  scratchpadWorkPointer = &D_801EBDD8;
   func_800AFD9C();
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   D_80149308 = D_80143F24 + (*(s32 *)(work + 0x34) - D_80143F24) / 2;
   D_8014930C = D_80143F28 + (*(s32 *)(work + 0x38) - D_80143F28) / 2;
   D_8014932E = 0x20;

@@ -30,13 +30,13 @@ segments:
   subsegments:
   - - 88
     - c
-    - callStateByteHandler
-    - '@source: src/bof3/battle/callStateByteHandler.c'
+    - dispatchBattleSubstates
+    - '@source: src/bof3/battle/dispatchBattleSubstates.c'
     - '@behavior: Battle substate dispatch: reads the unsigned byte at 0x801462E3, scales it by four and calls the handler pointer at that index of the table based at 0x801F0C98 with no arguments; the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 148
     - c
-    - callSubstateByteHandler
-    - '@source: src/bof3/battle/callSubstateByteHandler.c'
+    - dispatchAmountSteps
+    - '@source: src/bof3/battle/dispatchAmountSteps.c'
     - '@behavior: Battle handler-run dispatch: reads the unsigned byte at 0x801462E4, scales it by four and calls the handler pointer at that index of this overlay''s handler run based at 0x801F0CA4 with no arguments; the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 208
     - asm
@@ -45,7 +45,7 @@ segments:
     - c
     - countEligibleBattlers
     - '@source: src/bof3/battle/countEligibleBattlers.c'
-    - '@behavior: Counts the party slots below the volatile count byte at 0x801462F0 that pass both eligibility tests: the per-slot availability test at 0x801DB524 reports the slot available (zero), and bit 0x400 of the flags word at the start of that slot''s 0x140-byte record in D_80145FB8 is clear; the count byte is re-read on every loop test, so the loop stops as soon as it shrinks below the running index, and the 0x20-byte frame keeps $ra and $s0-$s2 across the per-slot call.'
+    - '@behavior: Counts the party slots below the volatile count byte at 0x801462F0 that pass both eligibility tests: the per-slot availability test at 0x801DB524 reports the slot available (zero), and bit 0x400 of the flags word at the start of that slot''s 0x140-byte record in battlerFlagRecords is clear; the count byte is re-read on every loop test, so the loop stops as soon as it shrinks below the running index, and the 0x20-byte frame keeps $ra and $s0-$s2 across the per-slot call.'
   - - 588
     - asm
     - statePublishAmountStep
@@ -66,23 +66,23 @@ segments:
     - '@behavior: Battle handler-run advance: polls the EXE-side EMI loader and, once it reports ready, clears the battle state byte at 0x801462E5 and the run-local substate index at 0x801462E4, then increments the selection byte at 0x801462E3 that dispatches this overlay''s handler runs; the 0x18-byte frame only keeps $ra across the poll.'
   - - 1048
     - c
-    - callSubstateByteHandler2
-    - '@source: src/bof3/battle/callSubstateByteHandler2.c'
+    - dispatchBattlerRowSteps
+    - '@source: src/bof3/battle/dispatchBattlerRowSteps.c'
     - '@behavior: Battle handler-run dispatch: reads the unsigned byte at 0x801462E4, scales it by four and calls the handler pointer at that index of this overlay''s handler run based at 0x801F0CB8 with no arguments; the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 1108
     - asm
-    - func_801EF054
+    - scanBattlerStatRows
   - - 1344
     - asm
     - statePublishBattlerRow
   - - 1804
     - c
-    - callSubstateByteHandler3
-    - '@source: src/bof3/battle/callSubstateByteHandler3.c'
+    - dispatchAmountDrainSteps
+    - '@source: src/bof3/battle/dispatchAmountDrainSteps.c'
     - '@behavior: Battle handler-run dispatch: reads the unsigned byte at 0x801462E4, scales it by four and calls the handler pointer at that index of this overlay''s handler run based at 0x801F0CC0 with no arguments; the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 1864
     - asm
-    - func_801EF348
+    - prepareAmountDrain
   - - 2752
     - c
     - anyAvailableBattlerIdentity
@@ -168,7 +168,7 @@ segments:
     - c
     - sumRemainingLevelExp
     - '@source: src/bof3/battle/sumRemainingLevelExp.c'
-    - '@behavior: Battle-end remaining-experience readout for one local battler: maps byte +0x79 of the battler''s 0x140-byte battle work record through the EXE state-byte lookup 0x801DD7AC (value seven becomes zero), sums the u16 thresholds of the shared level table 0x801CB8DC from index zero through N inclusive, where N is byte +0x06 of the row''s 164-byte record re-read every iteration from 0x8014496E, and returns the sum minus the row''s u32 experience word 0x80144970 when the sum is the larger, otherwise zero; the 0x18-byte frame keeps $ra and $s0 across the lookup call.'
+    - '@behavior: Battle-end remaining-experience readout for one local battler: maps byte +0x79 of the battler''s 0x140-byte battle work record through the state-byte lookup 0x801DD7AC (value seven becomes zero), sums the u16 thresholds of the shared level table 0x801CB8DC from index zero through N inclusive, where N is byte +0x06 of the row''s 164-byte record re-read every iteration from 0x8014496E, and returns the sum minus the row''s u32 experience word 0x80144970 when the sum is the larger, otherwise zero; the 0x18-byte frame keeps $ra and $s0 across the lookup call.'
   - - 8344
     - textbin
     - substateHandlerTable

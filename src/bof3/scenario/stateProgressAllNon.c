@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 g_ScenarioProgress;
 void func_80196070(void);
 
@@ -33,7 +33,7 @@ void stateProgressAllNon(
   u8 *progress;
   u8 i;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   records = (u8 **)(work + 0x0C);
   for (i = 0; i < 5; i++) {
     if (records[i][6] == 0) {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import asdict
 from typing import Any
 
 from harness.analysis.index import connect, connect_status
@@ -34,6 +35,8 @@ from harness.domain.ids import (
     parse_function_id,
 )
 from harness.domain.manifests import load_target_manifests
+from harness.familiars.calls import call_graph
+from harness.familiars.symbols import symbol_tree
 from harness.macros.cli import add_query_commands as add_macro_queries
 from harness.output import add_detail_argument, resolve_detail
 from harness.types.cli import add_query_commands as add_type_queries
@@ -69,6 +72,36 @@ def run_query(args: argparse.Namespace) -> int:
             _print(payload, args.json)
         finally:
             connection.close()
+        return 0
+    if args.command in {"call-graph", "symbol-tree"}:
+        root = resolved_root(args)
+        edges = (
+            call_graph(root, args.function, context=args.context)
+            if args.command == "call-graph"
+            else symbol_tree(root, args.function)
+        )
+        selected = edges[: args.limit] if args.limit else edges
+        result = {
+            "scope": args.command,
+            "selector": str(parse_function_id(args.function)),
+            "load_context": getattr(args, "context", None),
+            "total": len(edges),
+            "omitted": len(edges) - len(selected),
+            "relationships": [
+                {**asdict(edge), "group": edge.group} for edge in selected
+            ],
+        }
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+        else:
+            print(
+                f"{result['selector']}: {len(edges)} relationships, {result['omitted']} omitted"
+            )
+            for edge in selected:
+                destination = edge.destination.name if edge.destination else edge.reason
+                print(
+                    f"{edge.group} {edge.kind} {edge.status}: {edge.source.name} -> {destination}"
+                )
         return 0
     if not getattr(args, "query_requires_index", True):
         payload = args.query_handler(args, None)
@@ -268,6 +301,16 @@ def build_parser() -> argparse.ArgumentParser:
     owners.add_argument("function", metavar=FUNCTION_ID_FORMAT, help=FUNCTION_ID_HELP)
     calls = sub.add_parser("calls", help="show calls to or from a function selector")
     calls.add_argument("function", metavar=FUNCTION_ID_FORMAT, help=FUNCTION_ID_HELP)
+    for name, description in (
+        ("call-graph", "show reviewed outgoing calls and unresolved destinations"),
+        ("symbol-tree", "show reviewed symbol, source and header relationships"),
+    ):
+        relation = sub.add_parser(name, help=description)
+        relation.add_argument(
+            "function", metavar=FUNCTION_ID_FORMAT, help=FUNCTION_ID_HELP
+        )
+        if name == "call-graph":
+            relation.add_argument("--context", help="exact reviewed game-load context")
     variables = sub.add_parser("variables", help="list mapped data symbols")
     variables.add_argument("pattern", nargs="?")
     add_type_queries(sub)

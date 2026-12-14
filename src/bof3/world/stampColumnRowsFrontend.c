@@ -3,7 +3,7 @@
 /* Shared work-record pointer cell of the scratchpad. The original
  * re-materialises the cell address and reloads the pointer once per access
  * group, so the fixed-address cell keeps its own loads. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* Shared state byte and resident map base pointer of the main executable. Both
  * lie outside this overlay's payload and are D_<ADDRESS> names, so the
@@ -54,17 +54,17 @@ void stampColumnRowsFrontend(
     void) {
   u8* stride;
 
-  if (D_8014933B == FIELD_REF(u8, D_1F800044, 0x0A)) {
+  if (D_8014933B == FIELD_REF(u8, scratchpadWorkPointer, 0x0A)) {
     if (D_80143BB0 == 0) {
       dispatchSoundCue(0x200);
     }
 
     stride = PSX_PTR(u8, 0x80104000u);
-    *(u8*)(D_8014931C + FIELD_REF(s16, D_1F800044, 0x3A) * stride[0] +
-           FIELD_REF(s16, D_1F800044, 0x36)) = 0xA1;
-    *(u8*)(D_8014931C + (FIELD_REF(s16, D_1F800044, 0x3A) + 1) * stride[0] +
-           FIELD_REF(s16, D_1F800044, 0x36)) = 0xA1;
-    FIELD_REF(u8, D_1F800044, 0x02) = 2;
+    *(u8*)(D_8014931C + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
+           FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0xA1;
+    *(u8*)(D_8014931C + (FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) * stride[0] +
+           FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0xA1;
+    FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 2;
   }
 
   func_801F381C(1);

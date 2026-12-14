@@ -1,13 +1,10 @@
 #include "bof3/battle/battle15_internal.h"
 
-/* State byte runs starting at record +0x08: one 0x140-byte party row per
- * battler (records above 0x80145FB8) and one 0x118-byte reserve row per
- * battler (records above 0x801EB734). Each run base keeps its own symbol
- * because the original materialises it with a `lui %hi`/`addiu %lo` pair into
- * a register and indexes it, as it does for the byte symbols above the same
- * records. */
-extern u8 battlePartyStateBytes[][0x140]; /* @source 0x80145FBC @kind table */
-extern u8 battleEnemyStateBytes[][0x118]; /* @source 0x801EB738 @kind table */
+/* Each row starts at record +0x08. The stat routines read the first
+ * eight entries as signed modifiers and scale each stat by 100 plus
+ * twice its modifier. The original addresses the two runs separately. */
+extern u8 partyStatModifiers[][0x140]; /* @source 0x80145FBC @kind table */
+extern u8 enemyStatModifiers[][0x118]; /* @source 0x801EB738 @kind table */
 
 /**
  * @source 0x800A17A4
@@ -15,12 +12,11 @@ extern u8 battleEnemyStateBytes[][0x118]; /* @source 0x801EB738 @kind table */
  *   battler's record state. For a selected byte below three the record is the
  *   0x140-stride party record above 0x80145FB8, otherwise the 0x118-stride
  *   reserve record above 0x801EB734 at index minus three. It zeroes the eight
- *   state bytes at record +0x08, clears bits 0x8000 and 0x10000 of the word at
+ *   stat modifiers at record +0x08, clears bits 0x8000 and 0x10000 of the word at
  *   +0x00, and clears bits 0x40, 0x80, 0x100, 0x200, 0x800, 0x1000, 0x2000 and
  *   0x40000 of the word at +0x04; every index use re-reads the selected byte
- *   D_80146394. It then calls func_800A9BD8 with the selected byte. The roles
- *   of the cleared state bytes and flag bits are unknown; the flag bits are the
- *   ones the neighbouring selection-pass handlers set.
+ *   D_80146394. It then calls func_800A9BD8 with the selected byte. Other selection
+ *   handlers set these flags.
  * @status exact
  * @match 100.00
  * @residual none
@@ -44,7 +40,7 @@ void runSelectionClearState(void)
   if (((u8 *)&D_80146394)[0] < 3) {
     i = 0;
     do {
-      battlePartyStateBytes[((u8 *)&D_80146394)[0]][i] = 0;
+      partyStatModifiers[((u8 *)&D_80146394)[0]][i] = 0;
       i++;
     } while (i < 8);
     sel = &D_80146394;
@@ -56,7 +52,7 @@ void runSelectionClearState(void)
     i = 0;
     do {
       offset = ((u8 *)&D_80146394)[0] - 3;
-      battleEnemyStateBytes[offset][i] = 0;
+      enemyStatModifiers[offset][i] = 0;
       i++;
     } while (i < 8);
     sel = &D_80146394;

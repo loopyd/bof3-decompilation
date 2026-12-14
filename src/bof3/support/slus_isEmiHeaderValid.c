@@ -1,6 +1,6 @@
 #include <string.h>
 
-#include "bof3/core/slus_internal.h"
+#include "bof3/core/slus_files.h"
 
 static const unsigned char EMI_MAGIC[EMI_MAGIC_SIZE] = {
     'M', 'A', 'T', 'H', '_', 'T', 'B', 'L',

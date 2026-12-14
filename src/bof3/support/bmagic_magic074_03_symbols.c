@@ -12,3 +12,4 @@ WEAK_SYMBOL_AT(stateAccumulateSampleLimit, 0x801efa50);
 WEAK_SYMBOL_AT(renderRotatedSpokesPublished, 0x801efbe4);
 WEAK_SYMBOL_AT(renderPublishedCenterPlus, 0x801f00b0);
 WEAK_SYMBOL_AT(resourceReserveWideStride, 0x801f03d4);
+WEAK_SYMBOL_AT(dispatchWorkState, 0x801eec28);

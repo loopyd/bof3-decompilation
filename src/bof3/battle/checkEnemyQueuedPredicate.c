@@ -13,12 +13,12 @@ u8 checkEnemyQueuedPredicate(void) {
   if ((BATTLE_ENEMY_FLAGS_82(BATTLE_CURRENT_ENEMY_PTR) & 0x4064u) != 0u) {
     return 0u;
   }
-  if (BATTLE_GLOBAL_BYTE_6374 < 3u) {
-    if ((*(u8*)&BATTLE_GLOBAL_BYTE_6375 == 4u) &&
+  if (actingBattlerIndex < 3u) {
+    if ((*(u8*)&battleActionMode == 4u) &&
         (*(u16*)&BATTLE_GLOBAL_HALF_63C0 == 0xa1u)) {
       return 0u;
     }
-    if ((BATTLE_GLOBAL_BYTE_63CE != 0u) &&
+    if ((suppressionCountdown != 0u) &&
         ((BATTLE_ENEMY_WORD_104(BATTLE_CURRENT_ENEMY_PTR) & 0x10u) == 0u)) {
       return 0u;
     }

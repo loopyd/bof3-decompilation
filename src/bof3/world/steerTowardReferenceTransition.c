@@ -72,12 +72,12 @@ void steerTowardReferenceTransition(
   s16 counter;
   u32 roll;
 
-  if (D_1F800044[9] == 0) {
+  if (scratchpadWorkPointer[9] == 0) {
     if (checkEntrySelect() == 0) {
       SPAD_PTR_SLOT(u8, 0x44u)[1] = 1;
     } else {
       roll = rand();
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       dx = D_80143FFC - *(s32*)(work + 0x34);
       dy = D_80144000 - *(s32*)(work + 0x38);
       if (dx < 0 && dy < 0) {
@@ -98,7 +98,7 @@ void steerTowardReferenceTransition(
         SPAD_PTR_SLOT(u8, 0x44u)[8] = 7;
       }
       do {
-        direction_work = D_1F800044;
+        direction_work = scratchpadWorkPointer;
       } while (0);
       direction_index = (u32)D_801E3210;
       do {
@@ -125,14 +125,14 @@ void steerTowardReferenceTransition(
       diff = selected_class;
       switch ((s8)(diff + 1)) {
       case 0:
-        flip = D_1F800044;
+        flip = scratchpadWorkPointer;
         flip[8] = flip[8] ^ 4;
         if (roll & 1) {
           if (roll & 2) {
-            upOne = D_1F800044;
+            upOne = scratchpadWorkPointer;
             upOne[8] = (u8)((upOne[8] + 1) & 7);
           } else {
-            downOne = D_1F800044;
+            downOne = scratchpadWorkPointer;
             downOne[8] = (u8)((downOne[8] - 1) & 7);
           }
         }
@@ -141,7 +141,7 @@ void steerTowardReferenceTransition(
         if (roll & 0xE0) {
           if (roll & 8) {
             u8* cursor;
-            cursor = D_1F800044;
+            cursor = scratchpadWorkPointer;
             amount = roll & 3;
             route_value = cursor[8];
             route_value = route_value + amount;
@@ -149,7 +149,7 @@ void steerTowardReferenceTransition(
             cursor[8] = (u8)route_value;
           } else {
             u8* cursor;
-            cursor = D_1F800044;
+            cursor = scratchpadWorkPointer;
             amount = roll & 3;
             route_value = cursor[8];
             route_value = route_value - amount;
@@ -162,7 +162,7 @@ void steerTowardReferenceTransition(
         if ((roll & 0xC0) == 0) {
           if (roll & 8) {
             u8* cursor;
-            cursor = D_1F800044;
+            cursor = scratchpadWorkPointer;
             amount = roll & 3;
             route_value = cursor[8];
             route_value = route_value + amount;
@@ -170,7 +170,7 @@ void steerTowardReferenceTransition(
             cursor[8] = (u8)route_value;
           } else {
             u8* cursor;
-            cursor = D_1F800044;
+            cursor = scratchpadWorkPointer;
             amount = roll & 3;
             route_value = cursor[8];
             route_value = route_value - amount;
@@ -182,10 +182,10 @@ void steerTowardReferenceTransition(
       case 3:
         if ((roll & 0xC0) == 0) {
           if (roll & 8) {
-            upOne = D_1F800044;
+            upOne = scratchpadWorkPointer;
             upOne[8] = (u8)((upOne[8] + 1) & 7);
           } else {
-            downOne = D_1F800044;
+            downOne = scratchpadWorkPointer;
             downOne[8] = (u8)((downOne[8] - 1) & 7);
           }
         }
@@ -194,10 +194,10 @@ void steerTowardReferenceTransition(
         break;
       }
       deriveReflectStepsReindex();
-      point = D_1F800044;
+      point = scratchpadWorkPointer;
       dist = sampleMapHeight(*(s32*)(point + 0x34) + (*(s32*)(point + 0x0C) << 4),
                            *(s32*)(point + 0x38) + (*(s32*)(point + 0x10) << 4));
-      rateWork = D_1F800044;
+      rateWork = scratchpadWorkPointer;
       counter = *(s16*)(rateWork + 0x3E);
       if (counter < dist) {
         *(s32*)(rateWork + 0x14) = (dist - counter) / 16;
@@ -209,15 +209,15 @@ void steerTowardReferenceTransition(
           *(s32*)(rateWork + 0x14) = 2;
         }
       }
-      marker = D_1F800044;
+      marker = scratchpadWorkPointer;
       marker[0x2A] = D_801E2330[marker[8]].byte_01;
-      arm = D_1F800044;
+      arm = scratchpadWorkPointer;
       func_8014D8D4(D_801E2330[arm[8]].request_00);
       if (checkReferenceUnderGates() != 0) {
-        gate = D_801E2AB8[D_1F800044[6]].unk_1C[0];
+        gate = D_801E2AB8[scratchpadWorkPointer[6]].unk_1C[0];
         if ((rand() & 0xF) < gate || (D_801E3210[0x0E] & 0x80) != 0) {
           do {
-            staged = D_1F800044;
+            staged = scratchpadWorkPointer;
           } while (0);
           staged_direction = (u32)D_801E3210;
           do {
@@ -239,28 +239,28 @@ void steerTowardReferenceTransition(
             D_80143FDC = 0;
             D_801E3208 = mode;
             staged[9] = 0;
-            clear_work = D_1F800044;
+            clear_work = scratchpadWorkPointer;
             *(s32*)(staged + 0x0C) = 0;
             *(s32*)(staged + 0x10) = 0;
             *(s32*)(staged + 0x14) = 0;
             clear_work[0x0A] = 0;
-            D_1F800044[0x0B] = 0;
-            bump = D_1F800044;
+            scratchpadWorkPointer[0x0B] = 0;
+            bump = scratchpadWorkPointer;
             bump[1] = (u8)(bump[1] + 1);
-            D_1F800044[8] = 1;
-            armed = D_1F800044;
+            scratchpadWorkPointer[8] = 1;
+            armed = scratchpadWorkPointer;
             armed[0x2A] = D_801E2330[armed[8]].byte_01;
-            doubled = D_1F800044;
+            doubled = scratchpadWorkPointer;
             func_8014D8D4(D_801E2330[doubled[8]].request_00);
             func_8014D978();
             return;
           }
         }
       }
-      D_1F800044[9] = 0x10;
+      scratchpadWorkPointer[9] = 0x10;
       if ((s8)diff == 3) {
         if ((rand() & 3) == 0) {
-          scaled = D_1F800044;
+          scaled = scratchpadWorkPointer;
           *(s32*)(scaled + 0x0C) = *(s32*)(scaled + 0x0C) << 1;
           *(s32*)(scaled + 0x10) = *(s32*)(scaled + 0x10) << 1;
           *(s32*)(scaled + 0x14) = *(s32*)(scaled + 0x14) << 1;

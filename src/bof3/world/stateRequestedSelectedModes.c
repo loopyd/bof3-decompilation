@@ -14,9 +14,9 @@ void stateRequestedSelectedModes(s32 state)
   u8 mode;
 
   savedState = state;
-  mode = modeByte;
+  mode = selectionMode;
   if ((mode == 4) || (mode == 6) || (mode == 0)) {
-    modePtr = &modeByte;
+    modePtr = &selectionMode;
     D_8014412B = 1;
     *modePtr = *modePtr + 1;
   }

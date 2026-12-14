@@ -3,7 +3,7 @@
 /* @source 0x801D430C
  * @behavior shop UI sub-step handler at entry 1 of the sub-step table
  *           D_801E52F0, which the dispatcher dispatchUiPhaseTable1 selects with the UI
- *           sub-step byte D_80148652: when the global gate halfword D_80143C40
+ *           sub-step byte D_80148652: when the global gate halfword frontModeGate
  *           is clear it appends the fullscreen dim tile through
  *           appendFullscreenDimTile and then advances the UI sub-step byte by
  *           one. When the gate is set and the saved-state byte D_8014865C is
@@ -34,7 +34,7 @@
 void appendDimRedrawStrip(void) {
   u8* subStep;
 
-  if (D_80143C40 == 0) {
+  if (frontModeGate == 0) {
     appendFullscreenDimTile();
     subStep = &D_80148652;
     *subStep += 1;

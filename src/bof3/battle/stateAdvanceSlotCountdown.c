@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 /* @source 0x801E3638
- * @behavior Dispatches through the D_801EB3FC handler table by scratch work byte
+ * @behavior Dispatches through the slotCountdownHandlers handler table by scratch work byte
  * +0x02, then -- while the current enemy work flags halfword +0x82 has bit 0x20
  * -- steps the slot-store countdown byte +0x09 of the record selected by scratch
  * work byte +0x05: increments it when enemy word +0x100 has bit 0x800, decrements
@@ -20,7 +20,7 @@ void stateAdvanceSlotCountdown(void) {
   u8                 count;
   u8                 index;
 
-  D_801EB3FC[battleWork[2]]();
+  slotCountdownHandlers[battleWork[2]]();
   if ((BATTLE_ENEMY_FLAGS_82(battleCurrentEnemyWork) & 0x20u) != 0u) {
     if ((BATTLE_ENEMY_WORD_100(battleCurrentEnemyWork) & 0x800u) != 0u) {
       index = battleWork[5];

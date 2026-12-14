@@ -20,7 +20,7 @@ void stateEnemySelectionEffect(void) {
   u8* record;
 
   offset = battleWork[7] * 12;
-  factor = BATTLE_GLOBAL_BYTE_6308;
+  factor = selectionEffectFactor;
   record = &D_80145BD4[offset];
   record[4] = factor;
   record[3] = factor;

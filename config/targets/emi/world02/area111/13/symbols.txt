@@ -26,4 +26,4 @@ enterCodeMatchedCell = 0x801F4140;
 selectScrollCellEnter = 0x801F4510;
 func_801F4604 = 0x801F4604;
 redrawCodesRestoreRects = 0x801F46A8;
-D_801F4890 = 0x801F4890;
+workStepHandlers = 0x801F4890;

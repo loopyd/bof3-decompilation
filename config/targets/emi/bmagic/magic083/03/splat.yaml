@@ -32,7 +32,7 @@ segments:
     - '@behavior: Dispatches on byte 0x01 of the published work object through a two-entry local handler pair, then publishes each reserved record of the 24-entry pool in turn, swaps the shared battle record cell to the record word 0x74, runs the work-byte-1 dispatcher and restores both cells.'
   - - 260
     - asm
-    - stateClearPoolBytes
+    - initializeReservedPool
   - - 1152
     - asm
     - stateRaiseFlagInvoke
@@ -47,13 +47,7 @@ segments:
     - '@source: src/bof3/bmagic/magic08303DispatchTables.c'
   - - 1356
     - asm
-    - func_801EF14C
-  - - 1420
-    - textbin
-    - T_801EF18C
-  - - 1484
-    - asm
-    - func_801EF1CC
+    - dispatchStepGatedCalls
   - - 1500
     - asm
     - stateCountdownSubmitRecord
@@ -101,7 +95,7 @@ segments:
     - '@behavior: Draws with randomized scale, integrates work motion, and resets the expired countdown before advancing work byte 2.'
   - - 5380
     - asm
-    - func_801F0104
+    - integrateHeightCountdown
   - - 5624
     - c
     - renderRandomizedRateFinish
@@ -109,7 +103,7 @@ segments:
     - '@behavior: Draws with randomized scale, advances the work rate every eighth tick and finishes the countdown before advancing byte 2.'
   - - 6028
     - asm
-    - func_801F038C
+    - stepExpandingOrbit
   - - 6412
     - asm
     - func_801F050C

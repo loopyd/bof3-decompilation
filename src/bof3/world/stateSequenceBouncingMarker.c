@@ -60,20 +60,20 @@ void stateSequenceBouncingMarker(void) {
   u8 slot;
   u8 step;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[9] == 0) {
     step = work[0xA];
     if (panelStepModeTable[step].resource == 0) {
       work[0xA] = panelStepModeTable[step].countdown;
-      D_1F800044[6] = 0;
+      scratchpadWorkPointer[6] = 0;
     }
-    cursor = D_1F800044;
+    cursor = scratchpadWorkPointer;
     selectActiveWorkSequence(((Area030PanelStepModeRecordBytes*)
                         panelStepModeTable)[cursor[0xA]]
                       .resource);
-    reload = D_1F800044;
+    reload = scratchpadWorkPointer;
     reload[9] = panelStepModeTable[reload[0xA]].countdown;
-    check = D_1F800044;
+    check = scratchpadWorkPointer;
     if (panelStepModeTable[check[0xA]].mode == 0x50) {
       slot = (u8)findFreeRecord();
       WORLD00_AREA030_ARM_PANEL_ENTRY(slot);
@@ -82,7 +82,7 @@ void stateSequenceBouncingMarker(void) {
       D_80143FC8[slot].halfword_2E = 0xF0u;
       D_80143FC8[slot].halfword_30 = 0xA6u;
     }
-    next = D_1F800044;
+    next = scratchpadWorkPointer;
     next[0xA] = next[0xA] + 1;
   } else {
     work[9] = work[9] - 1;
@@ -90,11 +90,11 @@ void stateSequenceBouncingMarker(void) {
   }
 
   queueUnprojectedActiveWork();
-  stepped = D_1F800044;
+  stepped = scratchpadWorkPointer;
   mode = panelStepModeTable[stepped[0xA] - 1].mode;
   if (mode != 0x50 && (D_80143E6C & 3) == 0) {
     stepped[6] = stepped[6] + mode;
-    bounce = D_1F800044;
+    bounce = scratchpadWorkPointer;
     height = *(s8*)(bounce + 6);
     if (height >= 0) {
       if (height < 0x19) {
@@ -112,7 +112,7 @@ void stateSequenceBouncingMarker(void) {
   renderCounterCellSprite(0xEC, 0x80, 1u);
   submitTpageDrawMode(0, 1);
   appendIndexedSprite(0x14, 1, 0xE4, 0x68);
-  marker = D_1F800044;
+  marker = scratchpadWorkPointer;
   if (panelStepModeTable[marker[0xA] - 1].mode != 0) {
     renderFixedCellSprite(0xFC, marker[6] + 0x70, 1u);
   }

@@ -1,5 +1,5 @@
-clearQueuedSlotBytes = 0x801E5988;
-dispatchWorkByteStep = 0x801EEC10;
+clearQueuedSlotState = 0x801E5988;
+dispatchWorkStep = 0x801EEC10;
 setupActionSlotsBands = 0x801EEC70;
 queuePerEligibleBattler = 0x801EEE14;
 stateRaiseFlagInvoke = 0x801EF084;
@@ -13,4 +13,4 @@ decrementGlobalStateFlush = 0x801EF884;
 callStateTablef9 = 0x801EF8B8;
 callArgsSetStep = 0x801EF8FC;
 checkCountdownGlobalStep = 0x801EF954;
-D_801EF9A4 = 0x801EF9A4;
+workStepHandlers = 0x801EF9A4;

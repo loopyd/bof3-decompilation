@@ -9,7 +9,7 @@
  */
 void stateLoaderReady(void) {
   if (func_80162D00() != 0) {
-    volatile u8* state = &BATTLE_GLOBAL_BYTE_62E2;
+    volatile u8* state = &battleDispatchStep;
 
     *state += 1;
   }

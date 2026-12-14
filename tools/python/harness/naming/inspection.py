@@ -7,15 +7,16 @@ from pathlib import Path
 import re
 
 from harness.common.lease import wait_for_writer
+from harness.common.paths import format_relative_path
 from harness.decomp import metadata
-from harness.decomp.consumers import SourceScan, identifier_consumers
+from harness.familiars.consumers import SourceScan, identifier_consumers
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.manifests import load_target_manifests
-from harness.domain.registry import resolve_function
+from harness.domain.registry import resolve_target_functions
 from harness.domain.symbols import load_map, map_path
 
-from .debt import collect_naming_debt, collect_symbol_debt
+from .debt import collect_symbol_debt, source_file_debt
 from .map_checks import symbol_findings
 from .schema import name_report, token_index, size_words
 from .source_identifiers import collect_source_identifiers
@@ -43,6 +44,7 @@ def _locations(root: Path, manifest, names: set[str]) -> list[dict]:
         )
     ):
         text = mask_c_text(path.read_text(encoding="utf-8"))
+        relative = format_relative_path(root, path)
         for match in _IDENTIFIER.finditer(text):
             if match.group() in names:
                 rows.append(
@@ -50,7 +52,7 @@ def _locations(root: Path, manifest, names: set[str]) -> list[dict]:
                         "kind": "reference",
                         "target": manifest.id.value,
                         "name": match.group(),
-                        "source": path.relative_to(root).as_posix(),
+                        "source": relative,
                         "line": text.count("\n", 0, match.start()) + 1,
                     }
                 )
@@ -101,6 +103,7 @@ def list_report(
             if (match := _IDENTIFIER.search(text))
         }
         if kind in {"debt", "symbols", "all"}:
+            relative = format_relative_path(root, path)
             for symbol in symbols:
                 key = f"{target}:{symbol.name}"
                 debt_kind = (
@@ -122,29 +125,22 @@ def list_report(
                         "address": f"0x{symbol.address:08X}",
                         "debt_kind": debt_kind,
                         "debt_is_semantic_proof": False,
-                        "source": path.relative_to(root).as_posix(),
+                        "source": relative,
                         "line": lines.get(symbol.name),
                         "alias_of": symbol.alias_of or None,
                         **report.as_dict(),
                     }
                 )
         if kind in {"identifiers", "all"}:
-            rows.extend(collect_source_identifiers(root, target))
+            rows.extend(collect_source_identifiers(root, target, manifests=manifests))
         if kind in {"references", "all"}:
             rows.extend(_locations(root, manifest, {row.name for row in symbols}))
         if kind in {"debt", "files", "all"}:
-            debt_files = collect_naming_debt(root, {target: manifest})
             for path in manifest_source_paths(root, manifest):
                 if not path.is_file():
                     raise FileNotFoundError(f"missing claimed source: {path}")
-                relative = path.relative_to(root).as_posix()
-                debt_kind = (
-                    "raw_function_file"
-                    if relative in debt_files.raw_function_files
-                    else "invalid_semantic_file"
-                    if relative in debt_files.invalid_semantic_files
-                    else None
-                )
+                relative = format_relative_path(root, path)
+                debt_kind = source_file_debt(root, path)
                 if kind == "debt" and debt_kind is None:
                     continue
                 rows.append(
@@ -152,7 +148,7 @@ def list_report(
                         "kind": "source_file",
                         "debt_kind": debt_kind,
                         "target": target,
-                        "source": path.relative_to(root).as_posix(),
+                        "source": relative,
                         "line": 1,
                         "name": path.name,
                     }
@@ -175,6 +171,24 @@ def list_report(
     }
 
 
+def selection_names(root, target, selected, manifests):
+    """Resolve selected spellings once before asking Familiars for consumers."""
+    manifest = manifests[target]
+    if selected:
+        for resolved in resolve_target_functions(
+            root, tuple(selected), manifests={target: manifest}
+        ):
+            if resolved.source is None or resolved.compiled_symbol is None:
+                raise ValueError(
+                    f"selector has no reviewed authored function: {resolved.id}"
+                )
+            yield resolved.compiled_symbol
+    else:
+        yield from (
+            symbol.canonical_name for symbol in load_map(map_path(root, target))
+        )
+
+
 def check_report(
     root: Path,
     target: str,
@@ -193,18 +207,7 @@ def check_report(
     coverage_findings = []
     try:
         names = set()
-        if selected:
-            for value in selected:
-                resolved = resolve_function(root, value, manifests={target: manifest})
-                if resolved.source is None or resolved.compiled_symbol is None:
-                    raise ValueError(
-                        f"selector has no reviewed authored function: {value}"
-                    )
-                names.add(resolved.compiled_symbol)
-        else:
-            names = {
-                symbol.canonical_name for symbol in load_map(map_path(root, target))
-            }
+        names.update(selection_names(root, target, selected, manifests))
         discovered, coverage_findings = identifier_consumers(
             root, target, names, manifests=manifests, scan=scan
         )
@@ -252,13 +255,11 @@ def _schema_findings(
     manifest,
     names,
     *,
-    manifests=None,
+    manifests,
     tokens: dict[str, tuple[str, ...]] | None = None,
 ) -> list[dict]:
     """Report every semantic name that breaks the naming grammar."""
-    tokens_by_target = (
-        token_index(load_target_manifests(root)) if tokens is None else tokens
-    )
+    tokens_by_target = token_index(manifests) if tokens is None else tokens
     try:
         functions, data = collect_symbol_debt(root, {target: manifest})
     except (OSError, ValueError):

@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF530
  * @behavior Handler selected through the table at 0x801F050C by work byte 2.
@@ -17,6 +17,6 @@ extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 void stateGlobalDecrementClear(void) {
   if (g_battle_work[0xB] == 0x80) {
     D_801EB4E0[0xB]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

@@ -16,9 +16,9 @@ void confirmSelectionStep(void) {
 
   func_8014D8D4(9u);
   func_8015DF18(0x204u);
-  modeByte = 7u;
+  selectionMode = 7u;
   D_8014419E = 3u;
-  D_80144199_BYTE = (u8)(D_80144199_BYTE + 1u);
+  selectionCount = (u8)(selectionCount + 1u);
   work = WORLD00_AREA030_SCRATCH_PTR;
   work[3] = (u8)(work[3] + 1u);
   func_8014D978();

@@ -4,7 +4,7 @@
  * original re-materialises this cell for each access rather than keeping the
  * address in a saved register, so both reads here go through the named cell and
  * each emits its own `lui`/`lw` pair. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Handler run of this overlay: the reviewed Splat `textbin` row based at
  * 0x801F3554, whose entry 0 is 0x801F2C60 (clear work byte 9, advance byte 2)
@@ -16,7 +16,7 @@ extern void (*tableStepHandlers[])(void); /* @source 0x801F3554 @kind data */
 /* Step consumer of this overlay, the span that follows this entry. It takes the
  * work record's step byte in $a0 and moves it into a saved register, so the
  * parameter is a byte value. */
-extern void stateConsumeStepByte(u8 step); /* @source 0x801F2CB0 */
+extern void consumeWorkStep(u8 step); /* @source 0x801F2CB0 */
 
 /* @source 0x801F2C04
  * @behavior Overlay entry of the world03 area142 step handler. The leading two
@@ -45,6 +45,6 @@ extern void stateConsumeStepByte(u8 step); /* @source 0x801F2CB0 */
  */
 void
 callRunStepConsumer(void) {
-  tableStepHandlers[D_1F800044[2]]();
-  stateConsumeStepByte(D_1F800044[9]);
+  tableStepHandlers[scratchpadWorkPointer[2]]();
+  consumeWorkStep(scratchpadWorkPointer[9]);
 }

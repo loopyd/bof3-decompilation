@@ -12,10 +12,10 @@
  * @residual none
  */
 void stateObjectPositionAdvance(void) {
-  *(s32 *)(D_1F800044 + 0x34) = 0xB0000;
-  *(s32 *)(D_1F800044 + 0x38) = 0xF8000;
-  *(u16 *)(D_1F800044 + 0x3E) =
-      (u16)func_8015477C(*(s32 *)(D_1F800044 + 0x34), 0xF8000);
-  *(u8 *)(D_1F800044 + 0x29) = 5;
-  *(u8 *)(D_1F800044 + 0x01) = 1;
+  *(s32 *)(scratchpadWorkPointer + 0x34) = 0xB0000;
+  *(s32 *)(scratchpadWorkPointer + 0x38) = 0xF8000;
+  *(u16 *)(scratchpadWorkPointer + 0x3E) =
+      (u16)func_8015477C(*(s32 *)(scratchpadWorkPointer + 0x34), 0xF8000);
+  *(u8 *)(scratchpadWorkPointer + 0x29) = 5;
+  *(u8 *)(scratchpadWorkPointer + 0x01) = 1;
 }

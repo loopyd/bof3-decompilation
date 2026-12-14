@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * The D_<ADDRESS> spelling auto-binds to 0x801EB4E0 through the generated
@@ -67,6 +67,6 @@ void stateRampCountdownGlobal(void) {
 
     record = D_801EB4E0;
     record[0x0B] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

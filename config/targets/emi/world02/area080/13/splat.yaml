@@ -50,7 +50,7 @@ segments:
     - '@behavior: overlay step handler, entry 4 of the six-word handler run based at 0x801F3DAC that this target dispatcher callWorkStepTable indexes with the state byte at +1 of the work record published at scratchpad cell 0x1F800044; loads the record base published in D_801F44A0, copies the three shared saved words D_80146954, D_80146958 and D_8014695C into the words at +0x10, +0x14 and +0x18 of that record, calls the overlay record helpers at 0x801F30B0, 0x801F31A0 and 0x801F33DC with the reloaded record base and then the eight-record table step loop at 0x801F3870 with no arguments, decrements the countdown byte at +0x09 of the scratch work record, and re-arms that byte with 0x10 and increments the state byte at +0x01 when the countdown reads zero; no arguments, no return value, 0x18-byte frame holding $ra at 0x10 across the calls'
   - - 1048
     - asm
-    - func_801F3018
+    - decreaseWorkCountdown
   - - 1200
     - asm
     - func_801F30B0
@@ -104,7 +104,7 @@ segments:
     - c
     - advanceCounter2
     - '@source: src/bof3/world/advanceCounter26.c'
-    - '@behavior: overlay counter step, entry 4 of the eight-word pointer run at 0x801F4434; reads the shared halfword counter D_8014932A, stores 2 into the shared status byte D_80149333 and writes the counter back advanced by 0x14; no arguments, no call, no frame'
+    - '@behavior: overlay counter step, entry 4 of the eight-word pointer run at 0x801F4434; reads the shared halfword counter areaStepCounter, stores 2 into the shared status byte D_80149333 and writes the counter back advanced by 0x14; no arguments, no call, no frame'
   - - 4404
     - c
     - stateClearCounter
@@ -114,5 +114,5 @@ segments:
     - '@source: src/bof3/world/stateClaimFrontRecord2.c'
   - - 4524
     - textbin
-    - D_801F3DAC
+    - workStepHandlers
 - - 6316

@@ -7,7 +7,7 @@
  * with its own size. 0x801F2FA0 draws one 63-byte glyph as its 9x7 grid of
  * cells starting at the given row phase, and 0x801F3838 arms the draw mode of
  * the texture page at (0x380, 0x100). */
-extern void func_801F3838(s32 mode);
+extern void forwardMaskedIndex(s32 mode);
 extern void renderSemiTransFlat(
     s16 x0, s16 y0, s16 x1, s16 y1, s16 x2, s16 y2, s16 x3, s16 y3, u8 r, u8 g,
     u8 b, u8 semi);
@@ -27,7 +27,7 @@ extern u32 D_80143E6C;  /* @source 0x80143E6C @kind data */
 
 /* The scratchpad work-record pointer cell, named so that each of the three mark
  * groups re-materialises it instead of sharing one hoisted base. */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F31DC
  * @behavior Draws the overlay's three-glyph banner and marks the glyph the work
@@ -71,7 +71,7 @@ void renderGlyphBannerSelection(s32 x,
                                                                     s32 y) {
   s32 origin;
 
-  func_801F3838(0);
+  forwardMaskedIndex(0);
 
   renderSemiTransFlat(
       (s16)x, (s16)(y + 0x05), (s16)(x + 0x05), (s16)y, (s16)x, (s16)(y + 0x55),
@@ -103,7 +103,7 @@ void renderGlyphBannerSelection(s32 x,
     {
       s32 cell;
 
-      cell = origin + D_1F800044[6] * 100;
+      cell = origin + scratchpadWorkPointer[6] * 100;
       renderTransFlatTriangle(
           (s16)(cell + 7), (s16)(y + 0x29), (s16)(cell + 3), (s16)(y + 0x2D),
           (s16)(cell + 7), (s16)(y + 0x31), 0xC8, 0xC8, 0xC8, 0x00);
@@ -112,7 +112,7 @@ void renderGlyphBannerSelection(s32 x,
       s32 cell;
       s32 offset;
 
-      offset = D_1F800044[6] * 100 + 0x64;
+      offset = scratchpadWorkPointer[6] * 100 + 0x64;
       cell = origin + offset;
       renderTransFlatTriangle(
           (s16)(cell + 4), (s16)(y + 0x29), (s16)(cell + 8), (s16)(y + 0x2D),
@@ -122,7 +122,7 @@ void renderGlyphBannerSelection(s32 x,
       s32 cell;
       s32 offset;
 
-      offset = D_1F800044[6] * 100 + 0x0A;
+      offset = scratchpadWorkPointer[6] * 100 + 0x0A;
       cell = origin + offset;
       renderTransFlatLine(
           (s16)cell, (s16)(y + 0x0A), (s16)(cell + 0x5A), (s16)(y + 0x0A),

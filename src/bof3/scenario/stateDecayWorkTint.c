@@ -13,12 +13,12 @@
  */
 void stateDecayWorkTint(void) {
   renderObjectTintSprite(1);
-  D_1F800044[0x5D] -= 2;
-  D_1F800044[0x5E] -= 2;
-  D_1F800044[0x5F] -= 2;
+  scratchpadWorkPointer[0x5D] -= 2;
+  scratchpadWorkPointer[0x5E] -= 2;
+  scratchpadWorkPointer[0x5F] -= 2;
 
-  if (D_1F800044[0x5D] == 0) {
-    D_1F800044[9] = 0;
+  if (scratchpadWorkPointer[0x5D] == 0) {
+    scratchpadWorkPointer[9] = 0;
     func_80196070();
   }
 }

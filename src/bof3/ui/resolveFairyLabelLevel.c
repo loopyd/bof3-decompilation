@@ -22,7 +22,7 @@ void resolveFairyLabelLevel(void) {
   u8 level;
   s32 i;
 
-  state = activeRecordBytes[fairySlotIndex].unk_03;
+  state = fairyRecords[fairySlotIndex].unk_03;
   level = state >> 4;
 
   if (D_801F26CC[level].unk_04 == 0) {
@@ -34,17 +34,17 @@ void resolveFairyLabelLevel(void) {
     }
   } else {
     name = func_80165D48(state & 0xF,
-                         activeRecordBytes[fairySlotIndex].record_state);
+                         fairyRecords[fairySlotIndex].record_state);
     for (i = 0; i < 12; i++) {
       D_801490D8[i] = name[i];
     }
     slot = &fairySlotIndex;
     D_801490E4[0] = 0;
-    if (func_801650B4(activeRecordBytes[*slot].unk_03 & 0xF,
-                      activeRecordBytes[*slot].record_state,
+    if (func_801650B4(fairyRecords[*slot].unk_03 & 0xF,
+                      fairyRecords[*slot].record_state,
                       (u8)D_801F26CC[level].unk_04, 0) != 0) {
-      activeRecordBytes[*slot].record_state = 0;
-      activeRecordBytes[*slot].unk_03 = 0;
+      fairyRecords[*slot].record_state = 0;
+      fairyRecords[*slot].unk_03 = 0;
       do {
         label = D_801F26CC[level].unk_00;
       } while (0);

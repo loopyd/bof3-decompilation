@@ -28,7 +28,7 @@ extern BmagicMagic05703StageDispatchTable D_801EEC10; /* @source 0x801EEC10 @kin
  *           already holds, scales it by four, adds the frame pointer and invokes
  *           the copied entry with no arguments; the index is not bounds-checked
  *           and that byte is the handler index the state-2 dispatcher
- *           func_801EF55C also
+ *           dispatchTimedStage also
  *           reads. It reads no other state, writes none, takes no arguments and
  *           returns nothing through the jr $ra at 0x801EED90 inside the
  *           0x28-byte frame that keeps $ra at 0x20.

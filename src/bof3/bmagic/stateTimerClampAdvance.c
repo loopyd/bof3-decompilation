@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell. The original re-materialises the cell
  * address (lui $vN,0x1F80 / lw $vN,68($vN)) for both of its reads, and each
@@ -54,6 +54,6 @@ void stateTimerClampAdvance(void) {
   }
   if (--g_battle_work[0x0A] == 0) {
     D_801EB4E0[0x0B] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

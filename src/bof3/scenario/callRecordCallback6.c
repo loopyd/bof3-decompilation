@@ -8,5 +8,5 @@
  * @residual none
  */
 void callRecordCallback(Scena00RecordDispatch* record) {
-  D_801FCA84[record->callback_index_7A](record, D_8014686C);
+  recordEffectCallbacks[record->callback_index_7A](record, D_8014686C);
 }

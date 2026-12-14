@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_8014932A;
+extern u16 areaStepCounter; /* @source 0x8014932A @kind unknown */
 extern u8 D_80149333;
 
 void func_8015DF18(u16 cue);
@@ -19,8 +19,8 @@ void func_8015DF18(u16 cue);
 void stateRetreatCounterCall(void) {
   u16 count;
 
-  count = D_8014932A;
+  count = areaStepCounter;
   D_80149333 = 2;
-  D_8014932A = (u16)(count - 0x14);
+  areaStepCounter = (u16)(count - 0x14);
   func_8015DF18(0x200);
 }

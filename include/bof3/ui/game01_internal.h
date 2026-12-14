@@ -17,11 +17,11 @@ extern volatile u16 GAME_FRONT_STATE;
 extern volatile u16 GAME_FRONT_SUBSTATE;
 /* @source 0x80143C20 @kind unknown */
 extern volatile u16 GAME_FRONT_TIMER;
-/* Battle loader state byte the front-end overlay writes and the battle
- * overlays step; the same shared word game/00 declares at this address.
+/* GAME00 clears this byte. Battle03 uses it to select a handler.
+ * GAME01 only declares it.
  */
 /* @source 0x801462E2 @kind unknown */
-extern u8 BATTLE_GLOBAL_BYTE_62E2;
+extern u8 battleDispatchStep;
 /* @source 0x80143C22 @kind unknown */
 extern volatile u16 GAME_FRONT_BANNER_SCROLL;
 /* @source 0x80143C24 @kind unknown */
@@ -75,7 +75,7 @@ extern volatile u8  D_80143BB0;
 /* @source 0x80143C30 @kind unknown */
 extern volatile u8           D_80143C30;
 /* @source 0x80143C30 @kind unknown */
-extern volatile u32          GAME_FRONT_POPUP_WORD;
+extern volatile u32          GAME_FRONT_POPUP_STATE;
 /* @source 0x8014598C @kind unknown */
 extern volatile u32          g_PrimCursor;
 /* @source 0x80143C2A @kind unknown */

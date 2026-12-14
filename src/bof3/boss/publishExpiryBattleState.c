@@ -6,7 +6,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad work-record pointer cell: the battle code publishes the work
  * record pointer here and the record's bytes are reached through it. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared battle state byte the boss overlays store their state constant into. */
 extern u8 D_80146375; /* @source 0x80146375 @kind unknown */
@@ -49,7 +49,7 @@ void publishExpiryBattleState(
 
   work = D_801EB4E8;
   if (FIELD_REF(u16, work, 0x94u) == 0xFFFFu) {
-    spad = D_1F800044;
+    spad = scratchpadWorkPointer;
     D_80146375 = 3;
     spad[4] = 0;
     func_8015D71C(0x602);

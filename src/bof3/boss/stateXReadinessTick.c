@@ -5,7 +5,7 @@
  * named cell so each load folds to lui plus an offset load; the original re-reads
  * the cell before every store group because a store through the loaded pointer
  * may alias the cell, so every group names its own local. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype and discard or test its returned byte; this step
@@ -15,7 +15,7 @@ extern u8 func_8014DAEC(void);
 /* Spent-countdown helper of the main executable, reached by every bmagic and
  * battle countdown step that fires when its timer reaches zero. Bound by the
  * generated undefined function row; takes no arguments and returns nothing. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x800C26A4
  * @behavior Work-step handler at index 8, the last entry, of this overlay's
@@ -31,7 +31,7 @@ void clearQueuedSlotBytes(void);
  *           whose returned byte this step discards. It then re-reads the cell,
  *           counts object byte 0x9 down by one as an unsigned-byte wrap add, and
  *           only when that byte was already zero, so the countdown stores 0xFF,
- *           calls the spent-countdown helper clearQueuedSlotBytes. The countdown store
+ *           calls the spent-countdown helper clearQueuedSlotState. The countdown store
  *           happens on both paths, so it fills the spent-count branch delay
  *           slot. This step completes the 0x5D/0x5F/0x5E write group that step 7
  *           at 0x800C25D4 opens and spends the count of 8 that step seeds, and
@@ -51,17 +51,17 @@ void stateXReadinessTick(
   u8 *work;
   u8 value;
 
-  x = D_1F800044;
+  x = scratchpadWorkPointer;
   x[0x5D] = -(x[0xB] << 4);
-  z = D_1F800044;
+  z = scratchpadWorkPointer;
   z[0x5F] = -(z[0xB] << 4);
-  y = D_1F800044;
+  y = scratchpadWorkPointer;
   y[0x5E] = -(y[0xB] << 4);
   func_8014DAEC();
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   value = work[0x9];
   work[0x9] = value + 0xFF;
   if (value == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

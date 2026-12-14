@@ -35,13 +35,14 @@ pub fn disc() -> Result<&'static Disc> {
 }
 
 /// Whole-archive identity, independent of the input's path or regional label.
-pub fn archive(data: &[u8]) -> Result<bool> {
+pub fn archive_identity(data: &[u8]) -> Result<(bool, String)> {
     let original = disc()?;
     let digest = sha256_hex(data);
-    Ok(original
+    let matched = original
         .files
         .iter()
-        .any(|file| file.emi_entries.is_some() && file.size == data.len() && file.sha256 == digest))
+        .any(|file| file.emi_entries.is_some() && file.size == data.len() && file.sha256 == digest);
+    Ok((matched, digest))
 }
 
 pub struct XaSource {

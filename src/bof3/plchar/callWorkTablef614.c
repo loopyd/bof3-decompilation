@@ -22,8 +22,7 @@ extern void (*D_801CF614[])(void); /* @source 0x801CF614 @kind data */
  *           indirect call, and the slot after the index byte and the slot after
  *           the table load stay nops. Its only in-image reference is the word
  *           0x801CEF10 at 0x801CF5FC, entry 4 of the sixteen-entry code-pointer
- *           run at 0x801CF5EC, so the overlay loader that steps that run is what
- *           calls it.
+ *           run at 0x801CF5EC.
  * @status exact
  * @match 100.00
  * @residual none

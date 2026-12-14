@@ -15,7 +15,7 @@ void advanceWorkSequenceStep(void) {
   World00Area016Scratch* scratch;
   World00Area016Scratch* state;
 
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   if (scratch->unk_0b != 0) {
     if ((scratch->unk_00 & 0x80) != 0) {
       func_80196070();
@@ -25,7 +25,7 @@ void advanceWorkSequenceStep(void) {
     scratch->unk_0b = 1;
   }
 
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   state->unk_34 += state->unk_0c;
   state->unk_38 += state->unk_10;
   func_8014D978();

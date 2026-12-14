@@ -3,7 +3,7 @@
 /* Shared overlay helper invoked once the work object's byte at offset 0x0A
  * reaches 8; the same extern address is lifted by invokeBmagicHelperMagic004.c
  * (emi/bmagic/magic004/03@0x801EFAD4) and by the area000/area003 overlays. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801F02B4
  * @behavior Advances the scratchpad work object's byte at offset 0x0A by one
@@ -27,6 +27,6 @@ void stateRampQueueClear(void) {
 
   work[0xA] = next;
   if (next == 8) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

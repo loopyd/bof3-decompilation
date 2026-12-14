@@ -8,7 +8,7 @@
  * @residual none
  */
 void selectRecordValueSlot(void) {
-  if (D_1F800044[9] != 0) {
+  if (scratchpadWorkPointer[9] != 0) {
     D_801E31F8 = 2;
     D_8014421C = D_801E320C[7];
   } else {

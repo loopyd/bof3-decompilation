@@ -33,17 +33,17 @@ void stateEntryPoseCounter(void) {
   /* One cursor variable per reload point: the cell is volatile, so each group
    * re-reads it exactly where the original does. Collapsing the three reads
    * into one variable emits a single load and loses the whole tail. */
-  applyMainLookupRecord(D_801E2AB8[D_1F800044[6]].entry_10);
+  applyMainLookupRecord(D_801E2AB8[scratchpadWorkPointer[6]].entry_10);
 
-  D_1F800044[0x24] = 0;
-  D_1F800044[0x48] = 2;
-  D_1F800044[0x29] = 5;
-  D_1F800044[9] = 0;
-  D_1F800044[0xB] = 0;
+  scratchpadWorkPointer[0x24] = 0;
+  scratchpadWorkPointer[0x48] = 2;
+  scratchpadWorkPointer[0x29] = 5;
+  scratchpadWorkPointer[9] = 0;
+  scratchpadWorkPointer[0xB] = 0;
 
   *(u8*)((u8*)D_80146884 + 0x92) = rand() & 3;
 
-  scale = D_801E2AB8[D_1F800044[6]].unk_1A;
+  scale = D_801E2AB8[scratchpadWorkPointer[6]].unk_1A;
   if (*(u8*)((u8*)D_80146884 + 0x92) < scale) {
     *(u8*)((u8*)D_80146884 + 0x92) = scale;
   }
@@ -57,7 +57,7 @@ void stateEntryPoseCounter(void) {
     u8* xWork;
     u8* headingWork;
     xOffset = (rand() & 0xF) << 16;
-    xWork = D_1F800044;
+    xWork = scratchpadWorkPointer;
     headingWork = (u8*)D_80146884;
     *(s32*)(xWork + 0x34) = base - xOffset;
     heading = headingWork[0x92];
@@ -65,7 +65,7 @@ void stateEntryPoseCounter(void) {
   base = 0x3E0000;
   base -= heading * 3 << 18;
   base -= (rand() & 0xF) << 16;
-  yWork = D_1F800044;
+  yWork = scratchpadWorkPointer;
   *(s32*)(yWork + 0x38) = base;
 
   /* Sign-extended scale byte, negated and scaled: the -base >> 16 pair is the
@@ -73,11 +73,11 @@ void stateEntryPoseCounter(void) {
   base = -(D_801E2AB8[yWork[6]].unk_1A << 24);
   counter = (base >> 16) - ((rand() & 7) << 5);
 
-  callWork = D_1F800044;
+  callWork = scratchpadWorkPointer;
   *(s16*)(callWork + 0x3E) = counter;
   sampledHeight = sampleMapHeight(*(s32*)(callWork + 0x34), *(s32*)(callWork + 0x38));
 
-  clampWork = D_1F800044;
+  clampWork = scratchpadWorkPointer;
   limit = *(s16*)(clampWork + 0x3E);
   if (limit == 0) {
     *(s16*)(clampWork + 0x3E) = -0x20;
@@ -85,8 +85,8 @@ void stateEntryPoseCounter(void) {
     *(s16*)(clampWork + 0x3E) = sampledHeight;
   }
 
-  D_1F800044[8] = 4;
-  *(s32*)(D_1F800044 + 0x14) = 0;
+  scratchpadWorkPointer[8] = 4;
+  *(s32*)(scratchpadWorkPointer + 0x14) = 0;
   selectActiveWorkSequence(0);
-  D_1F800044[1]++;
+  scratchpadWorkPointer[1]++;
 }

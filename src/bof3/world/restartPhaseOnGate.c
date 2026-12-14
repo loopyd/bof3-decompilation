@@ -2,7 +2,7 @@
 
 /* @behavior Second phase entry of the AREA030/05 companion dispatch
  * (D_800F71FC[1], reached through dispatchPhasePanelSetup's handlerTable[3 + phase]);
- * when the shared gate halfword D_80143C40 is clear it selects the primary
+ * when the shared gate halfword frontModeGate is clear it selects the primary
  * handler entry (handlerIndex = 1) and restarts the phase at handlerPhase = 0,
  * otherwise it leaves both bytes untouched and returns.
  * @source 0x800F510C
@@ -11,7 +11,7 @@
  * @residual none
  */
 void restartPhaseOnGate(void) {
-  if (D_80143C40 == 0) {
+  if (frontModeGate == 0) {
     handlerIndex = 1;
     handlerPhase = 0;
   }

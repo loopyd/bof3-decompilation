@@ -4,7 +4,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern void setupWorkViewMatrix(void); /* @source 0x801EFA54 @kind function */
 extern void renderGouraudQuadPacket(void); /* @source 0x801F03C4 @kind function */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801F034C
  * @behavior Handler published by table word 0x801F0904. Calls helpers at
@@ -33,6 +33,6 @@ void decrementAfterHelpersPublish(void)
     work[9] = countdown;
     if (countdown == 0) {
         D_801EB4E0[0xB] = g_battle_work[0xB];
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

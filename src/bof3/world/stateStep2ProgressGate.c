@@ -5,7 +5,7 @@ extern u8 g_ScenarioProgress;
 /* Scratchpad pointer cell 0x1F800044. The cell sits outside every overlay
  * payload and this target's own symbol map binds it, so the dispatchers at
  * 0x801F2C18 and 0x801F2DE4 read the shared work record the same way. */
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Work-table routine at 0x801F36B0, lifted from this target's assembly after
  * this handler was seeded, so only its prototype is declared here. Its head
@@ -32,7 +32,7 @@ extern void func_8015DF18(u32 cue);
  *           0x1F800044, and advance that record's byte 0x01 by one. Byte 0x01
  *           is the byte the table dispatcher indexes, so the increment sends
  *           the next call to entry 3. Each record access loads the pointer
- *           cell D_1F800044 with its own `lui` and offset load, because the
+ *           cell scratchpadWorkPointer with its own `lui` and offset load, because the
  *           store through the loaded pointer may overwrite the cell. Takes no
  *           arguments, returns nothing, and its 0x18-byte frame holds only the
  *           saved return address at 0x10. The roles of the progress value, of
@@ -47,7 +47,7 @@ void stateStep2ProgressGate(
   if (g_ScenarioProgress == 0x11) {
     func_8015DF18(0x203);
     func_8015DF18(0x202);
-    D_1F800044[6] = 0x2;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[6] = 0x2;
+    scratchpadWorkPointer[1]++;
   }
 }

@@ -18,19 +18,19 @@ void renderMaxRadiusDown(
     void) {
   u8 work;
 
-  renderGouraudFanTriangles(*(s16*)(D_1F800044 + 0x2e), *(s16*)(D_1F800044 + 0x30),
-                (D_1F800044[9] & 1) | 0x3c, 0x80, 0);
+  renderGouraudFanTriangles(*(s16*)(scratchpadWorkPointer + 0x2e), *(s16*)(scratchpadWorkPointer + 0x30),
+                (scratchpadWorkPointer[9] & 1) | 0x3c, 0x80, 0);
 
-  if (D_1F800044[9] == 0xd7) {
+  if (scratchpadWorkPointer[9] == 0xd7) {
     func_8015DF18(0x203);
   }
 
-  work = D_1F800044[9];
+  work = scratchpadWorkPointer[9];
   work--;
-  D_1F800044[9] = work;
+  scratchpadWorkPointer[9] = work;
 
   if (work == 0) {
-    D_1F800044[9] = 0x3c;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[9] = 0x3c;
+    scratchpadWorkPointer[1]++;
   }
 }

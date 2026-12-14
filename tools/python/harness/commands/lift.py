@@ -33,10 +33,10 @@ from ._lift_m2c import run_m2c, run_m2ctx
 
 def _example(command: str) -> str:
     if command == "m2c":
-        return "bin/harness lift m2c exe/logo@0x801CE758 -o candidate.c"
+        return "bin/harness lift m2c exe/logo@0xADDRESS -o candidate.c"
     if command == "asm-compare":
-        return "bin/harness lift asm-compare exe/logo@0x801CE758 --context 3"
-    return f"bin/harness lift {command} exe/logo@0x801CE758"
+        return "bin/harness lift asm-compare exe/logo@0xADDRESS --context 3"
+    return f"bin/harness lift {command} exe/logo@0xADDRESS"
 
 
 def _run_match(

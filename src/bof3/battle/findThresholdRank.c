@@ -12,7 +12,7 @@ u32 findThresholdRank(u8 arg0, u32 arg1) {
 
   index = 0u;
   while (index < 6u) {
-    if (arg0 < D_801EAF88[arg1 & 0xffu][index]) {
+    if (arg0 < rankThresholds[arg1 & 0xffu][index]) {
       return index;
     }
     index += 1u;

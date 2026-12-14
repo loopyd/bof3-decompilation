@@ -14,7 +14,7 @@ typedef struct BmagicMagic01500EightByte2DispatchTable {
  * the overlay's leading data block, which no map row owns, so the reference is
  * bound by the target's generated undefined-symbol table.
  */
-extern BmagicMagic01500EightByte2DispatchTable workByte2SlotTable; /* @source 0x801EEC34 @kind data */
+extern BmagicMagic01500EightByte2DispatchTable workSubstepHandlers; /* @source 0x801EEC34 @kind data */
 
 /* Scratchpad work-object pointer cell, spelled as the named cell so the
  * assembler folds the constant address into each load (lui $vN,0x1F80 /
@@ -55,7 +55,7 @@ void callSubstepHandlerService(
   BmagicMagic01500EightByte2DispatchTable handlers;
   u8 *work;
 
-  handlers = workByte2SlotTable;
+  handlers = workSubstepHandlers;
   handlers.handlers[D_1F800044[2]]();
   work = D_1F800044;
   if (work[0] != 0 && work[2] != 0) {

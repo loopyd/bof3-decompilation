@@ -10,9 +10,9 @@
  * @residual none
  */
 void callWorkRecordHandler(void) {
-  if ((D_1F800044 != D_80144124) && (modeByte < 4u)) {
+  if ((scratchpadWorkPointer != D_80144124) && (selectionMode < 4u)) {
     func_80196070();
   } else {
-    D_801E1F44[D_1F800044[1u]]();
+    D_801E1F44[scratchpadWorkPointer[1u]]();
   }
 }

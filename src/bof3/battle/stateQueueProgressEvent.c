@@ -12,10 +12,10 @@
 void stateQueueProgressEvent(void) {
   Battle03QueuedSlot* work;
 
-  if (BATTLE_GLOBAL_BYTE_6374 < 3u) {
-    setupEventDispatchSlot(1u, 0u, 0u, 0x1Eu, (u32)D_801EB05B);
+  if (actingBattlerIndex < 3u) {
+    setupEventDispatchSlot(1u, 0u, 0u, 0x1Eu, (u32)criticalMessage);
   } else {
-    setupEventDispatchSlot(1u, 0u, 0u, 0x1Eu, (u32)D_801EB068);
+    setupEventDispatchSlot(1u, 0u, 0u, 0x1Eu, (u32)luckyStrikeMessage);
   }
   work = D_801EC2E0;
   D_801483C3 = 1;

@@ -57,7 +57,7 @@ segments:
     - noopStub
   - - 452
     - asm
-    - func_800C19C4
+    - initProgressFlagBit
   - - 528
     - c
     - stateOwnerRecordHeads

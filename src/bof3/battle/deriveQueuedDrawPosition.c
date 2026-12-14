@@ -3,7 +3,7 @@
 /* @source 0x801E8DD8
  * @behavior Derives the rendering position of the queued work record published
  * at 0x801EB4E0 into the scratch work halfwords: for the first three records the
- * x delta is the signed byte at D_801EB0B0 indexed by record byte +0x08 * 2 plus
+ * x delta is the signed byte at panelXOffsets indexed by record byte +0x08 * 2 plus
  * the +0x79 byte of the 0x140-stride local work record * 8, the y delta is
  * D_801EB108[byte79 * 2] while record byte +0x08 is below two and
  * D_801EB109[byte79 * 2] otherwise, and record halfwords +0x2E/+0x30 become
@@ -32,7 +32,7 @@ void deriveQueuedDrawPosition(void) {
 
   work = (Battle03LocalWork*)(void*)D_801EB4E0;
   if (work->unk_05 < 3u) {
-    dx = *(s8*)&D_801EB0B0[D_80145E90[work->unk_05].unk_79 * 8 +
+    dx = *(s8*)&panelXOffsets[D_80145E90[work->unk_05].unk_79 * 8 +
                            work->unk_08 * 2];
     scratch = (u16*)(void*)D_1F800044;
     *(u16*)((u8*)scratch + 0x2e) = *(u16*)((u8*)work + 0x2e) + dx;

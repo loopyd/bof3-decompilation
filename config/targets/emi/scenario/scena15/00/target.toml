@@ -19,11 +19,11 @@ sources = [
 ]
 support_sources = [
     "src/bof3/support/scenario_scena15_00_symbols.c",
-    "src/bof3/scenario/callTwoHelpers3.c",
-    "src/bof3/scenario/callTwoHelpers2.c",
+    "src/bof3/scenario/tintScreenMarkRecords.c",
+    "src/bof3/scenario/tintScreenAndParty.c",
     "src/bof3/scenario/stateSeedState15.c",
     "src/bof3/scenario/callWorkReset12.c",
-    "src/bof3/scenario/renderSetupScreenQuad.c",
+    "src/bof3/scenario/renderScreenTint.c",
     "src/bof3/scenario/noopHandler39.c",
     "src/bof3/scenario/noopHandler213.c",
     "src/bof3/scenario/noopHandler19.c",

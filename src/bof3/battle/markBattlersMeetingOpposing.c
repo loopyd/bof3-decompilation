@@ -24,7 +24,7 @@ u8 markBattlersMeetingOpposing(void) {
     if (isBattlerRankingEligible(index) != 0u) {
       u16 value;
 
-      value = D_801EB6D8[index - 3u].half_00;
+      value = enemyThresholdValues[index - 3u].half_00;
       total += value;
       if (maximum < value) {
         maximum = value;

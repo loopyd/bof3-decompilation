@@ -4,7 +4,7 @@
  * map row. The original materialises it once with a `lui 0x1F80` plus a load at
  * displacement 0x44 ahead of the frame setup and reuses that one base for the
  * three position-word loads, so the cell is its own fixed-address symbol. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 extern int rand(void);
 s32 func_801782FC(s32 arg0);
@@ -74,7 +74,7 @@ void stateCornerRotationScale(
   MATRIX matrix;
   s16 angle[3];
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   FIELD_REF(u32, entry, 0x00u) = FIELD_REF(u32, work, 0x34u);
   FIELD_REF(u32, entry, 0x04u) = FIELD_REF(u32, work, 0x38u);
   FIELD_REF(u32, entry, 0x08u) = FIELD_REF(u32, work, 0x3cu);

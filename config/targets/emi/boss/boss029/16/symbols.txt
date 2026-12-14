@@ -1,11 +1,11 @@
 callWorkStepTable = 0x800C1804;
-func_800C1848 = 0x800C1848;
+installIndexedStep = 0x800C1848;
 callIndexedHandler34 = 0x800C18A0;
 noopHandler = 0x800C18D8;
 noopHandler2 = 0x800C18E0;
 noopHandler3 = 0x800C18E8;
 publishBattleHooks34 = 0x800C18F0;
 noopStub = 0x800C1928;
-func_800C1930 = 0x800C1930;
+selectFlaggedContext = 0x800C1930;
 callOwnerRecordHead = 0x800C1988;
-func_800C19A8 = 0x800C19A8;
+resourceStepData = 0x800C19A8;

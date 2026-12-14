@@ -18,6 +18,7 @@ sources = [
     "src/bof3/world/waitDrawingFullWidth.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area197_13_symbols.c",
     "src/bof3/world/clearWorkTableAt8003.c",
     "src/bof3/world/stateAdvanceRecordStep.c",
     "src/bof3/world/area19713DispatchTables.c",

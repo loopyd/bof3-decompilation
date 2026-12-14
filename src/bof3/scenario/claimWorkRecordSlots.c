@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* @source 0x80143FC8 @kind table */
 extern u8 D_80143FC8[];
 
@@ -47,7 +47,7 @@ void claimWorkRecordSlots(
   u8 index;
   u8 i;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   records = (u8 **)(work + 0x0C);
   for (i = 0; i < 5; i++) {
     index = func_8019601C();
@@ -57,9 +57,9 @@ void claimWorkRecordSlots(
       record[0] = 1;
       record[6] = 0;
       record[5] = 0x21;
-      *(u32 *)(record + 0x0C) = *(u32 *)(D_1F800044 + 0x34);
-      *(u32 *)(record + 0x10) = *(u32 *)(D_1F800044 + 0x38);
-      word = *(u32 *)(D_1F800044 + 0x3C);
+      *(u32 *)(record + 0x0C) = *(u32 *)(scratchpadWorkPointer + 0x34);
+      *(u32 *)(record + 0x10) = *(u32 *)(scratchpadWorkPointer + 0x38);
+      word = *(u32 *)(scratchpadWorkPointer + 0x3C);
       *(u16 *)(record + 0x58) = 6;
       *(u16 *)(record + 0x5A) = 0;
       *(u16 *)(record + 0x5C) = (u16)(i * 0x333);
@@ -67,5 +67,5 @@ void claimWorkRecordSlots(
       *(u32 *)(record + 0x14) = word;
     }
   }
-  D_1F800044[1]++;
+  scratchpadWorkPointer[1]++;
 }

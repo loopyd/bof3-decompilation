@@ -3,6 +3,9 @@
 /**
  * @source 0x801C3204
  * @behavior Initializes two input hold-delay bytes from the current indexed record flags.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initializeInputHoldDelays(void)
 {

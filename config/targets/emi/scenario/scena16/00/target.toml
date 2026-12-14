@@ -8,12 +8,12 @@ splat = "config/targets/emi/scenario/scena16/00/splat.yaml"
 load_address = 0x801f6c00
 
 sources = [
-    "src/bof3/scenario/bootPrimaryState_scena16.c",
+    "src/bof3/scenario/bootRouteSelection.c",
     "src/bof3/scenario/copyPaletteSerial2.c",
-    "src/bof3/scenario/dispatchPrimaryState_scena16.c",
-    "src/bof3/scenario/dispatchRecordCallback_scena16.c",
-    "src/bof3/scenario/dispatchSecondaryState_scena16.c",
-    "src/bof3/scenario/finalizeSecondaryPath_scena16.c",
+    "src/bof3/scenario/dispatchRouteState.c",
+    "src/bof3/scenario/dispatchRecordCallback4.c",
+    "src/bof3/scenario/dispatchSecondaryState2.c",
+    "src/bof3/scenario/finalizeSecondaryPath.c",
     "src/bof3/scenario/selectRoutePendingWorld.c",
     "src/bof3/scenario/stageRoutePath2Setup.c",
     "src/bof3/scenario/runSecondaryState2Controller.c",
@@ -22,7 +22,7 @@ sources = [
     "src/bof3/scenario/mathPaletteChannels2.c",
     "src/bof3/scenario/noopHandler214.c",
     "src/bof3/scenario/noopHandler20.c",
-    "src/bof3/scenario/resetEffectBank_scena16.c",
+    "src/bof3/scenario/resetEffectBank2.c",
     "src/bof3/scenario/noopStub22.c",
     "src/bof3/scenario/noopStub32.c",
     "src/bof3/scenario/noopStub9.c",

@@ -6,8 +6,8 @@ extern u8 D_801F4E0C;  /* @source 0x801F4E0C @kind unknown */
 
 /* @source 0x801F3764
  * @behavior Overlay step handler for the pad-press timing window: reads the
- *           recorded pad-match count D_801F4E08 - the halfword func_801F2E68
- *           and func_801F2F98 latch from the live press counter D_801F4E04
+ *           recorded pad-match count D_801F4E08 - the halfword countdownCue512State
+ *           and countdownCue513State latch from the live press counter D_801F4E04
  *           when the pan countdown D_801F4DFC expires - and that live counter
  *           itself, then selects the state index it stores into the byte at
  *           offset 0x01 of the work record published at the scratchpad pointer

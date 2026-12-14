@@ -4,7 +4,7 @@
  * and 0x801F2C88, which the step handler and the phase mover of the same state
  * machine occupy. The Splat `textbin` row T_801F3258 places the words, so the
  * table is only referenced here. */
-extern void (*workByte4HandlerTable[])(void); /* @source 0x801F3DF0 @kind data */
+extern void (*workPhaseHandlers[])(void); /* @source 0x801F3DF0 @kind data */
 
 /* @source 0x801F2C04
  * @behavior Overlay step dispatch: reads the work-record pointer published at
@@ -19,4 +19,4 @@ extern void (*workByte4HandlerTable[])(void); /* @source 0x801F3DF0 @kind data *
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, callWorkStepTable, workByte4HandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, callWorkStepTable, workPhaseHandlers);

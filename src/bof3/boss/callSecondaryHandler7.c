@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /*
  * Code pointer run at 0x800C1B5C, the handler table this dispatcher indexes:
@@ -34,5 +34,5 @@ extern void (*D_800C1B5C[])(void); /* @source 0x800C1B5C @kind data */
  * @residual none
  */
 void callSecondaryHandler(void) {
-  D_800C1B5C[D_1F800044[2]]();
+  D_800C1B5C[scratchpadWorkPointer[2]]();
 }

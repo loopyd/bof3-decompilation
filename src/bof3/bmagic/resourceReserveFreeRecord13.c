@@ -9,7 +9,7 @@ extern u8 stateRecordFlags[]; /* @source 0x801EFA14 @kind data */
  *           stride 0x78, so the pool covers 0xF00 bytes from 0x801EFA14 to the
  *           end of the payload at 0x801F0914, 0x2C bytes into the data blob
  *           D_801EF9E8. The pool address is re-materialized for the flags load
- *           and again for the store. The sweep at 0x801EEC88 in func_801EEC14
+ *           and again for the store. The sweep at 0x801EEC88 in dispatchWorkState
  *           tests that same bit 0 as the in-use flag and, for an occupied
  *           record, reads its word at offset 0x74 into the dispatch word. The
  *           only in-image call is the jal at 0x801EEE64 in func_801EEE50, which

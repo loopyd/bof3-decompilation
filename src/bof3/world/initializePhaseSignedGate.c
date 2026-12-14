@@ -10,15 +10,15 @@
  */
 void initializePhaseSignedGate(void) {
   if (D_80145E92 == 1u) {
-    D_1F800044[2u] = 0u;
+    scratchpadWorkPointer[2u] = 0u;
   } else if (D_8014930E < 56) {
     u8 nextWorkMode;
     do {
       nextWorkMode = 1u;
     } while (0);
-    D_1F800044[2u] = nextWorkMode;
+    scratchpadWorkPointer[2u] = nextWorkMode;
   } else {
     return;
   }
-  D_1F800044[3u] = 0u;
+  scratchpadWorkPointer[3u] = 0u;
 }

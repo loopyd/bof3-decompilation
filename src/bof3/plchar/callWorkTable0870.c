@@ -19,7 +19,7 @@ extern void (*D_801D0870[])(void); /* @source 0x801D0870 @kind data */
  * across the indirect call, and the slot after the index byte and the slot
  * after the table load stay nops. Its only in-image reference is the word
  * 0x801CF12C at 0x801D08C0, entry 2 of the seven-entry code-pointer run at
- * 0x801D08B8, so the overlay loader that steps that run is its caller.
+ * 0x801D08B8.
  * @status exact
  * @match 100.00
  * @residual none

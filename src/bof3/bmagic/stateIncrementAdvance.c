@@ -22,7 +22,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *   no frame, no call and no other store: jr $ra at 0x801EF89C with an empty
  *   delay slot, and no jal in this payload reaches 0x801EF850, whose only
  *   in-image reference is the pointer word at 0x801F0374 - word 2 of the
- *   pointer run tableHandlerByte2B, whose other entries name 0x801EF784,
+ *   pointer run depthSegmentHandlers, whose other entries name 0x801EF784,
  *   0x801EF7D4, 0x801EF8A0, 0x801EF8EC and 0x801EF974. That table carries no
  *   prototype, so the argument roles stay structural, and the roles of
  *   work-object bytes 0xA and 0x2 are not established, so both stay

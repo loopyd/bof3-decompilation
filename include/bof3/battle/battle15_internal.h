@@ -142,6 +142,8 @@ typedef struct BattleRecord {
 } BattleRecord;
 
 
+extern PanelTask* battlePanelRoot; /* @source 0x80148648 @kind unknown */
+
 /* Scratchpad work-area pointer (volatile cell at 0x1F800044).
  * Reloaded per access to match original codegen. */
 extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
@@ -154,7 +156,7 @@ extern s8 D_800B4E8C[]; /* @source 0x800B4E8C @kind unknown */
 extern u8 D_800B4E94[]; /* @source 0x800B4E94 @kind table */
 extern u8 D_800B4E99[]; /* @source 0x800B4E99 @kind table */
 extern u8 D_800B4E9E[]; /* @source 0x800B4E9E @kind table */
-extern u8 byteValueTable[]; /* @source 0x800B4C7C @kind unknown */
+extern u8 entryCostTable[]; /* @source 0x800B4C7C @kind table */
 extern u8 D_800B4D58[][3]; /* @source 0x800B4D58 @kind table */
 extern BattleSelectionHandler D_800B6BF4[]; /* @source 0x800B6BF4 @kind unknown */
 extern BattleRecord D_801EB630[]; /* @source 0x801EB630 @kind unknown */
@@ -180,7 +182,7 @@ extern BattlePanelTaskDispatchTable D_80096A14; /* @source 0x80096A14 @kind unkn
 extern BattleSelectionDispatchTable D_800969F8; /* @source 0x800969F8 @kind unknown */
 extern BattleSelectionDispatchTable D_80096A08; /* @source 0x80096A08 @kind unknown */
 extern BattleSelectionDispatchTable D_80096A34; /* @source 0x80096A34 @kind unknown */
-extern BattleSelectionDispatchTable byteIndexedHandlerTable; /* @source 0x80096A40 @kind unknown */
+extern BattleSelectionDispatchTable panelTaskStateHandlers; /* @source 0x80096A40 @kind table */
 /* Mode values 1..4 select battle work adjustments. Value 2 also reduces
  * positive damage for a local selection. Gameplay mode labels are unresolved. */
 extern u8 battleAdjustmentModeState; /* @source 0x80144F58 @kind unknown */
@@ -189,11 +191,11 @@ extern volatile u32  D_80144F80[]; /* @source 0x80144F80 @kind unknown */
 extern u16 D_80145FAA[]; /* @source 0x80145FAA @kind unknown */
 /* Shared runtime flag byte raised by enterSelectionWhenReady once the EXE-side EMI
  * loader reports ready; its consumer is outside this target. */
-extern u8 D_80145988; /* @source 0x80145988 @kind unknown */
+extern u8 paletteStageSerial; /* @source 0x80145988 @kind unknown */
 extern volatile u32  D_80146250; /* @source 0x80146250 @kind unknown */
 extern volatile u8   D_801462E0; /* @source 0x801462E0 @kind unknown */
 extern volatile u8   D_801462E1; /* @source 0x801462E1 @kind unknown */
-extern volatile u8   D_801462E2; /* @source 0x801462E2 @kind unknown */
+extern volatile u8   battleDispatchStep; /* @source 0x801462E2 @kind unknown */
 extern volatile u8   D_801462E3; /* @source 0x801462E3 @kind unknown */
 extern BattleSelectionHandler D_800B43C0[]; /* @source 0x800B43C0 @kind unknown */
 extern BattleSelectionHandler D_800B4450[]; /* @source 0x800B4450 @kind unknown */
@@ -229,9 +231,9 @@ extern u8 D_800B6D00[]; /* @source 0x800B6D00 @kind unknown */
  * +0x02; drawBattlePanelSlots passes their base addresses to func_801AF390. */
 extern u8 D_800B6D20[]; /* @source 0x800B6D20 @kind string */
 extern u8 D_800B6D28[]; /* @source 0x800B6D28 @kind string */
-/* "Data"/"Pick"/"Best" string run; drawBattlePanelSlots passes &D_800B6D30[slot*3]
+/* "Data"/"Pick"/"Best" string run; drawBattlePanelSlots passes &panelSlotLabels[slot*3]
  * (three u16 rows, six bytes per panel slot) as the label record of each slot. */
-extern u16 D_800B6D30[]; /* @source 0x800B6D30 @kind string */
+extern u16 panelSlotLabels[]; /* @source 0x800B6D30 @kind string */
 extern u8 D_801462E4; /* @source 0x801462E4 @kind unknown */
 extern u8 D_801462EA; /* @source 0x801462EA @kind unknown */
 extern volatile u8   D_801462EF; /* @source 0x801462EF @kind unknown */
@@ -390,7 +392,7 @@ extern s16 D_800B495C[]; /* @source 0x800B495C @kind unknown */
 extern s16 D_800B496C[]; /* @source 0x800B496C @kind unknown */
 extern s16 D_800B497C[]; /* @source 0x800B497C @kind unknown */
 extern u8            D_801463C9; /* @source 0x801463C9 @kind unknown */
-extern volatile u8   D_80146384; /* @source 0x80146384 @kind unknown */
+extern volatile u8   battleTargetCode; /* @source 0x80146384 @kind unknown */
 extern volatile u8   D_801463CA; /* @source 0x801463CA @kind unknown */
 extern volatile u8   D_801463CB; /* @source 0x801463CB @kind unknown */
 extern volatile BattleSelectionFlags D_801CA718[]; /* @source 0x801CA718 @kind unknown */
@@ -523,22 +525,22 @@ u8   battle_try_commit_secondary_choice(u32 panel_kind, u32 zero_arg,
                                         u32 group_index, u32 choice_id);
 void                           resetStateWhenUnlocked(void);
 void                           dispatchLocalHandlerPair(void);
-void                           setWorkByte9Advance(void);
+void                           setFieldAdvanceStep(void);
 void                           stateCountdownApplyPending(void);
-void                           dispatchWorkByte1Pair(void);
+void                           dispatchSelectionPair(void);
 void                           setupRecordStateAdvance(void);
 void                           raiseFlag4PendingBits(void);
 void                           pollReadyInvokeHelper(void);
 void                           resetStateWhenUnlocked2(void);
-void __attribute__((noinline)) runPanelTasks16To19(void);
+void __attribute__((noinline)) runSelectionPanelTasks(void);
 u8                             checkBattlerMaskPresent(u16 required_mask);
-u32                            appendSlotGroupBytes(u8 group, u8 slot);
+u32                            appendUniqueGroupSlots(u8 group, u8 slot);
 void                           compactPanelEntryList(void);
 void                           storeIndexedDamageResult(void);
 void                           storeNegatedScaledValue(void);
-void                           storeNegatedWorkHalfword(void);
+void                           storeNegatedSelection(void);
 void                           func_8009E500(void);
-void                           setIndexedFlag200(void);
+void                           setSelectedBattlerFlag(void);
 void                           stateValueRollRejected(void);
 /* Damage modifier at 0x800A2880: the first argument is the 0x80146374 selection
  * byte, which the decoded body never reads; every call site passes the 0x80146394
@@ -546,7 +548,7 @@ void                           stateValueRollRejected(void);
  * argument selects the element table consulted for that power. */
 s16  mathScaledDamageRoll(u8 selection_index, u8 battler_index, u16 base_value,
                    u8 element_flag);
-s32  passesBytePairGate(u8 battler_index, u8 value);
+s32  passesBattlerPairGate(u8 battler_index, u8 value);
 s16  mathSumElementResistance(u8 battler_index, u16 element_mask);
 s32  queryElementModifierNone(u8 battler_index, u32 flags);
 s16  queryElementModifierSentinel(s32 battler_index, s32 selection_mask);
@@ -569,7 +571,7 @@ void claimOwnerSlotsRow(void);
 void dispatchModeHandlerPass(void);
 void setupBattlerActiveSlots(void);
 void func_800A9BD8(u8 battler_index);
-void clampIndexedBattleByte14(s16 delta, s32 index);
+void clampBattleModifier(s16 delta, s32 index);
 s32  querySelectionRollClamp(u8 index);
 u8   querySelectionClampIndexed(u8 index);
 u8   resetSelectionApplyInput(s32 input_mask);
@@ -620,17 +622,13 @@ void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void *arg3);
  * before testing, so neither is universal mathematical saturation.
  * INFERRED: These preserved signatures do not resolve parameter-width or
  * return-type questions. Both original bodies produce a return value. */
-/* @source 0x801654F4 */
-void adjustHalfwordWith999Cap(volatile u16* target, s32 value);
-/* @source 0x80165694 */
-void adjustByteWith100Cap(volatile u8* target, u8 value);
 void func_801DE94C(s32 arg0, s32 arg1);
 void func_80158E20(void);
 void func_8015DF18(u16 arg0);
 u32  func_801502D0(u32 arg0);
 void func_801DE8C0(u8 arg0, u8 arg1, u32 arg2);
 u8   queryAvailableBattlerSlot(s32 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 void checkLocalReadySequence(void);
 u32  claimFreeActionSlot(u32 arg0, u32 arg1);
 void submitSlotScriptEvent(s32 arg0);

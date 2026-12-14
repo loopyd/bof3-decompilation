@@ -74,7 +74,7 @@ segments:
     - '@source: src/bof3/bmagic/magic10503DispatchTables.c'
   - - 3268
     - asm
-    - callStateByte2Service
+    - dispatchSubstepService
   - - 3376
     - asm
     - stateSeedRenderBlock
@@ -95,5 +95,5 @@ segments:
     - '@behavior: Draws the counted stream of semi-transparent SPRT primitives of one pool record at the work halfwords 2E and 30, sizing each from the tile pair table at 801F0080 by the low nibble of the record flags byte and mirroring it when flag 80 and work byte 2A are set.'
   - - 5192
     - textbin
-    - D_801F0048
+    - workStepHandlers
 - - 12960

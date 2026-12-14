@@ -43,12 +43,12 @@ segments:
     - '@behavior: Dispatches the scratchpad work byte 2 through a local pair of handlers at 0x801EEE38 and 0x801EF318 without checking the index.'
   - - 568
     - asm
-    - func_801EEE38
+    - dispatchWorkPhase
   - - 680
     - c
     - publishRecordSelectSequence
     - '@source: src/bof3/bmagic/publishRecordSelectSequence.c'
-    - '@behavior: Entry 0 of the work-byte-3 handler table at 0x801EEC24 (0x801EEEA8, 0x801EEF24, 0x801EF388, 0x801EF484, 0x801EF2A0) and also entry 0 of the three-entry table at 0x801EEC10 that func_801EEE38 copies (0x801EEEA8, 0x801EEF24, 0x801EF070). It reads the acting battler byte D_80146374, saves the scratchpad work-object pointer cell 0x1F800044 and publishes the 0x140-byte-stride local work record D_80145E90 + battler * 0x140 at that cell. It selects the work sequence through func_8014D8D4 with the new record byte 8 plus 0x3C as the sequence id, restores the previously published work object and advances that object byte 3, the handler index of the work-byte-3 tables, by one.'
+    - '@behavior: Entry 0 of the work-byte-3 handler table at 0x801EEC24 (0x801EEEA8, 0x801EEF24, 0x801EF388, 0x801EF484, 0x801EF2A0) and also entry 0 of the three-entry table at 0x801EEC10 that dispatchWorkPhase copies (0x801EEEA8, 0x801EEF24, 0x801EF070). It reads the acting battler byte D_80146374, saves the scratchpad work-object pointer cell 0x1F800044 and publishes the 0x140-byte-stride local work record D_80145E90 + battler * 0x140 at that cell. It selects the work sequence through func_8014D8D4 with the new record byte 8 plus 0x3C as the sequence id, restores the previously published work object and advances that object byte 3, the handler index of the work-byte-3 tables, by one.'
   - - 804
     - asm
     - func_801EEF24
@@ -120,13 +120,7 @@ segments:
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and, only when the work-object byte at offset 0xB is zero, stores 2 into byte 0xB of the shared battle work record pointed to by 0x801EB4E0 and then invokes the shared helper at 0x801E5988.'
   - - 4608
     - asm
-    - func_801EFE00
-  - - 4672
-    - textbin
-    - T_801EFE40
-  - - 4736
-    - asm
-    - func_801EFE80
+    - dispatchStepGatedCalls
   - - 4752
     - c
     - stateMotionChannelTint
@@ -134,7 +128,7 @@ segments:
     - '@behavior: Copies words 0x34, 0x38 and 0x3C of the shared battle work record read through 0x801EB4E0 into the scratchpad work object published at the pointer cell 0x1F800044, sets the work-object tint triplet at bytes 0x5D/0x5E/0x5F to 0x10/0x10/0x24, clears bytes 4, 0xB and 9, sets byte 0xA to 0x1E and advances byte 2 by one.'
   - - 4932
     - asm
-    - func_801EFF44
+    - advanceDoubleTick
   - - 5012
     - c
     - queueGatedWorkPointer
@@ -263,5 +257,5 @@ segments:
     - '@behavior: Translucent Gouraud quad-ring emitter of this overlay draw group, the second of the two quad drawers the work byte 2 handler at 0x801F1C3C calls after it installs the record transform. It takes no arguments, returns nothing and is reached only through that call. It draws the band that continues the first drawer of the pair outward: it first picks the draw-mode tpage argument, 0xA5 when GetGraphType returns 1 or 2 (two calls, the second only when the first answers something else) and 0x35 otherwise, seeds SetDrawMode at g_PrimCursor with dfe 0, dtd 1 and a null RECT, and links a 0xC-byte packet with GpuAppendPrim at output slot 4. It then reads the work object projection word 0x14 twice: the low halfword biased by 0x40 becomes the inner radius 0x1F800002 and the same low halfword biased by 0x80 the outer radius 0x1F800004, so the ring is 0x40 wide and sits one band outside the first drawer, sharing that drawer''s outer radius as its inner edge. Work byte 0x09 times fifteen becomes the tint halfword 0x1F80000A. It primes the leading edge of the quad at 0x1F800014 from turn zero: the second vertex takes the sine and cosine samples times the outer radius shifted right twelve, the fourth vertex the same samples times the inner radius, and the four z halfwords are cleared. Each of the sixty-four passes then takes the cursor primitive, seeds it through SetPolyG4, marks it semi-transparent, moves the primed outer and inner edges into the first and third vertices, rebuilds the second and fourth from four more rotator samples at the step shifted left six (one sixty-fourth of a turn), and projects the quad through RotTransPers4 with the primitive vertex pairs at 0x08, 0x10, 0x18 and 0x20 as its screen outputs and two frame words as the depth and flag results. The two inner vertices take 1 and the two outer vertices take the tint in all three channels, the inverse of the first drawer, so the pair grades from 1 at both extremes of the 0x80-wide band toward the tint at their shared radius. Each pass closes with one 0x24-byte POLY_G4 packet linked through GpuAppendPrim at the same output slot. The last pass ends on the prime turn again, so the quad closes the ring. Frame 0x50 keeps $ra, all six $s registers, the six outgoing stack words of RotTransPers4 and its two results, and the body writes nothing outside the scratchpad and the primitive it emits.'
   - - 14500
     - textbin
-    - D_801F24A4
+    - workStepHandlers
 - - 14616

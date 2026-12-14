@@ -12,9 +12,9 @@ void stateAdvancePhaseRestart(void)
   u8* work;
 
   if (D_80144199[0] == 4) {
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     D_8014403D++;
     work[2]++;
-    D_1F800044[3] = 0;
+    scratchpadWorkPointer[3] = 0;
   }
 }

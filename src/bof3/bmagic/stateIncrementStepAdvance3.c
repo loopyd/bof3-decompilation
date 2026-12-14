@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           handler step. Leaf with no frame; takes no arguments, returns
  *           nothing and reads or writes no other state. Its address is entry 1
  *           of the eight-address code-pointer run at 0x801F035C inside the
- *           reviewed textbin row D_801F02A4, and no in-image jal reaches it, so
+ *           reviewed textbin row workStepHandlers, and no in-image jal reaches it, so
  *           it is published for a consumer outside the demonstrated set. The
  *           body follows the exact emi/bmagic/magic040/03 sibling
  *           incrementWorkByte9AndAdvanceWorkByte2At20BmagicMagic04003_801EF180,

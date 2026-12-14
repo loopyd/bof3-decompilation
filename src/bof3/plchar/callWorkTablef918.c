@@ -20,8 +20,7 @@ extern void (*D_801CF918[])(void); /* @source 0x801CF918 @kind data */
  * across the indirect call, and the slot after the index byte and the slot
  * after the table load stay nops. Its only in-image reference is the word
  * 0x801CE82C at 0x801CF94C, entry 13 of this table and entry 19 of the
- * twenty-one-entry run at 0x801CF900, so the overlay loader that steps that run
- * is what enters it: it has no jal caller and takes no arguments.
+ * twenty-one-entry run at 0x801CF900.
  * @status exact
  * @match 100.00
  * @residual none

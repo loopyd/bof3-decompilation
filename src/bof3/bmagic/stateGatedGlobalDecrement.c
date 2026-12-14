@@ -18,7 +18,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared overlay-family helper in the main executable, outside this overlay's
  * image. Its role is not established, so it stays address-anchored. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF6D8
  * @behavior Handler at entry index 5 of the ten-pointer code run
@@ -62,6 +62,6 @@ void clearQueuedSlotBytes(void);
 void stateGatedGlobalDecrement(void) {
   if (g_battle_work[0x04] == 0) {
     D_801EB4E0[0x0B]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

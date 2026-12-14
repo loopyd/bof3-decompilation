@@ -24,7 +24,7 @@ extern s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  * hands it to both shared calls and keeps it in $s0 across the first one. Its
  * role is not proven, so the name stays address-anchored and Splat keeps
  * binding it through the generated undefined_syms_auto.txt row, which the
- * still-asm spans func_801EED38 and stateCountersSubmitRecord of this overlay keep alive. */
+ * still-asm spans seedLinkedEffectPool and stateCountersSubmitRecord of this overlay keep alive. */
 extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's

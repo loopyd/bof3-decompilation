@@ -111,7 +111,7 @@ void stateIsNonzeroWrap(
   u8* stepWork;
   u8* incWork;
   u8* gateWork;
-  u8* invokeHelper;
+  u8* nextStepWork;
   u8* rowWork;
 
   if ((FIELD_REF(s16, workRecordCursor1F800044, 0x36) == 0 &&
@@ -129,8 +129,8 @@ void stateIsNonzeroWrap(
   if (gateWork[0x09] >= 0x41u) {
     gateWork[0x09] = 0;
     if (rand() & 1) {
-      invokeHelper = workRecordCursor1F800044;
-      invokeHelper[0x02] = 5;
+      nextStepWork = workRecordCursor1F800044;
+      nextStepWork[0x02] = 5;
     }
   }
   rowWork = workRecordCursor1F800044;

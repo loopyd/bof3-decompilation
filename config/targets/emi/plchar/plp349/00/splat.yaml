@@ -29,7 +29,7 @@ segments:
     - c
     - callWorkTablef5
     - '@source: src/bof3/plchar/callWorkTablef5.c'
-    - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay handler run based at 0x801CF5EC with no arguments, discarding any result; no index bound, no other state read or written, and the 0x18-byte frame only holds $ra at 0x10 across the indirect call. The pointer word 0x801CE404 at 0x801CF62C, entry 0 of the six-word run this target still declares as code, is its only in-image reference, so it has no jal caller.'
+    - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay handler run based at 0x801CF5EC with no arguments, discarding any result; no index bound, no other state read or written, and the 0x18-byte frame only holds $ra at 0x10 across the indirect call. The pointer word 0x801CE404 at 0x801CF62C, entry 0 of the six-word run, is its only in-image reference, so it has no jal caller.'
   - - 72
     - c
     - pickNearerRouteSign
@@ -44,7 +44,7 @@ segments:
     - c
     - dispatchWorkStep
     - '@source: src/bof3/plchar/dispatchWorkStep9.c'
-    - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CF5F8 with no arguments, discarding any result, and bounds the index nowhere before the scaled load; the pointer load precedes frame creation and the 0x18-byte frame only keeps the return address at 0x10 across the indirect call. Its only in-image reference is the word 0x801CE610 at 0x801CF638, entry 3 of the six-word pointer run at 0x801CF62C that this target''s Splat still declares as code, so it has no jal caller and takes no arguments.'
+    - '@behavior: Overlay step dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record''s unsigned byte at offset 2, scales it by four and calls the matching entry of this overlay''s handler run based at 0x801CF5F8 with no arguments, discarding any result, and bounds the index nowhere before the scaled load; the pointer load precedes frame creation and the 0x18-byte frame only keeps the return address at 0x10 across the indirect call. Its only in-image reference is the word 0x801CE610 at 0x801CF638, entry 3 of the six-word pointer run at 0x801CF62C, so it has no jal caller and takes no arguments.'
   - - 596
     - c
     - callWorkTablef600
@@ -146,8 +146,8 @@ segments:
     - '@behavior: Overlay step dispatch on the work record halfword at offset 0x2C: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 once, takes that record unsigned halfword at offset 0x2C, scales it by four and calls the matching entry of this overlay handler run based at 0x801CF638 with no arguments, discarding any result; no index bound, no other state read or written, and the 0x18-byte frame only holds $ra at 0x10 across the indirect call.'
   - - 4588
     - textbin
-    - func_801CF5EC
+    - workStateHandlers
   - - 4652
-    - asm
-    - func_801CF62C
+    - textbin
+    - routeSlotHandlers
 - - 4676

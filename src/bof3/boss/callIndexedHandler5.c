@@ -16,9 +16,9 @@ extern Boss00413Handler D_800C2794[]; /* @source 0x800C2794 @kind data */
  * 0xFF, scales it by four and calls the handler selected from the 0x800C2794
  * handler table, so the selected handler's result stays in the return
  * register. Every reachable entry of that table is an inert handler, so the
- * overlay's 0x800C1BBC entry point has no observable effect. No word in this
- * payload holds this function's address; the main program reaches it through
- * the overlay entry. Same C shape as the sibling indexed dispatchers at
+ * overlay's 0x800C1BBC entry point has no observable effect. The installer at
+ * 0x800C18A4 stores this dispatcher's address at offset 0xE4 in the record
+ * pointed to by 0x801EB4E8. Same C shape as the sibling indexed dispatchers at
  * 0x800C1A68 of boss025/13 and 0x800C1C88 of boss008/16; only the table
  * address in the load word differs.
  * @status exact

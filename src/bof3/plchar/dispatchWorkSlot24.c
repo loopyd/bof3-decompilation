@@ -1,15 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's trailing handler run at 0x801D07EC: seven code pointers, entry 0
- * (0x801D07EC) = 0x801D0208, entry 1 (0x801D07F0) = 0x801CE404, entry 2
- * (0x801D07F4) = 0x801CEA00, entry 3 (0x801D07F8) = 0x801CFAA8, entry 4
- * (0x801D07FC) = 0x801CE610, entry 5 (0x801D0800) = 0x801CEC2C, entry 6
- * (0x801D0804) = 0x801CFCDC, holding this payload's functions. That row currently
- * sits inside the `asm func_801D07EC` boundary, so the run is only referenced here.
- * This dispatcher indexes it from 0x801D07FC, so its base is entry 4 and the three
- * entries it reaches are 0x801CE610, 0x801CEC2C and 0x801CFCDC. The neighbouring
- * base 0x801D07F0 used by the sibling dispatcher at 0x801D0704 holds the three
- * entries before it. */
+/* The halfword selector indexes the run at 0x801D07EC from entry 4.
+ * The dispatcher at 0x801D0704 starts at entry 1. */
 extern void (*D_801D07FC[])(void); /* @source 0x801D07FC @kind data */
 
 /* @source 0x801D0748

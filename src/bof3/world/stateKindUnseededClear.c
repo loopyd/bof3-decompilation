@@ -11,7 +11,7 @@ extern u8 D_80145FBB; /* @source 0x80145FBB @kind unknown */
  * record again for each byte store. The area091 sibling
  * copyHalvedPaletteRow binds
  * the same cell the same way. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Same-binary sound-cue dispatcher at 0x8015DF18 in executable space, reached
  * through this payload's undefined_funcs_auto row. */
@@ -40,8 +40,8 @@ void stateKindUnseededClear(
     void) {
   if (D_80145FBB == 0) {
     func_8015DF18(0x200);
-    D_1F800044[0xA] = 0;
-    D_1F800044[0xB] = 0;
-    D_1F800044[4] = D_1F800044[4] + 1;
+    scratchpadWorkPointer[0xA] = 0;
+    scratchpadWorkPointer[0xB] = 0;
+    scratchpadWorkPointer[4] = scratchpadWorkPointer[4] + 1;
   }
 }

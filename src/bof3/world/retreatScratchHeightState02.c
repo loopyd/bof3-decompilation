@@ -12,20 +12,20 @@
 void retreatScratchHeightState02(void) {
   World00Area016Scratch* scratch;
 
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   scratch->field_2e -= 0x10;
   if (scratch->field_2e < -0x2F) {
     scratch->state_02 = 0;
   }
 
   if (D_801454F2 != 2) {
-    D_1F800044->state_02 = 1;
+    scratchpadWorkPointer->state_02 = 1;
   }
 
   {
     World00Area016Scratch* scratch2;
 
-    scratch2 = D_1F800044;
+    scratch2 = scratchpadWorkPointer;
     func_801F3B00(0x10, scratch2->field_2e);
   }
 }

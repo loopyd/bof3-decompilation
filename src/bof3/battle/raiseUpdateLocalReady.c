@@ -4,11 +4,11 @@
  * @behavior When the second local readiness helper (localReadyOrHelper2)
  * reports ready, re-allocates one free queued slot with mode bytes 0/2 through
  * claimFreeActionSlot while the battle global halfword BATTLE_GLOBAL_HALF_62E8
- * already has bit 0x80 set, forwards the battle byte D_80146384 to
+ * already has bit 0x80 set, forwards the battle byte battleTargetCode to
  * func_800A9820, raises bit 0x4 of BATTLE_GLOBAL_HALF_62E8 and dispatches the
  * local work reset/update resetLocalWorkState; otherwise it does nothing. Handler
- * index 1 of the local byte-2 handler table D_801EB1B4 dispatched by
- * dispatchLocalByte2Table.
+ * index 1 of the local byte-2 handler table localSubmissionHandlers dispatched by
+ * dispatchLocalSubmission.
  * @status exact
  * @match 100.00
  * @residual none
@@ -21,7 +21,7 @@ void raiseUpdateLocalReady(void) {
         if ((*flags & 0x80u) != 0u) {
             claimFreeActionSlot(0u, 2u);
         }
-        func_800A9820(D_80146384);
+        func_800A9820(battleTargetCode);
         *flags |= 0x4u;
         resetLocalWorkState();
     }

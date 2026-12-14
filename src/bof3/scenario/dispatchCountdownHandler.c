@@ -2,7 +2,7 @@
 
 typedef void (*Scena0300WorkByte1Handler)(void);
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* @source 0x801FCF70 @kind data */
 extern Scena0300WorkByte1Handler countdownHandlerTable[];
 
@@ -29,5 +29,5 @@ extern Scena0300WorkByte1Handler countdownHandlerTable[];
  * @residual none
  */
 void dispatchCountdownHandler(void) {
-  countdownHandlerTable[D_1F800044[1]]();
+  countdownHandlerTable[scratchpadWorkPointer[1]]();
 }

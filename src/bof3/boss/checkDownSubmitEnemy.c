@@ -5,7 +5,7 @@
  * named cell so each load folds to lui plus an offset load, and because a store
  * through the loaded pointer may alias the cell the original re-reads it for the
  * step-index advance instead of keeping the pointer across the two calls. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and this target's siblings read back. Its word at offset 0xE8 is the effect
@@ -50,7 +50,7 @@ void checkDownSubmitEnemy(
   u8 *work;
   u8 remaining;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   remaining = work[0xA] - 1;
   work[0xA] = remaining;
   if (remaining == 0) {
@@ -59,7 +59,7 @@ void checkDownSubmitEnemy(
      * a freshly published table rather than from one kept across the call. */
     func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, D_801EB4E8, 0xE8u), 0u));
     func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, D_801EB4E8, 0xE8u), 0u) + 4);
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[2] = work[2] + 1;
   }
 }

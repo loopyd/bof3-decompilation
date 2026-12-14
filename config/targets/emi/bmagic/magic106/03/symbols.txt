@@ -1,6 +1,6 @@
 D_1F800000 = 0x1F800000;
 D_1F800004 = 0x1F800004;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 callLocalHandlersActive = 0x801EEC04;
 setupRecordPoolSeed = 0x801EECE4;
 forwardBattleIdleFlag = 0x801EEE80;
@@ -14,5 +14,5 @@ projectRecordTransform = 0x801EF52C;
 renderPhasedTrianglesLifetime = 0x801EF5F4;
 resourceReserveFreeRecord8 = 0x801EF914;
 stateClearRecordHead = 0x801EF970;
-D_801EF9C0 = 0x801EF9C0;
+radiusStepHandlers = 0x801EF9C0;
 stateRecordFlags5 = 0x801EF9F8;

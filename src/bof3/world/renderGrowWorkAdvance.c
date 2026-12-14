@@ -15,11 +15,11 @@
  * emi/scenario/scena03/00.
  */
 void renderGrowWorkAdvance(void) {
-  renderGouraudFanTriangles(*(s16*)(D_1F800044 + 0x2e), *(s16*)(D_1F800044 + 0x30),
-                D_1F800044[9], 0x80, 0);
-  D_1F800044[9] += 0xf;
-  if (D_1F800044[9] >= 0x3d) {
-    D_1F800044[9] = 0xff;
-    D_1F800044[1]++;
+  renderGouraudFanTriangles(*(s16*)(scratchpadWorkPointer + 0x2e), *(s16*)(scratchpadWorkPointer + 0x30),
+                scratchpadWorkPointer[9], 0x80, 0);
+  scratchpadWorkPointer[9] += 0xf;
+  if (scratchpadWorkPointer[9] >= 0x3d) {
+    scratchpadWorkPointer[9] = 0xff;
+    scratchpadWorkPointer[1]++;
   }
 }

@@ -40,5 +40,5 @@ void renderCursorPairQuad(Scena00Cursor first, Scena00Cursor second, Scena00Tint
   prim[5] = tint.g;
   prim[6] = tint.b;
 
-  appendRenderPrim(((u8*)D_1F800044)[0x29], 0x10);
+  appendRenderPrim(((u8*)scratchpadWorkPointer)[0x29], 0x10);
 }

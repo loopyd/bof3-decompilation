@@ -25,7 +25,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkKindTick, D_801C80A4, unk_06)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(callByte1Table0bc, D_801C80BC, unk_01)
+DISPATCH_WORK_HANDLER(dispatchCoordinateDeltas, D_801C80BC, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801C80F8) indexed by the
@@ -45,7 +45,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkMotionStage, D_801C80F8, unk_01)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(callByte1Table120, D_801C8120, unk_01)
+DISPATCH_WORK_HANDLER(dispatchWorkReset, D_801C8120, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801C812C) indexed by the
@@ -55,7 +55,7 @@ DISPATCH_WORK_HANDLER(callByte1Table120, D_801C8120, unk_01)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(callByte1Table12c, D_801C812C, unk_01)
+DISPATCH_WORK_HANDLER(dispatchWorkStage, D_801C812C, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801C8144) indexed by the
@@ -65,7 +65,7 @@ DISPATCH_WORK_HANDLER(callByte1Table12c, D_801C812C, unk_01)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(callByte1Table144, D_801C8144, unk_01)
+DISPATCH_WORK_HANDLER(dispatchWorkFlags, D_801C8144, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801C8154) indexed by the
@@ -75,7 +75,7 @@ DISPATCH_WORK_HANDLER(callByte1Table144, D_801C8144, unk_01)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(callByte1Table154, D_801C8154, unk_01)
+DISPATCH_WORK_HANDLER(dispatchWorkStage2, D_801C8154, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801C8164) indexed by the
@@ -85,7 +85,7 @@ DISPATCH_WORK_HANDLER(callByte1Table154, D_801C8154, unk_01)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(callByte1Table164, D_801C8164, unk_01)
+DISPATCH_WORK_HANDLER(dispatchActionBranches, D_801C8164, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801C817C) indexed by the
@@ -145,7 +145,7 @@ DISPATCH_WORK_HANDLER(callFlags2Table1b8, D_801C81B8, flags_02)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(callByte1Table1c0, D_801C81C0, unk_01)
+DISPATCH_WORK_HANDLER(dispatchRouteSetup, D_801C81C0, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801C81CC) indexed by the
@@ -155,7 +155,7 @@ DISPATCH_WORK_HANDLER(callByte1Table1c0, D_801C81C0, unk_01)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(callByte1Table1cc, D_801C81CC, unk_01)
+DISPATCH_WORK_HANDLER(dispatchMovementSetup, D_801C81CC, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801C81DC) indexed by the
@@ -165,7 +165,7 @@ DISPATCH_WORK_HANDLER(callByte1Table1cc, D_801C81CC, unk_01)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte1Handler, D_801C81DC, unk_01)
+DISPATCH_WORK_HANDLER(dispatchWorkStage3, D_801C81DC, unk_01)
 
 /*
  * @behavior Dispatches the handler table (0x801CD130) indexed by the
@@ -175,7 +175,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte1Handler, D_801C81DC, unk_01)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte2Handler1, D_801CD130, flags_02)
+DISPATCH_WORK_HANDLER(dispatchSelectionStages, D_801CD130, flags_02)
 
 /*
  * @behavior Dispatches the handler table (0x801CD140) indexed by the
@@ -185,7 +185,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte2Handler1, D_801CD130, flags_02)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler1, D_801CD140, pad_03)
+DISPATCH_WORK_HANDLER(dispatchTurnAndCue, D_801CD140, pad_03)
 
 /*
  * @behavior Dispatches the handler table (0x801CD154) indexed by the
@@ -195,7 +195,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler1, D_801CD140, pad_03)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler2, D_801CD154, pad_03)
+DISPATCH_WORK_HANDLER(dispatchPaletteArrival, D_801CD154, pad_03)
 
 /*
  * @behavior Dispatches the handler table (0x801CD2B0) indexed by the
@@ -205,7 +205,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler2, D_801CD154, pad_03)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte2Handler2, D_801CD2B0, flags_02)
+DISPATCH_WORK_HANDLER(dispatchTintSequence, D_801CD2B0, flags_02)
 
 /*
  * @behavior Dispatches the handler table (0x801CD2EC) indexed by the
@@ -215,7 +215,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte2Handler2, D_801CD2B0, flags_02)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler3, D_801CD2EC, pad_03)
+DISPATCH_WORK_HANDLER(dispatchTintReset, D_801CD2EC, pad_03)
 
 /*
  * @behavior Dispatches the handler table (0x801CD2F4) indexed by the
@@ -225,7 +225,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler3, D_801CD2EC, pad_03)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler4, D_801CD2F4, pad_03)
+DISPATCH_WORK_HANDLER(dispatchSequenceFactor, D_801CD2F4, pad_03)
 
 /*
  * @behavior Dispatches the handler table (0x801CD310) indexed by the
@@ -235,7 +235,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler4, D_801CD2F4, pad_03)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte4Handler, D_801CD310, field_04)
+DISPATCH_WORK_HANDLER(dispatchSelectionFade, D_801CD310, field_04)
 
 /*
  * @behavior Dispatches the handler table (0x801CD330) indexed by the
@@ -245,7 +245,7 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte4Handler, D_801CD310, field_04)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte4Handler2, D_801CD330, field_04)
+DISPATCH_WORK_HANDLER(dispatchCountdownRamp, D_801CD330, field_04)
 
 /*
  * @behavior Dispatches the handler table (0x801CD37C) indexed by the
@@ -255,4 +255,4 @@ DISPATCH_WORK_HANDLER(dispatchWorkByte4Handler2, D_801CD330, field_04)
  * @match 100.00
  * @residual none
  */
-DISPATCH_WORK_HANDLER(dispatchWorkByte3Handler5, D_801CD37C, pad_03)
+DISPATCH_WORK_HANDLER(dispatchMotionClear, D_801CD37C, pad_03)

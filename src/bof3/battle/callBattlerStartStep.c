@@ -7,5 +7,5 @@
  * @residual none
  */
 void callBattlerStartStep(void) {
-  D_801EACE8[BATTLE_GLOBAL_BYTE_62E2]();
+  battlerStartHandlers[battleDispatchStep]();
 }

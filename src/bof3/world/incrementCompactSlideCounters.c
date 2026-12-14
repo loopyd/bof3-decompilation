@@ -22,12 +22,12 @@ void incrementCompactSlideCounters(void) {
     u16 *halfwordCounter;
     u8 *byteCounter;
 
-    D_1F800044[9]++;
-    renderCompactPanel((s16)(0x6C - D_1F800044[9] * 0x50), 0x56);
-    slideWork = D_1F800044;
+    scratchpadWorkPointer[9]++;
+    renderCompactPanel((s16)(0x6C - scratchpadWorkPointer[9] * 0x50), 0x56);
+    slideWork = scratchpadWorkPointer;
     if (slideWork[9] == 5) {
         slideWork[9] = 0;
-        slideWork = D_1F800044;
+        slideWork = scratchpadWorkPointer;
         if (slideWork[6] == 0) {
             halfwordCounter = &D_80143B92;
             *halfwordCounter = *halfwordCounter + 1;
@@ -38,10 +38,10 @@ void incrementCompactSlideCounters(void) {
         }
     }
     appendDimTile();
-    slideCount = D_1F800044[9];
+    slideCount = scratchpadWorkPointer[9];
     if (slideCount != 0) {
         renderFilledInsetBorder(0x14, (0x12 - slideCount * 8) & 0xFFFE, 0x118, 0x13, 0);
-        drawEncodedTextAt(0x1D, (s16)(0x15 - D_1F800044[9] * 8), 0, 0xFF,
+        drawEncodedTextAt(0x1D, (s16)(0x15 - scratchpadWorkPointer[9] * 8), 0, 0xFF,
                       0x80010000u + PSX_PTR(u16, 0x80010000u)[0x40]);
     }
 }

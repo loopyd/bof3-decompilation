@@ -61,7 +61,7 @@ extern void func_80166C48(u8* row, s32 mode);
  *           by four. The body address appears once in the payload bytes, as the
  *           run word 0x801CF608, entry 2 of that dispatcher view and index 7 of
  *           the sixteen-word code-pointer run this payload places at 0x801CF5EC
- *           under the Splat textbin row func_801CF5EC; no jal in this payload
+ *           under the Splat textbin row workStateHandlers; no jal in this payload
  *           names the body, so the run is its only in-image reference. When work
  *           byte 0x0B reads 1 it first passes the 0x40-byte palette row at
  *           0x80035600 selected by work byte 5 to the shared palette helper

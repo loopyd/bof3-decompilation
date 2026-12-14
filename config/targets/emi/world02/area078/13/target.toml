@@ -13,6 +13,7 @@ sources = [
     "src/bof3/world/stateClaimFrontRecord.c",
 ]
 support_sources = [
+    "src/bof3/support/world02_area078_13_symbols.c",
     "src/bof3/world/stateStatusProgress2Gate.c",
     "src/bof3/world/noopHandler27.c",
     "src/bof3/world/noopHandler18.c",

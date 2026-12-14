@@ -7,7 +7,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work-record pointer in main RAM, outside this overlay. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801F0068
  * @behavior Decrements the scratchpad work object's byte 0x9 at byte width
@@ -34,6 +34,6 @@ extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 void stateCountdownGlobalStep(void) {
   if (--g_battle_work[0x9] == 0) {
     D_801EB4E0[0xB]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

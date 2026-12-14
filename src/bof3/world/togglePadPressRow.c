@@ -21,18 +21,18 @@ void togglePadPressRow(void) {
   renderSpriteOptionalIndexed(8, 148, 68);
   if ((D_80145AA8 & 0x5000) != 0) {
     func_8015DF18(0x100);
-    D_1F800044[6] ^= 1;
+    scratchpadWorkPointer[6] ^= 1;
   } else if ((D_80145AA8 & 0x40) != 0) {
     func_8015DF18(0x103);
     func_8015DF18(0x102);
-    D_1F800044[3]++;
+    scratchpadWorkPointer[3]++;
   } else if ((D_80145AA8 & 0x10) != 0) {
-    D_1F800044[6] = 1;
+    scratchpadWorkPointer[6] = 1;
     func_8015DF18(0x106);
     func_8015DF18(0x102);
-    D_1F800044[3]++;
+    scratchpadWorkPointer[3]++;
   }
-  func_801647C4(0x20, D_1F800044[6] * 12 + 0xB6, 0);
+  func_801647C4(0x20, scratchpadWorkPointer[6] * 12 + 0xB6, 0);
   func_8014D978();
   appendDimTile();
 }

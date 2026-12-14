@@ -20,22 +20,22 @@ void stepSharedIndexLatch(void) {
     u8* work;
 
     drawEncodedTextAt(0x1D, 0x14, 0, 0xFFu, 0x80010000u + (u32)D_800100E0);
-    if (D_80144281 != 0x0E || stateGateByte != 0) {
+    if (D_80144281 != 0x0E || padIndexGate != 0) {
         return;
     }
     if (D_80145AA8 & D_80145AC4) {
         func_8015DF18(0x106);
-        D_1F800044[4] = 0;
-        work = D_1F800044;
+        scratchpadWorkPointer[4] = 0;
+        work = scratchpadWorkPointer;
         work[3] = work[3] - 1;
     } else if (D_80145AA8 & 0x4000) {
-        stateGateByte = 0xFF;
+        padIndexGate = 0xFF;
         D_801442BC++;
         if (D_801442BC >= 6) {
             D_801442BC = 0;
         }
     } else if (D_80145AA8 & 0x1000) {
-        stateGateByte = 1;
+        padIndexGate = 1;
         D_801442BC--;
         if ((s16)D_801442BC < 0) {
             D_801442BC = 5;

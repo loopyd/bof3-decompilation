@@ -11,6 +11,7 @@ sources = [
     "src/bof3/world/stateAdvanceModeCounter.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area128_13_symbols.c",
     "src/bof3/world/releaseFrontendSetProgress.c",
     "src/bof3/world/stateProgressGateStatus.c",
     "src/bof3/world/stateEntry38AdvanceWork.c",

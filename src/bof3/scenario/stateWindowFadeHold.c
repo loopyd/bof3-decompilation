@@ -19,7 +19,7 @@
 /* @behavior Runs the secondary SCENA16 controller rooted at state 4 through the
  * thirteen-entry absolute jump table at 0x801F6C5C, keyed by the state byte
  * D_80146875, and advances that byte by one on the states that finish: state 0,
- * while the gate word D_80143C40 is clear, queues front-end mode 1 in
+ * while the gate word frontModeGate is clear, queues front-end mode 1 in
  * func_80150224, arms D_80143BB0 = 2 and advances; state 1 advances once that
  * mode byte leaves 2; state 2 waits for scenario progress byte 3, re-queues mode
  * 2 and re-arms D_80143BB0; state 3 waits for mode byte 2 to drop and progress
@@ -56,7 +56,7 @@ void stateWindowFadeHold(void) {
 
   switch (D_80146875) {
     case 0:
-      if (D_80143C40 != 0u) {
+      if (frontModeGate != 0u) {
         break;
       }
 
@@ -213,7 +213,7 @@ void stateWindowFadeHold(void) {
       break;
 
     case 9:
-      if (D_80143C40 != 0u) {
+      if (frontModeGate != 0u) {
         break;
       }
 
@@ -226,7 +226,7 @@ void stateWindowFadeHold(void) {
 
     case 10:
       SCENA16_DRAW_TEXT_OFFSET(0x46, 100, D_80010008);
-      if (D_80143C40 == 0u) {
+      if (frontModeGate == 0u) {
         D_80146876 = 0x7fu;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
@@ -248,7 +248,7 @@ void stateWindowFadeHold(void) {
     }
 
     case 12:
-      if (D_80143C40 == 0u) {
+      if (frontModeGate == 0u) {
         D_80146874 = 1;
         D_80146875 = 0u;
         break;

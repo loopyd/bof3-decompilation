@@ -36,7 +36,7 @@ segments:
     - '@behavior: Entry 0 of the byte-1 handler pointer run based at 0x801F3DD8: loads the work record published at the scratchpad pointer cell 0x1F800044, clears its countdown byte at +0x09 to zero, then reads that cell again and stores 1 in the record state byte at +0x01 so the next step dispatches entry 1 at 0x801F2C6C.'
   - - 108
     - asm
-    - func_801F2C6C
+    - seedSignedVectorRecord
   - - 424
     - c
     - noopHandler
@@ -69,7 +69,7 @@ segments:
     - '@source: src/bof3/world/area13213DispatchTables.c'
   - - 920
     - asm
-    - func_801F2F98
+    - seedIndexedBatchCue
   - - 1096
     - c
     - stateFlagsNoDrawn2
@@ -91,7 +91,7 @@ segments:
     - '@behavior: Overlay work-record step handler and entry 1 of the byte-1 handler table based at 0x801F3E00: advances the record signed word at +0x1C by 0x01000000 and clamps it to the word at +0x14 plus 0x08000000, sweeps the halfword at +0x20 down by 0x200 in the delay slot of the no-argument helper 0x801F3268, then decrements the countdown byte at +0x09 and, when it reads zero, re-arms that byte with 0x10 and advances the state byte at +0x01.'
   - - 1516
     - asm
-    - func_801F31EC
+    - tickPhaseCountdown
   - - 1640
     - c
     - renderRibbonAlongSpan
@@ -125,13 +125,13 @@ segments:
     - '@behavior: Entry 0 of this overlay''s handler pointer run at 0x801F4A30, whose second to sixth words name 0x801F3A64, 0x801F3AEC, 0x801F3C1C, 0x801F3CA0 and 0x801F3E54; it loads the scratchpad work-object pointer cell 0x1F800044 once, reads the object''s unsigned byte at +0x08 and passes that byte''s bit 0x04 as the selector of its single argument, so the resource request helper func_8014D6B8 receives 0x40 when the bit reads set and 0x41 when it reads clear; it takes no argument, returns nothing and keeps only the return address at 0x10 in an 0x18-byte frame.'
   - - 3684
     - asm
-    - func_801F3A64
+    - seedHandler115Position
   - - 3820
     - asm
     - func_801F3AEC
   - - 4124
     - asm
-    - func_801F3C1C
+    - seedHandler116Position
   - - 4256
     - c
     - stateClearOverlayState
@@ -141,5 +141,5 @@ segments:
     - func_801F3CB0
   - - 4568
     - textbin
-    - D_801F3DD8
+    - workStepHandlers
 - - 7824

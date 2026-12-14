@@ -5,7 +5,7 @@
  * and invokes the shared helper at 0x801E5988 while the shared halfword at
  * 0x801463C2 (the pending-battler bitset the sibling lifts set and clear) is
  * zero. Second entry of the two-handler table selected by scratchpad work byte
- * 0x01 in dispatchWorkByte1Pair.
+ * 0x01 in dispatchSelectionPair.
  * @status exact
  * @match 100.00
  * @residual none
@@ -13,6 +13,6 @@
 void raiseFlag4PendingBits(void) {
   if (D_801463C2 == 0) {
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

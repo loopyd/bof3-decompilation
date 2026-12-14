@@ -34,16 +34,16 @@ segments:
     - '@source: src/bof3/world/area11213DispatchTables.c'
   - - 92
     - asm
-    - func_801F2C5C
+    - selectFlaggedQuadStep
   - - 280
     - asm
-    - func_801F2D18
+    - seedNegativeOffsetCue
   - - 416
     - asm
-    - func_801F2DA0
+    - accumulateOffsetStep
   - - 532
     - asm
-    - func_801F2E14
+    - seedPositiveOffsetCue
   - - 680
     - asm
     - func_801F2EA8
@@ -54,7 +54,7 @@ segments:
     - '@behavior: Draws the run of textured quads the work record halfword 0x36 selects through the bound byte tables at 0x801F4250 and 0x801F4251, one POLY_FT4 per 8-byte record of 0x801F4294 with its corners biased by the record corner offset row, projected by RotTransPers4 and linked through func_80155A08 or appended with kind 3 through func_8014E5A0.'
   - - 2392
     - asm
-    - func_801F3558
+    - submitFlaggedVariant
   - - 2616
     - c
     - stateClearFieldSubmit
@@ -62,7 +62,7 @@ segments:
     - '@behavior: Clears byte 0x48 of the scratchpad work record and submits the reloaded record through func_80196718.'
   - - 2668
     - asm
-    - func_801F366C
+    - startPriorityPartyAction
   - - 2864
     - c
     - publishLatchFlagPair
@@ -74,10 +74,10 @@ segments:
     - '@source: src/bof3/world/statePublishGatedStatus2.c'
   - - 3224
     - asm
-    - func_801F3898
+    - clearFlagGroupCue
   - - 3396
     - asm
-    - func_801F3944
+    - checkFlagPairBounds
   - - 3604
     - asm
     - func_801F3A14
@@ -106,5 +106,5 @@ segments:
     - drawProjectedQuad
   - - 5624
     - textbin
-    - D_801F41F8
+    - workStateHandlers
 - - 7492

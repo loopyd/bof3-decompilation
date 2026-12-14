@@ -35,7 +35,7 @@ extern int sprintf(char* buffer, const char* format, ...);
 extern void func_801D8270(s16 arg0, s16 arg1);
 extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind data */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 /* @source 0x800C3088
  * @behavior Fifth word of the five-entry handler run at 0x800C3294, the words
@@ -79,6 +79,6 @@ void renderTurnsLeftBack(void) {
     g_battle_work[1]--;
   }
   if (D_801462E0 == 5) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

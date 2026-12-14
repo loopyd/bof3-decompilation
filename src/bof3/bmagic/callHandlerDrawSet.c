@@ -11,13 +11,13 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Third word of the fourteen-word code-pointer run this overlay stores at
- * 0x801EF89C, which Splat places as the single `textbin` row D_801EF89C. The
+ * 0x801EF89C, which Splat places as the single `textbin` row workStepHandlers. The
  * run's first five words are in-image code pointers - 0x801EF120, 0x801EF6B0,
  * 0x801EF198, 0x801EF2D4 and 0x801EF340 - and the byte-2 handlers this
  * dispatcher reaches are the run's tail from this word on: 0x801EF198 for index
  * 0, 0x801EF2D4 for index 1 and 0x801EF340 for index 2. The work record's byte
  * 2 scales by four and is added to 0x801EF8A4, so the extern is declared at the
- * indexed word and the run stays the single D_801EF89C row in this target's
+ * indexed word and the run stays the single workStepHandlers row in this target's
  * map; the generated undefined_syms_auto.txt row for 0x801EF8A4 already names
  * this word. */
 extern void (*D_801EF8A4[])(void); /* @source 0x801EF8A4 @kind data */

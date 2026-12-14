@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell. The original re-materialises its address
  * in the load itself (lui $v0,0x1F80 / lw $v0,0x44($v0)), so it stays a named
@@ -31,7 +31,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           the shared helper func_800A9820, raise bit 0x4 of the shared battle
  *           global halfword at 0x801462E8 (unsigned halfword load, ori, halfword
  *           store that re-materialises its address into $at) and then invoke the
- *           shared helper clearQueuedSlotBytes. It takes no arguments, returns nothing
+ *           shared helper clearQueuedSlotState. It takes no arguments, returns nothing
  *           and writes no other state; the 0x18-byte frame only keeps the return
  *           address at 0x10 across the two calls. No in-image jal or pointer
  *           word names this address, so it is entered from outside the payload.
@@ -55,6 +55,6 @@ void forwardBattleRaiseIs(void) {
   if (g_battle_work[0xB] == 0xFF) {
     func_800A9820(D_80146384);
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

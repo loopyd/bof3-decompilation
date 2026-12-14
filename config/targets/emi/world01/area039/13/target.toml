@@ -13,7 +13,7 @@ sources = [
     "src/bof3/world/callScriptedMotionStart.c",
     "src/bof3/world/claimEndRowLower.c",
     "src/bof3/world/claimFreeTableSlot.c",
-    "src/bof3/world/queueUiPairZero.c",
+    "src/bof3/world/queueAdjacentMarkers.c",
     "src/bof3/world/queueSharedRowMarker.c",
     "src/bof3/world/queueSharedRowPair.c",
 ]

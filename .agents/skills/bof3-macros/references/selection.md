@@ -10,7 +10,10 @@ explicit refresh at a safe checkpoint. Listing never refreshes it.
 Prefer coherent operations with meaningful parameters, clear calls, reduced
 repetition and maintainable definitions. Inspect C89, original instructions and
 existing macros before selecting. Incidental similarity is insufficient. Preserve
-useful abstractions and generated bindings. Discovery supplies no write authority.
+useful abstractions and generated bindings. Macro similarity uses Familiars
+indexed call facts. Check candidate bindings with `bin/harness analysis query
+call-graph SELECTOR` when the scope permits it. An unresolved edge or lexical
+use is a lead, not proof of expansion or authority to edit.
 
 Bind N before a bounded review. Reconcile the full pool total, the limit and
 overlapping intervals. Count disjoint uses rather than overlapping windows.

@@ -11,11 +11,11 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801EF158
  * @behavior Step of the scratchpad work object that this overlay entry
- *           dispatcher callWorkByte1Records runs. It reads the work-object pointer cell
+ *           dispatcher bootDriveActiveRecords runs. It reads the work-object pointer cell
  *           at 0x1F800044 once, loads the work object byte 0xB and compares it
  *           against five with an unsigned bound (lbu/sltiu), so the arm is taken
  *           for every value below five. Only on that path it stores 8 into the
- *           work byte at 0x9 - the countdown the handler mathByte9EffectSubmit
+ *           work byte at 0x9 - the countdown the handler stateCountdownSubmitEffect
  *           decrements at 0x801EF010 and re-arms to 8 at 0x801EF014 when it
  *           reaches zero - and then re-reads the cell and increments the work
  *           byte at 0x1, the stage index, by one at byte width

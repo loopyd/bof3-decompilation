@@ -9,6 +9,7 @@ load_address = 0x801F2C00
 
 sources = []
 support_sources = [
+    "src/bof3/support/world03_area148_13_symbols.c",
     "src/bof3/world/stateSharedMode2.c",
     "src/bof3/world/area14813DispatchTables.c",
     "src/bof3/world/stateSharedMode1.c",

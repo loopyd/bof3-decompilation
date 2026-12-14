@@ -15,7 +15,7 @@ void stateIndexedBaseService(
  * dispatch byte 0x01 of the work object published at scratchpad cell 0x1F800044
  * reads 4. It is word 4 of the sub-run D_801FBEFC (0x801FBF0C) that the frame
  * dispatcher func_801F7198 indexes with that byte, and word 7 of the
- * twelve-word handler run D_801FBEF0. It takes no arguments and returns
+ * twelve-word handler run tintStepHandlers. It takes no arguments and returns
  * nothing. It reads the shared scenario progress byte g_ScenarioProgress
  * (0x80146864) with `lbu` (`lui $v1,0x8014` / `lbu $v1,0x6864($v1)`) and
  * compares it against 0x35 (`addiu $v0,$zero,0x35` / `bne $v1,$v0`): only when

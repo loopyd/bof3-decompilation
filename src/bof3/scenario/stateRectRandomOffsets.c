@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 #include <rand.h>
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F8490
  * @behavior Entry 0 of the overlay work-object handler table at 0x801FCFA0,
@@ -31,7 +31,7 @@ void stateRectRandomOffsets(
   u8* work;
   u8* next_work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   FIELD_REF(s16, work, 0x0C) = 0x600;
   FIELD_REF(s16, work, 0x12) = 0x100;
   FIELD_REF(s16, work, 0x14) = 0x100;
@@ -46,6 +46,6 @@ void stateRectRandomOffsets(
   if (rand() & 1) {
     work[0x18] = 0;
   }
-  next_work = D_1F800044;
+  next_work = scratchpadWorkPointer;
   next_work[1]++;
 }

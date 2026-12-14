@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801490C7;
-extern u16 D_801490A8;
+extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
+extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 D_801D4286;
 
 /* @source 0x801F3CD4
- * @behavior Loads the shared gate byte D_801490C7; while that byte is nonzero
+ * @behavior Loads the shared gate byte areaMode; while that byte is nonzero
  * the handler index byte at 0x801D4286 is set to 3. The shared status halfword
- * D_801490A8 is then stored with 0xFFFF on every path. Takes no arguments and
+ * areaStatusCode is then stored with 0xFFFF on every path. Takes no arguments and
  * returns nothing; the 0x3 constant is materialised in $v0 and fills the
  * branch delay slot.
  * @status exact
@@ -15,8 +15,8 @@ extern u8 D_801D4286;
  * @residual none
  */
 void setHandlerIndex3Gate(void) {
-  if (D_801490C7 != 0) {
+  if (areaMode != 0) {
     D_801D4286 = 3;
   }
-  D_801490A8 = 0xFFFF;
+  areaStatusCode = 0xFFFF;
 }

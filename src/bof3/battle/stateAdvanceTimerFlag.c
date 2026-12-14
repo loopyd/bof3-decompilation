@@ -22,5 +22,5 @@ void stateAdvanceTimerFlag(void) {
   work->unk_48 = 0;
   selection = D_801EB4E0->unk_05;
   D_80145FB4[selection].flags_00 &= ~0x2000u;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

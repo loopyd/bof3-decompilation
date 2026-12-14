@@ -2,7 +2,7 @@
 
 typedef void (*Scena0300WorkByte1Handler)(void);
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* @source 0x801FCFAC @kind data */
 extern Scena0300WorkByte1Handler renderHandlerTable[];
 
@@ -16,5 +16,5 @@ extern Scena0300WorkByte1Handler renderHandlerTable[];
  * @residual none
  */
 void dispatchRenderHandler(void) {
-  renderHandlerTable[D_1F800044[1]]();
+  renderHandlerTable[scratchpadWorkPointer[1]]();
 }

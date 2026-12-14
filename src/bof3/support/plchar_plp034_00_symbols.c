@@ -12,3 +12,6 @@ WEAK_SYMBOL_AT(checkProjectedMapCode, 0x801ceff8);
 WEAK_SYMBOL_AT(selectArrivalRouteReached, 0x801cf23c);
 WEAK_SYMBOL_AT(markAnimationBitExpires, 0x801cea94);
 WEAK_SYMBOL_AT(stepClearReportsDone, 0x801cec30);
+WEAK_SYMBOL_AT(passThroughResourceDone, 0x801cf71c);
+WEAK_SYMBOL_AT(claimMapCodesCue, 0x801cf940);
+WEAK_SYMBOL_AT(selectReadyFixedCue, 0x801cfcf4);

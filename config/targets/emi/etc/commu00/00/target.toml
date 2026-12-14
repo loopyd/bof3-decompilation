@@ -61,7 +61,7 @@ sources = [
     "src/bof3/ui/stateRequestMode6Stream.c",
     "src/bof3/ui/stateClearStreamFlags.c",
     "src/bof3/ui/stateProgressSelectionStep.c",
-    "src/bof3/ui/selectMessage259.c",
+    "src/bof3/ui/advanceFairyMessage.c",
     "src/bof3/ui/selectUiMode14.c",
     "src/bof3/ui/selectUiMode23.c",
     "src/bof3/ui/setVariantTaskStatus.c",

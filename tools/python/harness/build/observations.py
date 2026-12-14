@@ -8,7 +8,8 @@ import stat
 from pathlib import Path
 
 from harness.build.runtime import derive_candidates
-from harness.common.lookups import resolve_lookup
+from harness.common.lookups import lookup_child, resolve_lookup
+from harness.common.paths import is_path_within
 from harness.common.process import resolve_supervisor
 
 MAX_CANDIDATES = 2048
@@ -90,7 +91,7 @@ def validate_description(value: object) -> None:
             or str(path) != name
             or ".." in path.parts
             or node.get("root")
-            != ("repository" if path.is_relative_to(repository) else "external")
+            != ("repository" if is_path_within(path, repository) else "external")
         ):
             raise ValueError("program node root binding differs")
         fields = {"root", "kind"}
@@ -156,7 +157,7 @@ def validate_description(value: object) -> None:
     reached = {"/"}
 
     def observe(parent: Path, component: str) -> dict:
-        name = str(parent / component)
+        name = str(lookup_child(parent, component))
         if name not in nodes or nodes[str(parent)]["kind"] != "directory":
             raise ValueError("program lookup traverses an unbound directory")
         reached.add(name)

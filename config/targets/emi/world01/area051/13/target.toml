@@ -11,7 +11,8 @@ sources = [
     "src/bof3/world/copyPositionDistance.c",
 ]
 support_sources = [
+    "src/bof3/support/world01_area051_13_symbols.c",
     "src/bof3/support/area051_13_psyq.c",
-    "src/bof3/world/stateStatus1GateElse14.c",
+    "src/bof3/world/selectGatedStatus.c",
 ]
 psyq_source = "src/bof3/support/area051_13_psyq.c"

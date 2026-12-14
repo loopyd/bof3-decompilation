@@ -2,9 +2,9 @@
 
 typedef void (*Boss04216Handler)(void);
 
-/* Handler run this dispatcher selects from, based at 0x800C19D4: word 17 of the
- * pointer run this payload holds at 0x800C1990, 0x44 bytes into that run. Its
- * three words reach the end of this payload and are this overlay's inert
+/* The mixed data row at 0x800C1990 contains pointers from 0x800C19A4.
+ * This dispatcher indexes the last three words from 0x800C19D4. Those
+ * words point to this overlay's inert
  * handlers 0x800C18E4, 0x800C18EC and 0x800C18F4, so this declaration binds only
  * the word the scaled index is added to and the run stays one row. */
 extern Boss04216Handler D_800C19D4[]; /* @source 0x800C19D4 @kind data */

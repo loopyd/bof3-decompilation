@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - c
-    - dispatchProgressHandler_scena18
+    - dispatchWorkProgress
   - - 64
     - c
     - stateSeedState1
@@ -42,7 +42,7 @@ segments:
     - noopHandler
   - - 172
     - c
-    - dispatchRecordCallback_scena18
+    - dispatchWorkRecord
   - - 236
     - c
     - noopHandler2

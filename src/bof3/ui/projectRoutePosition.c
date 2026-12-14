@@ -1,7 +1,7 @@
 #include "bof3/ui/game00_internal.h"
 
-extern s32 func_801A1C5C(s32 x, s32 y, s32 route);
-extern s32 func_801A1ED8(s32 x, s32 y, s32 route);
+extern s32 probeIncreasedSpeedRoute(s32 x, s32 y, s32 route);
+extern s32 probeBaseSpeedRoute(s32 x, s32 y, s32 route);
 
 /* @behavior projects the supplied coordinates along the active scratch route,
  * dispatches by movement speed, and returns the low byte of the result.
@@ -33,9 +33,9 @@ s32 projectRoutePosition(struct GameWorkArea* arg0) {
   x += D_80181B94[route * 2] * (s32)(speed + 1);
   y += D_80181B98[route * 2] * (s32)(speed + 1);
   if (speed == 0) {
-    y = func_801A1ED8(x, y, route);
+    y = probeBaseSpeedRoute(x, y, route);
   } else {
-    y = func_801A1C5C(x, y, route);
+    y = probeIncreasedSpeedRoute(x, y, route);
   }
   return y & 0xff;
 }

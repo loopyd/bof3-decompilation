@@ -20,26 +20,26 @@ void statePanelSlideUpdate(void) {
   u8* state;
   u32 mask;
 
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[9]++;
-  header = D_1F800044;
+  header = scratchpadWorkPointer;
   if (header[0xB] == 0) {
     renderFilledInsetBorder(20, (18 - header[9] * 16) & 0xFFFE, 280, 19, 0);
-    left = D_1F800044;
+    left = scratchpadWorkPointer;
     renderLabeledStatusCells((u16)(88 + left[9] * 45), 40, 0);
   } else {
     WORLD00_AREA030_DRAW_HEADER_AND_STATUS(mode, mask);
   }
-  middle = D_1F800044;
+  middle = scratchpadWorkPointer;
   drawEquipmentGuideColumn((s16)(16 - middle[9] * 45), 64);
-  right = D_1F800044;
+  right = scratchpadWorkPointer;
   if ((right[7] & 1) == 0) {
     drawRodListColumn((s16)(164 + right[9] * 45), 64);
   } else {
     renderLureListColumn(
         (s16)(164 + right[9] * 45), 64);
   }
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   if (state[9] == 4) {
     if (state[0xB] == 0) {
       state[1] = 0;

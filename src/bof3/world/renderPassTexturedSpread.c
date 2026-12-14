@@ -6,7 +6,7 @@
  * use.
  * @source 0x1F800044 @kind bss
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects into
  * the quad's four corner pairs.
@@ -118,16 +118,16 @@ void renderPassTexturedSpread(
   long depth;
   long flag;
 
-  entryWork = D_1F800044;
+  entryWork = scratchpadWorkPointer;
   entryWork[0x0A] += arg2;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   phase = work[0x0A];
   if (phase < 0xC) {
     work[0x0A] = phase;
   } else {
     work[0x0A] = phase - 0xC;
   }
-  phaseWork = D_1F800044;
+  phaseWork = scratchpadWorkPointer;
   phase = phaseWork[0x0A] >> 1;
   tex[0] = phase;
   phase = phase + 2 < 6 ? phase + 2 : phase - 4;
@@ -138,7 +138,7 @@ void renderPassTexturedSpread(
   v = D_1F800014;
   vy2 = (s16*)v + 9;
   vy3 = (s16*)v + 0xD;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   y = (((s16)FIELD_REF(u16, work, 0x3A) - 0x80) << 7) + 0x10;
   yOuter = y + arg1;
   yOuterDeep = yOuter - arg3;
@@ -154,8 +154,8 @@ void renderPassTexturedSpread(
       tpage = 0x95;
     }
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                  FIELD_REF(s32, D_1F800044, 0x38), 1, 0xC);
+    func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                  FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xC);
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
@@ -180,18 +180,18 @@ void renderPassTexturedSpread(
     if (i == 0) {
       vy3[0] = yInner;
     }
-    z = -func_8015477C(FIELD_REF(s32, D_1F800044, 0x34),
-                       FIELD_REF(s32, D_1F800044, 0x38)) / 2;
+    z = -func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                       FIELD_REF(s32, scratchpadWorkPointer, 0x38)) / 2;
     vy3[-11] = vy3[-7] = (u16)(z - (arg1 * 2 + 0xC0));
-    z = -func_8015477C(FIELD_REF(s32, D_1F800044, 0x34),
-                       FIELD_REF(s32, D_1F800044, 0x38)) / 2;
+    z = -func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                       FIELD_REF(s32, scratchpadWorkPointer, 0x38)) / 2;
     vy3[-3] = vy3[1] = (u16)(z - 0xC0);
     RotTransPers4((SVECTOR*)(vy3 - 0xD), (SVECTOR*)(vy3 - 9),
                   (SVECTOR*)(vy3 - 5), (SVECTOR*)(vy3 - 1), (long*)&prim->x0,
                   (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &depth,
                   &flag);
     func_80155560(tex[i], (void*)prim, 1);
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                  FIELD_REF(s32, D_1F800044, 0x38), 1, 0x28);
+    func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                  FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0x28);
   }
 }

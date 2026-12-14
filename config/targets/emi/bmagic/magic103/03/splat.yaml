@@ -52,7 +52,7 @@ segments:
     - '@source: src/bof3/bmagic/magic10303DispatchTables.c'
   - - 780
     - asm
-    - dispatchWorkByte2Render
+    - dispatchAndRenderSubstep
   - - 916
     - c
     - copyRotationTriplet
@@ -133,5 +133,5 @@ segments:
     - drawGouraudTriangleRing
   - - 7060
     - textbin
-    - D_801F0794
+    - workStepHandlers
 - - 7140

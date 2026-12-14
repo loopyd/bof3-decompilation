@@ -46,7 +46,7 @@ u8 func_8014DAEC(void);
  *           payload cmp of the two spans, and that twin is itself still an
  *           unclaimed asm row, so it offered no source to clone. No jal word in
  *           the payload targets 0x801F0A94 and the run's only in-payload reader,
- *           dispatchWorkByte1Stamp, copies its first
+ *           dispatchWorkStep, copies its first
  *           four words, so the caller that selects this entry lies outside the
  *           overlay. The nearest lifted sibling,
  *           emi/bmagic/magic001/00@0x801EF5CC

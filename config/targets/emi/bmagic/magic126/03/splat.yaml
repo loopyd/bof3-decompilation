@@ -40,13 +40,7 @@ segments:
     - '@source: src/bof3/bmagic/magic12603DispatchTables.c'
   - - 788
     - asm
-    - func_801EEF14
-  - - 852
-    - textbin
-    - T_801EEF54
-  - - 916
-    - asm
-    - func_801EEF94
+    - dispatchStepGatedCalls
   - - 940
     - c
     - copyTripletClear
@@ -83,7 +77,7 @@ segments:
     - renderInnerGouraudRing
   - - 3828
     - asm
-    - callByte2DrawBand
+    - dispatchTexturedBand
   - - 3956
     - c
     - decrementCopyTripletRearm
@@ -173,5 +167,5 @@ segments:
     - renderProjectRecordPoint
   - - 9820
     - textbin
-    - D_801F125C
+    - workStepHandlers
 - - 14016

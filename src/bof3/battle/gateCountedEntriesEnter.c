@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_801462E1;
-extern u8 BATTLE_GLOBAL_BYTE_62E2; /* @source 0x801462E2 @kind data */
+extern u8 battleDispatchStep; /* @source 0x801462E2 @kind data */
 extern u8 D_801462E3;
 extern u8 D_801462E4;
 extern u8 D_80146327; /* @source 0x80146327 @kind data */
@@ -31,7 +31,7 @@ u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
  * @match 100.00
  * @residual none
  * 0x801EF870 is entry 13, the last one, of the substate table based at
- * 0x801F0C98 that callStateByteHandler indexes with the
+ * 0x801F0C98 that dispatchBattleSubstates indexes with the
  * byte at 0x801462E3, so this body is the tail of that run. The mode byte it
  * stores is the one the shared battle dispatcher takes as its handler-table
  * index (D_801EACD4 read at 0x801D6774).
@@ -54,7 +54,7 @@ void gateCountedEntriesEnter(void) {
       } while (i < *((u8*)ids - 0xd));
     }
     D_801462E1 = 4;
-    BATTLE_GLOBAL_BYTE_62E2 = 0;
+    battleDispatchStep = 0;
     D_801462E3 = 0;
     D_801462E4 = 0;
   }

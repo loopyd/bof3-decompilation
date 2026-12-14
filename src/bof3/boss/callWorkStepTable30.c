@@ -20,7 +20,7 @@ extern Boss05216Handler D_800C1F50[]; /* @source 0x800C1F50 @kind data */
  * `textbin` row stepHandlerTable, which ends where this payload's `c` row begins at
  * 0x800C1810, so the row is placed by the Splat layout and only referenced
  * here. The payload's consumer is the still unlifted step dispatcher
- * dispatchWorkByte2Slot, which materializes that base with a lui/addiu pair, reads all
+ * dispatchCopiedHandlers, which materializes that base with a lui/addiu pair, reads all
  * three words into its 0x28-byte frame and calls the entry selected by
  * work-record byte 2; the run has no other reader. */
 extern Boss05216Handler stepHandlerTable[]; /* @source 0x800C1804 @kind data */

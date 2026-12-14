@@ -12,13 +12,13 @@ sources = [
     "src/bof3/battle/panelStepLeftClamp11.c",
     "src/bof3/battle/setupSelectionGridSubstate.c",
     "src/bof3/battle/panelTasksBattle15.c",
-    "src/bof3/battle/clearSelectedRecordByte.c",
+    "src/bof3/battle/markSelectedRecord.c",
     "src/bof3/battle/stateRaiseSelectedFlag.c",
     "src/bof3/battle/runSelectionRollReject.c",
     "src/bof3/battle/runSelectionGuardFlag.c",
     "src/bof3/battle/runSelectionCellFlag.c",
     "src/bof3/battle/stateStoreIndexedModifier.c",
-    "src/bof3/battle/passesBytePairGate.c",
+    "src/bof3/battle/passesBattlerPairGate.c",
     "src/bof3/battle/accumulateWorkCounter.c",
     "src/bof3/battle/stateStageAccumulateWork.c",
     "src/bof3/battle/countdownCopyPositionStage.c",
@@ -26,7 +26,7 @@ sources = [
     "src/bof3/battle/armRecordFlag8Reset.c",
     "src/bof3/battle/armSecondaryGridAdvance.c",
     "src/bof3/battle/stateGateClear.c",
-    "src/bof3/battle/clampIndexedBattleByte14.c",
+    "src/bof3/battle/clampBattleModifier.c",
     "src/bof3/battle/clearOwnerRecordFlag.c",
     "src/bof3/battle/clearOwnerRecordHead.c",
     "src/bof3/battle/collectGridEntriesAccumulator.c",
@@ -38,10 +38,10 @@ sources = [
     "src/bof3/battle/callPanelTaskTable69.c",
     "src/bof3/battle/callPanelTaskTable6.c",
     "src/bof3/battle/callPanelOuterTable.c",
-    "src/bof3/battle/dispatchSubstateTable43c0.c",
-    "src/bof3/battle/dispatchSubstateTable43d4.c",
+    "src/bof3/battle/dispatchSelectionReset.c",
+    "src/bof3/battle/dispatchListCursor.c",
     "src/bof3/battle/dispatchSubstateTable43ec.c",
-    "src/bof3/battle/dispatchSubstateTable43f4.c",
+    "src/bof3/battle/dispatchBattlerSelection.c",
     "src/bof3/battle/dispatchSubstateTable4408.c",
     "src/bof3/battle/dispatchSubstateTable4418.c",
     "src/bof3/battle/dispatchSubstateTable4428.c",
@@ -50,29 +50,29 @@ sources = [
     "src/bof3/battle/dispatchSubstateTable446c.c",
     "src/bof3/battle/dispatchSubstateTable447c.c",
     "src/bof3/battle/dispatchSubstateTable448c.c",
-    "src/bof3/battle/dispatchSubstateTable44a0.c",
-    "src/bof3/battle/dispatchSubstateTable44c8.c",
-    "src/bof3/battle/dispatchSubstateTable44d4.c",
-    "src/bof3/battle/dispatchSubstateTable44e4.c",
+    "src/bof3/battle/dispatchSlotInitialization.c",
+    "src/bof3/battle/dispatchOffsetBranches.c",
+    "src/bof3/battle/dispatchOffsetSteps.c",
+    "src/bof3/battle/dispatchSelectionGate.c",
     "src/bof3/battle/dispatchSubstateTable4cac.c",
-    "src/bof3/battle/dispatchSubstateTable4cc8.c",
-    "src/bof3/battle/dispatchSubstateTable4cd0.c",
-    "src/bof3/battle/dispatchSubstateTable4ce4.c",
+    "src/bof3/battle/dispatchSelectionStream.c",
+    "src/bof3/battle/dispatchMenuEntry.c",
+    "src/bof3/battle/dispatchMenuSetup.c",
     "src/bof3/battle/dispatchSubstateTable4d00.c",
     "src/bof3/battle/dispatchSubstateTable4d14.c",
     "src/bof3/battle/dispatchSubstateTable4d30.c",
-    "src/bof3/battle/dispatchWorkByte1Pair.c",
+    "src/bof3/battle/dispatchSelectionPair.c",
     "src/bof3/battle/dispatchWorkTable6994.c",
     "src/bof3/battle/dispatchWorkTable69a0.c",
     "src/bof3/battle/dispatchWorkTable69ac.c",
-    "src/bof3/battle/dispatchWorkTable69b8.c",
-    "src/bof3/battle/dispatchWorkTable6bf4.c",
+    "src/bof3/battle/dispatchGridSlotCursor.c",
+    "src/bof3/battle/dispatchWorkFlagSteps.c",
     "src/bof3/battle/enterState28Clear.c",
     "src/bof3/battle/enterState2DcClear.c",
     "src/bof3/battle/entryKindIsListed.c",
-    "src/bof3/battle/findOwnerRecord_battle15.c",
-    "src/bof3/battle/forwardSelectorZero.c",
-    "src/bof3/battle/forwardSelectorOne.c",
+    "src/bof3/battle/findOwnerRecord.c",
+    "src/bof3/battle/rollModifierBaseSlot.c",
+    "src/bof3/battle/rollModifierSlot1.c",
     "src/bof3/battle/queueScriptRecord0Advance.c",
     "src/bof3/battle/queueEvent4000RingTriple.c",
     "src/bof3/battle/armFinalizeSlotKind.c",
@@ -88,30 +88,30 @@ sources = [
     "src/bof3/battle/applyOffsetStepForward.c",
     "src/bof3/battle/checkBattlerMaskPresent.c",
     "src/bof3/battle/applyScaledBattlerField.c",
-    "src/bof3/battle/storeIndexedSelectionByte.c",
+    "src/bof3/battle/storeIndexedSelectionField.c",
     "src/bof3/battle/compactPanelEntryList.c",
     "src/bof3/battle/applyPendingBattleDamage.c",
     "src/bof3/battle/callBattleFlagUpdate.c",
-    "src/bof3/battle/runPanelTasks16To19.c",
+    "src/bof3/battle/runSelectionPanelTasks.c",
     "src/bof3/battle/storeHalvedQueryValue.c",
     "src/bof3/battle/storeIndexedDamageResult.c",
     "src/bof3/battle/clearBattlerFlag80.c",
     "src/bof3/battle/storeNegatedScaledValue.c",
     "src/bof3/battle/setRecordField4Neg40.c",
     "src/bof3/battle/setRecordField4Neg100.c",
-    "src/bof3/battle/storeNegatedWorkHalfword.c",
+    "src/bof3/battle/storeNegatedSelection.c",
     "src/bof3/battle/clearBattlerFlag802.c",
     "src/bof3/battle/clearBattlerFlag8.c",
     "src/bof3/battle/clearBattlerFlag100.c",
     "src/bof3/battle/clearBattlerFlagBfc.c",
-    "src/bof3/battle/forwardSelectorTwo.c",
+    "src/bof3/battle/rollModifierSlot2.c",
     "src/bof3/battle/storeFixedDamageResult.c",
-    "src/bof3/battle/forwardSelectorThree.c",
+    "src/bof3/battle/rollModifierSlot3.c",
     "src/bof3/battle/resetSelectionApplyInput10.c",
     "src/bof3/battle/applyModifier66.c",
     "src/bof3/battle/applyModifier65.c",
     "src/bof3/battle/applyModifier62.c",
-    "src/bof3/battle/setIndexedFlag200.c",
+    "src/bof3/battle/setSelectedBattlerFlag.c",
     "src/bof3/battle/applyModifier55Roll.c",
     "src/bof3/battle/applyModifier5d.c",
     "src/bof3/battle/applyModifier60.c",
@@ -121,11 +121,11 @@ sources = [
     "src/bof3/battle/stateApplyRoll5A.c",
     "src/bof3/battle/stateStoreDamage5C.c",
     "src/bof3/battle/stateStoreDamage64.c",
-    "src/bof3/battle/stateResetInput57.c",
+    "src/bof3/battle/resetSelectionWithInput.c",
     "src/bof3/battle/stateStoreDamage61.c",
     "src/bof3/battle/stateStoreModifier.c",
     "src/bof3/battle/stateStoreDamage67.c",
-    "src/bof3/battle/stateMarkFlag56.c",
+    "src/bof3/battle/markIndexedFlag.c",
     "src/bof3/battle/stateStoreEstimate3.c",
     "src/bof3/battle/stateStoreEstimate1.c",
     "src/bof3/battle/stateStoreEstimate2.c",
@@ -144,7 +144,7 @@ sources = [
     "src/bof3/battle/stateClearStatusBFC.c",
     "src/bof3/battle/stateSetMinus5.c",
     "src/bof3/battle/noopHandler.c",
-    "src/bof3/battle/stateClampAdd10.c",
+    "src/bof3/battle/applyClampedIncrease.c",
     "src/bof3/battle/stateStoreModifierBFC.c",
     "src/bof3/battle/stateMinus10Amount.c",
     "src/bof3/battle/storeHalvedQueryValue2.c",
@@ -157,8 +157,8 @@ sources = [
     "src/bof3/battle/queryElementModifierNone.c",
     "src/bof3/battle/queryElementModifier.c",
     "src/bof3/battle/mathNegatedScaleRoll.c",
-    "src/bof3/battle/checkBattlerByte85.c",
-    "src/bof3/battle/checkBattlerByte84.c",
+    "src/bof3/battle/battlerFieldDiffers2.c",
+    "src/bof3/battle/battlerFieldDiffers.c",
     "src/bof3/battle/stateClearStatusBits.c",
     "src/bof3/battle/querySelectionChance.c",
     "src/bof3/battle/stateRefreshFlagStatus.c",
@@ -175,13 +175,13 @@ sources = [
     "src/bof3/battle/queryCellCostAffordable2.c",
     "src/bof3/battle/advanceStageModeA3.c",
     "src/bof3/battle/copyGridCellAdvance.c",
-    "src/bof3/battle/presetPanelStateBytes.c",
+    "src/bof3/battle/presetPanelState.c",
     "src/bof3/battle/queryTableEntryListed.c",
-    "src/bof3/battle/queryDragonFormRow6.c",
-    "src/bof3/battle/writeClassSlotBytes.c",
-    "src/bof3/battle/appendSlotGroupBytes.c",
+    "src/bof3/battle/queryDragonFormGuard.c",
+    "src/bof3/battle/writeClassSlotValues.c",
+    "src/bof3/battle/appendUniqueGroupSlots.c",
     "src/bof3/battle/queryActiveListMember.c",
-    "src/bof3/battle/accumulateActiveListBytes.c",
+    "src/bof3/battle/sumActiveEntryCosts.c",
     "src/bof3/battle/initSelectionStateBlock.c",
     "src/bof3/battle/queryParticipantArmedStatus.c",
     "src/bof3/battle/queryKindFlagBit.c",
@@ -196,21 +196,21 @@ sources = [
     "src/bof3/battle/setupClassPanelRecord.c",
     "src/bof3/battle/queryFindIdentityIndex.c",
     "src/bof3/battle/findPendingOwnerRecord.c",
-    "src/bof3/battle/stateClearRecordBytes.c",
+    "src/bof3/battle/clearBattleRecordPrefix.c",
     "src/bof3/battle/stateClearWorkHead.c",
-    "src/bof3/battle/queryWordFlagBit.c",
+    "src/bof3/battle/testIndexedBattleFlag.c",
     "src/bof3/battle/stateSetIndexedBit.c",
     "src/bof3/battle/publishClassRulePair.c",
     "src/bof3/battle/publishGridOffsetCount.c",
     "src/bof3/battle/publishMatchedGridOffset.c",
     "src/bof3/battle/callSharedRoutine.c",
-    "src/bof3/battle/advanceBytesUnlessMode.c",
+    "src/bof3/battle/stateAdvanceWhenUnmasked.c",
     "src/bof3/battle/callSharedRoutine2.c",
     "src/bof3/battle/callSharedRoutine3.c",
     "src/bof3/battle/callSharedRoutine4.c",
     "src/bof3/battle/dispatchActionTableHandler.c",
-    "src/bof3/battle/clearByte9AdvanceByte1_battle15_800AE390.c",
-    "src/bof3/battle/raiseFlag4AdvanceByte.c",
+    "src/bof3/battle/clearFieldAdvanceStep2.c",
+    "src/bof3/battle/advanceWorkIfFlagged.c",
     "src/bof3/battle/callBattleWorkState.c",
     "src/bof3/battle/callBattleWorkState2.c",
     "src/bof3/battle/renderLinkCellPackets.c",
@@ -218,16 +218,16 @@ sources = [
     "src/bof3/battle/checkWorkRangeAgainst.c",
     "src/bof3/battle/checkSizeWithinRange.c",
     "src/bof3/battle/checkWorkRangeGlobal.c",
-    "src/bof3/battle/stateCopyHalfwordBuffer.c",
-    "src/bof3/battle/lookupParticipantByte.c",
-    "src/bof3/battle/queryParticipantLookupByte.c",
+    "src/bof3/battle/copyBattleBuffer.c",
+    "src/bof3/battle/lookupParticipantCountdown.c",
+    "src/bof3/battle/lookupAlternateParticipantCountdown.c",
     "src/bof3/battle/drawBattleLocalPanel.c",
     "src/bof3/battle/stateSeedPanelOrigin.c",
-    "src/bof3/battle/panelStepDownSettle29.c",
+    "src/bof3/battle/stepPanelDown.c",
     "src/bof3/battle/panelStepUpSettle.c",
     "src/bof3/battle/drawBattlePanelSlots.c",
-    "src/bof3/battle/panelStepRightSettle5.c",
-    "src/bof3/battle/panelStepLeftSettle5.c",
+    "src/bof3/battle/stepPanelRight.c",
+    "src/bof3/battle/stepPanelLeft.c",
     "src/bof3/battle/noopHandler32.c",
     "src/bof3/battle/callPanelStateTable64.c",
     "src/bof3/battle/callPanelStateTable65.c",
@@ -240,13 +240,13 @@ sources = [
     "src/bof3/battle/initSelectionArmRecord.c",
     "src/bof3/battle/initSelectionResetAll.c",
     "src/bof3/battle/lookupClampedS8Table.c",
-    "src/bof3/battle/panelMoveLeftClamp53.c",
+    "src/bof3/battle/finishPanelLeftStep.c",
     "src/bof3/battle/panelStepLeftEnd53.c",
     "src/bof3/battle/panelStepLeftEnd.c",
     "src/bof3/battle/panelStepRightClamp62.c",
     "src/bof3/battle/panelStepRightClamp98.c",
-    "src/bof3/battle/panelStepRightEnd54.c",
-    "src/bof3/battle/pickRandomUnblockedId_battle15_800AB760.c",
+    "src/bof3/battle/finishPanelRightStep.c",
+    "src/bof3/battle/pickRandomUnblockedId2.c",
     "src/bof3/battle/pollReadyInvokeHelper.c",
     "src/bof3/battle/querySelectionApplyInput.c",
     "src/bof3/battle/queueEvent106ResetState.c",
@@ -267,9 +267,9 @@ sources = [
     "src/bof3/battle/setRecordField4Neg20.c",
     "src/bof3/battle/stateRecordFlag8Field62.c",
     "src/bof3/battle/stateRecordFlag8Field6.c",
-    "src/bof3/battle/setWorkByte9Advance.c",
+    "src/bof3/battle/setFieldAdvanceStep.c",
     "src/bof3/battle/setupMode104ArmWork.c",
-    "src/bof3/battle/storeHalvedResultPlus1.c",
+    "src/bof3/battle/storeAdjustedHalfDamage.c",
     "src/bof3/battle/storeHalvedSelectionResult.c",
     "src/bof3/battle/storeSlot3AdvanceSubstate.c",
     "src/bof3/battle/testEntryBitE1.c",
@@ -291,7 +291,7 @@ sources = [
     "src/bof3/battle/runSelectionRollRefresh.c",
     "src/bof3/battle/copyOwnerRecordFields.c",
     "src/bof3/battle/statePendingEstimateClamp.c",
-    "src/bof3/battle/doubleEnemyHalfwordsClamped.c",
+    "src/bof3/battle/doubleClampedEnemyPair.c",
     "src/bof3/battle/stateEstimateMinusClamp.c",
     "src/bof3/battle/runPassAllLocal.c",
     "src/bof3/battle/stateEstimateKind2Clamp.c",
@@ -310,11 +310,11 @@ sources = [
     "src/bof3/battle/resolveDragonFormGenes.c",
     "src/bof3/battle/resolveDragonFormInstall.c",
     "src/bof3/battle/renderListFormGroups.c",
-    "src/bof3/battle/copyIntoRequestByte.c",
+    "src/bof3/battle/requestAndAdvanceWork.c",
     "src/bof3/battle/stateKindGroupedPointer.c",
     "src/bof3/battle/initSelectionStateSlot4.c",
     "src/bof3/battle/initSelectionStateSlot5.c",
-    "src/bof3/battle/raiseSetXByte.c",
+    "src/bof3/battle/stateSetScaledTriplet.c",
     "src/bof3/battle/panelLeftBelowNeg.c",
     "src/bof3/battle/panelStepRightCall.c",
     "src/bof3/battle/panelStepRightCall2.c",
@@ -640,3 +640,192 @@ payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e1
 load_address = 0x80096800
 size = 133316
 evidence = "byte-identical to BIN/BATTLE/BATTLE.EMI#15: same payload sha256 and load address"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800a8528
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800a8528.json"
+evidence_sha256 = "c03c99f2e632bb4cfced9b13850f4a6b8cdf2e93efbe2b9a2b6125b00e3bf56c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800a8c44
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800a8c44.json"
+evidence_sha256 = "97775c8d1d140b8af8339bf46d21f25ccf4dd8b0fb8b13c4f3ef37dab75890a8"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800a8d68
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800a8d68.json"
+evidence_sha256 = "c063d28a2dcf18dedee623b73389d4e14950a4df2844647bb2457c09ef5ddb3d"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800a8f40
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800a8f40.json"
+evidence_sha256 = "b5e74eb7dc5c6e83a23c8964d2e99783e84d1b3c127a7d4f327d1f5ae7fee5b0"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800ad684
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800ad684.json"
+evidence_sha256 = "344ffb4fbb30f72932c348504be6a7d9934f402a8df04b58c7940aae589a77da"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800ad9b4
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800ad9b4.json"
+evidence_sha256 = "a91bb0e83a91102b31807aa66a82cd6137373c0b9ca89c550ac3a99a8ab65f1a"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800adcac
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800adcac.json"
+evidence_sha256 = "9a753ae126ea4b198b37b1b91f5c9c04d17b71364b118c15a86a74ef0f100025"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800adfa4
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800adfa4.json"
+evidence_sha256 = "add7e4d9f3c409bdb819e936a01dfac5e5cf5f483757f6fd44b29f82ff496466"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800ae0e4
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800ae0e4.json"
+evidence_sha256 = "065a62e5262f9d9bba0ccb46cf0ef239971bc44e6cf482793df0bcd9c3a173dd"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800ae4a0
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800ae4a0.json"
+evidence_sha256 = "b3e84efadebc1037f84d13ff88ad79176867c00e84de71d6a8a04c25181fb452"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+caller_address = 0x800ae770
+supplier_address = 0x801e5988
+context = "battle-slot-6-after-load"
+evidence = "config/targets/emi/battle/battle/15/residency/queued-slot-800ae770.json"
+evidence_sha256 = "e47ef3dd94e3551e0b846755d4c7205d246b199748d037930b3fa65b2eb7b902"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800aab04
+supplier_address = 0x80165694
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/capped-delta-800aab04.json"
+evidence_sha256 = "90f8d44795b578d38443e01849d46df1245f48f8f0da082c26b7b17bdd613036"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x8009ee94
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-8009ee94.json"
+evidence_sha256 = "8696bb8fb9ec42d2337e1ae0ea638f3a287c0c30c8b995ea6fb20b18502d6b67"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x8009f184
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-8009f184.json"
+evidence_sha256 = "3c18afde16aeb73c6cdd5bd371b603e51c0861ae244dd76272538020c89bd144"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800aaae4
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-800aaae4.json"
+evidence_sha256 = "a20474da22f2bf019490aa240ff305bebcfecb7f3656a10bcd46275863897a4d"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800aaaf8
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-800aaaf8.json"
+evidence_sha256 = "46dbc1388c8d16652d212948f07de839a3ae15f35a9550a54253440a7cf17f88"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800aab68
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-800aab68.json"
+evidence_sha256 = "8edf9e3a20e1dcf0ba3ef5384d4953c61489cca9bb096a4fb87c5cf580be9d05"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800aabfc
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-800aabfc.json"
+evidence_sha256 = "1c7ce8086bdb89f5e27f1fe6d1a24311f8ddbfc20c1a24d3dc8c0faf13576170"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800aac38
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-800aac38.json"
+evidence_sha256 = "c8d4bf56ceffdee394367bc532fd18a7ed312a8e7d87b8a52f7b42d4a862fb18"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800aac4c
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-800aac4c.json"
+evidence_sha256 = "36783e642be71b5cbf44d624974b5786047ce52d4ad6af7547f866ae3db42e47"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#15", payload_sha256 = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140", load_address = 0x80096800, size = 133316 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800aac60
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/15/residency/clamped-delta-800aac60.json"
+evidence_sha256 = "bc5e9cfcbc4e55d1ec5343a950c34f461251ceea02b91da77273d207ffcc0ff4"

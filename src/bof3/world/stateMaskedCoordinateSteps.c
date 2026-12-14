@@ -15,12 +15,12 @@ void stateMaskedCoordinateSteps(void)
     s32 x;
     s32 y;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     x = *(s32 *)(work + 0x34);
     work[9] = 8;
     y = *(s32 *)(work + 0x38);
     *(u32 *)(work + 0x0C) = (u32)((u32)((x & ~0x7FFF) - x) >> 3);
-    dispatchWork = D_1F800044;
+    dispatchWork = scratchpadWorkPointer;
     *(u32 *)(work + 0x10) = (u32)((u32)((y & ~0x7FFF) - y) >> 3);
     dispatchWork[2] = (u8)(dispatchWork[2] + 1);
 }

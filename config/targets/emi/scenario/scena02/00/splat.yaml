@@ -33,7 +33,7 @@ segments:
     - callProgressChainHandler
   - - 1496
     - c
-    - stateSharedByteProgress
+    - resetScenarioProgress
   - - 1532
     - asm
     - func_801F71FC
@@ -443,7 +443,7 @@ segments:
     - publishBaseSeedFront
   - - 25292
     - c
-    - publishBaseRecord19
+    - seedChainRecord
   - - 25732
     - c
     - callRecordCallbackTable
@@ -467,13 +467,13 @@ segments:
     - stateToggleModeRequest
   - - 26196
     - c
-    - stateSetByte101
+    - setScenarioFlag
   - - 26216
     - c
-    - stateSetByte102
+    - setScenarioFlag2
   - - 26236
     - c
-    - stateSetByte1012
+    - setScenarioFlag3
   - - 26256
     - c
     - stateFlag
@@ -482,7 +482,7 @@ segments:
     - stateSetFlag14
   - - 26336
     - c
-    - stateProgress1Request7
+    - requestSceneWithProgress
   - - 26416
     - c
     - requestState11Clear
@@ -506,7 +506,7 @@ segments:
     - noopHandler7
   - - 26860
     - c
-    - stateBytesRequestPrimary
+    - requestSceneSubstate
   - - 26940
     - c
     - requestPrimarySubstate10
@@ -518,7 +518,7 @@ segments:
     - requestState19Clear
   - - 27132
     - c
-    - stateProgressBytesQueue
+    - queueSceneAfterReset
   - - 27228
     - c
     - stateFlagBit31

@@ -10,6 +10,7 @@ import sqlite3
 from typing import Any
 
 from .storage import canonical_storage
+from ..familiars.indexed import indexed_calls
 
 from ..domain.ids import FunctionId
 from ..domain.layout import parse_splat_layout
@@ -230,12 +231,17 @@ def variables_payload(
 def calls_payload(
     connection: sqlite3.Connection, function_id: str, *, limit: int
 ) -> list[dict[str, Any]]:
-    sql_limit = -1 if limit == 0 else limit
-    return rows(
-        connection,
-        "SELECT caller, callee, printf('0x%08X', callsite) AS callsite FROM calls WHERE caller = ? OR callee = ? ORDER BY caller, callsite LIMIT ?",
-        (function_id, function_id, sql_limit),
-    )
+    edges = indexed_calls(connection, function_id)
+    resolved = [
+        {
+            "caller": edge.caller,
+            "callee": edge.callee,
+            "callsite": f"0x{edge.callsite:08X}",
+        }
+        for edge in edges
+        if edge.callee is not None
+    ]
+    return resolved[:limit] if limit else resolved
 
 
 def status_payload(

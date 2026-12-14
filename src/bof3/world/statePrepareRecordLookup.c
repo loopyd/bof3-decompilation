@@ -17,7 +17,7 @@ void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C */
 
 /* @source 0x801F3094
  * @behavior Overlay state-1 handler: entry 0 of the handler table at
- *           0x801F5734, which the overlay update func_801F2F20 indexes with the
+ *           0x801F5734, which the overlay update renderProjectScrollScratch indexes with the
  *           work-record byte at 0x01. Stores 0x80 in work byte 0x24, applies
  *           main lookup entry 0x156 through the resident 0x8014DD3C helper,
  *           stores 5 in work byte 0x29, clears work bytes 0x2A and 0x5D..0x5F,

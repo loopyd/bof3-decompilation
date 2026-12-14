@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 extern u8 D_801F59E8;
 extern u8 D_801F59EC;
 
@@ -25,8 +25,8 @@ extern u8 D_801F59EC;
  * @residual none
  */
 void stateSeedColourRamp(void) {
-  D_1F800044[9] = 0;
-  D_1F800044[1] = 1;
+  scratchpadWorkPointer[9] = 0;
+  scratchpadWorkPointer[1] = 1;
   D_801F59EC = 0xF;
   D_801F59E8 = 0;
 }

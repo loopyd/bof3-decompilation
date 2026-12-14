@@ -11,8 +11,9 @@ sources = [
     "src/bof3/world/incrementNonNegativeDraw.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area117_13_symbols.c",
     "src/bof3/world/stampMapCellsDraw.c",
-    "src/bof3/world/publishThirdBaseEnd.c",
+    "src/bof3/world/seedSlot2Kind3Record5.c",
     "src/bof3/world/stateStatusEntryGate.c",
     "src/bof3/world/setProgress5GateClear.c",
     "src/bof3/support/area117_13_psyq.c",
@@ -20,7 +21,7 @@ support_sources = [
     "src/bof3/world/queryPositionBoundsIndex.c",
     "src/bof3/world/decrementBelowMinusDraw.c",
     "src/bof3/world/stateEntryTupleMode5.c",
-    "src/bof3/world/publishThirdWorkBase.c",
+    "src/bof3/world/seedSlot2Kind5Record.c",
     "src/bof3/world/publishFromModeTable.c",
     "src/bof3/world/publishModeStatusProgress.c",
     "src/bof3/world/publishModeStatusFrom.c",

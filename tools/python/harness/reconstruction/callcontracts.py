@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+from harness.domain.psx import (
+    RAM_BYTES,
+    CACHED_SEGMENT,
+    PHYSICAL_MASK,
+    SEGMENT_MASK,
+    RAM_SEGMENTS,
+)
+
 from copy import deepcopy
 from dataclasses import dataclass
 import re
@@ -743,8 +751,8 @@ def _scoped_restoration(value, row, closure):
         and frame > 0
         and frame % 4 == 0
         and sp >= frame
-        and sp & 0xE0000000 in {0, 0x80000000, 0xA0000000}
-        and frame <= (sp & 0x1FFFFFFF) < 0x200000,
+        and sp & SEGMENT_MASK in RAM_SEGMENTS
+        and frame <= (sp & PHYSICAL_MASK) < RAM_BYTES,
         "scoped frame placement",
     )
     instructions = {item["pc"]: item["word"] for item in evidence["instructions"]}
@@ -782,7 +790,7 @@ def _scoped_restoration(value, row, closure):
             and type(offset) is int
             and -frame <= offset <= -4
             and offset % 4 == 0
-            and restored["physicalWord"] == ((sp + offset) & 0x1FFFFFFF)
+            and restored["physicalWord"] == ((sp + offset) & PHYSICAL_MASK)
             and restored["exitPcs"] == exits
             and exits,
             "scoped saved word placement or exit coverage",
@@ -882,7 +890,9 @@ def _observed_pointer_load(value, summary, evidence):
             "observed ISR pointer loads cannot establish a generic contract",
         )
     accesses = {
-        access["pc"]: access for access in summary.get("accesses", []) if type(access) is dict
+        access["pc"]: access
+        for access in summary.get("accesses", [])
+        if type(access) is dict
     }
     for row in value["occurrences"] + value["excluded"]:
         original = instructions.get(row["pc"])
@@ -905,7 +915,8 @@ def _observed_pointer_load(value, summary, evidence):
             and value["interval"]["mappingStart"]
             <= row["address"]["physical"]
             <= value["interval"]["mappingStart"] + value["interval"]["bytes"] - 4
-            and row["address"]["canonical"] == row["address"]["physical"] | 0x80000000,
+            and row["address"]["canonical"]
+            == row["address"]["physical"] | CACHED_SEGMENT,
             "observed pointer load occurrence keeps no occurrence path or interval",
         )
         reaching = instructions.get(row["reaching"]["pc"])

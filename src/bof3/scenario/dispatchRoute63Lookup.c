@@ -1,5 +1,7 @@
 #include "bof3/bof3.h"
 
+extern void (*routeLookupHandlerTail[])(void); /* @source 0x801FD044 @kind table */
+
 typedef void (*Scena0300Route63LookupHandler)(void);
 
 /* Word argument view: the resident helper consumes the low byte of each

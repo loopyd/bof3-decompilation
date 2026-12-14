@@ -217,7 +217,9 @@ def test_group_rename_records_an_outside_owner(tmp_path: Path) -> None:
     }
 
 
-def test_foreign_consumer_is_part_of_the_transaction(tmp_path: Path) -> None:
+def test_foreign_consumer_without_residency_refuses_the_transaction(
+    tmp_path: Path,
+) -> None:
     root = _repo(tmp_path)
     _target(
         root,
@@ -232,32 +234,35 @@ def test_foreign_consumer_is_part_of_the_transaction(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     plan = rename._resolve(root, "exe/game", OLD, "stateRaiseFlag4")
-    # The other target spells the symbol, so the rename owns that surface too.
-    assert plan.passed is True, plan.refusals
-    assert plan.foreign == {"exe/other": ["src/bof3/battle/other.c"]}
+    assert not plan.passed
+    assert plan.foreign == {}
+    assert plan.refused_foreign == {
+        "exe/other": {
+            "files": ["src/bof3/battle/other.c"],
+            "reason": "foreign game-code residency is not established for all loads",
+        }
+    }
 
 
 def test_a_failed_write_restores_every_captured_byte(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    _target(
-        root,
-        "exe/other",
-        ["src/bof3/battle/other.c"],
-        rows=("otherTargetRow",),
-        load_address=0x80200000,
+    owned = root / "src/bof3/battle" / f"{OLD}.c"
+    manifest = root / "config/targets/exe/game/target.toml"
+    paths = (
+        owned,
+        manifest,
+        manifest.with_name("symbols.txt"),
+        manifest.with_name("splat.yaml"),
     )
-    other = root / "src" / "bof3" / "battle" / "other.c"
-    other.write_text(
-        f"extern void {OLD}(void);\nvoid otherConsumer(void) {{ {OLD}(); }}\n",
-        encoding="utf-8",
-    )
-    before = other.read_text()
+    before = {path: path.read_bytes() for path in paths}
     plan = rename._resolve(root, "exe/game", OLD, "stateRaiseFlag4")
     journal = rename._Journal(root)
     rename._write(plan, plan.old, plan.new, journal)
-    assert OLD not in other.read_text()
+    renamed = owned.with_name("stateRaiseFlag4.c")
+    assert renamed.is_file() and not owned.exists()
     journal.rollback()
-    assert other.read_text() == before
+    assert not renamed.exists()
+    assert {path: path.read_bytes() for path in paths} == before
 
 
 def _data_target(root: Path, target: str, address: int = 0x80100010) -> Path:
@@ -305,16 +310,29 @@ def test_a_group_write_failure_restores_every_member(
     before_first, before_second = first_map.read_text(), second_map.read_text()
     old = "D_80100010"
 
-    real_write = rename._write
+    from harness.naming import combined
+
+    real_write = combined.publish_verified_bytes
     calls = {"count": 0}
 
-    def failing_write(plan, source_name, target_name, journal=None):
+    def failing_write(root, name, content, **kwargs):
         calls["count"] += 1
         if calls["count"] == 2:
             raise OSError("second member fails")
-        return real_write(plan, source_name, target_name, journal)
+        return real_write(root, name, content, **kwargs)
 
-    monkeypatch.setattr(rename, "_write", failing_write)
+    # This fixture tests publication rollback, not discovery against shipped media.
+    monkeypatch.setattr(
+        rename,
+        "_guarded_route",
+        lambda root, plans, **kwargs: {
+            "fixture": {
+                "owned_composition": rename.compose_owned_rename_plans(root, plans)
+            }
+        },
+    )
+    monkeypatch.setattr(rename, "verify_census_current", lambda root, census: None)
+    monkeypatch.setattr(combined, "publish_verified_bytes", failing_write)
     payload = rename.apply_group(root, "sharedCell", [("exe/a", old), ("exe/b", old)])
     assert payload["applied"] is False
     assert calls["count"] >= 2

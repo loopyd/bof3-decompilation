@@ -17,7 +17,7 @@ extern u8 D_80145F04[]; /* @source 0x80145F04 @kind table */
  * two numbers into, and the two overlay format strings of the same run:
  * "%6d" at 0x801EEC44 and "%2d" at 0x801EEC48, both in the leading tabledata
  * of this overlay. */
-extern u8 D_80149118[];
+extern u8 battleTextBuffer[]; /* @source 0x80149118 @kind unknown */
 extern u8 D_801EEC44[];
 extern u8 D_801EEC48[];
 
@@ -101,7 +101,7 @@ void renderBattlerExpList(void) {
   renderPanelFrame(0x14, 0x28, 0x118, ((u8 *)panelTaskRoot)[9]);
   if (localBattlerCount != 0) {
     i = 0;
-    buffer = D_80149118;
+    buffer = battleTextBuffer;
     do {
       offset = (u8)i * 0x140;
       func_8014F800(0x19, y, 0, 5, (u32)&D_80145F04[offset]);

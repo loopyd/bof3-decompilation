@@ -7,10 +7,11 @@ import re
 from pathlib import Path
 
 from harness.common.lexicon import iter_c_lexemes
+from harness.common.paths import is_path_within
 
 from .includes import local_include_files
 
-_AID = re.compile(r"\b(?:REGISTER_PIN|CLOBBER_\w*|barrier)\b")
+_AID = re.compile(r"\b(?:(?P<pin>REGISTER_PIN)|CLOBBER_\w*|barrier)\b")
 _ASM = re.compile(r"\b(?:asm|__asm|__asm__)\b")
 _CONSTRAINTS = re.compile(
     r"\s*(?:(?:volatile|__volatile|__volatile__|inline|goto)\s*)*\([^)]*:"
@@ -20,6 +21,35 @@ _ASSEMBLY = re.compile(
     r'\(\s*((?:"[^"\\]*(?:\\.[^"\\]*)*"\s*)+)'
 )
 _REGISTER = re.compile(r"\$?[A-Za-z_0-9]+")
+
+
+def assembly_restrictions(name: str, body: str) -> tuple[str, ...]:
+    """Report reserved matching aids and assembly operations in a definition."""
+    from harness.common.lexicon import c_preprocessing_tokens, mask_c_text
+
+    code = mask_c_text(body)
+    aid = _AID.fullmatch(name) or _AID.search(code)
+    assembly = _ASM.search(code)
+    if (
+        aid
+        or assembly
+        and (
+            re.search(r"\bregister\b", code) or _CONSTRAINTS.match(code, assembly.end())
+        )
+    ):
+        pinned = aid["pin"] if aid else re.search(r"\bregister\b", code)
+        return (
+            "forbidden_matching_aid",
+            "allocator_constraint" if pinned else "register_scheduling",
+        )
+    if not assembly:
+        return ()
+    tokens = c_preprocessing_tokens(body[assembly.end() :])
+    if any(re.match(r'"\s*\.weak\s', token) for token in tokens):
+        return ("absolute_symbol_binding",)
+    if '""' in tokens:
+        return ("forbidden_matching_aid", "register_scheduling")
+    return ("inline_assembly",)
 
 
 def validate_matching_text(text: str) -> None:
@@ -66,16 +96,19 @@ def validate_matching_source(
                 root / "toolchains/psyq/4.7/include",
             ),
             include_angle=True,
+            completed=checked,
         ),
     ]
+    toolchains = root / "toolchains"
     for path in paths:
-        if path.is_relative_to(root / "toolchains"):
-            continue
         if checked is not None and path in checked:
+            continue
+        if is_path_within(path, toolchains):
             continue
         try:
             validate_matching_text(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, ValueError) as error:
             raise ValueError(f"{path}: {error}") from error
-        if checked is not None:
-            checked.add(path)
+    # A failed header must still invalidate every source that includes it.
+    if checked is not None:
+        checked.update(paths)

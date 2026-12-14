@@ -1,15 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's handler run based at 0x801D27EC: eleven in-image code-pointer
- * words, entry 0 = 0x801D10AC (the function that follows this dispatcher in the
- * payload) through entry 10 = 0x801D16BC at 0x801D2814, the last word before the
- * payload ends at 0x801D2818. The run continues the register the neighbouring
- * dispatchers index: 0x801D27CC holds nineteen entries and 0x801D27D8 sixteen,
- * and this base sits seven words into the workStepHandlerTable `textbin` span
- * (0x801D27D0 through 0x801D280F), so no reviewed data row places it; this
- * dispatcher is its only reference. Its last two words fall inside the Splat
- * `asm` span labelled func_801D2810, whose eight bytes are the pointer words
- * 0x801D1614 and 0x801D16BC rather than instructions.
+/* This view starts at entry 8 of the nineteen pointers at 0x801D27CC.
+ * The final two pointers occupy the data span at 0x801D2810.
  * @source 0x801D27EC @kind table
  */
 extern void (*D_801D27EC[])(void);

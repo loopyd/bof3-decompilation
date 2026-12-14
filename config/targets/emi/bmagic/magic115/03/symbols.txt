@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC14;
 submitRecordPublishSlot = 0x801EEC80;
 storeDoubleTriplet = 0x801EEDDC;
@@ -16,4 +16,4 @@ stateHeaderUnitMotion = 0x801EF690;
 stateWaitReadyAdvance = 0x801EF7A4;
 stateTintFadeAdvance = 0x801EF7F4;
 decrementGlobalStateFlush2 = 0x801EF888;
-workByte1HandlerTable = 0x801EF8BC;
+workStepHandlers = 0x801EF8BC;

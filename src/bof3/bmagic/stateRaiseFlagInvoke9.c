@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
@@ -24,7 +24,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           the shared battle global halfword D_801462E8 (unsigned halfword
  *           load, ori, halfword store through one address register, the store
  *           filling the call delay slot) and then invoke the shared helper
- *           clearQueuedSlotBytes with no arguments. The 0x18-byte frame only keeps $ra
+ *           clearQueuedSlotState with no arguments. The 0x18-byte frame only keeps $ra
  *           at 0x10 across that call; nothing is returned and no other state is
  *           read or written. Statement order, operand forms and declaration
  *           style follow the exact sibling
@@ -44,6 +44,6 @@ void stateRaiseFlagInvoke(void) {
     u16 *flags = (u16 *)&D_801462E8;
 
     *flags |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

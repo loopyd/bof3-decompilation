@@ -18,7 +18,7 @@ u8 enemyBattlerMeetsThresholds(u32 arg0, s32 arg1, u32 arg2) {
     value <<= 2;
     value -= arg0;
     value <<= 3;
-    value = ((Battle03EnemyHalfRecord*)((u8*)D_801EB6D8 + value))->half_00;
+    value = ((Battle03EnemyHalfRecord*)((u8*)enemyThresholdValues + value))->half_00;
   } while (0);
   return ((arg1 << 1) <= (s32)value) && ((arg2 & 0xffffu) <= value);
 }

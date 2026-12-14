@@ -36,7 +36,7 @@ segments:
     - '@behavior: Entry 0 of the work-byte-1 handler table 0x801F58DC that the overlay step dispatch 0x801F2C04 indexes with work byte 0x01: stores 0x10000, 0x250000 and 0x3800000 into the work record cursor words at +0x34, +0x38 and +0x3C, seeds the trail size seed halfword at 0x800E4B3E with 0x60, rebuilds all 0x20 records of the 0x800E4800 trail buffer through the overlay walk at 0x801F2F28, then zeroes work-record byte 0x09 and advances work byte 0x01 by one.'
   - - 228
     - asm
-    - func_801F2CE4
+    - advanceTimedBufferCue
   - - 384
     - c
     - rebuildDrawTrailAdvance
@@ -87,7 +87,7 @@ segments:
     - '@behavior: Reads the shared gate byte 0x801490C7 with a signed byte load and, when that byte is zero, writes 2 to the shared mode byte 0x801448EC before storing 0xFFFF into the shared status halfword 0x801490A8; the 0xFFFF store sits on both arms, so the status halfword is written on every path and the gate byte only decides the mode write. The body is a leaf with no frame and no call, and the 0xFFFF constant is materialised in the branch delay slot and again after the mode store.'
   - - 2968
     - asm
-    - func_801F3798
+    - selectPositionRequest
   - - 3664
     - c
     - stateProjectScroll
@@ -105,17 +105,17 @@ segments:
     - '@behavior: snapshots work byte 0x0B into byte 0x07 through the work record published at the scratchpad pointer cell 0x1F800044, then acts on that mode through fresh reads of the cell: mode 1 walks the four-byte rows of the local table at 0x801F5900 until a row key halfword equals the shared seed 0x80143F10, publishes that key as a word at record offset 0x18 and takes the resource id from the companion byte at 0x801F5902 for the same row, while modes 2, 3 and 4 take resource ids 3, 0 and 1 and any other mode returns without a request; every requesting path clears record word 0x40, stores 0x10000 as a word at 0x44, stores 2 to byte 0x48 and 8 to byte 0x09, requests the resource through the shared 0x8014D6B8 helper and stores the state 2 to record byte 0x01.'
   - - 4488
     - asm
-    - func_801F3D88
+    - advanceWorkRamp
   - - 4612
     - asm
-    - func_801F3E04
+    - rearmWorkRamp
   - - 4804
     - asm
-    - func_801F3EC4
+    - retreatWorkRamp
   - - 4964
     - c
     - stateSeedWorkDefaults
-    - '@source: src/bof3/world/area08813_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults5.c'
   - - 4992
     - c
     - callStateTable61World
@@ -123,7 +123,7 @@ segments:
   - - 5060
     - c
     - stateAdvanceScratchClone
-    - '@source: src/bof3/world/area08813_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults5.c'
   - - 5124
     - c
     - invokeLocalHandlerPair3
@@ -174,7 +174,7 @@ segments:
     - '@behavior: adds 0x0A to the halfword at work-record offset 0x30 of the record published at scratchpad pointer cell 0x1F800044 and stores the truncated halfword, clears work byte 0x03 once that value read back as a signed halfword has reached 0xF0, otherwise writes 1 to work byte 0x03 through a second read of the cell unless shared byte 0x801454F2 is nonzero, byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, then reloads the cell and calls the local 0x801F4C28 with 0x5C and the signed halfword at record offset 0x30.'
   - - 6460
     - asm
-    - func_801F453C
+    - emitSemiTransparentSprite
   - - 6756
     - c
     - renderMapMarkerLayers2
@@ -226,7 +226,7 @@ segments:
     - '@behavior: Draws the pulsing textured panel of the focus area and then the scrolling grid of semitransparent textured cells around it. Initializes work byte 0x02 and adds the low nibble of the shared frame counter 0x80143E6C to work halfword 0x3A, returns while bit 4 of the shared byte 0x8014832E is clear, advances work word 0x38 by 0x800 plus work byte 0x0B minus two shifted left ten, wraps halfword 0x3A to -8 above the map height byte 0x80104001 plus eight, and returns unless a shared focus halfword 0x8014930A or 0x8014930E lies within 0x1A of work halfword 0x36 or 0x3A. It projects one textured quad at depth -0x300 over the scratchpad vectors 0x1F800014 through RotTransPers4 with a half extent of the layer width plus the frame counter low five bits mirrored around 0xF, hands it to the shared 0x80155560 with the layer byte out of 0xBB509100 and reserves it through GpuAppendPrim(4, 0x28), then walks a (2 - layer) * 4 + 1 by (2 - layer) * 4 grid whose cells come from the shared 0x801559AC lookup and take their texture window from this payload trailing byte tables 0x801F6278, 0x801F627C and 0x801F6280 at index layer before being queued through the shared 0x80155A08 with both coordinates shifted left by 16.'
   - - 11484
     - textbin
-    - D_801F58DC
+    - workStepHandlers
   - - 12544
     - textbin
     - D_801F5D00

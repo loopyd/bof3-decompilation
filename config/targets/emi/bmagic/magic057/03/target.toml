@@ -9,7 +9,7 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/dispatchWorkStep18.c",
-    "src/bof3/bmagic/func_801EF55C.c",
+    "src/bof3/bmagic/dispatchTimedStage.c",
     "src/bof3/bmagic/dispatchWorkHandler5.c",
     "src/bof3/bmagic/incrementNegativeOtherwiseDecrement.c",
     "src/bof3/bmagic/incrementGlobalStateFlush.c",

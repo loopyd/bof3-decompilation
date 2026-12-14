@@ -30,10 +30,10 @@ segments:
   subsegments:
   - - 16
     - asm
-    - dispatchWorkByteStep
+    - dispatchWorkStep
   - - 112
     - asm
-    - stateSlotsHalfwordsSetting
+    - setupQueuedSlotGroup
   - - 524
     - c
     - decrementRaiseTargetZero2
@@ -66,14 +66,14 @@ segments:
     - stateTintRampRelease
   - - 1668
     - asm
-    - dispatchByte2DrawRing
+    - dispatchFanRing
   - - 1876
     - c
     - stateSeedRingPose
     - '@source: src/bof3/bmagic/stateSeedRingPose.c'
   - - 2012
     - asm
-    - workByteAdvanceDeadline
+    - advanceSubstepAtThreshold
   - - 2092
     - c
     - decrementCountdownAdvanceStep2
@@ -92,5 +92,5 @@ segments:
     - '@behavior: Emit eight translucent Gouraud ring quads centred on work halfwords 0x2E and 0x30.'
   - - 3652
     - textbin
-    - D_801EFA44
+    - workStepHandlers
 - - 3704

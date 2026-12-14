@@ -54,7 +54,7 @@ void stateMessageLineUnreveal(void) {
   s32 entryOffset;
   s32 lineOffset;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   offset = *(u16*)(record + 0x2Eu);
   *(u16*)(record + 0x2Eu) = (u16)(offset - 2u);
   if (((s16)(offset - 2u) < 0x1D) && (record[0x49u] != 0u)) {
@@ -64,32 +64,32 @@ void stateMessageLineUnreveal(void) {
       *(u8**)(record + 0x50u) = (u8*)(stream + 1);
     }
 
-    next = D_1F800044;
+    next = scratchpadWorkPointer;
     revealed = (u8)(next[0x49u] - 1u);
     *(u8**)(next + 0x50u) = (u8*)(*(u8**)(next + 0x50u) + 1);
     next[0x49u] = revealed;
 
-    step = D_1F800044;
+    step = scratchpadWorkPointer;
     *(u16*)(step + 0x2Eu) = 0x23u;
     step[9u] = 4u;
   }
 
-  timer = D_1F800044;
+  timer = scratchpadWorkPointer;
   if (timer[9u] != 0u) {
     countdown = (u8)(timer[9u] - 1u);
     timer[9u] = countdown;
-    panel = D_1F800044;
+    panel = scratchpadWorkPointer;
     renderMessageTokenCell(0, *(u8**)(panel + 0x54u),
                   (u8)(((8 - (4 - panel[9u]) * 2) & 0xFEu) | 0x80u), 0x1D);
   }
 
-  line = D_1F800044;
+  line = scratchpadWorkPointer;
   if (line[0x49u] != 0u) {
     origin = &D_80144154;
     drawEncodedTextAt(*(s16*)(line + 0x2Eu), (s16)(*origin + 2u), 0,
                   line[0x49u], *(u32*)(line + 0x50u));
 
-    sliding = D_1F800044;
+    sliding = scratchpadWorkPointer;
     span = D_801E1E78[sliding[0x4Bu]].byte_08;
     if (span != 0xFFu) {
       entryOffset = span * 3;
@@ -105,11 +105,11 @@ void stateMessageLineUnreveal(void) {
                     (s16)(D_80144154 + 2u), D_801E1F14[lineOffset + 2], 1u,
                     (u32)&D_801E1F14[lineOffset]);
 
-      advance = D_1F800044;
+      advance = scratchpadWorkPointer;
       if (*(s16*)(advance + 0x2Eu) == 0x1D) {
         advance[9u] = 4u;
 
-        step = D_1F800044;
+        step = scratchpadWorkPointer;
         step[1u] = (u8)(step[1u] + 1u);
       }
     } else {

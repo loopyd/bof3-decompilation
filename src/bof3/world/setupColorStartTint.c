@@ -53,24 +53,24 @@ void setupColorStartTint(void) {
     i++;
   } while (i < 0x1F);
 
-  cur = D_1F800044;
+  cur = scratchpadWorkPointer;
   PSX_REF(u16, 0x800396C0u) = 0;
   PSX_REF(u16, 0x800396FEu) = 0;
   cur[0xB] = cur[0x27];
-  cur2 = D_1F800044;
+  cur2 = scratchpadWorkPointer;
   cur2[0] |= 0x20u;
-  cur2 = D_1F800044;
+  cur2 = scratchpadWorkPointer;
   cur2[0x27] = 0x7B;
-  cur3 = D_1F800044;
+  cur3 = scratchpadWorkPointer;
   cur3[0x5C] = 1;
-  cur3 = D_1F800044;
+  cur3 = scratchpadWorkPointer;
   ((s8*)cur3)[0x5D] = -0x40;
-  cur3 = D_1F800044;
+  cur3 = scratchpadWorkPointer;
   ((s8*)cur3)[0x5E] = -0x40;
-  cur4 = D_1F800044;
+  cur4 = scratchpadWorkPointer;
   ((s8*)cur4)[0x5F] = -0x40;
-  D_80145988 = 1;
-  cur = D_1F800044;
+  paletteStageSerial = 1;
+  cur = scratchpadWorkPointer;
   cur[3] = cur[3] + 1u;
   queueUnprojectedActiveWork();
 }

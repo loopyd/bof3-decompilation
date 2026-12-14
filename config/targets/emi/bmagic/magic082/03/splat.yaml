@@ -38,7 +38,7 @@ segments:
     - setupWorkActionSlots
   - - 780
     - asm
-    - mathByte9EffectSubmit
+    - stateCountdownSubmitEffect
   - - 948
     - asm
     - stateCounterRecordAdvance
@@ -105,13 +105,13 @@ segments:
     - renderRandomizedIntegrateMotion
   - - 5096
     - asm
-    - func_801EFFE8
+    - integrateHeightCountdown
   - - 5340
     - asm
     - renderRandomizedRateFinish
   - - 5728
     - asm
-    - func_801F0260
+    - stepExpandingOrbit
   - - 6112
     - c
     - renderFansOppositeDepths

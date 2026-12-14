@@ -8,7 +8,7 @@ typedef void (*Boss02416Handler)(void);
  * D_80146328 and calls func_801DDED8, and otherwise calls func_801DDF00. The
  * second calls the main-program helper at 0x800AC934 with argument 3; the third
  * returns a zero result, which the void slot type drops. */
-void func_800C1A28(void);
+void setFlaggedAction(void);
 void invokeHelperArg1(void);
 s32  noopStub(void);
 
@@ -21,7 +21,7 @@ extern Boss02416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C19E8
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * func_800C1A28 (state switch: tests the 0x2 bit of D_80146328 and, while it is
+ * setFlaggedAction (state switch: tests the 0x2 bit of D_80146328 and, while it is
  * set, stores 5 into g_ScenarioProgress, stores 0x44 into D_80145029, sets the
  * 0x8 bit of D_80146328 and calls func_801DDED8, and otherwise calls
  * func_801DDF00) into 0x801463A4, the thin wrapper
@@ -38,7 +38,7 @@ extern Boss02416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks25(void) {
-  D_801463A4 = func_800C1A28;
+  D_801463A4 = setFlaggedAction;
   D_801463A8 = invokeHelperArg1;
   D_801463AC = (Boss02416Handler)noopStub;
 }

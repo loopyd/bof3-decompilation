@@ -3,7 +3,7 @@
 /* Shared work-record pointer cell of the scratchpad. The original
  * re-materialises the cell address and reloads the pointer once per access
  * group, so the fixed-address cell keeps its own loads. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* Per-index seed tables of this overlay's own data run, the reviewed textbin
  * span based at 0x801F4FAC. Each base is an interior word of that run and a
@@ -82,18 +82,18 @@ void stateTablesStampInside(
   s32 base;
   s32 limit;
 
-  route = FIELD_REF(s16, D_1F800044, 0x3A) == 0;
-  index = FIELD_REF(s16, D_1F800044, 0x36);
-  FIELD_REF(u8, D_1F800044, 0x08) = route;
+  route = FIELD_REF(s16, scratchpadWorkPointer, 0x3A) == 0;
+  index = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
+  FIELD_REF(u8, scratchpadWorkPointer, 0x08) = route;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   FIELD_REF(u16, work, 0x36) = D_801F4FE0[index * 2];
   FIELD_REF(u16, work, 0x3A) = D_801F4FE1[index * 2];
   FIELD_REF(u16, work, 0x3E) = D_801F4FD0[index];
   FIELD_REF(u32, work, 0x20) = D_801F4FD8[index];
   halfword2e = D_801F4FD4[index];
   ++FIELD_REF(u8, work, 0x02);
-  gate = D_1F800044;
+  gate = scratchpadWorkPointer;
   FIELD_REF(u16, work, 0x30) = 0;
   FIELD_REF(u16, work, 0x2E) = halfword2e;
 

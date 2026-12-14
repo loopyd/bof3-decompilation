@@ -4,7 +4,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
 extern void func_80196718(void *work); /* @source 0x80196718 @kind function */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF9FC
  * @behavior Adds work words 0xC and 0x10 to words 0x34 and 0x38,
@@ -33,6 +33,6 @@ void integrateHeadingSubmit(void) {
     func_80196718(updatedWork);
     globalWork = D_801EB4E0;
     globalWork[0xB]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

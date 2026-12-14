@@ -18,7 +18,7 @@ void resolveLocalMode4State(void) {
 
   work = D_80146250;
   if (work->unk_119 == 4u) {
-    work->unk_8a -= BATTLE_GLOBAL_BYTE_63C8;
+    work->unk_8a -= modeDecrement;
   }
   flags = (u16*)&BATTLE_GLOBAL_HALF_62E8;
   *flags |= 0x800u;

@@ -8,7 +8,7 @@ extern u8 *volatile g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable helper at 0x800AFF98; it returns the lookup byte this
  * handler stores in work byte 9 and consumes no arguments. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* @source 0x801EF024
  * @behavior Work byte 2 step handler of this overlay: it calls the shared helper
@@ -29,7 +29,7 @@ u8 lookupParticipantByte(void);
 void stateSeedWorkReturn(void) {
   u8 value;
 
-  value = lookupParticipantByte();
+  value = lookupParticipantCountdown();
   g_battle_work[9] = value;
   g_battle_work[2]++;
 }

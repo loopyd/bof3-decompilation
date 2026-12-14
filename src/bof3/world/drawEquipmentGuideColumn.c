@@ -43,7 +43,7 @@ void drawEquipmentGuideColumn(s16 x, s16 y) {
 
   drawStatusBoxPair(x, y);
   drawEncodedTextAt((s16)(x + 0x33), (s16)(y + 7), 0, 5, (u32)D_801E21D4);
-  flags = D_1F800044[7];
+  flags = scratchpadWorkPointer[7];
   if (flags & 0x80) {
     u8* idx = &D_80145028;
     func_800F7094((s16)(x + 0x10), (s16)(y + 0x1C), (*idx), 3, 0);
@@ -58,7 +58,7 @@ void drawEquipmentGuideColumn(s16 x, s16 y) {
     drawEncodedTextAt((s16)(x + 0x1C), (s16)(y + 0x1A), 7, 0xC,
                   (u32)&D_801C9E7C[(*idx) * 20]);
     func_800F7094((s16)(x + 0x10), (s16)(y + 0x1A), (*idx), 3, 0);
-    drawEncodedTextAt((s16)(x + 0x1C), (s16)(y + 0x18), D_1F800044[7], 0xC,
+    drawEncodedTextAt((s16)(x + 0x1C), (s16)(y + 0x18), scratchpadWorkPointer[7], 0xC,
                   (u32)&D_801C9E7C[(*idx) * 20]);
     func_800F7094((s16)(x + 0x10), (s16)(y + 0x2C), D_80145026, 3, 0);
     drawEncodedTextAt((s16)(x + 0x1C), (s16)(y + 0x2A), 0, 0xC,
@@ -72,11 +72,11 @@ void drawEquipmentGuideColumn(s16 x, s16 y) {
     drawEncodedTextAt((s16)(x + 0x1C), (s16)(y + 0x2A), 7, 0xC,
                   (u32)&D_801C9E7C[D_80145026 * 20]);
     func_800F7094((s16)(x + 0x10), (s16)(y + 0x2A), D_80145026, 3, 0);
-    drawEncodedTextAt((s16)(x + 0x1C), (s16)(y + 0x28), D_1F800044[7] & 2, 0xC,
+    drawEncodedTextAt((s16)(x + 0x1C), (s16)(y + 0x28), scratchpadWorkPointer[7] & 2, 0xC,
                   (u32)&D_801C9E7C[D_80145026 * 20]);
   }
   drawEncodedTextAt((s16)(x + 0x33), (s16)(y + 0x47), 0, 5, (u32)D_801E21D9);
-  guide = *(u16*)(D_1F800044 + 0x2C);
+  guide = *(u16*)(scratchpadWorkPointer + 0x2C);
   if (guide != 0xFFFF) {
     drawEncodedTextAt(0x19, 0x9A, 0, 0xFF,
                   0x80010000u + PSX_PTR(u16, 0x80010000u)[guide]);

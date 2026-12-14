@@ -18,7 +18,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * helpers consume (its 0x80/0x40 bits pick the party or enemy group). It lives
  * outside this overlay, so it keeps its address-qualified name.
  */
-extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
+extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
 
 /* @source 0x801EED9C
  * @behavior Re-reads the scratchpad work-object pointer cell at 0x1F800044 and
@@ -44,7 +44,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  */
 void raiseBattleTargetSet(void) {
   if (g_battle_work[9] != 0) {
-    func_800A9610(D_80146384, 0x10);
+    func_800A9610(battleTargetCode, 0x10);
     g_battle_work[1] += 1;
   }
 }

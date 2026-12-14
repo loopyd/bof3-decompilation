@@ -8,7 +8,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Out-of-payload callee already bound by this target's generated function map;
  * returns a table-selected byte and consumes no arguments. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* @source 0x801EF2E0
  * @behavior Entry 0 of the four-entry code pointer table at 0x801EEC14
@@ -34,7 +34,7 @@ u8 lookupParticipantByte(void);
 void stateSeedWorkReturn(void) {
   u8 value;
 
-  value = lookupParticipantByte();
+  value = lookupParticipantCountdown();
   g_battle_work[9] = value;
   g_battle_work[2]++;
 }

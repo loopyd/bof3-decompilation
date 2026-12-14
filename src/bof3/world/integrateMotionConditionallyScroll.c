@@ -43,21 +43,21 @@ void integrateMotionConditionallyScroll(void) {
   s32 verticalStep;
   u8 entrySlot;
 
-  work = (u8*)D_1F800044;
+  work = (u8*)scratchpadWorkPointer;
   if (work[0x0Au] != 0u) {
     work[0x0Au] = (u8)(work[0x0Au] - 1u);
-    timer = (u8*)D_1F800044;
+    timer = (u8*)scratchpadWorkPointer;
     if (timer[0x0Au] == 0u) {
       limit = D_801E3210;
       if (((s8*)limit)[0x0Fu] < timer[7u]) {
         timer[0x0Au] = limit[0x10u];
-        entry = (u8*)D_1F800044;
+        entry = (u8*)scratchpadWorkPointer;
         entry[7u] = (u8)(entry[7u] - 1u);
       }
     }
   }
 
-  rec = (u8*)D_1F800044;
+  rec = (u8*)scratchpadWorkPointer;
   *(s32*)(rec + 0x34u) = *(s32*)(rec + 0x34u) + *(s32*)(rec + 0x0Cu);
   *(s32*)(rec + 0x38u) = *(s32*)(rec + 0x38u) + *(s32*)(rec + 0x10u);
   total = *(s32*)(rec + 0x3Cu) +
@@ -76,7 +76,7 @@ void integrateMotionConditionallyScroll(void) {
       }
     }
   } else {
-    state = (u8*)D_1F800044;
+    state = (u8*)scratchpadWorkPointer;
     if ((*(s32*)(state + 0x3Cu) < 0) && (*(s32*)(state + 0x20u) != 0)) {
       *(s32*)(state + 0x20u) = 0;
       state[0x0Bu] = 0u;
@@ -87,21 +87,21 @@ void integrateMotionConditionallyScroll(void) {
     }
   }
 
-  flags = (u8*)D_1F800044;
+  flags = (u8*)scratchpadWorkPointer;
   flags[0x5Cu] = 0u;
-  level = (u8*)D_1F800044;
+  level = (u8*)scratchpadWorkPointer;
   if (*(s16*)(level + 0x3Eu) > 0) {
     level[0u] = (u8)(level[0u] & 0xDFu);
-    reset = (u8*)D_1F800044;
+    reset = (u8*)scratchpadWorkPointer;
     reset[0x5Du] = 0u;
   } else {
     level[0u] = (u8)(level[0u] | 0x20u);
   }
-  mirrorA = (u8*)D_1F800044;
+  mirrorA = (u8*)scratchpadWorkPointer;
   mirrorA[0x5Eu] = mirrorA[0x5Du];
-  mirrorB = (u8*)D_1F800044;
+  mirrorB = (u8*)scratchpadWorkPointer;
   mirrorB[0x5Fu] = mirrorB[0x5Du];
-  motion = (u8*)D_1F800044;
+  motion = (u8*)scratchpadWorkPointer;
   verticalStep = *(s32*)(motion + 0x10u);
   if (verticalStep > 0) {
     func_8014D8D4(2);
@@ -111,7 +111,7 @@ void integrateMotionConditionallyScroll(void) {
     func_8014D8D4(3);
   }
   func_8014D978();
-  tail = (u8*)D_1F800044;
+  tail = (u8*)scratchpadWorkPointer;
   tail[0x48u] = 2u;
   stateComputeScrollStep();
 }

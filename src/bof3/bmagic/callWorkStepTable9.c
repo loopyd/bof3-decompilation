@@ -9,7 +9,7 @@ extern u8 *D_801F05F8; /* @source 0x801F05F8 @kind data */
 /* Four-entry overlay handler table. The code-pointer run begins at 0x801EF9C0
  * and the exact byte-2 dispatcher at 0x801EEF24 indexes its second word, so
  * this function indexes the run from its first word with work-record byte 1. */
-extern void (*D_801EF9C0[])(void); /* @source 0x801EF9C0 @kind data */
+extern void (*radiusStepHandlers[])(void); /* @source 0x801EF9C0 @kind data */
 
 /* @source 0x801EEEE0
  * @behavior Reads the work-record pointer cell at 0x801F05F8 once, scales the
@@ -29,5 +29,5 @@ void callWorkStepTable(void) {
   u8 *record;
 
   record = D_801F05F8;
-  D_801EF9C0[record[1]]();
+  radiusStepHandlers[record[1]]();
 }

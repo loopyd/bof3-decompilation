@@ -11,9 +11,10 @@ sources = [
     "src/bof3/world/armCountdownResetQueue.c",
 ]
 support_sources = [
+    "src/bof3/support/world01_area067_14_symbols.c",
     "src/bof3/world/renderBurstGrowingLowering.c",
     "src/bof3/world/publishBaseSeedEnd.c",
-    "src/bof3/world/publishSecondKind3Mode.c",
+    "src/bof3/world/seedSlot1Kind3Record.c",
     "src/bof3/world/stateSetWorkBit.c",
     "src/bof3/world/stateAdvanceWorkCounter.c",
     "src/bof3/world/area06714DispatchTables.c",
@@ -29,8 +30,8 @@ support_sources = [
     "src/bof3/world/stepWorkGrowAdvance.c",
     "src/bof3/world/queueSharedUiCell.c",
     "src/bof3/world/stateSeedFrontPosition.c",
-    "src/bof3/world/publishThirdKind3Party.c",
-    "src/bof3/world/publishFirstKind1Mode.c",
+    "src/bof3/world/seedSlot2Kind3Record2.c",
+    "src/bof3/world/seedSlot0Kind1Record.c",
     "src/bof3/world/publishWorkRecordSeed.c",
     "src/bof3/world/publishWorkRecordSeed2.c",
     "src/bof3/world/stateAnimStartupParty.c",

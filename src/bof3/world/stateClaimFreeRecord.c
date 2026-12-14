@@ -43,7 +43,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *
  * Name evidence: jal 0x801F526C at 0x801F3AD0, 0x801F3B84, 0x801F3BFC and
  * 0x801F3D04, the four step handlers of this overlay's progress dispatch
- * (func_801F3AA8, func_801F3B5C, func_801F3BD4, func_801F3CDC). Each of them
+ * (func_801F3AA8, func_801F3B5C, func_801F3BD4, stepCycleCue). Each of them
  * post-increments the published work object's byte 6 and reaches this address
  * only when (byte 6 & 3) == 0, the cadence that spawns one record per 4
  * frames, and each calls func_801F5308 right after; there is no other

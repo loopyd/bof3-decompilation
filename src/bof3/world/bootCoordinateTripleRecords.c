@@ -4,7 +4,7 @@ void func_801172D0(void);
 
 /* Published work object of the shared main executable, read through the
  * scratchpad pointer cell 0x1F800044. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* View of the spawn coordinate triple the work object carries at 0x34/0x38/0x3C,
  * the three words func_801172D0 copies into every record of the 0x800E4800 work
@@ -19,7 +19,7 @@ typedef struct {
 
 /* @source 0x80117048
  * @behavior Boot handler of this overlay: word 0 of the thirteen in-image
- * handler pointers the textbin row D_8011818C places, selected by
+ * handler pointers the textbin row workStepHandlers places, selected by
  * callWorkStepTable while byte 1 of the work
  * object at the scratchpad pointer cell 0x1F800044 still reads 0. It stores the
  * spawn coordinate triple into that object, word 0x38 taking 0x548000, word
@@ -47,11 +47,11 @@ void bootCoordinateTripleRecords(void) {
   u8* work;
   WorkPosition* pos;
 
-  pos = (WorkPosition*)D_1F800044;
+  pos = (WorkPosition*)scratchpadWorkPointer;
   pos->y = y;
   pos->x = x;
   pos->z = 0x1000000;
   func_801172D0();
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[1] = work[1] + 1;
 }

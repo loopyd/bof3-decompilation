@@ -27,7 +27,7 @@ void renderObjectTintSprite(s32 semi_transparent) {
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, page, 0);
-  appendRenderPrim(D_1F800044[0x29], 0xC);
+  appendRenderPrim(scratchpadWorkPointer[0x29], 0xC);
 
   sprt = (SPRT*)g_PrimCursor;
   SetSprt(sprt);
@@ -38,10 +38,10 @@ void renderObjectTintSprite(s32 semi_transparent) {
   sprt->w = 256;
   sprt->h = 1768;
   sprt->clut = 0x7A80;
-  sprt->r0 = D_1F800044[0x5D];
-  sprt->g0 = D_1F800044[0x5E];
-  sprt->b0 = D_1F800044[0x5F];
+  sprt->r0 = scratchpadWorkPointer[0x5D];
+  sprt->g0 = scratchpadWorkPointer[0x5E];
+  sprt->b0 = scratchpadWorkPointer[0x5F];
   SetShadeTex(sprt, 0);
   SetSemiTrans(sprt, semi_transparent & 0xFF);
-  appendRenderPrim(D_1F800044[0x29], 0x14);
+  appendRenderPrim(scratchpadWorkPointer[0x29], 0x14);
 }

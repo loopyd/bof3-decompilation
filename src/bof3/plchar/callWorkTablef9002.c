@@ -8,7 +8,7 @@
  * referenced here. This dispatcher indexes the run from its first word, so its
  * base is entry 0 and the entries it can reach are entry 0 = 0x801CE448 through
  * entry 20 = 0x801CEE50. */
-extern void (*workByte2HandlerTable[])(void); /* @source 0x801CF900 @kind data */
+extern void (*routeStateHandlers[])(void); /* @source 0x801CF900 @kind data */
 
 /* @source 0x801CE404
  * @behavior Overlay step dispatch on work-record byte 2: loads the work-record
@@ -22,10 +22,9 @@ extern void (*workByte2HandlerTable[])(void); /* @source 0x801CF900 @kind data *
  * at 0x10 across the indirect call, and the slot after the index byte and the
  * slot after the table load stay nops. Its only in-image reference is the word
  * 0x801CE404 at 0x801CF93C, entry 15 of the twenty-one-entry code-pointer run
- * at 0x801CF900, so the overlay loader that steps that run is what enters it:
- * it has no jal caller and takes no arguments.
+ * at 0x801CF900.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkTablef900, workByte2HandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkTablef900, routeStateHandlers);

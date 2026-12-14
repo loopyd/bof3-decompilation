@@ -68,8 +68,8 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED18
- * @behavior Init stage 0 of this overlay. The frame entry func_801EEC28 copies
- *           the two-word pointer run {func_801EED18, func_801EEF50} into its own
+ * @behavior Init stage 0 of this overlay. The frame entry dispatchWorkState copies
+ *           the two-word pointer run {func_801EED18, finishWhenGateClear} into its own
  *           frame and calls the word selected by work-object byte 0x01, so this
  *           body runs while that byte is 0 and no jal in the payload names it.
  *           It first resets the overlay's record pool at 0x801F0670 - 0xA0

@@ -8,5 +8,5 @@
  * @residual none
  */
 void NO_SIBLING_CALLS dispatchEventTable(void) {
-  D_801EB1F4[((volatile Battle03LocalWork*)battleWork)->unk_03]();
+  localEventHandlers[((volatile Battle03LocalWork*)battleWork)->unk_03]();
 }

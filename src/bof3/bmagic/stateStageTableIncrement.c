@@ -42,7 +42,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           Last it reads the cell once more and, through that one pointer,
  *           loads work byte 0x02, clears work word 0x10 and stores back byte
  *           0x02 plus one. Byte 0x02 is the handler index with which the state
- *           handler func_801EF55C indexes the three-word table at 0x801EEC38,
+ *           handler dispatchTimedStage indexes the three-word table at 0x801EEC38,
  *           and the three stores keep the original's order: the byte 0x02 load
  *           first, then the word 0x10 store, then the byte 0x02 store after
  *           $ra is reloaded.
@@ -56,7 +56,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           0x801EF7E0 ramp it between -3 and zero.
  *           This 0x64-byte span is entry 0 of the three-word code pointer table
  *           at 0x801EEC38 (0x801EF5BC, 0x801EF620, 0x801EF81C), which the state
- *           handler func_801EF55C copies into its own 0x28-byte frame and
+ *           handler dispatchTimedStage copies into its own 0x28-byte frame and
  *           indexes with work byte 0x02 before jalr, and no jal in the image
  *           names it. Because this body stores byte 0x02 plus one, the next
  *           frame of that state runs entry 1, the phase dispatcher at

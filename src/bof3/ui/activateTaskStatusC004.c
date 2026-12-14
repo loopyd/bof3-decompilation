@@ -20,11 +20,11 @@ void activateTaskStatusC004(u8 source_index, u8 task_index, u8 record_kind_index
 
   if (state == 0) {
     commu00ScratchTask->active = 1;
-    taskLabelWords[(task_index & 0xFF) * 76] = 0x51;
+    taskLabelCodes[(task_index & 0xFF) * 76] = 0x51;
   } else if (state == 1) {
     commu00ScratchTask->unk_00 = 0;
   } else {
     commu00ScratchTask->active = 1;
-    taskLabelWords[(task_index & 0xFF) * 76] = 0xC004;
+    taskLabelCodes[(task_index & 0xFF) * 76] = 0xC004;
   }
 }

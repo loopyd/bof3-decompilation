@@ -57,11 +57,11 @@ segments:
     - noopStub
   - - 316
     - asm
-    - func_800C193C
+    - initModeFlagBit
   - - 392
     - c
     - noopHandler4
   - - 400
-    - asm
-    - func_800C1990
+    - textbin
+    - resourceStepData
 - - 480

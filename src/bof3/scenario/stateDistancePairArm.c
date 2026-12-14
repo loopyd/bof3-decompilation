@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
-extern u16 scenarioHalfword800; /* @source 0x800E4C1E @kind unknown */
+extern u16 trailSizeInput; /* @source 0x800E4C1E @kind unknown */
 /* @source 0x8015DF18 @kind unknown
  * Resident executable sound-cue dispatcher; consumes one u32 cue ID.
  */
@@ -37,7 +37,7 @@ void stateDistancePairArm(void) {
   u8* state;
   s16 distance;
 
-  scenarioHalfword800 = 0xC0;
+  trailSizeInput = 0xC0;
   work = workObjectPointer;
   *(u32*)(work + 0x34) = 0x6B0000;
   *(u32*)(work + 0x38) = 0x460000;

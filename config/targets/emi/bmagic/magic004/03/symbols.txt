@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
-lookupParticipantByte = 0x800AFF98;
-clearQueuedSlotBytes = 0x801E5988;
+lookupParticipantCountdown = 0x800AFF98;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC28;
 seedClaimSlotRecord = 0x801EEC98;
 submitRecordVariantColor = 0x801EEF8C;
@@ -13,7 +13,7 @@ callWorkStepTable = 0x801EF8CC;
 dispatchWorkHandlerService = 0x801EF910;
 seedWorkCountdown = 0x801EF9A0;
 callReadinessKindMode = 0x801EF9E8;
-mathByteBCountdown = 0x801EFA70;
+decrementGlobalHelperReady = 0x801EFA70;
 callSharedRoutine = 0x801EFAD4;
 renderModeDispatch = 0x801EFAF4;
 stateIncrementStepIndex = 0x801EFBA8;

@@ -11,7 +11,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * reloads only $ra, so the declared return type moves no instruction here; the
  * generated undefined_funcs_auto.txt already binds the address, so the
  * address-anchored prototype keeps the raw name and needs no target-map row. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind data */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 /* @source 0x801EF5C4
  * @behavior Work-byte-2 handler, entry 3 of this overlay's eight-entry code
@@ -25,7 +25,7 @@ extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind data */
  *           shared battle work record pointer at 0x801EB4E0 once, decrements
  *           that record's byte 0xB by one at byte width (lbu 0xB / addiu -1 /
  *           sb 0xB) and then invokes the shared main-executable helper
- *           clearQueuedSlotBytes unconditionally, the store filling the call's delay
+ *           clearQueuedSlotState unconditionally, the store filling the call's delay
  *           slot. The pointer load precedes frame creation because the
  *           decrement needs no stack; the 0x18-byte frame only keeps $ra across
  *           the call. Takes no arguments, returns nothing and reads or writes no
@@ -39,5 +39,5 @@ extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind data */
  */
 void decrementGlobalStateFlush(void) {
   D_801EB4E0[0xB]--;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

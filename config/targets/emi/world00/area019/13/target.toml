@@ -13,7 +13,7 @@ sources = [
 ]
 support_sources = [
     "src/bof3/support/world00_area019_13_symbols.c",
-    "src/bof3/world/callWindowReset4.c",
+    "src/bof3/world/callResetSelector4.c",
     "src/bof3/world/callResetSelector32.c",
     "src/bof3/world/callResetSelector22.c",
     "src/bof3/world/callResetSelector12.c",

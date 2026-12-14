@@ -11,7 +11,7 @@ extern void renderAcceptedSlots(void); /* @source 0x801EF984 */
  * ones this overlay reaches at 0x801EEF00 and 0x801EF108. It lives outside
  * this payload and only its address is established, so it keeps its
  * address-qualified name. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind data */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map. The cell is re-materialised (lui / lw) once after the draw call, and
@@ -53,6 +53,6 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 void workInvokeHelper(void) {
   renderAcceptedSlots();
   if ((g_battle_work[9] += 1) == 0x80) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

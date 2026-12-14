@@ -1,4 +1,4 @@
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchHandlerTable801EEC04 = 0x801EEC04;
 callWorkHandlerTable801 = 0x801EEC14;
 dispatchWorkStep = 0x801EEC2C;
@@ -14,4 +14,4 @@ runUpdateAccelerationPair = 0x801EF43C;
 accelerateMotionToSpeed = 0x801EF4A8;
 clearFlagOnReady = 0x801EF534;
 decrementGlobalStateFlush = 0x801EF624;
-workByte1HandlerTable = 0x801EF658;
+workStepHandlers = 0x801EF658;

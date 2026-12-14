@@ -97,7 +97,7 @@ void resolveDamageSubmit(void) {
   switch (D_80146375) {
   case 1u:
     D_801463A0[2] =
-        stateResolvedDamageTarget(BATTLE_GLOBAL_BYTE_6374, D_80146384);
+        stateResolvedDamageTarget(actingBattlerIndex, battleTargetCode);
     break;
   case 4u:
   case 5u:
@@ -106,7 +106,7 @@ void resolveDamageSubmit(void) {
   default:
     break;
   }
-  if (BATTLE_GLOBAL_BYTE_62EA != 0u) {
+  if (enemyHandlerMode != 0u) {
     battleCurrentEnemyWork->unk_e4(1);
   }
   if (((battleCurrentEnemyWork->unk_fc & 1u) != 0u) &&
@@ -115,7 +115,7 @@ void resolveDamageSubmit(void) {
     return;
   }
   if ((battleCurrentEnemyWork->unk_100 & 0x200u) == 0u) {
-    mode = (u8*)&BATTLE_GLOBAL_BYTE_6375;
+    mode = (u8*)&battleActionMode;
     if (*mode == 1u) {
       stateDeriveScriptFlag(4);
     }
@@ -150,7 +150,7 @@ void resolveDamageSubmit(void) {
         func_8019651C(D_1F800044, 0x10, 0x10, 0x10, 0);
       }
       battleCurrentEnemyWork->unk_82 = 0x4000u;
-    } else if (BATTLE_GLOBAL_BYTE_62EA != 0u) {
+    } else if (enemyHandlerMode != 0u) {
       submitEffectUnlessUnset(battleCurrentEnemyWork->unk_e8[2]);
     }
   }

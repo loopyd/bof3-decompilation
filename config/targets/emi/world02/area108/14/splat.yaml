@@ -34,7 +34,7 @@ segments:
     - '@source: src/bof3/world/area10814DispatchTables.c'
   - - 136
     - asm
-    - func_801F2C88
+    - seedQuadsAdvanceState
   - - 200
     - c
     - stateAdvanceIdle
@@ -42,7 +42,7 @@ segments:
     - '@behavior: runs the 0x37-entry motion integrator at 0x801F34B8, walks the 16 records of the 0x28-byte-stride work table at 0x800E4800 through the handler table at 0x801F56F4, and advances the dispatch byte at +1 of the work record published at scratchpad pointer cell 0x1F800044 only when no record ran a handler.'
   - - 280
     - asm
-    - func_801F2D18
+    - clearGlobalResetWork
   - - 320
     - asm
     - func_801F2D40
@@ -84,7 +84,7 @@ segments:
     - '@source: src/bof3/world/area10814DispatchTables.c'
   - - 2792
     - asm
-    - func_801F36E8
+    - seedPositionAndHeight
   - - 2924
     - asm
     - func_801F376C
@@ -98,7 +98,7 @@ segments:
     - func_801F3920
   - - 3604
     - asm
-    - func_801F3A14
+    - seedGatedWorkState
   - - 3692
     - c
     - workTintTripletExpires
@@ -106,7 +106,7 @@ segments:
     - '@behavior: flash-fade step of the work record published at scratchpad pointer cell 0x1F800044: decrements its frame countdown byte +0x09, and while that stays non-zero subtracts 6 from its tint triplet at +0x5D, +0x5E and +0x5F with a fresh pointer load per channel group, otherwise stores 6 into its state byte +0x01; then calls the tile builder 0x801F3BA0 and the record walker 0x801F3C84.'
   - - 3864
     - asm
-    - func_801F3B18
+    - setPartyWorkMode
   - - 4000
     - asm
     - renderFullscreenColorTile
@@ -120,7 +120,7 @@ segments:
     - renderGouraudFanTriangles
   - - 4916
     - asm
-    - func_801F3F34
+    - clearFlag28Timed
   - - 5112
     - c
     - callWorkStepTable3
@@ -187,7 +187,7 @@ segments:
     - '@behavior: reads the 1-based selector byte at 0x80147B67, indexes the four-byte row table at 0x801F63A0 with it and writes the row into the scratch work record published at scratchpad pointer cell 0x1F800044: byte 0 to halfword +0x36, byte 2 to halfword +0x3A and bytes 1 and 3 as a 0-or-0x8000 flag in halfwords +0x34 and +0x38.'
   - - 7704
     - asm
-    - func_801F4A18
+    - selectFlaggedWorkIndex
   - - 7832
     - c
     - stateFlagScratchMapped
@@ -214,7 +214,7 @@ segments:
     - '@behavior: stores the front-end record index returned by the shared allocator 0x8019601C into work byte +0x0B of the record published at scratchpad pointer cell 0x1F800044 and, only when that byte re-reads as 0xFF (the allocator table-full result), subtracts 2 from the halfword at +0x0A of the record published through the global pointer cell 0x80148210.'
   - - 8648
     - asm
-    - func_801F4DC8
+    - seedStep10DistanceRecord
   - - 8860
     - c
     - stateSetWorkBit
@@ -249,5 +249,5 @@ segments:
     - noopHandler
   - - 10984
     - textbin
-    - D_801F56E8
+    - workStepHandlers
 - - 14320

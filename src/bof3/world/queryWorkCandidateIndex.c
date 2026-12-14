@@ -10,7 +10,7 @@ extern u8 D_80145F09[];
 /* Three candidate values compared against the +0x79 record byte.
  * @source 0x801F5D64 @kind table
  */
-extern u8 workByte79CandidateTable[];
+extern u8 workPartyCandidates[];
 
 /* @source 0x801F56B0
  * @behavior Overlay query: walks the three candidate bytes of the table at
@@ -32,7 +32,7 @@ u8 queryWorkCandidateIndex(void) {
   for (i = 0; i < 3; i++) {
     for (j = 0; j < D_80146254; j++) {
       offset = j * 0x140;
-      if (workByte79CandidateTable[i] ==
+      if (workPartyCandidates[i] ==
           D_80145F09[offset]) {
         return i;
       }

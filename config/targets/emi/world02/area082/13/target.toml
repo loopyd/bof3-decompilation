@@ -37,7 +37,7 @@ support_sources = [
     "src/bof3/world/stateModeFieldAdjust.c",
     "src/bof3/world/stateCountdownOriginIncrement.c",
     "src/bof3/world/stateFieldsInitIncrement.c",
-    "src/bof3/world/stateWorkFieldFive.c",
+    "src/bof3/world/setScratchRecordValue.c",
     "src/bof3/world/stateTableIdleIncrement.c",
     "src/bof3/world/stateTableReportActive.c",
     "src/bof3/world/callDrawStepNonzero.c",

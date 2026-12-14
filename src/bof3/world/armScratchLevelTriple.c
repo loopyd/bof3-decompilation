@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
 
 /* @source 0x801F440C
@@ -20,13 +20,13 @@ extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
 void armScratchLevelTriple(void) {
   u32* words;
 
-  D_1F800044[0] &= 0xbf;
-  D_1F800044[0] |= 0x20;
-  D_1F800044[0x5c] = 1;
-  *(s8*)(D_1F800044 + 0x5d) = -0x80;
-  *(s8*)(D_1F800044 + 0x5e) = -0x80;
-  *(s8*)(D_1F800044 + 0x5f) = -0x80;
-  words = (u32*)D_1F800044;
+  scratchpadWorkPointer[0] &= 0xbf;
+  scratchpadWorkPointer[0] |= 0x20;
+  scratchpadWorkPointer[0x5c] = 1;
+  *(s8*)(scratchpadWorkPointer + 0x5d) = -0x80;
+  *(s8*)(scratchpadWorkPointer + 0x5e) = -0x80;
+  *(s8*)(scratchpadWorkPointer + 0x5f) = -0x80;
+  words = (u32*)scratchpadWorkPointer;
   ((u8*)words)[4] = 1;
   words[3] = 0;
   words[4] = 0;

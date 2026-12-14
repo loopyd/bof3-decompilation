@@ -26,7 +26,7 @@ REMAINING = sorted(
 
 
 def _signed(value):
-    return value - (1 << 32) if value & 0x80000000 else value
+    return value - (1 << 32) if value & (1 << 31) else value
 
 
 def _compute(fields, registers):

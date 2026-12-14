@@ -41,9 +41,9 @@ extern volatile u8  D_80149333;
 /* @source 0x80146864 @kind unknown */
 extern volatile u8 g_ScenarioProgress;
 /* @source 0x801490A8 @kind unknown */
-extern u16 D_801490A8;
+extern u16 areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
-extern s8 D_801490C7;
+extern s8 areaMode;
 /* @source 0x801F4CDC @kind table */
 extern u16 D_801F4CDC[];
 /* @source 0x80144F5A @kind unknown */
@@ -62,7 +62,7 @@ extern u8 D_801F4CE0[];
 /* @source 0x801F33EC @kind table — the overlay's entry-mode dispatch table:
  * the entry dispatcher selects one handler with the scratch cursor's mode byte
  * at offset 1. */
-extern void (*workByte1HandlerTable[])(void);
+extern void (*workStepHandlers[])(void);
 /* @source 0x801F33FC @kind table — four signed ring x offsets (1, -1, -1, 1)
  * stepped with the four ring angles by dispatchRingSteps. */
 extern s32 D_801F33FC[];
@@ -70,7 +70,7 @@ extern s32 D_801F33FC[];
  * paired with D_801F33FC by dispatchRingSteps. */
 extern s32 D_801F340C[];
 /* @source 0x1F800044 @kind unknown — scratchpad work cursor. */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 void game_stop_selection_fx(u32 effect_group, s32 effect_id);
 void func_8015B580(void* arg0, u8 bit_index);

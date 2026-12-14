@@ -26,6 +26,7 @@ sources = [
     "src/bof3/boss/raiseAllocatorEnemyReady.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss028_16_symbols.c",
     "src/bof3/boss/callIndexedHandler32.c",
     "src/bof3/boss/callOwnerRecordHead3.c",
     "src/bof3/boss/callSharedRoutine2.c",

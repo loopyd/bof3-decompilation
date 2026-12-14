@@ -16,7 +16,7 @@ extern Boss03316OwnerRecord D_801468FC[]; /* @source 0x801468FC @kind data */
 /* Scratchpad work-object pointer cell: the battle code publishes the scratch
  * work record here and the finish tail reaches that record byte 5 through this
  * cell. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared battle flag byte: the finish tail reads it as a byte and writes it
  * back with bit 0x2 raised. */
@@ -88,7 +88,7 @@ void runOwnerPendingAccumulate(
 
   if (func_8015C264(&D_801468FC[func_800AC7D0(0)], 0, -0xE, 0x40, -0x400, 0xFF,
                     0) == 0) {
-    clearPendingBit(D_1F800044[5]);
+    clearPendingBit(scratchpadWorkPointer[5]);
     flags = &D_80146328;
     *flags |= 0x2;
     D_8014632C += FIELD_REF(u16, D_801EB4E8, 0x86u);

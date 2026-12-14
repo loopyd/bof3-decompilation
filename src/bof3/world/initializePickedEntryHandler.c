@@ -16,23 +16,23 @@ void initializePickedEntryHandler(void) {
   s8 entryIndex;
   u8 rowSelector;
 
-  rowWork = (u8*)D_1F800044;
+  rowWork = (u8*)scratchpadWorkPointer;
   if (D_801E1F20[rowWork[6u]][3u] != 0u) {
     entryIndex = (s8)findFreeRecord();
     if (entryIndex != -1) {
       D_80143FC8[entryIndex].flags_00 = 1u;
       D_80143FC8[entryIndex].byte_05 = 15u;
-      rowSelector = D_1F800044[6u];
+      rowSelector = scratchpadWorkPointer[6u];
       D_80143FC8[entryIndex].byte_4A = 0u;
       D_80143FC8[entryIndex].byte_0B = 0u;
       D_80143FC8[entryIndex].unk_01 = 8u;
       D_80143FC8[entryIndex].byte_06 = rowSelector;
     }
-    dispatchWork = (u8*)D_1F800044;
+    dispatchWork = (u8*)scratchpadWorkPointer;
     dispatchWork[1u] = 6u;
   } else {
     rowWork[0x4Bu] = D_801E1F20[rowWork[6u]][0u];
-    dispatchWork = (u8*)D_1F800044;
+    dispatchWork = (u8*)scratchpadWorkPointer;
     dispatchWork[1u] = (u8)(dispatchWork[1u] + 1u);
   }
   renderFilledInsetBorder(20, 18, 280, 19, 0);

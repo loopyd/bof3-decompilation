@@ -7,7 +7,7 @@
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchLocalByte2Table, D_801EB1B4);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchLocalSubmission, localSubmissionHandlers);
 
 /* @source 0x801DFBDC
  * @behavior dispatches byte 2 of the scratchpad-resident state object through
@@ -16,7 +16,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchLocalByte2Table, D_801EB
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchScratchByte2Table, D_801EB1BC);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchCopyOrEffects, copyOrEffectsHandlers);
 
 /* @behavior dispatches the current local state-2 class byte through its table.
  * @source 0x801E1670
@@ -24,7 +24,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchScratchByte2Table, D_801
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2ClassTable, D_801EB224);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2ClassTable, castVoiceHandlers);
 
 /* @behavior dispatches the current local state-2 event byte through its table.
  * @source 0x801E1B64
@@ -32,7 +32,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2ClassTable, D_801E
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2EventTable, D_801EB26C);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2EventTable, scratchEntryHandlers);
 
 /* @behavior dispatches the current local state-2 followup byte through its table.
  * @source 0x801E1CD8
@@ -40,7 +40,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2EventTable, D_801E
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2FollowupTable, D_801EB274);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2FollowupTable, effectReadyHandlers);
 
 /* @behavior dispatches the current default-class local byte through its table.
  * @source 0x801E1E7C
@@ -48,7 +48,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState2FollowupTable, D_8
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchDefaultClassTable, D_801EB27C);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchDefaultClassTable, defaultClassHandlers);
 
 /* @behavior dispatches the current local presentation state-1 byte through its
  * table.
@@ -57,34 +57,34 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchDefaultClassTable, D_801
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchFrontScriptTable, D_801EB3B0);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchFrontScriptTable, workStepHandlers);
 
 /* @source 0x801E32AC
- * @behavior dispatches through D_801EB3E4 using byte 2 of the object addressed
+ * @behavior dispatches through motionBranchHandlers using byte 2 of the object addressed
  * by the non-volatile scratchpad pointer cell battleWork.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callByte2Table3, D_801EB3E4);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchMotionBranches, motionBranchHandlers);
 
 /* @source 0x801E3A00
- * @behavior dispatches through D_801EB404 using byte 2 of the object addressed
+ * @behavior dispatches through effectOrAllocationHandlers using byte 2 of the object addressed
  * by the non-volatile scratchpad pointer cell battleWork.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2TableB404, D_801EB404);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchEffectOrAllocation, effectOrAllocationHandlers);
 
 /* @source 0x801E3B68
- * @behavior dispatches through D_801EB40C using byte two of the non-volatile
+ * @behavior dispatches through clearOrSelectionHandlers using byte two of the non-volatile
  * scratchpad pointer cell at 0x1F800044.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callByte2Table40, D_801EB40C);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchClearOrSelection, clearOrSelectionHandlers);
 
 /* @source 0x801E4AE8
  * @behavior loads the non-volatile scratchpad pointer cell at 0x1F800044,
@@ -93,16 +93,16 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callByte2Table40, D_801EB40C);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2TableB460, D_801EB460);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchEnemyCue, enemyCueHandlers);
 
 /* @source 0x801E4F64
  * @behavior reads the non-volatile scratchpad pointer cell at 0x1F800044,
- * selects its byte at offset 0x02, and calls that entry of D_801EB478.
+ * selects its byte at offset 0x02, and calls that entry of workDecayHandlers.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2TableB478, D_801EB478);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchWorkDecay, workDecayHandlers);
 
 /* @source 0x801E1990
  * @behavior Dispatches the handler selected by scratchpad slot 0x44 byte 2, then calls stateResetLocalGated.
@@ -110,7 +110,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2TableB478, D_801EB4
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2ThenReset, D_801EB258, stateResetLocalGated);
+EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchResetLocalState, localStateResetHandlers, stateResetLocalGated);
 
 /* @source 0x801E4D8C
  * @behavior Dispatches a handler selected by scratchpad work byte +0x02, then calls stateResetEnemyGated.
@@ -118,4 +118,4 @@ EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2ThenRese
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchByte2ThenReset2, D_801EB46C, stateResetEnemyGated);
+EMI_DEFINE_DISPATCHER_THEN_RESET(EMI_DISPATCH_WORK_BYTE_2, dispatchResetEnemyState, enemyStateResetHandlers, stateResetEnemyGated);

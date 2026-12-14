@@ -30,10 +30,10 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * slot allocator at 0x801E590C returns the index of the entry it claimed; this
  * body ignores the 0xFF "pool full" answer the sibling lift of the same family
  * tests, so no comparison against it appears in the original. func_8015D71C
- * takes one literal from this body and returns nothing, and clearQueuedSlotBytes takes
+ * takes one literal from this body and returns nothing, and clearQueuedSlotState takes
  * no arguments. */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 
 /* PsyQ C runtime. Only the low four bits of the result are used, as the
@@ -64,7 +64,7 @@ extern int rand(void);
  *           incrementing work byte 0x02, which advances this overlay's work byte
  *           2 sequence. When work byte 0x0B was non-zero instead, the body reads
  *           0x801EB4E0, decrements that record's byte 0x0B by one at byte width
- *           and invokes the shared helper clearQueuedSlotBytes. Takes no arguments,
+ *           and invokes the shared helper clearQueuedSlotState. Takes no arguments,
  *           returns nothing, and the 0x20-byte frame keeps $ra at 0x1C and
  *           $s0..$s2 at 0x10..0x18 across the calls. The roles of the slot bytes
  *           and of the record byte 0x0B beyond the action-slot pool role that
@@ -112,6 +112,6 @@ void stateQueueActionSlots(void) {
     g_battle_work[2]++;
   } else {
     D_801EB4E0[0x0B]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

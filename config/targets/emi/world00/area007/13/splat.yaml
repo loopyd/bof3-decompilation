@@ -39,7 +39,7 @@ segments:
     - callResetSelector3
   - - 132
     - asm
-    - func_801F2C84
+    - stampMixedMapPatterns
   - - 764
     - c
     - audioStopSelectionEffect

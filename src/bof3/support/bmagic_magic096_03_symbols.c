@@ -12,3 +12,6 @@ WEAK_SYMBOL_AT(stateSeedJitterStep, 0x801eefb8);
 WEAK_SYMBOL_AT(renderWorkObjectPlacement, 0x801ef43c);
 WEAK_SYMBOL_AT(renderTexturedTriangleRing, 0x801ef4fc);
 WEAK_SYMBOL_AT(averageBattlerPosition, 0x801f0164);
+
+/* Copies five pointers, dispatches on work byte 2 and tests bytes 0 and 2 before further calls. */
+WEAK_SYMBOL_AT(dispatchCopiedGatedCalls, 0x801eeee4);

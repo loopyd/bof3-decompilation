@@ -1,10 +1,10 @@
 D_800C1804 = 0x800C1804;
 callStateTable2740Boss = 0x800C1860;
-func_800C18A4 = 0x800C18A4;
+installIndexedStep = 0x800C18A4;
 callStateTable2770Boss = 0x800C18FC;
 accumulateEnemyRearm = 0x800C1940;
 callStateTable2788Boss = 0x800C19C0;
-func_800C1A04 = 0x800C1A04;
+seedSubstepTimer = 0x800C1A04;
 func_800C1A4C = 0x800C1A4C;
 invokeSharedHelper = 0x800C1B9C;
 callIndexedHandler5 = 0x800C1BBC;

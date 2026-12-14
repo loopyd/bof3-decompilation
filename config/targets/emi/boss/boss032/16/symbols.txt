@@ -1,4 +1,4 @@
-D_1F800044 = 0x1F800044;
+scratchpadWorkPointer = 0x1F800044;
 findOwnerRecord = 0x800AC754;
 clearOwnerRecordFlag40 = 0x800AC844;
 callWorkStepTable = 0x800C1804;

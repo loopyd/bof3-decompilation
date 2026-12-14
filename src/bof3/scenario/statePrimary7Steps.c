@@ -153,7 +153,7 @@ typedef struct {
   u32 words[0x29];
 } EffectRecord;
 
-u8 func_801F7A18(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
+u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 u32 func_8019601C(void);
 s32 func_8015477C(s32 x, s32 y);
 u32 func_80163EA0(void);
@@ -204,7 +204,7 @@ void func_801A78F8(void);
  *           func_801BFE34 and queues action 0x33; 0x0F stages 0xAC/0x208000/
  *           0x268000 with code 0x89 through func_8019FA28 and seeds the
  *           object-row byte 0x80143F1F; 0x10, at progress 1, drives the overlay
- *           move helper func_801F7A18 with action 0x31 over the shared position
+ *           move helper claimSignedVectorRecord with action 0x31 over the shared position
  *           halfwords and hands 0x9F to func_80161BBC; 0x11, at progress 9,
  *           claims the free 0x74-byte field record func_8019601C answers,
  *           seeds its state, row byte, two coordinates and the distance
@@ -364,7 +364,7 @@ void statePrimary7Steps(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    func_801F7A18(0x31, D_801492D8, D_801492DA, D_801492DC, 0x14, 0);
+    claimSignedVectorRecord(0x31, D_801492D8, D_801492DA, D_801492DC, 0x14, 0);
     func_80161BBC(0x9F);
     D_80146875 = 0x11;
     return;

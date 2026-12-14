@@ -5,7 +5,7 @@ extern s32 D_801468C0[];
 
 /* @source 0x801F7958
  * @behavior Entry 9 of this overlay's twelve-word work-object handler table
- * D_801FBEF0 (its word at 0x801FBF14), the table the frame dispatcher
+ * tintStepHandlers (its word at 0x801FBF14), the table the frame dispatcher
  * func_801F6EA4 selects with byte 0x01 of the scratchpad work object published
  * at pointer slot 0x1F800044. It takes no arguments and returns nothing, and it
  * branches on that object's byte at 0x09: while the byte is non-zero it moves

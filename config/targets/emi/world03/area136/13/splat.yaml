@@ -58,12 +58,12 @@ segments:
     - '@behavior: Queues the three shared UI elements at x = 0x9 with y = 0x59, 0x5A and 0x5B, every one at size 0x51, through the shared marker queue 0x801A4BC0; takes no arguments and returns nothing, and its 0x18-byte frame only keeps the return address across the three calls.'
   - - 592
     - c
-    - publishSecondWorkBase
-    - '@source: src/bof3/world/publishSecondWorkBase2.c'
+    - seedSlot1Kind2Record
+    - '@source: src/bof3/world/seedSlot1Kind2Record.c'
     - '@behavior: Publishes the second shared work base 0x80145FD0 as the scratchpad work cursor at 0x1F800044, then seeds one kind-2 front-end record through the shared allocator/seeder at 0x8015CB18 with word +0x0C = 0, word +0x10 = the per-party mode byte of this payload mode table 0x801F3424 indexed by the second shared party byte 0x80144F5B, and halfwords +0x2E/+0x30 = 0x80145FFE/0x80146000; unless the call reports 0xFF the returned record index is stored in work byte +0x0B of the re-read cursor. No arguments, no return value.'
   - - 720
     - asm
-    - func_801F2ED0
+    - seedSlot2Kind2Record
   - - 848
     - c
     - publishFromModeTable
@@ -71,7 +71,7 @@ segments:
     - '@behavior: Publishes the second shared work base 0x80145FD0 as the scratchpad work cursor at 0x1F800044, then seeds one kind-1 front-end record through the shared allocator/seeder at 0x8015CB18 with word +0x0C = 0, word +0x10 = the per-party byte table of this payload at 0x801F3430 indexed by the second shared party byte 0x80144F5B, and halfwords +0x2E/+0x30 = 0x80145FFE/0x80146000; unless the call reports 0xFF the returned record index is stored in work byte +0x0B of the re-read cursor. No arguments, no return value.'
   - - 976
     - asm
-    - func_801F2FD0
+    - stampUniformMapColumn
   - - 1048
     - c
     - stateWriteScenarioProgress
@@ -79,12 +79,12 @@ segments:
     - '@behavior: Reads the low byte of the packed scenario word at the cross-overlay address 0x801FD288 with lbu, tests it against the unsigned window 0x62..0x66 through the addiu -0x62 and sltiu 5 pair, and stores 0x0A in the shared scenario progress byte 0x80146864 while the byte is inside that window and 0x1E otherwise. The inside constant fills the bnez delay slot and both arms share the single sb. Leaf, no arguments, no return value.'
   - - 1096
     - c
-    - publishSecondKind3Mode
-    - '@source: src/bof3/world/publishSecondKind3Mode2.c'
+    - seedSlot1Kind3Record
+    - '@source: src/bof3/world/seedSlot1Kind3Record4.c'
     - '@behavior: Publishes the second shared work base 0x80145FD0 as the scratchpad work cursor at 0x1F800044, then seeds one kind-3 front-end record through the shared allocator/seeder at 0x8015CB18 with word +0x0C = 0, word +0x10 = the per-party byte table of this payload at 0x801F3430 indexed by the second shared party byte 0x80144F5B, and halfwords +0x2E/+0x30 = 0x80145FFE/0x80146000; unless the call reports 0xFF the returned record index is stored in work byte +0x0B of the re-read cursor. No arguments, no return value.'
   - - 1224
     - asm
-    - func_801F30C8
+    - seedBase0Party1Record
   - - 1352
     - c
     - retreatCounter2By2

@@ -4,7 +4,7 @@
 extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Original callee returns a table-selected byte and consumes no arguments. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* @source 0x801F17BC
  * @behavior Entry 0 of the ten-word handler table at 0x801EECC8 that
@@ -20,7 +20,7 @@ u8 lookupParticipantByte(void);
 void stateSeedParticipant2(void) {
   u8 value;
 
-  value = lookupParticipantByte();
+  value = lookupParticipantCountdown();
   g_battle_work[9] = value;
   g_battle_work[2]++;
 }

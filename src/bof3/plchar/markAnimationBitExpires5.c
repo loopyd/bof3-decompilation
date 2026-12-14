@@ -54,7 +54,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
  * original converts each retry index to that width before the call. Its map row
  * is already in this target symbols.txt, so the link needs no new binding.
  */
-u8 func_801CFF14(s16 col, s16 row);
+u8 claimSizeItemRecord(s16 col, s16 row);
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it last on every path and discards the returned byte. */
@@ -76,7 +76,7 @@ extern u8 func_8014DAEC(void);
  *           animation byte 0x74 of the found work record through the column base
  *           0x801468FC and the slot stride 0x98. It then claims a map cell record
  *           at the projected point through this payload map-code step
- *           func_801CFF14, passing the high half of each projected word as a
+ *           claimSizeItemRecord, passing the high half of each projected word as a
  *           signed half: when that claim fails and the first word has a nonzero
  *           low half it retries one unit further on that axis, and when the retry
  *           also fails and the second word has a nonzero low half it retries one
@@ -113,5 +113,5 @@ PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     markAnimationBitExpires5,
     D_1F800044, D_80181B94, D_80181B98, D_801468FC,
     func_801BDE14,
-    func_801CFF14,
+    claimSizeItemRecord,
     func_8014DAEC)

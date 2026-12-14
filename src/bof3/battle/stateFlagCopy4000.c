@@ -2,7 +2,7 @@
 
 /* @source 0x8009FAE4
  * @behavior Raises bit 0x4000 of the battle global halfword D_801462E8, copies
- *   the battle bytes D_80146374 and D_80146384 into D_801463CA and D_801463CB,
+ *   the battle bytes D_80146374 and battleTargetCode into D_801463CA and D_801463CB,
  *   then runs the selection-input refresh pass stateRefreshFlagStatus.
  * @status exact
  * @match 100.00
@@ -15,7 +15,7 @@ void stateFlagCopy4000(void) {
 
   value = *flags;
   first = D_80146374;
-  second = D_80146384;
+  second = battleTargetCode;
   *flags = value | 0x4000;
   D_801463CA = first;
   D_801463CB = second;

@@ -1,10 +1,10 @@
 workRecordCursor1F800044 = 0x1F800044;
 D_80145E98 = 0x80145E98;
 D_80146865 = 0x80146865;
-D_8014932A = 0x8014932A;
-func_801F2C1C = 0x801F2C1C;
+areaStepCounter = 0x8014932A;
+loadRecordPairDispatch = 0x801F2C1C;
 publishWorkBaseSeed = 0x801F2CEC;
 stateCounterRetreat4 = 0x801F2D6C;
 stateCounterAdvance4 = 0x801F2D94;
 stateCopyMode = 0x801F2DBC;
-tableModeBytes = 0x801F2DD4;
+partyModeTable = 0x801F2DD4;

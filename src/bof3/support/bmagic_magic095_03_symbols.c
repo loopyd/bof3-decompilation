@@ -3,7 +3,7 @@
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
 WEAK_SYMBOL_AT(renderWorkObjectMatrix, 0x801ef14c);
-WEAK_SYMBOL_AT(dispatchWorkByte1Matrix, 0x801eec18);
+WEAK_SYMBOL_AT(dispatchWorkMatrix, 0x801eec18);
 WEAK_SYMBOL_AT(stateCounterSubmitBattler, 0x801eee60);
 WEAK_SYMBOL_AT(stateRampInvokeAdvance, 0x801eef64);
 WEAK_SYMBOL_AT(stateCountdownDrawAdvance, 0x801eeffc);

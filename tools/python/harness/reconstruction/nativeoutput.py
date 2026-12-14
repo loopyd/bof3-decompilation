@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.domain.psx import RAM_BYTES, PHYSICAL_MASK, SEGMENT_MASK, RAM_SEGMENTS
+
 import hashlib
 import json
 import math
@@ -826,8 +828,8 @@ def _validate_entry_observations(
                 and start == descriptor["entry_pc"]
                 and start < end <= 0x100000000
                 and start % 4 == end % 4 == 0
-                and start & 0xE0000000 in {0, 0x80000000, 0xA0000000}
-                and (start & 0x1FFFFFFF) + end - start <= 0x200000,
+                and start & SEGMENT_MASK in RAM_SEGMENTS
+                and (start & PHYSICAL_MASK) + end - start <= RAM_BYTES,
                 "scoped restoration original RAM interval",
             )
             instructions = _rows(
@@ -846,7 +848,7 @@ def _validate_entry_observations(
                     and type(instruction.get("word")) is int
                     and instruction["word"]
                     == int.from_bytes(
-                        ram[(pc & 0x1FFFFFFF) : (pc & 0x1FFFFFFF) + 4], "little"
+                        ram[(pc & PHYSICAL_MASK) : (pc & PHYSICAL_MASK) + 4], "little"
                     ),
                     "scoped restoration captured instructions differ",
                 )
@@ -920,7 +922,7 @@ def _validate_entry_observations(
                     len(words) == len(call["protectedWords"])
                     and words
                     == sorted(
-                        (captured[29] + word["entrySpOffset"]) & 0x1FFFFFFF
+                        (captured[29] + word["entrySpOffset"]) & PHYSICAL_MASK
                         for word in call["protectedWords"]
                     ),
                     "observed frame admission protected word differs from captured input",
@@ -986,9 +988,7 @@ def _validate_pointer_loads(functions, capture, entry_captures, *, require_succe
     expected = pointerloads.expected_record(capture, isr=isr)
     carriers = [
         summary
-        for summary in (
-            function.get("originalCallSummary") for function in functions
-        )
+        for summary in (function.get("originalCallSummary") for function in functions)
         if type(summary) is dict and "observedPointerLoad" in summary
     ]
     _require(len(carriers) <= 1, "observed pointer loads published more than once")
@@ -1310,7 +1310,8 @@ def validate_generation(
     if pointer:
         try:
             _require(
-                pointer_captures is not None and set(entry_captures or {}) >= {"ram.bin"},
+                pointer_captures is not None
+                and set(entry_captures or {}) >= {"ram.bin"},
                 "native pointer load captures missing",
             )
             pointer_load = pointerloads.open_captures(

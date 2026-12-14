@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF2F8
  * @behavior Handler at index 3 of the work-byte-2 table at 0x801F08F0.
@@ -20,6 +20,6 @@ void incrementTintRampPublish(void)
     g_battle_work[0xA]++;
     if (++g_battle_work[9] == 0x18) {
         D_801EB4E0[0xB] = g_battle_work[0xB];
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

@@ -21,7 +21,7 @@ void stateSelectedValueRoll(void)
         return;
     }
     /* Non-volatile view: stateHalvedRollAccepted and
-     * storeNegatedWorkHalfword read the same cell through it, which keeps the widening
+     * storeNegatedSelection read the same cell through it, which keeps the widening
      * from adding a trailing `andi` to the load. */
     index = *(u8*)&D_80146394;
     if (index < 3) {

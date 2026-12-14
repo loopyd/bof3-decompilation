@@ -16,18 +16,18 @@ void setupStreamDisplay(void) {
   ResetGraph(0);
   SetDispMask(0);
   SetVideoMode(MODE_NTSC);
-  SetDefDispEnv(&D_801EB480[0], 0, 0, 0x140, 0xF0);
-  SetDefDispEnv(&D_801EB480[1], 0, 0xF0, 0x140, 0xF0);
-  D_801EB480[1].isrgb24 = 1;
-  D_801EB480[0].isrgb24 = 1;
+  SetDefDispEnv(&streamDisplayEnvironments[0], 0, 0, 0x140, 0xF0);
+  SetDefDispEnv(&streamDisplayEnvironments[1], 0, 0xF0, 0x140, 0xF0);
+  streamDisplayEnvironments[1].isrgb24 = 1;
+  streamDisplayEnvironments[0].isrgb24 = 1;
   rect.w = 0x3C0;
-  D_801EB4A8 = 0;
+  streamDisplayIndex = 0;
   rect.x = 0;
   rect.y = 0;
   rect.h = 0x1E0;
   ClearImage(&rect, 0, 0, 0);
   DrawSync(0);
   VSync(0);
-  PutDispEnv(&D_801EB480[1]);
+  PutDispEnv(&streamDisplayEnvironments[1]);
   SetDispMask(1);
 }

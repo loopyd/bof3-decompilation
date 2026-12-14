@@ -37,5 +37,5 @@ claimRecordDistance = 0x801D04EC;
 checkProjectedMapCode = 0x801D05D0;
 dispatchWorkSlot = 0x801D0704;
 dispatchWorkSlot2 = 0x801D0748;
-workByte2HandlerTable = 0x801D078C;
-func_801D07EC = 0x801D07EC;
+routeStateHandlers = 0x801D078C;
+routeHandlerTail = 0x801D07EC;

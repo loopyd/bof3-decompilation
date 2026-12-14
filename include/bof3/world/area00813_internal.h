@@ -100,7 +100,7 @@ extern World00Area008Handler modeHandlerTable[];
  * @kind: table — 15 area-state mode handler pointers. */
 extern World00Area008Handler areaModeHandlerTable[];
 /* @source 0x801F46EC @kind unknown */
-extern World00Area008Handler workByte1HandlerTable[];
+extern World00Area008Handler statusCountdownHandlers[];
 
 /* Shared primitive cursor (PsyQ SDK global, owned by the main exe). A named
  * symbol (not a fixed-address macro) so codegen emits the symbol-relative
@@ -132,9 +132,9 @@ extern volatile u8          countdown;
 /* @source 0x80146864 @kind unknown */
 extern volatile u8          g_ScenarioProgress;
 /* @source 0x801490A8 @kind unknown */
-extern u16                  D_801490A8;
+extern u16                  areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
-extern s8                   D_801490C7;
+extern s8                   areaMode;
 /* @source 0x801490D8 @kind unknown */
 extern u8                   D_801490D8[];
 /* @source 0x801F53F0 @kind table */

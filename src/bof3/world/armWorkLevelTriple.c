@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 void stateLevelAccumulatorsMarker(
     void);
@@ -26,15 +26,15 @@ void armWorkLevelTriple(
     void) {
   u8* levels;
 
-  D_1F800044[0] |= 0x20;
-  D_1F800044[0] &= 0xbf;
-  D_1F800044[0x5c] = 1;
+  scratchpadWorkPointer[0] |= 0x20;
+  scratchpadWorkPointer[0] &= 0xbf;
+  scratchpadWorkPointer[0x5c] = 1;
   /* One load of the cell serves the whole level triple, which the original
    * writes high to low with a single -0x80 constant. */
-  levels = D_1F800044;
+  levels = scratchpadWorkPointer;
   *(s8*)(levels + 0x5f) = -0x80;
   *(s8*)(levels + 0x5e) = -0x80;
   *(s8*)(levels + 0x5d) = -0x80;
   stateLevelAccumulatorsMarker();
-  D_1F800044[4] = 1;
+  scratchpadWorkPointer[4] = 1;
 }

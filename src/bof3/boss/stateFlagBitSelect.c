@@ -2,7 +2,7 @@
 
 extern u8 D_801462ED;
 extern u8 D_80146375;
-extern u8 D_80146384;
+extern u8 battleTargetCode; /* @source 0x80146384 @kind data */
 
 /* @source 0x800C2128
  * @behavior Handler slot 0 of the 0x800C3294 table that the sibling
@@ -17,7 +17,7 @@ extern u8 D_80146384;
  */
 void stateFlagBitSelect(void) {
   if ((D_801462ED & 0x08) == 0) {
-    D_80146384 = 3;
+    battleTargetCode = 3;
   } else {
     D_80146375 = 0;
   }

@@ -40,7 +40,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * work record here and every access reaches it through this cell. Declared as a
  * named cell so each access folds to its own lui, which is what the original
  * does before the load that saves the cell and before both stores of the cell. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Resource request helper of the main executable, reached through the generated
  * undefined_funcs_auto row this target already carries because its remaining asm
@@ -50,7 +50,7 @@ extern void func_8014D6B8(u32 flag);
 
 /* Shared main-executable helper 0x801E5988, declared per caller like the bmagic
  * lifts that tail-call it; this caller passes no arguments and uses no result. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x800C24DC
  * @behavior Work-step handler at index 6 of this overlay's code-pointer run
@@ -65,7 +65,7 @@ void clearQueuedSlotBytes(void);
  *           pointer cell 0x1F800044, publishes the shared battle work record
  *           pointer held at 0x801EB4E0 there, requests resource 0 through the
  *           main-executable wrapper func_8014D6B8, restores the previously
- *           published work object and runs the shared helper clearQueuedSlotBytes,
+ *           published work object and runs the shared helper clearQueuedSlotState,
  *           which takes no arguments. It advances no work byte, so this step
  *           stays selected. Takes no arguments and returns nothing; the
  *           0x18-byte frame only keeps $ra and the saved work object across the
@@ -83,9 +83,9 @@ void stateEnemyPublishRequest(
 
   D_801EB630[D_80146374 - 3u].unk_00 &= 0xBF;
   record = D_801EB4E0;
-  saved = D_1F800044;
-  D_1F800044 = record;
+  saved = scratchpadWorkPointer;
+  scratchpadWorkPointer = record;
   func_8014D6B8(0);
-  D_1F800044 = saved;
-  clearQueuedSlotBytes();
+  scratchpadWorkPointer = saved;
+  clearQueuedSlotState();
 }

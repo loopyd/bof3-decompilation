@@ -53,13 +53,7 @@ segments:
     - '@source: src/bof3/bmagic/magic10403DispatchTables.c'
   - - 1248
     - asm
-    - func_801EF0E0
-  - - 1312
-    - textbin
-    - T_801EF120
-  - - 1376
-    - asm
-    - func_801EF160
+    - dispatchStepGatedCalls
   - - 1400
     - c
     - decrementInvokeHelperParity
@@ -98,7 +92,7 @@ segments:
     - '@behavior: Draw thirty-two translucent Gouraud ring quads using sampled work-byte-9 radii, phase steps of 0x100 and first-edge fade after work byte 9 exceeds eight; append at slot 5.'
   - - 5644
     - asm
-    - dispatchByte2DrawMode
+    - dispatchDrawMode
   - - 5876
     - c
     - stateCountdownRearmAdvance
@@ -117,5 +111,5 @@ segments:
     - workSeedPairTable
   - - 7400
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 7432

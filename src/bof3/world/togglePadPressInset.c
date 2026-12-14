@@ -26,19 +26,19 @@ void togglePadPressInset(void) {
     renderCompactPanel(0x6C, 0x56);
     if ((*pad & 0x5000) != 0) {
         func_8015DF18(0x100);
-        work = D_1F800044;
+        work = scratchpadWorkPointer;
         work[6] ^= 1;
     }
     if ((*pad & 0x50) != 0) {
         if ((*pad & 0x10) != 0) {
             func_8015DF18(0x106);
-            D_1F800044[6] = 1;
+            scratchpadWorkPointer[6] = 1;
         } else {
             func_8015DF18(0x103);
         }
-        D_1F800044[3]++;
+        scratchpadWorkPointer[3]++;
     }
-    func_801647C4(0x70, (u16)((0x82 - D_1F800044[6] * 0x10) & 0xFFFE), 0);
+    func_801647C4(0x70, (u16)((0x82 - scratchpadWorkPointer[6] * 0x10) & 0xFFFE), 0);
     appendDimTile();
     renderFilledInsetBorder(0x14, 0x12, 0x118, 0x13, 0);
     drawEncodedTextAt(0x1D, 0x15, 0, 0xFF,

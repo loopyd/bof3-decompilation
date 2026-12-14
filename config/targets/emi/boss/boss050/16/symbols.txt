@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-D_800C1804 = 0x800C1804;
+workStepHandlers = 0x800C1804;
 callWorkStepTable = 0x800C1810;
 publishWorkStepFlag4 = 0x800C1854;
 callIndexedHandler24 = 0x800C18B8;
@@ -11,7 +11,7 @@ noopStub = 0x800C1940;
 setupFlagBitSelected = 0x800C1948;
 noopHandler4 = 0x800C19A0;
 dispatchWorkHandler = 0x800C19A8;
-func_800C1A08 = 0x800C1A08;
+switchOwnerSequence = 0x800C1A08;
 publishSavedPointerPrevious = 0x800C1A84;
 forwardBattleRaiseHelper = 0x800C1AEC;
 D_800C1B34 = 0x800C1B34;

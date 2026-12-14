@@ -8,10 +8,10 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratch work record pointer cell in the scratchpad at 0x1F800044: the main
  * program publishes the record there, this target's map already binds that
- * word as D_1F800044, and both overlay dispatchers index the record the cell
+ * word as scratchpadWorkPointer, and both overlay dispatchers index the record the cell
  * holds. The original materializes `lui`/`lw` of 0x1F800044 once per read, so
  * the declaration is a pointer variable and not an address-macro lvalue. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Action-slot pool word of the battle image at 0x801EC3A4 in main RAM, outside
  * this overlay: entries are 0x78 bytes apart, each field is reached through its
@@ -65,10 +65,10 @@ void armClassSlotPointer(
 
   work = D_801EB4E8;
   classIndex = work[0xE0];
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   state[9] = PSX_REF(u8, 0x800E40CEu + classIndex * 0x88u);
   slot = (u8)claimFreeActionSlot(3, 7) * 0x78;
-  published = D_1F800044;
+  published = scratchpadWorkPointer;
   *(u8 **)&D_801EC3A4[slot] = published;
   published[2]++;
 }

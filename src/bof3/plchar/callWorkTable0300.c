@@ -3,7 +3,7 @@
 /* This overlay's handler run at 0x801D02F4: twenty-eight code pointers, entry 0
  * = 0x801CE448 through entry 27 = 0x801D025C, holding this payload's functions
  * plus the shared main-executable handler 0x801B2D54 at entries 2, 8 and 21.
- * The Splat `textbin` row codePointerTable02f4 places the words, so the run is only
+ * The Splat `textbin` row routeScanHandlers places the words, so the run is only
  * referenced here. This dispatcher indexes it from the interior word 0x801D0300,
  * entry 3, so the twenty-five addresses it can reach are entry 3 = 0x801CE770
  * through entry 27 = 0x801D025C, and its own address is entry 25 of that run. */
@@ -33,7 +33,7 @@ extern void (*D_801D0300[])(void); /* @source 0x801D0300 @kind data */
  *           0x801D0358, entry 25 of the twenty-eight-word run and index 22 of the
  *           run based at 0x801D0300, so no jal in this payload names it; the
  *           sibling halfword dispatcher
- *           callWorkHalfword2Table0358 indexes that
+ *           dispatchRouteProbes indexes that
  *           interior word with the work halfword at offset 0x2C and so reaches
  *           this body as its entry 0, while the overlays enter the body itself
  *           from outside the payload. It takes no arguments and returns no value.

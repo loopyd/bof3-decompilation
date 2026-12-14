@@ -1,5 +1,7 @@
 #include "bof3/bof3.h"
 
+extern void (*workStateHandlerTail[])(void); /* @source 0x801F0118 @kind table */
+
 /* Scratchpad work-object pointer cell shared by the battle and bmagic
  * overlays. The compiled original re-materializes the cell address for every
  * access, so the cell is reached through this target-map symbol rather than

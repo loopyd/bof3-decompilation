@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 extern u8 D_80144F5A; /* @source 0x80144F5A @kind unknown */
 extern s16 D_80145EBE; /* @source 0x80145EBE @kind unknown */
 extern s16 D_80145EC0; /* @source 0x80145EC0 @kind unknown */
@@ -48,9 +48,9 @@ void publishBaseFrontEnd(
     void) {
   u8 result;
 
-  D_1F800044 = D_80145E90;
+  scratchpadWorkPointer = D_80145E90;
   result = func_8015CB18(1, 0, D_801F51B8[D_80144F5A], D_80145EBE, D_80145EC0);
   if (result != 0xFF) {
-    D_1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

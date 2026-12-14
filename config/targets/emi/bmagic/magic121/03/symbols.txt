@@ -1,7 +1,7 @@
 D_1F800000 = 0x1F800000;
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
-dispatchWorkByte1Pair = 0x801EEC04;
+clearQueuedSlotState = 0x801E5988;
+dispatchLocalHandlers = 0x801EEC04;
 stateActivateEffectSlot = 0x801EEC5C;
 forwardBattleRaiseIs = 0x801EEE08;
 callWorkStepTable = 0x801EEE68;
@@ -16,4 +16,4 @@ stateCountdownRearmGlobal = 0x801EF3A8;
 renderDriftingSizedCounted = 0x801EF414;
 renderDashesPerpendicularMirrored = 0x801F0198;
 renderDashesPerpendicularDrifting = 0x801F06E8;
-workByte1HandlerTable = 0x801F0C38;
+workStepHandlers = 0x801F0C38;

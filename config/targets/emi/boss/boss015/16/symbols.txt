@@ -1,6 +1,6 @@
 callStateTable19Boss = 0x800C1804;
 publishWorkStepHandler1 = 0x800C1848;
-callIndexedTable19e0 = 0x800C18A0;
+dispatchIndexedHandler = 0x800C18A0;
 noopHandler = 0x800C18D8;
 noopHandler2 = 0x800C18E0;
 noopHandler3 = 0x800C18E8;

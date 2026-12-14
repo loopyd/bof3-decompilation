@@ -6,12 +6,12 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Block drawer at 0x801F4E70, still unlifted assembly inside this target, so
  * only its prototype is declared. It draws the four-way block set that the
  * ramp and step handlers of this overlay select with a variant index. */
-void func_801F4E70(u32 variant);
+void submitIndexedBlockCopy(u32 variant);
 
 /* Shared request helper of the main executable, outside this overlay's payload
  * and reached from this body only for the terminal band. Its role is
@@ -38,7 +38,7 @@ extern void func_80196070(void);
  *           Once that index stands at 4, the terminal band, it hands the shared
  *           request helper func_80155218 the pair (0x43, 0x1A), calls the
  *           shared helper func_80196070, and returns without advancing byte
- *           0x09. Every lower band instead hands the block drawer func_801F4E70
+ *           0x09. Every lower band instead hands the block drawer submitIndexedBlockCopy
  *           the variant 7 minus the band index on each tick whose byte 0x09 is
  *           a multiple of five, then advances byte 0x09 by one through a fresh
  *           cell read. Takes no arguments, returns nothing and uses a 0x18-byte
@@ -56,7 +56,7 @@ void requestBandTerminalReset(
   u32 ticks;
   u32 band;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   ticks = work[9];
   band = ticks / 5;
   if ((u8)band == 4) {
@@ -64,9 +64,9 @@ void requestBandTerminalReset(
     func_80196070();
   } else {
     if ((u8)(ticks % 5) == 0) {
-      func_801F4E70(7 - (u8)band);
+      submitIndexedBlockCopy(7 - (u8)band);
     }
-    stepCursor = D_1F800044;
+    stepCursor = scratchpadWorkPointer;
     stepCursor[9]++;
   }
 }

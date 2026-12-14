@@ -1,4 +1,4 @@
-D_800C1804 = 0x800C1804;
+selectorCaseTargets = 0x800C1804;
 callWorkStepTable = 0x800C1820;
 publishWorkStepSetup = 0x800C1864;
 callIndexedHandler = 0x800C18BC;
@@ -9,7 +9,7 @@ callWorkStepTable2 = 0x800C190C;
 publishStepDataClear = 0x800C1950;
 callIndexedRecordClear = 0x800C19B4;
 noopHandler4 = 0x800C19EC;
-stateClearRecordHalfword = 0x800C19F4;
+clearRecordField = 0x800C19F4;
 noopHandler5 = 0x800C1A04;
 publishBattleHooks13 = 0x800C1A0C;
 func_800C1A44 = 0x800C1A44;

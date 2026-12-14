@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800014;
 extern s16 D_1F800016;
 extern s16 D_1F800018;
@@ -43,12 +43,12 @@ void projectSharedCoordinatesInto(
   D_1F800018 = (s16)(-D_80145ECE / 2);
 
   otz = RotTransPers(vtx, sxy, &depth, &flag);
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   *(s32*)(record + 0x60) = otz;
   *(u16*)(record + 0x2e) = *(u16*)sxy;
   screen_y = D_1F800036;
   *(u8*)(record + 0x09) = 0;
-  cursor = D_1F800044;
+  cursor = scratchpadWorkPointer;
   *(u16*)(record + 0x30) = screen_y;
   cursor[1]++;
 }

@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F04FC[])(void); /* @source 0x801F04FC @kind data */
 extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
-extern void func_801F01D0(void); /* @source 0x801F01D0 @kind function */
+extern void renderJitteredScreenFan(void); /* @source 0x801F01D0 @kind function */
 
 /* @source 0x801EFF74
  * @behavior Entry at table word 0x801F04E8. Calls the handler indexed by
@@ -42,6 +42,6 @@ void callShiftBetweenHelpers(void) {
     y -= 0xC;
     *(u16 *)(shiftWork + 0x2E) = x;
     *(u16 *)(shiftWork + 0x30) = y;
-    func_801F01D0();
+    renderJitteredScreenFan();
   }
 }

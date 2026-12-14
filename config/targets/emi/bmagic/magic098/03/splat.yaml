@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - dispatchWorkByte1Inline
+    - dispatchLocalHandlers
   - - 92
     - asm
     - stateClaimEligibleSlots
@@ -70,5 +70,5 @@ segments:
     - func_801F00C4
   - - 5952
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 5972

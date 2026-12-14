@@ -6,12 +6,12 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Block drawer at 0x801F4E70, still unlifted assembly inside this target, so
  * only its prototype is declared. It draws the four-way block set that the
  * ramp and step handlers of this overlay select with a variant index. */
-void func_801F4E70(u32 variant);
+void submitIndexedBlockCopy(u32 variant);
 
 /* Shared request helper of the main executable, outside this overlay's payload
  * and reached only through this body and its sibling handlers. Its role is
@@ -30,7 +30,7 @@ extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
  *           decrements it and leaves the dispatch step alone, and otherwise it
  *           advances the record's byte 0x02 through that same pointer only
  *           while the band index (byte 0x09 / 5 truncated to a byte) is still
- *           zero. It then hands the block drawer func_801F4E70 the band index
+ *           zero. It then hands the block drawer submitIndexedBlockCopy the band index
  *           (byte 0x09 / 5) + 7 on every tick whose byte 0x09 is a multiple of
  *           five, advances byte 0x09 by one through a fresh cell read, and
  *           finally re-reads the cell to pass the shared request helper
@@ -53,24 +53,24 @@ void stateCountdownGateStep(
   u32 ticks;
   s16 level;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[9] == 0x0F) {
     work[9] = 0;
   }
-  armCursor = D_1F800044;
+  armCursor = scratchpadWorkPointer;
   if (*(s16*)(armCursor + 0x32) > 0) {
     *(s16*)(armCursor + 0x32) -= 1;
   } else if ((u8)(armCursor[9] / 5) == 0) {
     armCursor[2]++;
   }
-  tickCursor = D_1F800044;
+  tickCursor = scratchpadWorkPointer;
   ticks = tickCursor[9];
   if ((u8)(ticks % 5) == 0) {
-    func_801F4E70((u8)(ticks / 5) + 7);
+    submitIndexedBlockCopy((u8)(ticks / 5) + 7);
   }
-  stepCursor = D_1F800044;
+  stepCursor = scratchpadWorkPointer;
   stepCursor[9]++;
-  levelCursor = D_1F800044;
+  levelCursor = scratchpadWorkPointer;
   level = (s16) * (u16*)(levelCursor + 0x32) / 6 + 0x18;
   func_8015507C(0x42, level);
 }

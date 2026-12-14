@@ -15,10 +15,10 @@ void decrementTokenCellFlags(void) {
   u8 cellRowIndex;
   s32 tokenCellOffset;
 
-  countdownWork = (u8*)D_1F800044;
+  countdownWork = (u8*)scratchpadWorkPointer;
   countdownWork[9u] = (u8)(countdownWork[9u] - 1u);
 
-  drawWork = (u8*)D_1F800044;
+  drawWork = (u8*)scratchpadWorkPointer;
   remainingCount = drawWork[9u];
   if (remainingCount != 0) {
     cellRowIndex = D_801E1E78[drawWork[0x4Bu]].byte_08;

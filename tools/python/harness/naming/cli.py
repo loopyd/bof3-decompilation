@@ -5,10 +5,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.resources import cpu_capacity
 from .inspection import KINDS, check_batch, check_report, list_report
 from .evidence import capture_pre, preview_identity, verify_pre
 from .rename import (
@@ -46,7 +46,7 @@ def read_plan(argument: str) -> list[dict]:
     return rows
 
 
-def require_preview(args: argparse.Namespace, current: dict) -> dict:
+def require_preview(args: argparse.Namespace, current: dict) -> tuple[dict, dict]:
     """Bind an apply to the saved dry run's identities and planned write paths."""
     path = getattr(args, "preview", None)
     if path is None:
@@ -73,7 +73,7 @@ def require_preview(args: argparse.Namespace, current: dict) -> dict:
             raise SystemExit(
                 f"naming PRE capture is no longer valid: {error}"
             ) from error
-    return {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest()}
+    return {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest()}, saved
 
 
 def attach_pre_capture(args: argparse.Namespace, result: dict) -> None:
@@ -137,7 +137,7 @@ def read_targets(path) -> list[str]:
 
 def default_jobs() -> int:
     """A repository sweep is compile-bound; split it over a bounded worker set."""
-    return max(1, min(16, os.cpu_count() or 1))
+    return min(16, cpu_capacity())
 
 
 def all_targets(root) -> list[str]:
@@ -197,8 +197,8 @@ def run_operation(args: argparse.Namespace) -> int:
         rows = read_plan(args.plan)
         result = plan_batch(args.root, rows)
         if args.apply:
-            preview = require_preview(args, result)
-            result = apply_rows(args.root, rows, jobs=args.jobs)
+            preview, reviewed = require_preview(args, result)
+            result = apply_rows(args.root, rows, jobs=args.jobs, reviewed=reviewed)
             result["preview"] = preview
         attach_pre_capture(args, result)
         if args.json:
@@ -249,15 +249,22 @@ def run_operation(args: argparse.Namespace) -> int:
         if args.with_target:
             result = plan_group(args.root, args.new, selections, **bound)
             if args.apply:
-                preview = require_preview(args, result)
-                result = apply_group(args.root, args.new, selections, **bound)
+                preview, reviewed = require_preview(args, result)
+                result = apply_group(
+                    args.root, args.new, selections, reviewed=reviewed, **bound
+                )
                 result["preview"] = preview
         else:
             result = plan_report(args.root, args.target, args.old, args.new, **bound)
             if args.apply:
-                preview = require_preview(args, result)
+                preview, reviewed = require_preview(args, result)
                 result = apply_report(
-                    args.root, args.target, args.old, args.new, **bound
+                    args.root,
+                    args.target,
+                    args.old,
+                    args.new,
+                    reviewed=reviewed,
+                    **bound,
                 )
                 result["preview"] = preview
     elif args.action == "check" and (args.all or args.targets_file):
@@ -349,6 +356,15 @@ def run_operation(args: argparse.Namespace) -> int:
         print(json.dumps(row, sort_keys=True))
     for declaration in result.get("declarations", ()):
         print(json.dumps(declaration, sort_keys=True))
+    if "preservation" in result:
+        print(
+            f"preservation.passed={result['preservation']['passed']} "
+            f"delivery.passed={result['delivery']['passed']}"
+        )
+        for view in result["preservation"]["views"]:
+            print("preservation view=" + json.dumps(view, sort_keys=True))
+        for blocker in result["delivery"]["blockers"]:
+            print("delivery blocker=" + json.dumps(blocker, sort_keys=True))
     if "consumers" in result:
         print("consumers=" + json.dumps(result["consumers"]))
     for finding in result["findings"]:
@@ -411,7 +427,7 @@ def build_parser() -> argparse.ArgumentParser:
                 "--preserve-from",
                 type=Path,
                 metavar="PLAN",
-                help="compare complete affected PRE/POST function code from captured naming transactions",
+                help="compare captured PRE/POST code across explicit target-qualified shared-header consumers; delivery findings still fail",
             )
             action.add_argument(
                 "--all",

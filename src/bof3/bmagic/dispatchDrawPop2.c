@@ -15,8 +15,8 @@ extern void (*D_801EF71C[])(void); /* @source 0x801EF71C @kind data */
 /* Projects the work record's position and installs the resulting transform. */
 extern void func_801EF284(void);
 
-/* Draws the ten-panel textured band of the active work record. */
-extern void func_801EF380(void);
+/* Draws five semitransparent flat wedges for the active work record. */
+extern void renderFlatWedgesRadii(void);
 
 /* @source 0x801EEF34
  * @behavior Reads the work record published at the scratchpad pointer cell
@@ -25,7 +25,7 @@ extern void func_801EF380(void);
  *           0x801EF71C, which it calls with no arguments. When the handler
  *           returns it reads the cell again in a second load; if the record
  *           byte at offset 0x0 and the byte at offset 0x2 are both non-zero it
- *           calls func_801EF284, then func_801EF380, then PopMatrix. Reads no
+ *           calls func_801EF284, then renderFlatWedgesRadii, then PopMatrix. Reads no
  *           other state, stores nothing and returns nothing. The 0x18-byte
  *           frame only keeps $ra across the indirect call.
  * @status exact
@@ -41,7 +41,7 @@ void dispatchDrawPop(void) {
     draw_record = g_battle_work;
     if (draw_record[0] != 0 && draw_record[2] != 0) {
         func_801EF284();
-        func_801EF380();
+        renderFlatWedgesRadii();
         PopMatrix();
     }
 }

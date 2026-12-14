@@ -13,6 +13,6 @@ void runOverlayFrame(void) {
   func_801F362C();
 
   if ((dispatchWorkStates() & 0xFF) == 0) {
-    D_1F800044[1]++;
+    scratchpadWorkPointer[1]++;
   }
 }

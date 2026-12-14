@@ -9,6 +9,6 @@
 void enterFrontendMode(void) {
     if ((D_80146328 & 1) != 0 && D_80143F04 == 0xBD) {
         func_8014ECAC(4);
-        BATTLE_GLOBAL_BYTE_62E2 = BATTLE_GLOBAL_BYTE_62E2 + 1;
+        battleDispatchStep = battleDispatchStep + 1;
     }
 }

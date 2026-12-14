@@ -48,7 +48,7 @@ segments:
     - func_801F2CE0
   - - 380
     - c
-    - stateTripletOverlayBytes
+    - seedOverlayTriplets
   - - 488
     - c
     - audioLayerTrailOverlay

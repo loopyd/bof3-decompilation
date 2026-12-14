@@ -8,7 +8,7 @@ splat = "config/targets/emi/bmagic/magic006/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = [
-    "src/bof3/bmagic/dispatchWorkByte1Inline.c",
+    "src/bof3/bmagic/dispatchLocalHandlers3.c",
     "src/bof3/bmagic/stateCountDownPlus.c",
 ]
 support_sources = [
@@ -18,10 +18,10 @@ support_sources = [
     "src/bof3/bmagic/stateCountdownGlobalStep12.c",
     "src/bof3/bmagic/forwardBattleIdleFlag7.c",
     "src/bof3/bmagic/magic00603DispatchTables.c",
-    "src/bof3/bmagic/copyRecordWordTriplet.c",
+    "src/bof3/bmagic/copyRecordTriplet.c",
     "src/bof3/bmagic/stateIncrementStepIndex10.c",
-    "src/bof3/bmagic/addByteReachAdvance.c",
-    "src/bof3/bmagic/incrementByteFrameParity.c",
+    "src/bof3/bmagic/advanceAtCounterLimit.c",
+    "src/bof3/bmagic/advanceRampAndCounter.c",
     "src/bof3/bmagic/addCountdownDecrementCall.c",
     "src/bof3/bmagic/callInvokeUpdateActive.c",
     "src/bof3/bmagic/decrementDirectionAngleRearm.c",

@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - textbin
-    - D_800C1804
+    - selectorCaseTargets
   - - 28
     - c
     - callWorkStepTable
@@ -55,7 +55,7 @@ segments:
     - '@behavior: Entry 0 of this overlay''s byte-3 handler run, the word 0x800C2714 inside its reviewed textbin row stateStepDataTable: callStateTable2714Boss scales the work record unsigned byte 3 by four and calls that entry with no arguments, and no jal in the payload names 0x800C1940. It calls the shared main-program helper func_8014D978 with no arguments and keeps the low byte of the returned word; while that byte is nonzero it writes 0x40 into work byte 9, 0x20 into work byte 0xA and 1 into work byte 3, the state index the byte-3 dispatcher reads, through the scratchpad pointer cell 0x1F800044, and writes nothing when the masked byte is zero.'
   - - 412
     - asm
-    - func_800C199C
+    - latchCountdownCue
   - - 632
     - c
     - stateSizeAnchorRotated
@@ -66,10 +66,10 @@ segments:
     - '@behavior: Overlay state 3 handler, entry 3 of the handler run based at 0x800C2714 that the byte-3 dispatcher callStateTable2714Boss indexes with work-record byte 3, so no jal names this span. It loads the work record published at the scratchpad pointer cell 0x1F800044 and adds that record''s byte 0x0A, the per-frame spin step the preceding step seeded with 1, into its accumulated spin word 0x20. While the record word 0x0C is at least 0x29 it decrements that word, so it settles at 0x28, and on bit 0 of the shared frame counter D_80143E6C it also increments word 0x1C, the second of the two position words the draw pass adds to each quad corner. It then re-reads the cell and decrements word 0x10 under the same 0x29 bound with no frame-parity gate. It re-reads the cell a third time for the drawn angle, takes the accumulated spin word as a 16-bit value and runs this overlay''s rotated-quad draw pass at 0x800C23D4. While any of the low three bits of D_80143E6C is set it re-reads the cell and increments the spin step byte 0x0A, so the spin accelerates on seven frames of eight, and it then re-reads the cell once more to test that byte against 0x40: at 0x40 and above it increments the record''s state byte 0x03, which moves the byte-3 dispatch on to 0x800C1C44. The payload holds no jal naming 0x800C1B40; the one pointer word that names it is 0x800C2720, entry 3 of the run based at 0x800C2714.'
   - - 1092
     - asm
-    - func_800C1C44
+    - maskAdvanceSequence
   - - 1212
     - asm
-    - func_800C1CBC
+    - enterGatedBattlePhase
   - - 1344
     - c
     - invokeSharedHelper

@@ -133,7 +133,7 @@ extern u8 D_80145AD4[];
 /* @source 0x801D0C04 @kind rodata */
 /* sprintf format strings of the numeric rows: "%3d", "%3d/   " and
  * "   /%3d". */
-extern const char D_801D0C04[];
+extern const char statDecimalFormat[];
 extern const char D_801D0C08[];
 extern const char D_801D0C10[];
 /* @source 0x801D3F58 @kind unknown */
@@ -154,15 +154,15 @@ extern const u8 D_801D4020[];
 /* @source 0x801D4038 @kind rodata */
 /* Row-label strings "Pwr", "Def", "Int" and "Agl" passed to func_8014F800
  * as the row texture handle by renderMasterSummaryPanel. */
-extern const u8 D_801D4038[];
-extern const u8 D_801D403C[];
-extern const u8 D_801D4040[];
-extern const u8 D_801D4044[];
+extern const u8 powerLabel[];
+extern const u8 defenseLabel[]; /* @source 0x801D403C @kind rodata */
+extern const u8 intelligenceLabel[]; /* @source 0x801D4040 @kind rodata */
+extern const u8 agilityLabel[]; /* @source 0x801D4044 @kind rodata */
 /* @source 0x801D4048 @kind rodata */
 /* Highlight-marker strings "Pois" and "Conf" emitted through
  * func_8014FC90. */
-extern const u8 D_801D4048[];
-extern const u8 D_801D4050[];
+extern const u8 poisonLabel[];
+extern const u8 confusionLabel[]; /* @source 0x801D4050 @kind rodata */
 /* @source 0x801D4058 @kind table */
 /* Four-byte icon texture records (u, v and the CLUT VRAM coordinates) indexed
  * by the icon kind selected in emitPanelKindSprite. */
@@ -257,8 +257,8 @@ void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
  * @source 0x8014FC90
  */
 void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3, const u8* arg4);
-/* @behavior emits one 8x8 glyph sprite per non-space byte of the submitted
- * string; lifted as drawGlyphString8x8 in exe/slus_004_22.
+/* @behavior The SLUS routine at this address draws an 8x8 sprite for each
+ * non-space glyph and starts a new line on a newline character.
  * @source 0x80150098
  */
 void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);

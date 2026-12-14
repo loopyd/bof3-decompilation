@@ -37,25 +37,25 @@ void chooseOpenPadPress(void) {
   WORLD00_AREA030_DRAW_PANEL_ROW(156);
   renderExtraIconEnabled();
   if ((D_80145AA8 & 0x50) != 0) {
-    cursor = D_1F800044;
+    cursor = scratchpadWorkPointer;
     D_801E3214 = 0;
     cursor[0xB] = 0;
     recordId = D_80146888[D_801E3208].unk_02[4];
     if (recordId == 0x16) {
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       work[9] = 4;
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       work[0xB] = 1;
     } else if (addGroupedEntryQuantity(0, recordId + 0x38, 1, 0) == 0) {
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       work[9] = 4;
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       work[0xB] = 2;
     } else {
       WORLD00_AREA030_SCRATCH_PTR[3] = 0x0D;
     }
     func_8015DF18(0x102);
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[3]++;
   }
   func_8014D978();

@@ -7,7 +7,7 @@
  * so the run is only referenced here. This dispatcher indexes the run from its
  * first word, so its base is entry 0 and the entries it can reach are entry 0 =
  * 0x801CE448 through entry 15 = 0x801B2D54. */
-extern void (*func_801CF5EC[])(void); /* @source 0x801CF5EC @kind data */
+extern void (*workStateHandlers[])(void); /* @source 0x801CF5EC @kind data */
 
 /* Seeded from the lift of the same body at plp457/00 0x801CE404, which measured
  * exact before this seed was written. That payload's 68 bytes at offset 4 agree
@@ -29,11 +29,10 @@ extern void (*func_801CF5EC[])(void); /* @source 0x801CF5EC @kind data */
  *           keeps $ra at 0x10 across the indirect call, and the slot after the
  *           index byte and the slot after the table load stay nops. Its only
  *           in-image reference is the word 0x801CE404 at 0x801CF62C, entry 0 of
- *           the six-word pointer run this target's Splat still declares as code,
- *           so the overlay loader that steps that run is what enters it: it has
- *           no jal caller and takes no arguments.
+ *           the six-word pointer run at 0x801CF62C. It has no direct jal
+ *           caller and takes no arguments.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkTablef5, func_801CF5EC);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkTablef5, workStateHandlers);

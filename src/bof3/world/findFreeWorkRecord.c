@@ -27,7 +27,7 @@ extern u8* D_801F4A88; /* @source 0x801F4A88 @kind data */
  * the unclaimed value.
  *
  * Caller evidence: the two in-payload call sites - jal 0x801F3800 at 0x801F2EAC
- * inside func_801F2E88 and at 0x801F2FD0 inside func_801F2F98 - both test the
+ * inside func_801F2E88 and at 0x801F2FD0 inside seedIndexedBatchCue - both test the
  * returned pointer for zero and otherwise pass it in $a0 to
  * stateRecordDefaultsPosition, so the scan
  * feeds the overlay's claim path and its result is a record pointer.

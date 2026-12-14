@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC28;
 statePoseTableAdvance = 0x801EEC88;
 stateSpawnSlotSequence = 0x801EED60;
@@ -13,4 +13,4 @@ callDispatchFlagService = 0x801EF52C;
 stateHeaderSelectorParity = 0x801EF5D0;
 stateAdvanceReportsDone = 0x801EF6A4;
 decrementGlobalStateFlush = 0x801EF6F8;
-func_801EF72C = 0x801EF72C;
+workStepHandlers = 0x801EF72C;

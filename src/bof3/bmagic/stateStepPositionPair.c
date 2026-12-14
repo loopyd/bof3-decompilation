@@ -32,7 +32,7 @@ extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 /* Shared helper of the main executable, outside this overlay image; the bmagic
  * call sites invoke it with no argument set and discard $v0, so it is declared
  * void with no arguments. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF59C
  * @behavior Steps the scratchpad work object one frame of a position advance.
@@ -53,7 +53,7 @@ extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
  *           andi $a1,$a1,0xFF / bne against 0x30), so the guarded tail runs
  *           only when that countdown lands on 0x30: it reads the shared battle
  *           work record pointer at 0x801EB4E0, decrements that record's byte 0xB
- *           and invokes the shared helper clearQueuedSlotBytes, the store filling the
+ *           and invokes the shared helper clearQueuedSlotState, the store filling the
  *           call delay slot. The 0x18-byte frame only keeps $ra at 0x10 across
  *           the two calls; the function takes no arguments, returns nothing and
  *           writes no other state. No jal in the payload reaches it: its address
@@ -100,6 +100,6 @@ void stateStepPositionPair(void) {
   *(s32 *)(tailWork + 0x38) += *(s32 *)(tailWork + 0x10);
   if (count == 0x30) {
     D_801EB4E0[0xB]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

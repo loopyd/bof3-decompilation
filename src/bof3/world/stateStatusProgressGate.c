@@ -1,15 +1,15 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801490C7;
-extern u16 D_801490A8;
+extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
+extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 g_ScenarioProgress;
 extern u8 D_80146875;
 /* @source 0x80148208 @kind unknown */
 extern u8* D_80148208;
 
 /* @source 0x801F2F84
- * @behavior Resets the shared status halfword D_801490A8 to 0xFFFF and then
- *           branches on the shared gate byte D_801490C7, read with a signed
+ * @behavior Resets the shared status halfword areaStatusCode to 0xFFFF and then
+ *           branches on the shared gate byte areaMode, read with a signed
  *           byte read so the cell is s8. When the gate byte is zero it stores
  *           0xB into the unsigned halfword at +0x7E of the work record
  *           published through the pointer cell D_80148208, stores 0xF into the
@@ -53,8 +53,8 @@ void stateStatusProgressGate(
     void) {
   u8* record;
 
-  D_801490A8 = 0xFFFF;
-  if (D_801490C7 == 0) {
+  areaStatusCode = 0xFFFF;
+  if (areaMode == 0) {
     record = D_80148208;
     *(u16*)(record + 0x7E) = 0xB;
     g_ScenarioProgress = 0xF;

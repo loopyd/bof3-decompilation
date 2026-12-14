@@ -21,19 +21,19 @@ void stateFadeTrailColumn(void) {
   u8* work;
   s8  fade;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(u16*)(work + 0x2E) -= 4;
-  *(u16*)(work + 0x30) += (s8)D_801FC9EC[D_1F800044[9] >> 2];
+  *(u16*)(work + 0x30) += (s8)D_801FC9EC[scratchpadWorkPointer[9] >> 2];
   fade = *(s8*)(work + 0x5D);
 
   if (fade != 0) {
     *(s8*)(work + 0x5D) = fade - 2;
-    *(u8*)(D_1F800044 + 0x5F) -= 2;
-    *(u8*)(D_1F800044 + 0x5E) -= 2;
-    D_1F800044[9]++;
+    *(u8*)(scratchpadWorkPointer + 0x5F) -= 2;
+    *(u8*)(scratchpadWorkPointer + 0x5E) -= 2;
+    scratchpadWorkPointer[9]++;
 
-    if ((D_1F800044[9] & 3) == 0) {
-      D_1F800044[6]++;
+    if ((scratchpadWorkPointer[9] & 3) == 0) {
+      scratchpadWorkPointer[6]++;
     }
 
     emitObjectTexturedQuad();

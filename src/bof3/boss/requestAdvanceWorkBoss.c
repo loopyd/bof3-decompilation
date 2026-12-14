@@ -3,7 +3,7 @@
 /* Work-object pointer cell in scratchpad; the original reads the cell once, in
  * the statement after the shared helper returns, and touches only byte 2 of the
  * record it points at. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-program resource request helper: the original passes the
  * resource id 6 and drops the result, so only its argument shape is known
@@ -35,5 +35,5 @@ void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
  */
 void requestAdvanceWorkBoss(void) {
   func_8014D6B8(6);
-  D_1F800044[2]++;
+  scratchpadWorkPointer[2]++;
 }

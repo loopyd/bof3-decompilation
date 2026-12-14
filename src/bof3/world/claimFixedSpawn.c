@@ -3,7 +3,7 @@
 /* Work-record pointer cell of this overlay. func_801172D0 seeds a record in it
  * and the record pass stateRunRecordPass walks the sixteen records of the 0x800E4800
  * table by repointing it. The word is zero in the image and lies inside the
- * Splat textbin row D_8011818C. A store through the record pointer can alias the
+ * Splat textbin row workStepHandlers. A store through the record pointer can alias the
  * cell, so the original re-reads it after the seeding call instead of reusing
  * the pointer it published. */
 extern u8* workRecordCursor; /* @source 0x801181DC @kind data */
@@ -21,7 +21,7 @@ extern u32 D_80143E6C;
  * a store through the object pointer can alias the cell.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Both callees are lifted members of this overlay's own code spans. */
 u8* queryFreeWorkSlot(void);
@@ -29,7 +29,7 @@ void claimRecordSeedPosition(u8* record);
 
 /* @source 0x801176B8
  * @behavior Step handler 5 of the thirteen in-image pointers the Splat textbin
- * row D_8011818C places: word 5 at 0x801181A0, the base
+ * row workStepHandlers places: word 5 at 0x801181A0, the base
  * callRunRecordPass indexes
  * from the work object's byte at offset 1 once that byte reads 5. On the frames
  * whose shared phase word 0x80143E6C holds zero in its low two bits it claims
@@ -68,11 +68,11 @@ void claimFixedSpawn(
       *(u32*)(workRecordCursor + 0x1C) = 0x200000;
     }
   }
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (--work[9] == 0) {
-    obj = D_1F800044;
+    obj = scratchpadWorkPointer;
     obj[9] = 0x40;
-    cur = D_1F800044;
+    cur = scratchpadWorkPointer;
     *(u32*)(obj + 0x0C) = 0x200000;
     cur[1] = cur[1] + 1;
   }

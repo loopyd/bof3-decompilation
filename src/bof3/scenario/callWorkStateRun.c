@@ -7,7 +7,7 @@ typedef void (*ScenarioScena0100WorkStateHandler)(void);
  * follow the run inside the same Splat row.
  * @source 0x801FE26C @kind table
  */
-extern ScenarioScena0100WorkStateHandler workByteHandlerTable[];
+extern ScenarioScena0100WorkStateHandler workStateHandlers[];
 
 /* @source 0x801F73B8
  * @behavior Dispatches this overlay's per-frame state handler from the scratchpad
@@ -29,5 +29,5 @@ extern ScenarioScena0100WorkStateHandler workByteHandlerTable[];
  * @residual none
  */
 void callWorkStateRun(void) {
-  workByteHandlerTable[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
+  workStateHandlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

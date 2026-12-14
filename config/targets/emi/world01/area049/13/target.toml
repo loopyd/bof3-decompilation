@@ -15,6 +15,7 @@ sources = [
     "src/bof3/world/stateFramesComplementShade.c",
 ]
 support_sources = [
+    "src/bof3/support/world01_area049_13_symbols.c",
     "src/bof3/world/callWorkStepTable.c",
     "src/bof3/world/claimRecordSeedPosition.c",
     "src/bof3/world/stateFlagsNoHandled.c",

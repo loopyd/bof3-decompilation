@@ -17,8 +17,8 @@ void advanceRankedLocalCounter(u32 arg0) {
   if ((arg0 & 0xffu) >= 3u) {
     return;
   }
-  index = BATTLE_GLOBAL_BYTE_6322 - 1u;
-  while ((index & 0xffu) < BATTLE_GLOBAL_BYTE_6323) {
+  index = rankingCursor - 1u;
+  while ((index & 0xffu) < rankingCount) {
     /* The QI key is refreshed at the top of the loop body: the original keeps
      * the raw argument in $a0 and recomputes the low-byte mask for each of the
      * guard and the loop compare, and reorg steals this one into the latch

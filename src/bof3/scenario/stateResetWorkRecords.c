@@ -6,17 +6,13 @@ void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801C187C(s32 arg0);
 
 /* @source 0x801F6D04
- * @behavior Resets this overlay's per-frame work state: it first re-arms the
+ * @behavior Calls func_80166E88(0, 3, 4, 0), clears the party count
+ * at 0x80146254 and requests party IDs 0, 3 and 4 through func_801C187C.
+ * Its pointer at 0x801F6D80 occupies slot 1 of the record callback table
+ * at 0x801F6D7C, five words from the progress table base at 0x801F6D6C.
  * @status exact
  * @match 100.00
  * @residual none
- * three-entry overlay effect group through func_80166E88(0, 3, 4, 0), then
- * clears the shared live-local-work-record count byte D_80146254 to zero, and
- * finally runs the per-id teardown func_801C187C for ids 0, 3 and 4 in that
- * order. It is entry 5 of this overlay's four-byte handler table at 0x801F6D6C
- * (indexed by the signed progress byte D_80146872 in
- * dispatchProgressHandler_scena18), takes no arguments, returns nothing and
- * reads no other memory.
  */
 void stateResetWorkRecords(void) {
   func_80166E88(0, 3, 4, 0);

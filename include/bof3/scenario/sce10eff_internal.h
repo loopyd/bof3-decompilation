@@ -65,7 +65,7 @@ extern u16 D_1F800026;
 extern u16 D_1F80002E;
 
 /* @source 0x1F800044 @kind unknown */
-extern ScenarioSce10effScratch* D_1F800044;
+extern ScenarioSce10effScratch* scratchpadWorkPointer;
 
 /* @source 0x80143FC8 @kind unknown */
 extern ScenarioSce10effRecord D_80143FC8[];

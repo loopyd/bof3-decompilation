@@ -15,6 +15,7 @@ sources = [
     "src/bof3/world/setupFrontendCursorRow2.c",
 ]
 support_sources = [
+    "src/bof3/support/world01_area050_13_symbols.c",
     "src/bof3/support/area050_13_psyq.c",
     "src/bof3/world/stateStatus84Mode6.c",
 ]

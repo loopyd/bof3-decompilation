@@ -2,7 +2,7 @@
 
 void renderRadialLineBurst(u8* quad);
 
-extern u8* volatile D_1F800044;
+extern u8* volatile scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F2DA0
  * @behavior State-1 step handler of this overlay work-byte-1 dispatcher (its
@@ -30,7 +30,7 @@ void stepWorkGrowAdvance(
   u8* quad;
   u8 count;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   quad = work + 0xCu;
   if (work[9] >= 0x1Au) {
     FIELD_REF(u16, work, 0x10u) += 2;
@@ -39,10 +39,10 @@ void stepWorkGrowAdvance(
   }
   FIELD_REF(u16, quad, 0x6u) += 0x40;
   renderRadialLineBurst(quad);
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   count = (u8)(work[9] - 1);
   work[9] = count;
   if (count == 0) {
-    D_1F800044[1]++;
+    scratchpadWorkPointer[1]++;
   }
 }

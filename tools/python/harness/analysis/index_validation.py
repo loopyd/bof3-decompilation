@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Mapping, Sequence
 
 from harness.common.inputs import InputBoundaryError
+from harness.common.paths import is_path_within
 
 if TYPE_CHECKING:
     from ..domain.manifests import TargetManifest
@@ -19,15 +20,14 @@ def _digest(rows: Sequence[Sequence[str]]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def repository_input(root: Path, path: Path) -> Path:
+def _repository_input(root: Path, path: Path) -> Path:
     """Return an existing regular repository input contained by canonical root."""
-    root = root.resolve()
     lexical = path if path.is_absolute() else root / path
     try:
         resolved = lexical.resolve(strict=True)
     except OSError as exc:
         raise ValueError(f"missing repository input: {lexical}") from exc
-    if not resolved.is_relative_to(root) or not resolved.is_file():
+    if not is_path_within(resolved, root) or not resolved.is_file():
         raise ValueError(f"repository input escapes root: {lexical}")
     return lexical
 
@@ -294,9 +294,11 @@ def validate_index(
                 raise ValueError(
                     f"stale reverse index manifest for {target}; run just index"
                 )
-            repository_input(root, Path(f"config/targets/{target}/target.toml"))
-            repository_input(root, Path(manifest.binary))
-            repository_input(root, Path(manifest.splat))
+            _repository_input(
+                repository.files.root, Path(f"config/targets/{target}/target.toml")
+            )
+            _repository_input(repository.files.root, Path(manifest.binary))
+            _repository_input(repository.files.root, Path(manifest.splat))
             for claim in (
                 *manifest.sources,
                 *manifest.support_sources,
@@ -304,7 +306,7 @@ def validate_index(
                 manifest.psyq_source,
             ):
                 if claim:
-                    repository_input(root, Path(claim))
+                    _repository_input(repository.files.root, Path(claim))
         seen: set[str] = set()
         indexed = connection.execute(
             "SELECT id, binary, binary_sha256, snapshot, snapshot_sha256 FROM targets"
@@ -319,8 +321,8 @@ def validate_index(
             seen.add(target)
             if scope is not None and target not in scope:
                 continue
-            binary = repository_input(root, Path(binary_name))
-            repository_input(root, Path(snapshot_name))
+            binary = _repository_input(repository.files.root, Path(binary_name))
+            _repository_input(repository.files.root, Path(snapshot_name))
             if repository.files.digest(root / binary_name) != binary_digest:
                 raise ValueError(
                     f"stale reverse index binary for {target}; run just index"

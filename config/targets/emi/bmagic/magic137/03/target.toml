@@ -23,7 +23,7 @@ sources = [
 support_sources = [
     "src/bof3/support/bmagic_magic137_03_symbols.c",
     "src/bof3/bmagic/stateStepPositionPair2.c",
-    "src/bof3/bmagic/stateSetByteIncrement2.c",
+    "src/bof3/bmagic/stateResetSeedAdvance2.c",
     "src/bof3/bmagic/stateCountdownGlobalStep10.c",
     "src/bof3/bmagic/dispatchWorkStep35.c",
     "src/bof3/bmagic/dispatchWorkHandler2.c",

@@ -6,7 +6,7 @@
  * pointer does not stay live across the call.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Resource-request helper of the shared main executable at 0x8014D6B8. This
  * body passes it the first byte of the two-byte pair record the step selected,
@@ -40,11 +40,11 @@ void audioPlayPairRecord(
   u8* record;
   u8 offset;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   offset = index * 2;
   work[8] = index;
   record = table + offset;
   func_8014D6B8(record[0]);
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[0x2A] = record[1];
 }

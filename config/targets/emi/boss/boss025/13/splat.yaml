@@ -46,7 +46,7 @@ segments:
     - callIndexedHandler20
   - - 672
     - asm
-    - func_800C1AA0
+    - clearConditionalMask
   - - 760
     - c
     - noopHandler

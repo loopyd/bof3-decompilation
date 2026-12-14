@@ -16,13 +16,13 @@ void reseedScratchRotationDistance(void) {
   u8* source;
   s32 coord_y;
 
-  ((u8*)D_1F800044)[0x0b] = (u8)(rand() & 0x0f);
-  ((u8*)D_1F800044)[0x09] = 0;
-  ((u8*)D_1F800044)[0x0a] = 0;
+  ((u8*)scratchpadWorkPointer)[0x0b] = (u8)(rand() & 0x0f);
+  ((u8*)scratchpadWorkPointer)[0x09] = 0;
+  ((u8*)scratchpadWorkPointer)[0x0a] = 0;
   source = D_801D2744;
-  D_1F800044->unk_34 = *(s32*)(source + 0x34);
+  scratchpadWorkPointer->unk_34 = *(s32*)(source + 0x34);
   coord_y = *(s32*)(source + 0x38);
-  D_1F800044->unk_38 = coord_y;
-  D_1F800044->unk_3e = (u16)func_8015477C(D_1F800044->unk_34, coord_y);
-  ((u8*)D_1F800044)[0x03]++;
+  scratchpadWorkPointer->unk_38 = coord_y;
+  scratchpadWorkPointer->unk_3e = (u16)func_8015477C(scratchpadWorkPointer->unk_34, coord_y);
+  ((u8*)scratchpadWorkPointer)[0x03]++;
 }

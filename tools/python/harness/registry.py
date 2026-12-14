@@ -22,7 +22,7 @@ EXAMPLE_TEXT_QUERY = (
 
 def _lift(name: str, help: str, example: str = "") -> Action:
     if not example:
-        example = f"bin/harness lift {name} exe/logo@0x801CE758"
+        example = f"bin/harness lift {name} exe/logo@0xADDRESS"
     return Action(
         help,
         _LIFT,
@@ -153,7 +153,7 @@ DOMAINS: Mapping[str, Domain] = {
             "carve": Action(
                 "probe a bin->asm carve in isolation (evidence only)",
                 "harness.analysis.carve",
-                example="bin/harness analysis carve emi/etc/shop/00@0x801D3828 0x2C28:0x2D78 --json",
+                example="bin/harness analysis carve emi/etc/shop/00@0xADDRESS 0x2C28:0x2D78 --json",
             ),
             "scratchpad": Action(
                 "manage decomp.me scratchpad artifacts",
@@ -170,7 +170,7 @@ DOMAINS: Mapping[str, Domain] = {
                 "harness.commands.tool",
                 kind="fixed",
                 name="rizin",
-                example="bin/harness analysis rizin -c 'axt @ 0x801CE758'",
+                example="bin/harness analysis rizin -c 'axt @ 0xADDRESS'",
             ),
             "spimdisasm": Action(
                 "run the pinned spimdisasm disassembler",
@@ -234,7 +234,7 @@ DOMAINS: Mapping[str, Domain] = {
             "build all lifts, one TARGET, or one TARGET@0xADDRESS",
             "harness.commands.build",
             kind="passthrough",
-            example="bin/harness build exe/logo@0x801CE758",
+            example="bin/harness build exe/logo@0xADDRESS",
         ),
     ),
     "combiner": Domain(
@@ -292,19 +292,19 @@ DOMAINS: Mapping[str, Domain] = {
             "m2c": _lift(
                 "m2c",
                 "emit a C seed for one function",
-                "bin/harness lift m2c exe/logo@0x801CE758 -o candidate.c",
+                "bin/harness lift m2c exe/logo@0xADDRESS -o candidate.c",
             ),
             "m2ctx": _lift("m2ctx", "emit the target context for one function"),
             "promote": _lift("promote", "validate a canonical candidate"),
             "flag-search": Action(
                 "rank known compiler flag profiles",
                 "harness.commands.flag_search",
-                example="bin/harness lift flag-search exe/logo@0x801CE758",
+                example="bin/harness lift flag-search exe/logo@0xADDRESS",
             ),
             "permute": Action(
                 "source-shape search",
                 "harness.commands.permute",
-                example="bin/harness lift permute exe/logo@0x801CE758",
+                example="bin/harness lift permute exe/logo@0xADDRESS",
             ),
             "status": Action(
                 "audit exact/partial/invalid lifts",
@@ -314,25 +314,25 @@ DOMAINS: Mapping[str, Domain] = {
             "companion-check": Action(
                 "gate a lift through a declared EMI companion call",
                 "harness.commands.companion_check",
-                example="bin/harness lift companion-check exe/logo@0x801CE758",
+                example="bin/harness lift companion-check exe/logo@0xADDRESS",
             ),
             "gate": Action(
                 "run the combined per-selector native gates",
                 "harness.commands.gate",
-                example="bin/harness lift gate exe/logo@0x801CE758",
+                example="bin/harness lift gate exe/logo@0xADDRESS",
             ),
             "clone": Action(
                 "generate a self-contained clone of a byte-identical duplicate lift",
                 "harness.commands.clone",
                 example=(
-                    "bin/harness lift clone emi/bmagic/magic003/03@0x801F0A28 "
+                    "bin/harness lift clone emi/bmagic/magic003/03@0xADDRESS "
                     "--from src/bof3/battle/clearSharedWorkCells.c --json"
                 ),
             ),
             "sweep": Action(
                 "measure many clean-C candidate shapes in one call",
                 "harness.commands.sweep",
-                example="bin/harness lift sweep exe/logo@0x801CE758 SRC.c v1.c v2.c",
+                example="bin/harness lift sweep exe/logo@0xADDRESS SRC.c v1.c v2.c",
             ),
             "next": Action(
                 "select the next easiest lift candidate",

@@ -9,15 +9,16 @@ import re
 import struct
 
 from ..domain.ids import parse_function_id
-from ..domain.mips import data_references, static_jals
-from ..naming.shape import same_shape
+from ..domain.mips import data_references
+from ..familiars.context import call_leads
+from ..familiars.shape import same_shape
 from ..domain.symbols import parse_map
+from ..domain.tags import function_source_addresses
 from .base import ContextSection
 from .headers import header_sections
 from .stable import load_manifest
 
 
-_SOURCE = re.compile(r"@source\s+(0x[0-9A-Fa-f]+)")
 _DISPATCH = re.compile(r"EMI_DEFINE_DISPATCHER\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*\)")
 _MAX_SOURCE_BYTES = 48000
 _MAX_SPAN_BYTES = 4096
@@ -54,7 +55,6 @@ def canonical_lead_sections(
             continue
         names = [row.name for row in symbols if row.address == function.address]
         owners = []
-        marker = re.compile(rf"@source\s+0x0*{function.address:X}\b", re.IGNORECASE)
         for relative in dict.fromkeys((*manifest.sources, *manifest.support_sources)):
             path = root / relative
             if Path(relative).is_absolute() or not path.resolve().is_relative_to(
@@ -68,7 +68,7 @@ def canonical_lead_sections(
             ):
                 continue
             text = path.read_text()
-            if marker.search(text):
+            if function.address in function_source_addresses(text):
                 owners.append(_pin(root, path))
                 if relative not in emitted_sources:
                     if len(text.encode()) <= _MAX_SOURCE_BYTES:
@@ -143,9 +143,12 @@ def naming_lane_sections(
         and (root / rel).is_file()
     }
     sources: dict[int, list[str]] = {}
-    for rel, text in texts.items():
-        for match in _SOURCE.finditer(text):
-            sources.setdefault(int(match[1], 0), []).append(rel)
+    members_by_source = {
+        rel: function_source_addresses(text) for rel, text in texts.items()
+    }
+    for rel, addresses in members_by_source.items():
+        for address in addresses:
+            sources.setdefault(address, []).append(rel)
     binary = root / manifest.binary
     payload = binary.read_bytes() if binary.is_file() else None
     gaps = (
@@ -201,14 +204,7 @@ def naming_lane_sections(
                 row["original_span"]["little_endian_words"] = [
                     f"{word:08X}" for word in words
                 ]
-                row["direct_calls"] = [
-                    {
-                        "site": f"0x{site:08X}",
-                        "target": f"0x{dest:08X}",
-                        "local_name": names.get(dest),
-                    }
-                    for site, dest in static_jals(span, address)
-                ]
+                row["call_leads"] = call_leads(span, address, names, limit=64)
                 row["direct_data_references"] = [
                     {
                         "offset": off,
@@ -220,17 +216,18 @@ def naming_lane_sections(
                     for off, dest, kind, opcode in data_references(span)
                 ]
                 streams.append((str(function), span))
+                from harness.domain.mips import pointer_load
+
                 # Exact macro-shaped dispatcher facts, not a general disassembler.
                 if (
                     len(words) == 17
+                    and pointer_load(words, 2) is not None
                     and words[4] & 0xFFFF0000 == 0x90420000
                     and words[7] & 0xFFFF0000 == 0x3C010000
                     and words[9] & 0xFFFF0000 == 0x8C220000
                     and all(
                         words[index] == expected
                         for index, expected in {
-                            0: 0x3C021F80,
-                            1: 0x8C420044,
                             2: 0x27BDFFE8,
                             3: 0xAFBF0010,
                             5: 0,
@@ -287,6 +284,9 @@ def naming_lane_sections(
         rows.append(row)
     selected_names = {row["name"] for row in rows if row["name"]}
     raw_names = {f"func_{f.address:08X}" for f in functions}
+    reference = re.compile(
+        r"\b(?:" + "|".join(map(re.escape, sorted(selected_names | raw_names))) + r")\b"
+    )
     references = []
     local_dispatchers = []
     for rel, text in texts.items():
@@ -304,10 +304,7 @@ def naming_lane_sections(
         hits = [
             f"{index}: {line}"
             for index, line in enumerate(text.splitlines(), 1)
-            if any(
-                re.search(rf"\b{re.escape(name)}\b", line)
-                for name in selected_names | raw_names
-            )
+            if reference.search(line)
         ]
         if hits:
             references.append(
@@ -354,19 +351,20 @@ def naming_lane_sections(
                     }
                     for selector, other in members[1:]
                 ],
-                "basis": "harness.naming.shape.same_shape on complete owned spans; semantic same-role and finer-contrast review still required",
+                "basis": "harness.familiars.shape.same_shape on complete owned spans; semantic same-role and finer-contrast review still required",
             }
         )
+    selected_addresses = {f.address for f in functions}
     group_members = [
         {
             "path": rel,
             "members": [
                 {
-                    "address": f"0x{int(m[1], 0):08X}",
-                    "name": names.get(int(m[1], 0)),
-                    "selected": int(m[1], 0) in {f.address for f in functions},
+                    "address": f"0x{address:08X}",
+                    "name": names.get(address),
+                    "selected": address in selected_addresses,
                 }
-                for m in _SOURCE.finditer(texts[rel])
+                for address in members_by_source[rel]
             ],
         }
         for rel in sorted(selected_sources)
@@ -409,7 +407,7 @@ def naming_lane_sections(
         "owned_reference_leads": references,
         "shape_pairs": pairs,
         "ordinal_check_contract": {
-            "mechanical_comparator": "harness.naming.shape.same_shape",
+            "mechanical_comparator": "harness.familiars.shape.same_shape",
             "eligible_siblings": "another address in this target, or another target sharing a claimed source parent; it must carry a name with the proposed stem, and the same address is not its own sibling",
             "allowed_differences": "equal-length complete instruction streams with equal opcode/register operands and differences only in licensed immediate/address fields, including load/store record offsets and table bases",
             "not_proven": "Mechanical shape is necessary but does not establish the same semantic role or absence of finer contrast. It does not authorize foreign-payload reads.",
@@ -443,7 +441,7 @@ def naming_lane_sections(
             "Metadata and canonical names are leads. Inspect original instructions and consumers before choosing names.",
             "Shape normalization does not prove an ordinal licence. A table base alone need not distinguish roles.",
             "Source-reference leads cover only this manifest's explicit claims, not a whole-repository absence proof.",
-            "Direct-call and data-reference lists are incomplete static leads, not negative coverage or ABI proof.",
+            "Familiars call leads and data references are bounded static evidence, not negative coverage or ABI proof.",
             "Splat intervals are reviewed layout inputs; confirm complete function and delay-slot coverage before naming.",
             "Table windows stop at 16 entries and never establish runtime bounds.",
         ],

@@ -22,8 +22,8 @@ void renderEntryCounterRow(void) {
   func_8014FF0C(0x11C, 0x45, 0, D_801D0C10);
 
   textBuffer = D_80145AD4;
-  counterWork = D_1F800044;
-  sprintf((char*)textBuffer, (const char*)D_801D0C04, FIELD_REF(s16, counterWork, 0x3E) + 1);
+  counterWork = scratchpadWorkPointer;
+  sprintf((char*)textBuffer, (const char*)counterDecimalFormat, FIELD_REF(s16, counterWork, 0x3E) + 1);
   if (textBuffer[0] == 0x20) {
     textBuffer[0] = 0xFF;
   }

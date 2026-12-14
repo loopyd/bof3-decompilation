@@ -30,7 +30,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
  * object's unsigned byte 1 scaled by four and does not bound the index. It sits
  * inside the reviewed trailing `textbin` row labelled 0x801F0A78, whose base no
  * map row names, so the offset binds through this target's own map row. */
-extern void (*workByte1StateTable[])(void); /* @source 0x801F0AD8 @kind table */
+extern void (*poolStageHandlers[])(void); /* @source 0x801F0AD8 @kind table */
 
 /* This target's byte-1 step dispatcher at 0x801EFA9C, exact through
  * src/bof3/bmagic/dispatchRecordStep.c: it reads
@@ -70,7 +70,7 @@ void callEachOccupiedIts(
   u8 *savedRecord;
   u8 *recordWork;
 
-  workByte1StateTable[g_battle_work[1]]();
+  poolStageHandlers[g_battle_work[1]]();
   for (index = 0; index < 0x20; index++) {
     offset = index * 0x78;
     if (effectRecordTable[offset] & 1) {

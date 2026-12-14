@@ -15,23 +15,23 @@ void initializeParametersAdvanceHandler(void) {
   u32* clearWords;
   u8* dispatchWork;
 
-  D_1F800044[0x24u] = D_80143FEC[0u];
-  D_1F800044[0x25u] = D_80143FEC[1u];
-  D_1F800044[0x26u] = D_80143FEC[2u];
-  D_1F800044[0x27u] = D_80143FEC[3u];
-  D_1F800044[0x28u] = D_80143FEC[4u];
-  D_1F800044[0x29u] = 5u;
+  scratchpadWorkPointer[0x24u] = D_80143FEC[0u];
+  scratchpadWorkPointer[0x25u] = D_80143FEC[1u];
+  scratchpadWorkPointer[0x26u] = D_80143FEC[2u];
+  scratchpadWorkPointer[0x27u] = D_80143FEC[3u];
+  scratchpadWorkPointer[0x28u] = D_80143FEC[4u];
+  scratchpadWorkPointer[0x29u] = 5u;
 
-  seedWork = (u8*)D_1F800044;
+  seedWork = (u8*)scratchpadWorkPointer;
   seedWork[0x48u] = 0u;
-  flagWork = (u8*)D_1F800044;
+  flagWork = (u8*)scratchpadWorkPointer;
   *(volatile u32*)(seedWork + 0x3Cu) = 0u;
   flagWork[0x5Cu] = 0u;
-  ((s8*)D_1F800044)[0x5Du] = -100;
-  ((s8*)D_1F800044)[0x5Eu] = -100;
-  ((s8*)D_1F800044)[0x5Fu] = -100;
+  ((s8*)scratchpadWorkPointer)[0x5Du] = -100;
+  ((s8*)scratchpadWorkPointer)[0x5Eu] = -100;
+  ((s8*)scratchpadWorkPointer)[0x5Fu] = -100;
 
-  clearWords = (u32*)D_1F800044;
+  clearWords = (u32*)scratchpadWorkPointer;
   clearWords[24] = 0u;
   clearWords[25] = 0u;
   clearWords[26] = 0u;
@@ -39,6 +39,6 @@ void initializeParametersAdvanceHandler(void) {
 
   copySharedParametersFlags();
 
-  dispatchWork = (u8*)D_1F800044;
+  dispatchWork = (u8*)scratchpadWorkPointer;
   dispatchWork[1u] = (u8)(dispatchWork[1u] + 1u);
 }

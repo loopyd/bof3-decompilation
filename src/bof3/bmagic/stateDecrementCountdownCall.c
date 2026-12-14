@@ -1,7 +1,7 @@
 #include "base/types.h"
 
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF6CC
  * @behavior Reads the shared work pointer once. When work byte 0xB is below
@@ -17,6 +17,6 @@ void stateDecrementCountdownCall(void) {
 
     if (work[0xB] < 2) {
         work[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

@@ -2,7 +2,7 @@
 
 void renderRadialBurstPoint(u8* point);
 
-extern u8* volatile D_1F800044;
+extern u8* volatile scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F30EC
  * @behavior State-6 step handler of this overlay work-byte-1 dispatcher (word 6
@@ -27,14 +27,14 @@ void renderBurstGrowingLowering(
   u8* point;
   u8* count_work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   point = work + 0xCu;
   renderRadialBurstPoint(point);
   FIELD_REF(u16, work, 0x12u) += 2;
   FIELD_REF(u16, work, 0xEu) -= FIELD_REF(u16, work, 0x12u);
   renderRadialBurstPoint(point);
-  count_work = D_1F800044;
+  count_work = scratchpadWorkPointer;
   if (--count_work[9] == 0) {
-    D_1F800044[1]++;
+    scratchpadWorkPointer[1]++;
   }
 }

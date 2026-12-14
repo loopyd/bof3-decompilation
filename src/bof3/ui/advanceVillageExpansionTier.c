@@ -47,7 +47,7 @@ void advanceVillageExpansionTier(void) {
       kind = i + 1;
       w = 0;
       for (k = 0; k < 480; k += 8) {
-        if (((volatile u8*)activeRecordBytes)[k] != 0 && D_801455C9[k] == kind) {
+        if (((volatile u8*)fairyRecords)[k] != 0 && D_801455C9[k] == kind) {
           total += D_801F2708[w];
           count++;
         }

@@ -31,7 +31,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           with no frame: takes no arguments, returns nothing, reads or
  *           writes no other state. Address 0x801EFF58 is index 6 of the
  *           eight-address code-pointer run at 0x801F035C inside the reviewed
- *           textbin row D_801F02A4, and no in-image jal reaches it, so it is
+ *           textbin row workStepHandlers, and no in-image jal reaches it, so it is
  *           published for a consumer outside the demonstrated set. Its
  *           reviewed range measured 21 of 22 instructions identical to the
  *           already-exact sibling decrementIncrementGlobalMatches,

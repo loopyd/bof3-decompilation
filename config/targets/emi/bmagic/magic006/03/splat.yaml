@@ -30,8 +30,8 @@ segments:
   subsegments:
   - - 56
     - c
-    - dispatchWorkByte1Inline
-    - '@source: src/bof3/bmagic/dispatchWorkByte1Inline.c'
+    - dispatchLocalHandlers
+    - '@source: src/bof3/bmagic/dispatchLocalHandlers3.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once, seeds 0x801EEC90 into entry 0 and 0x801EEDA4 into entry 1 of a two-entry local handler array in its own 0x20-byte frame, and invokes the entry selected by the work object''s unsigned byte at offset 1 with no arguments. The index is unchecked, and the frame only keeps $ra at 0x18 across the indirect call.'
   - - 144
     - asm
@@ -46,9 +46,6 @@ segments:
     - callStateTable0
     - '@source: src/bof3/bmagic/magic00603DispatchTables.c'
   - - 584
-    - textbin
-    - T_801EEE48
-  - - 592
     - asm
     - dispatchStepTableRender
   - - 808
@@ -93,8 +90,8 @@ segments:
     - stateCountdownAimPosition
   - - 5644
     - c
-    - incrementByteFrameParity
-    - '@source: src/bof3/bmagic/incrementByteFrameParity.c'
+    - advanceRampAndCounter
+    - '@source: src/bof3/bmagic/advanceRampAndCounter.c'
   - - 5776
     - c
     - addCountdownDecrementCall
@@ -109,12 +106,12 @@ segments:
     - dispatchStepDrawFan
   - - 6564
     - c
-    - copyRecordWordTriplet
-    - '@source: src/bof3/bmagic/copyRecordWordTriplet.c'
+    - copyRecordTriplet
+    - '@source: src/bof3/bmagic/copyRecordTriplet.c'
   - - 6644
     - c
-    - addByteReachAdvance
-    - '@source: src/bof3/bmagic/addByteReachAdvance.c'
+    - advanceAtCounterLimit
+    - '@source: src/bof3/bmagic/advanceAtCounterLimit.c'
   - - 6724
     - c
     - stateIncrementStepIndex
@@ -133,5 +130,5 @@ segments:
     - '@behavior: Emits a translucent radial fan of sixteen gouraud triangles from the scratchpad origin at the fixed radius 0x100, tinted by the work object byte 0x9 at the weights eight, two and one. It opens and closes the fan with two SetDrawMode packets under ordering-table slot 5, selecting texture page 0xA5 before and 0x25 after when GetGraphType returns 1 or 2 and 0x35 and 0x15 otherwise, and it runs sixteen passes whose phase advances by 0x100, carrying the previous pass sample pair into the second vertex of the next triangle. No payload word names 0x801F0790 as a call, jump or pointer target, so the overlay loader entry is its only route; it takes no arguments, returns nothing and keeps a 0x48-byte frame.'
   - - 7716
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 7736

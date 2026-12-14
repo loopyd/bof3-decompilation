@@ -9,7 +9,7 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/setProgress5GateClear4.c",
-    "src/bof3/world/renderQueueUiBlock48.c",
+    "src/bof3/world/queueUiSquare.c",
     "src/bof3/world/queueElementXSize.c",
 ]
 support_sources = [

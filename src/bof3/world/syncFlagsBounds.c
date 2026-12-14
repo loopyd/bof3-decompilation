@@ -19,14 +19,14 @@ u8 func_8014D978(void);
 void func_801C2538(void);
 void scaleEntityView(void);
 void func_801B0DFC(void);
-void stateSharedSetFlag3(void);
+void transitionSharedFlags(void);
 u8 queryPositionBounds(u8 index);
 
 /* @source 0x801F2DCC
  * @behavior Per-frame work-record sync for this area. When D_80143BB0 holds 5
  *           and the context seeds D_80143F00 and D_80143F10 differ, it only
  *           runs the target-local flag transition
- *           stateSharedSetFlag3, which clears
+ *           transitionSharedFlags, which clears
  *           bit 2 and sets bit 3 of the shared flag bank 0x80144F28, and
  *           returns. Otherwise it clears bit 0x2000 of the shared world flags
  *           D_80146258, keeps the incoming
@@ -73,7 +73,7 @@ void syncFlagsBounds(void) {
   u8 kind;
 
   if (D_80143BB0 == 5 && D_80143F00 != D_80143F10) {
-    stateSharedSetFlag3();
+    transitionSharedFlags();
     return;
   }
   D_80146258 &= 0xDFFF;

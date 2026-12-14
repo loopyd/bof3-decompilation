@@ -14,6 +14,7 @@ sources = [
     "src/bof3/world/requestFrontSelectorSeed.c",
 ]
 support_sources = [
+    "src/bof3/support/world00_area036_13_symbols.c",
     "src/bof3/support/area036_13_psyq.c",
     "src/bof3/world/area03613DispatchTables.c",
 ]

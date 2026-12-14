@@ -15,7 +15,7 @@
 void submitWorkSeedGravity(void)
 {
     func_8015DF18(0x204);
-    if (BATTLE_GLOBAL_BYTE_62EA != 0) {
+    if (enemyHandlerMode != 0) {
         submitEffectUnlessUnset(battleCurrentEnemyWork->unk_e8[3]);
     }
     func_80196718(D_1F800044);

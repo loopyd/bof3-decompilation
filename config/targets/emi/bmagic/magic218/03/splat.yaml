@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801EEC04
+    - dispatchWorkState
   - - 92
     - asm
     - func_801EEC5C
@@ -42,7 +42,7 @@ segments:
     - '@source: src/bof3/bmagic/magic21803DispatchTables.c'
   - - 604
     - asm
-    - func_801EEE5C
+    - dispatchWorkSubstep
   - - 740
     - asm
     - func_801EEEE4
@@ -65,5 +65,5 @@ segments:
     - '@behavior: returns 1 when the squared vertical span read from the scratchpad halfword at 0x1F800000 is at least the sum of the squared shifted 0x34 and 0x38 differences between the record in $a0 and the work object published at 0x1F800044, and 0 otherwise; leaf, no frame, no stores.'
   - - 2928
     - textbin
-    - D_801EF770
+    - workStepHandlers
 - - 2968

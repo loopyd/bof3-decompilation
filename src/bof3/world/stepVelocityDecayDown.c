@@ -4,7 +4,7 @@
  * claimFixedSpawn and claimDescendSpawn publish the record they claim in it, and the
  * record pass stateRunRecordPass walks the sixteen records of the 0x800E4800 table
  * by repointing it. The word is zero in the image and lies inside the Splat
- * textbin row D_8011818C, so this declaration binds through the generated
+ * textbin row workStepHandlers, so this declaration binds through the generated
  * undefined_syms_auto.txt row and owes no target-map row. A store through the
  * record pointer can alias the cell, so the original re-reads it after its
  * stores instead of reusing the pointer of the first read. */
@@ -12,7 +12,7 @@ extern u8* workRecordCursor; /* @source 0x801181DC @kind data */
 
 /* @source 0x8011759C
  * @behavior Step handler 3 of this overlay's per-record handler run, the
- * thirteen in-image pointers the Splat textbin row D_8011818C places, reachable
+ * thirteen in-image pointers the Splat textbin row workStepHandlers places, reachable
  * through callWorkStepTable when the
  * published work object's byte at offset 1 reads 3. It moves the work record
  * published in workRecordCursor by adding the record's word at 0x14 to its word at

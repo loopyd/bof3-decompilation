@@ -12,9 +12,9 @@ void decrementExpiryQueuePointer(void) {
   u8* countdownWork;
   u8* dispatchWork;
 
-  countdownWork = (u8*)D_1F800044;
+  countdownWork = (u8*)scratchpadWorkPointer;
   countdownWork[9u] = (u8)(countdownWork[9u] - 1u);
-  dispatchWork = (u8*)D_1F800044;
+  dispatchWork = (u8*)scratchpadWorkPointer;
   if (dispatchWork[9u] == 0u) {
     dispatchWork[1u] = (u8)(dispatchWork[1u] + 1u);
   }

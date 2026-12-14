@@ -14,7 +14,7 @@
  * the table's four in-image words are 0x801EEE50, 0x801EEEA0, 0x801EEF0C and
  * 0x801EEF5C. Splat keeps the run as one `textbin` row, so this declaration
  * carries the table base. */
-extern void (*workByte1HandlerTable[])(void); /* @source 0x801F048C @kind table */
+extern void (*workStepHandlers[])(void); /* @source 0x801F048C @kind table */
 
 /* @source 0x801EEE50
  * @behavior Clears work-record bytes 0x0B, 0x09 and 0x0A, then advances work

@@ -21,6 +21,7 @@ sources = [
     "src/bof3/world/runFrontEndStartup.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area140_13_symbols.c",
     "src/bof3/world/incrementNonNegativeDraw4.c",
     "src/bof3/world/stateRampLowerDraw.c",
     "src/bof3/support/area140_13_psyq.c",

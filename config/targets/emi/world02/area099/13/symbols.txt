@@ -8,5 +8,5 @@ func_801F2FD4 = 0x801F2FD4;
 stateFlagBit1 = 0x801F30A8;
 queueSharedUiFlag = 0x801F30D0;
 D_801F314C = 0x801F314C;
-byte4HandlerTable = 0x801F4988;
-byte4HandlerTableB = 0x801F49A0;
+workPhaseHandlers = 0x801F4988;
+motionPhaseHandlers = 0x801F49A0;

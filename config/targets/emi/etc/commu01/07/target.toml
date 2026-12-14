@@ -10,7 +10,7 @@ load_address = 0x801D0C00
 sources = [
     "src/bof3/ui/statePublishRequestMode.c",
     "src/bof3/ui/confirmEntryRequest.c",
-    "src/bof3/ui/computeListOriginY.c",
+    "src/bof3/ui/computeListTop.c",
     "src/bof3/ui/publishTextId.c",
     "src/bof3/ui/publishEntryTextId.c",
     "src/bof3/ui/queryActiveSlotKind.c",
@@ -43,7 +43,7 @@ sources = [
 ]
 support_sources = [
     "src/bof3/ui/callScreenStepTable.c",
-    "src/bof3/ui/callByte1Table4.c",
+    "src/bof3/ui/dispatchListInput.c",
     "src/bof3/ui/callRequestStepTable.c",
     "src/bof3/support/commu01_07_psyq.c",
 ]

@@ -13,7 +13,7 @@ typedef void (*ScenarioScena0500WorkByte1Handler)(void);
  * (0x801F745C), word 2
  * callWorkReset (0x801F74CC), word 3
  * incrementSetCounter (0x801F7530) and word 4
- * func_801F7554 (0x801F7554). Every word is an overlay handler address reached
+ * seedCountdownPositionRecord (0x801F7554). Every word is an overlay handler address reached
  * only through this dispatcher; the two non-pointer words are followed by the
  * five-word code-pointer run 0x801FD5C8..0x801FD5D8 and the three-word
  * outer-state table at 0x801FD5DC.

@@ -65,8 +65,8 @@ def main(argv: Argv | None = None) -> int:
         print(root_help())
         return 0
     if args[0] == "--example":
-        print("bin/harness lift asm-diff exe/logo@0x801CE758 --detail normal")
-        print("bin/harness build exe/logo@0x801CE758")
+        print("bin/harness lift asm-diff exe/logo@0xADDRESS --detail normal")
+        print("bin/harness build exe/logo@0xADDRESS")
         return 0
     domain_name = args[0]
     domain = DOMAINS.get(domain_name)

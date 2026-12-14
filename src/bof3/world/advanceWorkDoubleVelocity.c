@@ -5,6 +5,9 @@
  * @behavior Advances the current work entry by twice its three velocity
  * components, decrements its byte timer, advances its halfword phase, and
  * moves to the next state with a reset timer when the timer expires.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void advanceWorkDoubleVelocity(void) {
   World00Area024SpriteWork* work;

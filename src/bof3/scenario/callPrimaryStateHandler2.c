@@ -30,9 +30,8 @@ extern void (*D_801FDE1C[])(void);
  * instruction-for-instruction identical to that dispatcher's, differing only in
  * the two symbol immediates (D_80146874 for D_80146872 and D_801FDE1C for
  * D_801FDE10). The scena00 overlay pairs the same two tables at 0x801FCA10 and
- * 0x801FCA1C, where the D_80146874-indexed dispatcher func_801F9B98 is the
- * primary state machine and D_801FCA1C is its table read from the same +0x0C
- * offset.
+ * 0x801FCA1C, where dispatchPrimaryStateHandler indexes the latter table with
+ * D_80146874 at the same +0x0C offset.
  * @status exact
  * @match 100.00
  * @residual none

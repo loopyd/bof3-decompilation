@@ -1,9 +1,9 @@
-clearQueuedSlotBytes = 0x801E5988;
-dispatchByte1DrawObject = 0x801EEC10;
+clearQueuedSlotState = 0x801E5988;
+dispatchRingEffect = 0x801EEC10;
 publishPoseClaimSlots = 0x801EECCC;
 incrementPairAdvance = 0x801EEE3C;
 stateCountersSubmitBattle = 0x801EEEA8;
-dispatchWorkByte1Render = 0x801EEF74;
+dispatchDrawStage = 0x801EEF74;
 stateCopyPositionRearm = 0x801EEFFC;
 stateCounterRampStep = 0x801EF09C;
 advanceCountdownInvokeHelper = 0x801EF124;

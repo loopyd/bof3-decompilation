@@ -6,7 +6,7 @@
  * The sibling bmagic lift addWorkColorTripletBy16ThenDecrementGlobalWorkByteB
  * AndAdvanceWorkByte2BmagicMagic01500_801F1180 binds the same cell the same
  * way. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Shared palette-stage serial advanced once per call. The exact sibling lift
  * scalePaletteChannelsWorld02Area08213_801F5388 names this byte. */
@@ -71,42 +71,42 @@ void copyHalvedPaletteRow(void) {
   u16 top;
   u16 bottom;
 
-  D_1F800044[0xA] = D_1F800044[0xA] - 1;
+  scratchpadWorkPointer[0xA] = scratchpadWorkPointer[0xA] - 1;
 
-  if (D_1F800044[0xA] != 0) {
-    top = (u16)((PSX_PTR(ClutRow, 0x80033800u)[D_1F800044[0x27] >> 3]
-                     .block[D_1F800044[0x27] & 7]
-                     .entry[D_1F800044[0xB]] &
+  if (scratchpadWorkPointer[0xA] != 0) {
+    top = (u16)((PSX_PTR(ClutRow, 0x80033800u)[scratchpadWorkPointer[0x27] >> 3]
+                     .block[scratchpadWorkPointer[0x27] & 7]
+                     .entry[scratchpadWorkPointer[0xB]] &
                  0x7BDE) >>
                 1);
-    bottom = (u16)((PSX_PTR(ClutRow, 0x80033800u)[D_1F800044[0x27] >> 3]
-                        .block[D_1F800044[0x27] & 7]
-                        .entry[0x1F - D_1F800044[0xB]] &
+    bottom = (u16)((PSX_PTR(ClutRow, 0x80033800u)[scratchpadWorkPointer[0x27] >> 3]
+                        .block[scratchpadWorkPointer[0x27] & 7]
+                        .entry[0x1F - scratchpadWorkPointer[0xB]] &
                     0x7BDE) >>
                    1);
   } else {
-    top = PSX_PTR(ClutRow, 0x80033800u)[D_1F800044[0x27] >> 3]
-              .block[D_1F800044[0x27] & 7]
-              .entry[D_1F800044[0xB]];
-    bottom = PSX_PTR(ClutRow, 0x80033800u)[D_1F800044[0x27] >> 3]
-                 .block[D_1F800044[0x27] & 7]
-                 .entry[0x1F - D_1F800044[0xB]];
+    top = PSX_PTR(ClutRow, 0x80033800u)[scratchpadWorkPointer[0x27] >> 3]
+              .block[scratchpadWorkPointer[0x27] & 7]
+              .entry[scratchpadWorkPointer[0xB]];
+    bottom = PSX_PTR(ClutRow, 0x80033800u)[scratchpadWorkPointer[0x27] >> 3]
+                 .block[scratchpadWorkPointer[0x27] & 7]
+                 .entry[0x1F - scratchpadWorkPointer[0xB]];
   }
 
-  PSX_PTR(ClutRow, 0x80037800u)[D_1F800044[0x27] >> 3]
-      .block[D_1F800044[0x27] & 7]
-      .entry[D_1F800044[0xB]] = top;
+  PSX_PTR(ClutRow, 0x80037800u)[scratchpadWorkPointer[0x27] >> 3]
+      .block[scratchpadWorkPointer[0x27] & 7]
+      .entry[scratchpadWorkPointer[0xB]] = top;
 
-  PSX_PTR(ClutRow, 0x80037800u)[D_1F800044[0x27] >> 3]
-      .block[D_1F800044[0x27] & 7]
-      .entry[0x1F - D_1F800044[0xB]] = bottom;
+  PSX_PTR(ClutRow, 0x80037800u)[scratchpadWorkPointer[0x27] >> 3]
+      .block[scratchpadWorkPointer[0x27] & 7]
+      .entry[0x1F - scratchpadWorkPointer[0xB]] = bottom;
 
-  if (D_1F800044[0xA] == 0) {
-    D_1F800044[0xA] = 2;
-    D_1F800044[0xB] = D_1F800044[0xB] + 1;
-    if (D_1F800044[0xB] == 0x10) {
-      D_1F800044[0xA] = 0x1E;
-      D_1F800044[4] = D_1F800044[4] + 1;
+  if (scratchpadWorkPointer[0xA] == 0) {
+    scratchpadWorkPointer[0xA] = 2;
+    scratchpadWorkPointer[0xB] = scratchpadWorkPointer[0xB] + 1;
+    if (scratchpadWorkPointer[0xB] == 0x10) {
+      scratchpadWorkPointer[0xA] = 0x1E;
+      scratchpadWorkPointer[4] = scratchpadWorkPointer[4] + 1;
     }
   }
 

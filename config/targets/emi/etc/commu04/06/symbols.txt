@@ -1,7 +1,7 @@
 fairyProgress = 0x801448EC;
-func_801D0C04 = 0x801D0C04;
-callByte1Table1758 = 0x801D0C5C;
-func_801D0C98 = 0x801D0C98;
+dispatchSelectedHandler = 0x801D0C04;
+dispatchMenuBank = 0x801D0C5C;
+enterModeAndAdvance = 0x801D0C98;
 initializeUnlessFrontend = 0x801D0CF4;
 menuBankSelectHandler = 0x801D0D4C;
 renderSlidingStartUnless = 0x801D11DC;

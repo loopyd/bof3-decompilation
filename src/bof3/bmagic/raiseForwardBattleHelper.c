@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. It lives outside this overlay,
  * so it keeps its address-qualified name; this target's generated
@@ -18,7 +18,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 /* @source 0x801EEFEC
  * @behavior Raises bit 0x4 of the shared battle global halfword at 0x801462E8,
  *           then forwards the shared battle byte at 0x80146384 to the shared
- *           helper func_800A9820 and invokes the shared helper clearQueuedSlotBytes
+ *           helper func_800A9820 and invokes the shared helper clearQueuedSlotState
  *           with no arguments. The original materialises the halfword address
  *           once in a register (lui / addiu into $v1), reads it unsigned (lhu),
  *           ORs the immediate 0x4 and stores it back through that same register,
@@ -50,5 +50,5 @@ void raiseForwardBattleHelper(void) {
 
   *flags |= 4;
   func_800A9820(D_80146384);
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

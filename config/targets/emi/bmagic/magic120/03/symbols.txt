@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC10;
 setupActionSlotsBands = 0x801EEC70;
 claimSlotOrdinalPair = 0x801EEEC8;
@@ -24,7 +24,7 @@ statePublishCountdownExpire = 0x801F0224;
 renderSlotGrid = 0x801F0274;
 renderGreyQuadFade = 0x801F04B0;
 projectInstallAxisTurn = 0x801F078C;
-statePublishWorkBytes = 0x801F08AC;
+renderEligibleRecords = 0x801F08AC;
 renderAngleWedgeTriangle = 0x801F0974;
 renderWorkObjectMatrix = 0x801F0BF8;
-D_801F0CA8 = 0x801F0CA8;
+workStepHandlers = 0x801F0CA8;

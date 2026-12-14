@@ -2,7 +2,7 @@
 
 /* @source 0x801DE40C
  * @behavior calls renderShopListCursors, then, when the global
- *           gate halfword D_80143C40 is clear, clears the UI sub-step byte
+ *           gate halfword frontModeGate is clear, clears the UI sub-step byte
  *           D_80148652 and advances the UI phase byte D_80148651 by two; no
  *           path touches either byte when the gate is set.
  * @status exact
@@ -11,7 +11,7 @@
  */
 void finishListCursorsStep(void) {
   renderShopListCursors();
-  if (D_80143C40 == 0) {
+  if (frontModeGate == 0) {
     /* The original materializes one base for the phase byte and reuses it for
      * both the load and the store (lui+addiu / lbu / sb through v1); a volatile
      * access folds a fresh %hi/%lo pair per access instead (sibling shape:

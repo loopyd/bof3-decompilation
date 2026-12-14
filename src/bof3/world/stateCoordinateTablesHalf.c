@@ -10,7 +10,7 @@ extern u8 D_801F5198[];
 extern u8 D_801F51B0[];
 extern u8 D_801F51B1[];
 extern u16 D_801F51B4[];
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 void stateIndexedScaledFrame(
     void);
@@ -55,26 +55,26 @@ void stateCoordinateTablesHalf(
   s32 y;
   s16 distance;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[0xB] = (u8) * (u16*)(work + 0x36);
 
-  cell = D_1F800044;
+  cell = scratchpadWorkPointer;
   *(u32*)(cell + 0x34) = (u32)D_801F51B0[cell[0xB] * 2] << 16;
   y = (s32)((u32)D_801F51B1[cell[0xB] * 2] << 16);
   *(u32*)(cell + 0x38) = y;
   distance = func_8015477C(*(s32*)(cell + 0x34), y);
 
-  target = D_1F800044;
+  target = scratchpadWorkPointer;
   ((WorkRecord801F4150*)target)->unk_3E = (u16)(-distance / 2 - D_801F51B4[target[0xB]]);
   target[0xB]++;
 
-  probe = D_1F800044;
+  probe = scratchpadWorkPointer;
   if (func_8015B5D4((u32)&D_80144ED0, D_801F5198[probe[0xB]]) != 0) {
-    state = D_1F800044;
+    state = scratchpadWorkPointer;
     state[2]++;
     stateIndexedScaledFrame();
   } else {
-    state = D_1F800044;
+    state = scratchpadWorkPointer;
     state[2] = 3;
     stateIndexedFlagDraw();
   }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern void statePublishWorkBytes(void); /* @source 0x801F08AC @kind function */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void renderEligibleRecords(void); /* @source 0x801F08AC @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F0224
@@ -18,8 +18,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  */
 void statePublishCountdownExpire(
     void) {
-  statePublishWorkBytes();
+  renderEligibleRecords();
   if (--g_battle_work[0x09] == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

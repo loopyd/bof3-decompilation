@@ -36,10 +36,10 @@ segments:
     - c
     - stateEffectEntriesPosition
     - '@source: src/bof3/world/stateEffectEntriesPosition.c'
-    - '@behavior: Overlay step handler, entry 0 of the seven-word handler run D_801F3ED8 that the dispatcher 0x801F2C1C indexes with the unsigned work byte at +0x1 of the work record published at the scratchpad pointer cell 0x1F800044. It walks the 0x2C-byte-stride effect table at 0x800E4800 with an unsigned byte counter over its 0x20 entries, calling the per-entry seed helper 0x801F30D0 once for each entry and advancing the entry cursor by 0x2C per iteration, then zeroes the work byte at +0x9 and increments the state byte at +0x1 so the next frame dispatches entry 1, the draw pass 0x801F2CDC.'
+    - '@behavior: Overlay step handler, entry 0 of the seven-word handler run effectEntrySteps that the dispatcher 0x801F2C1C indexes with the unsigned work byte at +0x1 of the work record published at the scratchpad pointer cell 0x1F800044. It walks the 0x2C-byte-stride effect table at 0x800E4800 with an unsigned byte counter over its 0x20 entries, calling the per-entry seed helper 0x801F30D0 once for each entry and advancing the entry cursor by 0x2C per iteration, then zeroes the work byte at +0x9 and increments the state byte at +0x1 so the next frame dispatches entry 1, the draw pass 0x801F2CDC.'
   - - 220
     - asm
-    - func_801F2CDC
+    - stepTimedRecordRows
   - - 528
     - c
     - callWorkReset
@@ -64,7 +64,7 @@ segments:
     - c
     - stateTickReset
     - '@source: src/bof3/world/stateTickReset.c'
-    - '@behavior: Overlay step handler, entry 4 of the seven-word handler run D_801F3ED8 that the dispatcher 0x801F2C1C indexes with the unsigned work byte at +0x1. Adds 0xF00 to the shared seed halfword at 0x801469EA, steps the work record words at +0x0C by 0xF and at +0x10 by 0xA, invokes 0x801F3400 with the record halfwords at +0x2E, +0x30, +0x0C and the truncated word at +0x10, then decrements the countdown byte at +0x09, rearming it with 0x3C and advancing the state byte at +0x1 to entry 5 when it reaches zero.'
+    - '@behavior: Overlay step handler, entry 4 of the seven-word handler run effectEntrySteps that the dispatcher 0x801F2C1C indexes with the unsigned work byte at +0x1. Adds 0xF00 to the shared seed halfword at 0x801469EA, steps the work record words at +0x0C by 0xF and at +0x10 by 0xA, invokes 0x801F3400 with the record halfwords at +0x2E, +0x30, +0x0C and the truncated word at +0x10, then decrements the countdown byte at +0x09, rearming it with 0x3C and advancing the state byte at +0x1 to entry 5 when it reaches zero.'
   - - 1852
     - c
     - stateTickCountdown
@@ -85,10 +85,10 @@ segments:
     - '@behavior: Entry handler that latches the halfword indexed by the shared gate byte at 0x801490C7 from the target-local halfword table at 0x801F5058 into the shared status halfword at 0x801490A8, then acts on that gate byte: gate 0 stores 0xA into the shared sub-state byte at 0x80146875, zeroes the shared scenario progress byte at 0x80146864 and the shared bytes at 0x80146865, 0x80146866 and 0x80146867, and stores 6 into the shared primary state request byte at 0x80146874; gate 1 zeroes only 0x80146864; any other gate value leaves those cells untouched.'
   - - 2620
     - asm
-    - func_801F363C
+    - seedSlot0Kind4Record
   - - 2748
     - asm
-    - func_801F36BC
+    - seedSlot0Kind3Record
   - - 2876
     - c
     - audioStopSelectionEffect
@@ -96,8 +96,8 @@ segments:
     - '@behavior: Calls 0x8015D404 with both arguments zero, then returns.'
   - - 2912
     - c
-    - callFourConstantArgs
-    - '@source: src/bof3/world/callFourConstantArgs.c'
+    - requestSlot0Sequence
+    - '@source: src/bof3/world/requestSlot0Sequence.c'
     - '@behavior: Calls 0x8015D300 with arguments 0, 1, 100 and 100, then returns.'
   - - 2956
     - c
@@ -111,10 +111,10 @@ segments:
     - '@behavior: Entry 5 of the overlay handler pointer run at 0x801F4FD0, which the loader reaches from outside this payload: it runs the shared front-end timing starter func_8015D300 with arguments 0, 0, 100 and 100, then stores the selection identifier 0x83 into the shared selection byte D_80145029 and returns. It takes no arguments and returns nothing; its 0x18-byte frame keeps only $ra.'
   - - 3056
     - asm
-    - func_801F37F0
+    - seedSlot1Kind3Record
   - - 3184
     - asm
-    - func_801F3870
+    - seedSlot2Kind3Record
   - - 3312
     - c
     - stateFrontEndPosition
@@ -122,26 +122,26 @@ segments:
     - '@behavior: Seeds one front-end record from the current work position: claims the next free 0x74-byte row of the front-end entry table at 0x80143FC8 through func_8019601C and, unless the returned index is 0xFF, sets row byte +0 to 1, row byte +5 to the handler selector 0x78, and copies the scratch work object''s position triple from 0x1F800044 +0x34/+0x38/+0x3C into the row words +0x34/+0x38/+0x3C.'
   - - 3452
     - c
-    - publishSecondBaseEnd
-    - '@source: src/bof3/world/publishSecondBaseEnd.c'
+    - seedSlot1Kind1Record
+    - '@source: src/bof3/world/seedSlot1Kind1Record.c'
     - '@behavior: Publishes the second shared work base at 0x80145FD0 as the scratchpad work cursor, then seeds one kind-1 front-end record through 0x8015CB18 with the mode-table byte D_801F3F00[D_80144F5B] and the base halfwords at 0x80145FFE/0x80146000, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 3580
     - c
-    - publishThirdWorkBase
-    - '@source: src/bof3/world/publishThirdWorkBase2.c'
+    - seedSlot2Kind1Record
+    - '@source: src/bof3/world/seedSlot2Kind1Record2.c'
     - '@behavior: Publishes the third shared work base D_80146110 as the scratchpad work cursor, then seeds one kind-1 front-end record through 0x8015CB18 with the mode-table byte D_801F3F00[D_80144F5C] and the base halfwords at 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 3708
     - asm
-    - func_801F3A7C
+    - seedSlot1Kind4Record
   - - 3836
     - asm
-    - func_801F3AFC
+    - seedSlot2Kind4Record
   - - 3964
     - asm
-    - func_801F3B7C
+    - seedSlot1Kind5Record
   - - 4092
     - asm
-    - func_801F3BFC
+    - seedSlot2Kind5Record
   - - 4220
     - c
     - invokeHelperArg
@@ -157,5 +157,5 @@ segments:
     - '@behavior: Two-step overlay handler on the shared sub-state byte D_80146875. Step 0 runs while the shared front-end mode byte D_80143BB0 reads other than 2: it dispatches the shared selector byte D_80144E5E through the six-entry jump table at 0x801F2C04, resolves the selected name through func_80165D48 into the shared buffer D_801490D8, gates its cue through func_801650B4, clears 0x801490E4 and 0x80149100, starts action 0x49, latches the mode byte to 2 and advances the sub-state to 1. Step 1 also runs only while that mode reads other than 2: it queues sound cue 0x106 through func_8015DF18, sets flag bit 0x98 of the bank D_80144F28, runs the release helper func_8015C058 and clears 0x801448EB and 0x801448ED.'
   - - 4824
     - textbin
-    - D_801F3ED8
+    - effectEntrySteps
 - - 9308

@@ -50,7 +50,7 @@ extern World00Area027Record D_80143FC8[];
 /* @source 0x80144E98 @kind unknown */
 extern u8 D_80144E98[];
 /* @source 0x1F800044 @kind unknown */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801492E8 @kind unknown */
 extern MATRIX D_801492E8;
 /* @source 0x1F800014 @kind unknown */
@@ -58,9 +58,9 @@ extern SVECTOR D_1F800014[];
 /* @source 0x80146864 @kind unknown */
 extern volatile u8 g_ScenarioProgress;
 /* @source 0x801490A8 @kind unknown */
-extern u16 D_801490A8;
+extern u16 areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
-extern s8 D_801490C7;
+extern s8 areaMode;
 /* @source 0x801448EB @kind unknown — shared front-end flag cleared by this
  * area's startup state machine. */
 extern u8 D_801448EB;
@@ -139,18 +139,18 @@ void emitMarkerPair(void);
 void renderAnchorMarker(void);
 POLY_FT4* emitMarkerQuad(const void* arg0, s32 arg1, u32 arg2);
 void stateArmStage2(void);
-void stateProgress5Or6(void);
-void stateProgress91Or90(void);
-void stateProgress92Or93(void);
+void selectLowProgress(void);
+void selectDescendingProgress(void);
+void selectHighProgress(void);
 void claimRecordSlot(void);
 /* @source 0x801F376C — queues the 2x3 shared world-marker block of this area. */
 void queueMarkerBlock(void);
 /* @source 0x801F37E4 — runs this area's five-step shared front-end startup. */
-void stateStartupSequenceFirst(void);
+void runFlag1Startup(void);
 
 #define WORLD00_AREA027_WORK_BASE     PSX_PTR(World00Area027Work, 0x800e4800u)
 #define WORLD00_AREA027_PRIMITIVE_PTR PSX_REF(volatile u8*, 0x8014598cu)
-#define WORLD00_AREA027_SCRATCH_PTR   D_1F800044
+#define WORLD00_AREA027_SCRATCH_PTR   scratchpadWorkPointer
 #define WORLD00_AREA027_MATRIX_92E8   (&D_801492E8)
 #define WORLD00_AREA027_FLAG_48EB     PSX_REF(u8, 0x801448ebu)
 #define WORLD00_AREA027_FLAG_48EC     PSX_REF(u8, 0x801448ecu)

@@ -10,18 +10,18 @@
  * @residual none
  *
  * The mid-function count read for renderSummaryThresholdIcons goes through the published
- * D_1F800044 symbol instead of the reassigned `slideWork` local: only the direct
+ * scratchpadWorkPointer symbol instead of the reassigned `slideWork` local: only the direct
  * global read keeps the reloaded cursor in $v0, while the ordinary local
  * reassignment allocates it to $v1 and shifts the three reload instructions.
  */
 void decrementIconRowSlide(void) {
   u8* slideWork;
 
-  slideWork = D_1F800044;
+  slideWork = scratchpadWorkPointer;
   slideWork[9] = slideWork[9] - 1;
-  WORLD00_AREA030_DRAW_PANEL_ROW((s16)(D_1F800044[9] * 30 + 156));
+  WORLD00_AREA030_DRAW_PANEL_ROW((s16)(scratchpadWorkPointer[9] * 30 + 156));
   renderExtraIconEnabled();
-  slideWork = D_1F800044;
+  slideWork = scratchpadWorkPointer;
   if (slideWork[9] == 0) {
     slideWork[3]++;
   }

@@ -5,7 +5,7 @@
  * field block below and re-reads the cell for each of the three accesses that
  * follow it, so the source names a local for the block and evaluates the cell
  * again afterwards. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-program readiness helper; its result is dropped here, the same
  * way the exact sibling accumulateEnemyThenRearmScratchState3BossBoss02213_800C1938
@@ -76,20 +76,20 @@ void stateSizeAnchorRotated(
   func_8014DAEC();
   func_8014E564(0x340, 0x100, 0xC0, 0x100);
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   anchor_x = FIELD_REF(s16, work, 0x2Eu);
   anchor_y = FIELD_REF(s16, work, 0x30u);
   FIELD_REF(u32, work, 0x0Cu) = 0xBEu;
   FIELD_REF(s32, work, 0x10u) = 0x68;
   FIELD_REF(s16, work, 0x2Eu) = 0x64;
   FIELD_REF(u8, work, 0x0Au) = 1u;
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   FIELD_REF(u32, work, 0x20u) = 0u;
   FIELD_REF(s16, work, 0x30u) = 0x50;
   FIELD_REF(s32, work, 0x18u) = anchor_x;
   FIELD_REF(s32, work, 0x1Cu) = anchor_y;
   FIELD_REF(u8, record, 0x24u) |= 0x88u;
   func_8015DF18(0x602u);
-  renderSpinQuad(D_1F800044[9]);
-  D_1F800044[3]++;
+  renderSpinQuad(scratchpadWorkPointer[9]);
+  scratchpadWorkPointer[3]++;
 }

@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
-dispatchWorkByte1Matrix = 0x801EEC18;
+dispatchWorkMatrix = 0x801EEC18;
 stateSeedActionSlots = 0x801EEC9C;
 stateCounterSubmitBattler = 0x801EEE60;
 stateRampInvokeAdvance = 0x801EEF64;

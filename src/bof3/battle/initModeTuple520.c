@@ -9,5 +9,5 @@
 void initModeTuple520(void) {
   D_801462E0 = 5;
   D_801462E1[0] = 2;
-  BATTLE_GLOBAL_BYTE_62E2 = 0;
+  battleDispatchStep = 0;
 }

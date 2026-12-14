@@ -12,7 +12,7 @@ void decrementResetBelowLimit(void) {
   u8* cursor;
   s16* half;
 
-  cursor = (u8*)D_1F800044;
+  cursor = (u8*)scratchpadWorkPointer;
   half = (s16*)(cursor + 0x2Eu);
   *half = (s16)(*half - 30);
   if (*half < -69) {

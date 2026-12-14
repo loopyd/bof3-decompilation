@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle work pointer in main RAM, outside this overlay's image. The
  * sibling lift incrementWorkByte2WhenGlobalWorkByteBIs84BmagicMagic11303_801EF8A4
@@ -33,6 +33,6 @@ void stateSeedBattleWork(
 
   if (work[0xB] == 0) {
     D_801EB4E0[0xB] = 2;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

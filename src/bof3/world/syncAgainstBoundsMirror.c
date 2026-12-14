@@ -5,7 +5,7 @@
  * named symbol form and evaluates it again at every access.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Mode byte the tail guard tests against 5; the twin lift of the World01/Area049
  * overlay (0x801F2DCC) reads the same byte.
@@ -124,14 +124,14 @@ void syncAgainstBoundsMirror(
   u8 kind;
 
   D_80146258 &= 0xDFFF;
-  saved = D_1F800044;
+  saved = scratchpadWorkPointer;
   i = 0;
   if (D_80146254 != 0) {
     do {
       index = i & 0xFF;
       record = &D_80145E90[index * 0x140];
       D_80146250 = record;
-      D_1F800044 = record;
+      scratchpadWorkPointer = record;
       if ((bounds = findWorkPositionBounds(
                (u8)index)) == 0xFF) {
         if (((saved[0xB] >> index) & 1) != 0) {
@@ -145,17 +145,17 @@ void syncAgainstBoundsMirror(
           goto next_record;
         }
         D_80146250[0x11C] = 2;
-        D_1F800044[9] = 0;
+        scratchpadWorkPointer[9] = 0;
         saved[0xB] |= 1 << index;
         D_8014625A |= 1 << index;
-        D_1F800044[8] = D_801F5998[bounds * 6];
+        scratchpadWorkPointer[8] = D_801F5998[bounds * 6];
         if (func_8015B5D4((u32)&D_80144F28, D_801F5999[bounds * 6]) != 0) {
-          D_1F800044[8] ^= 4;
+          scratchpadWorkPointer[8] ^= 4;
         }
-        func_8014D8D4(D_1F800044[8]);
+        func_8014D8D4(scratchpadWorkPointer[8]);
         goto next_record;
       }
-      if (D_1F800044[9] == 0) {
+      if (scratchpadWorkPointer[9] == 0) {
         func_801C2538();
         if (index == 0) {
           scaleEntityView();
@@ -165,9 +165,9 @@ void syncAgainstBoundsMirror(
         if (func_8015B5D4((u32)&D_80144F28, D_801F5999[bounds * 6]) != 0) {
           kind ^= 4;
         }
-        if (D_1F800044[8] != kind) {
-          D_1F800044[8] = kind;
-          cursor = D_1F800044;
+        if (scratchpadWorkPointer[8] != kind) {
+          scratchpadWorkPointer[8] = kind;
+          cursor = scratchpadWorkPointer;
           *(s32*)(cursor + 0xC) = -*(s32*)(cursor + 0xC);
           *(s32*)(cursor + 0x10) = -*(s32*)(cursor + 0x10);
           *(s32*)(cursor + 0x14) = -*(s32*)(cursor + 0x14);
@@ -175,7 +175,7 @@ void syncAgainstBoundsMirror(
         }
       }
       func_801B0DFC();
-      D_1F800044[9]--;
+      scratchpadWorkPointer[9]--;
       func_8014D978();
       D_80146258 |= 0x2000;
     next_record:
@@ -185,5 +185,5 @@ void syncAgainstBoundsMirror(
   if (D_80143BB0 == 5) {
     D_80146258 &= 0xDFFF;
   }
-  D_1F800044 = saved;
+  scratchpadWorkPointer = saved;
 }

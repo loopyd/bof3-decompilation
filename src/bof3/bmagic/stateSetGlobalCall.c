@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map;
  * the remaining asm of this overlay spells the address as a literal, so Splat's
@@ -58,6 +58,6 @@ void stateSetGlobalCall(void) {
   work[9] = value;
   if (value == 0x20) {
     D_801EB4E0[0xB] = 0xFF;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

@@ -43,11 +43,8 @@ void func_8014D978(void);
  *           six words after it are 0x801CE404, 0x801CF12C, 0x801CF728,
  *           0x801CE72C, 0x801CF338 and 0x801CF954, which names the run as the
  *           work-byte-2 handler set of this payload because entry 1 is the
- *           dispatcher of that byte. At the time of this lift the run occupied
- *           the still-`asm` row func_801D08B8, whose 0x1C bytes decode as those
- *           seven pointer words rather than instructions, so the loader that
- *           copies the run or a shared-EXE table outside this payload is its
- *           caller and its argument roles stay structural. It reads the work
+ *           dispatcher of that byte. The caller is unverified.
+ *           It reads the work
  *           record published at the scratchpad pointer cell 0x1F800044, takes
  *           that record's unsigned byte 0x0B as the byte offset of the row in
  *           the shared 0x74-byte front-end record table at 0x80143FC8, and

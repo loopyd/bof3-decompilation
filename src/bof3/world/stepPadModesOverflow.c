@@ -29,10 +29,10 @@ void stepPadModesOverflow(void) {
 
   D_801E31FC = D_801E31F8;
   if (D_80144000 > 0x3E7FFF) {
-    D_80144199_BYTE = 1;
+    selectionCount = 1;
     D_8014419E = 4;
     D_8014403D = 4;
-    modeByte = 7;
+    selectionMode = 7;
     D_80143FC9 = 0;
     D_8014420D = 0;
     D_80146888[D_801E3208].handler_01 = 6;
@@ -40,7 +40,7 @@ void stepPadModesOverflow(void) {
     func_8015D404(0, 1);
     func_80161C20(0x2A, 100, 8);
     func_8014D8D4(0xA);
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[3] = 3;
     return;
   }
@@ -50,18 +50,18 @@ void stepPadModesOverflow(void) {
       do {
         selection = 2;
       } while (0);
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       D_801E31F8 = selection;
       work[9] = 8;
       D_8014421C = D_801E320C[5];
       func_8014D8D4(8);
-      recordSelectionProgressByte++;
+      selectionProgress++;
     } else {
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       if (work[9] != 0) {
         work[9] = work[9] - 1;
         func_8014D978();
-        recordSelectionProgressByte++;
+        selectionProgress++;
       } else {
         D_8014421C = 0;
         D_801E31F8 = 0;
@@ -91,7 +91,7 @@ void stepPadModesOverflow(void) {
     } while (0);
     D_80146888[selected].unk_1C = 0;
     func_8014D8D4(0);
-    recordSelectionProgressByte--;
+    selectionProgress--;
   } else if (D_80145AA4 & 0x40) {
     if (D_80145AA8 & 0x40) {
       D_80146888[D_801E3208].unk_1C =
@@ -103,7 +103,7 @@ void stepPadModesOverflow(void) {
     D_8014421C = D_801E320C[4];
     func_8014D8D4(7);
     func_8014D978();
-    recordSelectionProgressByte++;
+    selectionProgress++;
   } else {
     D_801E31F8 = 0;
     D_8014421C = 0;

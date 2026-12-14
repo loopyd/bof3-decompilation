@@ -14,13 +14,13 @@ void stateAdvanceEntryState(void) {
   u8* work;
 
   func_8014D978();
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (*(u16*)(work + 0x58) == 6) {
     u8* counter = &D_80143FC9;
 
     *counter = (u8)(*counter + 1u);
     work[0x0B] = 0;
-    D_1F800044[0x07] = 0;
-    D_1F800044[0x03] = 3;
+    scratchpadWorkPointer[0x07] = 0;
+    scratchpadWorkPointer[0x03] = 3;
   }
 }

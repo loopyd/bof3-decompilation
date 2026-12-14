@@ -86,8 +86,8 @@ segments:
     - '@behavior: Overlay step of the front-end work object read through the scratchpad pointer cell 0x1F800044. When the unsigned route index byte 0x08 already equals the chosen candidate index byte 0x03 the walk has arrived, so the body selects that arrival sequence through the shared selector func_8014D8D4, sequence 0x40 for route 1 and 0x41 for route 7 and none for any other route, then increments the step counter byte 0x02. Otherwise it decrements the countdown byte 0x09 and, when that reaches zero, puts it back to 2, adds the step sign byte 0x0B into the route index byte 0x08, masks that index into the eight-entry window with 7 and selects the sequence of the new route index through the same selector. It takes no arguments and returns nothing, and the 0x18-byte frame only keeps $ra at 0x10 across the calls.'
   - - 3896
     - c
-    - callWorkTablefba8
-    - '@source: src/bof3/plchar/callWorkTablefba8.c'
+    - dispatchSequenceCue
+    - '@source: src/bof3/plchar/dispatchSequenceCue2.c'
     - '@behavior: Overlay step dispatch on work-record byte 2. It reads the work object through the scratchpad pointer cell 0x1F800044 once, takes that record pointer byte 0x02, scales it by four and calls the matching entry of this overlay handler run based at 0x801CFBA8 with no arguments, discarding any result. That base is entry 9 of the sixteen-entry run at 0x801CFB84, so the walk reaches entries 9 through 15, 0x801CF37C through 0x801CF91C. The index is unbounded before the scaled table load. The body reads no other state and writes none, the 0x18-byte frame only keeps $ra at 0x10 across the indirect call, and the slot after the index byte and the slot after the table load stay nops. Its only in-image reference is the word 0x801CF338 at 0x801CFBD8, entry 5 of the seven-entry run at 0x801CFBC4 that the sibling dispatcher at 0x801CFAFC indexes from 0x801CFBC8, so that dispatcher and the overlay loader that steps the run enter it.'
   - - 3964
     - asm
@@ -130,14 +130,14 @@ segments:
     - '@behavior: Overlay step handler of the front-end work object read through the scratchpad pointer cell 0x1F800044, first word of the seven-word code-pointer run at 0x801CFBC4 that follows the sixteen-word run at 0x801CFB84, so the overlay loader that steps the run is what calls it and it takes no arguments. When work byte 0x07 reads nonzero it polls the shared readiness helper func_8014DAEC and, once that answers nonzero, passes the work route byte 0x08 to the shared sequence selector func_8014D8D4 and then clears work byte 0x07. When work byte 0x07 reads zero it polls the same helper and, once it answers nonzero, takes work byte 0x0B as the byte offset of the row in the shared 0x74-byte front-end record table at 0x80143FC8 and, while the occupancy byte 0 of that row reads zero, clears work byte 0x2B and then the state byte 0x12B of the record published at the pointer cell 0x80146250. Both arms join on one epilogue and no path reports a value; the pointer-cell load precedes frame creation and the 0x18-byte frame only keeps $ra at 0x10 across the calls.'
   - - 5884
     - c
-    - callWorkTablefbc8
+    - dispatchRouteGroup
   - - 5952
     - c
-    - callWorkHalfword2Tablefbd4
+    - dispatchRouteGroupTail
   - - 6020
     - textbin
-    - codePointerTablefb84
+    - routeScanHandlers
   - - 6084
     - textbin
-    - T_801CFBC4
+    - routeGroupHandlers
 - - 6112

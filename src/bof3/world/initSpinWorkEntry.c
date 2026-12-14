@@ -21,7 +21,7 @@ void initSpinWorkEntry(void* arg0) {
   s16                     angle[3];
 
   work = (World00Area024SpinWork*)arg0;
-  scratch = (World00Area024Scratch*)D_1F800044;
+  scratch = (World00Area024Scratch*)scratchpadWorkPointer;
 
   work->field_00 = scratch->field_34;
   work->field_04 = scratch->field_38;

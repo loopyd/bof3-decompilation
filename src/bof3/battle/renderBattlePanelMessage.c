@@ -3,8 +3,8 @@
 /* @source 0x801D8270
  * @behavior Draws the narrow battle message-panel strip at the anchor
  * (arg0, arg1): opens the 0x3C0-texture draw mode, emits the panel tile
- * D_801EAE50 row 0x0A at (arg0, arg1 + 2) and the two quadrangle caps from
- * D_801EAD30 rows 6 and 7 at (arg0, arg1) and (arg0, arg1 + 0x11), then
+ * tileDimensions row 0x0A at (arg0, arg1 + 2) and the two quadrangle caps from
+ * quadCornerOffsets rows 6 and 7 at (arg0, arg1) and (arg0, arg1 + 0x11), then
  * outlines the rectangle inset to (arg0 + 2, arg1 + 2) through
  * (arg0 + 0x65, arg1 + 0x10) with four semi-transparent sprite prims: the top
  * and left edges from texture page 1 and the right and bottom edges from

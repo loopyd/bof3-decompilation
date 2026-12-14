@@ -12,7 +12,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper in the main executable; this overlay only calls it. */
 /* @source 0x801E5988 @kind function */
-extern void clearQueuedSlotBytes(void);
+extern void clearQueuedSlotState(void);
 
 /* @source 0x801F0B8C
  * @behavior Entry index 31 of the 39-word handler code-pointer run that the
@@ -52,6 +52,6 @@ void addTintDecrementCall(void) {
 
     if (((s8 *)D_1F800044)[0x5D] == -0x40) {
         D_801EB4E0[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

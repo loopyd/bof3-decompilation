@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 24
     - asm
-    - dispatchWorkByte1Render
+    - dispatchDrawStage
   - - 204
     - c
     - setupActionSlotPool
@@ -63,7 +63,7 @@ segments:
     - '@source: src/bof3/bmagic/magic10103DispatchTables.c'
   - - 1876
     - asm
-    - dispatchWorkByte2Render
+    - dispatchAndRenderSubstep
   - - 2012
     - asm
     - stateSeedWorkMotion
@@ -91,5 +91,5 @@ segments:
     - '@behavior: Draw thirty-one translucent pulsing Gouraud quads with work-byte-relative phases and a clamped tint ramp.'
   - - 4284
     - textbin
-    - D_801EFCBC
+    - workStepHandlers
 - - 4348

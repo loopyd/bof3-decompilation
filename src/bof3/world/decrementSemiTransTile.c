@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 void func_80196070(void);
 void func_801F2DF4(s32 arg0);
@@ -22,8 +22,8 @@ void func_801F2DF4(s32 arg0);
  */
 void decrementSemiTransTile(
     void) {
-  D_1F800044[9]--;
-  if (D_1F800044[9] == 0) {
+  scratchpadWorkPointer[9]--;
+  if (scratchpadWorkPointer[9] == 0) {
     func_80196070();
   }
   func_801F2DF4(1);

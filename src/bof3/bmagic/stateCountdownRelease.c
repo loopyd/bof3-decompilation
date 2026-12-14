@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell 0x1F800044, bound by this target's own
  * map as g_battle_work, the name its lifted siblings use. The original
@@ -50,6 +50,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void stateCountdownRelease(void) {
   if ((g_battle_work[0x09] -= 2) == 0) {
     D_801EB4E0[0x0B] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 40
     - asm
-    - func_801EEC28
+    - dispatchWorkState
   - - 328
     - c
     - stateResetPoolPublish
@@ -65,7 +65,7 @@ segments:
     - '@source: src/bof3/bmagic/magic07603DispatchTables.c'
   - - 1908
     - asm
-    - func_801EF374
+    - dispatchWorkSubstep
   - - 2036
     - c
     - decrementCopyTripletClear
@@ -78,7 +78,7 @@ segments:
     - '@behavior: Increment work byte 9; at 16 allocate table-count entries, initialize their fields and advance work byte 2.'
   - - 2544
     - asm
-    - stateCountdownByteAdvance
+    - stateCountdownAdvance
   - - 2620
     - c
     - stateCountdownGlobalStep
@@ -127,5 +127,5 @@ segments:
     - stateClearWorkHead
   - - 6280
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 13988

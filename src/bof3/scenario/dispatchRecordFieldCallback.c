@@ -13,7 +13,7 @@ extern u32 D_8014686C;
  * address reached only through this dispatcher.
  * @source 0x801FE434 @kind table
  */
-extern ScenarioScena0900RecordCallback D_801FE434[];
+extern ScenarioScena0900RecordCallback recordProgressCallbacks[];
 
 /* @source 0x801FC5E4
  * @behavior Overlay-local record-callback dispatcher: it reads the record
@@ -44,5 +44,5 @@ extern ScenarioScena0900RecordCallback D_801FE434[];
  * @residual none
  */
 void dispatchRecordFieldCallback(u8 *record) {
-  D_801FE434[record[0x7A]](record, D_8014686C);
+  recordProgressCallbacks[record[0x7A]](record, D_8014686C);
 }

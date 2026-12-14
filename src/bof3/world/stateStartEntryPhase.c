@@ -25,20 +25,20 @@ void stateStartEntryPhase(void) {
   u8* entry;
   u8* phase;
 
-  cue = D_1F800044;
+  cue = scratchpadWorkPointer;
   *(u32*)(cue + 0x3C) = 0;
   func_8015DF18(0x206);
 
-  applyMainLookupRecord(D_801E2AB8[D_1F800044[6]].entry_12);
+  applyMainLookupRecord(D_801E2AB8[scratchpadWorkPointer[6]].entry_12);
 
-  flags = D_1F800044;
+  flags = scratchpadWorkPointer;
   flags[0] = (u8)(flags[0] & 0xDF);
-  D_1F800044[0x2A] = 0;
+  scratchpadWorkPointer[0x2A] = 0;
 
-  entry = D_1F800044;
+  entry = scratchpadWorkPointer;
   entry[0x48] = 0;
   selectActiveWorkSequence(0);
 
-  phase = D_1F800044;
+  phase = scratchpadWorkPointer;
   phase[2] = (u8)(phase[2] + 1u);
 }

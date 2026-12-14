@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic
  * overlays. The original reads the cell once per access, so this function's
@@ -36,6 +36,6 @@ void stateRaiseFlagInvoke(void) {
     u16 *flags = (u16 *)&D_801462E8;
 
     *flags |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

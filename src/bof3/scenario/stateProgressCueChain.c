@@ -3,7 +3,7 @@
 /* @behavior Runs the SCENA00 progress controller selected by the state byte
  * D_80146875, whose eleven states chain the front-end cues, effect-bank setup
  * and fixed-point ramps this scenario needs: state 0, while the gate word
- * D_80143C40 is clear, queues front-end mode 1 through func_80150224, arms
+ * frontModeGate is clear, queues front-end mode 1 through func_80150224, arms
  * D_80143BB0 = 2 and advances to state 1; state 1 advances to state 2 once that
  * mode byte leaves 2; state 2 waits for scenario progress byte 3 and state 3
  * for progress byte 4, each queueing func_80150224(2)/func_80150224(3) and
@@ -19,7 +19,7 @@
  * countdown and advances to state 7; state 7 counts that countdown down,
  * publishing (remaining * 0xD) >> 2 in D_8014932C while it runs, and advances
  * to state 8 at zero; state 8, on progress byte 0xB, runs func_8014ECAC(0) and
- * advances to state 9; state 9, while D_80143C40 is clear, clears the effect
+ * advances to state 9; state 9, while frontModeGate is clear, clears the effect
  * bank D_8014832E, queues func_80150224(4), arms D_80143BB0 = 2 and queues the
  * front-end cue func_80161CD0(2, 0x64, 0x20) before advancing to state 10;
  * state 10, once D_80143BB0 leaves 2, seeds the front selector context
@@ -33,7 +33,7 @@
 void stateProgressCueChain(void) {
     switch (D_80146875) {
     case 0:
-        if (D_80143C40 != 0u) {
+        if (frontModeGate != 0u) {
             break;
         }
         func_80150224(1u);
@@ -158,7 +158,7 @@ void stateProgressCueChain(void) {
         break;
 
     case 9:
-        if (D_80143C40 != 0u) {
+        if (frontModeGate != 0u) {
             break;
         }
         D_8014832E = 0u;

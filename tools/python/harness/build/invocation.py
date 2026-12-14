@@ -274,7 +274,16 @@ def plan_invocation(
     """Freeze ordered stage recipes from explicit inputs, preserving branch behavior."""
     if not root.is_absolute() or not cwd.is_absolute():
         raise ValueError("compiler recipe root and working directory must be absolute")
-    arguments = tuple(arguments)
+    # PsyQ GCC ignores joined forced inputs. Pass the same operands we inspected.
+    arguments = tuple(
+        token
+        for argument in parse_arguments(arguments)
+        for token in (
+            (argument.role, argument.value)
+            if argument.role in {"-include", "-imacros"}
+            else argument.tokens
+        )
+    )
     environment = dict(environment)
     mode, source = select_mode(
         arguments, sources=sources, output=output, cwd=cwd, environment=environment
@@ -337,13 +346,17 @@ def plan_invocation(
         )
     assembly = Artifact("compiler.s")
     maspsx = environment.get("PSX_MASPSX") or str(root / "third_party/maspsx/maspsx.py")
-    interpreter = environment.get("MASPSX_PYTHON") or sys.executable
+    override = environment.get("MASPSX_PYTHON")
+    interpreter = override or str(Path(sys.executable).resolve(strict=True))
+    python_flags = ("-P",) if override else ("-P", "-S", "-B")
+    # The native default uses only stdlib and the vendored package, without site
+    # initialization, virtual-env hooks, or inherited Python path configuration.
     python_environment = {
-        **base,
-        "PYTHONPATH": os.pathsep.join(
-            [str(root / "third_party/maspsx"), str(root / "tools/python")]
-        ),
-        "PYTHONSAFEPATH": "1",
+        **{
+            name: value for name, value in base.items() if not name.startswith("PYTHON")
+        },
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONPATH": str(root / "third_party/maspsx"),
     }
     expand = any(
         "--expand-div" in argument.value[4:].split(",")
@@ -366,14 +379,14 @@ def plan_invocation(
                 "maspsx",
                 [
                     interpreter,
-                    "-P",
+                    *python_flags,
                     maspsx,
                     "--aspsx-version=" + _resolve_version(arguments, environment),
                     *(["--expand-div"] if expand else []),
                 ],
                 python_environment,
                 stdin=assembly,
-                files=(2,),
+                files=(1 + len(python_flags),),
                 runtime=Runtime(MASPSX_POLICY, root),
             ),
             stage(

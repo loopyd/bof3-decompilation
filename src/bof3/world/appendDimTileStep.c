@@ -10,5 +10,5 @@
 void appendDimTileStep(void)
 {
   appendDimTile();
-  D_801E22D0[D_1F800044[3]]();
+  D_801E22D0[scratchpadWorkPointer[3]]();
 }

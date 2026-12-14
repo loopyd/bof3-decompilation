@@ -2,8 +2,8 @@
 
 /* @source 0x801D7EB0
  * @behavior Draws the wide battle panel strip at the anchor (arg0, arg1): opens
- * the 0x3C0-texture draw mode, emits the 0x118 x 0x0F panel tile (D_801EAE50 row
- * 3) at (arg0, arg1 + 2) and the two quadrangle caps from D_801EAD30 rows 8 and
+ * the 0x3C0-texture draw mode, emits the 0x118 x 0x0F panel tile (tileDimensions row
+ * 3) at (arg0, arg1 + 2) and the two quadrangle caps from quadCornerOffsets rows 8 and
  * 9 at (arg0, arg1) and (arg0, arg1 + 0x11), then outlines the rectangle inset
  * to (arg0 + 2, arg1 + 2) through (arg0 + 0x115, arg1 + 0x10) with four
  * semi-transparent sprite prims: the top and left edges from texture page 1 and

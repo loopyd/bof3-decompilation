@@ -1,5 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
+extern void (*routeHandlerTail[])(void); /* @source 0x801CF940 @kind table */
+
 /* This overlay's handler run at 0x801CF900: twenty-one code pointers, the words
  * 0x801CF900 through 0x801CF950, holding this payload's own functions plus the
  * shared main-executable handler 0x801B2D54 at entries 2, 5 and 11. The leading

@@ -1,6 +1,6 @@
 #include "bof3/world/area02414_internal.h"
 
-/* @behavior overlay step: passes scratch-work byte 0x09 to func_801F3E48, then
+/* @behavior overlay step: passes scratch-work byte 0x09 to drawSpinLine, then
  * advances that byte by two; once it reaches 0x80 it calls the shared cue
  * dispatcher 0x8015DF18 with 0x206, 0x20E and 0x203, restarts scratch-work
  * byte 0x09 at zero and advances scratch-work byte 0x01.
@@ -10,14 +10,14 @@
  * @residual none
  */
 void stepSpinWorkCue(void) {
-  func_801F3E48(D_1F800044[9]);
-  D_1F800044[9] += 2;
+  drawSpinLine(scratchpadWorkPointer[9]);
+  scratchpadWorkPointer[9] += 2;
 
-  if (D_1F800044[9] >= 0x80u) {
+  if (scratchpadWorkPointer[9] >= 0x80u) {
     func_8015DF18(0x206);
     func_8015DF18(0x20E);
     func_8015DF18(0x203);
-    D_1F800044[9] = 0;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[9] = 0;
+    scratchpadWorkPointer[1]++;
   }
 }

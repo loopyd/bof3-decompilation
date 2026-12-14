@@ -18,7 +18,7 @@ struct World03Area14514StepHandlersAndRowTable {
 };
 
 /* @source 0x801F5434 @kind data */
-extern struct World03Area14514StepHandlersAndRowTable workByte1HandlerTable;
+extern struct World03Area14514StepHandlersAndRowTable stepHandlersAndRows;
 
 /* Drawing helper that projects the record's two point slots at that record's
  * fixed depth words and draws between them; still an asm row in this overlay's
@@ -56,10 +56,10 @@ void renderSpanRowWalk(
 
   for (i = 0; i < 4; i++) {
     work = D_1F800044;
-    *(s32 *)(work + 0x0C) = (workByte1HandlerTable.rows[i][0] << 16) | 0x8000;
-    *(s32 *)(work + 0x10) = (workByte1HandlerTable.rows[i][1] << 16) | 0x8000;
-    *(s32 *)(work + 0x18) = (workByte1HandlerTable.rows[i][2] << 16) | 0x8000;
-    *(s32 *)(work + 0x1C) = (workByte1HandlerTable.rows[i][3] << 16) | 0x8000;
+    *(s32 *)(work + 0x0C) = (stepHandlersAndRows.rows[i][0] << 16) | 0x8000;
+    *(s32 *)(work + 0x10) = (stepHandlersAndRows.rows[i][1] << 16) | 0x8000;
+    *(s32 *)(work + 0x18) = (stepHandlersAndRows.rows[i][2] << 16) | 0x8000;
+    *(s32 *)(work + 0x1C) = (stepHandlersAndRows.rows[i][3] << 16) | 0x8000;
     renderDepthJitteredSpan(work + 0x0C, work + 0x18);
   }
   D_801F544C[D_1F800044[2]]();

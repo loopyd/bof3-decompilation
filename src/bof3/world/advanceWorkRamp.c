@@ -15,14 +15,14 @@ void advanceWorkRamp(void) {
   World00Area016Scratch* state;
 
   stateSeedWorkDefaults();
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   scratch->unk_04[5]--;
   scratch->unk_40 += 0x2000;
 
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   if (state->unk_04[5] == 0) {
     state->unk_48 = 0;
-    D_1F800044->mode = 3;
+    scratchpadWorkPointer->mode = 3;
   }
 
   func_8014D4E0();

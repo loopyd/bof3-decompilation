@@ -6,7 +6,7 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 void func_80196070(void);
 
@@ -28,9 +28,9 @@ void stateAdvanceDrawStep(void) {
   u8* incCell;
   u8* stepCell;
 
-  incCell = D_1F800044;
+  incCell = scratchpadWorkPointer;
   incCell[9]++;
-  stepCell = D_1F800044;
+  stepCell = scratchpadWorkPointer;
   if (stepCell[9] >= 0x1D) {
     func_80196070();
   }

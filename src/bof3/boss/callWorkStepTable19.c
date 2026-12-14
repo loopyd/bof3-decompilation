@@ -1,16 +1,14 @@
 #include "bof3/emi/dispatchers.h"
 
-/* The handler run this dispatcher indexes, based at 0x800C19A4: word 5 of the
- * pointer run this payload holds at 0x800C1990. Its word 0 is this payload's own
- * step-setup publisher 0x800C1848 and words 1 through 11 are the shared
- * main-executable handlers 0x801E52E8, 0x801E35D8, 0x801E3638, 0x801E3980,
+/* The handler pointers begin at 0x800C19A4, five words into the mixed data
+ * row at 0x800C1990. The first pointer selects this overlay's
+ * step-setup publisher 0x800C1848 and words 1 through 11 are the external
+ * handlers 0x801E52E8, 0x801E35D8, 0x801E3638, 0x801E3980,
  * 0x801E3A00, 0x801E3B68, 0x801E4AE8, 0x801E4D8C, 0x801E4F64, 0x801E52E8 and
  * 0x801E5288. Past it at 0x800C19D4 the run continues with this overlay's inert
  * handlers 0x800C18E4, 0x800C18EC and 0x800C18F4, which the dispatcher at
- * 0x800C18AC indexes, so this declaration binds only the word the scaled index
- * is added to and that row stays one asm row. The generated
- * undefined_syms_auto.txt row for D_800C19A4 already covers the address, so this
- * declaration takes no map row. */
+ * 0x800C18AC indexes. The generated binding for D_800C19A4 identifies the
+ * interior base within resourceStepData. */
 extern void (*D_800C19A4[])(void); /* @source 0x800C19A4 @kind data */
 
 /* @source 0x800C1804

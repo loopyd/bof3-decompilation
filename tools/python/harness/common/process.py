@@ -7,14 +7,12 @@ import os
 import selectors
 import subprocess
 import sys
-import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import IO, Any
 
 from harness.common.children import adopt_children, open_child_exit, reap_children
-from harness.common.digests import file_record
 
 
 class ProcessCleanupError(RuntimeError):
@@ -253,6 +251,9 @@ def owned_popen(
     environment_bytes = json.dumps(target_environment).encode("utf-8")
     command = json.dumps([os.fspath(item) for item in argv])
     selected = resolve_supervisor() if supervisor is None else tuple(supervisor)
+    # Supervisors run once per stage and never prepare another launch.
+    import tempfile
+
     context = tempfile.TemporaryFile(mode="w+b")
     try:
         context.write(environment_bytes)
@@ -469,6 +470,8 @@ def capture(
     name: str,
     input_data: bytes | None = None,
 ) -> dict:
+    from harness.common.digests import file_record
+
     paths = {channel: cwd / f"{name}.{channel}.bin" for channel in ("stdout", "stderr")}
     failure = None
     result = {}

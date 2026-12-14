@@ -39,7 +39,7 @@ segments:
     - func_801F318C
   - - 1960
     - asm
-    - func_801F33A8
+    - matchFacingProgressCue
   - - 2208
     - asm
     - func_801F34A0

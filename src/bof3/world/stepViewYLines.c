@@ -36,10 +36,10 @@ void stepViewYLines(void) {
   s32 i;
 
   if (D_80149332 == 0) {
-    if (((D_80145AA4 & 0x10) != 0 || D_8014930C == 0x150000) && modeByte == 0) {
+    if (((D_80145AA4 & 0x10) != 0 || D_8014930C == 0x150000) && selectionMode == 0) {
       D_8014932E = 0x40;
       D_8014930C = 0x3C0000;
-      D_1F800044[3] = 1;
+      scratchpadWorkPointer[3] = 1;
     } else {
       viewY = &D_8014930C;
       D_8014932E = 0x20;

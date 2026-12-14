@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import stat
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 from harness.common.files import read_file
@@ -40,6 +41,12 @@ def parse_arguments(
         or sum(len(arg) for arg in arguments) > 65536 + allowance
     ):
         raise ValueError("compiler argument bounds exceeded")
+    return _parsed_spans(tuple(arguments))
+
+
+@lru_cache(maxsize=16)
+def _parsed_spans(arguments: tuple[str, ...]) -> tuple[Argument, ...]:
+    """Share only immutable argument spans across repeated dispatch checks."""
     return tuple(iter_arguments(arguments))
 
 
@@ -109,6 +116,13 @@ class Operands:
     sources: tuple[Path, ...]
     forced: tuple[ForcedInput, ...]
     output: Path | None
+    _single_text: str | None = field(repr=False)
+
+    def source_text(self, path: Path) -> str:
+        """Share a bounded read only within this operand inspection."""
+        if self._single_text is not None and self.sources == (path,):
+            return self._single_text
+        return read_source(path)
 
     @property
     def inputs(self) -> tuple[Path, ...]:
@@ -158,6 +172,7 @@ def inspect_arguments(arguments: list[str], *, cwd: Path | None = None) -> Opera
     parsed = parse_arguments(arguments)
     options = {argument.value for argument in parsed if argument.role == "option"}
     candidates = []
+    single_text = None
     forced = []
     output = None
     for argument in parsed:
@@ -176,11 +191,12 @@ def inspect_arguments(arguments: list[str], *, cwd: Path | None = None) -> Opera
         path = cwd / argument.value
         if path.is_file() or path.suffix.lower() in {".c", ".s"}:
             try:
-                read_source(path)
+                text = read_source(path)
             except UnicodeDecodeError:
                 if path.suffix.lower() == ".c":
                     raise ValueError("compiler C source must be UTF-8") from None
                 continue
+            single_text = text if not candidates else None
             candidates.append(path)
     if (
         output is None
@@ -206,4 +222,6 @@ def inspect_arguments(arguments: list[str], *, cwd: Path | None = None) -> Opera
         output = cwd / (
             candidates[0].with_suffix(".s").name if "-S" in options else "a.out"
         )
-    return Operands(tuple(dict.fromkeys(candidates)), tuple(forced), output)
+    return Operands(
+        tuple(dict.fromkeys(candidates)), tuple(forced), output, single_text
+    )

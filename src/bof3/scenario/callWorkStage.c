@@ -6,9 +6,8 @@ typedef void (*ScenarioScena0700WorkStateHandler)(void);
  * (0x801FDD14..0x801FDD38) ending at the next data label 0x801FDD3C: entry 0 is
  * 0x801F6E10, the byte-2 dispatcher callWorkSubState,
  * and the run is the one this source selects with the work object's byte at
- * offset 1. The address is a code-shaped Splat boundary, so the reviewed
- * spelling is the raw map name. */
-extern ScenarioScena0700WorkStateHandler func_801FDD14[];
+ * offset 1. */
+extern ScenarioScena0700WorkStateHandler workStepHandlers[]; /* @source 0x801FDD14 @kind table */
 
 /* @source 0x801F6DCC
  * @behavior Overlay handler dispatcher for the scratchpad work object's byte at
@@ -35,5 +34,5 @@ extern ScenarioScena0700WorkStateHandler func_801FDD14[];
  * @residual none
  */
 void callWorkStage(void) {
-  func_801FDD14[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
+  workStepHandlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from bisect import bisect_right
+from functools import lru_cache
+from dataclasses import dataclass, replace
 from pathlib import Path
+
+from harness.common.lexicon import mask_c_text
+from harness.domain.policy import assembly_restrictions
 
 _DIRECTIVE = re.compile(r"^\s*#\s*([A-Za-z_]\w*)")
 _NAME = re.compile(r"[A-Za-z_]\w*")
@@ -41,55 +46,9 @@ class MacroUse:
     generated: bool
 
 
-def _mask_line(line: str, in_comment: bool) -> tuple[str, bool]:
-    """Blank comments and literals while retaining character positions."""
-
-    masked = list(line)
-    index = 0
-    while index < len(line):
-        if in_comment:
-            end = line.find("*/", index)
-            if end < 0:
-                masked[index:] = " " * (len(line) - index)
-                return "".join(masked), True
-            masked[index : end + 2] = " " * (end + 2 - index)
-            index = end + 2
-            in_comment = False
-            continue
-        if line.startswith("//", index):
-            masked[index:] = " " * (len(line) - index)
-            break
-        if line.startswith("/*", index):
-            masked[index : index + 2] = "  "
-            index += 2
-            in_comment = True
-            continue
-        if line[index] in {'"', "'"}:
-            quote = line[index]
-            masked[index] = " "
-            index += 1
-            while index < len(line):
-                masked[index] = " "
-                if line[index] == "\\" and index + 1 < len(line):
-                    masked[index + 1] = " "
-                    index += 2
-                    continue
-                character = line[index]
-                index += 1
-                if character == quote:
-                    break
-            continue
-        index += 1
-    return "".join(masked), in_comment
-
-
-def _masked_lines(lines: list[str]) -> list[str]:
-    rows: list[str] = []
-    in_comment = False
-    for line in lines:
-        masked, in_comment = _mask_line(line, in_comment)
-        rows.append(masked)
-    return rows
+@lru_cache(maxsize=128)
+def _use_pattern(names: frozenset[str]) -> re.Pattern[str]:
+    return re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(names))) + r")\b")
 
 
 def _continued(line: str) -> tuple[str, bool]:
@@ -142,31 +101,12 @@ def _closing_parenthesis(text: str, start: int) -> int | None:
     return None
 
 
-def _restrictions(name: str, generated: bool) -> tuple[str, ...]:
-    restrictions: list[str] = []
-    if name == "REGISTER_PIN" or name == "barrier" or name.startswith("CLOBBER_"):
-        restrictions.append("forbidden_matching_aid")
-    if name == "REGISTER_PIN":
-        restrictions.append("allocator_constraint")
-    if name == "barrier" or name.startswith("CLOBBER_"):
-        restrictions.append("register_scheduling")
-    if name.startswith("INCLUDE_ASM") or name.startswith("INCLUDE_RODATA"):
-        restrictions.append("inline_assembly")
-    if name == "WEAK_SYMBOL_AT":
-        restrictions.append("absolute_symbol_binding")
-    if generated:
-        restrictions.append("generator_owned")
-    return tuple(restrictions)
-
-
-def _classification(
-    name: str, parameters: tuple[str, ...] | None, body_mask: str, source: str
-) -> str:
-    if name == "WEAK_SYMBOL_AT":
+def _classification(parameters, body_mask, restrictions) -> str:
+    if "absolute_symbol_binding" in restrictions:
         return "generated_binding"
-    if name == "REGISTER_PIN" or name == "barrier" or name.startswith("CLOBBER_"):
+    if "forbidden_matching_aid" in restrictions:
         return "forbidden_matching_aid"
-    if name.startswith("INCLUDE_ASM") or name.startswith("INCLUDE_RODATA"):
+    if "inline_assembly" in restrictions:
         return "matching_helper"
     if parameters is not None and "{" in body_mask:
         # A macro whose body declares a function is a template wherever it lives;
@@ -181,7 +121,6 @@ def _parse_definition(
     *,
     conditions: tuple[str, ...],
     source_line: int,
-    source: str,
     generated: bool,
     malformed: bool,
 ) -> MacroDefinition | None:
@@ -211,14 +150,17 @@ def _parse_definition(
             body_start = close + 1
     body = raw[body_start:].strip()
     body_mask = masked[body_start:].strip()
+    restrictions = assembly_restrictions(name, body)
+    if generated:
+        restrictions += ("generator_owned",)
     return MacroDefinition(
         name=name,
         parameters=parameters,
         body=body,
         conditions=conditions,
         source_line=source_line,
-        classification=_classification(name, parameters, body_mask, source),
-        restrictions=_restrictions(name, generated),
+        classification=_classification(parameters, body_mask, restrictions),
+        restrictions=restrictions,
         generated=generated,
         diagnostic=diagnostic,
     )
@@ -230,11 +172,10 @@ def parse_macro_definitions(
     """Parse source-ordered ``#define`` records without expanding them."""
 
     lines = text.splitlines()
-    masks = _masked_lines(lines)
+    masks = mask_c_text("\n".join(lines)).split("\n") if lines else []
     conditions: list[str] = []
     definitions: list[MacroDefinition] = []
     generated = _GENERATED.search(text) is not None
-    source_name = str(source)
     index = 0
     while index < len(lines):
         directive = _DIRECTIVE.match(masks[index])
@@ -258,7 +199,6 @@ def parse_macro_definitions(
                 masked,
                 conditions=tuple(conditions),
                 source_line=index + 1,
-                source=source_name,
                 generated=generated,
                 malformed=malformed,
             )
@@ -266,7 +206,25 @@ def parse_macro_definitions(
                 definitions.append(definition)
             index = end
         index += 1
-    return tuple(definitions)
+    # Empty conditional stubs share the active definition's assembly restrictions.
+    roles = {
+        row.name: row
+        for row in definitions
+        if row.body
+        and row.restrictions
+        and row.classification
+        in {"matching_helper", "generated_binding", "forbidden_matching_aid"}
+    }
+    return tuple(
+        replace(
+            row,
+            classification=roles[row.name].classification,
+            restrictions=roles[row.name].restrictions,
+        )
+        if not row.body and row.conditions and row.name in roles
+        else row
+        for row in definitions
+    )
 
 
 def _line_conditions(masks: list[str]) -> list[tuple[str, ...]]:
@@ -297,7 +255,7 @@ def parse_macro_uses(
     if not names:
         return ()
     lines = text.splitlines()
-    masks = _masked_lines(lines)
+    masks = mask_c_text("\n".join(lines)).split("\n") if lines else []
     definition_lines: set[int] = set()
     for start, masked in enumerate(masks):
         directive = _DIRECTIVE.match(masked)
@@ -317,9 +275,7 @@ def parse_macro_uses(
             index += 1
     conditions = _line_conditions(masks)
     generated = _GENERATED.search(text) is not None
-    pattern = re.compile(
-        r"\b(?:" + "|".join(re.escape(name) for name in sorted(names)) + r")\b"
-    )
+    pattern = _use_pattern(frozenset(names))
     masked_text = "\n".join(masks)
     raw_text = "\n".join(lines)
     offsets: list[int] = []
@@ -329,7 +285,7 @@ def parse_macro_uses(
         offset += len(line) + 1
     uses: list[MacroUse] = []
     for match in pattern.finditer(masked_text):
-        line_index = masked_text.count("\n", 0, match.start())
+        line_index = bisect_right(offsets, match.start()) - 1
         column = match.start() - offsets[line_index]
         cursor = match.end()
         while cursor < len(masked_text) and masked_text[cursor].isspace():

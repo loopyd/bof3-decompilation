@@ -21,5 +21,5 @@ claimRecordDistance = 0x801CF660;
 checkProjectedMapCode = 0x801CF744;
 callWorkTablef93 = 0x801CF878;
 callWorkTablef948 = 0x801CF8BC;
-workByte2HandlerTable = 0x801CF900;
-func_801CF940 = 0x801CF940;
+routeStateHandlers = 0x801CF900;
+routeHandlerTail = 0x801CF940;

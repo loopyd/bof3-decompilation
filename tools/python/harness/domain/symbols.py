@@ -230,7 +230,11 @@ def load_target_symbols(
     shared = load_map(shared_map_path(root), read_file=read_file)
     from .sdk_map import load_sdk_map, project_symbols, sdk_map_path
 
-    sdk = project_symbols(load_sdk_map(sdk_map_path(root)), target=target, space=space)
+    sdk = project_symbols(
+        load_sdk_map(sdk_map_path(root), read_file=read_file),
+        target=target,
+        space=space,
+    )
     local = load_map(map_path(root, target), read_file=read_file)
     # Compose by NAME, not by address: one address may legitimately carry more than one
     # name (a base symbol plus its same-map aliases), and collapsing by address would

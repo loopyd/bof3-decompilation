@@ -61,16 +61,16 @@ void renderLureListColumn(s16 arg0, s16 arg1) {
 
   {
     u8* scrollWork;
-    scrollWork = D_1F800044;
+    scrollWork = scratchpadWorkPointer;
     if (scrollWork[0x0A] != 0) {
       scrollWork[0x0A] = scrollWork[0x0A] - 1;
-      scrollWork = D_1F800044;
+      scrollWork = scratchpadWorkPointer;
       if (scrollWork[0x08] != 0) {
         scrollRows = scrollWork[0x38];
       } else {
         scrollRows = scrollWork[0x38] - 1;
       }
-      scrollWork = D_1F800044;
+      scrollWork = scratchpadWorkPointer;
       rowLimit = 10;
       if (scrollWork[0x08] != 0) {
         columnY = 0x19 - scrollWork[0x0A] * 4;
@@ -103,7 +103,7 @@ void renderLureListColumn(s16 arg0, s16 arg1) {
         if (D_80145E94[0] != 2) {
           goto unselected;
         }
-        record = D_1F800044;
+        record = scratchpadWorkPointer;
         if ((record[7] & 1) == 0) {
           goto unselected;
         }
@@ -133,7 +133,7 @@ unselected:
           func_80150098((s16)(x + 0x68), (s16)(baseY + (s16)(textY + 4)), 0, buf);
         }
 row_drawn:
-        record = D_1F800044;
+        record = scratchpadWorkPointer;
         if (FIELD_REF(s32, record, 0x10) == drawn) {
           FIELD_REF(u16, record, 0x3A) = i;
         }
@@ -150,7 +150,7 @@ row_drawn:
     u8* selectedWork;
     s32 lastRow;
     lastRow = rows - 1;
-    selectedWork = D_1F800044;
+    selectedWork = scratchpadWorkPointer;
     FIELD_REF(s32, selectedWork, 0x1C) = lastRow;
     if (FIELD_REF(s32, selectedWork, 0x10) >= drawn) {
       if (((lastRow) != 0) && (drawn != 0)) {
@@ -179,7 +179,7 @@ row_drawn:
   } else {
     drawn -= 9;
     columnEnd = 0x72 - drawn * 6;
-    columnWork = D_1F800044;
+    columnWork = scratchpadWorkPointer;
     rawColumnY = FIELD_REF(u16, columnWork, 0x38) * 6 + 0x1C;
     columnY = rawColumnY;
     scroll = columnWork[0x0A];

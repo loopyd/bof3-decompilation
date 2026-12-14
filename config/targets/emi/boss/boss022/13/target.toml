@@ -12,6 +12,7 @@ sources = [
     "src/bof3/boss/stateHelperReadyBoss.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss022_13_symbols.c",
     "src/bof3/boss/accumulateEnemyRearm.c",
     "src/bof3/boss/setupBattleEntryBoss.c",
     "src/bof3/boss/noopStub10.c",

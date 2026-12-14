@@ -28,7 +28,7 @@ sources = [
 ]
 support_sources = [
     "src/bof3/support/world02_area088_13_symbols.c",
-    "src/bof3/world/area08813_work_state.c",
+    "src/bof3/world/scratchStateDefaults5.c",
     "src/bof3/world/area08813DispatchTables.c",
     "src/bof3/world/stateAdvanceDispatch4.c",
     "src/bof3/world/stateAdvanceDispatch3.c",

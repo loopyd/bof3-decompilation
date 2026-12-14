@@ -27,7 +27,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * reads zero, and func_801F385C clears that same table with the same stride
  * and bound; both are this overlay's own neighbours of this address. The only
  * two call sites in the payload - jal 0x801F37A4 at 0x801F2EBC inside
- * func_801F2E88 and at 0x801F2FE4 inside func_801F2F98 - pass the pointer that
+ * func_801F2E88 and at 0x801F2FE4 inside seedIndexedBatchCue - pass the pointer that
  * scan returned in $a0 and then overwrite the record halfword 0x14 and byte
  * 0x17, i.e. they treat this call as the record's default seeding. The record
  * field roles come from the update loop func_801F38B0, which walks the same

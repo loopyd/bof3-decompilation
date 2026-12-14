@@ -5,7 +5,7 @@
  * the selected entry of the 0x80-entry, 0x2C-byte record array based at
  * 0x801F01B4 into this cell with one `sw` at 0x801EECE8, and
  * callWorkStepTable selects a handler
- * with that record's unsigned byte at offset 1 while dispatchByte2DrawRotated selects one
+ * with that record's unsigned byte at offset 1 while dispatchPhaseFan selects one
  * with byte 2. The cell is reloaded once per access, so the original
  * re-materializes its address (lui $v0,0x801F / lw $v0,%lo(D_801F17B4)($v0))
  * before each byte store. The cell sits inside the trailing `textbin` row

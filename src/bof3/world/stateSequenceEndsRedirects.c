@@ -13,7 +13,7 @@ void stateSequenceEndsRedirects(void) {
     u8* cursor;
 
     selectActiveWorkSequence(3);
-    cursor = (u8*)D_1F800044;
+    cursor = (u8*)scratchpadWorkPointer;
     cursor[1] = (u8)(cursor[1] + 1u);
   }
   projectQueueActiveWork();

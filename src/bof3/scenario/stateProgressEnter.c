@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80144EC8 @kind data */
-extern u8 scenarioStateBytes[];
+extern u8 progressEntryState[];
 extern u32 g_ScenarioProgress;
 extern s8 D_80146872;
 
 void reinitializeAllKeepFlagged(void);
-void func_801FE12C(void);
+void replaceMatchingCodes(void);
 void func_8015B580(void* bitmap, u8 bit_index);
 
 /* @source 0x801FA2D0
@@ -21,12 +21,12 @@ void func_8015B580(void* bitmap, u8 bit_index);
  * @residual none
  */
 void stateProgressEnter(void) {
-  u8* state = scenarioStateBytes;
+  u8* state = progressEntryState;
 
   state[0] = 0;
   g_ScenarioProgress = 0;
   D_80146872 = 1;
   reinitializeAllKeepFlagged();
-  func_801FE12C();
+  replaceMatchingCodes();
   func_8015B580(state + 0x60, 0x43);
 }

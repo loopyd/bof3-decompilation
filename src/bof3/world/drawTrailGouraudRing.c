@@ -28,15 +28,15 @@ void drawTrailGouraudRing(s16 arg0) {
   appendRenderPrim(3, 0x0C);
   func_801AFE18(scratch);
 
-  point.vx = D_1F800044->unk_34;
-  point.vy = D_1F800044->unk_38;
-  point.vz = D_1F800044->unk_3C;
+  point.vx = scratchpadWorkPointer->unk_34;
+  point.vy = scratchpadWorkPointer->unk_38;
+  point.vz = scratchpadWorkPointer->unk_3C;
   func_801AFF04(&point, &screen);
   WORLD00_AREA028_TRAIL[0] = screen;
 
-  point.vx = D_1F800044->unk_34 + ((arg0 * func_801783C8(0xFF80)) >> 4);
-  point.vy = D_1F800044->unk_38 + ((arg0 * func_801782FC(0xFF80)) >> 4);
-  point.vz = D_1F800044->unk_3C;
+  point.vx = scratchpadWorkPointer->unk_34 + ((arg0 * func_801783C8(0xFF80)) >> 4);
+  point.vy = scratchpadWorkPointer->unk_38 + ((arg0 * func_801782FC(0xFF80)) >> 4);
+  point.vz = scratchpadWorkPointer->unk_3C;
   func_801AFF04(&point, &current);
 
   angle = 0xFF80;
@@ -52,9 +52,9 @@ void drawTrailGouraudRing(s16 arg0) {
     prim->x1 = current.x;
     prim->y1 = current.y;
 
-    point.vx = D_1F800044->unk_34 + ((arg0 * func_801783C8(angle)) >> 4);
-    point.vy = D_1F800044->unk_38 + ((arg0 * func_801782FC(angle)) >> 4);
-    point.vz = D_1F800044->unk_3C;
+    point.vx = scratchpadWorkPointer->unk_34 + ((arg0 * func_801783C8(angle)) >> 4);
+    point.vy = scratchpadWorkPointer->unk_38 + ((arg0 * func_801782FC(angle)) >> 4);
+    point.vz = scratchpadWorkPointer->unk_3C;
     func_801AFF04(&point, &current);
 
     prim->x2 = current.x;

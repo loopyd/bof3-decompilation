@@ -12,6 +12,7 @@ sources = [
     "src/bof3/world/setSubstate1GateClear.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area136_13_symbols.c",
     "src/bof3/world/publishModeStatusMode.c",
     "src/bof3/world/publishModeStatusFrom2.c",
     "src/bof3/world/queueSharedUiElement2.c",
@@ -19,9 +20,9 @@ support_sources = [
     "src/bof3/world/retreatCounter2By23.c",
     "src/bof3/world/advanceCounter2By23.c",
     "src/bof3/world/selectCrossedFrontSide.c",
-    "src/bof3/world/publishSecondWorkBase2.c",
+    "src/bof3/world/seedSlot1Kind2Record.c",
     "src/bof3/world/publishFromModeTable3.c",
-    "src/bof3/world/publishSecondKind3Mode2.c",
+    "src/bof3/world/seedSlot1Kind3Record4.c",
     "src/bof3/support/area136_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area136_13_psyq.c"

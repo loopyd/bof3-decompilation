@@ -1,6 +1,6 @@
 #include "bof3/battle/battle15_internal.h"
 
-extern u8 queryDragonFormRow6(void); /* @source 0x800A6D84 */
+extern u8 queryDragonFormGuard(void); /* @source 0x800A6D84 */
 extern u8 queryTableEntryListed(u8 index, u8 value); /* @source 0x800A6CF8 */
 
 extern u8 D_800B4D4C[]; /* @source 0x800B4D4C @kind table */
@@ -12,7 +12,7 @@ extern u8 D_800B6F5C; /* @source 0x800B6F5C @kind data */
  *   the active byte list at 0x801463C4, then copies the row's group byte from
  *   the table at 0x800B4D4C into 0x800B6F5C and returns the row index, or
  *   returns 0xFF when no row is covered. Row six is decided by the guard
- *   queryDragonFormRow6 instead: its non-zero low byte returns, otherwise that row is
+ *   queryDragonFormGuard instead: its non-zero low byte returns, otherwise that row is
  *   skipped and the scan resumes at the next one.
  * @status exact
  * @match 100.00
@@ -26,7 +26,7 @@ u8 resolveDragonFormGenes(void)
 
   for (i = 0; i < 11; i++) {
     if (i == 6) {
-      guard = queryDragonFormRow6();
+      guard = queryDragonFormGuard();
       if (guard != 0) {
         return guard;
       }

@@ -15,21 +15,21 @@ void stateCountdownReleasePair(void) {
   s32 offset;
   u8 value;
 
-  if (D_1F800044[9] != 0) {
-    offset = D_1F800044[11] * 152;
+  if (scratchpadWorkPointer[9] != 0) {
+    offset = scratchpadWorkPointer[11] * 152;
     value = D_80146888[offset];
     value |= 0x40;
     D_80146888[offset] = value;
-    D_1F800044[9]--;
+    scratchpadWorkPointer[9]--;
   } else {
-    offset = D_1F800044[11] * 152;
+    offset = scratchpadWorkPointer[11] * 152;
     value = D_80146888[offset];
     value &= 0xBF;
     D_80146888[offset] = value;
-    offset = D_1F800044[3] * 152;
+    offset = scratchpadWorkPointer[3] * 152;
     D_80146888[offset] = 0;
-    offset = D_1F800044[4] * 152;
+    offset = scratchpadWorkPointer[4] * 152;
     D_80146888[offset] = 0;
-    D_1F800044[1] = 2;
+    scratchpadWorkPointer[1] = 2;
   }
 }

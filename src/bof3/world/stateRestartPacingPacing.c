@@ -20,7 +20,7 @@ void renderLineQuadsBetween(
     s32 arg0, s32 arg1);
 void stateOffsetsFoundOctant(
     void);
-void func_801F45C8(void);
+void doubleIndexedPair(void);
 
 /* @source 0x801F435C
  * @behavior Handler at word 1 of the state-byte-1 dispatch run based at
@@ -73,7 +73,7 @@ void stateRestartPacingPacing(
     return;
   }
   rec[8] = (rec[8] + 2) & 7;
-  func_801F45C8();
+  doubleIndexedPair();
   D_1F800044[9] = 0x50;
   D_1F800044[0xA] = rand() % 45;
   if (D_1F800044[0xA] != 0) {

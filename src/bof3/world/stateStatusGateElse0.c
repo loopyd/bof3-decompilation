@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801490C7;
-extern u16 D_801490A8;
+extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
+extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 D_80146875;
 
 /* @source 0x801F4F6C
- * @behavior Loads the signed shared gate byte D_801490C7, stores 0xFFFF into
- * the shared status halfword D_801490A8, and then stores 0x1E into the shared
+ * @behavior Loads the signed shared gate byte areaMode, stores 0xFFFF into
+ * the shared status halfword areaStatusCode, and then stores 0x1E into the shared
  * sub-state byte D_80146875 while the gate byte is nonzero, and 0x0A when
  * the gate byte is zero; it takes no arguments and returns nothing. This
  * overlay's dispatch table at 0x801F6610 holds its address at 0x801F6664, so it
@@ -21,8 +21,8 @@ extern u8 D_80146875;
  * @residual none
  */
 void stateStatusGateElse0(void) {
-  D_801490A8 = 0xFFFF;
-  if (D_801490C7 != 0) {
+  areaStatusCode = 0xFFFF;
+  if (areaMode != 0) {
     D_80146875 = 0x1E;
   } else {
     D_80146875 = 0x0A;

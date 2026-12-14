@@ -3,7 +3,7 @@
 /* Shared battle helper in main RAM, outside this overlay's image. This target's
  * generated undefined_funcs_auto.txt binds the address, so no map row is
  * needed; the call site passes no argument and reads no return value. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map as g_battle_work. The original materialises the cell twice - once for the
@@ -46,6 +46,6 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 void stateCountdownStepInvoke(void) {
   g_battle_work[9] -= 2;
   if (g_battle_work[9] == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

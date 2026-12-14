@@ -14,7 +14,7 @@ extern u8 D_801462E4;
  * @residual none
  * 0x801EEEE0 is the word at 0x801F0CAC, entry 2 of the handler run based at
  * 0x801F0CA4 (entry 5 of the fourteen-pointer run beginning at 0x801F0C98), so
- * callSubstateByteHandler reaches it with the substate index
+ * dispatchAmountSteps reaches it with the substate index
  * it then advances. The no-argument, no-frame shape and the pointer-held store
  * are this span's own; the guard and statement order follow the exact sibling
  * advanceSubstatePad in this target, which adds the

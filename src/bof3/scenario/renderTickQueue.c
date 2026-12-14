@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 void renderGouraudFanTriangles(
     s16 x, s16 y, s16 radius, u8 center, u8 edge);
 void func_8015DF18(u16 arg0);
@@ -25,18 +25,18 @@ void renderTickQueue(void) {
   u8 *draw_work;
   u8 countdown;
 
-  draw_work = D_1F800044;
+  draw_work = scratchpadWorkPointer;
   renderGouraudFanTriangles(
       FIELD_REF(s16, draw_work, 0x2E),
       FIELD_REF(s16, draw_work, 0x30),
       (draw_work[9] & 1) | 0x3C, 0x80, 0);
-  if (D_1F800044[9] == 0xD7) {
+  if (scratchpadWorkPointer[9] == 0xD7) {
     func_8015DF18(0x208);
   }
-  countdown = D_1F800044[9] - 1;
-  D_1F800044[9] = countdown;
+  countdown = scratchpadWorkPointer[9] - 1;
+  scratchpadWorkPointer[9] = countdown;
   if (countdown == 0) {
-    D_1F800044[9] = 0x3C;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[9] = 0x3C;
+    scratchpadWorkPointer[1]++;
   }
 }

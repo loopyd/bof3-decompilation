@@ -28,10 +28,10 @@ void callActiveUpdateLevels(void) {
   for (i = 0; i < 0x1E; i++) {
     if (D_80146888[i].flags_00 != 0) {
       record = &D_80146888[i];
-      D_1F800044 = (u8*)record;
+      scratchpadWorkPointer = (u8*)record;
       D_80146884 = record;
       D_801E2314[record->handler_01]();
-      work = (Area030WorkRecord*)D_1F800044;
+      work = (Area030WorkRecord*)scratchpadWorkPointer;
       if (work->flags_00 & 0x20) {
         counter = work->counter_3E;
         if (counter > 0) {
@@ -44,9 +44,9 @@ void callActiveUpdateLevels(void) {
       } else {
         work->level_5D = 0;
       }
-      cur = D_1F800044;
+      cur = scratchpadWorkPointer;
       cur[0x5E] = cur[0x5D];
-      cur = D_1F800044;
+      cur = scratchpadWorkPointer;
       cur[0x5F] = cur[0x5D];
     }
   }

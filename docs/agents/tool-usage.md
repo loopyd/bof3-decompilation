@@ -99,6 +99,27 @@ never replaces a frozen lead or rebuilds an index. See
 [macro specification](macros.md).
 The older `type TARGET OLD -> NEW` form still means identity maintenance.
 
+## Calls and symbol relationships
+
+```sh
+bin/harness analysis query --json --limit 20 call-graph 'BIN/ETC/BATE.EMI#0@0x801D259C'
+bin/harness analysis query --json --limit 20 symbol-tree exe/slus_004_22@0x801654F4
+```
+
+`familiars` reads current reviewed inputs for these queries without a reverse
+index refresh. The call graph lists outgoing calls from a complete original
+function range. The symbol tree links owners, aliases, claims, tagged declarations
+and lexical consumer leads. Edges identify their targets and evidence. Check the
+`omitted` count before using a bounded report. Unresolved call or include leads
+do not prove a supplier or active dependency and cannot replace an affected
+consumer check. Use the indexed `calls` query for snapshot incoming-call leads.
+
+Pass `--context CONTEXT` after the call-graph selector to apply a reviewed
+load context. Without it, only `all-loads` declarations can confirm a foreign
+supplier. A missing declaration leaves a candidate unresolved. Conflicting
+or stale declarations cannot confirm an edge. See the
+[harness residency contract](harness.md#foreign-game-code-residency).
+
 ## Naming facts and checks
 
 ```sh

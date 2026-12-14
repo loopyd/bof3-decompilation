@@ -37,8 +37,8 @@ segments:
     - '@behavior: selects the halfword indexed by the signed shared mode byte at 0x801490C7 from the target-local halfword table at 0x801F5CD8 and publishes it into the shared status halfword at 0x801490A8.'
   - - 128
     - c
-    - stateSharedSetFlag3
-    - '@source: src/bof3/world/stateSharedSetFlag3.c'
+    - transitionSharedFlags
+    - '@source: src/bof3/world/transitionSharedFlags.c'
     - '@behavior: Overlay flag transition: clears bit 2 and then sets bit 3 of the shared flag bank at 0x80144F28 through the shared block bit-clear service 0x8015B5A8 and the shared block bit-set service 0x8015B580. Takes no arguments, uses its 0x18-byte frame to keep $s0 and $ra across the two calls, and returns nothing.'
   - - 192
     - c
@@ -56,7 +56,7 @@ segments:
     - '@behavior: Per-frame work-record sync for this area: clears bit 0x2000 of the shared world flags D_80146258, walks the D_80146254 live records of the 0x140-byte array at D_80145E90 publishing each one as D_80146250 and as the scratchpad cursor 0x1F800044, drops a record whose area flags 0x25 and 0x3A or whose 0xFF bounds index from 0x801F2D00 report it absent, activates a record that is clear in both D_8014625A and the saved cursor bitmask byte 0x0B with shared work mode 2, countdown byte 9 zero and kind byte D_801F5C0C of its six-byte bounds record flipped by bit 2 against the D_801F5C0D partner of the 0x80144F28 flag bank, refreshes and mirrors the motion words +0x0C, +0x10 and +0x14 of an already active record when that kind changed, and closes every active path with func_801B0DFC, a countdown step, func_8014D978 and world flag bit 0x2000. Restores the saved cursor last. Takes no arguments and returns nothing.'
   - - 1428
     - asm
-    - func_801F3194
+    - matchFacingFlagCue
   - - 1672
     - c
     - stateFlagBit3
@@ -64,16 +64,16 @@ segments:
     - '@behavior: Reads the shared scenario flag word D_8014686C and hands it to the shared block bit-set helper at 0x8015B580 with bit 0x3F. Takes no arguments, uses its 0x18-byte frame only to keep $ra across that call, and returns nothing.'
   - - 1712
     - asm
-    - func_801F32B0
+    - clearMapRows
   - - 1832
     - asm
-    - func_801F3328
+    - stampTieredMapRows
   - - 1952
     - c
-    - stateSharedOneFour
+    - flagSlot1Member4Match
   - - 1988
     - c
-    - stateSharedByteOne
+    - setConditionalSceneFlag
   - - 2024
     - c
     - advanceCounter2
@@ -93,13 +93,13 @@ segments:
     - '@behavior: Publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-id-indexed byte D_80144F5A of this payload''s mode table at 0x801F398C and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 2260
     - c
-    - publishSecondWorkKind4
-    - '@source: src/bof3/world/publishSecondWorkKind4.c'
+    - seedPartyModeRecord
+    - '@source: src/bof3/world/seedPartyModeRecord.c'
     - '@behavior: Publishes the second shared work base D_80145FD0 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-id-indexed byte D_80144F5B of this payload''s mode table at 0x801F398C and halfwords +0x2E/+0x30 from 0x80145FFE/0x80146000, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 2388
     - c
-    - publishThirdWorkKind4
-    - '@source: src/bof3/world/publishThirdWorkKind4.c'
+    - seedSlot2Kind4Record
+    - '@source: src/bof3/world/seedSlot2Kind4Record.c'
     - '@behavior: Publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-id-indexed byte of this payload''s mode table at 0x801F398C and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 2516
     - c
@@ -128,8 +128,8 @@ segments:
     - stateClearCounter2
   - - 2924
     - c
-    - publishThirdWorkKind3
-    - '@source: src/bof3/world/publishThirdWorkKind3.c'
+    - seedSlot2Kind3Record
+    - '@source: src/bof3/world/seedSlot2Kind3Record.c'
     - '@behavior: Publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-id-indexed byte D_80144F5C of this payload''s mode table at 0x801F398C and halfwords +0x2E/+0x30 from 0x8014613E/0x80146140, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 3052
     - c
@@ -137,14 +137,14 @@ segments:
     - '@source: src/bof3/world/queueUiMarkerBlock.c'
   - - 3204
     - c
-    - stateStartupRequestFive
-    - '@source: src/bof3/world/stateStartupRequestFive.c'
+    - requestSubstate5Startup
+    - '@source: src/bof3/world/requestSubstate5Startup.c'
   - - 3336
     - c
-    - stateStartupRequestSix
-    - '@source: src/bof3/world/stateStartupRequestSix.c'
+    - requestSubstate6Startup
+    - '@source: src/bof3/world/requestSubstate6Startup.c'
     - '@behavior: Clears bit 0 of the byte at offset 0x74 of the work record published at 0x80146884, then, when the party byte of local work record 0 at 0x80145F09 holds 6, runs the shared front-end startup helper 0x8015C088 and requests primary state 4 and substate 6 through the shared bytes 0x80146874 and 0x80146875; otherwise it only performs the masked store. Takes no arguments and returns nothing.'
   - - 3468
     - textbin
-    - tablePartyModeBytes
+    - partyModeTable
 - - 12544

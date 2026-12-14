@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           and returns when the stored byte is non-zero. When that byte
  *           reaches zero it re-reads the pointer cell and increments work byte
  *           1 by one at byte width (lbu, addiu 1, sb), advancing the work-byte-1
- *           step index that this overlay's dispatcher func_801EEC38 uses. Entry
+ *           step index that this overlay's dispatcher dispatchWorkState uses. Entry
  *           2 (index 2) of the four-word code pointer run at 0x801EEC04
  *           (0x801EED8C, 0x801EEEB0, 0x801EEFE0, 0x801EF03C), which that
  *           dispatcher copies into its own frame and calls with no arguments,

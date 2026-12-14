@@ -39,7 +39,7 @@ void renderFadingGouraudRing(u8* record);
  * beside the byte store of the same value, which is why the report value is
  * returned as a low byte and why the caller masks it. Its only two callers are
  * renderDiscSpawnPeriod,
- * which ignores the result, and func_801F2D44, whose
+ * which ignores the result, and tickConditionalReset, whose
  * `andi $v0, $v0, 0xFF` / `bnez` after the `jal` at 0x801F2D88 proves the
  * reporting call site consumes that low byte and skips func_80196070 when it is
  * zero. The three-word descriptor it copies is the one func_801F31F4 publishes

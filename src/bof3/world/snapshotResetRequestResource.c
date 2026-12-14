@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u16 D_80143F10;
 extern u16 D_801F4D7C[];
 extern u8 D_801F4D7E[];
@@ -45,9 +45,9 @@ void snapshotResetRequestResource(
   u32 resource;
   u8 state;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   record[0x07] = record[0x0B];
-  if (D_1F800044[0x0B] == 1) {
+  if (scratchpadWorkPointer[0x0B] == 1) {
     seed = D_80143F10;
     offset = 0;
   search:
@@ -57,38 +57,38 @@ void snapshotResetRequestResource(
     offset += 4;
     goto search;
   }
-  if (D_1F800044[0x0B] == 2) {
+  if (scratchpadWorkPointer[0x0B] == 2) {
     resource = 3;
     goto reset;
   }
-  if (D_1F800044[0x0B] == 3) {
+  if (scratchpadWorkPointer[0x0B] == 3) {
     resource = 0;
     goto reset;
   }
   goto mode4;
 found:
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   state = 2;
   FIELD_REF(u32, record, 0x18) = seed;
   FIELD_REF(u32, record, 0x40) = 0;
   FIELD_REF(u32, record, 0x44) = 0x10000;
   record[0x48] = state;
-  D_1F800044[0x09] = 8;
+  scratchpadWorkPointer[0x09] = 8;
   resource = FIELD_REF(u8, D_801F4D7E, offset);
   goto request;
 mode4:
-  if (D_1F800044[0x0B] != 4) {
+  if (scratchpadWorkPointer[0x0B] != 4) {
     return;
   }
   resource = 1;
 reset:
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   state = 2;
   FIELD_REF(u32, record, 0x40) = 0;
   FIELD_REF(u32, record, 0x44) = 0x10000;
   record[0x48] = state;
-  D_1F800044[0x09] = 8;
+  scratchpadWorkPointer[0x09] = 8;
 request:
   func_8014D6B8(resource);
-  D_1F800044[0x01] = state;
+  scratchpadWorkPointer[0x01] = state;
 }

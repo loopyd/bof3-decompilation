@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from harness.domain.psx import CACHED_SEGMENT
 import struct
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -73,10 +74,10 @@ def _entry_records(emi_root: Path) -> list[dict[str, Any]]:
             load_address = int(raw.get("ram_ptr") or 0)
             size = payload.stat().st_size
             density = _instruction_density(payload)
-            kind = _payload_kind(entry_type, load_address, size)
+            kind = _payload_kind(entry_type)
             status = (
                 "rejected"
-                if kind != "ram" or load_address < 0x80000000
+                if kind != "ram" or load_address < CACHED_SEGMENT
                 else "candidate"
                 if density >= 0.70
                 else "unknown"

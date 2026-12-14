@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF63C
  * @behavior Callback at table word 0x801F0498, indexed by the work-byte-1
@@ -18,6 +18,6 @@ extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
 void stateCountdownGlobalStep(void) {
     if (--g_battle_work[0x09] == 0) {
         D_801EB4E0[0x0B] -= 1;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

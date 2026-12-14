@@ -42,30 +42,30 @@ void stateArmEffectPair(void) {
   u8* pair;
   u16* slot;
 
-  D_1F800044[3] = func_8015CA48();
-  if (D_1F800044[3] == 0xFF) {
+  scratchpadWorkPointer[3] = func_8015CA48();
+  if (scratchpadWorkPointer[3] == 0xFF) {
     return;
   }
 
-  offset = D_1F800044[3] * 0x98;
+  offset = scratchpadWorkPointer[3] * 0x98;
   D_80146888[offset] = 1;
-  D_1F800044[4] = func_8015CA48();
-  if (D_1F800044[4] == 0xFF) {
-    offset = D_1F800044[3] * 0x98;
+  scratchpadWorkPointer[4] = func_8015CA48();
+  if (scratchpadWorkPointer[4] == 0xFF) {
+    offset = scratchpadWorkPointer[3] * 0x98;
     D_80146888[offset] = 0;
     return;
   }
 
-  offset = D_1F800044[4] * 0x98;
+  offset = scratchpadWorkPointer[4] * 0x98;
   D_80146888[offset] = 1;
-  cursor = D_1F800044;
+  cursor = scratchpadWorkPointer;
   slot = &D_1F800000;
 
   *slot = cursor[3];
   func_801A4D54(&D_801F3F8C);
   *slot = cursor[4];
   func_801A4D54(&D_801F3F8C);
-  D_1F800044 = cursor;
+  scratchpadWorkPointer = cursor;
 
   offset = cursor[3] * 0x98;
   accum = *(s32*)(D_80146888 + offset + 0x34);
@@ -88,12 +88,12 @@ void stateArmEffectPair(void) {
   value = D_80146888[offset];
   value |= 0x20;
   D_80146888[offset] = value;
-  offset = D_1F800044[4] * 0x98;
+  offset = scratchpadWorkPointer[4] * 0x98;
   value = D_80146888[offset];
   value |= 0x20;
   D_80146888[offset] = value;
 
-  pair = D_1F800044;
+  pair = scratchpadWorkPointer;
   offset = pair[4] * 0x98;
   D_80146888[offset + 0x5C] = 0;
   offset = pair[3] * 0x98;
@@ -102,6 +102,6 @@ void stateArmEffectPair(void) {
   func_8019651C(D_80146888 + cursor[3] * 0x98, 0xF, 0, 0, 1);
   func_8019651C(D_80146888 + cursor[4] * 0x98, 0, 0, 0xF, 1);
 
-  D_1F800044[9] = 4;
-  D_1F800044[1] = 1;
+  scratchpadWorkPointer[9] = 4;
+  scratchpadWorkPointer[1] = 1;
 }

@@ -13,5 +13,5 @@ void incrementSharedCounterStep(void) {
 
     *counter = *counter + 1;
     func_8014D8D4(1);
-    D_1F800044[3] = 1;
+    scratchpadWorkPointer[3] = 1;
 }

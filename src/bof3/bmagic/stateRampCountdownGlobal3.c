@@ -17,7 +17,7 @@
  * reaches the same helper. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF498
  * @behavior Per-frame handler of the work object published at the scratchpad
@@ -60,6 +60,6 @@ void stateRampCountdownGlobal(void) {
 
         record = D_801EB4E0;
         record[0x0B] -= 1;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

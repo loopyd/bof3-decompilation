@@ -35,7 +35,7 @@ segments:
     - '@behavior: Dispatches one frame of the overlay work handler: reads the scratchpad work pointer cell 0x1F800044, copies the six code pointers at 0x801EEC04 into its own 0x30-byte frame, indexes that copy with work byte 1 and invokes the selected entry with no arguments, returning whatever it leaves in the return register.'
   - - 148
     - asm
-    - statePoolPointerHalfwords
+    - seedPoolAndCopy
   - - 616
     - asm
     - checkQueueCountAdvance
@@ -92,13 +92,7 @@ segments:
     - stateRandomNearRelease
   - - 2996
     - asm
-    - func_801EF7B4
-  - - 3060
-    - textbin
-    - T_801EF7F4
-  - - 3124
-    - asm
-    - func_801EF834
+    - dispatchStepGatedCalls
   - - 3140
     - c
     - stateSeedChannelMotion
@@ -155,7 +149,7 @@ segments:
     - drawProjectedTexturedQuad
   - - 6252
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
   - - 6308
     - textbin
     - workMotionPairTable

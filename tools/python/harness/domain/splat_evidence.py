@@ -65,8 +65,8 @@ def listing_path(root: Path, target: str, name: str) -> Path | None:
 def _address_of_name(name: str) -> int | None:
     """Return the trailing ``_<HEX8>`` address anchor of a symbol name, if any.
 
-    Handles both ``func_801F7288`` and semantic spellings such as
-    ``armEffectBankAndAdvanceStateScenarioScena1100_801F72C4``, so a renamed
+    Handles both ``func_ADDRESS`` and semantic spellings such as
+    ``armEffectBankAndAdvanceStateScenarioScena1100_ADDRESS``, so a renamed
     boundary can still fall back to a listing left under its address spelling.
     """
 

@@ -11,27 +11,11 @@ from typing import Any
 
 from harness.common.paths import format_relative_path
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
+from harness.domain.includes import local_include_files
 from harness.domain.functions import parse_function_records
 from harness.domain.tags import count_function_metadata
 from harness.io import file_sha256
 from harness.macros.facts import parse_macro_definitions, parse_macro_uses
-
-SHARED_MACRO_HEADERS = (
-    Path("include/base/compiler.h"),
-    Path("include/bof3/asm.h"),
-    Path("include/bof3/emi/dispatchers.h"),
-    Path("include/bof3/plchar/work_byte_b_step.h"),
-    Path("include/bof3/plchar/countdown_projected_cell_claim.h"),
-    Path("include/bof3/plchar/nearest_route_rearm.h"),
-    Path("include/bof3/symbols.h"),
-    Path("include/game/counter_step.h"),
-    Path("include/game/workarea.h"),
-    Path("include/world/work_state.h"),
-    Path("include/world/gate_status.h"),
-    Path("include/world/countdown.h"),
-    Path("include/include_asm.h"),
-    Path("include/ui/panel_task_templates.h"),
-)
 
 
 @dataclass(frozen=True)
@@ -51,10 +35,10 @@ def macro_inputs(
     *,
     source_paths: tuple[Path, ...] | None = None,
     header_paths: tuple[Path, ...] | None = None,
-    shared_header_paths: tuple[Path, ...] | None = None,
+    read_source=None,
     validate_paths: bool = True,
 ) -> list[MacroInput]:
-    """Return target claims plus the bounded shared macro owner set."""
+    """Follow local includes from this target’s claimed sources and headers."""
 
     headers = (
         manifest_header_paths(root, manifest) if header_paths is None else header_paths
@@ -76,17 +60,17 @@ def macro_inputs(
                     and format_relative_path(root, path) == manifest.psyq_source,
                 )
             )
-    shared_headers = (
-        tuple(
-            root / relative
-            for relative in SHARED_MACRO_HEADERS
-            if (root / relative).is_file()
-        )
-        if shared_header_paths is None
-        else shared_header_paths
+    shared_headers = local_include_files(
+        root,
+        [row.path for row in rows if row.path.suffix in {".c", ".h", ".inc"}],
+        include_angle=True,
+        read_source=read_source,
+        strict=True,
     )
     rows.extend(
-        MacroInput(path, "__shared__", "sanctioned_helper") for path in shared_headers
+        MacroInput(path, "__shared__", "sanctioned_helper")
+        for path in shared_headers
+        if path.suffix in {".inc", ".h"}
     )
     unique = {
         (row.owner, row.path): row
@@ -172,7 +156,7 @@ def _insert_definition(
         restrictions.append("generator_owned")
     candidate_status = "noncandidate" if generated else "existing"
     connection.execute(
-        "INSERT INTO macro_definitions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT OR IGNORE INTO macro_definitions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             definition_id,
             row.owner,
@@ -237,13 +221,15 @@ def insert_macro_registry(
         else files.text(row.path, errors="replace")
         for row in inputs
     }
+    functions_by_source = {}
+    for source, address, identity in connection.execute(
+        "SELECT source, address, id FROM functions WHERE target_id = ? AND source IS NOT NULL",
+        (target,),
+    ):
+        functions_by_source.setdefault(root / source, []).append((identity, address))
+    metadata = {}
     definitions: dict[str, list[str]] = {}
     definition_names: set[str] = set()
-    for definition_id, name in connection.execute(
-        "SELECT id, name FROM macro_definitions WHERE owner_target = '__shared__'"
-    ):
-        definitions.setdefault(name, []).append(definition_id)
-        definition_names.add(name)
     for row in inputs:
         source_path = format_relative_path(root, row.path)
         connection.execute(
@@ -252,21 +238,13 @@ def insert_macro_registry(
         )
         text = texts[row.path]
         for definition in parse_macro_definitions(text, source=row.path):
-            definition_id = _definition_id(
-                row.owner,
-                format_relative_path(root, row.path),
-                definition.source_line,
-                definition.name,
+            definition_id = _insert_definition(
+                connection, root, row, definition, digest_file=digest_file
             )
-            if (
-                connection.execute(
-                    "SELECT 1 FROM macro_definitions WHERE id = ?", (definition_id,)
-                ).fetchone()
-                is None
-            ):
-                _insert_definition(
-                    connection, root, row, definition, digest_file=digest_file
-                )
+            metadata[definition_id] = (
+                row.generated_psyq or definition.generated,
+                definition.restrictions,
+            )
             if definition.classification == "body_emitting_template":
                 _insert_template(
                     connection,
@@ -282,10 +260,7 @@ def insert_macro_registry(
     for row in inputs:
         text = texts[row.path]
         source_path = format_relative_path(root, row.path)
-        functions = connection.execute(
-            "SELECT id, address FROM functions WHERE target_id = ? AND source IN (?, ?)",
-            (target, source_path, row.path.as_posix()),
-        ).fetchall()
+        functions = functions_by_source.get(row.path, ())
         is_source = (
             row.owner == target
             and row.provenance == "source_claim"
@@ -297,18 +272,11 @@ def insert_macro_registry(
             else ()
         )
         functions_by_address = {function[1]: function[0] for function in functions}
-        function_id = (
-            functions[0][0]
-            if len(functions) == 1
-            and row.owner == target
-            and row.provenance == "source_claim"
-            and not row.generated_psyq
-            else None
-        )
-        lines = text.splitlines(keepends=True)
+        function_id = functions[0][0] if is_source and len(functions) == 1 else None
         line_offsets = [0]
-        for line in lines:
-            line_offsets.append(line_offsets[-1] + len(line))
+        if records:
+            for line in text.splitlines(keepends=True):
+                line_offsets.append(line_offsets[-1] + len(line))
         for use in parse_macro_uses(text, definition_names):
             use_function = function_id
             if records:
@@ -330,13 +298,9 @@ def insert_macro_registry(
                     else None
                 )
             for definition_id in definitions[use.name]:
-                definition = connection.execute(
-                    "SELECT generated, candidate_status, restrictions "
-                    "FROM macro_definitions WHERE id = ?",
-                    (definition_id,),
-                ).fetchone()
-                generated = row.generated_psyq or use.generated or bool(definition[0])
-                restrictions = json.loads(definition[2])
+                owned, constraints = metadata[definition_id]
+                generated = row.generated_psyq or use.generated or owned
+                restrictions = list(constraints)
                 if generated and "generator_owned" not in restrictions:
                     restrictions.append("generator_owned")
                 connection.execute(
@@ -353,14 +317,13 @@ def insert_macro_registry(
                         use.context,
                         use_function,
                         int(generated),
-                        "noncandidate" if generated else definition[1],
+                        "noncandidate" if generated else "existing",
                         json.dumps(restrictions),
                     ),
                 )
 
 
 __all__ = [
-    "SHARED_MACRO_HEADERS",
     "insert_macro_registry",
     "macro_input_digest",
     "macro_input_rows",

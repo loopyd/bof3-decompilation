@@ -17,12 +17,12 @@
 void renderSlotMessagePanel(void) {
   u8 count;
 
-  count = countMessageTokens(D_801EB4F4[((u8*)panelTaskRoot)[0xA]].unk_00);
+  count = countMessageTokens(slotMessages[((u8*)battlePanelRoot)[0xA]].unk_00);
 
-  renderBattlePanelMessage(*(s16*)&((u8*)panelTaskRoot)[4] - 0x10,
-                              *(s16*)&((u8*)panelTaskRoot)[6]);
-  func_8014F800((s16)(*(u16*)&((u8*)panelTaskRoot)[4] - count * 4 + 0x26),
-                (s16)(*(u16*)&((u8*)panelTaskRoot)[6] + 3),
-                D_801EB4F4[((u8*)panelTaskRoot)[0xA]].unk_06, 0x12,
-                (u32)D_801EB4F4[((u8*)panelTaskRoot)[0xA]].unk_00);
+  renderBattlePanelMessage(*(s16*)&((u8*)battlePanelRoot)[4] - 0x10,
+                              *(s16*)&((u8*)battlePanelRoot)[6]);
+  func_8014F800((s16)(*(u16*)&((u8*)battlePanelRoot)[4] - count * 4 + 0x26),
+                (s16)(*(u16*)&((u8*)battlePanelRoot)[6] + 3),
+                slotMessages[((u8*)battlePanelRoot)[0xA]].unk_06, 0x12,
+                (u32)slotMessages[((u8*)battlePanelRoot)[0xA]].unk_00);
 }

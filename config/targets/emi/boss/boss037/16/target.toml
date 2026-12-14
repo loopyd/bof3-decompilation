@@ -12,6 +12,7 @@ sources = [
     "src/bof3/boss/publishStepSetup.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss037_16_symbols.c",
     "src/bof3/boss/dispatchIndexedHandler.c",
     "src/bof3/boss/noopStub26.c",
     "src/bof3/boss/noopHandler410.c",

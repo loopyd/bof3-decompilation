@@ -13,7 +13,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * Splat binds the address through this target generated
  * undefined_funcs_auto.txt row. Nothing in this payload establishes a narrower
  * role, so the name stays address-anchored. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Shared main-executable helper at 0x800AFD9C, outside this overlay image. The
  * bmagic step body at 0x801EEF2C calls it with no argument beside the shared
@@ -29,7 +29,7 @@ extern void func_800AFD9C(void); /* @source 0x800AFD9C */
  *           08103_801EF014 indexes with work-object byte 0x1, so no jal in this
  *           payload names it. It reads the shared battle global halfword at
  *           0x801462E8 once and tests bit 0x0004: when the bit is set it calls
- *           the shared helper clearQueuedSlotBytes with no arguments, and when it is
+ *           the shared helper clearQueuedSlotState with no arguments, and when it is
  *           clear it calls the shared main-executable helper func_800AFD9C
  *           with no arguments. Either way it then returns. The 0x18-byte frame
  *           keeps $ra at 0x10 across the one call, the halfword load stays
@@ -42,7 +42,7 @@ extern void func_800AFD9C(void); /* @source 0x800AFD9C */
 void callHelperMainExecutable(
     void) {
     if (D_801462E8 & 4) {
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     } else {
         func_800AFD9C();
     }

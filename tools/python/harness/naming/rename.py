@@ -9,19 +9,24 @@ claim, then proves each renamed function against its original bytes.
 
 from __future__ import annotations
 
+import hashlib
 import re
+from collections import Counter
 from dataclasses import dataclass, field, replace
+from functools import cache
 from pathlib import Path
 
 import yaml
 
-from harness.build.compilation import compile_objects_parallel
 from harness.build.compiler import CONFIGURATION_PATH, sanitize_identifier
 from harness.common.git import read_git
+from harness.common.inputs import InputBatch
 from harness.common.lease import acquire_writer
-from harness.common.lexicon import mask_c_text
+from harness.common.lexicon import c_identifiers, mask_c_text
+from harness.common.paths import format_relative_path
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
-from harness.decomp.consumers import identifier_consumers
+from harness.familiars.consumers import identifier_consumers
+from harness.familiars.propagation import caller_spellings, foreign_supplier_errors
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
@@ -36,27 +41,52 @@ from harness.domain.symbols import (
     map_path,
     shared_map_path,
 )
+from harness.macros.definitions import definition_candidate, expanded_definitions
 from harness.match._asm_resolve import extract_original_bytes
 from harness.match.asm_diff import match_target_source
 
 from .schema import name_report, token_index
+from .combined import (
+    CombinedEdit,
+    Replacement,
+    compose_edits,
+    load_planned_manifests,
+    publish_combined,
+)
+from .evidence import preview_identity
+from .foreign import (
+    foreign_census_requirements,
+    prepare_foreign_edit,
+    unused_header_declarations,
+    verify_census_current,
+    verify_combined_edit,
+)
+from .comparison import absolute_weak_export
+from .preservation import (
+    preprocess_prospective_sources,
+    scan_rename_transaction,
+)
 
 CONFIG = Path("config") / "targets"
-_IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 
 # One rename may touch many targets when the spelling is a shared address, so this
 # bound is a default a caller can widen rather than a hard ceiling.
 MAX_FOREIGN_FILES = 60
 MAX_FOREIGN_TARGETS = 12
+_FOREIGN_WRITE_UNAVAILABLE = (
+    "foreign rename requires occurrence binding and isolated PRE/planned POST proof"
+)
 
 
-# One identifier census per repository keeps a wave from rescanning every claimed
-# source for each rename. A rename only rewrites the owning target, and a foreign
-# reference refuses the rename, so another target's spelling cannot change under
-# the census while this process runs.
-_CENSUS: dict[Path, tuple[dict[str, list[tuple[str, str]]], dict[str, set[str]]]] = {}
-_NAMES: dict[Path, dict[str, list[tuple[str, int, frozenset[Path]]]]] = {}
-_MEASURED: dict[tuple[str, int, int], dict] = {}
+@dataclass
+class _RenameIndex:
+    mentions: dict[str, list[tuple[str, str]]]
+    owned: dict[str, set[str]]
+    names: dict[str, list[tuple[str, int, frozenset[Path]]]]
+
+
+_CENSUS: dict[Path, _RenameIndex] = {}
+_MEASURED: dict[tuple[str, int, str, int, int], dict] = {}
 
 
 def _boundary(name: str) -> re.Pattern[str]:
@@ -90,6 +120,7 @@ class RenamePlan:
     renames: list[tuple[Path, Path]] = field(default_factory=list)
     owned_aliases: dict[str, list[Path]] = field(default_factory=dict)
     alias_consumers: list[str] = field(default_factory=list)
+    weak_origin: str | None = None
     refusals: list[dict] = field(default_factory=list)
     # Targets that will carry this same spelling. A name shared by a group is
     # legal only when every member's reviewed bytes are identical.
@@ -103,10 +134,14 @@ class RenamePlan:
     # Owner -> sources outside this target that spell the old name. A rename writes
     # them too, so one spelling holds across every unit that calls it.
     foreign: dict[str, list[str]] = field(default_factory=dict)
+    caller_spellings: dict[str, str] = field(default_factory=dict)
     refused_foreign: dict[str, dict] = field(default_factory=dict)
     # Owner -> address that owner spells but does not map. The link resolves the
     # spelling in that owner's own map, so the transaction adds the row.
     inserts: dict[str, int] = field(default_factory=dict)
+    guarded_evidence: str | None = None
+    guarded_pre: dict[Path, bytes | None] | None = field(default=None, repr=False)
+    guarded_post: dict[Path, bytes | None] | None = field(default=None, repr=False)
 
     @property
     def passed(self) -> bool:
@@ -122,13 +157,17 @@ def _resolve(
     old: str,
     new: str,
     *,
+    manifests=None,
     group: frozenset[str] = frozenset(),
+    independent_objects: bool = False,
     allow_noop: bool = False,
+    allocate: bool = True,
     max_files: int | None = None,
     max_targets: int | None = None,
 ) -> RenamePlan:
     target = normalize_target_id(target).value
-    manifests = load_target_manifests(root)
+    if manifests is None:
+        manifests = load_target_manifests(root)
     if target not in manifests:
         plan = RenamePlan(root, target, old, new)
         plan.refuse("target", f"unknown target: {target}")
@@ -146,12 +185,8 @@ def _resolve(
         max_targets=MAX_FOREIGN_TARGETS if max_targets is None else max_targets,
     )
 
-    if old == new:
-        if not allow_noop:
-            plan.refuse("no-op", "the old and new spellings are equal")
-            return plan
-        # A group anchor already carries the spelling; it owes no write, but its
-        # bytes still take part in the equality check.
+    if old == new and not allow_noop:
+        plan.refuse("no-op", "the old and new spellings are equal")
         return plan
     symbols = load_map(map_path(root, target))
     row = next((symbol for symbol in symbols if symbol.name == old), None)
@@ -159,6 +194,9 @@ def _resolve(
         plan.refuse("symbol", f"{old} is not a row in {map_path(root, target)}")
         return plan
     plan.address = row.address
+    if old == new:
+        # Anchors bind an actual target row but are not an edit.
+        return plan
     report = name_report(new, target=target, tokens_by_target=token_index(manifests))
     raw_recovery = (
         not report.passed
@@ -181,20 +219,20 @@ def _resolve(
 
     plan.source = _owned_source(root, manifest, old, row.address)
     if plan.source is not None:
+        source_name = plan.source.relative_to(root).as_posix()
         for owner, other in sorted(manifests.items()):
             if owner == target:
                 continue
-            if plan.source in manifest_source_paths(root, other):
+            if source_name in other.sources or source_name in other.support_sources:
                 plan.refuse(
                     "shared-unit",
                     f"{plan.source.relative_to(root).as_posix()} is also claimed by {owner}",
                 )
                 break
     _collect_paths(plan, root, manifest)
-    _check_consumers(plan, root, target, old)
-    _record_cross_target_name(plan, root, target)
-    if plan.passed:
-        _retarget_twin(plan, root)
+    _check_consumers(plan, root, target, old, independent_objects)
+    if allocate:
+        _allocate_filenames([plan], root)
     return plan
 
 
@@ -296,11 +334,6 @@ def _owned_source(
         matches.append(path)
     if len(matches) == 1:
         return matches[0]
-    macro_definition = re.compile(
-        r"\bEMI_DEFINE_DISPATCHER\s*\(\s*[A-Za-z_][A-Za-z0-9_]*\s*,\s*"
-        + re.escape(name)
-        + r"\s*,"
-    )
     definitions = []
     for path in live:
         source = path.read_text(encoding="utf-8")
@@ -308,9 +341,51 @@ def _owned_source(
         if address is not None and address not in addresses:
             continue
         text = mask_c_text(source)
-        if _definition(name).search(text) or macro_definition.search(text):
+        if _definition(name).search(text):
             definitions.append(path)
+        elif (
+            address is not None
+            and name in text
+            and definition_candidate(source, name, address)
+        ):
+            from harness.build.expansion import preprocess_source, source_lines
+
+            located = source_lines(root, path, preprocess_source(root, path))
+            if any(
+                row.name == name and row.address == address
+                for row in expanded_definitions(source, located)
+            ):
+                definitions.append(path)
     return definitions[0] if len(definitions) == 1 else None
+
+
+def _owns_unit_name(plan: RenamePlan, root: Path, manifest) -> bool:
+    from harness.domain.functions import parse_function_records
+
+    source = plan.source
+    if source is None:
+        return False
+    if _carries_spelling(source.stem, plan.old):
+        return True
+    # A longer descriptive stem needs an explicit layout path and a single
+    # matching definition. A common prefix alone cannot establish ownership.
+    if plan.address is None or not source.stem.startswith(plan.old):
+        return False
+    path = source.relative_to(root).as_posix()
+    if path not in manifest.sources + manifest.support_sources:
+        return False
+    entry = parse_splat_layout(
+        root / manifest.splat, manifest.load_address
+    ).find_boundary_at(plan.address)
+    if not entry or entry.kind != "c" or entry.name != plan.old or entry.source != path:
+        return False
+    records = parse_function_records(
+        source.read_text(encoding="utf-8"), validate_progress=False
+    )
+    return len(records) == 1 and (records[0].address, records[0].spelling) == (
+        plan.address,
+        plan.old,
+    )
 
 
 def _collect_files(plan: RenamePlan, root: Path, manifest) -> None:
@@ -324,7 +399,7 @@ def _collect_files(plan: RenamePlan, root: Path, manifest) -> None:
     )
 
     grouped = False
-    if plan.source is not None and _carries_spelling(plan.source.stem, plan.old):
+    if plan.source is not None and _owns_unit_name(plan, root, manifest):
         text = plan.source.read_text(encoding="utf-8")
         # One metadata block can still carry several definitions: a dispatch
         # table unit names many handlers. Any such unit keeps its filename.
@@ -335,21 +410,17 @@ def _collect_files(plan: RenamePlan, root: Path, manifest) -> None:
         if not grouped:
             # A grouped unit keeps its filename: the name follows its first
             # function, and one rename must not churn the unit others use.
-            plan.renames.append((plan.source, plan.source.with_name(plan.new + ".c")))
-
-    boundary_base = _boundary(_stem_base(plan.old))
+            plan.renames.append(
+                (plan.source, plan.source.with_name(plan.new + plan.source.suffix))
+            )
 
     def mentions(path: Path) -> bool:
         if not path.is_file():
             return False
         text = path.read_text(encoding="utf-8")
-        return (
-            bool(boundary.search(text))
-            or bool(boundary_base.search(text))
-            or any(
-                before.relative_to(root).as_posix() in text
-                for before, _after in plan.renames
-            )
+        return bool(boundary.search(text)) or any(
+            before.relative_to(root).as_posix() in text
+            for before, _after in plan.renames
         )
 
     for path in owned + config:
@@ -386,7 +457,39 @@ def _collect_paths(plan: RenamePlan, root: Path, manifest) -> None:
     plan.owned_aliases.clear()
     plan.alias_consumers.clear()
     _collect_files(plan, root, manifest)
+    plan.weak_origin = None
     try:
+        if plan.source is None and plan.old == f"func_{plan.address:08X}":
+            boundary = parse_splat_layout(
+                root / manifest.splat, manifest.load_address
+            ).find_boundary_at(plan.address)
+            if boundary and boundary.kind == "asm" and boundary.source is None:
+                from harness.domain.symbols import parse_weak_symbol_bindings
+
+                candidates = []
+                for path in manifest.support_sources:
+                    if not path.endswith("_symbols.c") or path == manifest.psyq_source:
+                        continue
+                    content = (root / path).read_bytes()
+                    if (
+                        content == b'#include "bof3/symbols.h"\n'
+                        or parse_weak_symbol_bindings(content.decode("utf-8"))
+                    ):
+                        candidates.append(path)
+                if len(candidates) > 1 and plan.target.startswith("emi/"):
+                    # Some overlays also have a separate unit for raw data bindings.
+                    stem = plan.target.removeprefix("emi/").replace("/", "_")
+                    named = f"src/bof3/support/{stem}_symbols.c"
+                    if named in candidates:
+                        candidates = [named]
+                if len(candidates) != 1 or root / candidates[0] in plan.files:
+                    plan.refuse(
+                        "retained-origin",
+                        "retained assembly needs one distinct target-owned weak symbol file",
+                    )
+                else:
+                    plan.weak_origin = candidates[0]
+                    plan.files.append(root / plan.weak_origin)
         _collect_owned_raw_alias(plan, root, manifest)
         missing = previous_aliases - set(plan.owned_aliases)
         if missing:
@@ -496,7 +599,7 @@ def _carries_spelling(stem: str, old: str) -> bool:
     """True when a unit's file name carries the map spelling it renames.
 
     A unit may keep a discriminator (`_battle03`) or the machine tail it was harvested
-    with (`BmagicMagic00100_801EEF34`); both still name the same row.
+    with (`BmagicMagic00100_ADDRESS`); both still name the same row.
     """
     base = _stem_base(stem)
     target = _stem_base(old)
@@ -529,80 +632,51 @@ def _stem_name(stem: str) -> str:
 
 
 def _census(root: Path, manifests):
-    """Index which target files mention which map name, once per repository.
-
-    Returns ``(mentions, owned)``: the mention index, and each target's own map
-    names, so a duplicated spelling in another target stays a definition rather
-    than becoming a consumer.
-    """
+    """Index source mentions and cross-target names from the same map reads."""
     cached = _CENSUS.get(root)
     if cached is not None:
         return cached
-    names: set[str] = set()
+    names: dict[str, list[tuple[str, int, frozenset[Path]]]] = {}
     owned: dict[str, set[str]] = {}
     files: list[tuple[str, Path]] = []
     for owner, manifest in sorted(manifests.items()):
-        owned[owner] = {symbol.name for symbol in load_map(map_path(root, owner))}
-        names.update(owned[owner])
-        for source in manifest_source_paths(root, manifest) + manifest_header_paths(
-            root, manifest
-        ):
+        sources = manifest_source_paths(root, manifest)
+        directories = frozenset(path.parent for path in sources)
+        owned[owner] = set()
+        for symbol in load_map(map_path(root, owner)):
+            owned[owner].add(symbol.name)
+            names.setdefault(symbol.name.casefold(), []).append(
+                (owner, symbol.address, directories)
+            )
+        for source in sources + manifest_header_paths(root, manifest):
             if source.suffix in {".c", ".h"} and source.is_file():
                 files.append((owner, source))
+    spellings = set().union(*owned.values())
+    spellings.update(
+        f"func_{row.supplier_address:08X}"
+        for manifest in manifests.values()
+        for row in manifest.game_residency
+        if row.context == "all-loads"
+    )
     rows: dict[str, list[tuple[str, str]]] = {}
     for owner, source in files:
         try:
-            tokens = set(
-                _IDENTIFIER.findall(mask_c_text(source.read_text(encoding="utf-8")))
-            )
+            tokens = c_identifiers(source.read_text(encoding="utf-8"))
         except (OSError, UnicodeError):
             continue
-        for name in names & tokens:
-            rows.setdefault(name, []).append(
-                (owner, source.relative_to(root).as_posix())
-            )
-    cached = (rows, owned)
+        mentions = spellings & tokens
+        mentions.update(
+            t
+            for t in tokens
+            if t.startswith("func_") and re.fullmatch(r"func_[0-9A-F]{8}", t)
+        )
+        if mentions:
+            location = (owner, format_relative_path(root, source))
+            for name in mentions:
+                rows.setdefault(name, []).append(location)
+    cached = _RenameIndex(rows, owned, names)
     _CENSUS[root] = cached
     return cached
-
-
-def _name_index(root: Path, manifests):
-    """Index every map name with its owner, address and source directories.
-
-    The symbol matrix rejects one name for different reviewed bytes in the same
-    source parent, so a rename must see the other targets' spellings, not just its
-    own map.
-    """
-    cached = _NAMES.get(root)
-    if cached is not None:
-        return cached
-    rows: dict[str, list[tuple[str, int, frozenset[Path]]]] = {}
-    for owner, manifest in sorted(manifests.items()):
-        directories = frozenset(
-            path.parent for path in manifest_source_paths(root, manifest)
-        )
-        for symbol in load_map(map_path(root, owner)):
-            rows.setdefault(symbol.name.casefold(), []).append(
-                (owner, symbol.address, directories)
-            )
-    _NAMES[root] = rows
-    return rows
-
-
-def _remember(root: Path, plan: RenamePlan) -> None:
-    """Keep the name index true after this process has renamed a row."""
-    index = _NAMES.get(root)
-    if index is None or plan.address is None:
-        return
-    for name, rows in list(index.items()):
-        kept = [row for row in rows if row[0] != plan.target or row[1] != plan.address]
-        if kept:
-            index[name] = kept
-        else:
-            del index[name]
-    index.setdefault(plan.new.casefold(), []).append(
-        (plan.target, plan.address, _plan_dirs(root, plan))
-    )
 
 
 def _plan_dirs(root: Path, plan: RenamePlan) -> frozenset[Path]:
@@ -637,7 +711,9 @@ def _bytes_at(root: Path, manifests, target: str, address: int) -> bytes | None:
         return None
 
 
-def _record_cross_target_name(plan: RenamePlan, root: Path, target: str) -> None:
+def _record_cross_target_name(
+    plan: RenamePlan, root: Path, target: str, index: _RenameIndex
+) -> None:
     """Record a spelling another target of the same parent already carries.
 
     One source parent holds the same roles in each of its overlays, so a spelling may
@@ -648,9 +724,7 @@ def _record_cross_target_name(plan: RenamePlan, root: Path, target: str) -> None
     if plan.address is None:
         return
     ours = _plan_dirs(root, plan)
-    for owner, address, directories in _name_index(root, load_manifests_for(plan)).get(
-        plan.new.casefold(), ()
-    ):
+    for owner, address, directories in index.names.get(plan.new.casefold(), ()):
         if owner == target or address == plan.address or not (ours & directories):
             continue
         if owner in plan.group:
@@ -723,70 +797,199 @@ def load_manifests_for(plan: RenamePlan):
     return plan.manifests
 
 
-def _foreign_owner_error(plan: RenamePlan, owner: str) -> str | None:
-    """Require payload evidence before propagating a foreign spelling."""
-    if plan.address is None:
-        return "the renamed row has no address"
-    manifests = load_manifests_for(plan)
-    supplier = plan.manifest
-    if supplier is None:
-        return "the renamed row has no owning manifest"
-    reference = _reviewed_bytes(plan.root, plan)
-    if reference is None:
-        return "the renamed target supplies no finite original range"
-    foreign = RenamePlan(
-        plan.root,
-        owner,
-        plan.old,
-        plan.new,
-        address=plan.address,
-        manifest=manifests[owner],
-    )
-    body = _reviewed_bytes(plan.root, foreign)
-    if body is not None:
-        return (
-            None
-            if body == reference
-            else "the foreign reviewed carve differs at this address"
-        )
-    if supplier.kind != "executable":
-        return "overlay residency is unproven outside the foreign payload"
-    # An executable address is safe only when no other payload can supply it.
-    for target, manifest in sorted(manifests.items()):
-        if target == plan.target:
-            continue
-        binary = plan.root / manifest.binary
-        try:
-            contains = (
-                manifest.load_address
-                <= plan.address
-                < manifest.load_address + binary.stat().st_size
+def _local_same_spelling(
+    root: Path, plan: RenamePlan, owner: str, supplier_layout
+) -> bool:
+    """Preview independent definitions. Apply also requires a guarded proof."""
+    manifest = load_manifests_for(plan)[owner]
+    if plan.source is None:
+        from harness.match.storage import independent_data_address, is_external_field
+
+        if (
+            owner in plan.group
+            and is_external_field(
+                plan.manifest, plan.address, lambda path: (root / path).read_bytes()
             )
-        except OSError:
-            return f"cannot exclude address ownership by {target}: missing payload"
-        if contains:
-            if target == owner:
-                return "the foreign payload covers but does not carve this address"
-            return f"another payload can supply this address: {target}"
-    return None
+            and is_external_field(
+                manifest, plan.address, lambda path: (root / path).read_bytes()
+            )
+        ):
+            return any(
+                row.name == plan.old
+                and row.address == plan.address
+                and not row.is_alias
+                for row in load_map(map_path(root, owner))
+            )
+
+        supplier = supplier_layout().find_containing_boundary(plan.address)
+        if supplier is not None and not supplier.is_function:
+            if owner not in plan.group and plan.old == f"D_{plan.address:08X}":
+                from harness.match.members import independent_overlay_import
+
+                if independent_overlay_import(
+                    root,
+                    plan.manifest,
+                    manifest,
+                    plan.address,
+                    plan.old,
+                    lambda name: (root / name).read_bytes(),
+                ):
+                    return True
+            if owner in plan.group and supplier.kind in {"bin", "rodata"}:
+                from harness.match.members import distinct_image_data
+
+                if distinct_image_data(
+                    root,
+                    plan.manifest,
+                    manifest,
+                    plan.address,
+                    plan.old,
+                    lambda name: (root / name).read_bytes(),
+                ):
+                    return True
+            if owner in plan.group and supplier.kind == "textbin":
+                from harness.match.storage import local_dispatch_signature
+
+                def signature(member):
+                    return local_dispatch_signature(
+                        root,
+                        member,
+                        plan.address,
+                        plan.old,
+                        lambda name: (root / name).read_bytes(),
+                    )
+
+                local = signature(plan.manifest)
+                if local and local == signature(manifest):
+                    return True
+            return (
+                independent_data_address(
+                    root,
+                    manifest,
+                    plan.old,
+                    plan.address,
+                    lambda name: (root / name).read_bytes(),
+                )
+                is not None
+            )
+    row = next(
+        (
+            item
+            for item in load_map(map_path(root, owner))
+            if item.name == plan.old and not item.is_alias
+        ),
+        None,
+    )
+    if row is None:
+        return False
+    boundary = parse_splat_layout(
+        root / manifest.splat, manifest.load_address
+    ).find_boundary_at(row.address)
+    if (
+        boundary is None
+        or boundary.virtual_end is None
+        or boundary.name != row.canonical_name
+        or not boundary.is_function
+    ):
+        return False
+    from harness.domain.registry import payload_end_for
+
+    return (
+        manifest.load_address
+        <= boundary.virtual_start
+        < boundary.virtual_end
+        <= payload_end_for(root, manifest)
+    )
 
 
-def _check_consumers(plan: RenamePlan, root: Path, target: str, old: str) -> None:
+def _check_consumers(
+    plan: RenamePlan, root: Path, target: str, old: str, independent_objects: bool
+) -> None:
     try:
-        mentions, owned = _census(root, plan.manifests or load_target_manifests(root))
+        manifests = load_manifests_for(plan)
+        index = _census(root, manifests)
+        coordinated = independent_objects or bool(plan.group and plan.source)
+
+        @cache
+        def supplier_layout():
+            return parse_splat_layout(
+                root / plan.manifest.splat, plan.manifest.load_address
+            )
+
+        @cache
+        def local_owner(owner):
+            return _local_same_spelling(root, plan, owner, supplier_layout)
+
+        from harness.domain.psx import scratchpad_word
+        from harness.match.members import resident_scalar
+
+        raw_data = plan.source is None and old == f"D_{plan.address:08X}"
         findings = [
             (owner, source)
-            for owner, source in mentions.get(old, ())
-            if owner != target and old not in owned.get(owner, ())
+            for owner, source in index.mentions.get(old, ())
+            if owner != target
+            and not (
+                raw_data
+                and (
+                    scratchpad_word(plan.address)
+                    or resident_scalar(
+                        plan.manifest,
+                        plan.address,
+                        lambda path: (root / path).read_bytes(),
+                    )
+                )
+            )
+            and not (coordinated and owner in plan.group)
+            and (
+                (old not in index.owned.get(owner, ()) and not raw_data)
+                or not local_owner(owner)
+            )
         ]
+        plan.caller_spellings = {owner: old for owner, _ in findings}
+        if plan.source is not None:
+            for owner, spelling in caller_spellings(
+                root, manifests, target, plan.address
+            ):
+                if (
+                    spelling == old
+                    or coordinated
+                    and owner in plan.group
+                    and any(
+                        r.name == spelling
+                        and r.address == plan.address
+                        and not r.is_alias
+                        for r in load_map(map_path(root, owner))
+                    )
+                ):
+                    continue
+                refs = [
+                    pair
+                    for pair in index.mentions.get(spelling, ())
+                    if pair[0] == owner
+                ]
+                if not refs or owner in plan.caller_spellings:
+                    raise ValueError(f"missing or mixed caller spelling in {owner}")
+                plan.caller_spellings[owner] = spelling
+                findings.extend(refs)
     except (OSError, ValueError, RuntimeError) as error:
         plan.refuse("consumers", f"consumer scan failed: {error}")
         return
+    _record_cross_target_name(plan, root, target, index)
     for owner, source in findings:
         plan.foreign.setdefault(owner, []).append(source)
-    if plan.address is not None:
-        for owner in list(plan.foreign):
-            error = _foreign_owner_error(plan, owner)
+    if plan.address is not None and plan.foreign:
+        try:
+            errors = foreign_supplier_errors(
+                root,
+                manifests,
+                target,
+                plan.address,
+                plan.foreign,
+                plan.caller_spellings,
+            )
+        except (OSError, ValueError, RuntimeError, yaml.YAMLError) as failure:
+            errors = dict.fromkeys(plan.foreign, str(failure))
+        for owner, error in errors.items():
             if error is not None:
                 plan.refuse("foreign-ownership", f"{owner}: {error}")
                 plan.refused_foreign[owner] = {
@@ -796,7 +999,8 @@ def _check_consumers(plan: RenamePlan, root: Path, target: str, old: str) -> Non
                 continue
             rows = load_map(map_path(root, owner))
             if owner not in plan.group and any(
-                symbol.address == plan.address and symbol.name != plan.new
+                symbol.address == plan.address
+                and symbol.name not in (plan.new, plan.caller_spellings[owner])
                 for symbol in rows
             ):
                 reason = "maps the address under another spelling"
@@ -843,7 +1047,10 @@ def _check_consumers(plan: RenamePlan, root: Path, target: str, old: str) -> Non
                     "reason": reason,
                 }
                 continue
-            if not any(symbol.address == plan.address for symbol in rows):
+            if not any(
+                symbol.address == plan.address and symbol.name == plan.new
+                for symbol in rows
+            ):
                 plan.inserts[owner] = plan.address
     files = sum(len(paths) for paths in plan.foreign.values())
     if files > plan.max_files or len(plan.foreign) > plan.max_targets:
@@ -869,71 +1076,7 @@ def plan_report(
     plan = _resolve(
         root, target, old, new, max_files=max_files, max_targets=max_targets
     )
-    return _payload(root, plan, applied=False, proof=(), attempted=False)
-
-
-def _foreign_proof(plan: RenamePlan) -> str | None:
-    """Prove the targets whose units the rename rewrote still build and link.
-
-    Compiling is not enough: a payload resolves a foreign symbol through a generated
-    stub, which only follows the new spelling after a rebuild. Each foreign target is
-    therefore re-checked, and any link finding fails the transaction.
-    """
-    from harness.build.compilation import compile_object
-    from harness.io import repo_layout
-    from harness.match._asm_resolve import object_path_for_source
-
-    layout = repo_layout(plan.root)
-    for _owner, paths in sorted(plan.foreign.items()):
-        for relative in paths:
-            path = plan.root / relative
-            if not path.is_file() or path.suffix != ".c":
-                continue
-            try:
-                output = object_path_for_source(layout, path)
-            except (OSError, ValueError):
-                continue
-            try:
-                result = compile_object(plan.root, path, output)
-            except ValueError:
-                # A grouped unit cannot be compiled on its own; its target check below
-                # covers it, and the caller that owns the row keeps its own proof.
-                continue
-            except (OSError, RuntimeError) as error:
-                return f"{relative}: {str(error)[:160]}"
-            if result.returncode != 0:
-                detail = (result.stderr or result.stdout or "").strip().splitlines()
-                return f"{relative}: {detail[-1][:160] if detail else 'build failed'}"
-    from harness.build.inventory import refresh
-    from harness.domain.manifests import load_target_manifests
-
-    from .inspection import check_report
-
-    # The write changed maps, so the proof must read the generation that describes
-    # the tree as it is now, not the one the plan was resolved against.
-    generation = load_target_manifests(plan.root)
-    plan.manifests = generation
-    plan.manifest = generation.get(plan.target) or plan.manifest
-    for owner in sorted(plan.foreign):
-        report = check_report(plan.root, owner, (), manifests=generation)
-        broken = [row for row in report["findings"] if row["code"] == "native"]
-        if not broken:
-            continue
-        # Only a target that actually fails earns a rebuild: relinking a payload costs
-        # far more than the check, and most foreign targets link unchanged.
-        try:
-            rebuilt = refresh(plan.root, owner)
-        except (OSError, RuntimeError, ValueError) as error:
-            return f"{owner} could not be rebuilt: {str(error)[:160]}"
-        if rebuilt["link"] not in (None, 0):
-            return f"{owner} does not link after a rebuild"
-        generation = load_target_manifests(plan.root)
-        plan.manifests = generation
-        report = check_report(plan.root, owner, (), manifests=generation)
-        broken = [row for row in report["findings"] if row["code"] == "native"]
-        if broken:
-            return f"{owner} no longer links: {broken[0]['message'][:120]}"
-    return None
+    return _payload(root, plan, attempted=False)
 
 
 def apply_report(
@@ -944,6 +1087,7 @@ def apply_report(
     *,
     max_files: int | None = None,
     max_targets: int | None = None,
+    reviewed: dict | None = None,
 ) -> dict:
     """Apply the rename and prove its measurement did not change."""
     root = root.resolve()
@@ -951,59 +1095,63 @@ def apply_report(
         root, target, old, new, max_files=max_files, max_targets=max_targets
     )
     if not plan.passed:
-        return _payload(root, plan, applied=False, proof=(), attempted=True)
-    journal = _Journal(root)
-    try:
-        with acquire_writer(root):
-            try:
-                before = _measure(plan, plan.source)
-                try:
-                    _write(plan, old, new, journal)
-                except (RuntimeError, ValueError, OSError) as error:
-                    raise RuntimeError(f"write refused: {error}") from error
-                broken = _foreign_proof(plan)
-                if broken:
-                    raise RuntimeError(f"foreign build failed: {broken}")
-                # The manifest lists claimed unit paths, so the generation that
-                # describes the renamed tree is the one the proof must read.
-                plan.manifests = load_target_manifests(root)
-                plan.manifest = plan.manifests.get(plan.target) or plan.manifest
-                after = _measure(plan, _source_after(plan))
-                if before != after:
-                    raise RuntimeError(
-                        "proof: the renamed source no longer measures the same"
-                    )
-            except (RuntimeError, ValueError, OSError) as error:
-                journal.rollback()
-                plan.refuse("measure", str(error).strip()[:200])
-                return _payload(root, plan, applied=False, proof=(), attempted=True)
-    except RuntimeError as error:
-        plan.refuse("lease", str(error))
-        return _payload(root, plan, applied=False, proof=(), attempted=True)
-    _remember(root, plan)
-    return _payload(root, plan, applied=True, proof=(before, after), attempted=True)
+        return _payload(root, plan, attempted=True)
+    if plan.foreign or _reviewed_foreign(reviewed):
+
+        def resolve():
+            return [
+                _resolve(
+                    root, target, old, new, max_files=max_files, max_targets=max_targets
+                )
+            ]
+
+        records, transaction = _apply_foreign_transaction(
+            root, resolve, reviewed, action="rename"
+        )
+        return {
+            **records[0],
+            **({"foreign_transaction": transaction} if transaction else {}),
+        }
+    records, preservation = _apply_local_transaction(
+        root,
+        lambda: [
+            _resolve(
+                root, target, old, new, max_files=max_files, max_targets=max_targets
+            )
+        ],
+        reviewed,
+        action="rename",
+    )
+    return {**records[0], **preservation}
 
 
 def _batch_rows(
     rows: list[dict],
-) -> tuple[list[tuple[str, str, str]], list[dict], list[dict]]:
+) -> tuple[list[tuple[str, str, str, bool]], list[dict], list[dict]]:
     """Split batch rows into single renames and group renames, validating shape.
 
     Two rows of one target may not carry one new spelling: the second write would
     duplicate the map entry, so it is dropped and reported.
     """
-    singles: list[tuple[str, str, str]] = []
+    singles: list[tuple[str, str, str, bool]] = []
     groups: list[dict] = []
     dropped: list[dict] = []
     taken: set[tuple[str, str]] = set()
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
             raise ValueError(f"row {index}: expected an object")
+        anchor = "anchor" in row
+        if anchor:
+            if set(row) != {"target", "anchor"} or not isinstance(row["anchor"], str):
+                raise ValueError(
+                    f"row {index}: a read-only anchor needs only target and anchor"
+                )
+            row = {"target": row["target"], "old": row["anchor"], "new": row["anchor"]}
         new = row.get("new")
         members = row.get("members")
-        if members:
-            if not isinstance(members, list) or not members:
-                raise ValueError(f"row {index}: members must be a nonempty list")
+        if "members" in row:
+            if not isinstance(members, list) or len(members) < 2:
+                raise ValueError(f"row {index}: group requires at least two members")
             pairs = []
             for member in members:
                 if (
@@ -1032,29 +1180,109 @@ def _batch_rows(
             )
             continue
         taken.add(key)
-        singles.append((str(row["target"]), str(row["old"]), str(new)))
+        singles.append((str(row["target"]), str(row["old"]), str(new), anchor))
     return singles, groups, dropped
 
 
+def _batch_plans(root, singles, groups):
+    """Resolve against one inventory and reserve each destination across the batch."""
+    manifests = load_target_manifests(root) if singles or groups else {}
+    # A raw address may name distinct storage in the executable and an overlay.
+    # Only mutual edits qualify. Preview and apply both verify the original images.
+    pairs = {}
+    for target, old, new, anchor in singles:
+        if not anchor and old != new and old.startswith("D_") and target in manifests:
+            pairs.setdefault(old, []).append((target, new))
+    from harness.match.members import distinct_image_data, distinct_overlay_objects
+
+    image_groups = {}
+    table_groups = {}
+    for old, entries in pairs.items():
+        if len(entries) < 2 or not re.fullmatch(r"D_[0-9A-F]{8}", old):
+            continue
+        owners = frozenset(target for target, _ in entries)
+        if len(owners) == len(entries) and distinct_overlay_objects(
+            root,
+            manifests,
+            owners,
+            int(old[2:], 16),
+            old,
+            lambda path: (root / path).read_bytes(),
+        ):
+            table_groups[old] = owners
+            continue
+        if len(entries) != 2:
+            continue
+        (left, a), (right, b) = entries
+        if a != b and distinct_image_data(
+            root,
+            manifests[left],
+            manifests[right],
+            int(old[2:], 16),
+            old,
+            lambda path: (root / path).read_bytes(),
+        ):
+            image_groups[old] = frozenset((left, right))
+    plans = [
+        _resolve(
+            root,
+            target,
+            old,
+            new,
+            manifests=manifests,
+            group=table_groups.get(old, image_groups.get(old, frozenset())),
+            independent_objects=target in table_groups.get(old, ()),
+            allow_noop=anchor,
+            allocate=False,
+        )
+        for target, old, new, anchor in singles
+    ]
+    for group in groups:
+        plans.extend(
+            _group_plans(
+                root,
+                group["new"],
+                group["members"],
+                manifests=manifests,
+                allocate=False,
+            )
+        )
+    _allocate_filenames(plans, root)
+    # Retained assembly can share a new weak origin only with its own group.
+    # Detect unrelated source edits before compiling the full consumer census.
+    origins = {}
+    writes = set()
+    for plan in plans:
+        if plan.passed and plan.old != plan.new:
+            paths = {item.relative_to(root).as_posix() for item in plan.files}
+            writes.update(paths)
+            if plan.weak_origin:
+                origins.setdefault((plan.target, plan.weak_origin), set()).update(paths)
+    for (target, origin), shared in origins.items():
+        member = manifests[target]
+        outside = (writes - shared).intersection(
+            member.sources + member.support_sources
+        )
+        if outside:
+            for plan in plans:
+                if (plan.target, plan.weak_origin) == (target, origin):
+                    plan.refuse(
+                        "guarded-local",
+                        f"retained assembly needs a separate batch from {min(outside)}",
+                    )
+    return plans
+
+
 def plan_batch(root: Path, rows: list[dict]) -> dict:
-    """Dry run for a batch: every single row and every group, nothing written."""
+    """Preview the same filename assignments used for guarded publication."""
     root = root.resolve()
     singles, groups, dropped = _batch_rows(rows)
     records = [
-        _payload(
-            root,
-            _resolve(root, target, old, new),
-            applied=False,
-            proof=(),
-            attempted=False,
-        )
-        for target, old, new in singles
+        _payload(root, plan, attempted=False)
+        for plan in _batch_plans(root, singles, groups)
     ]
-    for group in groups:
-        planned = plan_group(root, group["new"], group["members"])
-        records.extend(
-            {**member, "action": "rename-group"} for member in planned["members"]
-        )
+    for member in records[len(singles) :]:
+        member["action"] = "rename-group"
     return {
         "operation": "naming",
         "action": "batch",
@@ -1070,41 +1298,59 @@ def plan_batch(root: Path, rows: list[dict]) -> dict:
     }
 
 
-def apply_rows(root: Path, rows: list[dict], *, jobs: int = 4) -> dict:
+def apply_rows(
+    root: Path, rows: list[dict], *, jobs: int = 4, reviewed: dict | None = None
+) -> dict:
     """Apply a batch: single rows share one manifest and compile pass, groups stay atomic."""
     root = root.resolve()
     singles, groups, dropped = _batch_rows(rows)
-    records = apply_batch(root, singles, jobs=jobs) if singles else []
-    for group in groups:
-        applied = apply_group(root, group["new"], group["members"], jobs=jobs)
-        records.extend(
-            {**member, "action": "rename-group"} for member in applied["members"]
+
+    def resolve():
+        return _batch_plans(root, singles, groups)
+
+    batch_preview = plan_batch(root, rows)
+    if _reviewed_foreign(reviewed) or any(
+        record["foreign"] or record["refused_foreign"]
+        for record in batch_preview["records"]
+    ):
+        records, transaction = _apply_foreign_transaction(
+            root,
+            resolve,
+            reviewed,
+            action="batch",
+            dropped=dropped,
+            group_start=len(singles),
         )
+        return {
+            "operation": "naming",
+            "action": "batch",
+            "applied": transaction is not None,
+            "passed": transaction is not None,
+            "records": records,
+            "refusals": dropped
+            + [
+                {"target": row["scope"]["target"], **refusal}
+                for row in records
+                for refusal in row["refusals"]
+            ],
+            **({"foreign_transaction": transaction} if transaction else {}),
+        }
+    records, preservation = _apply_local_transaction(
+        root, resolve, reviewed, dropped=dropped, group_start=len(singles)
+    )
     return {
         "operation": "naming",
         "action": "batch",
         "applied": bool(records) and all(record["applied"] for record in records),
         "passed": bool(records) and all(record["passed"] for record in records),
         "records": records,
+        **preservation,
         "refusals": [
             {"target": record["scope"]["target"], **refusal}
             for record in records
             for refusal in record["refusals"]
         ],
     }
-
-
-def _claim_owners(root: Path, manifests) -> dict[Path, set[str]]:
-    """Every claimed source path with the targets that claim it."""
-    owners: dict[Path, set[str]] = {}
-    for target, manifest in manifests.items():
-        try:
-            paths = manifest_source_paths(root, manifest)
-        except (OSError, ValueError):
-            continue
-        for path in paths:
-            owners.setdefault(path, set()).add(target)
-    return owners
 
 
 def _tracked_source_paths(root: Path) -> set[Path]:
@@ -1118,65 +1364,27 @@ def _tracked_source_paths(root: Path) -> set[Path]:
     return {root / name for name in (indexed + deleted).split("\0") if name}
 
 
-def _retarget_twin(plan: RenamePlan, root: Path) -> None:
-    """A twin takes a numbered filename when another target owns the plain one.
-
-    Two units of one family cannot share a file, and the decoupled filename lets
-    them share the symbol spelling instead.
-    """
-    if not plan.renames:
+def _allocate_filenames(plans: list[RenamePlan], root: Path) -> None:
+    """Reserve the smallest free file suffix without changing symbol spellings."""
+    moving = [plan for plan in plans if plan.passed and plan.renames]
+    if not moving:
         return
-    before, after = plan.renames[0]
-    tracked = _tracked_source_paths(root)
-    if not after.exists() and after not in tracked:
-        return
-    if after == plan.source:
-        # Renaming a unit onto its own path is not a collision.
-        return
-    number = 2
-    while True:
-        candidate = after.with_name(f"{plan.new}{number}.c")
-        if (
-            not candidate.exists()
-            and candidate not in tracked
-            and not _claim_owners(root, load_manifests_for(plan)).get(candidate)
-        ):
-            plan.renames[0] = (before, candidate)
-            return
-        number += 1
-
-
-def _retarget_group_filenames(plans: list[RenamePlan], root: Path) -> None:
-    """Give a twin its own filename when the family already uses the shared name.
-
-    Two byte-identical units in one family share the spelling but cannot share one
-    file, so the file takes the smallest free numbered form of that spelling while the
-    symbol keeps the shared name.
-    """
-    tracked = _tracked_source_paths(root)
-    taken = {
-        plan.source
-        for plan in plans
-        if plan.source is not None and plan.old == plan.new
-    }
-    for plan in plans:
-        if not plan.renames or plan.old == plan.new:
+    reserved = _tracked_source_paths(root)
+    reserved.update(
+        root / name
+        for manifest in load_manifests_for(moving[0]).values()
+        for name in (*manifest.sources, *manifest.support_sources)
+    )
+    for plan in moving:
+        before, candidate = plan.renames[0]
+        if before == candidate:
             continue
-        before, after = plan.renames[0]
-        if after.exists() or after in tracked or after in taken:
-            number = 2
-            while True:
-                candidate = after.with_name(f"{plan.new}{number}.c")
-                if (
-                    not candidate.exists()
-                    and candidate not in tracked
-                    and candidate not in taken
-                ):
-                    after = candidate
-                    break
-                number += 1
-            plan.renames[0] = (before, after)
-        taken.add(after)
+        number = 2
+        while candidate in reserved or candidate.exists() or candidate.is_symlink():
+            candidate = before.with_name(f"{plan.new}{number}{before.suffix}")
+            number += 1
+        plan.renames[0] = (before, candidate)
+        reserved.add(candidate)
 
 
 def _group_plans(
@@ -1184,6 +1392,8 @@ def _group_plans(
     new: str,
     selections: list[tuple[str, str]],
     *,
+    manifests=None,
+    allocate: bool = True,
     max_files: int | None = None,
     max_targets: int | None = None,
 ) -> list[RenamePlan]:
@@ -1191,27 +1401,26 @@ def _group_plans(
     targets = frozenset(
         normalize_target_id(target).value for target, _old in selections
     )
+    if manifests is None:
+        manifests = load_target_manifests(root)
     plans = [
         _resolve(
             root,
             target,
             old,
             new,
+            manifests=manifests,
             group=targets,
             allow_noop=True,
+            allocate=False,
             max_files=max_files,
             max_targets=max_targets,
         )
         for target, old in selections
     ]
     _record_group_bytes(plans, root)
-    _retarget_group_filenames(plans, root)
-    for plan in plans:
-        for other in plans:
-            if other is plan or not other.passed or not plan.passed:
-                continue
-            if other.new.casefold() == plan.new.casefold():
-                continue
+    if allocate:
+        _allocate_filenames(plans, root)
     return plans
 
 
@@ -1220,13 +1429,19 @@ def plan_group(
     new: str,
     selections: list[tuple[str, str]],
     *,
+    manifests=None,
     max_files: int | None = None,
     max_targets: int | None = None,
 ) -> dict:
     """Dry run for one spelling shared by several targets."""
     root = root.resolve()
     plans = _group_plans(
-        root, new, selections, max_files=max_files, max_targets=max_targets
+        root,
+        new,
+        selections,
+        manifests=manifests,
+        max_files=max_files,
+        max_targets=max_targets,
     )
     return {
         "operation": "naming",
@@ -1234,10 +1449,7 @@ def plan_group(
         "new": new,
         "applied": False,
         "passed": all(plan.passed for plan in plans) and len(plans) > 1,
-        "members": [
-            _payload(root, plan, applied=False, proof=(), attempted=False)
-            for plan in plans
-        ],
+        "members": [_payload(root, plan, attempted=False) for plan in plans],
         "refusals": [
             {"target": plan.target, **row} for plan in plans for row in plan.refusals
         ],
@@ -1252,6 +1464,7 @@ def apply_group(
     jobs: int = 4,
     max_files: int | None = None,
     max_targets: int | None = None,
+    reviewed: dict | None = None,
 ) -> dict:
     """Apply one spelling to every member, or to none of them.
 
@@ -1274,260 +1487,53 @@ def apply_group(
         ],
     }
     if not all(plan.passed for plan in plans) or len(plans) < 2:
-        payload["members"] = [
-            _payload(root, plan, applied=False, proof=(), attempted=False)
-            for plan in plans
-        ]
+        payload["members"] = [_payload(root, plan, attempted=False) for plan in plans]
         return payload
 
-    compile_objects_parallel(
-        root, [plan.source for plan in plans if plan.source is not None], jobs=jobs
-    )
-    written: list[tuple[RenamePlan, dict]] = []
-    journal = _Journal(root)
-    try:
-        with acquire_writer(root):
-            for plan in plans:
-                if plan.old == plan.new:
-                    continue
-                try:
-                    before = _measure(plan, plan.source)
-                    _write(plan, plan.old, plan.new, journal)
-                    broken = _foreign_proof(plan)
-                    if broken:
-                        raise RuntimeError(f"foreign build failed: {broken}")
-                except (RuntimeError, ValueError, OSError) as error:
-                    journal.rollback()
-                    plan.refuse("write", str(error).strip()[:200])
-                    payload["refusals"].append(
-                        {"target": plan.target, **plan.refusals[-1]}
-                    )
-                    payload["members"] = [
-                        _payload(root, item, applied=False, proof=(), attempted=True)
-                        for item in plans
-                    ]
-                    return payload
-                written.append((plan, before))
+    if _reviewed_foreign(reviewed) or any(plan.foreign for plan in plans):
 
-            generation = load_target_manifests(root)
-            moved = [_source_after(plan) for plan, _proof in written]
-            compile_objects_parallel(root, [path for path in moved if path], jobs=jobs)
-
-            proofs: list[tuple[RenamePlan, dict, dict]] = []
-            failure = None
-            for plan, before in written:
-                plan.manifests = generation
-                plan.manifest = generation.get(plan.target) or plan.manifest
-                try:
-                    after = _measure(plan, _source_after(plan))
-                except (RuntimeError, ValueError, OSError) as error:
-                    failure = (plan, f"measure: {str(error).strip()[:200]}")
-                    break
-                if before != after:
-                    failure = (
-                        plan,
-                        "proof: the renamed row no longer measures the same",
-                    )
-                    break
-                proofs.append((plan, before, after))
-            if failure is not None:
-                journal.rollback()
-                failing, message = failure
-                failing.refuse(message.split(":")[0], message.split(": ", 1)[-1])
-                payload["refusals"].append(
-                    {"target": failing.target, **failing.refusals[-1]}
-                )
-                payload["members"] = [
-                    _payload(root, item, applied=False, proof=(), attempted=True)
-                    for item in plans
-                ]
-                return payload
-
-            for plan, before, after in proofs:
-                _remember(root, plan)
-                payload["members"].append(
-                    _payload(
-                        root, plan, applied=True, proof=(before, after), attempted=True
-                    )
-                )
-            payload["applied"] = True
-            payload["passed"] = True
-    except RuntimeError as error:
-        journal.rollback()
-        payload["refusals"].append(
-            {"target": "", "code": "lease", "message": str(error)}
-        )
-        payload["members"] = [
-            _payload(root, item, applied=False, proof=(), attempted=True)
-            for item in plans
-        ]
-    return payload
-
-
-def apply_batch(
-    root: Path, requests: list[tuple[str, str, str]], *, jobs: int = 4
-) -> list[dict]:
-    """Apply several renames with shared manifest and parallel compilation work.
-
-    Each row keeps its own write, proof and rollback. The batch only overlaps the
-    parts that do not interact: parallel compilation before and after the writes.
-    Each row collects paths from a fresh manifest generation, and the final proofs
-    use the generation after all writes.
-    """
-    root = root.resolve()
-    plans = [_resolve(root, target, old, new) for target, old, new in requests]
-    ready = [plan for plan in plans if plan.passed]
-    payloads: list[dict] = []
-    for plan in plans:
-        if not plan.passed:
-            payloads.append(
-                _payload(root, plan, applied=False, proof=(), attempted=True)
+        def resolve():
+            return _group_plans(
+                root, new, selections, max_files=max_files, max_targets=max_targets
             )
-    if not ready:
-        return payloads
 
-    compile_objects_parallel(
-        root, [plan.source for plan in ready if plan.source is not None], jobs=jobs
-    )
-    results: list[tuple[RenamePlan, dict]] = []
-    journals: dict[int, _Journal] = {}
-    try:
-        with acquire_writer(root):
-            for index, plan in enumerate(ready):
-                # An earlier row may have renamed a unit this row references, so the
-                # consumer list is refreshed against the tree as it is now.
-                try:
-                    plan.manifests = load_target_manifests(root)
-                    manifest = plan.manifests.get(plan.target)
-                    if manifest is None:
-                        plan.refuse(
-                            "target", f"target disappeared during batch: {plan.target}"
-                        )
-                    else:
-                        plan.manifest = manifest
-                        _collect_paths(plan, root, plan.manifest)
-                    if plan.passed:
-                        _retarget_twin(plan, root)
-                except (OSError, ValueError, yaml.YAMLError) as error:
-                    plan.refuse("paths", str(error))
-                if not plan.passed:
-                    payloads.append(
-                        _payload(root, plan, applied=False, proof=(), attempted=True)
-                    )
-                    continue
-                try:
-                    row_journal = _Journal(root)
-                    before = _measure(plan, plan.source)
-                    _write(plan, plan.old, plan.new, row_journal)
-                    broken = _foreign_proof(plan)
-                    if broken:
-                        raise RuntimeError(f"foreign build failed: {broken}")
-                except (FileNotFoundError, ValueError) as error:
-                    row_journal.rollback()
-                    # A batch's plan can lose its unit to an earlier row's rename;
-                    # re-resolve this row against the tree and try it once more.
-                    fresh = _resolve(root, plan.target, plan.old, plan.new)
-                    if fresh.passed:
-                        ready[index] = fresh
-                        try:
-                            before = _measure(fresh, fresh.source)
-                            row_journal = _Journal(root)
-                            _write(fresh, fresh.old, fresh.new, row_journal)
-                            broken = _foreign_proof(fresh)
-                            if broken:
-                                raise RuntimeError(f"foreign build failed: {broken}")
-                        except (RuntimeError, ValueError, OSError) as again:
-                            row_journal.rollback()
-                            fresh.refuse("write", str(again).strip()[:200])
-                            payloads.append(
-                                _payload(
-                                    root, fresh, applied=False, proof=(), attempted=True
-                                )
-                            )
-                            continue
-                        journals[id(fresh)] = row_journal
-                        results.append((fresh, before))
-                        continue
-                    plan.refuse("write", str(error).strip()[:200])
-                    payloads.append(
-                        _payload(root, plan, applied=False, proof=(), attempted=True)
-                    )
-                    continue
-                except (RuntimeError, OSError) as error:
-                    row_journal.rollback()
-                    plan.refuse("write", str(error).strip()[:200])
-                    payloads.append(
-                        _payload(root, plan, applied=False, proof=(), attempted=True)
-                    )
-                    continue
-                journals[id(plan)] = row_journal
-                results.append((plan, before))
-
-            if results:
-                try:
-                    generation = load_target_manifests(root)
-                except (ValueError, OSError) as error:
-                    for plan, _before in results:
-                        journals[id(plan)].rollback()
-                        plan.refuse("manifests", str(error).strip()[:200])
-                    return payloads + [
-                        _payload(root, plan, applied=False, proof=(), attempted=True)
-                        for plan, _before in results
-                    ]
-                moved = [
-                    _source_after(plan)
-                    for plan, _ in results
-                    if _source_after(plan) is not None
-                ]
-                compile_objects_parallel(root, moved, jobs=jobs)
-
-            for plan, before in results:
-                plan.manifests = generation
-                plan.manifest = generation.get(plan.target) or plan.manifest
-                try:
-                    after = _measure(plan, _source_after(plan))
-                except (RuntimeError, ValueError, OSError) as error:
-                    journals[id(plan)].rollback()
-                    plan.refuse("measure", str(error).strip()[:200])
-                    payloads.append(
-                        _payload(
-                            root, plan, applied=False, proof=(before,), attempted=True
-                        )
-                    )
-                    continue
-                if before != after:
-                    journals[id(plan)].rollback()
-                    plan.refuse(
-                        "proof", "the renamed source no longer measures the same"
-                    )
-                    payloads.append(
-                        _payload(
-                            root,
-                            plan,
-                            applied=False,
-                            proof=(before, after),
-                            attempted=True,
-                        )
-                    )
-                    continue
-                _remember(root, plan)
-                payloads.append(
-                    _payload(
-                        root, plan, applied=True, proof=(before, after), attempted=True
-                    )
-                )
-    except RuntimeError as error:
-        for plan in ready:
-            if not any(row is plan for row, _ in results):
-                continue
-            journals[id(plan)].rollback()
-            plan.refuse("lease", str(error))
-        payloads.extend(
-            _payload(root, plan, applied=False, proof=(), attempted=True)
-            for plan in ready
-            if any(row is plan for row, _ in results)
+        records, transaction = _apply_foreign_transaction(
+            root, resolve, reviewed, action="rename-group", new=new
         )
-    return payloads
+        payload.update(
+            members=records,
+            applied=transaction is not None,
+            passed=transaction is not None,
+        )
+        payload["refusals"] = [
+            {"target": row["scope"]["target"], **refusal}
+            for row in records
+            for refusal in row["refusals"]
+        ]
+        if transaction:
+            payload["foreign_transaction"] = transaction
+        return payload
+    records, preservation = _apply_local_transaction(
+        root,
+        lambda: _group_plans(
+            root, new, selections, max_files=max_files, max_targets=max_targets
+        ),
+        reviewed,
+        action="rename-group",
+        new=new,
+    )
+    payload.update(
+        **preservation,
+        members=records,
+        applied=bool(records) and all(row["applied"] for row in records),
+    )
+    payload["passed"] = payload["applied"]
+    payload["refusals"] = [
+        {"target": row["scope"]["target"], **finding}
+        for row in records
+        for finding in row["refusals"]
+    ]
+    return payload
 
 
 def _source_after(plan: RenamePlan) -> Path | None:
@@ -1543,8 +1549,7 @@ def _source_after(plan: RenamePlan) -> Path | None:
 def _measure(plan: RenamePlan, source: Path | None) -> dict:
     """Measure one source; a rename must leave this result identical.
 
-    A unit measured at the same path, size and mtime is reused: a wave that
-    renames several symbols of one unit compiles that unit once.
+    Reuse only the same target-qualified member and unchanged source identity.
     """
     if source is None or plan.address is None:
         return {
@@ -1555,7 +1560,7 @@ def _measure(plan: RenamePlan, source: Path | None) -> dict:
             "reason": "no authored unit to compile; spelling-only validation is not a native measurement",
         }
     stat = source.stat()
-    key = (source.as_posix(), stat.st_mtime_ns, stat.st_size)
+    key = (plan.target, plan.address, source.as_posix(), stat.st_mtime_ns, stat.st_size)
     spent = _MEASURED.get(key)
     if spent is not None:
         return spent
@@ -1615,7 +1620,7 @@ class _Journal:
                 if content is None:
                     if path.exists():
                         path.unlink()
-                elif path.read_bytes() != content:
+                elif not path.exists() or path.read_bytes() != content:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(content)
                 restored.append(path.relative_to(self.root).as_posix())
@@ -1624,6 +1629,1970 @@ class _Journal:
         _CENSUS.pop(self.root, None)
         _MEASURED.clear()
         return restored
+
+
+def _weak_origin_line(plan):
+    return f"WEAK_SYMBOL_AT({plan.new}, 0x{plan.address:08x});\n"
+
+
+def _owned_replacements(plan, path, text, source_name, target_name):
+    """Return owned rewrite spans in the original text's coordinate space."""
+    forward = source_name == plan.old
+    if plan.weak_origin and path == plan.root / plan.weak_origin:
+        line = _weak_origin_line(plan)
+        if forward and text.endswith("\n") and not _boundary(plan.new).search(text):
+            return [(len(text), len(text), line)]
+        if not forward and text.endswith(line):
+            return [(len(text) - len(line), len(text), "")]
+        raise ValueError("unexpected weak origin source for retained function")
+    spans = []
+    for before, after in plan.renames:
+        old_path, new_path = (
+            item.relative_to(plan.root).as_posix() for item in (before, after)
+        )
+        if not forward:
+            old_path, new_path = new_path, old_path
+        spans.extend(
+            (match.start(), match.end(), new_path)
+            for match in re.finditer(re.escape(old_path), text)
+        )
+    if (
+        forward
+        and plan.source is not None
+        and plan.renames
+        and path == plan.root / CONFIGURATION_PATH
+    ):
+        old_key = _unit_key(plan.root, plan.source)
+        new_key = _unit_key(plan.root, plan.renames[0][1])
+        spans.extend(
+            (match.start(), match.end(), new_key)
+            for match in re.finditer(re.escape(old_key), text)
+        )
+    occupied = tuple((first, last) for first, last, _ in spans)
+    masked = mask_c_text(text)
+    token_spans = list(_boundary(source_name).finditer(text))
+    if forward:
+        for alias, paths in plan.owned_aliases.items():
+            if path in paths:
+                token_spans.extend(_boundary(alias).finditer(masked))
+    for match in token_spans:
+        if not any(
+            first < match.end() and match.start() < last for first, last in occupied
+        ):
+            spans.append((match.start(), match.end(), target_name))
+    return sorted(set(spans))
+
+
+def compose_owned_rename_plans(root: Path, plans: list[RenamePlan]) -> CombinedEdit:
+    """Capture exact owned edit spans and move destinations for a combined view."""
+    before, replacements, moves = {}, [], []
+    additions = {}
+    with InputBatch(root) as batch:
+        for plan in plans:
+            if not plan.passed or plan.root != root:
+                raise ValueError(
+                    "combined rename includes a refused or foreign-root plan"
+                )
+            if plan.old == plan.new:
+                continue
+            paths = {path for pair in plan.renames for path in pair} | set(plan.files)
+            for path in sorted(paths):
+                name = path.relative_to(root).as_posix()
+                _, data = batch.read(path, max_bytes=64 << 20, single_link=True)
+                if before.setdefault(name, data) != data:
+                    raise ValueError(f"combined owned PRE input changed: {name}")
+                if path not in plan.files:
+                    continue
+                if data is None:
+                    raise ValueError(f"combined owned edit disappeared: {name}")
+                text = data.decode("utf-8")
+                for first, last, replacement in _owned_replacements(
+                    plan, path, text, plan.old, plan.new
+                ):
+                    if name == plan.weak_origin:
+                        additions.setdefault(name, []).append(replacement)
+                        continue
+                    replacements.append(
+                        Replacement(
+                            name,
+                            len(text[:first].encode()),
+                            len(text[:last].encode()),
+                            text[first:last].encode(),
+                            replacement.encode(),
+                        )
+                    )
+            moves.extend(
+                tuple(path.relative_to(root).as_posix() for path in pair)
+                for pair in plan.renames
+            )
+        # A batch appends all reviewed weak definitions at the same PRE offset.
+        for name, lines in additions.items():
+            end = len(before[name])
+            replacements.append(
+                Replacement(name, end, end, b"", "".join(lines).encode())
+            )
+        return compose_edits(before, replacements, moves)
+
+
+def _check_apply_identity(root, reviewed, current):
+    """Never downgrade a reviewed foreign plan to the local writer."""
+    from .evidence import verify_pre
+
+    if _reviewed_foreign(reviewed):
+        raise ValueError("reviewed foreign preview cannot be routed to local apply")
+    if reviewed is None:
+        return
+    if (
+        reviewed.get("applied")
+        or not reviewed.get("passed")
+        or preview_identity(reviewed) != preview_identity(current)
+    ):
+        raise ValueError("local transaction differs from the reviewed preview")
+    if "pre_capture" in reviewed:
+        verify_pre(root, reviewed["pre_capture"], reviewed)
+
+
+def _transaction_records(root, plans, group_start, *, published=None, proofs=None):
+    """Check each edited reference at its destination in the combined publication."""
+    result = []
+    for index, plan in enumerate(plans):
+        row = _payload(
+            root,
+            plan,
+            published=published,
+            attempted=True,
+            proof=proofs.get(id(plan), ()) if proofs else (),
+        )
+        if group_start is not None and index >= group_start:
+            row["action"] = "rename-group"
+        check = row["owned_spelling_check"]
+        if published is not None and (
+            not check["checked"] or check["old_spelling_remaining"]
+        ):
+            raise ValueError(
+                f"combined publication did not pass the owned spelling check: {plan.target} {plan.old}"
+            )
+        result.append(row)
+    return result
+
+
+def _apply_local_transaction(
+    root, resolve, reviewed, *, action="batch", new=None, dropped=(), group_start=None
+):
+    """Measure and publish one verified byte plan for any local apply route."""
+    plans = []
+    measured = []
+    proofs = {}
+    final_records = []
+    with acquire_writer(root):
+        try:
+            _CENSUS.pop(root, None)
+            plans = resolve()
+            if not plans or dropped or not all(plan.passed for plan in plans):
+                raise ValueError("local batch has refused or missing rows")
+            current = [_payload(root, plan, attempted=False) for plan in plans]
+            if group_start is not None:
+                for row in current[group_start:]:
+                    row["action"] = "rename-group"
+            preview = {"operation": "naming", "action": action, "refusals": []}
+            if action == "rename":
+                preview = current[0]
+            elif action == "rename-group":
+                preview.update(new=new, members=current)
+            else:
+                preview["records"] = current
+            _check_apply_identity(root, reviewed, preview)
+            census = _guarded_route(root, plans, resolve=resolve, reviewed=reviewed)
+            if any(plan.foreign for plan in plans):
+                raise ValueError("guarded batch closure requires atomic foreign apply")
+            _MEASURED.clear()
+            measured = [
+                (plan, _measure(plan, plan.source))
+                for plan in plans
+                if plan.old != plan.new
+            ]
+            verify_census_current(root, next(iter(census.values())))
+            if reviewed and "pre_capture" in reviewed:
+                from .evidence import verify_pre
+
+                verify_pre(root, reviewed["pre_capture"], reviewed)
+            shared = next(iter(census.values()))
+            planned = shared["owned_composition"]
+            preservation = shared.get("consumer_proof")
+            report = (
+                {"consumer_preservation": _preservation_report(preservation)}
+                if preservation is not None
+                else {}
+            )
+            _verify_reviewed_composition(root, reviewed, planned)
+
+            def final_check():
+                _MEASURED.clear()
+                manifests = load_target_manifests(root)
+                for plan, before in measured:
+                    if plan.old == plan.new:
+                        continue
+                    plan.manifests = manifests
+                    plan.manifest = manifests[plan.target]
+                    after = _measure(plan, _source_after(plan))
+                    if after != before:
+                        raise ValueError(
+                            f"local native measurement changed: {plan.target} {plan.old}"
+                        )
+                    proofs[id(plan)] = (before, after)
+                if preservation is not None:
+                    preservation.verify_current(root, published=True)
+                final_records.extend(
+                    _transaction_records(
+                        root, plans, group_start, published=planned, proofs=proofs
+                    )
+                )
+
+            def verify_current():
+                _verify_reviewed_composition(root, reviewed, planned)
+                if preservation is not None:
+                    preservation.verify_current(root)
+                verify_census_current(root, next(iter(census.values())))
+                _validate_combined_destinations(root, plans, combined=planned)
+
+            publish_combined(
+                root, planned, verify_current=verify_current, verify_final=final_check
+            )
+            _CENSUS.pop(root, None)
+            _MEASURED.clear()
+        except (
+            OSError,
+            RuntimeError,
+            ValueError,
+            KeyError,
+            TypeError,
+            yaml.YAMLError,
+        ) as error:
+            for plan in plans:
+                plan.refuse("guarded-local", str(error))
+            return _transaction_records(root, plans, group_start), {}
+    return final_records, report
+
+
+def _reviewed_foreign(preview):
+    if preview is None:
+        return False
+    return bool(
+        preview.get("foreign")
+        or preview.get("refused_foreign")
+        or any(
+            _reviewed_foreign(row)
+            for key in ("records", "members")
+            for row in preview.get(key, ())
+        )
+    )
+
+
+def _validate_combined_destinations(root, plans, *, combined=None):
+    """Validate target-qualified destinations and the composed owned maps."""
+    from harness.domain.symbols import (
+        load_target_bindings,
+        parse_map,
+        parse_weak_symbol_bindings,
+    )
+
+    destinations = {}
+    for plan in plans:
+        key = plan.target, plan.new.casefold()
+        if destinations.setdefault(key, plan.address) != plan.address:
+            raise ValueError(
+                f"combined rename repeats a destination at another address: {plan.target} {plan.new}"
+            )
+    if combined is None:
+        combined = compose_owned_rename_plans(root, plans)
+    for name, data in combined.after.items():
+        if name.endswith("/symbols.txt") and data is not None:
+            parse_map(data.decode("utf-8"), source=name)
+    from harness.domain.sdk_map import load_sdk_map, project_symbols, sdk_map_path
+
+    shared = load_map(shared_map_path(root))
+    sdk = load_sdk_map(sdk_map_path(root))
+
+    def read(name):
+        path = root / name
+        return path.read_bytes() if path.is_file() else None
+
+    post_manifests, post = load_planned_manifests(root, combined, read)
+
+    def captured(path):
+        return post(path.relative_to(root).as_posix())
+
+    for plan in plans:
+        if plan.old == plan.new:
+            continue
+        inherited = shared + project_symbols(
+            sdk, target=plan.target, space=plan.manifest.psyq_space
+        )
+        targets = [(plan.target, inherited)] + [
+            (
+                owner,
+                shared
+                + project_symbols(
+                    sdk, target=owner, space=plan.manifests[owner].psyq_space
+                ),
+            )
+            for owner in plan.inserts
+        ]
+        for owner, symbols in targets:
+            manifest = plan.manifest if owner == plan.target else plan.manifests[owner]
+
+            for support in manifest.support_sources:
+                path = root / support
+                if path.suffix == ".c" and support != manifest.psyq_source:
+                    current = path.read_bytes() if path.is_file() else None
+                    if current is not None:
+                        old_bindings = parse_weak_symbol_bindings(
+                            current.decode("utf-8")
+                        )
+                        if any(
+                            name.casefold() == plan.new.casefold()
+                            and address != plan.address
+                            for name, address in old_bindings.items()
+                        ):
+                            raise ValueError(
+                                f"combined destination would override a reviewed support binding: {owner} {plan.new}"
+                            )
+            effective = load_target_bindings(
+                root, post_manifests[owner], read_file=captured
+            )
+            if any(
+                name.casefold() == plan.new.casefold() and address != plan.address
+                for name, address in effective.items()
+            ):
+                raise ValueError(
+                    f"combined destination conflicts with composed binding: {owner} {plan.new}"
+                )
+            if any(
+                row.canonical_name.casefold() == plan.new.casefold()
+                and row.address != plan.address
+                for row in symbols
+            ):
+                raise ValueError(
+                    f"combined destination would override an effective binding: {owner} {plan.new}"
+                )
+
+
+def _retained_function(root, plan, layout, boundary, composition, read, peers, units):
+    """Prove a map and Splat rename of an unclaimed original function."""
+    from harness.common.lexicon import c_preprocessing_tokens
+    from harness.domain.claims import collect_manifest_source_addresses
+    from harness.domain.functions import parse_function_records
+    from harness.domain.layout import parse_splat_text
+    from harness.domain.psx import payload_for
+    from harness.domain.symbols import (
+        load_target_bindings,
+        parse_map,
+        parse_weak_symbol_bindings,
+    )
+
+    from harness.familiars.calls import external_prototype, isolated_prototype
+
+    manifest = plan.manifest
+    address = plan.address
+    path = map_path(root, plan.target).relative_to(root).as_posix()
+
+    origin = plan.weak_origin
+    declaration = False
+    references = {}
+    owned = {item.relative_to(root).as_posix() for item in plan.files}
+    claims = set(manifest.sources + manifest.support_sources)
+    if origin is None:
+        candidates = [
+            name
+            for name in manifest.support_sources
+            if name.endswith(".c")
+            and name != manifest.psyq_source
+            and parse_weak_symbol_bindings(mask_c_text(read(name).decode())).get(
+                plan.old
+            )
+            == address
+        ]
+        if plan.old.startswith("func_"):
+            raise ValueError("raw retained function requires a new weak origin")
+        if len(candidates) == 1 and candidates[0].endswith("_symbols.c"):
+            origin = candidates[0]
+        elif not candidates and owned & claims:
+            from harness.match.storage import local_alias_claim
+
+            declarations = owned & claims
+            origin = min(declarations)
+            for source in sorted(declarations):
+                text = composition.before[source].decode()
+                unit = units.get(source)
+                if not unit:
+                    raise ValueError("retained prototype has no compiled unit")
+                isolated = len(declarations) == 1 and isolated_prototype(
+                    unit, text, plan.old, address
+                )
+                for phase, spelling in (
+                    (composition.before, plan.old),
+                    (composition.after, plan.new),
+                ):
+                    content = phase[source].decode()
+                    masked = mask_c_text(content)
+                    if (
+                        len(_boundary(spelling).findall(masked))
+                        != (1 if isolated else 2)
+                        or external_prototype(content, masked, spelling, address)
+                        is None
+                        or not parse_function_records(content, validate_progress=False)
+                    ):
+                        raise ValueError(
+                            "retained function lacks a unique tagged prototype"
+                        )
+                if isolated:
+                    continue
+                claim = local_alias_claim(
+                    root,
+                    manifest,
+                    source,
+                    unit,
+                    plan.old,
+                    address,
+                    read,
+                    functions={plan.old: address},
+                    require_storage=True,
+                )
+                if (
+                    not claim
+                    or claim["kind"] not in {"call", "pointer"}
+                    or claim["address"] != address
+                ):
+                    raise ValueError(f"unverified retained reference: {source}")
+                references[source] = claim
+            declaration = True
+        else:
+            raise ValueError("retained function requires one existing origin")
+    elif boundary.function_address != address:
+        raise ValueError(
+            "new weak origin requires an address-labelled assembly boundary"
+        )
+    additions = [
+        peer
+        for peer in peers
+        if plan.weak_origin
+        and peer.target == plan.target
+        and peer.weak_origin == plan.weak_origin
+    ]
+    shared_files = set()
+    prototypes = set()
+    if additions:
+        from harness.domain.tags import parse_declaration_source_tag
+        from harness.familiars.calls import local_header_site, has_local_prototype
+        from harness.match.members import local_handler_pointer
+        from harness.match.storage import local_alias_claim
+
+        for peer in additions:
+            shared_files.update(
+                item.relative_to(root).as_posix() for item in peer.files
+            )
+        for source in owned & claims - {origin}:
+            text = composition.before[source].decode()
+            masked = mask_c_text(text)
+            if not _boundary(plan.old).search(masked):
+                continue
+            unit = units.get(source)
+            if (
+                unit
+                and len(_boundary(plan.old).findall(masked)) == 2
+                and (
+                    pointer := local_handler_pointer(
+                        root, manifest, source, unit, plan.old, address, read
+                    )
+                )
+            ):
+                references[source] = pointer
+                continue
+            claim = unit and local_alias_claim(
+                root,
+                manifest,
+                source,
+                unit,
+                plan.old,
+                address,
+                read,
+                functions={plan.old: address},
+                require_storage=True,
+                direct_only=True,
+            )
+            header = unit and local_header_site(unit, plan.old, manifest)
+            if header:
+                name, _ = header
+                if name not in owned or not has_local_prototype(
+                    unit, plan.old, manifest, read, typed_argument=True
+                ):
+                    raise ValueError(f"unverified retained prototype: {source}")
+                for phase, spelling in (
+                    (composition.before, plan.old),
+                    (composition.after, plan.new),
+                ):
+                    content = phase[name].decode()
+                    if (
+                        len(_boundary(spelling).findall(mask_c_text(content))) != 1
+                        or parse_declaration_source_tag(content, spelling) != address
+                    ):
+                        raise ValueError(f"ambiguous retained prototype: {name}")
+                prototypes.add(name)
+            if (
+                not claim
+                or claim["kind"] != "call"
+                or claim["address"] != address
+                or not claim["sites"]
+                or len(claim["sites"]) != len(claim["lines"])
+                or len(_boundary(plan.old).findall(masked))
+                != (
+                    2
+                    if plan.old in unit.get("expanded_calls", {})
+                    else len(claim["sites"]) + (0 if header else 1)
+                )
+                or (plan.old in unit["external_counts"] and not header)
+            ):
+                raise ValueError(f"unverified retained call: {source}")
+            if plan.old in unit.get("expanded_calls", {}):
+                claim["template_argument"] = True
+            references[source] = claim
+    labels = {path, manifest.splat, origin, *references, *prototypes}
+    if (
+        boundary.kind != "asm"
+        or boundary.virtual_start != address
+        or boundary.source is not None
+        or boundary.name != plan.old
+        or boundary.virtual_end is None
+        or (address | boundary.virtual_end) & 3
+        or not labels <= owned <= composition.before.keys()
+        or not owned - labels <= claims
+        or (claims & composition.before.keys()) - owned - shared_files
+        or not all(
+            name.endswith(".c") for name in manifest.sources + manifest.support_sources
+        )
+    ):
+        raise ValueError("retained function requires an isolated assembly boundary")
+    # Each peer proves its own original span, callers and native export.
+    entries = {(address, plan.old): plan.new}
+    entries.update({(peer.address, peer.old): peer.new for peer in additions})
+    if not declaration and not plan.weak_origin:
+        for peer in peers:
+            if peer is plan or peer.target != plan.target or peer.source is not None:
+                continue
+            other = layout.find_boundary_at(peer.address)
+            if (
+                other
+                and other.kind == "asm"
+                and other.name == peer.old
+                and not peer.weak_origin
+                and {item.relative_to(root).as_posix() for item in peer.files} == labels
+            ):
+                entries[peer.address, peer.old] = peer.new
+    renames = {old: new for (_, old), new in entries.items()}
+
+    def substitute(text):
+        return re.sub(r"\b[A-Za-z_]\w*\b", lambda m: renames.get(m[0], m[0]), text)
+
+    for name in owned:
+        before = composition.before[name]
+        expected = (
+            before + "".join(_weak_origin_line(peer) for peer in additions).encode()
+            if name == plan.weak_origin
+            else before.replace(plan.old.encode(), plan.new.encode(), 1)
+        )
+        if name in references:
+            expected = substitute(before.decode()).encode()
+        elif name == manifest.splat or (
+            name != plan.weak_origin and name in labels and len(renames) > 1
+        ):
+            if name != manifest.splat and any(
+                len(_boundary(old).findall(before.decode())) != 1 for old in renames
+            ):
+                raise ValueError("ambiguous shared retained function label")
+            expected = substitute(before.decode()).encode()
+        elif name not in labels:
+            text = before.decode()
+            updated = substitute(text)
+            if (
+                not _boundary(plan.old).search(text)
+                or updated == text
+                or c_preprocessing_tokens(text) != c_preprocessing_tokens(updated)
+            ):
+                raise ValueError(f"retained label would edit active C: {name}")
+            expected = updated.encode()
+        if read(name) != before or expected != composition.after[name]:
+            raise ValueError("unexpected retained function label or origin edit")
+    post = parse_splat_text(
+        composition.after[manifest.splat].decode(),
+        manifest.load_address,
+        origin=manifest.splat,
+    )
+
+    def renamed(item):
+        behavior = item.behavior
+        if behavior:
+            behavior = substitute(behavior)
+        return replace(
+            item,
+            name=entries.get((item.virtual_start, item.name), item.name)
+            if item.kind == "asm"
+            else item.name,
+            behavior=behavior,
+        )
+
+    if post.boundaries != tuple(renamed(item) for item in layout.boundaries):
+        raise ValueError("retained function layout changed")
+    for phase, spelling in (
+        (composition.before, plan.old),
+        (composition.after, plan.new),
+    ):
+        rows = parse_map(phase[path].decode(), source=path)
+        bindings = load_target_bindings(
+            root,
+            manifest,
+            read_file=lambda file: (
+                phase[relative]
+                if (relative := file.relative_to(root).as_posix()) in phase
+                else read(relative)
+            ),
+        )
+        if [
+            r.name
+            for r in rows
+            if r.address == address and not r.is_alias and not r.symbol_type
+        ] != [spelling] or {
+            key for key, value in bindings.items() if value == address
+        } != {spelling}:
+            raise ValueError("retained function has an ambiguous binding")
+    claims = collect_manifest_source_addresses(
+        root,
+        manifest,
+        read_source=lambda file: read(file.relative_to(root).as_posix()).decode(),
+    )
+    if any(address <= pc < boundary.virtual_end for _, pc in claims):
+        raise ValueError("retained function overlaps an authored claim")
+    binary = read(manifest.binary)
+    payload = payload_for(binary, manifest.load_address, binary_name=manifest.binary)
+    digest, size = layout.reviewed_range_identity(payload, binary=binary)[address]
+    return {
+        "address": address,
+        "size": size,
+        "original_sha256": digest,
+        "origin": origin,
+        "declaration": declaration,
+        "references": references,
+        "members": sorted(f"{plan.target}@{pc:08x}" for _, pc in claims),
+    }
+
+
+def _verify_owned_census(
+    root, plan, census, *, combined_proof=False, composition=None, peers=()
+):
+    """Reject native consumers the literal owned write plan does not cover."""
+    aliases = {
+        name: {path.relative_to(root).as_posix() for path in paths}
+        for name, paths in plan.owned_aliases.items()
+    }
+    edits = {path.relative_to(root).as_posix() for path in plan.files}
+    header_edits = {}
+    retained = set()
+    scratch = None
+    scalar_templates = {}
+    retained_callers = {
+        s["site"]
+        for s in census.get("owned_sites", ())
+        if "binding_calls" in census and "retained_sha256" in s
+    }
+    if combined_proof and composition is not None:
+        from harness.match.storage import capture_data_binding, is_external_field
+
+        if not plan.foreign or any(
+            "bin_start" in site for site in census.get("owned_sites", ())
+        ):
+            from harness.domain.layout import parse_splat_text
+
+            with InputBatch(root) as inputs:
+
+                def read(name):
+                    _, data = inputs.read(
+                        root / name, max_bytes=64 << 20, single_link=True
+                    )
+                    state = (
+                        None
+                        if data is None
+                        else {"sha256": hashlib.sha256(data).hexdigest()}
+                    )
+                    if name in census["inputs"] and census["inputs"][name] != state:
+                        raise ValueError(
+                            f"data storage input differs from guarded census: {name}"
+                        )
+                    return data
+
+                manifest = plan.manifest
+                layout = parse_splat_text(
+                    read(manifest.splat).decode(),
+                    manifest.load_address,
+                    origin=manifest.splat,
+                )
+                boundary = layout.find_containing_boundary(plan.address)
+                # A raw, unclaimed assembly range contributes original bytes.
+                # Require its complete Splat boundary to survive the edit.
+                if (
+                    boundary is not None
+                    and boundary.virtual_start == plan.address
+                    and (
+                        (boundary.kind == "c" and plan.source is not None)
+                        or (boundary.kind == "asm" and plan.source is None)
+                    )
+                    and manifest.splat in composition.after
+                    and any(
+                        "retained_sha256" in site
+                        for site in census.get("owned_sites", ())
+                    )
+                ):
+                    post_layout = parse_splat_text(
+                        composition.after[manifest.splat].decode(),
+                        manifest.load_address,
+                        origin=manifest.splat,
+                    )
+                    for site in census["owned_sites"]:
+                        if "retained_sha256" not in site:
+                            continue
+                        start = (
+                            site["bin_start"]
+                            if "bin_start" in site
+                            else site["function"]
+                        )
+                        caller = layout.find_boundary_at(start)
+                        if caller and caller.kind == "asm" and not caller.source:
+                            # The caller can have its own verified rename in this batch.
+                            for peer in peers:
+                                if (
+                                    peer.target == plan.target
+                                    and peer.address == start
+                                    and peer.weak_origin
+                                    and peer.old == caller.name
+                                ):
+                                    caller = replace(caller, name=peer.new)
+                                    break
+                        if caller is None or caller != post_layout.find_boundary_at(
+                            start
+                        ):
+                            raise ValueError("retained caller boundary changed")
+                        retained_callers.add(site["site"])
+                if (
+                    boundary is not None
+                    and boundary.kind == "asm"
+                    and plan.source is None
+                ):
+                    census["retained_function"] = _retained_function(
+                        root,
+                        plan,
+                        layout,
+                        boundary,
+                        composition,
+                        read,
+                        peers,
+                        census["units"],
+                    )
+                if (boundary is not None and not boundary.is_function) or (
+                    boundary is None and is_external_field(manifest, plan.address, read)
+                ):
+                    data = capture_data_binding(
+                        root, manifest, plan.address, plan.old, read
+                    )
+                    retained.update(data["aliases"])
+                    if data["kind"] == "scratchpad-pointer":
+                        scratch = data
+                    if data["kind"] == "resident-scalar":
+                        scalar_templates = data["template_lines"]
+        for span in composition.replacements:
+            name = span.original.decode("utf-8")
+            if (
+                span.path in edits
+                and Path(span.path).suffix == ".h"
+                and (name == plan.old or span.path in aliases.get(name, ()))
+                and span.replacement == plan.new.encode()
+            ):
+                line = str(
+                    composition.before[span.path].count(b"\n", 0, span.start) + 1
+                )
+                header_edits.setdefault(span.path, {}).setdefault(line, Counter())[
+                    name
+                ] += 1
+    for source, unit in sorted(census["units"].items()):
+        if unit["target"] != plan.target:
+            continue
+        observed = set().union(
+            *(
+                unit[key]
+                for key in (
+                    "mentions",
+                    "expanded_mentions",
+                    "assembly_mentions",
+                    "dependency_mentions",
+                )
+            )
+        )
+        observed -= retained
+        if combined_proof and source in edits:
+            from harness.familiars.calls import sibling_hook
+
+            reference = (
+                census.get("retained_function", {})
+                .get("references", {})
+                .get(source, {})
+            )
+            observed.difference_update(
+                name
+                for name, claim in census.get("local_aliases", {})
+                .get(source, {})
+                .items()
+                if claim["owner"] == plan.target
+                and name != plan.old
+                and sibling_hook(claim, reference)
+            )
+        if combined_proof and source not in edits:
+            # The paired native proof checks every local alias in both views.
+            observed.difference_update(
+                name
+                for name, claim in census.get("local_aliases", {})
+                .get(source, {})
+                .items()
+                if name != plan.old
+                and claim["owner"] == plan.target
+                and claim["address"] != plan.address
+                and (
+                    claim["kind"] in {"call", "function"}
+                    or (
+                        claim["kind"] == "pointer"
+                        and "slot" in claim
+                        and "slot_address" in claim
+                    )
+                    or (
+                        claim["kind"] == "data"
+                        and claim.get("storage")
+                        and name in unit.get("expanded_tables", ())
+                    )
+                )
+            )
+        if not observed:
+            continue
+        editable = {plan.old} | {
+            name for name, paths in aliases.items() if source in paths
+        }
+        if not combined_proof and (
+            plan.source is None or source != plan.source.relative_to(root).as_posix()
+        ):
+            raise ValueError(
+                f"local rename would edit a consumer outside its verified native member: {plan.target} {source}"
+            )
+        reference = (
+            census.get("retained_function", {}).get("references", {}).get(source, {})
+        )
+        argument = combined_proof and reference.get("template_argument")
+        if (
+            source in scalar_templates
+            and source in edits
+            and plan.old in unit["assembly_mentions"]
+        ):
+            line = scalar_templates[source]
+            authored = unit["authored_counts"]
+            argument = authored.get(line, {}).get(plan.old) == 1 and all(
+                index == line
+                or counts.get(plan.old, 0) <= authored.get(index, {}).get(plan.old, 0)
+                for index, counts in unit["expanded_counts"].items()
+            )
+        ranked = observed & editable
+        # For pointer macros the combined check pairs every expansion line,
+        # original access and native relocation in both compiler views.
+        pointer = (
+            scratch
+            and source in scratch["consumers"]
+            and plan.old in unit["assembly_mentions"]
+            and (source in edits or source in scratch["indirect"])
+        )
+        if argument or pointer:
+            # The paired proof checks expansions and native references.
+            ranked.discard(plan.old)
+        authored_counts = unit.get("authored_counts", {})
+        if any(
+            count > authored_counts.get(line, {}).get(name, 0)
+            for line, counts in unit.get("expanded_counts", {}).items()
+            for name, count in counts.items()
+            if name in ranked
+        ):
+            raise ValueError(
+                f"guarded owned consumer adds an unedited expanded occurrence: {plan.target} {source}"
+            )
+        external = {
+            name: value
+            for name, value in unit.get("external_counts", {}).items()
+            if name in observed
+        }
+        covered = {}
+        for header, lines in unit.get("expanded_headers", {}).items():
+            for line, counts in lines.items():
+                reviewed = header_edits.get(header, {}).get(line, {})
+                for name, count in counts.items():
+                    if name in external and count <= reviewed.get(name, 0):
+                        covered[name] = covered.get(name, 0) + count
+        direct = observed & (
+            set(unit["mentions"])
+            | set(unit["assembly_mentions"])
+            | set().union(
+                *(counts.keys() for counts in unit.get("expanded_counts", {}).values())
+            )
+        )
+        unattributed = set(unit.get("unattributed_expansion", ())) & observed
+        if argument or pointer:
+            unattributed.discard(plan.old)
+        if pointer and source not in edits and plan.old in covered:
+            direct.discard(plan.old)
+        if (
+            combined_proof
+            and plan.source is None
+            and plan.old in unit.get("expanded_tables", ())
+            and plan.old in unit["assembly_mentions"]
+        ):
+            unattributed.discard(plan.old)
+        if (
+            plan.source == root / source
+            and unit.get("expanded_definitions", {}).get(plan.old) == plan.address
+            and plan.old in unit["assembly_mentions"]
+        ):
+            unattributed.discard(plan.old)
+        if (
+            covered != external
+            or direct
+            and source not in edits
+            or unattributed
+            or unit["dependency_mentions"]
+            or not source.endswith((".c", ".s", ".S") if combined_proof else ".c")
+            or direct - editable
+            or direct - set(unit["mentions"])
+            or observed - direct - covered.keys()
+        ):
+            raise ValueError(
+                f"guarded owned consumer has no reviewed literal edit: {plan.target} {source}"
+            )
+    for transfer in census.get("owned_sites", ()):
+        if transfer["site"] in retained_callers:
+            continue
+        if transfer.get("function") == plan.address and plan.source is not None:
+            continue
+        if (
+            combined_proof
+            and transfer["source"] in edits
+            and transfer["source"] in census["units"]
+        ):
+            continue
+        raise ValueError(
+            f"guarded owned transfer has no reviewed caller edit: {plan.target} 0x{transfer['site']:08X}"
+        )
+
+
+def _verify_reviewed_composition(root, reviewed, owned_pre):
+    if not reviewed or "pre_capture" not in reviewed:
+        return
+    from .evidence import verify_pre
+
+    captured = {
+        row["path"]: row.get("sha256") if row["exists"] else None
+        for row in reviewed["pre_capture"]["files"]
+    }
+    for name, data in owned_pre.before.items():
+        if name not in captured or captured[name] != (
+            None if data is None else hashlib.sha256(data).hexdigest()
+        ):
+            raise ValueError(f"composed PRE differs from reviewed capture: {name}")
+    verify_pre(root, reviewed["pre_capture"], reviewed)
+
+
+def _verify_planned_expansions(root, plans, census, planned):
+    """Refuse old active spellings left behind by a configured planned edit."""
+    sources_by_row = {}
+    for plan in plans:
+        if plan.old == plan.new:
+            continue
+        view = census[plan.target, plan.address, plan.old]
+        owned = {path.relative_to(root).as_posix() for path in plan.files}
+        sources = {
+            source
+            for source, unit in view["units"].items()
+            if unit["target"] == plan.target
+            and (
+                source in owned or owned.intersection(unit.get("expanded_headers", {}))
+            )
+            and source.endswith(".c")
+            and any(
+                unit[key]
+                for key in ("mentions", "expanded_mentions", "assembly_mentions")
+            )
+        }
+        aliases = {
+            path.relative_to(root).as_posix(): set()
+            for paths in plan.owned_aliases.values()
+            for path in paths
+        }
+        for spelling, paths in plan.owned_aliases.items():
+            for path in paths:
+                aliases[path.relative_to(root).as_posix()].add(spelling)
+        sources.update(name for name in aliases if name.endswith(".c"))
+        sources_by_row[plan.target, plan.address, plan.old] = {
+            planned.moves.get(source, source): {
+                plan.old,
+                *aliases.get(source, ()),
+                *(
+                    spelling
+                    for header in view["units"]
+                    .get(source, {})
+                    .get("expanded_headers", {})
+                    for spelling in aliases.get(header, ())
+                ),
+            }
+            for source in sources
+        }
+    all_sources = {name for sources in sources_by_row.values() for name in sources}
+    if not all_sources:
+        return
+    from itertools import batched
+
+    # Bound each expanded JSON result while retaining one input census.
+    shared = next(iter(census.values()))
+    for batch in batched(sorted(all_sources), 384):
+        post = preprocess_prospective_sources(root, batch, overrides=planned.after)
+        for plan in plans:
+            if plan.old == plan.new:
+                continue
+            key = plan.target, plan.address, plan.old
+            references = census[key].get("retained_function", {}).get("references", {})
+            for source, spellings in sources_by_row[key].items():
+                if source not in post["expanded"]:
+                    continue
+                expanded = post["expanded"][source]
+                reference = references.get(source, {})
+                if reference.get("template_argument"):
+                    from harness.build.expansion import source_lines
+                    from harness.macros.definitions import expanded_argument_calls
+
+                    located = source_lines(root, root / source, expanded)
+                    calls = expanded_argument_calls(
+                        planned.after[source].decode(), located, {plan.new}
+                    )
+                    if calls.get(plan.new) != reference["lines"]:
+                        raise ValueError(f"planned template calls changed: {source}")
+                text = mask_c_text(expanded)
+                for spelling in sorted(spellings):
+                    if _boundary(spelling).search(text):
+                        raise ValueError(
+                            f"planned POST still expands {spelling}: {plan.target} {source}"
+                        )
+        for name, expected in post["inputs"].items():
+            if name in planned.after:
+                data = planned.after[name]
+                actual = (
+                    None
+                    if data is None
+                    else {"sha256": hashlib.sha256(data).hexdigest()}
+                )
+                if actual != expected:
+                    raise ValueError(
+                        f"planned expansion does not use the composed input: {name}"
+                    )
+            else:
+                if shared["inputs"].setdefault(name, expected) != expected:
+                    raise ValueError(
+                        f"planned expansion changed an unedited input: {name}"
+                    )
+        for name, expected in post["tools"].items():
+            if shared["inputs"].setdefault(name, expected) != expected:
+                raise ValueError(f"planned expansion tool changed: {name}")
+        programs = (*shared["programs"], *post["programs"])
+        for view in census.values():
+            view["programs"] = programs
+    verify_census_current(root, shared)
+
+
+def _verify_destination_mentions(root, plan, view):
+    """Do not classify a destination-only definition as an old-binding consumer."""
+    from harness.domain.symbols import load_target_bindings
+
+    binding_views = {}
+    owners_written = {plan.target} | plan.inserts.keys() | plan.foreign.keys()
+    for source, entry in view.get("destination_mentions", {}).items():
+        owner = entry["target"]
+        if owner not in owners_written:
+            continue
+        if owner not in binding_views:
+            manifest = load_manifests_for(plan)[owner]
+            binding_views[owner] = load_target_bindings(root, manifest)
+        if any(
+            binding_views[owner].get(name) != plan.address
+            for name in entry["spellings"]
+        ):
+            raise ValueError(
+                f"destination occurrence may acquire an unintended binding: {owner} {source}"
+            )
+
+
+def _binding_group(plans):
+    """Shared labels require one definition and explicit import maps."""
+    return bool(plans) and all(
+        p.address is not None
+        and len(p.group) > 1
+        and p.group
+        == {q.target for q in plans if q.address == p.address and q.new == p.new}
+        and sum(bool(q.source) for q in plans if q.address == p.address) == 1
+        for p in plans
+    )
+
+
+def _coordinated_census(root, plans, planned):
+    definitions = {(p.target, p.address, p.old): (p.new,) for p in plans if p.source}
+    scanned = scan_rename_transaction(
+        root, definitions, destination_spellings=definitions, coordinated=True
+    )
+    result = {}
+    for scope, shared in scanned.items():
+        group = [p for p in plans if p.address == scope[1]]
+        result.update(_binding_views(root, group, shared, planned))
+    return result
+
+
+def _binding_views(root, plans, shared, planned):
+    """Partition one complete address scan without inferring foreign suppliers."""
+    from harness.domain.symbols import load_map, map_path
+
+    primary, address, _ = shared["scope"]
+    sites = {**shared["original_sites"], primary: shared["owned_sites"]}
+    owners = {plan.target for plan in plans}
+    new = plans[0].new
+    if any(
+        shared[k]
+        for k in (
+            "unresolved_sites",
+            "independent_calls",
+            "independent_functions",
+            "destination_mentions",
+            "local_aliases",
+            "local_data",
+            "support_calls",
+            "internal_jumps",
+            "local_bin_sites",
+        )
+    ):
+        raise ValueError("unexpected binding or unresolved static label transfer")
+
+    spellings = {plan.target: plan.old for plan in plans}
+    units = {owner: {} for owner in owners}
+    for source, unit in shared["units"].items():
+        owner = unit["target"]
+        if owner not in units:
+            raise ValueError(f"unselected static label consumer: {source}")
+        units[owner][source] = unit
+
+    calls = {owner: {} for owner in owners}
+    for owner, rows in sites.items():
+        labels = [r for r in load_map(map_path(root, owner)) if r.address == address]
+        old = spellings.get(owner)
+        if owner not in owners:
+            if labels or any(s["source"] for s in rows):
+                raise ValueError(f"new static label binding in {owner}")
+            continue
+        if len(labels) != 1 or labels[0].is_alias or labels[0].name != old:
+            raise ValueError(f"ambiguous static label binding in {owner}")
+        for site in rows:
+            source = site["source"]
+            if not source:
+                continue
+            caller = site["function"]
+            selector = f"{owner}@{caller:08x}"
+            if selector not in calls[owner]:
+                unit = units[owner][source]
+                lines = mask_c_text(planned.before[source].decode()).splitlines()
+                active = unit["expanded_counts"]
+                occurrences = [
+                    i
+                    for i, line in enumerate(lines, 1)
+                    if line.strip().split(" = ")[-1] == f"{old}();"
+                ]
+                declarations = sum(
+                    bool(
+                        re.fullmatch(
+                            rf"(?:extern )?(?:void|u8) {old}\(void\);", line.strip()
+                        )
+                    )
+                    for line in lines
+                )
+                if (
+                    declarations + unit["external_counts"].get(old, 0) != 1
+                    or active != unit["authored_counts"]
+                    or any(active.get(str(i), {}).get(old) != 1 for i in occurrences)
+                    or old not in unit["assembly_mentions"]
+                ):
+                    raise ValueError(
+                        f"unverified static label declaration or call: {source}"
+                    )
+                calls[owner][selector] = dict(
+                    spelling=old,
+                    new_spelling=new,
+                    destination=address,
+                    lines=occurrences,
+                    sites=[],
+                    shifted_call=True,
+                )
+            calls[owner][selector]["sites"].append(site["site"])
+    if any(
+        (not group and owner != primary)
+        or any(len(c["lines"]) != len(c["sites"]) for c in group.values())
+        for owner, group in calls.items()
+    ):
+        raise ValueError("incomplete static label caller coverage")
+
+    return {
+        (owner, address, spellings[owner]): {
+            **shared,
+            "scope": (owner, address, spellings[owner]),
+            "units": units[owner],
+            "binding_calls": calls,
+            "original_sites": {},
+            "owned_sites": sites[owner],
+            "unmapped_sites": {k: v for k, v in sites.items() if k not in owners}
+            if owner == primary
+            else {},
+        }
+        for owner in owners
+    }
+
+
+def _paired_retained_callers(scope, view, census, candidates, weak_scopes):
+    """Match overlapping raw calls to their own overlay's simultaneous edit."""
+    if scope not in weak_scopes:
+        return {}
+    _, address, spelling = scope
+    paired = {}
+    for owner, sources in candidates.items():
+        peer = owner, address, spelling
+        if peer not in weak_scopes:
+            continue
+        local = census[peer]
+        proof = local.get("retained_function")
+        sites = view["original_sites"].get(owner)
+        if not proof or not sites or sites != local.get("owned_sites"):
+            continue
+        references = proof["references"]
+        if (
+            proof["address"] == address
+            and set(sources) == references.keys() == {s["source"] for s in sites}
+            and all(
+                claim["kind"] == "call"
+                and claim["address"] == address
+                and claim["sites"] == [s["site"] for s in sites if s["source"] == path]
+                for path, claim in references.items()
+            )
+            and all(
+                site["kind"] == "jal"
+                and references[site["source"]]["caller"] == site["function"]
+                for site in sites
+            )
+        ):
+            paired[owner] = sources
+    return paired
+
+
+def _guarded_route(root, plans, *, resolve=None, reviewed=None):
+    """Select a writer only after the combined census agrees with each plan."""
+    active = [plan for plan in plans if plan.old != plan.new]
+    if (
+        not active
+        or not all(plan.passed for plan in plans)
+        or any(plan.address is None for plan in plans)
+    ):
+        raise ValueError(
+            "guarded routing requires a complete set of eligible rename rows"
+        )
+    owned_pre = compose_owned_rename_plans(root, plans)
+    _verify_reviewed_composition(root, reviewed, owned_pre)
+    _validate_combined_destinations(root, plans, combined=owned_pre)
+    # An unlicensed suffix fails delivery. Check the proposed family together
+    # before paying for a complete compiler and assembler census.
+    from .map_checks import ordinal_findings
+
+    ordinal_errors = ordinal_findings(
+        root,
+        sorted({plan.target for plan in active}),
+        load_manifests_for(active[0]),
+        proposed={(plan.target, plan.old): plan.new for plan in active},
+    )
+    if ordinal_errors:
+        raise ValueError("; ".join(ordinal_errors))
+    scopes = [(plan.target, plan.address, plan.old) for plan in plans]
+    if len(scopes) != len(set(scopes)):
+        raise ValueError("guarded transaction repeats a target-qualified rename row")
+    # Reciprocal group members can bind the same old name locally. Require
+    # combined native proof for those peers, including C-only groups.
+    local_groups = {
+        (plan.group, plan.new) for plan in active if plan.source is None and plan.group
+    }
+    peers = {}
+    if not any(plan.foreign for plan in active):
+        counts = Counter(
+            (plan.group, plan.old, plan.new) for plan in active if plan.group
+        )
+        local_groups.update(
+            (group, new) for (group, _, new), count in counts.items() if count > 1
+        )
+        # Also pair local C definitions with the same old name at distinct addresses.
+        entries = {}
+        for plan in active:
+            if plan.source and plan.manifest.kind == "emi":
+                entries.setdefault(plan.old, {})[plan.target] = plan.address
+        peers = {
+            name: frozenset(owners)
+            for name, owners in entries.items()
+            if len(owners) > 1 and len(set(owners.values())) == len(owners)
+        }
+    coordinated = _binding_group(plans)
+    if coordinated:
+        if (
+            not reviewed
+            or "pre_capture" not in reviewed
+            or any(
+                p.group != {q.target for q in plans if q.address == p.address}
+                or p.foreign
+                or p.inserts
+                or p.owned_aliases
+                for p in plans
+            )
+        ):
+            raise ValueError("static labels require one complete reviewed group")
+        census = _coordinated_census(root, plans, owned_pre)
+    else:
+        census = scan_rename_transaction(
+            root,
+            scopes,
+            destination_spellings={
+                scope: (plan.new,) for plan, scope in zip(plans, scopes, strict=True)
+            },
+            groups={
+                scope: plan.group | peers.get(plan.old, set())
+                for plan, scope in zip(plans, scopes, strict=True)
+                if plan.old != plan.new
+                and ((plan.group, plan.new) in local_groups or plan.old in peers)
+            },
+            anchors={
+                scope
+                for plan, scope in zip(plans, scopes, strict=True)
+                if plan.old == plan.new
+            },
+        )
+    if census.keys() != set(scopes):
+        raise ValueError("guarded census did not establish every rename row")
+    shared = next(iter(census.values()))
+    verify_census_current(root, shared)
+    if resolve is not None:
+        _CENSUS.pop(root, None)
+        fresh = resolve()
+
+        def identities(rows):
+            return [
+                preview_identity(_payload(root, plan, attempted=False)) for plan in rows
+            ]
+
+        if (
+            identities(plans) != identities(fresh)
+            or compose_owned_rename_plans(root, fresh) != owned_pre
+        ):
+            raise ValueError(
+                "rename plan or owned edit bytes changed across guarded census admission"
+            )
+    for name, data in owned_pre.before.items():
+        state = None if data is None else {"sha256": hashlib.sha256(data).hexdigest()}
+        if name in shared["inputs"] and shared["inputs"][name] != state:
+            raise ValueError(f"owned PRE does not match guarded census: {name}")
+    import json
+
+    evidence = root / shared["evidence_directory"] / "route.jsonl"
+    for plan in plans:
+        plan.guarded_evidence = evidence.relative_to(root).as_posix()
+    if len(plans) == 1:
+        plans[0].guarded_pre = {
+            root / name: data for name, data in owned_pre.before.items()
+        }
+        plans[0].guarded_post = {
+            root / name: data for name, data in owned_pre.after.items()
+        }
+    disposition_errors = []
+    edited_data = {
+        (plan.target, plan.address, plan.old) for plan in active if plan.source is None
+    }
+    combined_proof = any(
+        plan.foreign
+        or plan.old in peers
+        or (plan.group, plan.new) in local_groups
+        or plan.source is None
+        or census[plan.target, plan.address, plan.old].get("local_aliases")
+        or any(
+            site.get("unresolved_supplier")
+            for sites in census[plan.target, plan.address, plan.old][
+                "original_sites"
+            ].values()
+            for site in sites
+        )
+        or any(
+            "retained_sha256" in site
+            for site in census[plan.target, plan.address, plan.old].get(
+                "owned_sites", ()
+            )
+        )
+        or any(
+            path != plan.source and path.suffix in {".h", ".c", ".s", ".S"}
+            for path in plan.files
+        )
+        for plan in active
+    )
+    routes = []
+    weak_scopes = {
+        (plan.target, plan.address, plan.old)
+        for plan in active
+        if plan.weak_origin and not plan.foreign
+    }
+    for plan, scope in zip(plans, scopes, strict=True):
+        view = census[scope]
+        if plan.old == plan.new:
+            with evidence.open("a", encoding="utf-8") as stream:
+                stream.write(
+                    json.dumps(
+                        {
+                            "scope": scope,
+                            "aliases": view["spellings"],
+                            "original_sites": view["original_sites"],
+                            "owned_sites": view.get("owned_sites", []),
+                            "unresolved_sites": view["unresolved_sites"],
+                            "read_only_anchors": view.get("read_only_anchors", ()),
+                            "disposition": "read-only-anchor",
+                        },
+                        sort_keys=True,
+                    )
+                    + "\n"
+                )
+            continue
+        if combined_proof and not coordinated:
+            view["unused_prototypes"] = unused_header_declarations(
+                view,
+                plan.manifest,
+                owned_pre,
+                plan.old,
+                plan.new,
+                data=plan.source is None,
+            )
+        view["caller_spellings"] = plan.caller_spellings
+        candidates, _, blockers = foreign_census_requirements(
+            view,
+            plan.target,
+            plan.old,
+            data=plan.source is None,
+            edited_data=edited_data,
+            prove_local_aliases=combined_proof and not plan.foreign,
+        )
+        try:
+            _verify_owned_census(
+                root,
+                plan,
+                view,
+                combined_proof=combined_proof,
+                composition=owned_pre,
+                peers=active,
+            )
+            _verify_destination_mentions(root, plan, view)
+        except ValueError as error:
+            blockers.append((plan.target, "", str(error)))
+        routes.append((plan, scope, view, candidates, blockers))
+    for plan, scope, view, candidates, blockers in routes:
+        paired = _paired_retained_callers(scope, view, census, candidates, weak_scopes)
+        candidates = {k: v for k, v in candidates.items() if k not in paired}
+        with evidence.open("a", encoding="utf-8") as stream:
+            stream.write(
+                json.dumps(
+                    {
+                        "scope": scope,
+                        "aliases": view["spellings"],
+                        "original_sites": view["original_sites"],
+                        "owned_sites": view.get("owned_sites", []),
+                        "retained_function": view.get("retained_function"),
+                        "unmapped_sites": view.get("unmapped_sites", {}),
+                        "binding_calls": view.get("binding_calls", {}).get(
+                            plan.target, {}
+                        ),
+                        "independent_functions": view.get("independent_functions", {}),
+                        "independent_calls": view.get("independent_calls", {}),
+                        "local_bin_sites": view.get("local_bin_sites", {}),
+                        "internal_jumps": view.get("internal_jumps", {}),
+                        "support_calls": view.get("support_calls", {}),
+                        "local_data": view.get("local_data", {}),
+                        "local_aliases": view.get("local_aliases", {}),
+                        "unresolved_sites": view["unresolved_sites"],
+                        "foreign": candidates,
+                        "paired_retained_callers": paired,
+                        "unused_prototypes": view.get("unused_prototypes", {}),
+                        "blockers": blockers,
+                        "disposition": "refused"
+                        if blockers or candidates != plan.foreign
+                        else "foreign"
+                        if candidates
+                        else "local",
+                    },
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+        if blockers:
+            target, source, reason = blockers[0]
+            disposition_errors.append(
+                f"guarded rename closure unresolved: {target} {source}: {reason}"
+            )
+        if candidates != {
+            owner: sorted(names) for owner, names in plan.foreign.items()
+        }:
+            disposition_errors.append(
+                "guarded rename roster differs from the preview; nothing applied"
+            )
+    if disposition_errors:
+        raise ValueError(disposition_errors[0])
+    _verify_planned_expansions(root, plans, census, owned_pre)
+    verify_census_current(root, shared)
+    for view in census.values():
+        view["owned_composition"] = owned_pre
+    if combined_proof and not any(plan.foreign for plan in active):
+        verified, preservation = prepare_combined_plans(root, plans, census=census)
+        if verified != owned_pre:
+            raise ValueError("local consumer proof differs from reviewed composition")
+        shared["consumer_proof"] = preservation
+    return census
+
+
+def _preservation_report(proof):
+    return {
+        "preservation_passed": True,
+        "views": {
+            target: {
+                key: view[key]
+                for key in (
+                    "records",
+                    "support_images",
+                    "data_bindings",
+                    "delivery_blockers",
+                    "evidence_directory",
+                )
+            }
+            for target, view in proof.proofs.items()
+        },
+        "delivery_passed": False,
+        "delivery_status": "requires separate naming and delivery checks",
+    }
+
+
+def _apply_foreign_transaction(
+    root, resolve, reviewed, *, action, new=None, dropped=(), group_start=None
+):
+    """One lease, one reviewed identity, one composed POST, and one journal."""
+    from .evidence import verify_pre
+
+    plans = []
+    published = None
+
+    try:
+        with acquire_writer(root):
+            _CENSUS.pop(root, None)
+            plans = resolve()
+            ready = [_payload(root, plan, attempted=False) for plan in plans]
+            if group_start is not None:
+                for row in ready[group_start:]:
+                    row["action"] = "rename-group"
+            if action == "rename":
+                current = ready[0]
+            elif action == "rename-group":
+                current = {
+                    "operation": "naming",
+                    "action": action,
+                    "new": new,
+                    "members": ready,
+                    "refusals": [],
+                }
+            else:
+                current = {
+                    "operation": "naming",
+                    "action": action,
+                    "records": ready,
+                    "refusals": [],
+                }
+            if (
+                dropped
+                or not plans
+                or not all(plan.passed for plan in plans)
+                or not any(plan.foreign for plan in plans)
+            ):
+                raise ValueError(
+                    "one or more rows lack a complete atomic foreign preview; nothing applied"
+                )
+            if (
+                reviewed is None
+                or reviewed.get("applied")
+                or not reviewed.get("passed")
+                or "pre_capture" not in reviewed
+                or preview_identity(reviewed) != preview_identity(current)
+            ):
+                raise ValueError(
+                    "foreign transaction requires a matching reviewed preview with --capture-pre"
+                )
+            verify_pre(root, reviewed["pre_capture"], reviewed)
+            census = _guarded_route(root, plans, resolve=resolve, reviewed=reviewed)
+            planned, proof = prepare_combined_plans(root, plans, census=census)
+
+            def verify_current():
+                verify_pre(root, reviewed["pre_capture"], reviewed)
+                proof.verify_current(root)
+
+            final_records = []
+
+            def verify_final():
+                load_target_manifests(root)
+                final_records.extend(
+                    _transaction_records(root, plans, group_start, published=planned)
+                )
+                proof.verify_current(root, published=True)
+
+            transaction = _preservation_report(proof)
+            publish_combined(
+                root, planned, verify_current=verify_current, verify_final=verify_final
+            )
+            published = final_records, transaction
+            _CENSUS.pop(root, None)
+            _MEASURED.clear()
+        return published
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        KeyError,
+        TypeError,
+        yaml.YAMLError,
+    ) as error:
+        if published is not None:
+            raise RuntimeError(
+                "foreign POST is published but lease exit failed; explicit recovery required"
+            ) from error
+        if not plans:
+            plans = resolve()
+        for plan in plans:
+            plan.refuse("atomic-foreign", str(error))
+        return _transaction_records(root, plans, group_start), None
+
+
+def _combined_calls(views):
+    """Keep every destination even when several groups share a caller."""
+    bindings = {}
+    for view in views:
+        for owner, claims in view.get("binding_calls", {}).items():
+            for selector, claim in claims.items():
+                key = owner, selector, claim["destination"]
+                if bindings.setdefault(key, claim) != claim:
+                    raise ValueError(f"conflicting static call claims: {selector}")
+    return bindings
+
+
+def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
+    """Join owned row edits and candidate foreign spans into one native proof."""
+    from harness.domain.functions import parse_function_records
+    from harness.domain.symbols import parse_map
+
+    owned = compose_owned_rename_plans(root, plans)
+    before = dict(owned.before)
+    retained_references = {}
+    spans = list(owned.replacements)
+    members, authored, names, support, data_rows = {}, {}, {}, {}, {}
+    inserts = {}
+    requests = []
+    with InputBatch(root) as inputs:
+        for plan in plans:
+            if plan.old == plan.new:
+                continue
+            if plan.address is None:
+                raise ValueError("combined foreign rename has no reviewed address")
+            if plan.foreign and plan.source is None:
+                raise ValueError(
+                    "combined foreign call has no authored supplier function"
+                )
+            names.setdefault(plan.target, []).append((plan.old, plan.new))
+            names[plan.target].extend((alias, plan.new) for alias in plan.owned_aliases)
+            manifest = plan.manifest
+            claimed = set(manifest.sources + manifest.support_sources)
+            sources = {
+                path.relative_to(root).as_posix() for path in plan.files
+            } & claimed
+            selected_members = set()
+            for source in sorted(sources):
+                if before[source] is None:
+                    raise ValueError(f"combined rename source disappeared: {source}")
+                rows = (
+                    parse_function_records(
+                        before[source].decode("utf-8"), validate_progress=False
+                    )
+                    if source.endswith(".c")
+                    else []
+                )
+                if not rows:
+                    support.setdefault(plan.target, set()).add(source)
+                    continue
+                authored.setdefault(plan.target, set()).add(source)
+                selectors = {f"{plan.target}@{row.address:08x}" for row in rows}
+                selected_members.update(selectors)
+                members.setdefault(plan.target, set()).update(selectors)
+            retained = census[plan.target, plan.address, plan.old].get(
+                "retained_function"
+            )
+            if retained:
+                for source, claim in retained["references"].items():
+                    retained_references[plan.target, source, plan.old] = (
+                        plan.new,
+                        claim,
+                    )
+                # The assembly itself stays uncompiled. Compare every authored
+                # member of its image in both native workspaces.
+                authored.setdefault(plan.target, set())
+                members.setdefault(plan.target, set()).update(retained["members"])
+            elif (
+                "binding_calls" not in census[plan.target, plan.address, plan.old]
+                and f"{plan.target}@{plan.address:08x}" not in selected_members
+            ):
+                if plan.foreign:
+                    raise ValueError(
+                        "combined foreign rename omits its authored supplier member"
+                    )
+                data_rows.setdefault(plan.target, []).append(
+                    {"address": plan.address, "old": plan.old, "new": plan.new}
+                )
+            if plan.foreign:
+                requests.append(plan)
+            for owner, address in plan.inserts.items():
+                name = map_path(root, owner).relative_to(root).as_posix()
+                _, data = inputs.read(root / name, max_bytes=64 << 20, single_link=True)
+                if data is None or before.setdefault(name, data) != data:
+                    raise ValueError(
+                        f"combined foreign map input changed or is absent: {name}"
+                    )
+                rows = parse_map(data.decode("utf-8"), source=name)
+                spelling = plan.caller_spellings[owner]
+                aliases = [row for row in rows if row.alias_of == spelling]
+                existing = [
+                    row
+                    for row in rows
+                    if row.name == spelling and row.address == address
+                ]
+                if existing and not existing[0].is_alias and not aliases:
+                    hits = list(
+                        re.finditer(
+                            rb"(?m)^[ \t]*("
+                            + re.escape(spelling.encode())
+                            + rb")[ \t]*=[ \t]*0[xX][0-9a-fA-F]+[ \t]*;",
+                            data,
+                        )
+                    )
+                    if len(hits) != 1:
+                        raise ValueError(
+                            f"foreign map row does not have one reviewed spelling span: {name}"
+                        )
+                    first, last = hits[0].span(1)
+                    spans.append(
+                        Replacement(
+                            name, first, last, spelling.encode(), plan.new.encode()
+                        )
+                    )
+                elif existing:
+                    raise ValueError(
+                        f"foreign map row has an unsupported alias: {name}"
+                    )
+                else:
+                    inserts.setdefault(name, []).append((plan.new, address))
+        for name, rows in sorted(inserts.items()):
+            base = before[name]
+            suffix = b"" if not base or base.endswith(b"\n") else b"\n"
+            suffix += b"".join(
+                f"{spelling} = 0x{address:08X};\n".encode()
+                for spelling, address in sorted(rows)
+            )
+            spans.append(Replacement(name, len(base), len(base), b"", suffix))
+            parse_map((base + suffix).decode("utf-8"), source=name)
+    edits = []
+    foreign_exports = []
+    for plan in requests:
+        for owner, paths in plan.foreign.items():
+            imports = set(paths).intersection(plan.manifests[owner].support_sources)
+            if imports:
+                support.setdefault(owner, set()).update(imports)
+                names.setdefault(owner, []).append(
+                    (plan.caller_spellings[owner], plan.new)
+                )
+                foreign_exports.extend((owner, path, plan) for path in sorted(imports))
+        edit = prepare_foreign_edit(
+            root,
+            plan.target,
+            plan.address,
+            plan.old,
+            plan.new,
+            plan.foreign,
+            {},
+            {},
+            census=census[plan.target, plan.address, plan.old],
+            verify=False,
+        )
+        for name, data in edit.before.items():
+            if before.setdefault(name, data) != data:
+                raise ValueError(f"combined source PRE inputs differ: {name}")
+        spans.extend(edit.spans)
+        edits.append(edit)
+    planned = compose_edits(before, spans, list(owned.moves.items()))
+    for name, data in planned.after.items():
+        if data is not None and name.endswith("/symbols.txt"):
+            parse_map(data.decode("utf-8"), source=name)
+    for plan in requests:
+        view = census[plan.target, plan.address, plan.old]
+        for owner, sites in view["original_sites"].items():
+            if any(site["source"] is None for site in sites):
+                manifest = plan.manifests[owner]
+                if (
+                    manifest.splat in planned.before
+                    or manifest.binary in planned.before
+                ):
+                    raise ValueError(
+                        f"retained import requires an unchanged caller layout: {owner}"
+                    )
+    shared = next(iter(census.values()))
+    bindings = _combined_calls(census.values())
+    proof = verify_combined_edit(
+        root,
+        planned,
+        edits,
+        authored,
+        members,
+        names,
+        census={**shared, "binding_calls": bindings},
+        local_data={
+            scope: view["local_data"]
+            for scope, view in census.items()
+            if view.get("local_data")
+        },
+        local_aliases={
+            scope: view["local_aliases"]
+            for scope, view in census.items()
+            if view.get("local_aliases")
+        },
+        support_sources=support,
+        weak_origins={
+            owner: [
+                (plan.weak_origin, plan.new, plan.address)
+                for plan in plans
+                if plan.target == owner and plan.weak_origin
+            ]
+            for owner in {plan.target for plan in plans if plan.weak_origin}
+        },
+        data_rows=data_rows,
+        retained_references=retained_references,
+        prototypes=[
+            (source, *site)
+            for view in census.values()
+            for source, site in view.get("unused_prototypes", {}).items()
+        ],
+    )
+    for owner, path, plan in foreign_exports:
+        image = proof.proofs[owner]["support_images"][path]
+        if image["sections"] or image["exports"].get(plan.new) != absolute_weak_export(
+            plan.address
+        ):
+            raise ValueError(f"foreign import lacks a binding-only weak export: {path}")
+    for plan in plans:
+        view = census[plan.target, plan.address, plan.old]
+        if "binding_calls" in view:
+            for path in support.get(plan.target, ()):
+                image = proof.proofs[plan.target]["support_images"][path]
+                if image["sections"] or image["exports"].get(
+                    plan.new
+                ) != absolute_weak_export(plan.address):
+                    raise ValueError(f"invalid static label export: {path}")
+        for site in view.get("owned_sites", ()):
+            if "bin_start" not in site:
+                continue
+            selector = f"{plan.target}@{plan.address:08x}"
+            if not any(
+                row["selector"] == selector
+                and _retained_bin_callee(plan, planned, site, row)
+                for row in proof.proofs[plan.target]["records"]
+            ):
+                raise ValueError(
+                    f"retained BIN transfer lacks preserved callee: {selector}"
+                )
+        retained = view.get("retained_function")
+        if retained and not plan.weak_origin and not retained["declaration"]:
+            images = proof.proofs[plan.target]["support_images"]
+            image = images[retained["origin"]]
+            export = image["exports"].get(plan.new)
+            if image["sections"] or export != absolute_weak_export(plan.address):
+                raise ValueError(
+                    "retained function lacks its native absolute weak export"
+                )
+    return planned, proof
+
+
+def _retained_bin_callee(plan, planned, site, row):
+    """A retained local JAL can target a preserved partial without becoming exact."""
+    images = row["function_images"]
+    if row["outcome"] == "exact":
+        return all(
+            images[phase]["current_sha256"] == site["entry_sha256"]
+            for phase in ("pre", "post")
+        )
+    if (
+        row["outcome"] != "preserved-partial"
+        or plan.source is None
+        or (plan.foreign and plan.manifest.kind != "executable")
+        or site["kind"] != "jal"
+        or not site["retained_sha256"]
+        or images["pre"] != images["post"]
+        or images["pre"]["original_sha256"] != site["entry_sha256"]
+        or row["pre_measurement"] != row["post_measurement"]
+        or row["pre_measurement"]["size_delta"] != 0
+        or not row["pre_measurement"]["first_mismatch"]
+        or row["pre_claim"] != row["post_claim"]
+        or row["pre_progress_text"] != row["post_progress_text"]
+    ):
+        return False
+    from harness.domain.functions import parse_function_records
+
+    source = plan.source.relative_to(plan.root).as_posix()
+    before = planned.before[source].decode()
+    after = planned.after[planned.moves.get(source, source)]
+    records = parse_function_records(before, validate_progress=False)
+    if len(records) != 1:
+        return False
+    record = records[0]
+    if (
+        record.kind != "function"
+        or record.address != plan.address
+        or record.spelling != plan.old
+        or record.status != "partial"
+    ):
+        return False
+    signature = before[
+        record.implementation_start : record.implementation_end
+    ].partition("{")[0]
+    match = re.search(rf"\b{re.escape(plan.old)}\s*\(", signature)
+    if not match:
+        return False
+    start = record.implementation_start + match.start()
+    return (
+        after == (before[:start] + plan.new + before[start + len(plan.old) :]).encode()
+    )
 
 
 def _write(
@@ -1639,8 +3608,8 @@ def _write(
     """
     if not plan.passed:
         raise ValueError("cannot write a refused rename plan")
-    if plan.inserts and journal is None:
-        raise ValueError("foreign map insertion requires the rollback journal")
+    if plan.foreign or plan.inserts:
+        raise ValueError(_FOREIGN_WRITE_UNAVAILABLE)
     _CENSUS.pop(plan.root, None)
     _MEASURED.clear()
     forward = source_name == plan.old
@@ -1681,49 +3650,38 @@ def _write(
             alias_proofs.append((caller, resolved.source, before))
         if not alias_proofs:
             raise ValueError("raw alias references have no measured function consumer")
-    pattern = _boundary(source_name)
-    # A claim or Splat path names the unit's file exactly; an address tail or a
-    # neighbouring path segment would defeat a word-boundary rewrite.
-    paths = [
-        (
-            before.relative_to(plan.root).as_posix(),
-            after.relative_to(plan.root).as_posix(),
-        )
-        for before, after in plan.renames
-    ]
-    if plan.source is not None and source_name == plan.old and plan.renames:
-        after = plan.renames[0][1]
-        before_key = _unit_key(plan.root, plan.source)
-        after_key = _unit_key(plan.root, after)
-    else:
-        before_key, after_key = "", ""
     for path in plan.files:
         if not path.is_file():
+            if plan.guarded_pre is not None and plan.guarded_pre.get(path) is not None:
+                raise ValueError(f"guarded rename PRE disappeared: {path}")
             continue
-        text = path.read_text(encoding="utf-8")
-        # Paths first: a claim path carries the identifier, so rewriting the name
-        # before the path would make the path rule match nothing.
+        if plan.guarded_pre is not None:
+            raw = path.read_bytes()
+            if raw != plan.guarded_pre.get(path):
+                raise ValueError(
+                    f"guarded rename PRE changed before publication: {path}"
+                )
+            text = raw.decode("utf-8")
+        else:
+            text = path.read_text(encoding="utf-8")
+        if plan.guarded_post is not None:
+            destination = dict(plan.renames).get(path, path)
+            rewritten = plan.guarded_post[destination].decode("utf-8")
+            if rewritten != text:
+                if journal is None:
+                    path.write_text(rewritten, encoding="utf-8")
+                else:
+                    journal.write_text(path, rewritten)
+            continue
         rewritten = text
-        for old_path, new_path in paths:
-            rewritten = (
-                rewritten.replace(old_path, new_path)
-                if forward
-                else rewritten.replace(new_path, old_path)
-            )
-        rewritten = pattern.sub(target_name, rewritten)
-        if forward:
-            for alias, alias_paths in plan.owned_aliases.items():
-                if path not in alias_paths:
-                    continue
-                masked = mask_c_text(rewritten)
-                for match in reversed(list(_boundary(alias).finditer(masked))):
-                    rewritten = (
-                        rewritten[: match.start()]
-                        + target_name
-                        + rewritten[match.end() :]
-                    )
-        if before_key and path == plan.root / CONFIGURATION_PATH:
-            rewritten = rewritten.replace(before_key, after_key)
+        end = len(text)
+        for first, last, replacement in reversed(
+            _owned_replacements(plan, path, text, source_name, target_name)
+        ):
+            if last > end:
+                raise ValueError(f"owned rename spans overlap: {path}")
+            rewritten = rewritten[:first] + replacement + rewritten[last:]
+            end = first
         if rewritten != text:
             if journal is None:
                 path.write_text(rewritten, encoding="utf-8")
@@ -1733,60 +3691,6 @@ def _write(
         _MEASURED.clear()
         if _measure(caller, source) != before:
             raise ValueError("raw alias caller measurement changed after rewrite")
-    for _owner, paths in sorted(plan.foreign.items()):
-        for relative in paths:
-            path = plan.root / relative
-            if not path.is_file():
-                continue
-            text = path.read_text(encoding="utf-8")
-            rewritten = pattern.sub(target_name, text)
-            if rewritten == text:
-                continue
-            # A unit that aliases the spelling for a shared template keeps its
-            # `#define` intact; rewriting the macro name would make it self-referential.
-            alias = re.compile(rf"^(\s*#\s*define\s+){re.escape(source_name)}\b")
-            lines = text.splitlines(keepends=True)
-            if len(lines) != len(rewritten.splitlines(keepends=True)):
-                lines = None
-            if lines is not None:
-                rewritten = "".join(
-                    line if alias.match(line) else pattern.sub(target_name, line)
-                    for line in lines
-                )
-            if plan.address is not None:
-                # A map row is tracked through an @source-tagged definition, so a
-                # declaration the rewrite touched gains the tag when it lacks one.
-                declaration = re.compile(
-                    rf"^(\s*extern\b[^;\n]*\b{re.escape(target_name)}\b[^;\n]*;)"
-                    r"(?![ \t]*/\*)",
-                    re.M,
-                )
-                rewritten = declaration.sub(
-                    lambda m: (
-                        f"{m.group(1)} /* @source 0x{plan.address:08X} @kind data */"
-                    ),
-                    rewritten,
-                )
-            if journal is None:
-                path.write_text(rewritten, encoding="utf-8")
-            else:
-                journal.write_text(path, rewritten)
-    # A foreign target spells the name but may not map the address; the link resolves
-    # the spelling in that target's own map, so the transaction adds the row.
-    for owner, address in sorted(plan.inserts.items()):
-        path = map_path(plan.root, owner)
-        if not forward or journal is None or not path.is_file():
-            continue
-        rows = [
-            line
-            for line in path.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        ]
-        if any(line.startswith(f"{plan.new} =") for line in rows):
-            continue
-        rows.append(f"{plan.new} = 0x{address:08X};")
-        rows.sort(key=lambda line: int(line.split("=")[1].strip().rstrip(";"), 16))
-        journal.write_text(path, "\n".join(rows) + "\n")
     if forward:
         seen = set()
         for before, after in plan.renames:
@@ -1800,17 +3704,24 @@ def _write(
 
 
 def _payload(
-    root: Path, plan: RenamePlan, *, applied: bool, proof, attempted: bool
+    root: Path,
+    plan: RenamePlan,
+    *,
+    attempted: bool,
+    published: CombinedEdit | None = None,
+    proof=(),
 ) -> dict:
+
     residual = []
     unreadable = []
     spelling_files = []
-    if applied:
-        moved = dict(plan.renames)
+    applied = published is not None
+    if published is not None:
         alias_paths = {path for paths in plan.owned_aliases.values() for path in paths}
         for before in sorted(set(plan.files) | alias_paths):
-            path = moved.get(before, before)
-            relative = path.relative_to(root).as_posix()
+            original = before.relative_to(root).as_posix()
+            relative = published.moves.get(original, original)
+            path = root / relative
             try:
                 text = path.read_text(encoding="utf-8")
                 remaining = bool(_boundary(plan.old).search(text)) or any(
@@ -1846,13 +3757,28 @@ def _payload(
         "address": f"0x{plan.address:08X}" if plan.address is not None else None,
         "source": plan.source.relative_to(root).as_posix() if plan.source else None,
         "alias_consumers": list(plan.alias_consumers),
+        "retained_callers": sorted(
+            path
+            for owner, path in _census(root, load_manifests_for(plan)).mentions.get(
+                f"func_{plan.address:08X}", ()
+            )
+            if owner != plan.target
+            and path.endswith(".c")
+            and owner not in plan.foreign
+        )
+        if plan.address is not None and plan.source
+        else [],
         "owned_aliases": {
             alias: [path.relative_to(root).as_posix() for path in paths]
             for alias, paths in sorted(plan.owned_aliases.items())
         },
         "applied": applied,
         "edits": [
-            {"file": path}
+            (
+                {"file": path, "append": _weak_origin_line(plan)}
+                if path == plan.weak_origin
+                else {"file": path}
+            )
             for path in sorted(
                 {path.relative_to(root).as_posix() for path in plan.files}
                 | {path for paths in plan.foreign.values() for path in paths}
@@ -1868,7 +3794,11 @@ def _payload(
         "inserts": {
             owner: f"0x{address:08X}" for owner, address in sorted(plan.inserts.items())
         },
+        "caller_spellings": dict(sorted(plan.caller_spellings.items())),
         "refused_foreign": dict(sorted(plan.refused_foreign.items())),
+        **(
+            {"guarded_evidence": plan.guarded_evidence} if plan.guarded_evidence else {}
+        ),
         "renames": [
             {
                 "from": before.relative_to(root).as_posix(),

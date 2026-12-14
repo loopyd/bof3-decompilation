@@ -27,12 +27,12 @@ segments:
   subsegments:
   - - 4
     - asm
-    - callByte1Publish
+    - dispatchActiveSlots
   - - 260
     - c
     - statePerEligibleSetting
     - '@source: src/bof3/bmagic/statePerEligibleSetting.c'
-    - '@behavior: Entry 0 of the two-word pointer run the frame dispatcher callByte1Publish builds in its own frame, which it indexes with scratchpad work byte 1 scaled by four, so no jal in this payload names this body. It clears bytes 0x00, 0x01 and 0x02 of all 48 records of the 0x78-byte-stride pool at 0x801F07F8, zeroes work byte 0xB, then queues one action slot per usable battler of the roster the shared battle target byte at 0x80146384 selects with bit 0x40: eight enemy slots with the 0x118-byte stride when set, three party slots with the 0x140-byte stride otherwise, each skipped when func_801DB524 reports the battler unusable and each claimed through func_801E590C with request class 0x28. A claimed entry of the pool at 0x801EC330 receives byte 0x03 with the walk ordinal, byte 0x09 with the running claimed-slot count stepped by 0x10 and raised by one, words 0x34, 0x38 and 0x3C with the battler record triplet and word 0x74 with the work pointer from the cell at 0x1F800044, and work byte 0xB counts them. The tail zeroes the first halfword at 0x8003AC00, copies the fifteen halfwords that follow from 0x80036C02 with bit 15 set, writes 1 to the shared byte 0x80145988 and increments work byte 1 so the next frame runs the following entry of the run. Frame 0x28 keeps ra at 0x20 and s0 to s3 at 0x10 to 0x1C; the slot bytes, both main-RAM tables and the byte 0x80145988 role stay offset-anchored.'
+    - '@behavior: Entry 0 of the two-word pointer run the frame dispatcher dispatchActiveSlots builds in its own frame, which it indexes with scratchpad work byte 1 scaled by four, so no jal in this payload names this body. It clears bytes 0x00, 0x01 and 0x02 of all 48 records of the 0x78-byte-stride pool at 0x801F07F8, zeroes work byte 0xB, then queues one action slot per usable battler of the roster the shared battle target byte at 0x80146384 selects with bit 0x40: eight enemy slots with the 0x118-byte stride when set, three party slots with the 0x140-byte stride otherwise, each skipped when func_801DB524 reports the battler unusable and each claimed through func_801E590C with request class 0x28. A claimed entry of the pool at 0x801EC330 receives byte 0x03 with the walk ordinal, byte 0x09 with the running claimed-slot count stepped by 0x10 and raised by one, words 0x34, 0x38 and 0x3C with the battler record triplet and word 0x74 with the work pointer from the cell at 0x1F800044, and work byte 0xB counts them. The tail zeroes the first halfword at 0x8003AC00, copies the fifteen halfwords that follow from 0x80036C02 with bit 15 set, writes 1 to the shared byte 0x80145988 and increments work byte 1 so the next frame runs the following entry of the run. Frame 0x28 keeps ra at 0x20 and s0 to s3 at 0x10 to 0x1C; the slot bytes, both main-RAM tables and the byte 0x80145988 role stay offset-anchored.'
   - - 948
     - asm
     - stateRaiseFlagInvoke
@@ -87,7 +87,7 @@ segments:
     - '@source: src/bof3/bmagic/workAdvanceAt11.c'
   - - 3472
     - asm
-    - incrementByteGlobalByte
+    - stateRampPairPublish
   - - 3620
     - c
     - stateFrameParityStep
@@ -108,7 +108,7 @@ segments:
     - stateCopyTripletClear
   - - 6028
     - asm
-    - workByte9AdvanceAt10
+    - advanceSubstepAtThreshold
   - - 6108
     - c
     - stateAdvanceGlobalSubstep
@@ -130,5 +130,5 @@ segments:
     - '@behavior: Leaf at 0x801F0758 that reserves the first of the 48 records in the pool at 0x801F07F8 whose flags byte has bit 0 clear, sets that bit and returns the index, or returns 0xFF once every record is occupied. It computes the record offset as the index times 0x78 (sll 4, subu, sll 3), re-materializes the pool address for the flags load and again for the store, tests the loaded byte with andi 0x1, and bounds the scan with sltiu 0x30 on the index masked to a byte. Its only in-image caller at 0x801EF0CC calls it three times, masks the result to a byte, compares that against 0xFF and indexes the same pool with the same 0x78 stride to fill record bytes 1 through 3 and word 0x74, so a zero-extended byte result is what the caller consumes. Leaf with no frame and no arguments; the pool cell at 0x801F07F8 stays address-anchored.'
   - - 7100
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 12920

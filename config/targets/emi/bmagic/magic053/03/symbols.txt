@@ -1,14 +1,14 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchOccupiedRecordStep = 0x801EEC10;
-setupPoolSlotsHalfwords = 0x801EED18;
+setupPoolQueuedSlots = 0x801EED18;
 decrementRaiseTargetZero2 = 0x801EEF9C;
 forwardBattleIdleFlag = 0x801EF004;
 callStateTable0550 = 0x801EF064;
 dispatchHandlerRunDraw = 0x801EF0A8;
 setupRotatorMotionFields = 0x801EF174;
 stateSpawnPoolRecords = 0x801EF420;
-stateParityOffsetHalfword = 0x801EF5C0;
+stateOscillateCountdown = 0x801EF5C0;
 stateDecrementReadyAdvance = 0x801EF674;
 stateGatedGlobalDecrement = 0x801EF6D8;
 renderProjectRecord = 0x801EF728;

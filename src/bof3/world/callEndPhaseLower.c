@@ -21,7 +21,7 @@ extern u16* D_80148210;
  * once and only when the guard holds.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Helper of the shared main executable at 0x8014E4BC. The bytes prove only that
  * this body passes it the work record the scratchpad cell supplies; its role is
@@ -59,7 +59,7 @@ void func_8014E4BC(void* work);
 void callEndPhaseLower(
     void) {
   if (D_80143BB0 == 5) {
-    func_8014E4BC(D_1F800044);
+    func_8014E4BC(scratchpadWorkPointer);
   } else {
     D_80148210[5] -= 2;
   }

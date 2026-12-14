@@ -44,7 +44,7 @@ void renderAdoptedCursorBeam(void) {
   u16              x2;
   u16              y;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   prim = g_PrimCursor;
   work_cell = (Scena00WorkCell*)work;
   adopted = (Scena00WorkCell*)(D_80147A58 + *(s32*)(work + 0x18) * 152);
@@ -53,13 +53,13 @@ void renderAdoptedCursorBeam(void) {
   work_cell->cursor_34.coord_y_04 = adopted->cursor_34.coord_y_04;
   work_cell->cursor_34.scale_08.word = adopted->cursor_34.scale_08.word;
   g_PrimCursor = prim + 8;
-  D_1F800044 = (u8*)adopted;
+  scratchpadWorkPointer = (u8*)adopted;
   *(s16*)(prim + 0) = 0;
   *(s16*)(prim + 2) = 240;
   *(s16*)(prim + 4) = 16;
   *(s16*)(prim + 6) = 16;
   func_8017C1A8((DR_TWIN*)(prim + 8), (RECT*)prim);
-  func_80155A08(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38),
+  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38),
                 0x11, 0x0C);
 
   poly = (POLY_FT4*)g_PrimCursor;
@@ -67,9 +67,9 @@ void renderAdoptedCursorBeam(void) {
 
   func_801AC1DC(origin, work[0x1C]);
 
-  projection.vx = (((origin[0] + *(s32*)(D_1F800044 + 0x34)) >> 9) - 0x4000);
-  projection.vy = (((origin[1] + *(s32*)(D_1F800044 + 0x38)) >> 9) - 0x4000);
-  projection.vz = -(origin[2] + *(s16*)(D_1F800044 + 0x3E)) / 2;
+  projection.vx = (((origin[0] + *(s32*)(scratchpadWorkPointer + 0x34)) >> 9) - 0x4000);
+  projection.vy = (((origin[1] + *(s32*)(scratchpadWorkPointer + 0x38)) >> 9) - 0x4000);
+  projection.vz = -(origin[2] + *(s16*)(scratchpadWorkPointer + 0x3E)) / 2;
 
   *(s32*)(work + 0x60) =
       RotTransPers(&projection, (long*)((u8*)poly + 8), &depth, &flag);
@@ -78,7 +78,7 @@ void renderAdoptedCursorBeam(void) {
   x = poly->x0;
   poly->y1 = 0;
   poly->y0 = 0;
-  D_1F800044 = work;
+  scratchpadWorkPointer = work;
   x2 = poly->x0;
   poly->x1 = x + 8;
   poly->x3 = x + 8;
@@ -104,7 +104,7 @@ void renderAdoptedCursorBeam(void) {
 
   SetShadeTex(poly, 1);
 
-  func_80155A08(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 0x11,
+  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x28);
 
   prim = g_PrimCursor;
@@ -115,6 +115,6 @@ void renderAdoptedCursorBeam(void) {
   *(s16*)(prim + 6) = 256;
   func_8017C1A8((DR_TWIN*)(prim + 8), (RECT*)prim);
 
-  func_80155A08(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 0x11,
+  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x0C);
 }

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 36
     - asm
-    - dispatchWorkByte1Render
+    - dispatchDrawStage
   - - 224
     - c
     - forwardBattlePoseGate
@@ -46,7 +46,7 @@ segments:
     - func_801EF000
   - - 1264
     - asm
-    - func_801EF0F0
+    - seedDirectionPositionCue
   - - 1528
     - c
     - stateClaimPoseSlots
@@ -80,7 +80,7 @@ segments:
     - callDispatchFlatLines
   - - 3140
     - asm
-    - func_801EF844
+    - publishShortDelayPhase
   - - 3236
     - c
     - incrementGlobalAt84
@@ -101,7 +101,7 @@ segments:
     - callDispatchStarEdges
   - - 4256
     - asm
-    - func_801EFCA0
+    - publishLongDelayPhase
   - - 4352
     - c
     - incrementGlobalAt842
@@ -134,7 +134,7 @@ segments:
     - '@behavior: If shared battle work byte 0xB equals 0x84, dispatches sound cue 0x103, then reads the scratchpad work pointer and increments byte 2.'
   - - 5740
     - asm
-    - func_801F026C
+    - decrementOnTimer
   - - 5836
     - asm
     - renderFadeGouraudQuads
@@ -160,5 +160,5 @@ segments:
     - '@behavior: When ready, increments work byte 9, advances shared byte B at 3 or toggles byte 0x2A and invokes helpers and conditional cues.'
   - - 8084
     - textbin
-    - D_801F0B94
+    - workStepHandlers
 - - 8164

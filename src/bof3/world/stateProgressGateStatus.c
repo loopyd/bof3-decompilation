@@ -7,9 +7,9 @@ extern u8 D_801448EB;
 /* @source 0x801448EC @kind data */
 extern u8 D_801448EC;
 /* @source 0x801490C7 @kind data */
-extern s8 D_801490C7;
+extern s8 areaMode;
 /* @source 0x801490A8 @kind data */
-extern u16 D_801490A8;
+extern u16 areaStatusCode;
 
 /* @source 0x801F2FD8
  * @behavior When the signed shared gate byte at 0x801490C7 is zero, calls
@@ -37,12 +37,12 @@ extern u16 D_801490A8;
  * @residual none
  */
 void stateProgressGateStatus(void) {
-  if (D_801490C7 == 0) {
+  if (areaMode == 0) {
     func_8015C088();
     D_801448EB = 0x38;
     D_801448EC = 0xA;
-    D_801490A8 = 0x49;
+    areaStatusCode = 0x49;
   } else {
-    D_801490A8 = 0xFFFF;
+    areaStatusCode = 0xFFFF;
   }
 }

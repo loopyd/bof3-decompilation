@@ -53,13 +53,13 @@ segments:
     - c
     - publishFlagHooks
     - '@source: src/bof3/boss/publishFlagHooks.c'
-    - '@behavior: Publishes this overlay''s handler trio into the shared battle hook slots: the battle-flag state switch func_800C193C into 0x801463A4, the inert handler noopHandler4 into 0x801463A8, and the zero-result accessor noopStub into 0x801463AC through the void slot type. Materialises each installed address in $v0 and stores it through $at; no frame, no call, no payload word naming 0x800C18FC.'
+    - '@behavior: Publishes this overlay''s handler trio into the shared battle hook slots: the battle-flag state switch initModeFlagBit into 0x801463A4, the inert handler noopHandler4 into 0x801463A8, and the zero-result accessor noopStub into 0x801463AC through the void slot type. Materialises each installed address in $v0 and stores it through $at; no frame, no call, no payload word naming 0x800C18FC.'
   - - 308
     - c
     - noopStub
   - - 316
     - asm
-    - func_800C193C
+    - initModeFlagBit
   - - 392
     - c
     - noopHandler4

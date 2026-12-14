@@ -3,7 +3,7 @@
 extern u16 D_80145AA4;
 extern u8 D_801462E4;
 extern s32 D_80146330;
-extern u16 sharedBattleWord; /* @source 0x801463B0 @kind data */
+extern u16 amountDrainStep; /* @source 0x801463B0 @kind data */
 
 /* EXE-side EMI loader ready test: the same-target dispatchers at 0x801EEF14,
  * 0x801EEFCC and 0x801EF870 poll it with no arguments and branch on a nonzero
@@ -37,13 +37,13 @@ void func_8016666C(s32 arg0, s32 arg1); /* @source 0x8016666C */
  * @residual none
  * 0x801EF7B4 is entry 13 (index 12) of the fourteen-pointer run based at
  * 0x801F0C98 (textbin substateHandlerTable); the payload's own word at 0x801F0CC8 names
- * it, and callStateByteHandler indexes that run with the
+ * it, and dispatchBattleSubstates indexes that run with the
  * byte at 0x801462E3. The substate index byte this body advances, 0x801462E4,
  * is the one the run-local dispatchers scale into the handler runs based at
  * 0x801F0CA4/0x801F0CB8, so the drain is the last step of that run before
  * gateCountedEntriesEnter changes phase.
- * The accumulator at 0x80146330 is the pool accumulateEnemyHalfwordsAndResetScratch
- * adds the enemy work halfword +0x84 into, next to the pool at 0x8014632C that
+ * accumulateEnemyTotals adds the enemy field at +0x84 to 0x80146330.
+ * The adjacent accumulator at 0x8014632C is the one that
  * the sibling drain at 0x801EEF14 empties in the same steps into the template
  * accumulator at 0x801DD59C; 0x801463B0 is the step halfword that body also
  * reads, and the shared-address lifts of the sibling battle overlays
@@ -64,9 +64,9 @@ void drainAccumulatedAmountSubstate(void) {
     return;
   }
   amount = &D_80146330;
-  if (*amount - sharedBattleWord > 0) {
-    func_8016666C(sharedBattleWord, 0);
-    *amount = *amount - sharedBattleWord;
+  if (*amount - amountDrainStep > 0) {
+    func_8016666C(amountDrainStep, 0);
+    *amount = *amount - amountDrainStep;
     return;
   }
   func_8016666C(*amount, 0);

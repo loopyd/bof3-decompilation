@@ -20,7 +20,7 @@ support_sources = [
     "src/bof3/boss/noopHandler66.c",
     "src/bof3/boss/publishHooksStateSwitch.c",
     "src/bof3/boss/stateRecordExpiredClear.c",
-    "src/bof3/boss/raiseFlagExpireHalfword2.c",
+    "src/bof3/boss/expireAtThreshold.c",
     "src/bof3/boss/copyIntoRequestBoss.c",
     "src/bof3/boss/stateRaiseTripletCountdown.c",
     "src/bof3/boss/callInvokeSharedService2.c",

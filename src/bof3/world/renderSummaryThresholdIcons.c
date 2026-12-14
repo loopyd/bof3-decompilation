@@ -43,7 +43,7 @@ void renderSummaryThresholdIcons(s16 x, s16 y)
         }
     }
 
-    sprintf((char*)D_80145AD4, (char*)D_801D0C8C, slotValueTotal & 0xFFFF);
+    sprintf((char*)D_80145AD4, (char*)summaryTotalFormat, slotValueTotal & 0xFFFF);
     for (characterIndex = 0; characterIndex < 5; characterIndex++) {
         if (D_80145AD4[characterIndex] == 0x20) {
             D_80145AD4[characterIndex] = 0xFF;

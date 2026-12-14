@@ -6,7 +6,7 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared overlay state byte of the main executable, outside this payload. The
  * world02/area100/13 and world04/area171/13 bodies that seed a row of the same
@@ -52,7 +52,7 @@ extern u32 D_80143E6C;
  * This body does not test the full-table value and seeds the row regardless. */
 extern u8 func_8019601C(void);
 
-void func_801F4E70(u32 variant);
+void submitIndexedBlockCopy(u32 variant);
 void func_801F49A0(u32 pass);
 void renderSplitBlockBackdrop(void);
 
@@ -67,7 +67,7 @@ void renderSplitBlockBackdrop(void);
  *           at byte 0, handler selector 0x18 at byte 5, entry state 0x17 at
  *           byte 1 and 0x0A at byte 2. Every frame then reads the shared frame
  *           counter at 0x80143E6C and, when the counter is a multiple of five,
- *           calls the block drawer func_801F4E70 with the four-way variant
+ *           calls the block drawer submitIndexedBlockCopy with the four-way variant
  *           (counter / 5) & 3, and always ends with func_801F49A0(0),
  *           func_801F49A0(1) and the four-block drawer
  *           renderSplitBlockBackdrop. Takes no
@@ -104,7 +104,7 @@ void stateSeedFrontendRecord(
   u32 frame;
 
   if (g_ScenarioProgress == 0xC) {
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[2]++;
     D_8014933B = 0x23;
     index = func_8019601C();
@@ -116,7 +116,7 @@ void stateSeedFrontendRecord(
   }
   frame = D_80143E6C;
   if (frame % 5 == 0) {
-    func_801F4E70((frame / 5) & 3);
+    submitIndexedBlockCopy((frame / 5) & 3);
   }
   func_801F49A0(0);
   func_801F49A0(1);

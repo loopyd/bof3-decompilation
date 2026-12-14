@@ -127,13 +127,13 @@ segments:
     - '@behavior: dispatches the handler selected by D_801D4286 through the D_801D4204 function-pointer table.'
   - - 7112
     - c
-    - startEntryActionFive
-    - '@source: src/bof3/ui/startEntryActionFive.c'
+    - startMasterActionRun
+    - '@source: src/bof3/ui/startMasterActionRun.c'
     - '@behavior: starts the selected master''s +5 action through func_80150224, writes the phase byte at 0x80143BB0 as 2, then advances the handler index.'
   - - 7212
     - c
-    - startEntryActionSix
-    - '@source: src/bof3/ui/startEntryActionSix.c'
+    - prepareAllOwnedCheck
+    - '@source: src/bof3/ui/prepareAllOwnedCheck.c'
     - '@behavior: when the phase byte at 0x80143BB0 is not 2, starts the selected master''s +6 action through func_80150224, writes the phase byte as 2, then advances the handler index D_801D4286.'
   - - 7344
     - c
@@ -142,8 +142,8 @@ segments:
     - '@behavior: when the phase byte D_80143BB0 is not 2, switches modeIndex to 3 and clears the handler index D_801D4286 as soon as one of the D_80146254 0x140-byte-stride records at D_80145FCC selects a 164-byte record whose owner byte in D_80144983 differs from masterIndex; only while every visible record still belongs to the selected master does it start that master''s +7 action through func_80150224, write the phase byte as 2 and advance the handler index.'
   - - 7624
     - c
-    - startEntryActionEight
-    - '@source: src/bof3/ui/startEntryActionEight.c'
+    - prepareNoneOwnedCheck
+    - '@source: src/bof3/ui/prepareNoneOwnedCheck.c'
     - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +8 action through func_80150224, writes the phase byte as 2, then advances the handler index D_801D4286.'
   - - 7756
     - c
@@ -152,8 +152,8 @@ segments:
     - '@behavior: when the phase byte D_80143BB0 is not 2, switches modeIndex to 4 and clears the handler index D_801D4286 as soon as one of the D_80146254 0x140-byte-stride records at D_80145FCC selects a 164-byte record whose owner byte in D_80144983 equals masterIndex; only when no visible record belongs to the selected master does it start that master''s +9 action through func_80150224, write the phase byte as 2 and advance the handler index.'
   - - 8036
     - c
-    - startEntryActionFour
-    - '@source: src/bof3/ui/startEntryActionFour.c'
+    - finishMasterActionRun
+    - '@source: src/bof3/ui/finishMasterActionRun.c'
     - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +4 action through func_80150224, writes the phase byte as 2, sets the mode index to 6, and clears the handler index D_801D4286.'
   - - 8168
     - c

@@ -1,0 +1,27 @@
+{
+  "schema": "bof3.game-residency/v1",
+  "caller": {
+    "disc_id": "BIN/ETC/BATE.EMI#0",
+    "payload_sha256": "77699caafb66c8606751dc5661c63f2043a289fb53142d33288024fe0dd4798a",
+    "load_address": 2149387264,
+    "size": 33864
+  },
+  "supplier": {
+    "disc_id": "SLUS_004.22",
+    "payload_sha256": "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff",
+    "load_address": 2148100096,
+    "size": 1443840
+  },
+  "caller_address": 2149394096,
+  "supplier_address": 2148947188,
+  "context": "all-loads",
+  "method": "loader-review",
+  "loader": "exe/slus_004_22",
+  "loader_inputs": {
+    "out/binaries/exe/slus_004_22.bin": "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff",
+    "out/extracted/BIN/ETC/BATE.EMI": "8c0d9bc742ad83f19b3129d05071bd58b6d1afea8088dbdc26a4ccda432fd823"
+  },
+  "observation": "BIN/ETC/BATE.EMI#0 occupies 0x801D0C00 through 0x801D9047 inside post_work_lookup. The JAL at 0x801D26B0 in the C range starting at 0x801D259C calls the 124-byte SLUS routine at 0x801654F4.",
+  "review": "The original SLUS table at 0x80182444 maps 883 slots to the disc directory. Three are STR streams. For all 880 EMI archives, the original sectors match the extracted archives. No entry covers 0x801654F4 through 0x801656EB, including RAM mirrors and sector rounding. The extent digest covers each little-endian u32 tuple of slot, entry, address, low 16 bits of type and payload length in slot order.",
+  "extent_sha256": "7fbc9d09217ebd42384d41f48409b45919eba35407706064ff1cbb4b93945bda"
+}

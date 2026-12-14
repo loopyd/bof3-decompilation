@@ -76,7 +76,7 @@ extern u16 D_1F800036;
 /* @source 0x1F800000 @kind unknown */
 extern u8 D_1F800000;
 /* @source 0x1F800044 @kind unknown */
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer;
 /* Primitive cursor shared with the battle/front-end lifts; owned by the shared
  * symbol map.
  */
@@ -161,7 +161,7 @@ extern u16                 D_80146876;
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 /* @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGate;
 /* Mid-scenario mode byte pair written by the front-selector handoff state.
  * Owned by the shared symbol map.
  */
@@ -218,7 +218,7 @@ extern u8 D_8014832E;
  * buffer tails; the battle/15 buffer swap sets the same byte.
  * @source 0x80145988 @kind unknown
  */
-extern u8 D_80145988;
+extern u8 paletteStageSerial;
 /* @source 0x801492D8 @kind unknown */
 extern u16 D_801492D8;
 /* @source 0x801492DA @kind unknown */
@@ -287,7 +287,7 @@ extern u8 D_801FCA4C[];
 extern u8 D_801FCA64[];
 /* @source 0x801FCA65 @kind table */
 extern u8 D_801FCA65[];
-extern Scena00RecordCallback D_801FCA84[];
+extern Scena00RecordCallback recordEffectCallbacks[]; /* @source 0x801FCA84 @kind table */
 /* Three signed tint channels the work-object cursor-trail emitter copies into
  * every sprite primitive it appends.
  * @source 0x801F6C04 @kind table
@@ -304,27 +304,27 @@ extern s32 D_801FD5D0[][12];
  * handler entry points.
  */
 /* @source 0x801FC980 @kind table */
-extern void (*D_801FC980[])(void);
+extern void (*workStateCallbacks[])(void);
 /* Level-2 per-frame handler table of this code span, selected by the dispatch
  * byte at offset 1 of the scratch work object published at 0x1F800044; entries
  * 0 through 13 are the overlay's handlers 0x801F7484 through 0x801F82B4.
  */
 /* @source 0x801FC99C @kind table */
-extern void (*D_801FC99C[])(void);
+extern void (*objectFrameHandlers[])(void);
 /* Tail of the per-frame handler table above, read from its entry 11 and
  * selected by the dispatch byte at offset 1 of the scratch work object
  * published at 0x1F800044; entries 0 through 9 are the overlay's own handlers
  * 0x801F7A5C through 0x801F82B4.
  */
 /* @source 0x801FC9AC @kind table */
-extern void (*D_801FC9AC[])(void);
+extern void (*trailFrameHandlers[])(void);
 /* Second-level per-frame handler table of the same code span, contiguous with
  * the table above and selected by the dispatch byte at offset 1 of the scratch
  * work object published at 0x1F800044; entries 0 through 4 are the overlay's
  * fade-step handlers 0x801F878C through 0x801F8AB8.
  * @source 0x801FC9D4 @kind table
  */
-extern void (*D_801FC9D4[])(void);
+extern void (*fadeStepHandlers[])(void);
 /* Signed one-byte fade-step table indexed by the work object's countdown byte
  * at offset 0x09 shifted right by two; the state-1 handler of the second
  * handler table at 0x801FC9D4 adds the selected entry to the object's halfword
@@ -338,15 +338,15 @@ extern u8 D_801FC9EC[];
  * the byte table at 0x801FCA4C.
  * @source 0x801FCA10 @kind table
  */
-extern void (*D_801FCA10[])(void);
+extern void (*stageStateCallbacks[])(void);
 /* Overlay-local secondary dispatch table of this code span's primary state
- * handlers, indexed by the main-RAM state byte D_80146874: it is the D_801FCA10
+ * handlers, indexed by the main-RAM state byte D_80146874: it is the stageStateCallbacks
  * handler table read from its third entry, so its first entries are the empty
  * handlers 0x801F9BD4/0x801F9BDC followed by the primary controller 0x801F9BE4
  * and the middle controllers.
  * @source 0x801FCA1C @kind table
  */
-extern void (*D_801FCA1C[])(void);
+extern void (*primaryStateCallbacks[])(void);
 
 /* Route work area the state-0 boot seeds and clears; owned by this target. */
 /* @source 0x801448FC @kind data */

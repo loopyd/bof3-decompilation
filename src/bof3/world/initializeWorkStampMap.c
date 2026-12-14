@@ -3,13 +3,13 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
 /* @source 0x8014496D @kind unknown */
-extern u8 firstFieldRecordId;
+extern u8 stampGateRecordId;
 /* @source 0x80146871 @kind unknown */
 extern u8 D_80146871;
 /* @source 0x80104000 @kind unknown */
-extern u8 stampRowByteStride;
+extern u8 stampRowStride;
 /* @source 0x8014931C @kind unknown */
-extern u32 stampByteBaseAddress;
+extern u32 stampMapBase;
 /* @source 0x801F4C48 @kind data */
 extern const u8 stampCellCoordinates[][4];
 
@@ -39,7 +39,7 @@ extern void func_8014D6B8(u32 flag);
  *           and finally sets work byte 0x01 to 1. It takes no arguments, saves
  *           only the return address at 0x10 of its 0x18-byte frame and returns
  *           nothing. The 0x130 payload bytes matched the exact
- *           initializeWorkAndStampMapA0UnlessGatedWorld01Area06513_801F4648 in
+ *           stateInitStampMap in
  *           emi/world01/area065/13 at every word except three: the `j` word at
  *           offset 0x38, whose target is this span's own epilogue and
  *           therefore shifts by exactly the 0x178 address delta between the
@@ -54,7 +54,7 @@ extern void func_8014D6B8(u32 flag);
 void initializeWorkStampMap(void) {
   u8 index;
 
-  if (firstFieldRecordId == 9 || (D_80146871 & 1) != 0) {
+  if (stampGateRecordId == 9 || (D_80146871 & 1) != 0) {
     func_80196070();
     return;
   }
@@ -69,7 +69,7 @@ void initializeWorkStampMap(void) {
   FIELD_REF(u8, workRecordCursor1F800044, 0x5Fu) = 0;
 
   index = workRecordCursor1F800044[0x0B];
-  *(u8*)(stampByteBaseAddress + stampCellCoordinates[index][1] * stampRowByteStride +
+  *(u8*)(stampMapBase + stampCellCoordinates[index][1] * stampRowStride +
          stampCellCoordinates[index][0]) = 0xA0;
 
   func_8014D6B8(0);

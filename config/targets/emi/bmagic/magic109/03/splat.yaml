@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 20
     - asm
-    - dispatchWorkByte1Stamp
+    - dispatchWorkStep
   - - 128
     - asm
     - stateModeQuadAdvance

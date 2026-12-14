@@ -4,7 +4,7 @@
  * own lui 0x1F80 plus a load at displacement 0x44 for each store group, before
  * the frame is created for the first group and again after the front-end call
  * for the last one. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared front-end effect-busy halfword at 0x80143C40, the same word the
  * sibling state handlers in this overlay test. */
@@ -70,7 +70,7 @@ void claimFrameCadenceIdle(
     void) {
   u8 tick;
 
-  tick = D_1F800044[6]++;
+  tick = scratchpadWorkPointer[6]++;
   if ((tick & 3) == 0) {
     claimFreePositionLevel();
   }
@@ -79,6 +79,6 @@ void claimFrameCadenceIdle(
   if (D_80143C40 == 0) {
     func_8014ECAC(9);
     D_8014832E = 0;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[1]++;
   }
 }

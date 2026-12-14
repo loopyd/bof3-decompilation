@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 60
     - asm
-    - func_801F2C3C
+    - submitBlackQuad
   - - 280
     - asm
     - func_801F2D18
@@ -66,14 +66,14 @@ segments:
     - '@source: src/bof3/world/area18813DispatchTables.c'
   - - 1796
     - asm
-    - stateWorkWords64Advance
+    - stateCopyOffsetTriplet
   - - 1896
     - c
     - growExtentShapeExpiry
     - '@source: src/bof3/world/growExtentShapeExpiry.c'
   - - 2048
     - asm
-    - func_801F3400
+    - callOriginHelperCountdown
   - - 2180
     - c
     - retreatExtentZReseed
@@ -150,10 +150,10 @@ segments:
     - '@behavior: Overlay state setter: stores 0xFFFF into the shared status halfword 0x801490A8 on every path and, while the shared gate byte 0x801490C7 reads zero, runs the shared front-end startup helper 0x8015C088 and writes the shared state-entry tuple 0x801448EB = 0x2B, 0x801448EC = 0 and 0x801448ED = 1.'
   - - 6860
     - asm
-    - func_801F46CC
+    - selectScenarioProgressPath
   - - 7036
     - asm
-    - func_801F477C
+    - loadPairGateScene
   - - 7232
     - c
     - armWithinLimitRetreat
@@ -172,7 +172,7 @@ segments:
     - '@source: src/bof3/world/queueUiElementBlock.c'
   - - 7588
     - asm
-    - func_801F49A4
+    - stampTieredMapSquare
   - - 7676
     - c
     - queueSharedUiElement
@@ -185,7 +185,7 @@ segments:
     - '@behavior: Queues two runs of shared UI elements through the shared marker queue 0x801A4BC0: the two elements at y = 3 of x = 0x1C and 0x1D with size 0xC0, then the two elements at x = 0x20 of y = 0x15 and 0x16 with size 0xA1.'
   - - 7852
     - asm
-    - func_801F4AAC
+    - clearBlockAndPair
   - - 7972
     - c
     - claimFrontEndRecord

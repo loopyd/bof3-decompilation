@@ -23,6 +23,7 @@ sources = [
     "src/bof3/scenario/waitRequestPrimaryProgress.c",
 ]
 support_sources = [
+    "src/bof3/support/scenario_scena09_00_symbols.c",
     "src/bof3/scenario/callClearUnless.c",
     "src/bof3/scenario/callCoordinateLookup2.c",
     "src/bof3/scenario/initializeRecordBankArm.c",

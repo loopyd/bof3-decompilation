@@ -11,10 +11,7 @@ extern u16 D_80143B90;
 /* @source 0x80143B92 @kind data */
 extern u16 D_80143B92;
 
-/* Byte in the main executable that the width ramp scales. It sits outside this
- * payload, so the address stays this target's binding; the battle target's own
- * header spells the same word BATTLE_GLOBAL_BYTE_6308 as an address-anchored
- * role there.
+/* AREA120 scales this byte to set the width of the quad.
  * @source 0x80146308 @kind data
  */
 extern u8 D_80146308;
@@ -25,7 +22,7 @@ extern u8 D_80146308;
  * per access.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Quad drawer of this target at 0x801F3F5C, lifted after this handler, so only
  * its prototype is declared here. Its head adds the third argument to the work
@@ -70,28 +67,28 @@ void redirectMaskedSceneQuad(
       SPAD_PTR_SLOT(u8, 0x44)[2]--;
     }
   }
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if ((*(u32*)*(u32*)(work + 0xC) & 0xFFFF00) == 0x20800) {
     work[2] = 4;
   }
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if ((*(u32*)*(u32*)(work + 0xC) & 0xFFFF00) == 0x10600) {
     work[2] = 6;
   }
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if ((*(u32*)*(u32*)(work + 0xC) & 0xFFFF00) == 0x20600) {
     work[2] = 6;
   }
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if ((*(u32*)*(u32*)(work + 0xC) & 0xFFFF00) == 0x30600) {
     work[2] = 5;
   }
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if ((*(u32*)*(u32*)(work + 0xC) & 0xFFFF00) == 0x40600) {
     work[2] = 3;
   }
   renderPassTexturedSpread(
-      (*(u32*)*(u32*)(D_1F800044 + 0xC) & 0xFFFF00) == 0x10300
+      (*(u32*)*(u32*)(scratchpadWorkPointer + 0xC) & 0xFFFF00) == 0x10300
           ? ((D_80146308 * 6) + 0x3F) & 0xF8
           : 0x80,
       0x40, 1, 0);

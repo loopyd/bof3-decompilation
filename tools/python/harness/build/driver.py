@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import os
 import shutil
 import sys
@@ -12,11 +13,13 @@ from harness.build.arguments import inspect_arguments
 from harness.build.dispatch import (
     Dispatch,
     close_dispatch,
+    prepare_configured_dispatch,
     prepare_dispatch,
     validate_dispatch,
 )
 from harness.build.execution import Execution, capture_stage, complete_stage
 from harness.build.invocation import Stage, select_mode
+from harness.build.runtime import qualify_assembler_inspection
 from harness.build.translation import prepare_translation
 from harness.common.files import atomic_write, read_file
 from harness.common.process import ProcessCleanupError, run_bounded
@@ -103,6 +106,116 @@ def _execute_stage(stage: Stage, temporary: Path, execution: Execution) -> str:
     )
     execution.events.append(complete_stage(entry, stage, temporary, rendered))
     return rendered
+
+
+def inspect_assembler_input(
+    root: Path, source: Path, output: Path
+) -> tuple[bytes, bytes, dict]:
+    """Run the build's guarded GCC and maspsx stages without assembling or publishing."""
+    if any(
+        os.environ.get(name)
+        for name in (
+            "PSX_CC_DRIVER",
+            "PSX_GCC",
+            "PSX_AS",
+            "PSX_MASPSX",
+            "MASPSX_PYTHON",
+            "LD_PRELOAD",
+            "LD_LIBRARY_PATH",
+            "LD_AUDIT",
+        )
+    ):
+        raise ValueError(
+            "assembler dependency inspection requires the configured native programs"
+        )
+    if any(
+        os.environ.get(name)
+        for name in (
+            "CPATH",
+            "C_INCLUDE_PATH",
+            "CPLUS_INCLUDE_PATH",
+            "OBJC_INCLUDE_PATH",
+            "DEPENDENCIES_OUTPUT",
+            "SUNPRO_DEPENDENCIES",
+        )
+    ):
+        raise ValueError("unsupported compiler include or dependency environment")
+    dispatch = prepare_configured_dispatch(root, source, output)
+    with _inspection(dispatch) as (temporary, execution):
+        invocation = dispatch.invocation
+        if invocation.mode != "c" or tuple(
+            stage.name for stage in invocation.stages
+        ) != ("compiler", "maspsx", "assembler"):
+            raise ValueError(
+                "assembler dependency inspection requires the configured C pipeline"
+            )
+        compiler, translator, assembler = invocation.stages
+        if any(
+            value not in ("-G0", "-EL", "-mips1") for value in assembler.arguments[1:-3]
+        ):
+            raise ValueError("unsupported assembler flags for dependency inspection")
+        description = dispatch.state["programs"]
+        qualify_assembler_inspection(description)
+        _execute_stage(compiler, temporary, execution)
+        validate_dispatch(dispatch)
+        translated = _execute_stage(translator, temporary, execution).encode("utf-8")
+        generated = read_file(temporary, "compiler.s", max_bytes=64 * 1024 * 1024)
+        execution.check_publication(generated, "compiler.s")
+        validate_dispatch(dispatch)
+        return generated, translated, description
+
+
+def inspect_preprocessor_input(root: Path, arguments: list[str]) -> tuple[bytes, dict]:
+    """Read the configured preprocessing stage directly from private staging."""
+    dispatch = prepare_dispatch(root, arguments, configured=True)
+    with _inspection(dispatch) as (temporary, execution):
+        invocation = dispatch.invocation
+        if (
+            invocation.mode != "direct"
+            or "-E" not in arguments
+            or invocation.output is None
+            or len(invocation.stages) != 1
+        ):
+            raise ValueError("expected a configured preprocessing command")
+        rendered = _execute_stage(invocation.stages[0], temporary, execution)
+        validate_dispatch(dispatch)
+        content = read_file(temporary, "direct-output", max_bytes=64 * 1024 * 1024)
+        execution.check_publication(content, "direct-output")
+        if rendered:
+            sys.stdout.write(rendered)
+            sys.stdout.flush()
+        return content, dispatch.state["programs"]
+
+
+@contextmanager
+def _inspection(dispatch: Dispatch):
+    """Bind unpublished compiler products to their stages and live program inputs."""
+    temporary = None
+    cleanup = True
+    try:
+        invocation = dispatch.invocation
+        temporary = Path(
+            tempfile.mkdtemp(prefix=_STAGING_PREFIX, dir=protect_staging(dispatch))
+        )
+        execution = Execution(
+            invocation, dispatch.fingerprint, dispatch.state["grouped"], temporary
+        )
+        validate_dispatch(dispatch)
+        yield temporary, execution
+    except ProcessCleanupError:
+        cleanup = False
+        sys.stderr.write(
+            f"compiler cleanup unconfirmed; staging retained: {temporary}\n"
+        )
+        raise
+    finally:
+        try:
+            if cleanup and temporary is not None:
+                shutil.rmtree(temporary)
+                if sys.exc_info()[0] is None:
+                    validate_dispatch(dispatch)
+        finally:
+            close_dispatch(dispatch)
 
 
 def _publish(output: Path, content: bytes, original: bytes | None) -> None:

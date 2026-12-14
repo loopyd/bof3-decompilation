@@ -16,12 +16,12 @@ void stateComputeScrollStep(void) {
   u32 savedWord;
   s32 word;
 
-  initialWork = D_1F800044;
+  initialWork = scratchpadWorkPointer;
   savedWord = *(u32*)(initialWork + 0x3Cu);
   *(u32*)(initialWork + 0x3Cu) = 0;
   projectQueueActiveWork();
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   word = *(s32*)(work + 0x60u);
   *(u32*)(work + 0x3Cu) = savedWord;
 

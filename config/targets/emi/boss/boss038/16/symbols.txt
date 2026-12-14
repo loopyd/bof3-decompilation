@@ -1,6 +1,6 @@
-D_1F800044 = 0x1F800044;
+scratchpadWorkPointer = 0x1F800044;
 callWorkStepTable = 0x800C1804;
-func_800C1848 = 0x800C1848;
+installFlaggedIndexedStep = 0x800C1848;
 dispatchIndexedHandler2 = 0x800C18EC;
 noopHandler = 0x800C1924;
 noopHandler2 = 0x800C192C;
@@ -17,7 +17,7 @@ stateFlagProgressSwitch = 0x800C1B10;
 noopHandler7 = 0x800C1B74;
 publishFlagHooks2 = 0x800C1B7C;
 noopStub2 = 0x800C1BB4;
-func_800C1BBC = 0x800C1BBC;
+initModeFlagBit = 0x800C1BBC;
 noopHandler8 = 0x800C1C08;
 tableStepDataRow = 0x800C1C10;
 initModeTuple510 = 0x801DDED8;

@@ -17,7 +17,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Shared helper in the main executable, outside this overlay's image. Its
  * generated undefined_funcs_auto.txt row already binds the address, so the
  * prototype adds no map row. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF490
  * @behavior Overlay step handler selected by table, not by call: the pointer
@@ -55,6 +55,6 @@ void checkCountdownGlobalStep(void) {
 
   if (work[0xB] == 0) {
     D_801EB4E0[0xB]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

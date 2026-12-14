@@ -20,10 +20,10 @@ void selectCellWorkSequence(void) {
   u32                     state;
   u32                     value;
 
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   scratch->unk_04[3] = scratch->unk_0b;
 
-  reload = D_1F800044;
+  reload = scratchpadWorkPointer;
   value = reload->unk_0b;
   if (value == 1) {
     u32 offset;
@@ -39,13 +39,13 @@ void selectCellWorkSequence(void) {
     offset += 4;
     goto search_seed;
   seed_found:
-    target = D_1F800044;
+    target = scratchpadWorkPointer;
     state = 2;
     target->unk_18 = seed;
     target->unk_40 = 0;
     target->unk_44 = 0x10000;
     target->unk_48 = state;
-    D_1F800044->unk_04[5] = 8;
+    scratchpadWorkPointer->unk_04[5] = 8;
     do {
       flag = FIELD_REF(const u8, D_801F4D7C, offset + 2);
     } while (0);
@@ -55,7 +55,7 @@ void selectCellWorkSequence(void) {
     u32                     state_byte;
     u32                     flag;
 
-    mode = D_1F800044;
+    mode = scratchpadWorkPointer;
     state_byte = mode->unk_0b;
     if (state_byte == 2) {
       flag = 3;
@@ -67,14 +67,14 @@ void selectCellWorkSequence(void) {
       return;
     }
 
-    target = D_1F800044;
+    target = scratchpadWorkPointer;
     state = 2;
     target->unk_40 = 0;
     target->unk_44 = 0x10000;
     target->unk_48 = state;
-    D_1F800044->unk_04[5] = 8;
+    scratchpadWorkPointer->unk_04[5] = 8;
     func_8014D6B8(flag);
   }
 
-  D_1F800044->mode = state;
+  scratchpadWorkPointer->mode = state;
 }

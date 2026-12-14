@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 void func_801F88FC(u8 *work);
 
 /* @source 0x801F853C
@@ -18,7 +18,7 @@ void renderShrinkRectAdvance(void) {
   u8 *work;
   u8 *next_work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   func_801F88FC(work + 0x0C);
   FIELD_REF(s16, work, 0x12) -= 16;
   if (FIELD_REF(s16, work, 0x12) < 0) {
@@ -28,7 +28,7 @@ void renderShrinkRectAdvance(void) {
     FIELD_REF(s16, work, 0x14) -= 16;
   }
   if (FIELD_REF(s16, work, 0x14) < 0) {
-    next_work = D_1F800044;
+    next_work = scratchpadWorkPointer;
     FIELD_REF(s16, work, 0x12) = 0;
     next_work[1]++;
   }

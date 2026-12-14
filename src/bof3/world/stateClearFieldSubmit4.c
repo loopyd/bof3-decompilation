@@ -15,7 +15,7 @@ extern void func_80196718(void *record); /* @source 0x80196718 */
  *           because the byte store may reach the cell word itself. The record
  *           pointer is loaded before the 0x18-byte frame is created, and that
  *           frame only keeps $ra across the call, which has a nop delay slot.
- *           The payload's pointer run D_801F41F8 records this handler's address
+ *           The payload's pointer run workStateHandlers records this handler's address
  *           at 0x801F48A4. The body takes no arguments, returns nothing and
  *           reads no other state; the role of record byte 0x48 is unknown.
  * @status exact

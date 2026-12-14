@@ -7,9 +7,7 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
  * (stateTableIncrementCountdown, the
  * exact sibling whose metadata records this run as that function's table),
  * entry 1 is 0x801F6E90 and entry 2 is
- * stateNoCallbackRan. The address sits
- * inside the overlay's final Splat asm block (the code-shaped boundary
- * func_801FDD14), which defines the label; the target map does not own it. */
+ * stateNoCallbackRan. */
 extern ScenarioScena0700WorkSubStateHandler D_801FDD3C[];
 
 /* @source 0x801F6E10

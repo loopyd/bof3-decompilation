@@ -41,7 +41,7 @@ segments:
     - decrementRaiseTargetZero2
   - - 948
     - asm
-    - func_801EEFB4
+    - setFlagsWhenClear
   - - 1036
     - c
     - callStateTablefc2
@@ -53,8 +53,8 @@ segments:
     - '@behavior: Overlay work step reached as entry 0 of the nine-word handler run at 0x801EFC2C: reads the scratchpad work-object pointer cell at 0x1F800044, calls the handler pointer at work byte 2 of the table based at 0x801EFC30, then re-reads the cell and, when work byte 0 is set, calls the fullscreen quad drawer at 0x801EF1E8. Takes no arguments and returns nothing.'
   - - 1208
     - c
-    - stateSeedStepAdvance
-    - '@source: src/bof3/bmagic/stateSeedStepAdvance.c'
+    - stateResetSeedAdvance
+    - '@source: src/bof3/bmagic/stateResetSeedAdvance3.c'
   - - 1272
     - c
     - stateIncrementStepAdvance
@@ -105,5 +105,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead17.c'
   - - 4140
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 11872

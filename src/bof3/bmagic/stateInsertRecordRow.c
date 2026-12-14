@@ -41,7 +41,7 @@ extern BmagicMagic17303PairRecord D_801F09B0[][32]; /* @source 0x801F09B0 @kind 
  *           materializes it with addiu $a1,$zero,-1 and not the ori of a direct
  *           0xFFFF constant. The function is a leaf with no frame and no saved
  *           registers, ends in a plain jr $ra with a nop delay slot and leaves no
- *           result in $v0. Its only in-image caller is func_801EF484 (jal at
+ *           result in $v0. Its only in-image caller is tickAndDecrement (jal at
  *           0x801EF48C), which passes no arguments and reads no result.
  *
  *           Body and statement order come from the exact cross-overlay sibling

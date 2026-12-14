@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell, shared by the battle and bmagic
  * overlays; this target's map binds it at 0x1F800044 as g_battle_work, the name
@@ -64,6 +64,6 @@ void addCountdownDecrementCall(void) {
   g_battle_work[0x09] += 8;
   if (--g_battle_work[0x0A] == 0) {
     D_801EB4E0[0x0B] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

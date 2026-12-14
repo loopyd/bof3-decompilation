@@ -11,7 +11,8 @@ All paths below are relative to `tools/python/harness/`.
 
 | Package | Owns | Entry points |
 | --- | --- | --- |
-| `naming/` | name grammar, spelling debt, source identifiers, map consistency and native consumers | `bin/harness naming list/check/rename` |
+| `naming/` | name grammar, spelling debt, source identifiers, map consistency and verified renames | `bin/harness naming list/check/rename` |
+| `familiars/` | target-qualified calls, symbol relationships, sibling comparisons and consumer leads | `bin/harness analysis query call-graph/symbol-tree` |
 | `types/` | declarations, representation facts, uses, storage leads and checks | `bin/harness types list/check` |
 | `macros/` | definitions, uses, repetitions, original-byte leads and checks | `bin/harness macros list/check` |
 | `combiner/` | current source members, relationships, effective profiles and checks | `bin/harness combiner list/check` |
@@ -44,11 +45,36 @@ inherit pointee layout. Constraints retain contradictions and unknowns instead
 of inventing layouts. Rebuild the versioned index when derivation changes.
 Representation facts and storage leads do not establish semantic correctness.
 
-`decomp.consumers` finds current identifier references and complete source groups.
-Type checks close referenced declarations and their dependents; macro checks
-close definition dependencies and consumers. Unresolved or cross-target consumers
-remain explicit unavailable coverage. Check their owning targets before accepting
-an edit that affects them.
+`familiars` links call sites, suppliers, claims, declarations, aliases, siblings
+and consumer leads without replacing the manifest, map, layout, compiler or
+index owners. Parent edges identify an owner or supplier. Sibling edges describe
+a reviewed comparison. Friend edges include calls and dependency leads. A name,
+address or include match alone does not prove a foreign call, common ownership
+or an active dependency. Check affected targets before accepting an edit.
+
+## Foreign game-code residency
+
+A caller target may declare `[[game_residency]]` for an original direct call.
+Each row contains `caller_address` and `supplier_address`, a `context`,
+`evidence` as a repository-relative JSON path under `config/`, and
+`evidence_sha256`. The `caller` and `supplier` tables each contain `disc_id`,
+`payload_sha256`, `load_address`, and `size`. The digest and size describe the
+loaded bytes, excluding the PS-X EXE header. EMI identities name the shipped
+archive entry. Both addresses must be aligned and contained in their images.
+
+The reviewed JSON record has schema `bof3.game-residency/v1`. It repeats the
+caller and supplier images, both addresses, and `context`. It records `method`
+as `loader-review` or `runtime-review`, an `observation`, and the `review`
+reference. Record actual reviewed evidence. Matching digests identify the
+reviewed record and payloads; they do not validate the observation by themselves.
+
+A named context applies only when the query selects it. Use `all-loads` only
+when the evidence establishes the supplier for every load of the caller.
+Source-wide rename propagation requires that stronger scope. An SDK space,
+static companion call, same address, or duplicate bytes do not prove residency.
+The call graph still requires an original transfer, reviewed entry, and caller
+binding. Missing or stale evidence leaves a candidate unresolved; conflicting
+evidence prevents confirmation. A confirmed call does not prove ABI equivalence.
 
 ## Function metadata
 

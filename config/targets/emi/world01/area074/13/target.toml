@@ -11,6 +11,7 @@ sources = [
     "src/bof3/world/setupFrontendMode4Slot7.c",
 ]
 support_sources = [
+    "src/bof3/support/world01_area074_13_symbols.c",
     "src/bof3/support/area074_13_psyq.c",
     "src/bof3/world/clearWorkAnimBit0.c",
 ]

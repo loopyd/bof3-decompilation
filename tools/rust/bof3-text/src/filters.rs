@@ -57,15 +57,18 @@ pub const MIN_WORD_DISTINCT: usize = 2;
 /// The scanner's quality floors: the post-filter every candidate must clear to be reported.
 pub struct Floors;
 
+impl Floors {
+    /// Check the byte counts before paying for text decoding.
+    pub fn admits_window(&self, length: usize, printable: usize, distinct: usize) -> bool {
+        length != 0 && distinct >= MIN_DISTINCT && printable as f64 / length as f64 >= MIN_RATIO
+    }
+}
+
 impl PostFilter for Floors {
     fn keeps(&self, candidate: &PostFilterInput<'_>) -> bool {
-        // Admission is a filtering decision, so it lives here rather than in the scanner: the
-        // caller's minimum run length arrives as part of the candidate.
-        if candidate.length == 0 || candidate.characters < candidate.min_run {
-            return false;
-        }
-        let ratio = candidate.printable as f64 / candidate.length as f64;
-        ratio >= MIN_RATIO && candidate.distinct >= MIN_DISTINCT && candidate.alpha >= MIN_ALPHA
+        self.admits_window(candidate.length, candidate.printable, candidate.distinct)
+            && candidate.characters >= candidate.min_run
+            && candidate.alpha >= MIN_ALPHA
     }
 }
 

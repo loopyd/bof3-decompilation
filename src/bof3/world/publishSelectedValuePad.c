@@ -42,15 +42,15 @@ void publishSelectedValuePad(void) {
     } while (0);
     flag = &D_80144287;
     selectedRecordValueState = cancelValue;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     *flag = *flag | 0x80;
     work[3] = work[3] - 1;
-    D_1F800044[4] = 0;
+    scratchpadWorkPointer[4] = 0;
     return;
   }
   if (*pad & D_80145AC2) {
     func_8015DF18(0x103);
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     flag = &D_80144287;
     *flag = *flag | 2;
     work[4] = work[4] + 1;
@@ -59,7 +59,7 @@ void publishSelectedValuePad(void) {
     flag = &D_80144287;
     *flag = *flag ^ 1;
     D_80144281 ^= 7;
-    D_1F800044[4]--;
+    scratchpadWorkPointer[4]--;
   }
   if ((D_80144287 & 1u) == 0u) {
     drawEncodedTextAt(0x1Du, 0x14, 0, 0xFFu, 0x80010000u + (u32)D_800100A2);

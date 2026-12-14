@@ -1,15 +1,15 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801490C7;
-extern u16 D_801490A8;
+extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
+extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 g_ScenarioProgress;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
 /* @source 0x801F3C90
- * @behavior Overlay reset handler: reads the shared gate byte D_801490C7 with a
+ * @behavior Overlay reset handler: reads the shared gate byte areaMode with a
  *           signed byte read and stores 0xFFFF into the shared status halfword
- *           D_801490A8. When the gate byte is nonzero it stores 8 into the
+ *           areaStatusCode. When the gate byte is nonzero it stores 8 into the
  *           shared scenario progress byte g_ScenarioProgress and jumps to the
  *           single return; when the gate byte is zero it stores 0xA into that
  *           progress byte and also requests primary state 3 with sub-state 10
@@ -27,8 +27,8 @@ void stateStatusProgress8Gate(
     void) {
   s32 gate;
 
-  gate = D_801490C7;
-  D_801490A8 = 0xFFFF;
+  gate = areaMode;
+  areaStatusCode = 0xFFFF;
   if (gate != 0) {
     g_ScenarioProgress = 8;
   } else {

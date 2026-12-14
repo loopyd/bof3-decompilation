@@ -51,6 +51,9 @@ def build_parser() -> argparse.ArgumentParser:
     inventory = commands.add_parser(
         "inventory", help="capture or check configured C topology"
     )
+    inventory.add_argument(
+        "--cmake", action="store_true", help="append per-source configuration rows"
+    )
     inventory.add_argument("--snapshot", type=Path)
     inventory.add_argument("--expected-sha256")
     inventory.set_defaults(handler=_run_inventory)
@@ -106,9 +109,21 @@ def _run_receipt(args: argparse.Namespace) -> int:
     )
 
 
+def _cmake_rows(inventory: dict):
+    """Project the pinned capture into separate CMake list elements."""
+    for source, grouped in inventory["sources"].items():
+        row = dict(inventory["profiles"][source], source=source, grouped=grouped)
+        yield json.dumps(row).replace(";", r"\u003b")
+
+
 def _run_inventory(args: argparse.Namespace) -> int:
     if args.snapshot is None and args.expected_sha256 is None:
-        return _run_report(lambda: capture_inventory(args.root.resolve()))
+        return _run_report(
+            lambda: capture_inventory(args.root.resolve()),
+            extra_rows=_cmake_rows if args.cmake else None,
+        )
+    if args.cmake:
+        raise ValueError("CMake rows require inventory capture")
     if args.snapshot is None or args.expected_sha256 is None:
         raise ValueError("inventory checking requires both snapshot and external pin")
     return _run_report(
@@ -118,12 +133,15 @@ def _run_inventory(args: argparse.Namespace) -> int:
     )
 
 
-def _run_report(operation) -> int:
+def _run_report(operation, *, extra_rows=None) -> int:
     try:
         result = operation()
         if result is not None:
             rendered = json.dumps(result, sort_keys=True)
             print(rendered)
+            if extra_rows:
+                for row in extra_rows(result):
+                    print(row)
             sys.stdout.flush()
         return 0
     except BrokenPipeError:

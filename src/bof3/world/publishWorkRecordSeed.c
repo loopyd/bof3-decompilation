@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145FD0[]; /* @source 0x80145FD0 @kind unknown */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_80144F5B; /* @source 0x80144F5B @kind unknown */
 extern s16 D_80145FFE; /* @source 0x80145FFE @kind unknown */
 extern s16 D_80146000; /* @source 0x80146000 @kind unknown */
@@ -36,7 +36,7 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  * @residual none
  *
  * Shape notes from the original bytes: this 0x8C-byte body is the five-argument
- * exact sibling publishSecondKind3Mode
+ * exact sibling seedSlot1Kind3Record
  * at 0x801F41A4 plus one extra forwarded word, so its statement order, operand
  * forms, offset spelling and declaration style come from that sibling and only
  * this function's own bindings are written here. The sibling seeds through
@@ -58,10 +58,10 @@ void publishWorkRecordSeed(
     void) {
   u8 result;
 
-  D_1F800044 = D_80145FD0;
+  scratchpadWorkPointer = D_80145FD0;
   result = func_8015CC00(3, 0, D_801F4644[D_80144F5B], D_80145FFE, D_80146000,
                          D_8014600C);
   if (result != 0xFF) {
-    D_1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

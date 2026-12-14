@@ -76,5 +76,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead10.c'
   - - 4436
     - textbin
-    - D_801EFD54
+    - workStepHandlers
 - - 15268

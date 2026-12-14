@@ -30,7 +30,7 @@ void func_801E567C(void); /* @source 0x801E567C */
  * record index: the hook-mode dispatcher 0x800C2760 of this same overlay scales
  * it by the 0x140-byte record stride of the band at 0x80145FAC. This body
  * forwards it unchanged as the only argument of 0x800A9820. */
-extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
+extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
 
 /* Shared battle flag halfword at 0x801462E8, the word the battle lifts of the
  * shared image raise bit 0x4 of and the boss overlay lift at 0x800C227C tests.
@@ -74,7 +74,7 @@ void forwardRollActionEnemy(
   if (func_801E30F8() == 0) {
     return;
   }
-  func_800A9820(D_80146384);
+  func_800A9820(battleTargetCode);
   if ((rand() & 3) == 0) {
     D_801462E8 |= 0x80;
     D_801462ED |= 0x10;

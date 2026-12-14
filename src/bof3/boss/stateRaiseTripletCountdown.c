@@ -5,7 +5,7 @@
  * named cell so each load folds to lui plus an offset load; the original re-reads
  * the cell before every store group because a store through the loaded pointer
  * may alias the cell, so every group names its own local. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype and discard or test its returned byte. */
@@ -45,19 +45,19 @@ void stateRaiseTripletCountdown(
   u8 *timer;
   u8 *step;
 
-  flag = D_1F800044;
+  flag = scratchpadWorkPointer;
   flag[0x0] |= 0x20;
-  stage = D_1F800044;
+  stage = scratchpadWorkPointer;
   stage[0x5C] = 3;
-  x = D_1F800044;
+  x = scratchpadWorkPointer;
   x[0x5D] = -(x[0xB] << 4);
-  z = D_1F800044;
+  z = scratchpadWorkPointer;
   z[0x5F] = -(z[0xB] << 4);
-  y = D_1F800044;
+  y = scratchpadWorkPointer;
   y[0x5E] = -(y[0xB] << 4);
-  timer = D_1F800044;
+  timer = scratchpadWorkPointer;
   timer[0x9] = 8;
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[2]++;
   func_8014DAEC();
 }

@@ -4,7 +4,7 @@
  * calls it (jal 0x801E5988), so the generated undefined_funcs map already
  * binds the raw spelling and the address needs no map row; the prototype is
  * the one every other exact body in src/bof3/bmagic gives this helper. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Scratchpad work-object pointer cell, bound by this target own map row
  * g_battle_work = 0x1F800044 and spelled that way by this target other exact
@@ -55,6 +55,6 @@ void stateAdvanceCountdownInvoke(
     void) {
   g_battle_work[0x09] += 2;
   if (--g_battle_work[0x0A] == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

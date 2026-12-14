@@ -76,7 +76,7 @@ segments:
     - '@behavior: Emits one semi-transparent flat-tinted 0x10-byte line primitive at the shared primitive cursor: stamps the cursor through 0x8017AA80, passes the semi-transparency flag to SetSemiTrans, writes the two corner points as the halfwords at 0x08/0x0A/0x0C/0x0E and the tint bytes at 0x04/0x05/0x06, then appends it through func_8014E5A0 with class 2 and size 0x10.'
   - - 3128
     - asm
-    - func_801F3838
+    - forwardMaskedIndex
   - - 3212
     - c
     - renderGlyphCellMarker
@@ -126,15 +126,15 @@ segments:
     - c
     - stateClearCounterDraw
     - '@source: src/bof3/world/stateClearCounterDraw.c'
-    - '@behavior: Entry 0 of the three-entry byte-2 handler table based at 0x801F58BC, the table the overlay dispatcher at 0x801F44F8 indexes by the state byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044. Reads that state byte, stores zero into the record halfword at 0x30 - the progress value the overlay draw routine at 0x801F4640 uses as its quad''s horizontal origin - and then stores the state byte advanced by one, so the next dispatch takes entry 1 at 0x801F4574. The draw routine at 0x801F4640 then runs with argument 0, the variant flag whose zero keeps its second rendering pass off. Takes no arguments, returns nothing and keeps a 0x18-byte frame holding only the return address.'
+    - '@behavior: Entry 0 of the three-entry byte-2 handler table based at 0x801F58BC, the table the overlay dispatcher at 0x801F44F8 indexes by the state byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044. Reads that state byte, stores zero into the record halfword at 0x30 - the progress value the overlay draw routine at 0x801F4640 uses as its quad''s horizontal origin - and then stores the state byte advanced by one, so the next dispatch takes entry 1 at 0x801F4574. The draw routine at 0x801F4640 then runs with argument 0, selecting fixed depths for both passes. Takes no arguments, returns nothing and keeps a 0x18-byte frame holding only the return address.'
   - - 6516
     - c
     - statePlaySetDraw
     - '@source: src/bof3/world/statePlaySetDraw.c'
-    - '@behavior: Byte-2 state handler gated on flag 0x67 of the shared main-RAM flag bank D_80144F28, which it tests through func_8015B5D4. While the flag is clear the handler only draws. Once it is set, the front-end phase byte D_80143BB0 gates sound cue 0x200 through func_8015DF18 and the record step byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044 is advanced by one so the next dispatch takes the following entry; the pointer cell is re-read after the cue gate. The draw routine at 0x801F4640 then runs with argument 1, the variant flag that enables its second rendering pass, and it runs on every call. The 0x18-byte frame only keeps ra at 0x10.'
+    - '@behavior: Byte-2 state handler gated on flag 0x67 of the shared main-RAM flag bank D_80144F28, which it tests through func_8015B5D4. While the flag is clear the handler only draws. Once it is set, the front-end phase byte D_80143BB0 gates sound cue 0x200 through func_8015DF18 and the record step byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044 is advanced by one so the next dispatch takes the following entry; the pointer cell is re-read after the cue gate. The draw routine at 0x801F4640 always runs with argument 1, selecting distance-based depths for both passes. The 0x18-byte frame only keeps ra at 0x10.'
   - - 6628
     - asm
-    - func_801F45E4
+    - advanceQuadSlide
   - - 6720
     - c
     - renderPassTexturedDepth
@@ -183,7 +183,7 @@ segments:
     - '@source: src/bof3/world/audioSidePackedRanges.c'
   - - 10904
     - asm
-    - func_801F5698
+    - clearFlag126Mode
   - - 10976
     - c
     - stateArmAdvanceFlag
@@ -196,5 +196,5 @@ segments:
     - '@behavior: Front-end request of this overlay tail group. Keeps the scratchpad work pointer cell 0x1F800044 in a callee-saved register and writes it back at the end. While flag 0x79 of the main-RAM flag bank D_80144F28 is clear and the shared record gate func_801650B4 reports record 0x4B of family 1, it sets flag 0x79 through func_8015B580, requests resource 1 through func_8014D6B8, requests front-end entry action 0x22 through func_80150224 and queues sound cue 0x106 through func_8015DF18; every other case hands cue id 3 to the main-executable cue dispatcher func_80150284. Both arms then run the shared front-end helper func_801BE1B0 with the step selector 0xD, set the front-end phase byte D_80143BB0 to 2 and write the saved work pointer back. Takes no arguments and returns nothing; the 0x20-byte frame keeps s0, s1 and ra.'
   - - 11196
     - textbin
-    - D_801F57BC
+    - workStepHandlers
 - - 14536

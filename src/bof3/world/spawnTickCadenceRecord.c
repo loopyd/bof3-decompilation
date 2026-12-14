@@ -11,7 +11,7 @@ void func_801F2EC4(void);
  * every statement spells the cell rather than a held local.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x80147A8C @kind data
  * Resident position triplet base in main RAM; overlay sources copy these three
@@ -63,18 +63,18 @@ void spawnTickCadenceRecord(
     void) {
   u8* record;
 
-  if ((D_1F800044[9] & 7) == 0) {
+  if ((scratchpadWorkPointer[9] & 7) == 0) {
     record = findFreeWorkRecord();
     if (record != 0) {
       claimSizeHeadingObject(
           record);
     }
   }
-  D_1F800044[9] += 1;
-  if (D_1F800044[6] != 0) {
+  scratchpadWorkPointer[9] += 1;
+  if (scratchpadWorkPointer[6] != 0) {
     func_801F2EC4();
   }
   if (D_80147A8C == 0x408000) {
-    D_1F800044[1] += 1;
+    scratchpadWorkPointer[1] += 1;
   }
 }

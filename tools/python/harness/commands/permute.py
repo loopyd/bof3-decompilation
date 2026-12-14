@@ -219,7 +219,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
         help="TARGET@0xADDRESS (preferred) or an existing lift source path",
     )
-    add_example_argument(parser, "bin/harness lift permute exe/logo@0x801CE758")
+    add_example_argument(parser, "bin/harness lift permute exe/logo@0xADDRESS")
     parser.add_argument(
         "function",
         nargs="?",

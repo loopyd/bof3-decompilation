@@ -2,7 +2,7 @@
 
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
-WEAK_SYMBOL_AT(clearQueuedSlotBytes, 0x801e5988);
+WEAK_SYMBOL_AT(clearQueuedSlotState, 0x801e5988);
 WEAK_SYMBOL_AT(setupResetRecordFlags, 0x801eed28);
 WEAK_SYMBOL_AT(stateSpawnSelectedSlot, 0x801eeea0);
 WEAK_SYMBOL_AT(stateSeedRecordPosition, 0x801ef0a4);

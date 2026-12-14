@@ -16,34 +16,34 @@ void decrementEquipmentSlideSelect(void) {
   u8 remainingSteps;
   u32 statusMask;
 
-  countdownWork = (u8*)D_1F800044;
+  countdownWork = (u8*)scratchpadWorkPointer;
   countdownWork[9u] = (u8)(countdownWork[9u] - 1u);
 
-  work = (u8*)D_1F800044;
+  work = (u8*)scratchpadWorkPointer;
   if (work[9u] == 0u) {
     work[11u] = 1u;
-    work = (u8*)D_1F800044;
+    work = (u8*)scratchpadWorkPointer;
     if ((work[7u] & 1u) == 0u) {
       work[1u] = (u8)(work[1u] + 1u);
     } else {
       work[1u] = 4u;
     }
-    work = (u8*)D_1F800044;
+    work = (u8*)scratchpadWorkPointer;
   }
 
   if (work[11u] == 0u) {
     remainingSteps = work[9u];
     renderFilledInsetBorder(20, (u16)((18 - (remainingSteps << 4)) & 0xFFFEu), 280, 19, 0);
-    remainingSteps = ((u8*)D_1F800044)[9u];
+    remainingSteps = ((u8*)scratchpadWorkPointer)[9u];
     renderLabeledStatusCells((u16)(88 + remainingSteps * 45), 40, 0);
   } else {
     WORLD00_AREA030_DRAW_HEADER_AND_STATUS(maskCursor, statusMask);
   }
 
-  remainingSteps = ((u8*)D_1F800044)[9u];
+  remainingSteps = ((u8*)scratchpadWorkPointer)[9u];
   drawEquipmentGuideColumn((s16)(16 - remainingSteps * 45), 64);
 
-  work = (u8*)D_1F800044;
+  work = (u8*)scratchpadWorkPointer;
   if ((work[7u] & 1u) == 0u) {
     drawRodListColumn((s16)(164 + work[9u] * 45), 64);
   } else {

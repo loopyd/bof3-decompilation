@@ -24,7 +24,7 @@ u32 applyDamageVarianceModifiers(u32 arg0, u8 arg1, s32 arg2) {
     scale = 0xcd;
   }
 
-  value = (((scaled * scale) >> 8) * D_801EAFA0[rand() & 7]) >> 8;
+  value = (((scaled * scale) >> 8) * damageVarianceScales[rand() & 7]) >> 8;
 
   scratch = &D_1F800000;
   flags = scratch[0];
@@ -34,9 +34,9 @@ u32 applyDamageVarianceModifiers(u32 arg0, u8 arg1, s32 arg2) {
   }
   if ((scratch[0] & 0x20) != 0) {
     if (arg1 < 3) {
-      value = (value * D_801EAFC0[D_80145E90[arg1].unk_a4]) / 100;
+      value = (value * damagePercentages[D_80145E90[arg1].unk_a4]) / 100;
     } else {
-      value = (value * D_801EAFC0[D_801EB630[arg1 - 3].unk_b4]) / 100;
+      value = (value * damagePercentages[D_801EB630[arg1 - 3].unk_b4]) / 100;
     }
   }
 

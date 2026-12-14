@@ -6,7 +6,7 @@
  * through the loaded pointer may alias the cell the original re-reads it for
  * the pointer publication and again for the byte countdown instead of carrying
  * one fetched value through the block. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Battle state byte in main RAM, outside this overlay's image. The sibling boss
  * handlers of this module raise it to 3, 4 and 5; this handler reads it as the
@@ -139,7 +139,7 @@ void copyHeadRangeCovers(
 
   index = (u8)claimFreeActionSlot(3u, 6u);
   if (index != 0xFFu) {
-    head = (Boss033WorkHead *)D_1F800044;
+    head = (Boss033WorkHead *)scratchpadWorkPointer;
     record = &D_801EC330[index];
     *(Boss033WorkHead *)record = *head;
     flags = D_801EC330[index].unk_00;
@@ -150,10 +150,10 @@ void copyHeadRangeCovers(
     D_801EC330[index].unk_03 = 0x0;
     D_801EC330[index].unk_04 = 0x0;
     D_801EC330[index].unk_00 = flags & 0xBF;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     D_801EC330[index].ptr_74 = (u32)work;
     D_801EC330[index].unk_0b = work[0xB];
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     if (work[0xB] != 0u) {
       work[0xB] -= 1u;
     }
@@ -164,14 +164,14 @@ void copyHeadRangeCovers(
     if (checkSizeWithinRecord(D_80145E90 + *state * 0x140, 0x10000) != 0u) {
       func_8014D6B8(0x5);
       func_800A9820(*state);
-      D_1F800044[2]++;
+      scratchpadWorkPointer[2]++;
     }
   } else {
     func_800AF2B4(D_801EB2E8 + *state * 0x118, 0x50);
     if (checkSizeWithinRecord(D_801EB2E8 + *state * 0x118, 0x10000) != 0u) {
       func_8014D6B8(0x5);
       func_800A9820(*state);
-      D_1F800044[2]++;
+      scratchpadWorkPointer[2]++;
     }
   }
   func_8014DAEC();

@@ -8,7 +8,7 @@
  * serves the four release stores, and once more at the end of the release arm
  * for the handler-byte check.
  */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Pointer cell of the shared work record whose halfword at 0x122 this step
  * consumes two units of. */
 extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
@@ -71,19 +71,19 @@ void statePastHandConsume(
   s32 result;
   s16 distance;
 
-  *(s32*)(D_1F800044 + 0x14) += *(s32*)(D_1F800044 + 0x20);
+  *(s32*)(scratchpadWorkPointer + 0x14) += *(s32*)(scratchpadWorkPointer + 0x20);
   func_801B0DFC();
   result =
-      func_80154F28(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38));
+      func_80154F28(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38));
   distance = (s16)result;
-  if (*(s16*)(D_1F800044 + 0x3e) < distance) {
-    *(s16*)(D_1F800044 + 0x3e) = result;
-    *(s32*)(D_1F800044 + 0x14) = 0;
-    *(s32*)(D_1F800044 + 0x20) = 0;
-    D_1F800044[4] = 2;
+  if (*(s16*)(scratchpadWorkPointer + 0x3e) < distance) {
+    *(s16*)(scratchpadWorkPointer + 0x3e) = result;
+    *(s32*)(scratchpadWorkPointer + 0x14) = 0;
+    *(s32*)(scratchpadWorkPointer + 0x20) = 0;
+    scratchpadWorkPointer[4] = 2;
   }
-  if (D_1F800044[5] == 0 && ((D_80146258 | D_8014625A) & 8u) == 0) {
-    func_80154FD8(*(s16*)(D_1F800044 + 0x3e));
+  if (scratchpadWorkPointer[5] == 0 && ((D_80146258 | D_8014625A) & 8u) == 0) {
+    func_80154FD8(*(s16*)(scratchpadWorkPointer + 0x3e));
   }
   *(u16*)(D_80146250 + 0x122) -= 2;
 }

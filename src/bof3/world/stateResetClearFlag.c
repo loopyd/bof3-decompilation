@@ -20,7 +20,7 @@ extern u16 D_80146258;
 
 /* @source 0x80117818
  * @behavior State-7 handler of the thirteen in-image pointers the Splat textbin
- * row D_8011818C places: word 7 at 0x801181A8, the base
+ * row workStepHandlers places: word 7 at 0x801181A8, the base
  * callRunRecordPass indexes
  * from the work object byte at offset 1 once that byte reads 7, the state the
  * state-6 handler claimDescendSpawn advances to. It runs the overlay

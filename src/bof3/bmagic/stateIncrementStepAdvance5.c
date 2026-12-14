@@ -24,7 +24,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           The 0x50-byte body has no frame, no call and no other store, so it
  *           is a leaf: jr $ra at 0x801EF7CC with an empty delay slot, and no
  *           jal in this 6032-byte payload reaches 0x801EF784. Its address is
- *           instead word 0 of the pointer run tableHandlerByte2B at
+ *           instead word 0 of the pointer run depthSegmentHandlers at
  *           0x801F0384, whose remaining entries name 0x801EF7D4, 0x801EF850,
  *           0x801EF8A0, 0x801EF8EC and 0x801EF974, so that table proves this
  *           function-entry boundary; the table carries no prototype, so the

@@ -45,6 +45,7 @@ class AsmDiffRequest:
     canonical_bindings: Mapping[str, int] | None = None
     section_placements: tuple[SectionPlacement, ...] | None = None
     diagnostics: bool = True
+    preserve_partial_table: bool = False
     image_evidence: bool = False
     # A caller that already holds a validated manifest catalog passes it here;
     # otherwise the resolve step reloads and re-validates every claim file.

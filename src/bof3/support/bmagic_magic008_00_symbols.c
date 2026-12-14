@@ -5,9 +5,9 @@
 WEAK_SYMBOL_AT(forwardBattleRaiseHelper, 0x801ef010);
 WEAK_SYMBOL_AT(fillScreenTranslucent, 0x801f0bbc);
 WEAK_SYMBOL_AT(stateEventClearStep, 0x801ef6ac);
-WEAK_SYMBOL_AT(lookupParticipantByte, 0x800aff98);
+WEAK_SYMBOL_AT(lookupParticipantCountdown, 0x800aff98);
 WEAK_SYMBOL_AT(checkBattlerInactiveFlag4000, 0x801db524);
-WEAK_SYMBOL_AT(clearQueuedSlotBytes, 0x801e5988);
+WEAK_SYMBOL_AT(clearQueuedSlotState, 0x801e5988);
 WEAK_SYMBOL_AT(setupSlotWorkFields, 0x801ef0b8);
 WEAK_SYMBOL_AT(callPairRaiseFlag, 0x801ef324);
 WEAK_SYMBOL_AT(setupSlotKindRaise, 0x801efad4);

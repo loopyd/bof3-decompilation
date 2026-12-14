@@ -44,7 +44,7 @@ segments:
     - c
     - restartPhaseOnGate
     - '@source: src/bof3/world/restartPhaseOnGate.c'
-    - '@behavior: Second phase entry of the AREA030/05 companion dispatch; when the shared gate halfword D_80143C40 is clear it selects handlerIndex 1 and restarts handlerPhase at 0.'
+    - '@behavior: Second phase entry of the AREA030/05 companion dispatch; when the shared gate halfword frontModeGate is clear it selects handlerIndex 1 and restarts handlerPhase at 0.'
 - - 312
   - bin
   - tail

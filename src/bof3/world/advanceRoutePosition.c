@@ -9,7 +9,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
  * 0x801F45C8 is still an asm subsegment, so its role stays address-anchored. */
 void stepRouteOffsetPosition(
     void);
-void func_801F45C8(void);
+void doubleIndexedPair(void);
 
 /* @source 0x801F42C0
  * @behavior Handler at word 1 of the state-byte-1 dispatch run based at
@@ -34,7 +34,7 @@ void advanceRoutePosition(
   FIELD_REF(u16, D_1F800044, 0x3E) += 0xC0;
   stepRouteOffsetPosition();
   D_1F800044[8] = (D_1F800044[8] + 3) & 7;
-  func_801F45C8();
+  doubleIndexedPair();
   D_1F800044[6] = 2;
   D_1F800044[9] = 0x50;
   D_1F800044[1] = 1;

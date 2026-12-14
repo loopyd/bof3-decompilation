@@ -65,7 +65,7 @@ typedef struct Area030BounceStepState {
  * reload, the index advance, the stepped-from mode read, the mode 0 width
  * integration, the bar-width read-back and the readout formatting read. The
  * statement order, the (u8*) local-per-group style and the
- * `sprintf((char*)buf, (const char*)D_801D0C04, ...)` / `func_8014FF0C` tail come
+ * `sprintf((char*)buf, (const char*)counterDecimalFormat, ...)` / `func_8014FF0C` tail come
  * from those siblings; this span's own table, priorities, END marker 0xFF, width
  * delta 4, bounce bounds 0/0x60, frame-counter bit 1 and draw coordinates come
  * from the original bytes.
@@ -82,7 +82,7 @@ void stateBouncingGradientBar(void) {
   u8 step;
   Area030BounceStepState* state;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[9] == 0) {
     step = work[0xA];
     if (bounceStepRecordTable[step].resource == 0xFF) {
@@ -91,18 +91,18 @@ void stateBouncingGradientBar(void) {
         delta = 4;
       } while (0);
       work[0xA] = bounceStepRecordTable[step].countdown;
-      state = (Area030BounceStepState*)D_1F800044;
+      state = (Area030BounceStepState*)scratchpadWorkPointer;
       state->width_0C = 0;
       state->delta_18 = delta;
       state->count_06 = 0;
     }
-    cursor = D_1F800044;
+    cursor = scratchpadWorkPointer;
     selectActiveWorkSequence(
         bounceStepRecordTable[cursor[0xA]].resource);
-    reload = D_1F800044;
+    reload = scratchpadWorkPointer;
     reload[9] =
         bounceStepRecordTable[reload[0xA]].countdown;
-    next = D_1F800044;
+    next = scratchpadWorkPointer;
     next[0xA] = next[0xA] + 1;
   } else {
     work[9] = work[9] - 1;
@@ -115,7 +115,7 @@ void stateBouncingGradientBar(void) {
   appendIndexedSprite(0x16, 1, 0xBC, 0x7A);
   appendIndexedSprite(0x10, 1, 0x36, 0x80);
 
-  stepped = D_1F800044;
+  stepped = scratchpadWorkPointer;
   mode = bounceStepRecordTable[stepped[0xA] - 1].mode;
   if (mode == 0) {
     width = *(s32*)(stepped + 0x0C) + *(s32*)(stepped + 0x18);
@@ -133,9 +133,9 @@ void stateBouncingGradientBar(void) {
     stepped[6] = stepped[6] + 1;
   }
 
-  drawGreenGradientBar(0x39, 0x97, *(s16*)(D_1F800044 + 0x0C), 1);
+  drawGreenGradientBar(0x39, 0x97, *(s16*)(scratchpadWorkPointer + 0x0C), 1);
   buf = D_80145AD4;
-  sprintf((char*)buf, (const char*)D_801D0C04, D_1F800044[6]);
+  sprintf((char*)buf, (const char*)counterDecimalFormat, scratchpadWorkPointer[6]);
   func_8014FF0C(0xAC, 0x94, 0, buf);
   queueUnprojectedActiveWork();
 }

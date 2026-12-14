@@ -54,3 +54,39 @@ function = 0x801D7AD0
 section = ".rodata"
 address = 0x801D0D68
 size = 0x18
+
+[[game_residency]]
+caller = { disc_id = "BIN/ETC/BATE.EMI#0", payload_sha256 = "77699caafb66c8606751dc5661c63f2043a289fb53142d33288024fe0dd4798a", load_address = 0x801d0c00, size = 33864 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d2674
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/etc/bate/00/residency/clamped-delta-801d2674.json"
+evidence_sha256 = "c678d40be4592a90c39024bc3f1e613920a85643288fa77a81a986bf2ae7bd2a"
+
+[[game_residency]]
+caller = { disc_id = "BIN/ETC/BATE.EMI#0", payload_sha256 = "77699caafb66c8606751dc5661c63f2043a289fb53142d33288024fe0dd4798a", load_address = 0x801d0c00, size = 33864 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d2680
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/etc/bate/00/residency/clamped-delta-801d2680.json"
+evidence_sha256 = "1787f2012df4342b223f71f2711de20f9c089fe665588a20a220aa67e2518318"
+
+[[game_residency]]
+caller = { disc_id = "BIN/ETC/BATE.EMI#0", payload_sha256 = "77699caafb66c8606751dc5661c63f2043a289fb53142d33288024fe0dd4798a", load_address = 0x801d0c00, size = 33864 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d26b0
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/etc/bate/00/residency/clamped-delta-801d26b0.json"
+evidence_sha256 = "e9a36da4f504e66bce5ede54326fe9912f602db7dcbdb8655c427636d286cc14"
+
+[[game_residency]]
+caller = { disc_id = "BIN/ETC/BATE.EMI#0", payload_sha256 = "77699caafb66c8606751dc5661c63f2043a289fb53142d33288024fe0dd4798a", load_address = 0x801d0c00, size = 33864 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d26c0
+supplier_address = 0x801654f4
+context = "all-loads"
+evidence = "config/targets/emi/etc/bate/00/residency/clamped-delta-801d26c0.json"
+evidence_sha256 = "909a5316f1f4c1e40706ca16f6d34c8f4461083d9c87125cebdc8353cc33d5a8"

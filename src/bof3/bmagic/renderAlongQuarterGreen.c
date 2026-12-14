@@ -60,7 +60,7 @@ s32 func_801783C8(s32 arg0);
 
 /* @source 0x801EF4EC
  * @behavior Gouraud band emitter of this overlay's byte-4 draw group. The payload's only reference to it is the jal at 0x801EEEA4
- *           inside func_801EEE3C, taken while the work object's byte 4 is
+ *           inside dispatchStepSelectDraw, taken while the work object's byte 4 is
  *           non-zero, byte 0 is non-zero and byte 2 is non-zero; the body reads
  *           no incoming register, so it takes no arguments and returns nothing.
  *           It selects the draw-mode texture page 0xA5 when the shared graphic

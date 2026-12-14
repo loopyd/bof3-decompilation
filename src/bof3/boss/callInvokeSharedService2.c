@@ -16,7 +16,7 @@ extern void (*D_800C27D0[])(void); /* @source 0x800C27D0 @kind data */
 /* Work-record pointer cell in the scratchpad. The original re-materialises this
  * cell for the dispatch index and again after the indirect call, so it is read
  * through the named target symbol instead of the constant-address accessor. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* File-local prototype: the shared main-executable service func_8014D290 is
  * declared per caller; this caller passes no arguments. */
@@ -49,8 +49,8 @@ void func_8014D290(void);
  */
 void callInvokeSharedService2(
     void) {
-  D_800C27D0[D_1F800044[2]]();
-  if (D_1F800044[0] != 0u) {
+  D_800C27D0[scratchpadWorkPointer[2]]();
+  if (scratchpadWorkPointer[0] != 0u) {
     func_8014D290();
   }
 }

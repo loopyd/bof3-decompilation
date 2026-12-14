@@ -15,7 +15,7 @@ typedef struct Boss05516StepTemplate {
   u8 bytes[0xA];
 } Boss05516StepTemplate;
 
-extern Boss05516StepTemplate D_800C1804; /* @source 0x800C1804 @kind table */
+extern Boss05516StepTemplate stepTemplates; /* @source 0x800C1804 @kind table */
 
 /* Shared battle work record pointer in main RAM, published outside this
  * overlay's image; this target's generated undefined_syms_auto.txt already
@@ -84,7 +84,7 @@ void copyTemplateRefresh(
   Boss05516StepTemplate stepTemplate;
 
   globalWork = D_801EB4E0;
-  stepTemplate = D_800C1804;
+  stepTemplate = stepTemplates;
   if (globalWork[0xB] != 0) {
     func_8014D6B8(stepTemplate.bytes[D_801463BE]);
   }

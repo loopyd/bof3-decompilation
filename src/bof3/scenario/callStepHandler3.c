@@ -1,15 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
-/* Overlay work-state handler run indexed from 0x801D27D8: sixteen in-image
- * code-pointer words, 0x801D27D8 through 0x801D2814, holding 0x801D0EF0,
- * 0x801D0F94, 0x801D1008, 0x801D1028, 0x801D1048, 0x801D10AC, 0x801D11C8,
- * 0x801D1250, 0x801D12E0, 0x801D1370, 0x801D1420, 0x801D1460, 0x801D14DC,
- * 0x801D15CC, 0x801D1614 and 0x801D16BC, which is the last word before the
- * payload ends at 0x801D2818. The base word sits three entries inside the
- * longer run that begins at 0x801D27CC and lies in the Splat `textbin` row
- * workStepHandlerTable at payload offset 0x1BD0, while its final two words fall in the
- * trailing `asm` row at 0x801D2810, so no reviewed data row places the base;
- * this dispatcher is its only reference.
+/* This view starts at entry 3 of the nineteen pointers at 0x801D27CC.
+ * The final two pointers occupy the data span at 0x801D2810.
  * @source 0x801D27D8 @kind table
  */
 extern void (*D_801D27D8[])(void);

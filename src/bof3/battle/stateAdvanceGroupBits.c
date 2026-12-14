@@ -19,7 +19,7 @@ void stateAdvanceGroupBits(void) {
 
   gate = BATTLE_GLOBAL_HALF_62E8;
   if ((gate & 0x400u) != 0u) {
-    if (D_801EB4E0->unk_05 == BATTLE_GLOBAL_BYTE_6374) {
+    if (D_801EB4E0->unk_05 == actingBattlerIndex) {
       return;
     }
   }

@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Out-of-payload helper the payload only calls; it returns the byte this
  * handler stores in work byte 9 and consumes no arguments. */
-extern u8 lookupParticipantByte(void); /* @source 0x800AFF98 @kind function */
+extern u8 lookupParticipantCountdown(void); /* @source 0x800AFF98 @kind function */
 
 /* @source 0x801EF0BC
  * @behavior Entry 0 of the six-word code pointer run at 0x801EEC10
@@ -39,7 +39,7 @@ extern u8 lookupParticipantByte(void); /* @source 0x800AFF98 @kind function */
 void stateSeedWorkReturn(void) {
   u8 value;
 
-  value = lookupParticipantByte();
+  value = lookupParticipantCountdown();
   g_battle_work[9] = value;
   g_battle_work[2]++;
 }

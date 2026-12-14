@@ -5,7 +5,7 @@
  * named cell so the load folds to lui plus an offset load, and because a store
  * through the loaded pointer may alias the cell the original re-reads it after
  * the resource request instead of keeping the pointer across the call. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
@@ -41,6 +41,6 @@ void requestHelperReadyBoss(
     void) {
   if (func_8014DAEC()) {
     func_8014D6B8(3);
-    D_1F800044[2]++;
+    scratchpadWorkPointer[2]++;
   }
 }

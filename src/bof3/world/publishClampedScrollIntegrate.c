@@ -23,7 +23,7 @@ void publishClampedScrollIntegrate(void) {
   s32 targetWord;
   s32 integratedStep;
 
-  cursor = (u8*)D_1F800044;
+  cursor = (u8*)scratchpadWorkPointer;
   scrollValue = *(s32*)(cursor + 0x10u);
   if (scrollValue > 0x3BFFFF) {
     D_8014930C = 0x3C0000;
@@ -33,20 +33,20 @@ void publishClampedScrollIntegrate(void) {
     D_8014930C = scrollValue;
   }
 
-  next = (u8*)D_1F800044;
+  next = (u8*)scratchpadWorkPointer;
   targetWord = *(s32*)(next + 0x38u);
   scrollWord = *(s32*)(next + 0x10u);
   if (targetWord == scrollWord) {
     func_8015DF18(513);
-    flags = (u8*)D_1F800044;
+    flags = (u8*)scratchpadWorkPointer;
     flags[9u] = 0u;
-    serial = (u8*)D_1F800044;
+    serial = (u8*)scratchpadWorkPointer;
     *(volatile s32*)(flags + 0x3Cu) = 0;
     *(volatile s32*)(flags + 0x14u) = 0;
     *(volatile s32*)(flags + 0x20u) = 0;
     serial[0x0Au] = 0u;
     if (D_80149332 == 0u) {
-      serial = (u8*)D_1F800044;
+      serial = (u8*)scratchpadWorkPointer;
       D_8014932E = 0;
       *(volatile s32*)(serial + 0x10u) = 0;
       serial[1u] = (u8)(serial[1u] + 1u);
@@ -57,7 +57,7 @@ void publishClampedScrollIntegrate(void) {
       *(volatile s32*)(next + 0x20u) = D_801E1D58[next[6u]].second;
     }
 
-    state = (u8*)D_1F800044;
+    state = (u8*)scratchpadWorkPointer;
     integratedStep = *(s32*)(state + 0x14u) + *(s32*)(state + 0x20u);
     *(volatile s32*)(state + 0x14u) = integratedStep;
     if ((*(s32*)(state + 0x10u) + D_801E1D58[state[6u]].first) <
@@ -67,7 +67,7 @@ void publishClampedScrollIntegrate(void) {
       *(volatile s32*)(state + 0x20u) = 0;
     }
 
-    step = (u8*)D_1F800044;
+    step = (u8*)scratchpadWorkPointer;
     *(volatile s32*)(step + 0x34u) = *(s32*)(step + 0x34u) + *(s32*)(step + 0x0Cu);
     *(volatile s32*)(step + 0x38u) = *(s32*)(step + 0x38u) - 0x4000;
     *(volatile s32*)(step + 0x3Cu) = *(s32*)(step + 0x3Cu) + *(s32*)(step + 0x14u);

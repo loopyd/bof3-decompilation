@@ -31,22 +31,22 @@ segments:
     - '@source: src/bof3/world/area09513DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - resetFlagPairPosition
   - - 316
     - asm
-    - func_801F2D3C
+    - setFlagPairOffset
   - - 500
     - asm
-    - func_801F2DF4
+    - clearTimedMapPair
   - - 704
     - asm
-    - func_801F2EC0
+    - advanceMaskedOffset
   - - 828
     - asm
-    - func_801F2F3C
+    - drawCoordinateList
   - - 1256
     - asm
-    - func_801F30E8
+    - scanActivePosition
   - - 1528
     - c
     - claimQueueFlagLower
@@ -64,7 +64,7 @@ segments:
     - '@source: src/bof3/world/stateInvokeHelperAdvance.c'
   - - 2468
     - asm
-    - func_801F35A4
+    - selectCoordinateMask
   - - 2544
     - c
     - stateToggleAlternate
@@ -74,5 +74,5 @@ segments:
     - publishPairDistanceEqual
   - - 2692
     - textbin
-    - D_801F3684
+    - workStateHandlers
 - - 4764

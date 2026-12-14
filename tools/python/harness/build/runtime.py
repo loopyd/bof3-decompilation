@@ -13,14 +13,21 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from harness.build.invocation import Invocation
 
-MASPSX_POLICY = "maspsx-local-sources/v2"
+MASPSX_POLICY = "maspsx-local-sources/v3"
 ASSEMBLER_POLICY = "bof3-assembler-wrapper/v1"
-GCC_POLICY = "gcc-2.7.2-psx-search/v1"
+GCC_POLICY = "gcc-psx-search/v2"
+_GCC_VERSIONS = {
+    "4eb1d9e0335ef61aa484afe1c671e807f54a2526c483a48ee6ae9e5e98f408c6": "2.7.2",
+    "80a1b3266ee51706408174e888a7708b0801fddadc74666cc73d42e23e659d19": "2.6.3",
+}
+_GCC_263_PROGRAMS = {
+    "cpp": "317381cac25ef95fbb891145777156556b5d35c56d5e29ab3058ebf7730e2020",
+    "cc1": "16696ec7b00a15c76bb5c245904799b547af59028416896e833eabc2939ed17a",
+}
 _MAX_EXECUTABLE_SEARCH_ROOTS = 64
 _SOURCES = {
     MASPSX_POLICY: "e244d578668402691839f8e5170324aa918afd2f43086ec8ae072bd40e7780cd",
     ASSEMBLER_POLICY: "7523666ae7b33a1556539ec2698ffc108a1856522adc3ca894867619b5089cf8",
-    GCC_POLICY: "4eb1d9e0335ef61aa484afe1c671e807f54a2526c483a48ee6ae9e5e98f408c6",
 }
 _COMMON = {"provider", "root", "stage", "cwd", "operand", "spelling"}
 _FIELDS = {
@@ -30,6 +37,7 @@ _FIELDS = {
         "cache_tag",
         "optimization",
         "cache_prefix",
+        "interpreter_flags",
     },
     ASSEMBLER_POLICY: {"assembler", "path"},
     GCC_POLICY: {"exec_prefix", "compiler_path", "path", "controls"},
@@ -40,8 +48,8 @@ def _is_search_control(argument: str) -> bool:
     return argument.startswith(("-B", "-b", "-V", "-specs", "--", "@", "-x"))
 
 
-def gcc_specs_paths(exec_prefix: str) -> tuple[str, ...]:
-    suffix = "mips-sony-psx/2.7.2/"
+def gcc_specs_paths(exec_prefix: str, *, version: str = "2.7.2") -> tuple[str, ...]:
+    suffix = f"mips-sony-psx/{version}/"
     roots = (
         (exec_prefix, (suffix, "")),
         ("/opt/cross/lib/gcc-lib/", (suffix,)),
@@ -53,9 +61,11 @@ def gcc_specs_paths(exec_prefix: str) -> tuple[str, ...]:
     )
 
 
-def _gcc_candidates(seed: dict) -> list[tuple[str, str, list[str] | None]]:
+def _gcc_candidates(
+    seed: dict, version: str
+) -> list[tuple[str, str, list[str] | None]]:
     machine = "mips-sony-psx/"
-    suffix = machine + "2.7.2/"
+    suffix = machine + version + "/"
     standard = ("/opt/cross/lib/gcc-lib/", "/usr/lib/gcc/")
     tool = "/opt/cross/mips-sony-psx/"
     compiler_paths = [
@@ -68,7 +78,8 @@ def _gcc_candidates(seed: dict) -> list[tuple[str, str, list[str] | None]]:
         (tool + "bin/", (suffix, "")),
     ]
     pending = [
-        ("runtime-source", path, None) for path in gcc_specs_paths(seed["exec_prefix"])
+        ("runtime-source", path, None)
+        for path in gcc_specs_paths(seed["exec_prefix"], version=version)
     ]
     for name in ("cpp", "cc1"):
         pending.extend(
@@ -97,7 +108,11 @@ def describe_seeds(invocation: Invocation) -> list[dict]:
             continue
         policy = stage.runtime
         environment = dict(stage.environment)
-        operand = 2 if policy.provider == MASPSX_POLICY else 0
+        operand = (
+            stage.files[0]
+            if policy.provider == MASPSX_POLICY and len(stage.files) == 1
+            else 0
+        )
         seed = {
             **policy.describe(),
             "stage": stage.name,
@@ -106,7 +121,8 @@ def describe_seeds(invocation: Invocation) -> list[dict]:
             "spelling": stage.arguments[operand],
         }
         if policy.provider == MASPSX_POLICY:
-            if operand not in stage.files or stage.arguments[1] != "-P":
+            flags = stage.arguments[1:operand]
+            if (operand, flags) not in ((2, ("-P",)), (4, ("-P", "-S", "-B"))):
                 raise ValueError(
                     "maspsx policy differs from its script/interpreter roles"
                 )
@@ -115,6 +131,7 @@ def describe_seeds(invocation: Invocation) -> list[dict]:
                 raise ValueError("maspsx policy requires an explicit search path")
             seed.update(
                 interpreter=stage.arguments[0],
+                interpreter_flags=list(flags),
                 python_path=path.split(os.pathsep),
                 cache_tag=sys.implementation.cache_tag,
                 optimization=environment.get("PYTHONOPTIMIZE", ""),
@@ -152,7 +169,7 @@ def validate_seeds(seeds: object) -> None:
         if (
             not isinstance(seed, dict)
             or not isinstance(seed.get("provider"), str)
-            or seed["provider"] not in _SOURCES
+            or seed["provider"] not in _FIELDS
         ):
             raise ValueError("unknown runtime candidate policy")
         python = seed["provider"] == MASPSX_POLICY
@@ -182,7 +199,16 @@ def validate_seeds(seeds: object) -> None:
             path = Path(seed[name])
             if not path.is_absolute() or str(path) != seed[name] or ".." in path.parts:
                 raise ValueError("runtime seed directory is not canonical")
-        if type(seed["operand"]) is not int or seed["operand"] != (2 if python else 0):
+        operand = seed["operand"]
+        if (
+            type(operand) is not int
+            or (
+                python
+                and (operand, seed["interpreter_flags"])
+                not in ((2, ["-P"]), (4, ["-P", "-S", "-B"]))
+            )
+            or (not python and operand != 0)
+        ):
             raise ValueError("runtime seed operand differs")
         paths = seed["python_path" if python else "path"]
         if (
@@ -230,6 +256,8 @@ def validate_seeds(seeds: object) -> None:
 
 def _python_cache_status(seed: dict, primary: list[dict], nodes: dict) -> str:
     """Qualify the running interpreter's cache tag using captured program identity."""
+    if seed["interpreter_flags"] != ["-P", "-S", "-B"]:
+        return "unsupported-python-startup"
     if (
         not Path(seed["interpreter"]).is_absolute()
         or re.fullmatch(r"cpython-[0-9]+", seed["cache_tag"]) is None
@@ -317,18 +345,25 @@ def derive_candidates(
             lookup = source["lookups"][0]
             if lookup["status"] == "file":
                 checksum = nodes[lookup["terminal"]]["sha256"]
-        status = (
-            "candidate-only"
-            if checksum == _SOURCES[seed["provider"]]
-            else "unrecognized-source"
-        )
         gcc = seed["provider"] == GCC_POLICY
+        gcc_version = _GCC_VERSIONS.get(checksum) if gcc else None
+        recognized = (
+            gcc_version is not None if gcc else checksum == _SOURCES[seed["provider"]]
+        )
+        status = "candidate-only" if recognized else "unrecognized-source"
         if seed["provider"] == ASSEMBLER_POLICY and source["spelling"] != str(
             root / "bin/as"
         ):
             status = "unsupported-location"
         if gcc and status == "candidate-only" and seed["controls"]:
             status = "unsupported-controls"
+        if gcc_version == "2.6.3":
+            prefix = seed["exec_prefix"]
+            if (
+                seed["compiler_path"] + "/" != prefix
+                or source["spelling"] != prefix + "gcc"
+            ):
+                status = "unsupported-location"
         if python and status == "candidate-only":
             status = _python_cache_status(seed, primary, nodes)
         pending = []
@@ -336,7 +371,7 @@ def derive_candidates(
             if python:
                 pending = _python_candidates(seed)
             elif gcc:
-                pending = _gcc_candidates(seed)
+                pending = _gcc_candidates(seed, gcc_version)
             else:
                 pending = [
                     ("runtime-executable", "/bin/sh", None),
@@ -374,7 +409,9 @@ def derive_candidates(
                         "effective-import-selection",
                         "extension-loaders",
                         "unsupported-interpreter-cache-settings",
-                        "startup-stdlib-runtime",
+                        "startup-stdlib-runtime"
+                        if seed["operand"] == 2
+                        else "stdlib-runtime",
                     ]
                     if python
                     else [
@@ -396,3 +433,39 @@ def derive_candidates(
             }
         )
     return requests, edges
+
+
+def qualify_assembler_inspection(description: dict) -> None:
+    """Require the reviewed configured runtime inputs for assembly discovery."""
+    requests, nodes = description["requests"], description["nodes"]
+    if any(
+        edge["status"] != "candidate-only" for edge in description["runtime_edges"]
+    ) or any(
+        row["role"] == "runtime-source"
+        and row["spelling"].endswith("/specs")
+        and any(lookup["status"] == "file" for lookup in row["lookups"])
+        for row in requests
+    ):
+        raise ValueError("unsupported compiler or assembler dependency program")
+    for edge in description["runtime_edges"]:
+        if (
+            edge["provider"] != GCC_POLICY
+            or _GCC_VERSIONS.get(edge["source_sha256"]) != "2.6.3"
+        ):
+            continue
+        driver = Path(requests[edge["source"]]["spelling"])
+        rows = {
+            requests[index]["spelling"]: requests[index]["lookups"]
+            for index in edge["requests"]
+        }
+        for name, checksum in _GCC_263_PROGRAMS.items():
+            local = str(driver.with_name(name))
+            versioned = str(driver.parent / "mips-sony-psx/2.6.3" / name)
+            candidate = rows[local][0]
+            if (
+                rows[versioned][0]["status"] != "missing"
+                or candidate["status"] != "file"
+                or candidate["terminal"] != local
+                or nodes[local]["sha256"] != checksum
+            ):
+                raise ValueError(f"unsupported GCC 2.6.3 backend input: {name}")

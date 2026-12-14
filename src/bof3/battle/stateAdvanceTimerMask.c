@@ -25,5 +25,5 @@ void stateAdvanceTimerMask(void) {
    * re-read by each statement. */
   D_80145FB4[D_801EB4E0->unk_05].flags_00 &= ~0x2000u;
   D_80145FB8[D_801EB4E0->unk_05].flags_00 &= 0xFFFCFFF9u;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

@@ -2,13 +2,13 @@
 
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
-/* @source 0x80146954 @kind unknown */
 /* Shared work seed word at 0x80146954, outside this overlay. */
-extern u32 workSeedWord80146954; /* @source 0x80146954 @kind data */
+/* @source 0x80146954 @kind unknown */
+extern u32 vertexXSeed;
 /* @source 0x80146958 @kind unknown */
-extern u32 workSeedWord80146958;
+extern u32 vertexYSeed;
 /* @source 0x8014695C @kind unknown */
-extern u32 workSeedWord8014695C;
+extern u32 vertexZSeed;
 
 void stateSeedRecordTable(void);
 
@@ -28,9 +28,9 @@ void stateWorkAdvanceStep(void) {
   u8* nextWork;
 
   work = workRecordCursor1F800044;
-  *(u32*)(work + 0x34) = workSeedWord80146954;
-  *(u32*)(work + 0x38) = workSeedWord80146958;
-  *(u32*)(work + 0x3C) = workSeedWord8014695C;
+  *(u32*)(work + 0x34) = vertexXSeed;
+  *(u32*)(work + 0x38) = vertexYSeed;
+  *(u32*)(work + 0x3C) = vertexZSeed;
   *(u32*)(work + 0x0C) = 180;
   stateSeedRecordTable();
   nextWork = workRecordCursor1F800044;

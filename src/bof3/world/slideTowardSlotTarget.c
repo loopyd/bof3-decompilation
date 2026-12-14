@@ -78,7 +78,7 @@ void slideTowardSlotTarget(void) {
   submitTpageDrawMode(0, 2);
   appendIndexedSprite(0x11, 2, 0x87, 0xB4);
 
-  approachWork = D_1F800044;
+  approachWork = scratchpadWorkPointer;
   if (*(s32*)(approachWork + 0x10) == 0) {
     s32 approachTarget;
     s32 approachBand;
@@ -113,7 +113,7 @@ void slideTowardSlotTarget(void) {
     approachWork[9] = 0;
   }
 
-  sumWork = D_1F800044;
+  sumWork = scratchpadWorkPointer;
   lowerBound = *(s32*)(sumWork + 0x10);
   sum = (s32)*(u16*)(sumWork + 0x30) + lowerBound;
   *(u16*)(sumWork + 0x30) = (u16)sum;
@@ -154,7 +154,7 @@ void slideTowardSlotTarget(void) {
       rowMode = (u8*)D_801E320C;
       rowIndex = D_801E3208;
     } while (0);
-    rowWork = D_1F800044;
+    rowWork = scratchpadWorkPointer;
     rowScale = rowMode[3];
     level = D_80146892[rowIndex * 0x98];
   } while (0);

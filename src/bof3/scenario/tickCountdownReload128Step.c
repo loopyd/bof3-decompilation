@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 void setupVerticesCentreAngles(
     u8 *work);
 void renderTranslucentGouraudQuad(
@@ -19,13 +19,13 @@ void renderTranslucentGouraudQuad(
 void tickCountdownReload128Step(void) {
   u8 *work;
 
-  work = D_1F800044 + 0x0C;
+  work = scratchpadWorkPointer + 0x0C;
   setupVerticesCentreAngles(
       work);
   renderTranslucentGouraudQuad(
       work);
-  if (--D_1F800044[9] == 0) {
-    D_1F800044[9] = 128;
-    D_1F800044[1]++;
+  if (--scratchpadWorkPointer[9] == 0) {
+    scratchpadWorkPointer[9] = 128;
+    scratchpadWorkPointer[1]++;
   }
 }

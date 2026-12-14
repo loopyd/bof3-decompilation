@@ -13,9 +13,9 @@
 void publishFromModeTable(void) {
   u8 result;
 
-  D_1F800044 = D_80145E90;
+  scratchpadWorkPointer = D_80145E90;
   result = func_8015CB18(1, 0, D_801F4CE0[D_80144F5A], D_80145EBE, D_80145EC0);
   if (result != 0xFF) {
-    D_1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

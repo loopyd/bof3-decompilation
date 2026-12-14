@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 20
     - asm
-    - func_801EEC14
+    - dispatchWorkState
   - - 296
     - asm
     - func_801EED28
@@ -51,7 +51,7 @@ segments:
     - '@source: src/bof3/bmagic/magic21903DispatchTables.c'
   - - 1128
     - asm
-    - func_801EF068
+    - dispatchSubstepSwapBase
   - - 1304
     - asm
     - func_801EF118
@@ -62,7 +62,7 @@ segments:
     - '@behavior: Handler 2 of the work-byte-1 dispatch run at 0x801EFA00. Counts down work byte 0x09 through the shared update helper at 0x8014D978, projects the work object own position words 0x0C, 0x10 and 0x14 into a four-word point and draws it at size 0x40, moves heading word 0x18 into 0x1C and stores the direction from range origin words 0x34 and 0x38 to the position back into word 0x18, then advances work byte 0x02 when the point is inside the 0x8000 range test or the low-twelve-bit heading change lands in the 0x601 to 0xA00 band.'
   - - 2352
     - asm
-    - func_801EF530
+    - savePositionAdvanceSequence
   - - 2524
     - c
     - stateDecrementCountdownClear

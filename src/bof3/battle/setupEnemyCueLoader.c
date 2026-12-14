@@ -16,7 +16,7 @@ void setupEnemyCueLoader(void)
 
     if (func_80162D00() != 0) {
         if (battleCurrentEnemyWork->unk_f5 == 4) {
-            if (BATTLE_GLOBAL_BYTE_62EA != 0) {
+            if (enemyHandlerMode != 0) {
                 if (scanTriggerTableSubmit(
                         (u8)(battleCurrentEnemyWork->unk_f0 + 0x20),
                         D_801463CD) == 0) {

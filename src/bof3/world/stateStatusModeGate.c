@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801490C7;
-extern u16 D_801490A8;
+extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
+extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 D_801D4285;
 
 /* @source 0x801F3D78
- * @behavior Loads the shared gate byte D_801490C7 and, while that byte is
- *           nonzero, stores 0x64 into the shared status halfword D_801490A8 and
+ * @behavior Loads the shared gate byte areaMode and, while that byte is
+ *           nonzero, stores 0x64 into the shared status halfword areaStatusCode and
  *           6 into the shared mode index byte at 0x801D4285; when the gate byte
- *           is zero it stores 0xFFFF into D_801490A8 instead and touches
+ *           is zero it stores 0xFFFF into areaStatusCode instead and touches
  *           nothing else. Takes no arguments and returns nothing; leaf with no
  *           frame, and the 0x64 constant is materialised in $v0 and fills the
  *           branch delay slot.
@@ -17,10 +17,10 @@ extern u8 D_801D4285;
  * @residual none
  */
 void stateStatusModeGate(void) {
-  if (D_801490C7 != 0) {
-    D_801490A8 = 0x64;
+  if (areaMode != 0) {
+    areaStatusCode = 0x64;
     D_801D4285 = 6;
   } else {
-    D_801490A8 = 0xFFFF;
+    areaStatusCode = 0xFFFF;
   }
 }

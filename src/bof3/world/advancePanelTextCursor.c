@@ -45,10 +45,10 @@ void advancePanelTextCursor(void) {
   u16 offset;
   u8 revealed;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   record[9] = (u8)(record[9] - 1u);
   offset = *(u16*)(record + 0x2Eu);
-  next = D_1F800044;
+  next = scratchpadWorkPointer;
   *(u16*)(record + 0x2Eu) = (u16)(offset - 2u);
   count = next[9];
   if (count == 0u) {
@@ -57,21 +57,21 @@ void advancePanelTextCursor(void) {
       *(u8**)(next + 0x50u) = (u8*)(stream + 1);
     }
 
-    step = D_1F800044;
+    step = scratchpadWorkPointer;
     revealed = (u8)(step[0x49u] + 1u);
     *(u8**)(step + 0x50u) = (u8*)(*(u8**)(step + 0x50u) + 1);
     step[0x49u] = revealed;
 
-    rearm = D_1F800044;
+    rearm = scratchpadWorkPointer;
     rearm[9] = 4u;
 
-    entry = D_1F800044;
+    entry = scratchpadWorkPointer;
     index = entry[0x4Bu];
     limit = D_801E1E78[index].byte_00;
     if ((u32)entry[0x49u] >= (u32)limit) {
       entry[0x49u] = limit;
 
-      entry = D_1F800044;
+      entry = scratchpadWorkPointer;
       index = entry[0x4Bu];
       if (D_801E1E78[index].byte_08 != 0xFFu) {
         entry[0x0Au] = 4u;
@@ -79,11 +79,11 @@ void advancePanelTextCursor(void) {
         entry[0x0Au] = 0u;
       }
 
-      entry = D_1F800044;
+      entry = scratchpadWorkPointer;
       index = entry[0x4Bu];
       entry[9] = D_801E1E78[index].byte_09;
 
-      entry = D_1F800044;
+      entry = scratchpadWorkPointer;
       index = entry[0x4Bu];
       repoint = (u8*)D_801E1E78[index].word_04;
       entry[1u] = (u8)(entry[1u] + 1u);
@@ -94,7 +94,7 @@ void advancePanelTextCursor(void) {
                   (s16)(count * 2 + 0x11D));
   }
 
-  panel = D_1F800044;
+  panel = scratchpadWorkPointer;
   if (panel[0x49u] != 0u) {
     drawEncodedTextAt(*(s16*)(panel + 0x2Eu), (s16)(D_80144154 + 2u), 0,
                   panel[0x49u], D_801E1E78[panel[0x4Bu]].word_04);

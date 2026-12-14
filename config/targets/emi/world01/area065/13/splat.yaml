@@ -35,17 +35,17 @@ segments:
     - stateWorldFlag2000Gate
   - - 108
     - asm
-    - func_801F2C6C
+    - selectPositionRequest
   - - 804
     - asm
-    - func_801F2F24
+    - renderProjectScrollScratch
   - - 1176
     - c
     - statePrepareRecordArm
     - '@source: src/bof3/world/statePrepareRecordArm.c'
   - - 1316
     - asm
-    - func_801F3124
+    - selectCellWorkSequence
   - - 1628
     - c
     - stateCountdownTransition
@@ -53,14 +53,14 @@ segments:
     - '@behavior: Byte-1 work routine for the work record published at the scratchpad pointer cell 0x1F800044. It first calls the local helper at 0x801F3438, which writes 0xA0 to record halfword 0x2E and 0x50 to record halfword 0x30, then decrements record byte 0x09 and advances the word at record offset 0x40 by 0x2000. It reads the pointer cell again and, once byte 0x09 has reached zero, clears record byte 0x48 and writes 3 to the state byte at record offset 0x01 through a third read of the cell. Finally it calls the shared resident helper at 0x8014D4E0. Takes no arguments and returns nothing.'
   - - 1752
     - asm
-    - func_801F32D8
+    - rearmWorkRamp
   - - 1944
     - asm
-    - func_801F3398
+    - retreatWorkRamp
   - - 2104
     - c
     - stateSeedWorkDefaults
-    - '@source: src/bof3/world/area06513_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults3.c'
   - - 2132
     - c
     - callWorkStepTable
@@ -68,7 +68,7 @@ segments:
   - - 2200
     - c
     - stateAdvanceScratchClone
-    - '@source: src/bof3/world/area06513_work_state.c'
+    - '@source: src/bof3/world/scratchStateDefaults3.c'
   - - 2264
     - c
     - invokeStateHelperPair
@@ -82,10 +82,10 @@ segments:
     - '@source: src/bof3/world/stateArmGatedRecord4.c'
   - - 2452
     - asm
-    - func_801F3594
+    - stepOffsetSubstate
   - - 2544
     - asm
-    - func_801F35F0
+    - setConditionalSubstep
   - - 2624
     - c
     - stateMarkerDecayDraw

@@ -11,7 +11,7 @@
 void stateClearSharedGate(void) {
   u8* work;
 
-  if (D_80143C40 == 0u) {
+  if (frontModeGate == 0u) {
     work = WORLD00_AREA030_SCRATCH_PTR;
     PSX_REF(u8, 0x800F724Cu) = 0u;
     PSX_REF(u8, 0x800F724Du) = 0u;

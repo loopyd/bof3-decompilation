@@ -15,7 +15,7 @@ void stateIndexedOffsetSequence(void) {
   u8 offsetIndex;
   u16 sequenceOffset;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   offsetIndex = work[6];
   sequenceOffset = *(u16*)(work + 0x58);
   if (sequenceOffset == D_801E2354[offsetIndex]) {

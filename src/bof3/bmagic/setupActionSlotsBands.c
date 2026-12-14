@@ -21,7 +21,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           clears both destination leading halfwords, sets byte 0x80145988
  *           to one, invokes func_8015D71C(0x100), clears work byte 9 and
  *           advances work byte 1. Entry zero of the five-word handler run at
- *           0x801EEC04, indexed by work byte 1 in dispatchWorkByte1Render. Unknown
+ *           0x801EEC04, indexed by work byte 1 in dispatchDrawStage. Unknown
  *           record fields, table roles and the helper role stay anchored.
  * @status exact
  * @match 100.00

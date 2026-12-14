@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 runEachOccupiedStep = 0x801EEC30;
 statePoolPoseSetting = 0x801EED44;
 publishSavedPointerPrevious = 0x801EEE74;
@@ -19,5 +19,5 @@ callActionSlotStep = 0x801EF57C;
 stateCountdownClearHead = 0x801EF614;
 renderTranslucentRadiusRamping = 0x801EF6A0;
 resourceReserveFreeRecord = 0x801EFA20;
-workByte1HandlerTable = 0x801EFA84;
+workStepHandlers = 0x801EFA84;
 stateRecordFlags2 = 0x801EFA8C;

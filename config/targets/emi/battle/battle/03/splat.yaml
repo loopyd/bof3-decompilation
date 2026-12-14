@@ -114,7 +114,7 @@ segments:
     - callBattlerStartStep
   - - 23532
     - c
-    - clearStateBytesAdvance
+    - clearAndAdvanceState
   - - 23576
     - c
     - queueEligibleWorkRecord
@@ -124,7 +124,7 @@ segments:
     - c
     - submitBattlerStartStream
     - '@source: src/bof3/battle/submitBattlerStartStream.c'
-    - '@behavior: Runs the battle step that waits for the queued local work records to drain and then submits them. It returns while any of the localBattlerCount 0x140-byte record flag words at D_80145FB4 still carries the queued-slot flag 0x2000, and when the D_801462E5 queue cursor differs from that count it steps the battle state byte BATTLE_GLOBAL_BYTE_62E2 back by one and returns. With the cursor matched and D_80146328 bit 0 clear it publishes each record through the scratchpad work pointer and, for a record whose D_80145F10 status halfword carries bit 0x800, copies that record''s D_80145F20/D_80145F22 halfwords and D_80145F2E byte into D_80145F18/D_80145F1A/D_80145F1C before submitting the 0xBFFF-masked status; every record is then submitted with the 0xBF5F mask, refreshed through func_80196718, ranked through advanceRankedLocalCounter, and the enemy-ready latch BATTLE_GLOBAL_BYTE_63CE is cleared. When no enemy cue is pending it maps D_80146328 bit 0 to battle mode byte 0x801462E1 = 2 and bit 1 to 1, then runs the battle hook D_801463A4, resets layout bank 0 through func_80161808, starts EMI stream slot 1 or 2 through func_80161FDC for the mode byte it ended on, and clears the battle state byte BATTLE_GLOBAL_BYTE_62E2.'
+    - '@behavior: Runs the battle step that waits for the queued local work records to drain and then submits them. It returns while any of the localBattlerCount 0x140-byte record flag words at D_80145FB4 still carries the queued-slot flag 0x2000, and when the D_801462E5 queue cursor differs from that count it steps the battle state byte battleDispatchStep back by one and returns. With the cursor matched and D_80146328 bit 0 clear it publishes each record through the scratchpad work pointer and, for a record whose D_80145F10 status halfword carries bit 0x800, copies that record''s D_80145F20/D_80145F22 halfwords and D_80145F2E byte into D_80145F18/D_80145F1A/D_80145F1C before submitting the 0xBFFF-masked status; every record is then submitted with the 0xBF5F mask, refreshed through func_80196718, ranked through advanceRankedLocalCounter, and the countdown suppressionCountdown is cleared. When no enemy cue is pending it maps D_80146328 bit 0 to battle mode byte 0x801462E1 = 2 and bit 1 to 1, then runs the battle hook D_801463A4, resets layout bank 0 through func_80161808, starts EMI stream slot 1 or 2 through func_80161FDC for the mode byte it ended on, and clears the battle state byte battleDispatchStep.'
   - - 24708
     - c
     - callLoaderSetupStep
@@ -156,12 +156,12 @@ segments:
     - c
     - submitActiveBattlerRecords
     - '@source: src/bof3/battle/submitActiveBattlerRecords.c'
-    - '@behavior: Returns while any of the localBattlerCount 0x140-byte local work record flag words at D_80145FB4 still carries the queued-slot flag 0x2000; when the D_801462E5 queue cursor differs from that count the battle state byte BATTLE_GLOBAL_BYTE_62E2 steps back by one, and otherwise it resets the layout bank through func_80161808, submits every active record with the 0xBF5F-masked status halfword at D_80145F10 through func_800A36F0 and func_80196718, publishes each record whose flag byte carries bit 0 into the scratchpad work pointer and draws its panel through func_8014D664 with the 0x800F0800 row and the 0x1800 flags, starts the EMI stream slot selected by the low seven bits of D_80145024 through func_8016728C, and then advances the battle state byte BATTLE_GLOBAL_BYTE_62E2.'
+    - '@behavior: Returns while any of the localBattlerCount 0x140-byte local work record flag words at D_80145FB4 still carries the queued-slot flag 0x2000; when the D_801462E5 queue cursor differs from that count the battle state byte battleDispatchStep steps back by one, and otherwise it resets the layout bank through func_80161808, submits every active record with the 0xBF5F-masked status halfword at D_80145F10 through func_800A36F0 and func_80196718, publishes each record whose flag byte carries bit 0 into the scratchpad work pointer and draws its panel through func_8014D664 with the 0x800F0800 row and the 0x1800 flags, starts the EMI stream slot selected by the low seven bits of D_80145024 through func_8016728C, and then advances the battle state byte battleDispatchStep.'
   - - 25864
     - c
     - audioEmiStreamLoader
     - '@source: src/bof3/battle/audioEmiStreamLoader.c'
-    - '@behavior: Once the EXE-side EMI loader reports ready (func_80162D00), raises the 0x20 transfer flag of the shared EMI loader state byte D_80146854, starts the EMI stream slot selected by the shared u16 D_80143F00 plus 0x2AB through func_80161FDC, and advances the battle loader state byte BATTLE_GLOBAL_BYTE_62E2.'
+    - '@behavior: Once the EXE-side EMI loader reports ready (func_80162D00), raises the 0x20 transfer flag of the shared EMI loader state byte D_80146854, starts the EMI stream slot selected by the shared u16 D_80143F00 plus 0x2AB through func_80161FDC, and advances the battle loader state byte battleDispatchStep.'
   - - 25964
     - c
     - enterPhase4LoaderReady
@@ -177,7 +177,7 @@ segments:
     - c
     - audioSelectionEmiStream
     - '@source: src/bof3/battle/audioSelectionEmiStream.c'
-    - '@behavior: Runs the front-end hook published at D_801463A8 once the EXE-side EMI loader reports ready and, while the D_80146325 bit-0x40 gate is clear, resets the current front-end selection effect through func_8015D5D8 and then -- unless the D_80145029 selection index reads 0xFF -- stages the 0x80181EB8 entry it selects into the EMI loader state record (effect bytes D_80146855/D_80146856, 0x20 transfer bit of D_80146854 plus 0x40 while D_80146328 carries bit 0x10) and starts that entry stream slot through func_80161FDC after publishing it at sharedBattleWord; a 0xFF selection raises bit 0x08 of D_80146328 instead. Every path that passes the loader gate advances the battle front-end state byte 0x801462E2.'
+    - '@behavior: Runs the front-end hook published at D_801463A8 once the EXE-side EMI loader reports ready and, while the D_80146325 bit-0x40 gate is clear, resets the current front-end selection effect through func_8015D5D8 and then -- unless the frontSelection selection index reads 0xFF -- stages the 0x80181EB8 entry it selects into the EMI loader state record (effect bytes D_80146855/D_80146856, 0x20 transfer bit of D_80146854 plus 0x40 while D_80146328 carries bit 0x10) and starts that entry stream slot through func_80161FDC after publishing it at streamSlotOrTimer; a 0xFF selection raises bit 0x08 of D_80146328 instead. Every path that passes the loader gate advances the battle front-end state byte 0x801462E2.'
   - - 26448
     - c
     - setupBattlerFieldRecords
@@ -207,27 +207,27 @@ segments:
     - c
     - drawBattlePanelStrip
     - '@source: src/bof3/battle/drawBattlePanelStrip.c'
-    - '@behavior: Draws the wide battle panel strip at the anchor (arg0, arg1): opens the 0x3C0-texture draw mode, emits the 0x118 x 0x0F panel tile (D_801EAE50 row 3) at (arg0, arg1 + 2) and the two quadrangle caps from D_801EAD30 rows 8 and 9 at (arg0, arg1) and (arg0, arg1 + 0x11), then outlines the rectangle inset to (arg0 + 2, arg1 + 2) through (arg0 + 0x115, arg1 + 0x10) with four semi-transparent sprite prims (top and left edges from texture page 1, right and bottom edges from texture page 0) tinted by palette entry 1 of the CLUT bank byte D_80144952.'
+    - '@behavior: Draws the wide battle panel strip at the anchor (arg0, arg1): opens the 0x3C0-texture draw mode, emits the 0x118 x 0x0F panel tile (tileDimensions row 3) at (arg0, arg1 + 2) and the two quadrangle caps from quadCornerOffsets rows 8 and 9 at (arg0, arg1) and (arg0, arg1 + 0x11), then outlines the rectangle inset to (arg0 + 2, arg1 + 2) through (arg0 + 0x115, arg1 + 0x10) with four semi-transparent sprite prims (top and left edges from texture page 1, right and bottom edges from texture page 0) tinted by palette entry 1 of the CLUT bank byte D_80144952.'
   - - 29840
     - c
     - drawNarrowPanelStrip
     - '@source: src/bof3/battle/drawNarrowPanelStrip.c'
-    - '@behavior: Draws a narrow battle panel strip at the anchor (arg0, arg1): opens the 0x3C0-texture draw mode, emits the 0x48 x 0x0F panel tile (D_801EAE50 row 6) at (arg0, arg1 + 2) and the two quadrangle caps from D_801EAD30 rows 4 and 5 at (arg0, arg1) and (arg0, arg1 + 0x11), then outlines the rectangle inset to (arg0 + 2, arg1 + 2) through (arg0 + 0x45, arg1 + 0x10) with four semi-transparent sprite prims, drawing the top and left edges from texture page 1 and the right and bottom edges from texture page 0 with the red/green/blue channels of palette entry 1 of the CLUT bank byte D_80144952.'
+    - '@behavior: Draws a narrow battle panel strip at the anchor (arg0, arg1): opens the 0x3C0-texture draw mode, emits the 0x48 x 0x0F panel tile (tileDimensions row 6) at (arg0, arg1 + 2) and the two quadrangle caps from quadCornerOffsets rows 4 and 5 at (arg0, arg1) and (arg0, arg1 + 0x11), then outlines the rectangle inset to (arg0 + 2, arg1 + 2) through (arg0 + 0x45, arg1 + 0x10) with four semi-transparent sprite prims, drawing the top and left edges from texture page 1 and the right and bottom edges from texture page 0 with the red/green/blue channels of palette entry 1 of the CLUT bank byte D_80144952.'
   - - 30320
     - c
     - renderBattlePanelMessage
     - '@source: src/bof3/battle/renderBattlePanelMessage.c'
-    - '@behavior: Draws the narrow battle message-panel strip at the anchor (arg0, arg1): opens the 0x3C0-texture draw mode, emits the D_801EAE50 panel tile row 0x0A at (arg0, arg1 + 2) and the two quadrangle caps from D_801EAD30 rows 6 and 7 at (arg0, arg1) and (arg0, arg1 + 0x11), then outlines the rectangle inset to (arg0 + 2, arg1 + 2) through (arg0 + 0x65, arg1 + 0x10) with four semi-transparent sprite prims, drawing the top and left edges from texture page 1 and the right and bottom edges from texture page 0 with the red/green/blue channels of palette entry 1 of the CLUT bank byte D_80144952.'
+    - '@behavior: Draws the narrow battle message-panel strip at the anchor (arg0, arg1): opens the 0x3C0-texture draw mode, emits the tileDimensions panel tile row 0x0A at (arg0, arg1 + 2) and the two quadrangle caps from quadCornerOffsets rows 6 and 7 at (arg0, arg1) and (arg0, arg1 + 0x11), then outlines the rectangle inset to (arg0 + 2, arg1 + 2) through (arg0 + 0x65, arg1 + 0x10) with four semi-transparent sprite prims, drawing the top and left edges from texture page 1 and the right and bottom edges from texture page 0 with the red/green/blue channels of palette entry 1 of the CLUT bank byte D_80144952.'
   - - 30800
     - c
     - drawBattleCommandStrip
     - '@source: src/bof3/battle/drawBattleCommandStrip.c'
-    - '@behavior: Draws the battle command strip of the command selected by the low byte of arg0: opens the 0x3C0-texture draw mode, emits the D_801EAE50 panel tile row 5 at (x, y + 2) and the two quadrangle caps from D_801EAD30 rows 0x0A and 0x0B at (x, y) and (x, y + 0x11), then outlines the rectangle inset to (x + 2, y + 2) through (x + 0x25, y + 0x10) with four semi-transparent sprite prims, drawing the top and left edges from texture page 1 and the right and bottom edges from texture page 0 with the red/green/blue channels of palette entry 1 of the CLUT bank byte D_80144952, and finally prints the 8-character command label at (x + 8, y + 3) through func_8014F800. The anchor comes from the signed halfword at 0x801EAEE8 and the unsigned halfword at 0x801EAEEA selected by that byte, and the label is the 8-byte row of 0x801EAEB0 selected by it (Atk/Abl/Use/Exa/Def/Chg/Esc). Its only in-image caller, callD8450WhenIdle, passes the selection byte D_801462F4 while D_80144955 is zero.'
+    - '@behavior: Draws the battle command strip of the command selected by the low byte of arg0: opens the 0x3C0-texture draw mode, emits the tileDimensions panel tile row 5 at (x, y + 2) and the two quadrangle caps from quadCornerOffsets rows 0x0A and 0x0B at (x, y) and (x, y + 0x11), then outlines the rectangle inset to (x + 2, y + 2) through (x + 0x25, y + 0x10) with four semi-transparent sprite prims, drawing the top and left edges from texture page 1 and the right and bottom edges from texture page 0 with the red/green/blue channels of palette entry 1 of the CLUT bank byte D_80144952, and finally prints the 8-character command label at (x + 8, y + 3) through func_8014F800. The anchor comes from the signed halfword at 0x801EAEE8 and the unsigned halfword at 0x801EAEEA selected by that byte, and the label is the 8-byte row of 0x801EAEB0 selected by it (Atk/Abl/Use/Exa/Def/Chg/Esc). Its only in-image caller, callD8450WhenIdle, passes the selection byte D_801462F4 while D_80144955 is zero.'
   - - 31376
     - c
     - renderShadowedBattlerStatus
     - '@source: src/bof3/battle/renderShadowedBattlerStatus.c'
-    - '@behavior: Draws the battle status panel of the battler whose panel index is arg2 at the anchor (arg0, arg1) over an offset copy of itself: under GetTPage(0, 0, 0x3C0, 0) it first emits the D_801EAE50 row-8 panel tile at (arg0 + 4, arg1 + 8) and the two D_801EAD30 quadrangle caps of rows 2 and 3 at (arg0 + 4, arg1 + 6) and (arg0 + 4, arg1 + 0x19) in palette entry 1, then under GetTPage(0, 1, 0x3C0, 0) the panel itself in opaque palette entry 0: the row-8 tile at (arg0, arg1 + 2), the row-9 colour tile at (arg0 + 6, arg1 + 0xB) and the caps of rows 2 and 3 at (arg0, arg1) and (arg0, arg1 + 0x13). The red/green/blue channels come from palette entry 1 of the CLUT bank byte D_80144952. It reads byte +0x7F of the 0x118-byte D_801EB630 record selected by arg2 - 3: when that byte reads 1 it submits the textured gauge through renderBattlerStatusGauge at (arg0 + 6, arg1 + 0xA) with the current panel object bytes +0x0B/+0x0D as the two gauge widths, otherwise it blanks the numeric field through drawDecimalGlyphRun at (arg0 + 0x24, arg1 + 0xC), and it then always draws the record text pointer at +0x74 through func_8014FC90 at (arg0 + 4, arg1 + 3). Finally it outlines the box from (arg0 + 2, arg1 + 2) through (arg0 + 0x49, arg1 + 0x12): the top and left edges as texture-page-1 sprite prims in that palette colour and the right and bottom edges as flat line prims in the same channels lowered by 0x10 and clamped to 0 through 0xFF. Its only in-image caller, renderShadowedSlotStatus, feeds it the active panel halfwords +0x04/+0x06 and panel byte +0x0A.'
+    - '@behavior: Draws the battle status panel of the battler whose panel index is arg2 at the anchor (arg0, arg1) over an offset copy of itself: under GetTPage(0, 0, 0x3C0, 0) it first emits the tileDimensions row-8 panel tile at (arg0 + 4, arg1 + 8) and the two quadCornerOffsets quadrangle caps of rows 2 and 3 at (arg0 + 4, arg1 + 6) and (arg0 + 4, arg1 + 0x19) in palette entry 1, then under GetTPage(0, 1, 0x3C0, 0) the panel itself in opaque palette entry 0: the row-8 tile at (arg0, arg1 + 2), the row-9 colour tile at (arg0 + 6, arg1 + 0xB) and the caps of rows 2 and 3 at (arg0, arg1) and (arg0, arg1 + 0x13). The red/green/blue channels come from palette entry 1 of the CLUT bank byte D_80144952. It reads byte +0x7F of the 0x118-byte D_801EB630 record selected by arg2 - 3: when that byte reads 1 it submits the textured gauge through renderBattlerStatusGauge at (arg0 + 6, arg1 + 0xA) with the current panel object bytes +0x0B/+0x0D as the two gauge widths, otherwise it blanks the numeric field through drawDecimalGlyphRun at (arg0 + 0x24, arg1 + 0xC), and it then always draws the record text pointer at +0x74 through func_8014FC90 at (arg0 + 4, arg1 + 3). Finally it outlines the box from (arg0 + 2, arg1 + 2) through (arg0 + 0x49, arg1 + 0x12): the top and left edges as texture-page-1 sprite prims in that palette colour and the right and bottom edges as flat line prims in the same channels lowered by 0x10 and clamped to 0 through 0xFF. Its only in-image caller, renderShadowedSlotStatus, feeds it the active panel halfwords +0x04/+0x06 and panel byte +0x0A.'
   - - 32484
     - c
     - drawBattlerStatusPanel
@@ -249,8 +249,8 @@ segments:
     - '@source: src/bof3/battle/initUiBundleSlot2.c'
   - - 34788
     - c
-    - initUiBundleBytes
-    - '@source: src/bof3/battle/initUiBundleBytes.c'
+    - initUiBundle
+    - '@source: src/bof3/battle/initUiBundle.c'
   - - 34856
     - c
     - initUiBundleSlot4
@@ -281,22 +281,22 @@ segments:
     - c
     - drawScratchColorTile
     - '@source: src/bof3/battle/drawScratchColorTile.c'
-    - '@behavior: Draws one semi-transparent tile at the current primitive cursor: publishes the tpage-0x3C0 draw mode, takes the dimensions from the 2-entry row of D_801EAE50 selected by the low byte of arg2 and the red/green/blue channels from scratchpad bytes 0x00 through 0x02, then closes the 0x10-byte packet.'
+    - '@behavior: Draws one semi-transparent tile at the current primitive cursor: publishes the tpage-0x3C0 draw mode, takes the dimensions from the 2-entry row of tileDimensions selected by the low byte of arg2 and the red/green/blue channels from scratchpad bytes 0x00 through 0x02, then closes the 0x10-byte packet.'
   - - 36532
     - c
     - drawQuadTemplateColor
     - '@source: src/bof3/battle/drawQuadTemplateColor3.c'
-    - '@behavior: Draws a flat four-point quadrangle at the current primitive cursor: adds the selected 0x10-byte-stride coordinate template entry at D_801EAD30 to the two corner arguments for the four vertices, then packs the red/green/blue channels of the palette entry selected by the CLUT bank byte D_80144952 and the low byte of arg3 into the colour bytes, marks the primitive semi-transparent and closes the 0x18-byte packet.'
+    - '@behavior: Draws a flat four-point quadrangle at the current primitive cursor: adds the selected 0x10-byte-stride coordinate template entry at quadCornerOffsets to the two corner arguments for the four vertices, then packs the red/green/blue channels of the palette entry selected by the CLUT bank byte D_80144952 and the low byte of arg3 into the colour bytes, marks the primitive semi-transparent and closes the 0x18-byte packet.'
   - - 36992
     - c
     - drawTableTilePrim
     - '@source: src/bof3/battle/drawTableTilePrim.c'
-    - '@behavior: Emits one colored tile primitive at the current primitive cursor: the dimensions come from the 2-entry row of D_801EAE50 selected by the low byte of arg2, the red/green/blue channels are packed from the palette entry selected by the CLUT bank byte D_80144952 and the low byte of arg3, and the primitive is marked semi-transparent before the 0x10-mode close.'
+    - '@behavior: Emits one colored tile primitive at the current primitive cursor: the dimensions come from the 2-entry row of tileDimensions selected by the low byte of arg2, the red/green/blue channels are packed from the palette entry selected by the CLUT bank byte D_80144952 and the low byte of arg3, and the primitive is marked semi-transparent before the 0x10-mode close.'
   - - 37308
     - c
     - drawColorTilePrim
     - '@source: src/bof3/battle/drawColorTilePrim.c'
-    - '@behavior: Emits one colored tile primitive at the current primitive cursor: the dimensions come from the 2-entry row of D_801EAE50 selected by the low byte of arg2, the three colour bytes take the 5-bit channels of the 15-bit value arg3 (bits 10-14 at +0x04, bits 5-9 at +0x05, bits 0-4 at +0x06), the primitive is marked semi-transparent with the arg4 byte and the packet is closed with the 0x10-byte primitive-append helper.'
+    - '@behavior: Emits one colored tile primitive at the current primitive cursor: the dimensions come from the 2-entry row of tileDimensions selected by the low byte of arg2, the three colour bytes take the 5-bit channels of the 15-bit value arg3 (bits 10-14 at +0x04, bits 5-9 at +0x05, bits 0-4 at +0x06), the primitive is marked semi-transparent with the arg4 byte and the packet is closed with the 0x10-byte primitive-append helper.'
   - - 37532
     - c
     - renderBattlerStatusGauge
@@ -336,7 +336,7 @@ segments:
     - c
     - rebuildPendingGroupQueue
     - '@source: src/bof3/battle/rebuildPendingGroupQueue.c'
-    - '@behavior: Rebuilds the pending group queue from the eligible battler slots: it sums the enemy slot values at D_801EB6D8[index - 3] and keeps the largest one for the slots 3..10 that pass the D_801EB734 flag-word bit 0x8000, then collects the eligible local slots 0..2 (values at D_80145F28) into a stack list ordered by descending value, clears the three bytes of groupQueueTable to the 0xFF empty marker, resets groupQueueCursor and appends the still-eligible slot numbers to the queue.'
+    - '@behavior: Rebuilds the pending group queue from the eligible battler slots: it sums the enemy slot values at enemyThresholdValues[index - 3] and keeps the largest one for the slots 3..10 that pass the D_801EB734 flag-word bit 0x8000, then collects the eligible local slots 0..2 (values at D_80145F28) into a stack list ordered by descending value, clears the three bytes of groupQueueTable to the 0xFF empty marker, resets groupQueueCursor and appends the still-eligible slot numbers to the queue.'
   - - 40676
     - c
     - buildRankingList
@@ -373,7 +373,7 @@ segments:
   - - 43300
     - c
     - checkBattlerInactiveFlag4000
-    - '@source: src/bof3/battle/func_801DB524.c'
+    - '@source: src/bof3/battle/checkBattlerInactiveFlag4000.c'
     - '@behavior: reports whether one local/enemy battler slot is unavailable, either because it is inactive or because its corresponding `0x4000` flag is set.'
   - - 43468
     - c
@@ -450,7 +450,7 @@ segments:
     - clearBattlerActionFlags
   - - 50796
     - c
-    - storeQueuedIndexByte
+    - prependRankingEntry
   - - 50844
     - c
     - consumePendingGroupQueue
@@ -469,8 +469,8 @@ segments:
     - '@source: src/bof3/battle/checkLocalQueuedBranch.c'
   - - 51612
     - c
-    - accumulateEligibleTemplateWord
-    - '@source: src/bof3/battle/accumulateEligibleTemplateWord.c'
+    - accumulateEligibleTemplateTotal
+    - '@source: src/bof3/battle/accumulateEligibleTemplateTotal.c'
     - '@behavior: For every active local work record below the volatile count at 0x801462F0 whose eligibility test succeeds, adds the argument to the third word of the 164-byte template record at 0x80144968 selected by that record mapped byte +0x79, saturating the word at 0x98967F, and returns the argument.'
   - - 51972
     - c
@@ -484,14 +484,14 @@ segments:
     - '@behavior: Selects the local 0x140-stride work array below three and the alternate 0x118-stride region otherwise.'
   - - 52140
     - c
-    - lookupStateByteMapped
+    - mapTemplateIndex
   - - 52184
     - c
     - clampS32
   - - 52224
     - c
-    - advanceOscillatorByte
-    - '@source: src/bof3/battle/advanceOscillatorByte.c'
+    - stepEffectOscillator
+    - '@source: src/bof3/battle/stepEffectOscillator.c'
     - '@behavior: Steps the oscillating factor byte 0x80146308 by two toward the opposite bound: a value above 0x1E sets the direction latch 0x80146304 and a zero value clears it, so the byte ramps up to 0x20 and back down to zero.'
   - - 52312
     - c
@@ -702,12 +702,12 @@ segments:
     - c
     - driveLocalSelectState
     - '@source: src/bof3/battle/driveLocalSelectState.c'
-    - '@behavior: Drives the local select state: dispatches scratch byte +0x02 through the D_801EB154 handler table, clears and reseeds the scratch triple +0x5D..+0x5F, republishes the current work position pair +0x34/+0x38 from D_80143F24/D_80143F28 or from the D_801EC330 slot-store entry selected by scratch byte +0x05 (nudging that entry''s flag byte and toggling work word +0x124 bit 0x800 at the 12/-12 limits), and runs localReadyOrHelper1.'
+    - '@behavior: Drives the local select state: dispatches scratch byte +0x02 through the localSelectionHandlers handler table, clears and reseeds the scratch triple +0x5D..+0x5F, republishes the current work position pair +0x34/+0x38 from D_80143F24/D_80143F28 or from the D_801EC330 slot-store entry selected by scratch byte +0x05 (nudging that entry''s flag byte and toggling work word +0x124 bit 0x800 at the 12/-12 limits), and runs localReadyOrHelper1.'
   - - 60264
     - c
     - submitScratchPositionEffect
     - '@source: src/bof3/battle/submitScratchPositionEffect.c'
-    - '@behavior: Index 0 of the local byte-2 handler table D_801EB154 dispatched by driveLocalSelectState. While the battle selection gate byte 0x801462EF is set and the active selection slot byte D_801EB4D8 either equals scratch work byte +0x05 or carries bit 0x80, submits the positional effect of the scratch work record through func_8019651C (zero offsets, mode 0), stores the returned effect byte at scratch work byte +0x07 (the array index the next handler func_801DF7EC expands into the 12-byte D_80145BD4 records) and advances the scratch state byte +0x02 to 1.'
+    - '@behavior: Index 0 of the local byte-2 handler table localSelectionHandlers dispatched by driveLocalSelectState. While the battle selection gate byte 0x801462EF is set and the active selection slot byte D_801EB4D8 either equals scratch work byte +0x05 or carries bit 0x80, submits the positional effect of the scratch work record through func_8019651C (zero offsets, mode 0), stores the returned effect byte at scratch work byte +0x07 (the array index the next handler func_801DF7EC expands into the 12-byte D_80145BD4 records) and advances the scratch state byte +0x02 to 1.'
   - - 60396
     - c
     - updateSelectionEffectFactor
@@ -721,32 +721,32 @@ segments:
     - c
     - armScratchTimerPair
     - '@source: src/bof3/battle/armScratchTimerPair.c'
-    - '@behavior: Arms the scratch two-stage timer pair; the pair bytes +0x09/+0x0A take the actor-indexed byte from the 0x801EB198 table selected by the global byte 0x801463C9 when local work word +0x128 carries bit 0x2, otherwise the kind-indexed byte from the 0x801EB18C table selected by the record kind byte +0x79, then submits effect id scratch byte +0x08 plus 0x0C and advances the scratch state byte +0x01.'
+    - '@behavior: Arms the scratch two-stage timer pair; the pair bytes +0x09/+0x0A take the byte from the 0x801EB198 table indexed by the dragon form code at 0x801463C9 when local work word +0x128 carries bit 0x2, otherwise the kind-indexed byte from the 0x801EB18C table selected by the record kind byte +0x79, then submits effect id scratch byte +0x08 plus 0x0C and advances the scratch state byte +0x01.'
   - - 60956
     - c
-    - dispatchLocalByte2Table
+    - dispatchLocalSubmission
     - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 61024
     - c
     - callLocalSubmitRolled
     - '@source: src/bof3/battle/callLocalSubmitRolled.c'
-    - '@behavior: Runs the second local readiness helper localReadyOrHelper2 and drops its result, then counts down the scratch work byte +0x09: once it expires it either submits effect variant 3 when the low byte of the func_800A8F58 gate is set, or reads the unsigned chance byte +0xAA of the D_80146250 record and rolls rand() % 100 against it, raising bit 0x80 of the battle global halfword 0x801462E8 and submitting variant 3 on a roll below the chance and variant 2 otherwise; both cases then submit effect variant 4 and increment scratch work byte +0x02. Handler index 0 of the local byte-2 handler table 0x801EB1B4 dispatched by dispatchLocalByte2Table. Takes no arguments and returns nothing.'
+    - '@behavior: Runs the second local readiness helper localReadyOrHelper2 and drops its result, then counts down the scratch work byte +0x09: once it expires it either submits effect variant 3 when the low byte of the func_800A8F58 gate is set, or reads the unsigned chance byte +0xAA of the D_80146250 record and rolls rand() % 100 against it, raising bit 0x80 of the battle global halfword 0x801462E8 and submitting variant 3 on a roll below the chance and variant 2 otherwise; both cases then submit effect variant 4 and increment scratch work byte +0x02. Handler index 0 of the local byte-2 handler table 0x801EB1B4 dispatched by dispatchLocalSubmission. Takes no arguments and returns nothing.'
   - - 61284
     - c
     - raiseUpdateLocalReady
     - '@source: src/bof3/battle/raiseUpdateLocalReady.c'
-    - '@behavior: When the second local readiness helper localReadyOrHelper2 reports ready, re-allocates one free queued slot with mode bytes 0/2 through claimFreeActionSlot while the battle global halfword 0x801462E8 already has bit 0x80 set, forwards the battle byte D_80146384 to func_800A9820, raises bit 0x4 of 0x801462E8 and dispatches the local work reset/update resetLocalWorkState; otherwise it does nothing. Handler index 1 of the local byte-2 handler table 0x801EB1B4 dispatched by dispatchLocalByte2Table. Takes no arguments and returns nothing.'
+    - '@behavior: When the second local readiness helper localReadyOrHelper2 reports ready, re-allocates one free queued slot with mode bytes 0/2 through claimFreeActionSlot while the battle global halfword 0x801462E8 already has bit 0x80 set, forwards the battle byte battleTargetCode to func_800A9820, raises bit 0x4 of 0x801462E8 and dispatches the local work reset/update resetLocalWorkState; otherwise it does nothing. Handler index 1 of the local byte-2 handler table 0x801EB1B4 dispatched by dispatchLocalSubmission. Takes no arguments and returns nothing.'
   - - 61404
     - c
-    - dispatchScratchByte2Table
+    - dispatchCopyOrEffects
     - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 61472
     - c
     - copyScratchLocalWork
   - - 61552
     - c
-    - dispatchWorkByte3Table
-    - '@source: src/bof3/battle/dispatchWorkByte3Table.c'
+    - dispatchPendingEffects
+    - '@source: src/bof3/battle/dispatchPendingEffects.c'
   - - 61620
     - c
     - resolveDamagePendingEffects
@@ -774,8 +774,8 @@ segments:
     - '@behavior: Starts the scratch work position transform selected by the published local work record 0x80146250: with that record''s halfword +0x80 bit 0x4000 set it only stores 2 into scratch work byte +0x03 and clears the +0x0A countdown byte; otherwise it clears record halfword +0x11C, publishes the scratch work delta pair +0x0C/+0x10 as 0/-0x2000, mode-transforms that pair, reloads the +0x0A countdown byte to 4, runs localReadyOrHelper2 and func_8015D71C(0x205), then advances scratch work byte +0x03.'
   - - 63828
     - c
-    - countdownWorkByteAdvance
-    - '@source: src/bof3/battle/countdownWorkByteAdvancePair_battle03.c'
+    - advanceCountdownMotion
+    - '@source: src/bof3/battle/advanceCountdownMotion.c'
     - '@behavior: Counts down scratch work byte +0x0A, reloading it to 4 and advancing work byte +0x03 when it expires, then advances the work position pair +0x34/+0x38 by the delta pair +0x0C/+0x10 and runs localReadyOrHelper2.'
   - - 63980
     - c
@@ -793,6 +793,7 @@ segments:
   - - 64392
     - c
     - selectLocalCleanupSubstate
+    - '@source: src/bof3/battle/selectLocalCleanupSubstate.c'
   - - 65380
     - c
     - rebuildLocalBandsField
@@ -853,7 +854,7 @@ segments:
     - c
     - setupCastVoiceCountdown
     - '@source: src/bof3/battle/setupCastVoiceCountdown.c'
-    - '@behavior: Entry 0 of the cast-voice class table at 0x801EB224. Once the EXE-side EMI loader reports ready it arms the cast-voice countdown byte +0x09 of the scratch battle work from the trigger scan of the current actor: while the published local work record byte +0x119 reads 4, a record without flag 0x2 stores 0x1E when the scan submits and 0 when it does not, while a record with flag 0x2 scans only when the actor byte at 0x801463C9 equals that same byte or reads 7 or 8 and stores 0 when the scan submits; every other byte +0x119 value stores 0. It then selects the current kind from the global halfword 0x801463C0: a kind without the 0x800 mask re-arms the countdown from the byte table at 0x801EB23C indexed by the actor byte 0x801463C9 or the table at 0x801EB230 indexed by record byte +0x79, as the record flag 0x2 selects, submits the effect id scratch byte +0x08 + 0x2C through func_8014D8D4 and advances scratch battle work byte +0x02; a kind with that mask instead advances scratch battle work byte +0x01. Both paths finish with the second local readiness helper.'
+    - '@behavior: Entry 0 of the cast-voice class table at 0x801EB224. Once the EXE-side EMI loader reports ready it arms the cast-voice countdown byte +0x09 of the scratch battle work from the trigger scan of the current actor: while the published local work record byte +0x119 reads 4, a record without flag 0x2 stores 0x1E when the scan submits and 0 when it does not, while a record with flag 0x2 scans only when the dragon form code at 0x801463C9 equals that same byte or reads 7 or 8 and stores 0 when the scan submits; every other byte +0x119 value stores 0. It then selects the current kind from the global halfword 0x801463C0: a kind without the 0x800 mask re-arms the countdown from the byte table at 0x801EB23C indexed by the dragon form code at 0x801463C9 or the table at 0x801EB230 indexed by record byte +0x79, as the record flag 0x2 selects, submits the effect id scratch byte +0x08 + 0x2C through func_8014D8D4 and advances scratch battle work byte +0x02; a kind with that mask instead advances scratch battle work byte +0x01. Both paths finish with the second local readiness helper.'
   - - 68744
     - c
     - submitCastVoiceEvent
@@ -861,12 +862,12 @@ segments:
     - '@behavior: Waits on the scratch battle-work byte +0x09: when it is zero it submits effect variant 5, then also submits variant 3 unless the object published at 0x80146250 lacks flag 0x2 or the global byte at 0x801463C9 is 4, 7 or 8, and then increments scratch battle-work byte +0x02; otherwise it decrements byte +0x09. Both paths finish with the readiness helper.'
   - - 68920
     - c
-    - advanceBytes12WhenReady
-    - '@source: src/bof3/battle/advanceBytes12WhenReady.c'
+    - advanceReadyWorkState
+    - '@source: src/bof3/battle/advanceReadyWorkState.c'
     - '@behavior: Increments scratchpad battle-work byte 1 and clears byte 2 when localReadyOrHelper2 returns nonzero.'
   - - 69008
     - c
-    - dispatchByte2ThenReset
+    - dispatchResetLocalState
     - '@source: src/bof3/battle/battle03DispatchTables.c'
     - '@behavior: Dispatches the handler selected by scratchpad slot 0x44 byte 2, then calls stateResetLocalGated.'
   - - 69084
@@ -971,8 +972,8 @@ segments:
     - '@behavior: Consumes one enemy script byte selected by the scratch work mode byte +0x08 and derives the flag byte +0x2A of that same scratch record from it: modes 0 and 1 read script byte [index] and modes 2 and 3 read script byte [index + 1]; the byte masked to 0x7F is handed to func_8014D8D4 and the flag takes bit 0x80 of the byte for modes 0 and 2 and the inverse of that bit for modes 1 and 3. Any other mode leaves the flag untouched.'
   - - 71928
     - c
-    - callScriptByteWork
-    - '@source: src/bof3/battle/callScriptByteWork.c'
+    - deriveEnemyScriptFlag
+    - '@source: src/bof3/battle/deriveEnemyScriptFlag.c'
     - '@behavior: Publishes the 0x118-byte work record at D_801EB2E8[index] as the current enemy work (scratchpad +0x44 and the 0x801EB4E8 global), runs the enemy script byte helper stateDeriveScriptFlag for the masked argument, then restores both previously published pointers.'
   - - 72060
     - c
@@ -983,7 +984,7 @@ segments:
     - c
     - stateEnemyTargetPublish
     - '@source: src/bof3/battle/stateEnemyTargetPublish.c'
-    - '@behavior: Derives the enemy target mode byte 0x80146375 from the target mode pack table 0x800B51F8 field selected by record byte +0x7E and the low rand bits, forces it to 0 below record halfword +0xAA 2 while 0x801462E8 bit 0x4000 is set, advances it through 0..4 on record halfword +0x80 readiness bits 0x80, 0x40 and 0x20 with a +0xF6 seed from the +0x8C candidate run, picks the target through pickTargetStoreGlobal when record halfword +0x82 bit 0x20 or record word +0x104 bit 0x4000 is set and otherwise through selectEnemyResultByte into 0x80146384, publishes the record as the current enemy work and runs its +0xE4 handler while 0x801462EA is set, then copies the mode into record byte +0xF5 or clears both when the selected target byte reads 0xFF.'
+    - '@behavior: Derives the enemy target mode byte 0x80146375 from the target mode pack table 0x800B51F8 field selected by record byte +0x7E and the low rand bits, forces it to 0 below record halfword +0xAA 2 while 0x801462E8 bit 0x4000 is set, advances it through 0..4 on record halfword +0x80 readiness bits 0x80, 0x40 and 0x20 with a +0xF6 seed from the +0x8C candidate run, picks the target through pickTargetStoreGlobal when record halfword +0x82 bit 0x20 or record word +0x104 bit 0x4000 is set and otherwise through selectEnemyResult into 0x80146384, publishes the record as the current enemy work and runs its +0xE4 handler while 0x801462EA is set, then copies the mode into record byte +0xF5 or clears both when the selected target byte reads 0xFF.'
   - - 73032
     - c
     - name: pickTargetStoreGlobal
@@ -994,8 +995,8 @@ segments:
     - '@source: src/bof3/battle/pickRandomUnblockedId.c'
   - - 73352
     - c
-    - selectEnemyResultByte
-    - '@source: src/bof3/battle/selectEnemyResultByte.c'
+    - selectEnemyResult
+    - '@source: src/bof3/battle/selectEnemyResult.c'
     - '@behavior: Selects a target or result byte from the current enemy state byte 0x80146375 and the chosen enemy kind, delegating the special cases to the pickTargetOrFf, pickTargetByMode, pickLowestEnemyId, pickLowestLocalSlot and pickWeightedLocalSlot picker helpers.'
   - - 73892
     - c
@@ -1035,15 +1036,15 @@ segments:
     - c
     - setupFrontScriptHooks
     - '@source: src/bof3/battle/setupFrontScriptHooks.c'
-    - '@behavior: Publishes D_801EB288 as the current enemy work script pointer at +0xEC, registers requestFrontSelector and enterFrontendMode as the battle hooks at 0x801463A4/0x801463A8, runs the enemy script byte helper stateDeriveScriptFlag for class argument 0, raises bit 0x40 of scratch work byte +0x00, submits the positional 0x80 effect for the work flags halfword +0x82, then increments scratch work byte +0x01.'
+    - '@behavior: Publishes frontScriptData as the current enemy work script pointer at +0xEC, registers requestFrontSelector and enterFrontendMode as the battle hooks at 0x801463A4/0x801463A8, runs the enemy script byte helper stateDeriveScriptFlag for class argument 0, raises bit 0x40 of scratch work byte +0x00, submits the positional 0x80 effect for the work flags halfword +0x82, then increments scratch work byte +0x01.'
   - - 75436
     - c
-    - callByte2Table3
+    - dispatchMotionBranches
     - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 75504
     - c
-    - callByte3Table3
-    - '@source: src/bof3/battle/callByte3Table3.c'
+    - dispatchScratchMotion
+    - '@source: src/bof3/battle/dispatchScratchMotion.c'
   - - 75572
     - c
     - initScratchWorkState
@@ -1056,8 +1057,8 @@ segments:
     - '@behavior: Integrates the scratch work motion pair while signed +0x40 stays at or below 0xFFFF; otherwise clears work byte +0x48 and resets the scratch dispatch state to 3/0/0, then runs enemyReadyOrHelper1.'
   - - 75832
     - c
-    - callByte3Table32
-    - '@source: src/bof3/battle/callByte3Table32.c'
+    - dispatchOffsetMotion
+    - '@source: src/bof3/battle/dispatchOffsetMotion.c'
   - - 75900
     - c
     - applyModeOffsetPair
@@ -1077,12 +1078,12 @@ segments:
     - c
     - stateAdvanceSlotCountdown
     - '@source: src/bof3/battle/stateAdvanceSlotCountdown.c'
-    - '@behavior: Dispatches through the D_801EB3FC handler table by scratch work byte +0x02, then -- while the current enemy work flags halfword +0x82 has bit 0x20 -- steps the slot-store countdown byte +0x09 of the record selected by scratch work byte +0x05: increments it when enemy word +0x100 has bit 0x800, decrements it otherwise, and toggles bit 0x800 once the signed count leaves [-11, 11]. It then rebuilds the scratch work position from the selected slot record -- slot word +0x34 plus the signed count shifted left 9 into work word +0x34 when scratch work byte +0x08 is 1 or 3, otherwise the same expression from slot word +0x38 into work word +0x38 -- and finally runs enemyReadyOrHelper1 while enemy word +0x100 bit 0x1000 is clear.'
+    - '@behavior: Dispatches through the slotCountdownHandlers handler table by scratch work byte +0x02, then -- while the current enemy work flags halfword +0x82 has bit 0x20 -- steps the slot-store countdown byte +0x09 of the record selected by scratch work byte +0x05: increments it when enemy word +0x100 has bit 0x800, decrements it otherwise, and toggles bit 0x800 once the signed count leaves [-11, 11]. It then rebuilds the scratch work position from the selected slot record -- slot word +0x34 plus the signed count shifted left 9 into work word +0x34 when scratch work byte +0x08 is 1 or 3, otherwise the same expression from slot word +0x38 into work word +0x38 -- and finally runs enemyReadyOrHelper1 while enemy word +0x100 bit 0x1000 is clear.'
   - - 76860
     - c
     - submitWorkPositionEffect
     - '@source: src/bof3/battle/submitWorkPositionEffect.c'
-    - '@behavior: Index 0 of the enemy byte-2 handler table D_801EB3FC dispatched by stateAdvanceSlotCountdown. While the battle selection gate byte 0x801462EF is set and the active selection slot byte D_801EB4D8 either equals scratch work byte +0x05 or carries bit 0x40, submits the positional effect of the scratch work record through func_8019651C (zero offsets, mode 0), stores the returned effect byte at scratch work byte +0x07 (the array index the next handler func_801E38C0 expands into the 12-byte D_80145BD4 records) and advances the scratch state byte +0x02 to 1.'
+    - '@behavior: Index 0 of the enemy byte-2 handler table slotCountdownHandlers dispatched by stateAdvanceSlotCountdown. While the battle selection gate byte 0x801462EF is set and the active selection slot byte D_801EB4D8 either equals scratch work byte +0x05 or carries bit 0x40, submits the positional effect of the scratch work record through func_8019651C (zero offsets, mode 0), stores the returned effect byte at scratch work byte +0x07 (the array index the next handler func_801E38C0 expands into the 12-byte D_80145BD4 records) and advances the scratch state byte +0x02 to 1.'
   - - 76992
     - c
     - stateEnemySelectionEffect
@@ -1090,33 +1091,33 @@ segments:
     - '@behavior: Copies the oscillating factor into bytes 4, 3 and 2 of the effect record selected by scratch work byte 7; submits the effect to func_80196670 and resets scratch state byte 2 when the selection gate is clear or the selection neither matches scratch byte 5 nor carries bit 0x40.'
   - - 77184
     - c
-    - statePublishClassByte
-    - '@source: src/bof3/battle/statePublishClassByte.c'
+    - publishEnemyClassValue
+    - '@source: src/bof3/battle/publishEnemyClassValue.c'
     - '@behavior: Runs the enemy script byte helper stateDeriveScriptFlag for class argument 2, then publishes the 0x800E40CE class-table byte at stride 0x88 selected by the current enemy work byte +0xE0 as scratch work byte +0x09, increments scratch work byte +0x01 and clears scratch work byte +0x02.'
   - - 77312
     - c
-    - dispatchByte2TableB404
+    - dispatchEffectOrAllocation
     - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 77380
     - c
-    - decrementWorkByte9Submit
-    - '@source: src/bof3/battle/decrementWorkByte9Submit.c'
+    - decrementThenSubmit
+    - '@source: src/bof3/battle/decrementThenSubmit.c'
     - '@behavior: Calls the enemy readiness helper, decrements scratch work byte +9, and on reaching zero submits the enemy first effect or its doubled cue byte combined with 0x600, then advances scratch work byte +2.'
   - - 77572
     - c
     - stateReadyAllocateSlot
     - '@source: src/bof3/battle/stateReadyAllocateSlot.c'
-    - '@behavior: When enemyReadyOrHelper1 reports ready, forwards the battle byte D_80146384 to func_800A9820, runs the 0x80 slot allocation, raises bit 0x4 of the battle global halfword BATTLE_GLOBAL_HALF_62E8 and resets the enemy scratch state.'
+    - '@behavior: When enemyReadyOrHelper1 reports ready, forwards the battle byte battleTargetCode to func_800A9820, runs the 0x80 slot allocation, raises bit 0x4 of the battle global halfword BATTLE_GLOBAL_HALF_62E8 and resets the enemy scratch state.'
   - - 77672
     - c
-    - callByte2Table40
+    - dispatchClearOrSelection
     - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 77740
     - c
     - clearWorkFieldAdvance
   - - 77776
     - c
-    - dispatchByte3TableB424
+    - dispatchEnemyActions
   - - 77844
     - c
     - resolveDamageSubmit
@@ -1156,13 +1157,13 @@ segments:
     - '@behavior: Decrements scratch byte +0x0A, calls the enemy halfword helper or queues a mode-1 slot on expiry and advances scratch byte +3, then retreats the scratch position pair and runs enemyReadyOrHelper1.'
   - - 80620
     - c
-    - stateReadyScriptByte
-    - '@source: src/bof3/battle/stateReadyScriptByte.c'
+    - advanceReadyScriptFlag
+    - '@source: src/bof3/battle/advanceReadyScriptFlag.c'
     - '@behavior: Increments scratchpad work byte +0x03 when the enemy readiness helper enemyReadyOrHelper2 reports success, then runs the enemy script byte helper stateDeriveScriptFlag with 8 when the current enemy work word +0x100 has bit 0x02 set, otherwise with 0.'
   - - 80736
     - c
-    - dispatchByte3TableB444
-    - '@source: src/bof3/battle/dispatchByte3TableB444.c'
+    - dispatchMotionIntegration
+    - '@source: src/bof3/battle/dispatchMotionIntegration.c'
   - - 80804
     - c
     - initScratchMotionFields
@@ -1198,7 +1199,7 @@ segments:
     - '@behavior: Selects the scratch work state from the current enemy work flag 0x4000: with the flag set it stores 6 then 4 into work bytes +0x01/+0x02, otherwise it clears the pending bit selected by work byte +0x05 and stores 2 then 0 into those bytes; both paths then clear work byte +0x03.'
   - - 81640
     - c
-    - dispatchByte2TableB460
+    - dispatchEnemyCue
     - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 81708
     - c
@@ -1207,8 +1208,8 @@ segments:
     - '@behavior: Initializes enemy cue countdown when the loader is ready and advances the selection-dependent work state.'
   - - 82044
     - c
-    - countdownWorkByte9Submit
-    - '@source: src/bof3/battle/countdownWorkByte9Submit.c'
+    - submitAfterCountdown
+    - '@source: src/bof3/battle/submitAfterCountdown.c'
     - '@behavior: Counts down work byte +9; at zero submits an enemy-selected cue and advances byte +2, then checks enemy readiness.'
   - - 82228
     - c
@@ -1217,7 +1218,7 @@ segments:
     - '@behavior: Resets local work byte +0x02 after enemyReadyOrHelper2 succeeds, incrementing byte +0x01.'
   - - 82316
     - c
-    - dispatchByte2ThenReset2
+    - dispatchResetEnemyState
     - '@source: src/bof3/battle/battle03DispatchTables.c'
     - '@behavior: Dispatches a handler selected by scratchpad work byte +0x02, then calls stateResetEnemyGated.'
   - - 82392
@@ -1227,8 +1228,8 @@ segments:
     - '@behavior: Calls enemyReadyOrHelper2 and increments scratchpad work byte +0x02.'
   - - 82448
     - c
-    - stateFoldModeHalfword
-    - '@source: src/bof3/battle/stateFoldModeHalfword.c'
+    - clearEnemyMode
+    - '@source: src/bof3/battle/clearEnemyMode.c'
     - '@behavior: Folds the current enemy 0x96 halfword while mode byte 0xf5 is 4, raises global bit 0x800, clears the mode byte, calls the enemy-ready helper unless the selected kind mask carries bit 0x800, then advances scratchpad work byte +0x02.'
   - - 82636
     - c
@@ -1239,7 +1240,7 @@ segments:
     - '@source: src/bof3/battle/stateResetEnemyGated.c'
   - - 82788
     - c
-    - dispatchByte2TableB478
+    - dispatchWorkDecay
     - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 82856
     - c
@@ -1248,8 +1249,8 @@ segments:
     - '@behavior: Initializes the mode-transformed work pair, toggles mode bit 1, seeds countdowns and the decay triple, submits the positional helper and cue 0x102, runs enemy readiness and advances work byte +0x02.'
   - - 83136
     - c
-    - countdownByte9EnemyReady
-    - '@source: src/bof3/battle/countdownByte9EnemyReady.c'
+    - countdownEnemyMotion
+    - '@source: src/bof3/battle/countdownEnemyMotion.c'
     - '@behavior: Counts down scratch work byte +0x09 and returns while it is nonzero; otherwise counts down work byte +0x0A, advancing work byte +0x02 when that expires and otherwise stepping the work triple +0x5D/+0x5E/+0x5F down by 0x10, integrating the motion pair +0x0C/+0x10 into +0x34/+0x38 and running enemyReadyOrHelper1.'
   - - 83420
     - c
@@ -1258,8 +1259,8 @@ segments:
     - '@behavior: Clears battler action flags, decrements D_801462F3, sets D_80146328 bit 1 on zero, submits work, clears the pending bit and dispatch slots, and calls func_800ACFF4.'
   - - 83592
     - c
-    - stateScriptByteReady
-    - '@source: src/bof3/battle/stateScriptByteReady.c'
+    - selectScriptReadiness
+    - '@source: src/bof3/battle/selectScriptReadiness.c'
     - '@behavior: Runs the enemy script byte helper stateDeriveScriptFlag for class argument 4, then runs the enemy readiness helper selected by the current enemy work word +0x100: bit 0x10 takes enemyReadyOrHelper1, otherwise bit 0x20 takes enemyReadyOrHelper2.'
   - - 83688
     - c
@@ -1275,8 +1276,8 @@ segments:
     - '@behavior: Samples two current-enemy entries against byte thresholds and merges accepted IDs into the counted list.'
   - - 84204
     - c
-    - accumulateEnemyHalfwordsReset
-    - '@source: src/bof3/battle/accumulateEnemyHalfwordsReset.c'
+    - accumulateEnemyTotals
+    - '@source: src/bof3/battle/accumulateEnemyTotals.c'
     - '@behavior: Raises scratch work flag 0x40, accumulates the current enemy halfwords +0x86/+0x84 into D_8014632C/D_80146330, sets enemy halfword +0x82 bit 0x4000 and clears +0x84, clears the selected battler action flags, runs the random enemy entry collection, decrements the D_801462F3 counter and raises D_80146328 bit 1 on zero, conditionally clears global halfword 62E8 bit 0x4000, runs func_800AD074 on enemy byte +0x7C, submits the scratch work, clears enemy word +0x100 bits 0x70 and the pending bit, then re-arms scratch bytes +1..+3 as 2/0/0.'
   - - 84604
     - c
@@ -1308,8 +1309,8 @@ segments:
     - '@behavior: Scans the first 0x30 entries of the D_801EC330 queued slot store for the first entry whose byte +0x00 has bit 0 clear, marks it active and stores the two caller mode bytes at +0x06 and +0x05, returning the entry index, or 0xFF when every entry is active.'
   - - 85384
     - c
-    - clearQueuedSlotBytes
-    - '@source: src/bof3/battle/clearQueuedSlotBytes.c'
+    - clearQueuedSlotState
+    - '@source: src/bof3/battle/clearQueuedSlotState.c'
   - - 85560
     - c
     - resetAllQueuedSlots
@@ -1320,12 +1321,12 @@ segments:
     - noopHandler7
   - - 85748
     - c
-    - callSlotByte5Short
-    - '@source: src/bof3/battle/callSlotByte5Short.c'
+    - dispatchActiveSlot
+    - '@source: src/bof3/battle/dispatchActiveSlot.c'
   - - 85900
     - c
-    - callSlotByte5Table
-    - '@source: src/bof3/battle/callSlotByte5Table.c'
+    - dispatchLongSlotTable
+    - '@source: src/bof3/battle/dispatchLongSlotTable.c'
     - '@behavior: Copies a 110-handler local table to the stack and dispatches by queued-slot byte +0x05.'
   - - 86044
     - c
@@ -1366,7 +1367,7 @@ segments:
     - '@behavior: Rolls the current queued slot digit counter halfword +0x32 forward by one modulo 10, then redraws its digit run: for the slot digit index byte +0x0A counted down to 0 it forwards the recomputed halfword +0x36, the signed halfword +0x3A, the caller delay byte and the rolled digit to renderDecimalDigits.'
   - - 88000
     - c
-    - callSlotByte1Table
+    - dispatchSlotTiles
   - - 88096
     - c
     - stateQueueProgressEvent
@@ -1384,13 +1385,13 @@ segments:
     - '@behavior: Advances the shared 0x8014932C channel by the queued slot word +0x0C, draws the 0x0B colour tile built from the slot level word +0x10 (replicated into all three 5-bit channels while the 0x80146374 progress byte is below 3, red channel only otherwise), publishes mode 2 at 0x80149333, steps the level down by 8 and clears the queued slot when its byte +0x09 countdown expires.'
   - - 88868
     - c
-    - dispatchByte1PairFlagged
-    - '@source: src/bof3/battle/dispatchByte1PairFlagged.c'
+    - dispatchFlaggedDisplayPair
+    - '@source: src/bof3/battle/dispatchFlaggedDisplayPair.c'
     - '@behavior: Dispatches one of two local handlers by battle work state under a temporary global.'
   - - 88988
     - c
-    - stateInitDisplayBytes
-    - '@source: src/bof3/battle/stateInitDisplayBytes.c'
+    - initializeDisplayWork
+    - '@source: src/bof3/battle/initializeDisplayWork.c'
     - '@behavior: Initializes the scratch work display bytes +0x24..+0x2C, takes +0x27 from the class-keyed byte table D_801EB4A4 plus 0xB0, sets +0x2A from the class byte +0x07 and half-row byte +0x08, advances work byte +0x01 and requests the D_801EB4B0 byte for that class and half-row before the shared idle helper.'
   - - 89324
     - c
@@ -1399,10 +1400,10 @@ segments:
     - '@behavior: Clears the current queued-slot bytes when the shared battle readiness predicate reports ready, otherwise runs the shared idle helper.'
   - - 89392
     - c
-    - callSlotByte1Table2
+    - dispatchSlotColors
   - - 89488
     - c
-    - clearByte9AdvanceByte1
+    - clearFieldAdvanceStep
   - - 89536
     - c
     - broadcastDrawDigits
@@ -1410,8 +1411,8 @@ segments:
     - '@behavior: Copies byte +0x09 of the scratchpad-selected object into scratchpad bytes 0x00 through 0x02, calls drawScratchColorTile(0, 0, 0xB), then increments that object''s byte +0x09 and increments byte +0x01 when the incremented value is 0xFF.'
   - - 89684
     - c
-    - broadcastByte9DrawDigits
-    - '@source: src/bof3/battle/broadcastByte9DrawDigits.c'
+    - broadcastColorAndDraw
+    - '@source: src/bof3/battle/broadcastColorAndDraw.c'
     - '@behavior: Copies byte +0x09 from the scratchpad-selected object to scratchpad bytes 0x00 through 0x02, then calls drawScratchColorTile(0, 0, 0xB).'
   - - 89760
     - c
@@ -1425,13 +1426,13 @@ segments:
     - '@behavior: Loads entry 0x18, initializes scratch bytes +0x24 and +0x2A, requests 0 or 2 according to kind mask 0x200, and advances byte +1.'
   - - 90056
     - c
-    - advanceByte1WhenReady
-    - '@source: src/bof3/battle/advanceByte1WhenReady.c'
+    - advanceAfterReadyCheck
+    - '@source: src/bof3/battle/advanceAfterReadyCheck.c'
     - '@behavior: Increments scratch work state after a successful battle predicate.'
   - - 90144
     - c
-    - countdownByte9ClearSlot
-    - '@source: src/bof3/battle/countdownByte9ClearSlot.c'
+    - clearSlotOnExpiry
+    - '@source: src/bof3/battle/clearSlotOnExpiry.c'
     - '@behavior: Counts down the scratch work byte at +0x09, then raises flag bit 0x20 of the battle global halfword and clears the queued slot bytes when it expires.'
   - - 90244
     - c
@@ -1450,7 +1451,7 @@ segments:
     - '@behavior: Initializes scratch work for the next enabled group flag and requests its table byte before advancing scratch byte one by two.'
   - - 91040
     - c
-    - clearScratchByte1
+    - clearScratchWorkState
   - - 91056
     - c
     - countdownGroupSelectionRefresh
@@ -1458,12 +1459,12 @@ segments:
     - '@behavior: Advances the group selection from the 0x801462E8 bit 0x400 gate: it increments scratch byte +1 while the 0x80146374 progress byte matches or the fight stage 0x80146375/0x801463C0 pair reads 0x97/0xE1, and otherwise counts down scratch byte +0x0A, arms the next enabled 0x58 group bit with its D_801EB494 request byte or clears the queued slot bytes, clears scratch byte +1 when the selected record has no group bits or its battler is unavailable, and refreshes the queued work position.'
   - - 91628
     - c
-    - countdownScratchByte1Group
-    - '@source: src/bof3/battle/countdownScratchByte1Group.c'
+    - countdownGroupState
+    - '@source: src/bof3/battle/countdownGroupState.c'
     - '@behavior: Looks up the selected record''s masked group flags and resets or decrements scratchpad byte +1 when battle global bit 4 is set.'
   - - 91816
     - c
-    - dispatchByte1PairTable
+    - dispatchQueuedScratch
   - - 91892
     - c
     - copyQueuedScratchRun
@@ -1543,7 +1544,7 @@ segments:
     - c
     - deriveQueuedDrawPosition
     - '@source: src/bof3/battle/deriveQueuedDrawPosition.c'
-    - '@behavior: Derives the rendering position of the queued work record published at 0x801EB4E0 into the scratch work halfwords: for the first three records the x delta is the signed byte at D_801EB0B0 indexed by record byte +0x08 * 2 plus the +0x79 byte of the 0x140-stride local work record * 8, the y delta is D_801EB108[byte79 * 2] while record byte +0x08 is below two and D_801EB109[byte79 * 2] otherwise, and record halfwords +0x2E/+0x30 become scratch +0x2E/+0x30 with those deltas applied (+0x30 also minus 8) while +0x32 is copied across; enemy records take the x delta from the signed byte at D_801EB712 and the y delta from the class table D_800E40CB row selected by the D_801EB710 class byte of the same 0x118-stride record.'
+    - '@behavior: Derives the rendering position of the queued work record published at 0x801EB4E0 into the scratch work halfwords: for the first three records the x delta is the signed byte at panelXOffsets indexed by record byte +0x08 * 2 plus the +0x79 byte of the 0x140-stride local work record * 8, the y delta is D_801EB108[byte79 * 2] while record byte +0x08 is below two and D_801EB109[byte79 * 2] otherwise, and record halfwords +0x2E/+0x30 become scratch +0x2E/+0x30 with those deltas applied (+0x30 also minus 8) while +0x32 is copied across; enemy records take the x delta from the signed byte at D_801EB712 and the y delta from the class table D_800E40CB row selected by the D_801EB710 class byte of the same 0x118-stride record.'
   - - 99240
     - c
     - selectNextMaskBit
@@ -1551,12 +1552,12 @@ segments:
     - '@behavior: Chooses the next enabled bit of the current target''s 0x58 group-flag mask, starting just after the scratch byte 0x0B and wrapping modulo 16.'
   - - 99444
     - c
-    - callStateByte2Table
-    - '@source: src/bof3/battle/callStateByte2Table.c'
+    - dispatchPanelState
+    - '@source: src/bof3/battle/dispatchPanelState.c'
     - '@behavior: Dispatches an eight-entry local handler table by battle state byte +0x02.'
   - - 99580
     - c
-    - callStateByte3Table
+    - dispatchPanelClamp
   - - 99676
     - c
     - stateClampPanelState
@@ -1564,12 +1565,12 @@ segments:
     - '@behavior: Clamps the panel state halfword at +0x6 to 0xC8 and advances byte +0x3 when it is below 0xC9, otherwise subtracts 4 from the state, then forwards both signed panel halfwords to func_801D750C.'
   - - 99788
     - c
-    - forwardPanelHalfwords
-    - '@source: src/bof3/battle/forwardPanelHalfwords.c'
+    - forwardPanelColumns
+    - '@source: src/bof3/battle/forwardPanelColumns.c'
     - '@behavior: Reads two signed panel halfwords and calls func_801D750C.'
   - - 99836
     - c
-    - callStateByte3Table2
+    - dispatchPanelCountdowns
   - - 99932
     - c
     - advanceTaskState
@@ -1585,7 +1586,7 @@ segments:
     - '@behavior: Ages the seven per-actor countdown bytes at 0x801462FC: when the selected-actor byte 0x801462F4 equals the index the countdown is raised by two while below eight, otherwise it is lowered by two while non-zero; then forwards the object halfwords +4/+6 of 0x80148648 to func_801D7A40.'
   - - 100412
     - c
-    - callStateByte3Table3
+    - dispatchIdlePanelCall
   - - 100508
     - c
     - callD8450WhenIdle
@@ -1593,7 +1594,7 @@ segments:
     - '@behavior: Calls drawBattleCommandStrip with D_801462F4 when D_80144955 is zero.'
   - - 100560
     - c
-    - callStateByte3Table4
+    - dispatchPanelMessage
   - - 100656
     - c
     - noopHandler8
@@ -1609,8 +1610,8 @@ segments:
     - '@behavior: Dispatches the panel handler selected by state byte +0x03 through the four-entry table at 0x801D0FD0, forwards the state field pointers and the selected enemy work record halfwords +0x94/+0xA0 to callPanelForwardingTable, advances state byte +0x03 to 3 when checkBattlerInactiveFlag4000 hits while state byte +0x0D is clear, then sets or clears bit 0x2000 of that record flags halfword +0x82 from the quarter comparison of halfwords +0x94/+0xA0.'
   - - 101288
     - c
-    - computePanelRatioByte
-    - '@source: src/bof3/battle/computePanelRatioByte.c'
+    - computePanelRatio
+    - '@source: src/bof3/battle/computePanelRatio.c'
     - '@behavior: Rescales the enemy work record selected by panel byte +0x0A into panel byte +0x0B and mirrors that record halfwords +0x94/+0xA0 into panel halves +0x14/+0x1C.'
   - - 101648
     - c
@@ -1639,7 +1640,7 @@ segments:
     - c
     - applyPanelHpOffsets
     - '@source: src/bof3/battle/applyPanelHpOffsets.c'
-    - '@behavior: Recomposes the active panel halfwords +0x04/+0x06 from the D_80145E90 local work record selected by panel byte +0x0A: halfword +0x04 is the record signed halfword +0x2E plus the signed byte at D_801EB0B0 indexed by (record byte +0x08) * 2 + (record byte +0x79) * 8, plus D_801EAEA4 while that record byte +0x08 is 0 or 3 and D_801EAEA6 otherwise; halfword +0x06 is the record unsigned halfword +0x30 plus that same index byte at D_801EB0B1 sign-extended plus 0xC. While the selection gate byte 0x801462EF is set, a queued slot byte D_801EB4D8 with no 0xC0 bits that equals panel byte +0x0A, or that has bit 0x80 set, forwards panel halfwords +0x04/+0x06 and panel byte +0x0A to renderShadowedBattlerHp and returns; otherwise panel byte +0x0F is cleared and panel byte +0x03 is decremented.'
+    - '@behavior: Recomposes the active panel halfwords +0x04/+0x06 from the D_80145E90 local work record selected by panel byte +0x0A: halfword +0x04 is the record signed halfword +0x2E plus the signed byte at panelXOffsets indexed by (record byte +0x08) * 2 + (record byte +0x79) * 8, plus panelEdgeBias while that record byte +0x08 is 0 or 3 and panelDefaultBias otherwise; halfword +0x06 is the record unsigned halfword +0x30 plus that same index byte at panelYOffsets sign-extended plus 0xC. While the selection gate byte 0x801462EF is set, a queued slot byte D_801EB4D8 with no 0xC0 bits that equals panel byte +0x0A, or that has bit 0x80 set, forwards panel halfwords +0x04/+0x06 and panel byte +0x0A to renderShadowedBattlerHp and returns; otherwise panel byte +0x0F is cleared and panel byte +0x03 is decremented.'
   - - 103796
     - c
     - activatePanelTask

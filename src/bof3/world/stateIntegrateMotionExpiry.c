@@ -19,7 +19,7 @@ void stateIntegrateMotionExpiry(void) {
   s32 dy;
   u8 countdown;
 
-  motionWork = D_1F800044;
+  motionWork = scratchpadWorkPointer;
   x = *(s32*)(motionWork + 0x34);
   dx = *(s32*)(motionWork + 0x0C);
   countdown = *(u8*)(motionWork + 9);
@@ -28,7 +28,7 @@ void stateIntegrateMotionExpiry(void) {
   countdown = (u8)(countdown - 1);
   *(u8*)(motionWork + 9) = countdown;
   dy = *(s32*)(motionWork + 0x10);
-  completionWork = D_1F800044;
+  completionWork = scratchpadWorkPointer;
   *(s32*)(motionWork + 0x38) = y + dy;
   if (*(u8*)(completionWork + 9) == 0) {
     u16 xLowHalf;
@@ -36,7 +36,7 @@ void stateIntegrateMotionExpiry(void) {
       xLowHalf = *(u16*)(completionWork + 0x34);
     } while (0);
     *(u8*)(completionWork + 1) = 1;
-    dispatchWork = D_1F800044;
+    dispatchWork = scratchpadWorkPointer;
     do {
       xLowHalf &= 0x8000;
     } while (0);

@@ -38,7 +38,7 @@ extern void func_80178804(VECTOR* center, SVECTOR* result);
  * halfword corners into the matching 0x18-byte record at 0x800E4A80, calls
  * func_80178804 with that center and the velocity halfwords, shifts the
  * resulting signed velocities right by seven, clears the rotation halfwords,
- * and subtracts the center from all four corners. Called by func_801F2C88
+ * and subtracts the center from all four corners. Called by seedQuadsAdvanceState
  * without arguments; its result is not consumed.
  * @status exact
  * @match 100.00

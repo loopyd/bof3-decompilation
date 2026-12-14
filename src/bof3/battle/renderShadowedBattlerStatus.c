@@ -3,8 +3,8 @@
 /* @source 0x801D8690
  * @behavior Draws the battle status panel of the battler whose panel index is
  * arg2 at the anchor (arg0, arg1) over an offset copy of itself: under
- * GetTPage(0, 0, 0x3C0, 0) it first emits the D_801EAE50 row-8 panel tile at
- * (arg0 + 4, arg1 + 8) and the two D_801EAD30 quadrangle caps of rows 2 and 3
+ * GetTPage(0, 0, 0x3C0, 0) it first emits the tileDimensions row-8 panel tile at
+ * (arg0 + 4, arg1 + 8) and the two quadCornerOffsets quadrangle caps of rows 2 and 3
  * at (arg0 + 4, arg1 + 6) and (arg0 + 4, arg1 + 0x19) in palette entry 1, then
  * under GetTPage(0, 1, 0x3C0, 0) the panel itself in opaque palette entry 0:
  * the row-8 tile at (arg0, arg1 + 2), the row-9 colour tile at
@@ -66,7 +66,7 @@ void renderShadowedBattlerStatus(s32 arg0, s32 arg1, s32 arg2) {
   y = arg1;
   if (D_801EB6AF[index * 0x118] == 1) {
     renderBattlerStatusGauge((s16)(arg0 + 6), (s16)(arg1 + 0xa),
-                              ((u8*)panelTaskRoot)[0xb], ((u8*)panelTaskRoot)[0xd], 1);
+                              ((u8*)battlePanelRoot)[0xb], ((u8*)battlePanelRoot)[0xd], 1);
   } else {
     drawDecimalGlyphRun((s16)(arg0 + 0x24), (s16)(arg1 + 0xc), 0, 0xffff);
   }

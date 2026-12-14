@@ -9,7 +9,7 @@ extern s8 D_80146874;
  * begins.
  * @source 0x801FD1C4 @kind table
  */
-extern u32 stateByteHandlerTable[];
+extern u32 secondaryStateHandlers[];
 
 /* @source 0x801F886C
  * @behavior Overlay-local second-level state dispatcher: it reads the signed
@@ -37,5 +37,5 @@ extern u32 stateByteHandlerTable[];
  * @residual none
  */
 void dispatchSecondaryState(void) {
-  ((void (*)(void))stateByteHandlerTable[(s8)D_80146874])();
+  ((void (*)(void))secondaryStateHandlers[(s8)D_80146874])();
 }

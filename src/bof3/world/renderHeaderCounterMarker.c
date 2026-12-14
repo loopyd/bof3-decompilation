@@ -29,7 +29,7 @@ void renderHeaderCounterMarker(s16 x, s16 y) {
     counterValue = 0;
   }
   textBuffer = D_80145AD4;
-  func_8017E3F4((char*)textBuffer, (char*)D_801D0C04, (s8)counterValue);
+  func_8017E3F4((char*)textBuffer, (char*)counterDecimalFormat, (s8)counterValue);
 
   if (((s8)counterValue >= 50) && (D_80145E92 == 4u) && ((D_80143E6C & 4) != 0)) {
     func_8014FF0C((s16)(x + 240), (s16)(y + 26), 2, D_80145AD4);

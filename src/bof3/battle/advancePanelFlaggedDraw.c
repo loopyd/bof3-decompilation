@@ -9,7 +9,7 @@
  * @residual Halfword-state and flag-constant register allocation differ at unchanged 96-byte size.
  */
 void advancePanelFlaggedDraw(void) {
-    u8* panel = (u8*)panelTaskRoot;
+    u8* panel = (u8*)battlePanelRoot;
     s16 state;
 
     D_801EC2E4 = 1;

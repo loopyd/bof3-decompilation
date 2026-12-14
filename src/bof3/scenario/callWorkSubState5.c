@@ -8,9 +8,7 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
  * the next data label D_801FDD9C - a byte table that
  * tickObjectRampQuad
  * reads -
- * closing the run at 0x801FDD9C. The address sits inside the overlay's final
- * Splat asm block (the code-shaped boundary func_801FDD14), which defines the
- * label; the target map does not own it. */
+ * closing the run at 0x801FDD9C. */
 extern ScenarioScena0700WorkSubStateHandler D_801FDD8C[];
 
 /* @source 0x801F75F4

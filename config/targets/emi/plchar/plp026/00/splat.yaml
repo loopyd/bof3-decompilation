@@ -97,7 +97,7 @@ segments:
     - pickNearerSignNearer
   - - 5684
     - asm
-    - func_801CFA34
+    - selectArrivalCentralPair
   - - 5936
     - c
     - invokeSharedHelper

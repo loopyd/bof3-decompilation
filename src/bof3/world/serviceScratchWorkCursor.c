@@ -25,12 +25,12 @@ typedef struct WorkareaSelectState {
 void serviceScratchWorkCursor(void) {
   WorkareaSelectState* state;
 
-  state = (WorkareaSelectState*)D_1F800044;
+  state = (WorkareaSelectState*)scratchpadWorkPointer;
   dispatchRingSteps(&state->saved_0c, state->unk_1c);
   state->unk_1c += 0x1199u;
 
-  if (--((WorkareaSelectState*)D_1F800044)->timer_09 == 0) {
+  if (--((WorkareaSelectState*)scratchpadWorkPointer)->timer_09 == 0) {
     func_8015DF18(0x20D);
-    ((WorkareaSelectState*)D_1F800044)->mode_01++;
+    ((WorkareaSelectState*)scratchpadWorkPointer)->mode_01++;
   }
 }

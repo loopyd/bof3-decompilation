@@ -14,9 +14,9 @@ void spawnEntryKindTag(void) {
   u8 index;
 
   index = func_8019601C();
-  D_1F800044[0xB] = index;
-  if (D_1F800044[0xB] != 0xFF) {
-    D_80143FC8[D_1F800044[0xB]].flags_00 = 1;
-    D_80143FC8[D_1F800044[0xB]].unk_05 = 0x4E;
+  scratchpadWorkPointer[0xB] = index;
+  if (scratchpadWorkPointer[0xB] != 0xFF) {
+    D_80143FC8[scratchpadWorkPointer[0xB]].flags_00 = 1;
+    D_80143FC8[scratchpadWorkPointer[0xB]].unk_05 = 0x4E;
   }
 }

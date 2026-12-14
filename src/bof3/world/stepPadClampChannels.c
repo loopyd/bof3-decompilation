@@ -6,7 +6,7 @@
  * stateRequestedSelectedModes(1) once the
  * shared selection gate D_80144199 holds 3; while the pad state D_80145AA8
  * carries Up and that gate is 0 it queues cue 0x203, advances scratch record
- * byte 3, clears D_801440B1 and D_80143FC9 and stores 7 in modeByte; while the
+ * byte 3, clears D_801440B1 and D_80143FC9 and stores 7 in selectionMode; while the
  * shared word D_80144000 exceeds 0x3E7FFF it queues the same cue, clears those
  * two bytes, stores 1 in scratch record byte 2 and clears byte 3. Otherwise,
  * once the map height sampled at the shared coordinates D_80143FFC/D_80144000
@@ -48,18 +48,18 @@ void stepPadClampChannels(void) {
   u8* entry;
 
   if (SPAD_PTR_SLOT(u8, 0x44u)[6] != 0) {
-    if (D_80144199_BYTE == 3) {
+    if (selectionCount == 3) {
       SPAD_PTR_SLOT(u8, 0x44u)[6] = 0;
       stateRequestedSelectedModes(1);
     }
   }
   if ((D_80145AA8 & 0x10) != 0) {
-    if (D_80144199_BYTE == 0) {
+    if (selectionCount == 0) {
       func_8015DF18(0x203);
       SPAD_PTR_SLOT(u8, 0x44u)[3] = SPAD_PTR_SLOT(u8, 0x44u)[3] + 1;
       D_801440B1 = 0;
       D_80143FC9 = 0;
-      modeByte = 7;
+      selectionMode = 7;
       return;
     }
   }
@@ -68,8 +68,8 @@ void stepPadClampChannels(void) {
     func_8015DF18(0x203);
     D_801440B1 = 0;
     D_80143FC9 = 0;
-    D_1F800044[2] = 1;
-    D_1F800044[3] = 0;
+    scratchpadWorkPointer[2] = 1;
+    scratchpadWorkPointer[3] = 0;
     return;
   }
   dist = sampleMapHeight(D_80143FFC, D_80144000);
@@ -85,8 +85,8 @@ void stepPadClampChannels(void) {
           *motionChannel = D_80144000;
         }
         D_8014932E = 0x10;
-        D_1F800044[2] = 5;
-        D_1F800044[3] = 0;
+        scratchpadWorkPointer[2] = 5;
+        scratchpadWorkPointer[3] = 0;
         return;
       }
     }

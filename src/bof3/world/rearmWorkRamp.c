@@ -18,12 +18,12 @@ void rearmWorkRamp(void) {
 
   stateSeedWorkDefaults();
   if (D_80143B90 != 1) {
-    scratch = D_1F800044;
+    scratch = scratchpadWorkPointer;
     if (scratch->unk_0b != scratch->unk_04[3] || D_80143BB0 == 5 ||
         (scratch->unk_0b == 1 && scratch->unk_18 != D_80143F10)) {
-      D_1F800044->unk_48 = 2;
-      D_1F800044->unk_04[5] = 8;
-      D_1F800044->mode = 4;
+      scratchpadWorkPointer->unk_48 = 2;
+      scratchpadWorkPointer->unk_04[5] = 8;
+      scratchpadWorkPointer->mode = 4;
     }
   }
 

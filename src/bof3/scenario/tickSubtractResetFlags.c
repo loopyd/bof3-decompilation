@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
-extern u16 scenarioHalfword800; /* @source 0x800E4C1E @kind unknown */
+extern u16 trailSizeInput; /* @source 0x800E4C1E @kind unknown */
 void func_80196070(void);
 
 /* @source 0x801F7D54
@@ -20,9 +20,9 @@ void tickSubtractResetFlags(void) {
   u8* work;
   u8 countdown;
 
-  value = scenarioHalfword800;
+  value = trailSizeInput;
   work = workObjectPointer;
-  scenarioHalfword800 = (u16)(value - 24);
+  trailSizeInput = (u16)(value - 24);
   countdown = (u8)(work[9] - 1);
   work[9] = countdown;
   if (countdown == 0) {

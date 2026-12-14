@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. It lies outside this payload, in
  * the main executable every battle overlay runs against, so it keeps its
@@ -35,5 +35,5 @@ void stateRaiseFlagCall(void) {
   volatile u16 *flags = &D_801462E8;
 
   *flags |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

@@ -1,8 +1,8 @@
-D_1F800044 = 0x1F800044;
+scratchpadWorkPointer = 0x1F800044;
 findOwnerRecord = 0x800AC754;
 clearOwnerRecordFlag40 = 0x800AC844;
 callWorkTable1Boss = 0x800C1804;
-func_800C1848 = 0x800C1848;
+installSequenceStep = 0x800C1848;
 stateHelperReadyBoss = 0x800C18B8;
 callSecondaryHandler = 0x800C18F4;
 accumulateEnemyRearm = 0x800C1938;
@@ -19,4 +19,4 @@ battleModeState = 0x80146255;
 func_8014D6B8 = 0x8014D6B8;
 func_8014DD3C = 0x8014DD3C;
 initModeTuple530 = 0x801DDF28;
-accumulateEnemyHalfwordsReset = 0x801E54EC;
+accumulateEnemyTotals = 0x801E54EC;

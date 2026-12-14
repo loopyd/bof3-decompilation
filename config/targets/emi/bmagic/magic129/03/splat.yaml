@@ -46,7 +46,7 @@ segments:
     - '@source: src/bof3/bmagic/magic12903DispatchTables.c'
   - - 964
     - asm
-    - callByte2DrawRibbon
+    - dispatchRibbon
   - - 1112
     - asm
     - decrementSeedPoseMotion
@@ -103,5 +103,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead13.c'
   - - 6580
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 14296

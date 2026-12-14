@@ -14,7 +14,7 @@ extern Boss00216OwnerRecord D_801468FC[]; /* @source 0x801468FC @kind data */
 
 /* Work-object pointer cell in scratchpad; the original reads the cell once, in
  * the body below the shared routine's success test. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared battle flag byte: the original reads it as a byte and writes it back
  * with bit 0x2 raised. */
@@ -78,7 +78,7 @@ void runOwnerPendingBit(
 
   if (func_8015C264(&D_801468FC[func_800AC7D0(0)], 0, -0xE, 0x40, -0x400,
                     0xFF, 0) == 0) {
-    clearPendingBit(D_1F800044[5]);
+    clearPendingBit(scratchpadWorkPointer[5]);
     flags = &D_80146328;
     *flags |= 0x2;
     func_800ACFF4();

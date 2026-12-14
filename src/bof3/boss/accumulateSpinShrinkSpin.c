@@ -3,7 +3,7 @@
 /* Work record the main program publishes through the scratchpad pointer cell
  * 0x1F800044. The original re-reads the cell before each access group below,
  * because a store through the loaded pointer may alias the cell. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-program frame counter, bound by the shared map: bit 0 is the
  * frame parity and the low three bits gate the slower per-frame updates. */
@@ -58,7 +58,7 @@ void accumulateSpinShrinkSpin(
   u8 *record;
   u32 frame;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   FIELD_REF(u32, work, 0x20u) += FIELD_REF(u8, work, 0x0Au);
   if (FIELD_REF(s32, work, 0x0Cu) >= 0x29) {
     frame = D_80143E6C;
@@ -67,16 +67,16 @@ void accumulateSpinShrinkSpin(
       FIELD_REF(s32, work, 0x1Cu)++;
     }
   }
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (FIELD_REF(s32, work, 0x10u) >= 0x29) {
     FIELD_REF(s32, work, 0x10u)--;
   }
-  renderSpinQuad(FIELD_REF(u16, D_1F800044, 0x20u));
+  renderSpinQuad(FIELD_REF(u16, scratchpadWorkPointer, 0x20u));
   if (D_80143E6C & 7u) {
-    record = D_1F800044;
+    record = scratchpadWorkPointer;
     FIELD_REF(u8, record, 0x0Au)++;
   }
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   if (FIELD_REF(u8, record, 0x0Au) >= 0x40u) {
     FIELD_REF(u8, record, 0x03u)++;
   }

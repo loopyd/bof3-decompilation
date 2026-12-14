@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * func_800A9820 consumes. It lives outside this overlay, so it keeps its
@@ -24,7 +24,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           unsigned and pass it to the shared helper func_800A9820, raise bit
  *           0x4 of the shared battle global halfword at 0x801462E8 (unsigned
  *           halfword load, ori, halfword store that re-materialises its address
- *           into $at) and then invoke the shared helper clearQueuedSlotBytes. It takes
+ *           into $at) and then invoke the shared helper clearQueuedSlotState. It takes
  *           no arguments, returns nothing and writes no other state; the
  *           0x18-byte frame only keeps $ra at 0x10 across the two calls.
  *           Statement order, operand forms and declaration style follow the
@@ -55,6 +55,6 @@ void forwardBattleRaiseIs(void) {
   if (work[0xB] == 0xFF) {
     func_800A9820(D_80146384);
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

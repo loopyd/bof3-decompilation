@@ -2,7 +2,7 @@
 
 /* Per-evaluation reload of the work cursor cell: the original emits
  * lui $v1,0x1f80 / lw $v1,0x44($v1) before each store group. */
-#define AREA030_SCRATCH_CURSOR ((volatile u8*)D_1F800044)
+#define AREA030_SCRATCH_CURSOR ((volatile u8*)scratchpadWorkPointer)
 
 /* @behavior Clear the work flags and return when shared signed halfword 0x80144006 is
  * nonpositive or byte 0x80143FC9 is zero. Otherwise copy the shared

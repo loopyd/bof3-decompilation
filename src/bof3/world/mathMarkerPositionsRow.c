@@ -37,15 +37,15 @@ void mathMarkerPositionsRow(u8 cellVariant) {
     u8* next;
     u8* check;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     markerX = *(s32*)(work + 0x0C);
     markerX = (markerX < 0x39) ? 0x39 : ((markerX >= 0x7A) ? 0x79 : markerX);
-    next = D_1F800044;
+    next = scratchpadWorkPointer;
     *(s32*)(work + 0x0C) = markerX;
 
     companionX = *(s32*)(next + 0x10);
     companionX = (companionX < 0x41) ? 0x41 : ((companionX >= 0x95) ? 0x94 : companionX);
-    check = D_1F800044;
+    check = scratchpadWorkPointer;
     *(s32*)(next + 0x10) = companionX;
 
     if (*(s32*)(check + 0x10) < *(s32*)(check + 0x0C) ||
@@ -59,11 +59,11 @@ void mathMarkerPositionsRow(u8 cellVariant) {
   }
 
   if (cellVariant == 0) {
-    u8* tail0 = D_1F800044;
+    u8* tail0 = scratchpadWorkPointer;
     renderMirroredCellQuad(*(s16*)(tail0 + 0x10), 0xB3,
                                                        0, 1);
   } else {
-    u8* tail1 = D_1F800044;
+    u8* tail1 = scratchpadWorkPointer;
     renderMirroredCellQuad(*(s16*)(tail1 + 0x10), 0xB3,
                                                        1, 1);
   }

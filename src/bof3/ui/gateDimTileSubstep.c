@@ -3,7 +3,7 @@
 /* @source 0x801DE88C
  * @behavior sub-step handler reached as entry 0 of the phase table
  *           D_801E5C08 (indexed by the UI sub-step byte D_80148652): when the
- *           global gate halfword D_80143C40 is clear it appends the fullscreen
+ *           global gate halfword frontModeGate is clear it appends the fullscreen
  *           dim tile, re-arms phaseTimer with 2 and advances the UI sub-step
  *           byte D_80148652 by one; when the gate is set it calls
  *           renderShopListCursors instead and leaves phaseTimer
@@ -15,7 +15,7 @@
 void gateDimTileSubstep(void) {
   u8 previous;
 
-  if (D_80143C40 == 0) {
+  if (frontModeGate == 0) {
     appendFullscreenDimTile2();
     /* The original reads the sub-step byte before the phaseTimer store and
      * writes it back incremented afterwards (sibling shape:

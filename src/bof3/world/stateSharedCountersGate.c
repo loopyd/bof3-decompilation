@@ -12,10 +12,10 @@ void stateSharedCountersGate(void)
 {
   u8* work;
 
-  if (D_80143C40 == 0) {
+  if (frontModeGate == 0) {
     D_8014419E = 0;
     D_80144199[0]++;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[3]++;
   }
 }

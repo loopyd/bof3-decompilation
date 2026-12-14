@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           handler step. Leaf with no frame; takes no arguments, returns
  *           nothing and reads or writes no other state. Its address is entry 4
  *           of the eight-address code-pointer run at 0x801F035C inside the
- *           reviewed textbin row D_801F02A4, and no in-image jal reaches it, so
+ *           reviewed textbin row workStepHandlers, and no in-image jal reaches it, so
  *           it is published for a consumer outside the demonstrated set. The
  *           reviewed range is byte-identical to the exact sibling
  *           stateIncrementStepAdvance,

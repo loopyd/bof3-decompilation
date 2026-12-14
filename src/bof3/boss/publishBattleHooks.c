@@ -6,7 +6,7 @@ typedef void (*Boss00113Handler)(void);
  * segment setup routine take no argument; the third is the overlay's mode
  * dispatcher, which reads a byte index in $a0, so it is stored through the
  * void slot type. */
-void func_800C1FF8(void);
+void selectOrAdvanceSubstate(void);
 void func_800C2060(void);
 void func_800C1E88(u8 index);
 
@@ -19,7 +19,7 @@ extern Boss00113Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1E50
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * the progress hook func_800C1FF8 (tests bit 0x1 of D_80146328; when set it
+ * the progress hook selectOrAdvanceSubstate (tests bit 0x1 of D_80146328; when set it
  * forces 6 into D_80146874 and 0x32 into D_80146875, otherwise it advances the
  * byte counter at D_80146875, then calls func_801DDF28) into 0x801463A4, the
  * segment setup routine func_800C2060 (starts the 0x801EB630 and 0x801EB748
@@ -41,7 +41,7 @@ extern Boss00113Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks(void) {
-  D_801463A4 = func_800C1FF8;
+  D_801463A4 = selectOrAdvanceSubstate;
   D_801463A8 = func_800C2060;
   D_801463AC = (Boss00113Handler)func_800C1E88;
 }

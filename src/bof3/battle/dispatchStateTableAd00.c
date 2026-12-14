@@ -8,5 +8,5 @@
  */
 void dispatchStateTableAd00(void)
 {
-  D_801EAD00[BATTLE_GLOBAL_BYTE_62E2]();
+  fixedCueHandlers[battleDispatchStep]();
 }

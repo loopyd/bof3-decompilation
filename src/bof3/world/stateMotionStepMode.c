@@ -129,7 +129,7 @@ void stateMotionStepMode(void) {
   entryMode = (u8*)D_801E320C;
   reference = ((u8*)&workOffsetReferenceState)[0];
   spread = entryMode[3] * 4;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   do {
     do {
       rawLower = reference - spread - 0x0C;
@@ -154,37 +154,37 @@ void stateMotionStepMode(void) {
 
   if (work[4] == 3) {
     if (func_8014D978() != 0) {
-      soundWork = D_1F800044;
+      soundWork = scratchpadWorkPointer;
       applyMainLookupRecord(D_801E2AB8[soundWork[6]].entry_10);
 
-      flagWork = D_1F800044;
+      flagWork = scratchpadWorkPointer;
       flagWork[0] = (u8)(flagWork[0] | 0x20);
 
-      stepWork = D_1F800044;
+      stepWork = scratchpadWorkPointer;
       stepWork[0x2A] = D_801E2330[stepWork[8]].byte_01;
 
-      requestWork = D_1F800044;
+      requestWork = scratchpadWorkPointer;
       selectActiveWorkSequence(D_801E2330[requestWork[8]].request_00);
 
-      timerWork = D_1F800044;
+      timerWork = scratchpadWorkPointer;
       FIELD_REF(s16, timerWork, 0x3E) = -0x20;
       timerWork[4] = 0;
 
-      idleWork = D_1F800044;
+      idleWork = scratchpadWorkPointer;
       idleWork[0x48] = 2;
 
-      motionWork = D_1F800044;
+      motionWork = scratchpadWorkPointer;
       FIELD_REF(s32, motionWork, 0x10) = 0;
 
       entryTableHeadFlags = (u8)(entryTableHeadFlags & 0xBF);
     }
 
-    countWork = D_1F800044;
+    countWork = scratchpadWorkPointer;
     if (FIELD_REF(u16, countWork, 0x58) >= 0x15) {
       mode3Motion = FIELD_REF(u32, countWork, 0x10);
       countWork[0x0A] = (u8)(countWork[0x0A] + mode3Motion);
 
-      angleWork = D_1F800044;
+      angleWork = scratchpadWorkPointer;
       sampledMode3Angle = (s8)angleWork[0x0A];
       if (sampledMode3Angle >= -0x30) {
         retainedMode3Angle = (u8)sampledMode3Angle;
@@ -201,19 +201,19 @@ void stateMotionStepMode(void) {
     return;
   }
 
-  if (D_80144199_BYTE == 0) {
+  if (selectionCount == 0) {
     angle = (s8)work[0x0A];
     if (angle > (s8)reference) {
       work[0x0B] = (u8)(work[0x0B] + 1);
 
-      upperThresholdWork = D_1F800044;
+      upperThresholdWork = scratchpadWorkPointer;
       upperMode = (u8*)D_801E320C;
       count = upperThresholdWork[0x0B];
       threshold = upperMode[8];
       if (count >= threshold) {
         upperThresholdWork[0x0B] = 0;
         if (D_8014421C < 0) {
-          upperMotionWork = D_1F800044;
+          upperMotionWork = scratchpadWorkPointer;
           if (FIELD_REF(s32, upperMotionWork, 0x10) > 0) {
             if ((u8)checkDistanceChance((u8)upper, 1) != 0) {
               s32 transitionStatus;
@@ -221,7 +221,7 @@ void stateMotionStepMode(void) {
               do {
                 transitionStatus = -7;
               } while (0);
-              transitionWork = D_1F800044;
+              transitionWork = scratchpadWorkPointer;
               do {
                 D_8014421C = transitionStatus;
                 transitionMode = 6;
@@ -238,7 +238,7 @@ void stateMotionStepMode(void) {
     } else if (angle < (s8)rawLower) {
       work[0x0B] = (u8)(work[0x0B] + 1);
 
-      reference = (s32)(u32)D_1F800044;
+      reference = (s32)(u32)scratchpadWorkPointer;
       lowerMode = (u8*)D_801E320C;
       count = ((u8*)(u32)reference)[0x0B];
       threshold = lowerMode[9];
@@ -249,7 +249,7 @@ void stateMotionStepMode(void) {
           do {
             transitionMode = 7;
           } while (0);
-          transitionWork = D_1F800044;
+          transitionWork = scratchpadWorkPointer;
           do {
             D_80145E92 = transitionMode;
           } while (0);
@@ -264,7 +264,7 @@ void stateMotionStepMode(void) {
     }
   }
 
-  countdownSelectionWork = D_1F800044;
+  countdownSelectionWork = scratchpadWorkPointer;
   if (countdownSelectionWork[9] == 0) {
     classificationRange = D_80146884;
     limit = classificationRange->limit_8C;
@@ -281,7 +281,7 @@ void stateMotionStepMode(void) {
 
     roll = rand();
     if ((roll & 0x0F) < scaleBytes[level << 2]) {
-      chanceGuardWork = D_1F800044;
+      chanceGuardWork = scratchpadWorkPointer;
       timerValue = FIELD_REF(s16, chanceGuardWork, 0x3E);
       if (timerValue >= -0x3F &&
           (s8)chanceGuardWork[0x0A] > 0) {
@@ -289,27 +289,27 @@ void stateMotionStepMode(void) {
             (u8)(D_80143FC8[0].flags_00 | 0x40);
         func_8015DF18(0x206);
 
-        chanceSoundWork = D_1F800044;
+        chanceSoundWork = scratchpadWorkPointer;
         applyMainLookupRecord(D_801E2AB8[chanceSoundWork[6]].entry_12);
 
-        chanceFlagWork = D_1F800044;
+        chanceFlagWork = scratchpadWorkPointer;
         chanceFlagWork[0] = (u8)(chanceFlagWork[0] & 0xDF);
 
-        chanceStepWork = D_1F800044;
+        chanceStepWork = scratchpadWorkPointer;
         chanceStepWork[0x2A] = 0;
 
-        chanceIdleWork = D_1F800044;
+        chanceIdleWork = scratchpadWorkPointer;
         chanceIdleWork[0x48] = 0;
 
-        chanceTimerWork = D_1F800044;
+        chanceTimerWork = scratchpadWorkPointer;
         FIELD_REF(s16, chanceTimerWork, 0x3E) = 0;
         selectActiveWorkSequence(0);
 
-        chanceMotionWork = D_1F800044;
+        chanceMotionWork = scratchpadWorkPointer;
         FIELD_REF(s32, chanceMotionWork, 0x10) = -3;
         adjustClampCurrentRange(-5);
 
-        chanceStateWork = D_1F800044;
+        chanceStateWork = scratchpadWorkPointer;
         chanceStateWork[4] = 3;
         return;
       }
@@ -324,19 +324,19 @@ void stateMotionStepMode(void) {
 
       if (retryCurrent > (limit >> 4)) {
         roll = rand();
-        seedMotionWork = D_1F800044;
+        seedMotionWork = scratchpadWorkPointer;
         value = D_801E2AB8[seedMotionWork[6]].unk_1C[1] & 7;
         seedAngle = (s8)seedMotionWork[0x0A];
         FIELD_REF(s32, seedMotionWork, 0x10) = (roll & value) + 1;
 
         if (seedAngle < 0) {
           roll = rand();
-          negativeMotionWork = D_1F800044;
+          negativeMotionWork = scratchpadWorkPointer;
           FIELD_REF(u32, negativeMotionWork, 0x10) =
               FIELD_REF(u32, negativeMotionWork, 0x10) + (u32)(roll & 1);
         }
 
-        clampMotionWork = D_1F800044;
+        clampMotionWork = scratchpadWorkPointer;
         sampledMotion = FIELD_REF(s32, clampMotionWork, 0x10);
         if (sampledMotion >= 0) {
           if (sampledMotion < 6) {
@@ -350,7 +350,7 @@ void stateMotionStepMode(void) {
         FIELD_REF(s32, clampMotionWork, 0x10) = selectedMotion;
 
         if (D_8014421C < 0) {
-          relativeAngleWork = D_1F800044;
+          relativeAngleWork = scratchpadWorkPointer;
           value = (s8)relativeAngleWork[0x0A] - workOffsetReferenceState;
           if (value < -0x30) {
             deltaRange = D_80146884;
@@ -364,12 +364,12 @@ void stateMotionStepMode(void) {
           }
         }
       } else {
-        clearMotionWork = D_1F800044;
+        clearMotionWork = scratchpadWorkPointer;
         FIELD_REF(s32, clearMotionWork, 0x10) = 0;
         FIELD_REF(u8, retryRange, 0x75) = 0;
       }
 
-      capabilityWork = D_1F800044;
+      capabilityWork = scratchpadWorkPointer;
       if (D_801E2AB8[capabilityWork[6]].unk_20[0] != 0) {
         roll = rand();
         if ((roll & 1) != 0) {
@@ -378,43 +378,43 @@ void stateMotionStepMode(void) {
             do {
               positiveDirection = 0x1000;
             } while (0);
-            directionMotionWork = D_1F800044;
+            directionMotionWork = scratchpadWorkPointer;
             FIELD_REF(s32, directionMotionWork, 0x0C) = positiveDirection;
           } else {
-            directionMotionWork = D_1F800044;
+            directionMotionWork = scratchpadWorkPointer;
             FIELD_REF(s32, directionMotionWork, 0x0C) = -0x1000;
           }
         } else {
-          stationaryMotionWork = D_1F800044;
+          stationaryMotionWork = scratchpadWorkPointer;
           FIELD_REF(s32, stationaryMotionWork, 0x0C) = 0;
         }
       } else {
         FIELD_REF(s32, capabilityWork, 0x0C) = 0;
       }
 
-      stepModeWork = D_1F800044;
+      stepModeWork = scratchpadWorkPointer;
       stepModeWork[8] = 1;
-      activeStateWork = D_1F800044;
+      activeStateWork = scratchpadWorkPointer;
       activeStateWork[4] = 0;
     } else {
       roll = rand();
       if ((roll & 0x0F) < scaleBytes[2]) {
-        activeMotionWork = D_1F800044;
+        activeMotionWork = scratchpadWorkPointer;
         FIELD_REF(s32, activeMotionWork, 0x0C) = 0;
         FIELD_REF(s32, activeMotionWork, 0x10) = 0;
 
         activeRange = D_80146884;
         FIELD_REF(u8, activeRange, 0x75) = 1;
 
-        activeModeWork = D_1F800044;
+        activeModeWork = scratchpadWorkPointer;
         activeModeWork[4] = 1;
       } else {
-        inactiveGuardWork = D_1F800044;
+        inactiveGuardWork = scratchpadWorkPointer;
         if (inactiveGuardWork[0x0A] != 0) {
           inactiveRange = D_80146884;
           FIELD_REF(u8, inactiveRange, 0x75) = 0;
 
-          inactiveMotionWork = D_1F800044;
+          inactiveMotionWork = scratchpadWorkPointer;
           FIELD_REF(s32, inactiveMotionWork, 0x10) = -1;
           FIELD_REF(s32, inactiveMotionWork, 0x0C) = 0;
           inactiveMotionWork[4] = 2;
@@ -423,7 +423,7 @@ void stateMotionStepMode(void) {
     }
 
     roll = rand();
-    nextCountdownWork = D_1F800044;
+    nextCountdownWork = scratchpadWorkPointer;
     nextCountdownWork[9] = (u8)((8 - level) * ((roll & 3) + 1));
   } else {
     countdownSelectionWork[9] = (u8)(countdownSelectionWork[9] - 1);
@@ -433,7 +433,7 @@ void stateMotionStepMode(void) {
     reference = delta;
     if (reference > 0) {
       if ((D_80143E6C & 0x0F) == 0) {
-        countdownGuardWork = D_1F800044;
+        countdownGuardWork = scratchpadWorkPointer;
         if (FIELD_REF(s32, countdownGuardWork, 0x10) >= 0) {
           limit = countdownRange->limit_8C;
           countdownCurrent = countdownRange->value_8E;
@@ -446,13 +446,13 @@ void stateMotionStepMode(void) {
       adjustClampCurrentRange((s8)delta);
     }
 
-    accumulatedAngleWork = D_1F800044;
+    accumulatedAngleWork = scratchpadWorkPointer;
     accumulatedMotion = FIELD_REF(u32, accumulatedAngleWork, 0x10) +
                         FIELD_REF(u32, accumulatedAngleWork, 0x1C);
     accumulatedAngleWork[0x0A] = (u8)(accumulatedAngleWork[0x0A] + accumulatedMotion);
   }
 
-  boundedAngleWork = D_1F800044;
+  boundedAngleWork = scratchpadWorkPointer;
   sampledAngle = (s8)boundedAngleWork[0x0A];
   if (sampledAngle >= -0x30) {
     retainedAngle = (u8)sampledAngle;
@@ -470,7 +470,7 @@ void stateMotionStepMode(void) {
     D_8014932E = 0;
   }
 
-  outwardConditionWork = D_1F800044;
+  outwardConditionWork = scratchpadWorkPointer;
   outwardReference = workOffsetReferenceState;
   outwardAngle = (s8)outwardConditionWork[0x0A];
   if (outwardAngle > outwardReference && FIELD_REF(s32, outwardConditionWork, 0x10) > 0) {
@@ -486,7 +486,7 @@ void stateMotionStepMode(void) {
       FIELD_REF(u16, outwardConditionWork, 0x3E) = (u16)timerValue;
     }
 
-    outwardPositionWork = D_1F800044;
+    outwardPositionWork = scratchpadWorkPointer;
     publishedOutwardPosition = FIELD_REF(s32, outwardPositionWork, 0x38);
     if (publishedOutwardPosition > 0x150000) {
       D_8014932E = 0x10;
@@ -497,12 +497,12 @@ void stateMotionStepMode(void) {
       }
     }
 
-    outwardVelocityWork = D_1F800044;
+    outwardVelocityWork = scratchpadWorkPointer;
     initialOutwardVelocity = FIELD_REF(s32, outwardVelocityWork, 0x0C);
     if (initialOutwardVelocity < 0) {
       if (FIELD_REF(s32, outwardVelocityWork, 0x34) <= 0x60000) {
         FIELD_REF(u32, outwardVelocityWork, 0x0C) = 0u - (u32)initialOutwardVelocity;
-        outwardVelocityWork = D_1F800044;
+        outwardVelocityWork = scratchpadWorkPointer;
       }
     } else {
       if (initialOutwardVelocity > 0) {
@@ -512,7 +512,7 @@ void stateMotionStepMode(void) {
       } else {
         FIELD_REF(s32, outwardVelocityWork, 0x0C) = 0;
       }
-      outwardVelocityWork = D_1F800044;
+      outwardVelocityWork = scratchpadWorkPointer;
     }
 
     FIELD_REF(u32, outwardVelocityWork, 0x34) =
@@ -527,7 +527,7 @@ void stateMotionStepMode(void) {
       outwardVelocityWork[8] = 1;
     }
   } else {
-    inwardConditionWork = D_1F800044;
+    inwardConditionWork = scratchpadWorkPointer;
     inwardReference = workOffsetReferenceState;
     if ((s8)inwardConditionWork[0x0A] < inwardReference && D_8014421C < 0) {
       do {
@@ -553,7 +553,7 @@ void stateMotionStepMode(void) {
         FIELD_REF(s32, inwardConditionWork, 0x0C) = 0;
       }
 
-      inwardConditionWork = D_1F800044;
+      inwardConditionWork = scratchpadWorkPointer;
       inwardStepPosition = FIELD_REF(s32, inwardConditionWork, 0x34);
       velocity = FIELD_REF(s32, inwardConditionWork, 0x0C);
       do {
@@ -567,7 +567,7 @@ void stateMotionStepMode(void) {
         FIELD_REF(s16, inwardConditionWork, 0x3E) = (s16)timerValue;
       }
 
-      inwardPositionWork = D_1F800044;
+      inwardPositionWork = scratchpadWorkPointer;
       publishedInwardPosition = (s32)(FIELD_REF(u32, inwardPositionWork, 0x38) + 0x1000u);
       FIELD_REF(s32, inwardPositionWork, 0x38) = publishedInwardPosition;
       if (publishedInwardPosition > 0x150000) {
@@ -587,7 +587,7 @@ void stateMotionStepMode(void) {
         }
       }
 
-      inwardModeWork = D_1F800044;
+      inwardModeWork = scratchpadWorkPointer;
       if (inwardModeWork[4] != 0) {
         inwardModeWork[8] = 5;
       } else {
@@ -596,10 +596,10 @@ void stateMotionStepMode(void) {
     }
   }
 
-  stepSelectionWork = D_1F800044;
+  stepSelectionWork = scratchpadWorkPointer;
   stepSelectionWork[0x2A] = D_801E2330[stepSelectionWork[8]].byte_01;
 
-  requestSelectionWork = D_1F800044;
+  requestSelectionWork = scratchpadWorkPointer;
   func_8014D8D4(D_801E2330[requestSelectionWork[8]].request_00);
   func_8014D978();
 }

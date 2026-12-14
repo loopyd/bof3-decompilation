@@ -20,21 +20,21 @@ void advanceOrbitOuterTimer(void) {
   s32 phase;
   s32 delta;
 
-  ((u8*)D_1F800044)[0x0b]++;
+  ((u8*)scratchpadWorkPointer)[0x0b]++;
 
-  counter = D_1F800044->unk_0c + 1;
+  counter = scratchpadWorkPointer->unk_0c + 1;
   phase = (counter & 0x7f) << 5;
-  D_1F800044->unk_0c = counter;
+  scratchpadWorkPointer->unk_0c = counter;
   slot = &D_1F800004;
   *slot = phase;
   D_1F800000 = 0x20;
 
   delta = func_801783C8(phase) * D_1F800000;
-  D_1F800044->unk_34 = *(s32*)(D_801D2744 + 0x34) + delta;
+  scratchpadWorkPointer->unk_34 = *(s32*)(D_801D2744 + 0x34) + delta;
   delta = func_801782FC(*slot) * D_1F800000;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work->unk_38 = *(s32*)(D_801D2744 + 0x38) + delta;
   if (--((u8*)work)[0x09] == 0u) {
-    ((u8*)D_1F800044)[0x03]++;
+    ((u8*)scratchpadWorkPointer)[0x03]++;
   }
 }

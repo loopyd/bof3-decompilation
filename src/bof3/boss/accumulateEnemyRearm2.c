@@ -4,7 +4,7 @@
  * register before the record flag store and re-reads the cell after each of the
  * byte stores that follow, so the source names a local for the first access and
  * evaluates the cell again at every later one. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
@@ -16,7 +16,7 @@ void func_8014DAEC(void); /* @source 0x8014DAEC */
 /* Shared main-program enemy accumulation pass: it raises scratch work flag 0x40,
  * folds the current enemy work halfwords into the global accumulators, submits
  * the scratch work and leaves 2/0/0 in scratch work bytes +1..+3. */
-void accumulateEnemyHalfwordsScratch(void); /* @source 0x801E54EC */
+void accumulateEnemyTotals(void); /* @source 0x801E54EC */
 
 /* @source 0x800C1B88
  * @behavior Step handler of this overlay work state machine, referenced only
@@ -45,12 +45,12 @@ void accumulateEnemyRearm(void) {
   u8 *spad;
 
   func_8014DAEC();
-  accumulateEnemyHalfwordsScratch();
+  accumulateEnemyTotals();
   work = D_801EB4E8;
-  spad = D_1F800044;
+  spad = scratchpadWorkPointer;
   FIELD_REF(u32, work, 0x100u) |= 0x1000u;
   spad[0] &= 0xBFu;
-  D_1F800044[1] = 3u;
-  D_1F800044[2] = 0u;
-  D_1F800044[3] = 0u;
+  scratchpadWorkPointer[1] = 3u;
+  scratchpadWorkPointer[2] = 0u;
+  scratchpadWorkPointer[3] = 0u;
 }

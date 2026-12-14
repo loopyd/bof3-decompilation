@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. It lives outside this overlay,
  * so it keeps its address-qualified name; this target's generated
@@ -34,5 +34,5 @@ void stateRaiseFlagCall(void) {
   u16 *flags = (u16 *)&D_801462E8;
 
   *flags |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

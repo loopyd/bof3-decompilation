@@ -34,17 +34,17 @@ segments:
     - '@source: src/bof3/world/area17513DispatchTables.c'
   - - 92
     - asm
-    - func_801F2C5C
+    - stateEffectEntriesPosition
   - - 216
     - asm
-    - func_801F2CD8
+    - stepTimedRecordRows
   - - 524
     - c
     - callWorkReset
     - '@source: src/bof3/world/callWorkReset18.c'
   - - 556
     - asm
-    - func_801F2E2C
+    - emitFlatTriangle
   - - 1228
     - asm
     - seedEffectEntryWide
@@ -63,7 +63,7 @@ segments:
     - func_801F3264
   - - 1828
     - asm
-    - func_801F3324
+    - seedConditionalTimer
   - - 1908
     - asm
     - func_801F3374
@@ -86,7 +86,7 @@ segments:
     - '@behavior: Clears the byte at offset 0x09 of the scratchpad work object published through the pointer cell at 0x1F800044, advances the dispatch byte at offset 0x01 of that object by one and then queues the front-end cue 0x20E through func_8015DF18.'
   - - 2484
     - asm
-    - func_801F35B4
+    - clampProgressAtLimit
   - - 2628
     - c
     - renderFanScaledExpires
@@ -122,7 +122,7 @@ segments:
   - - 3440
     - c
     - stateGateStatusPair
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
   - - 3480
     - c
     - stateIncrementGateClear
@@ -136,11 +136,11 @@ segments:
   - - 3636
     - c
     - stateStatus70Gate
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
   - - 3676
     - c
     - stateStatus70Gate2
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
   - - 3716
     - c
     - stateGateStatusStore
@@ -154,18 +154,18 @@ segments:
   - - 3916
     - c
     - stateStatus7eGate
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
   - - 3956
     - c
     - stateStatus7eGate2
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 0x7E into the shared status halfword D_801490A8 while the gate byte is nonzero, and 0xFFFF when the gate byte is zero.'
   - - 3996
     - c
     - noopHandler
   - - 4004
     - asm
-    - func_801F3BA4
+    - selectThresholdStatus
   - - 4104
     - c
     - stateGateCounterSet
@@ -174,12 +174,12 @@ segments:
   - - 4172
     - c
     - stateStatus8aGate
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 0x8A into the shared status halfword D_801490A8 while the gate byte is nonzero, and 0xFFFF when the gate byte is zero.'
   - - 4212
     - c
     - stateStatus8aGate2
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 0x8A into the shared status halfword D_801490A8 while the gate byte is nonzero, and 0xFFFF when the gate byte is zero.'
   - - 4252
     - c
@@ -187,7 +187,7 @@ segments:
   - - 4260
     - c
     - stateStatusA0Gate
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 0xA0 into the shared status halfword D_801490A8 while the gate byte is nonzero, and 0x9F when the gate byte is zero.'
   - - 4300
     - c
@@ -196,7 +196,7 @@ segments:
     - '@behavior: Loads the shared gate byte D_801490C7 and, while the gate byte is nonzero, stores 0x72 into the shared status halfword D_801490A8 and 0x0C into byte 1 of the overlay-wide step cell group at 0x801F294D; when the gate byte is zero it stores 0x78 and 0x0B there instead. Either way it then clears step byte 2 at 0x801F294E.'
   - - 4376
     - asm
-    - func_801F3D18
+    - selectStatusOrMark
   - - 4448
     - c
     - stateStatusGateObject
@@ -216,14 +216,14 @@ segments:
   - - 4648
     - c
     - setStatus8If
-    - '@source: src/bof3/world/area17513_gate_status.c'
+    - '@source: src/bof3/world/writeGateStatus3.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 0xF8 into the shared status halfword D_801490A8 while the gate byte is nonzero, and 0xF9 when the gate byte is zero.'
   - - 4688
     - asm
-    - func_801F3E50
+    - selectIndexedStatus
   - - 4788
     - asm
-    - func_801F3EB4
+    - selectStatusByMode
   - - 4908
     - c
     - requestContextOnceZone
@@ -244,7 +244,7 @@ segments:
     - '@behavior: Step handler installed by the pointer word at 0x801F5304 in the overlay handler run at 0x801F52F0. While the shared phase byte D_80143BB0 equals 2 it adds the signed phase-step entry at 0x801F5360 selected by the low nibble of D_80143E6C, scaled by 0x800, to word 0x34 of the work record reached through the pointer slot at 0x1F800044, subtracts the independently read entry from word 0x38 and then consumes two units of countdown halfword 0x7E in the record published through 0x80146884. When the phase byte differs from 2 it seeds word 0x34 with 0x2C0000, word 0x38 with 0x5C0000 and clears work handler byte 0x04.'
   - - 5292
     - asm
-    - func_801F40AC
+    - seedFixedPositionRecord
   - - 5636
     - c
     - callWorkStepHandler4
@@ -260,23 +260,23 @@ segments:
     - '@behavior: Decrements work byte 0x0A, applies signed phase-table steps to words 0x34 and 0x38 and consumes shared countdown halfword 0x7E while nonzero, otherwise clears handler byte 0x04.'
   - - 5916
     - asm
-    - func_801F431C
+    - seedWorkPairRecord
   - - 6044
     - asm
     - func_801F439C
   - - 6252
     - asm
-    - func_801F446C
+    - setFlagsSelectSequence
   - - 6360
     - asm
     - setupModuleQueueCue
   - - 6440
     - asm
-    - func_801F4528
+    - selectPairResult
   - - 6548
     - asm
-    - func_801F4594
+    - setFlag149Step
   - - 6636
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 10128

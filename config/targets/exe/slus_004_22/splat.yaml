@@ -165,7 +165,7 @@ segments:
     start: 0xb9898
     vram: 0x80150098
     subsegments:
-      - [0xb9898, c, drawGlyphString8x8, '@source: src/bof3/render/drawGlyphString8x8.c']
+      - [0xb9898, c, drawGlyphString, '@source: src/bof3/render/drawGlyphString.c']
   - [0xb99e4, bin, unclassified_0xb99e4]
   - name: cue_dispatch
     type: code
@@ -202,7 +202,7 @@ segments:
       - [0xcc26c, c, selectAlternateEmiDestination, '@source: src/bof3/io/selectAlternateEmiDestination.c']
       - [0xcc308, c, stageEmiTransferSlot, '@source: src/bof3/io/stageEmiTransferSlot.c']
       - [0xcc414, c, copyEmiTransferChunk, '@source: src/bof3/io/copyEmiTransferChunk.c']
-      - [0xcc4d8, c, selectEmiLoaderMode6, '@source: src/bof3/io/selectEmiLoaderMode6.c']
+      - [0xcc4d8, c, selectEmiPauseMode, '@source: src/bof3/io/selectEmiPauseMode.c']
       - [0xcc500, c, isEmiLoaderReady, '@source: src/bof3/io/isEmiLoaderReady.c']
       - [0xcc518, c, dispatchEmiModeCallback, '@source: src/bof3/io/dispatchEmiModeCallback.c']
   - [0xcc59c, bin, post_emi_loader]
@@ -211,7 +211,7 @@ segments:
     start: 0xcecf4
     vram: 0x801654f4
     subsegments:
-      - [0xcecf4, c, adjustHalfwordWith999Cap, '@source: src/bof3/equipment/adjustHalfwordWith999Cap.c']
+      - [0xcecf4, c, addDeltaWith999Cap, '@source: src/bof3/equipment/addDeltaWith999Cap.c']
   - [0xced70, bin, post_halfword_adjustment]
   - name: equipment_counter
     type: code
@@ -224,7 +224,7 @@ segments:
     start: 0xcee94
     vram: 0x80165694
     subsegments:
-      - [0xcee94, c, adjustByteWith100Cap, '@source: src/bof3/equipment/adjustByteWith100Cap.c']
+      - [0xcee94, c, addDeltaWith100Cap, '@source: src/bof3/equipment/addDeltaWith100Cap.c']
   - [0xceeec, bin, pre_item_record_dispatch]
   - name: item_record_dispatch
     type: code
@@ -245,7 +245,7 @@ segments:
     start: 0xd0a8c
     vram: 0x8016728c
     subsegments:
-      - [0xd0a8c, c, func_8016728C, '@source: src/bof3/io/func_8016728C.c']
+      - [0xd0a8c, c, func_8016728C, '@source: src/bof3/io/initFamilyStreamSlot.c']
   - [0xd0b44, bin, unclassified_0xd0b44]
   - name: cluster_0
     type: code
@@ -443,4 +443,11 @@ segments:
     subsegments:
       - [0xe8bd0, asm, func_8017F3D0]
   - [0xe8be4, bin, post_emi_loader_tail]
+  - name: work_lookup_columns
+    type: code
+    start: 0xeac84
+    vram: 0x80181484
+    subsegments:
+      - [0xeac84, rodata, workLookupColumns]
+  - [0xeb2c0, bin, post_work_lookup]
   - [0x160800]

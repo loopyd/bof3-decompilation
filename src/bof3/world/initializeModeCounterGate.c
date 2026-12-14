@@ -12,10 +12,10 @@ void initializeModeCounterGate(void)
 {
   u8* counter;
 
-  if (D_80143C40 == 0) {
+  if (frontModeGate == 0) {
     counter = &D_8014403D;
     (*counter)++;
-    D_1F800044[2] = 1;
-    D_1F800044[3] = 0;
+    scratchpadWorkPointer[2] = 1;
+    scratchpadWorkPointer[3] = 0;
   }
 }

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u16 D_80143B90;
 extern u8 D_80143BB0;
 extern u16 D_80143F10;
@@ -38,12 +38,12 @@ void stateResetWorkMismatch(
 
   stateSeedWorkDefaults();
   if (D_80143B90 != 1) {
-    record = D_1F800044;
+    record = scratchpadWorkPointer;
     if (record[0x0B] != record[0x07] || D_80143BB0 == 5 ||
         (record[0x0B] == 1 && FIELD_REF(u32, record, 0x18) != D_80143F10)) {
-      D_1F800044[0x48] = 2;
-      D_1F800044[0x09] = 8;
-      D_1F800044[0x01] = 4;
+      scratchpadWorkPointer[0x48] = 2;
+      scratchpadWorkPointer[0x09] = 8;
+      scratchpadWorkPointer[0x01] = 4;
     }
   }
   func_8014D4E0();

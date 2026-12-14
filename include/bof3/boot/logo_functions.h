@@ -37,7 +37,7 @@ s32  func_801D2558(u_long** data, u_long** header);
 /* Uncatalogued functions inside the LOGO.EXE image used by the CAPCOM30.STR
  * stream setup startStreamDecoder, again declared by address only. streamDecodeCallback is
  * the MDEC output callback installed for the stream, func_801CFC00 arms the CD
- * stream for the D_801EB448 buffer, func_801CFEF4 reports the readiness of a
+ * stream for the streamRingBuffer buffer, func_801CFEF4 reports the readiness of a
  * stream flag through its second pointer argument, func_801D2180 waits for one
  * frame of the given byte size and func_801D23DC starts the disc transfer of
  * the supplied LBA. func_801D0320 converts the supplied LBA into the three BCD
@@ -56,8 +56,8 @@ void waitStreamTransfer(void);
 
 /* Uncatalogued functions inside the LOGO.EXE image used by the MDEC output
  * callback streamDecodeCallback, again declared by address only. func_801D263C
- * publishes its incoming argument word into D_801EB678 and func_801D44D4
- * consumes the frame column RECT D_801EB45C with the D_801EB444 work buffer.
+ * can set streamDecodePending to 1 and func_801D44D4
+ * consumes the frame column RECT streamColumnRect with the streamColumnBuffer work buffer.
  * Both are called from the CD/GPU library region as well, so their PsyQ object
  * identity is unproven. */
 void func_801D263C(void);

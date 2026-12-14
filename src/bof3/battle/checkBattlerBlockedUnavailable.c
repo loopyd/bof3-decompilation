@@ -14,14 +14,14 @@ u8 checkBattlerBlockedUnavailable(u32 arg0) {
 
   idx = (u8)arg0;
   if (idx < 3u) {
-    if (BATTLE_GLOBAL_BYTE_63CE != 0u) {
+    if (suppressionCountdown != 0u) {
       flags = D_80145E90[idx].unk_128;
       if ((flags & 0x10u) == 0u) {
         return 1u;
       }
     }
   } else {
-    if (BATTLE_GLOBAL_BYTE_63CE != 0u) {
+    if (suppressionCountdown != 0u) {
       flags = D_801EB630[idx - 3u].unk_104;
       if ((flags & 0x10u) == 0u) {
         return 1u;

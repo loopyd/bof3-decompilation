@@ -30,18 +30,18 @@ segments:
   subsegments:
   - - 40
     - asm
-    - callWorkByte1Records
+    - bootDriveActiveRecords
   - - 312
     - asm
-    - func_801EED38
+    - seedLinkedEffectPool
   - - 928
     - asm
-    - mathByte9EffectSubmit
+    - stateCountdownSubmitEffect
   - - 1096
     - c
     - stateCounterRecordAdvance
     - '@source: src/bof3/bmagic/stateCounterRecordAdvance7.c'
-    - '@behavior: Handler at entry 2, zero-based, of the six-entry code pointer run at 0x801EEC04 that the entry dispatcher callWorkByte1Records copies into its frame and indexes with the work-object byte at offset 1 scaled by four. It re-reads the scratchpad work-object pointer cell at 0x1F800044 once per counter group, loads the work-object byte 0xA, scales it by the 12-byte record stride and increments the selected record bytes 0x0, 0x1 and 0x2 of the 0x80145BD6 table with byte-width read-modify-writes, then re-reads the cell, decrements the work-object byte 9 and, only when that countdown reaches zero, re-reads the cell once more and increments the work byte at 0x1 so the next dispatch selects word 3 of the same run at 0x801EF158. Takes no arguments, returns nothing and keeps a 0x10-byte frame whose bytes it never touches.'
+    - '@behavior: Handler at entry 2, zero-based, of the six-entry code pointer run at 0x801EEC04 that the entry dispatcher bootDriveActiveRecords copies into its frame and indexes with the work-object byte at offset 1 scaled by four. It re-reads the scratchpad work-object pointer cell at 0x1F800044 once per counter group, loads the work-object byte 0xA, scales it by the 12-byte record stride and increments the selected record bytes 0x0, 0x1 and 0x2 of the 0x80145BD6 table with byte-width read-modify-writes, then re-reads the cell, decrements the work-object byte 9 and, only when that countdown reaches zero, re-reads the cell once more and increments the work byte at 0x1 so the next dispatch selects word 3 of the same run at 0x801EF158. Takes no arguments, returns nothing and keeps a 0x10-byte frame whose bytes it never touches.'
   - - 1368
     - c
     - stateFlagCountdownAdvance

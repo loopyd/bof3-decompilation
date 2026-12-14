@@ -24,7 +24,7 @@ typedef struct Area12013WorkRecord {
  * original does instead of keeping the pointer live.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* First of the two scene byte tables this target keeps packed in its own
  * payload: entry n of a pair occupies the two bytes at 0x801F4404 + 2n here and
@@ -88,14 +88,14 @@ void stateQuadSceneTables(
   Area12013WorkRecord* record;
   s16 scene;
 
-  record = (Area12013WorkRecord*)D_1F800044;
+  record = (Area12013WorkRecord*)scratchpadWorkPointer;
   scene = *(s16*)((u8*)record + 0x36);
   record->pair_34 = (u32)D_801F4404[scene * 2] << 16;
   record->pair_38 = (u32)D_801F4405[scene * 2] << 16;
   record->ptr_0C = (u32)(D_801EB748 + scene * 280);
   record->byte_09 = 0;
-  D_1F800044[0x0A] = 0;
-  D_1F800044[2]++;
+  scratchpadWorkPointer[0x0A] = 0;
+  scratchpadWorkPointer[2]++;
   renderPassTexturedSpread(
       0x80, 0x40, 1, 0);
 }

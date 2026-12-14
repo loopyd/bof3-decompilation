@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 /* @source 0x800E5500 @kind unknown */
-extern u16 workTableHalfword800E5500;
+extern u16 vertexTwistAngle;
 /* @source 0x800E5502 @kind unknown */
-extern u8 workTableByte800E5502;
+extern u8 vertexTwistAdvancing;
 
 /* @source 0x801F41B4
  * @behavior Clears the shared halfword at 0x800E5500 and byte at 0x800E5502,
@@ -26,8 +26,8 @@ void stateSeedRecordTable(void) {
   i = 0;
   tail = PSX_PTR(u32, 0x800E4830u);
   work = SPAD_PTR_SLOT(u32, 0x44);
-  workTableHalfword800E5500 = 0;
-  workTableByte800E5502 = 0;
+  vertexTwistAngle = 0;
+  vertexTwistAdvancing = 0;
   do {
     entry[0] = work[13];
     tail[-11] = work[14];

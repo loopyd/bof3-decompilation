@@ -5,7 +5,7 @@
  * the body reads the cell once.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Renderer of the work record, still on its assembled boundary.
  * @source 0x801F3958 @kind function
@@ -29,7 +29,7 @@ void stateAdvanceWorkCall3958(
   u8* work;
   s32 offset;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   offset = *(u16*)(work + 0x30) + 0x10;
   *(u16*)(work + 0x30) = offset;
   if ((s16)offset >= 0x80) {

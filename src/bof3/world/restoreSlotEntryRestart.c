@@ -18,29 +18,29 @@ void restoreSlotEntryRestart(void) {
   u8* route_work;
 
   if (func_8014D978()) {
-    scale_work = D_1F800044;
+    scale_work = scratchpadWorkPointer;
     D_801E3200 = 0;
     applyMainLookupRecord(D_801E2AB8[scale_work[6]].entry_10);
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[0] = work[0] | 0x20;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[0x2A] = D_801E2330[work[8]].byte_01;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[0x48] = 2;
 
-    route_work = D_1F800044;
+    route_work = scratchpadWorkPointer;
     selectActiveWorkSequence(D_801E2330[route_work[8]].request_00);
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     FIELD_REF(s32, work, 0x14) = -2;
     FIELD_REF(s32, work, 0x0C) = 0;
     FIELD_REF(s32, work, 0x10) = 0;
     work[9] = 0x10;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[1] = 1;
   }
 }

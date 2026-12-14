@@ -5,7 +5,7 @@
  * named cell so each load folds to lui plus an offset load; the original re-reads
  * the cell before each later store group because a store through the loaded
  * pointer may alias the cell, so every group names its own local. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Resource request helper of the main executable, reached through the generated
  * undefined_funcs_auto row this target already carries because its remaining asm
@@ -42,12 +42,12 @@ void copyIntoRequestBoss(
   u8 *tail;
   u32 value;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   value = *(u32 *)(work + 0x3C) + 0x4000000;
   *(u32 *)(work + 0x20) = value;
   func_8014D6B8(2);
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[0xB] = 0x10;
-  tail = D_1F800044;
+  tail = scratchpadWorkPointer;
   tail[2]++;
 }

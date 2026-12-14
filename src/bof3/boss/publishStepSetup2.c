@@ -41,7 +41,7 @@ void func_8014D978(void);
  * very state byte, so writing 2 hands the next step to the run's entry 2. The
  * role of the 0x8 bit in the +0x104 flag word is not established here, and
  * nothing in the payload reads the +0x104 word back. The body equals the first
- * 0x54 bytes of this payload's own func_800C1848 apart from the installed
+ * 0x54 bytes of this payload's own installFlaggedIndexedStep apart from the installed
  * dispatcher's immediate, and it differs from the already-exact publishers
  * publishWorkStepHandlerAndDataThenSetStateTo2BossBoss03016_800C1848 and
  * publishWorkStepHandlerAndDataThenSetStateTo2BossBoss00716_800C1864 only by

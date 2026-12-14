@@ -52,7 +52,7 @@ typedef struct World00Area028Record {
  * work record. Declared as a named symbol: the original reaches the cell with a
  * fresh folded lui+lw per access, which the raw-constant form cannot express
  * (the compiler keeps one shared address register across the calls). */
-extern Area028SpriteSlot*    D_1F800044;
+extern Area028SpriteSlot*    scratchpadWorkPointer;
 
 /* @source 0x80146864
  * @kind data — current scenario progress byte; the AREA028 entry handlers gate

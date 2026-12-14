@@ -1,7 +1,7 @@
 #include "bof3/ui/commu00_internal.h"
 
 /* @source 0x801F02E4
- * @behavior counts non-zero bytes in activeRecordBytes region with stride-8, returns masked count
+ * @behavior counts non-zero bytes in fairyRecords region with stride-8, returns masked count
  * @status exact
  * @match 100.00
  * @residual none
@@ -11,7 +11,7 @@ u8 countActiveRecords(void) {
   s32 v1 = 0;
 
   do {
-    if (((volatile u8 *)activeRecordBytes)[v1] != 0) {
+    if (((volatile u8 *)fairyRecords)[v1] != 0) {
       count++;
     }
     v1 += 8;

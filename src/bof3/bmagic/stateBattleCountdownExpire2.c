@@ -19,7 +19,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Shared battle helper at a fixed address outside this overlay's image. The
  * overlay's remaining assembly still calls it, so the generated undefined-funcs
  * map keeps the binding and no map row is owed. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF5C0
  * @behavior Per-frame handler of the battle work object published at the
@@ -59,6 +59,6 @@ void stateBattleCountdownExpire(void) {
   work[0x0A] = counter;
   if (counter == 0) {
     D_801EB4E0[0x0B] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

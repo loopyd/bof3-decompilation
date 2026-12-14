@@ -97,17 +97,17 @@ segments:
     - '@behavior: Resets area state and conditionally arms two flags.'
   - - 2640
     - c
-    - stateProgress5Or6
-    - '@source: src/bof3/world/stateProgress5Or6.c'
+    - selectLowProgress
+    - '@source: src/bof3/world/selectLowProgress.c'
     - '@behavior: Resets area state; flags 0 and 1 set scenario progress to 5 and 6 respectively.'
   - - 2704
     - c
-    - stateProgress91Or90
-    - '@source: src/bof3/world/stateProgress91Or90.c'
+    - selectDescendingProgress
+    - '@source: src/bof3/world/selectDescendingProgress.c'
     - '@behavior: Clears area state and maps area flag 0 or 1 to scenario progress 91 or 90.'
   - - 2768
     - c
-    - stateProgress92Or93
+    - selectHighProgress
   - - 2832
     - c
     - claimRecordSlot
@@ -120,14 +120,14 @@ segments:
     - '@behavior: Queues the six shared UI elements of a 2x3 marker block through func_801A4BC0: the element at (0x27, 0x25) with size 0, the element at (0x27, 0x26) with size 0, the element at (0x27, 0x27) with size 0, the element at (0x28, 0x25) with size 0, the element at (0x28, 0x26) with size 0 and the element at (0x28, 0x27) with size 0.'
   - - 3044
     - c
-    - stateStartupSequenceFirst
-    - '@source: src/bof3/world/stateStartupSequenceFirst.c'
-    - '@behavior: Drives the shared front-end mode byte at 0x801448EC through this area''s five-step startup: mode 0 waits until the shared phase byte at 0x80143BB0 differs from 2, then runs func_8015C088, releases the shared 0x80144F28 block under bit 1 through func_8015B580 and advances to mode 1; mode 1 runs func_801BE1B0(1) and advances to 2; mode 2 waits for the shared counter byte at 0x80146867 to read 0x20, seeds the shared halfword at 0x801448EE with 0x10 and advances to 3; mode 3 counts that halfword down and, once it reaches zero, requests the shared front selector context (0x1B, 0x4B0000, 0x380000, 0x8F) through func_8019FA28, advances to 4 and increments the counter byte; mode 4, when the counter byte reaches 0x31, clears it, releases the area through func_8015C058, clears bit 1 of the shared 0x80144F28 block through func_8015B5A8 and resets the shared flag 0x801448EB together with the mode byte.'
+    - runFlag1Startup
+    - '@source: src/bof3/world/runFlag1Startup.c'
+    - '@behavior: Drives the shared front-end mode byte at 0x801448EC through this area''s five-step startup: mode 0 waits until the shared phase byte at 0x80143BB0 differs from 2, then runs func_8015C088, sets bit 1 at 0x80144F28 through func_8015B580 and advances to mode 1; mode 1 runs func_801BE1B0(1) and advances to 2; mode 2 waits for the shared counter byte at 0x80146867 to read 0x20, seeds the shared halfword at 0x801448EE with 0x10 and advances to 3; mode 3 counts that halfword down and, once it reaches zero, requests the shared front selector context (0x1B, 0x4B0000, 0x380000, 0x8F) through func_8019FA28, advances to 4 and increments the counter byte; mode 4, when the counter byte reaches 0x31, clears it, releases the area through func_8015C058, clears bit 1 of the shared 0x80144F28 block through func_8015B5A8 and resets the shared flag 0x801448EB together with the mode byte.'
   - - 3404
     - c
-    - stateStartupSequenceSecond
-    - '@source: src/bof3/world/stateStartupSequenceSecond.c'
-    - '@behavior: Drives the shared front-end mode byte at 0x801448EC through this area''s five-step startup: mode 0 waits until the shared phase byte 0x80143BB0 differs from 2, then runs func_8015C088, releases the shared 0x80144F28 block for bit 0 through func_8015B580 and advances to 1; mode 1 runs func_801BE1B0(2) and advances to 2; mode 2 waits for the shared counter byte 0x80146867 to read 0x10, seeds the shared halfword 0x801448EE with 0x10 and advances to 3; mode 3 counts that halfword down and, once it reaches zero, requests the shared front selector context (0x1B, 0x260000, 0x380000, 0x90) through func_8019FA28, advances to 4 and increments the counter byte; mode 4, when the counter byte reaches 0x31, clears it, releases the area through func_8015C058, clears bit 0 of the shared 0x80144F28 block through func_8015B5A8 and resets the shared flag 0x801448EB together with the mode byte.'
+    - runFlag0Startup
+    - '@source: src/bof3/world/runFlag0Startup.c'
+    - '@behavior: Drives the shared front-end mode byte at 0x801448EC through this area''s five-step startup: mode 0 waits until the shared phase byte 0x80143BB0 differs from 2, then runs func_8015C088, sets bit 0 at 0x80144F28 through func_8015B580 and advances to 1; mode 1 runs func_801BE1B0(2) and advances to 2; mode 2 waits for the shared counter byte 0x80146867 to read 0x10, seeds the shared halfword 0x801448EE with 0x10 and advances to 3; mode 3 counts that halfword down and, once it reaches zero, requests the shared front selector context (0x1B, 0x260000, 0x380000, 0x90) through func_8019FA28, advances to 4 and increments the counter byte; mode 4, when the counter byte reaches 0x31, clears it, releases the area through func_8015C058, clears bit 0 of the shared 0x80144F28 block through func_8015B5A8 and resets the shared flag 0x801448EB together with the mode byte.'
   - - 3764
     - textbin
     - handlerTable

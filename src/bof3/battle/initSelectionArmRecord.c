@@ -16,7 +16,7 @@ void initSelectionArmRecord(void) {
   D_801EBF08_PTR->unk_01 = 2;
   counter = D_80146303;
   D_801462E1 = 1;
-  D_801462E2 = 0;
+  battleDispatchStep = 0;
   D_801462E3 = 0;
   D_80146303 = counter + 1;
 }

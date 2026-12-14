@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_8014832E;  /* @source 0x8014832E @kind unknown */
 
 void func_801F4060(s16 arg0);
@@ -28,15 +28,15 @@ void stateTileUntilSteps(
   u8* seed;
   u8* next;
 
-  words = (u32*)D_1F800044;
+  words = (u32*)scratchpadWorkPointer;
   words[3] += 8;
   func_801F4060((s16)words[3]);
-  count = D_1F800044;
+  count = scratchpadWorkPointer;
   if (--count[9] == 0) {
-    seed = D_1F800044;
+    seed = scratchpadWorkPointer;
     *(u16*)(seed + 0x32) = 0x140;
     seed[9] = 0x10;
-    next = D_1F800044;
+    next = scratchpadWorkPointer;
     *(u32*)(seed + 0xc) = 0x100;
     *(u32*)(seed + 0x10) = 0x100;
     next[1]++;

@@ -7,6 +7,6 @@ noopHandler2 = 0x800C1974;
 noopHandler3 = 0x800C197C;
 publishBattleHooks19 = 0x800C1984;
 noopStub = 0x800C19BC;
-func_800C19C4 = 0x800C19C4;
+initProgressFlagBit = 0x800C19C4;
 stateOwnerRecordHeads = 0x800C1A10;
 D_800C1A40 = 0x800C1A40;

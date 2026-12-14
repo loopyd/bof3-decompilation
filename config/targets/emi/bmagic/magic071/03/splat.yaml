@@ -33,10 +33,10 @@ segments:
     - bootDriveActiveRecords
   - - 312
     - asm
-    - func_801EED38
+    - seedLinkedEffectPool
   - - 932
     - asm
-    - mathByte9EffectSubmit
+    - stateCountdownSubmitEffect
   - - 1100
     - c
     - stateCounterRecordAdvance
@@ -60,7 +60,7 @@ segments:
     - '@behavior: Reads the work-record pointer cell at 0x801F17B4, scales that record''s unsigned byte at offset 1 by four, and invokes the selected entry of the code-pointer table based at 0x801F01B0 with no arguments; it keeps only $ra in a 0x18-byte frame and writes no state.'
   - - 1920
     - asm
-    - dispatchByte2DrawRotated
+    - dispatchPhaseFan
   - - 2172
     - asm
     - mathRecordMotionStep

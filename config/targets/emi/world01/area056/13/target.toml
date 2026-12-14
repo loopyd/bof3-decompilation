@@ -8,16 +8,17 @@ splat = "config/targets/emi/world01/area056/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
-    "src/bof3/world/stateStatusTwelveTwo.c",
+    "src/bof3/world/writeGate2Status12Match.c",
     "src/bof3/world/statePublishFrontendRequest.c",
 ]
 support_sources = [
+    "src/bof3/support/world01_area056_13_symbols.c",
     "src/bof3/world/dispatchGateFrontendCue.c",
     "src/bof3/world/stateStatusScrollFlag.c",
     "src/bof3/world/stateSeedWorkMotion.c",
     "src/bof3/world/noopHandler16.c",
     "src/bof3/world/stateWorldFlagWork.c",
-    "src/bof3/world/area05613_gate_status.c",
+    "src/bof3/world/writeGateStatus.c",
     "src/bof3/world/callWorkHandlerTable4.c",
     "src/bof3/world/statePastHandConsume.c",
     "src/bof3/world/stateFlag6SetSet.c",

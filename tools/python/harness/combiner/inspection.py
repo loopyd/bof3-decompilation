@@ -8,13 +8,11 @@ import sqlite3
 from harness.build.compiler import (
     build_compiler_arguments,
     resolve_compiler_settings,
-    parse_object_flags,
-    parse_object_compilers,
-    validate_object_configuration,
+    parse_compiler_configuration,
 )
 from harness.common.files import read_file
 from harness.decomp import metadata
-from harness.decomp.consumers import identifier_consumers
+from harness.familiars.consumers import identifier_consumers
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
@@ -36,8 +34,7 @@ def _profiles(root: Path, records: list[dict]) -> tuple[dict, list[dict]]:
             root, "config/compiler/object-flags.cmake", missing_ok=True
         )
         text = configuration.decode("utf-8") if configuration is not None else ""
-        validate_object_configuration(text)
-        flags, compilers = parse_object_flags(text), parse_object_compilers(text)
+        flags, compilers = parse_compiler_configuration(text, max_bytes=None)
     except (OSError, UnicodeError, ValueError) as error:
         return {}, [
             {"status": "unavailable", "code": "configuration", "message": str(error)}

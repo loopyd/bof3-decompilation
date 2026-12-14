@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from harness.domain.psx import CACHED_SEGMENT, RAM_END
 import hashlib
 import json
 from pathlib import Path
@@ -208,7 +209,7 @@ def _eligibility(root: Path, entry: dict[str, Any]) -> list[str]:
     if entry.get("code_status") == "rejected":
         reasons.append("rejected")
     address, size = int(entry.get("load_address", 0)), int(entry.get("size", 0))
-    if not 0x80000000 <= address < 0x80200000 or address + size > 0x80200000:
+    if not CACHED_SEGMENT <= address < RAM_END or address + size > RAM_END:
         reasons.append("invalid-ram-range")
     if size <= 0:
         reasons.append("empty-payload")

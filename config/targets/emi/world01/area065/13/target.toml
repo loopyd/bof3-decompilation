@@ -19,7 +19,7 @@ support_sources = [
     "src/bof3/world/stateInitStampMap.c",
     "src/bof3/world/stateSeedFacingRequest.c",
     "src/bof3/world/statePrepareRecordArm.c",
-    "src/bof3/world/area06513_work_state.c",
+    "src/bof3/world/scratchStateDefaults3.c",
     "src/bof3/world/area06513DispatchTables.c",
     "src/bof3/world/callSharedRoutinePair6.c",
     "src/bof3/world/invokeStateHelperPair.c",

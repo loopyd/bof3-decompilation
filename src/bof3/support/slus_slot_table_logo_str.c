@@ -1,6 +1,6 @@
-#include "bof3/context.h"
-#include "base/types.h"
-#include "bof3/core/slus_internal.h"
+#include "bof3/core/slus_files.h"
+
+void noopHandler(void);
 
 /* @source 0x801D8BB0 @kind unknown */
 extern u_long capcomStrLba;

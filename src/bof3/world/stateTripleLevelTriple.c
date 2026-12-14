@@ -6,7 +6,7 @@
  * local pointer.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Pointer cell of the shared work record whose byte 0x93 selects the 12-byte
  * counter record this step advances.
  * @source 0x80146884 @kind unknown
@@ -52,7 +52,7 @@ void stateTripleLevelTriple(
   u8* levels;
   u8* work;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   /* The work-record pointer is read before the halfword step because the
    * original reads 0x80146884 ahead of that store: it keeps the cell pointer in
    * the register the halfword load cannot use, which is what lets the original
@@ -70,13 +70,13 @@ void stateTripleLevelTriple(
     D_80145BD8[offset] += 2;
   } else {
     record[0] |= 0x20;
-    D_1F800044[0x5c] = 1;
+    scratchpadWorkPointer[0x5c] = 1;
     /* One load of the cell serves the whole level triple. */
-    levels = D_1F800044;
+    levels = scratchpadWorkPointer;
     *(s8*)(levels + 0x5f) = -0x40;
     *(s8*)(levels + 0x5e) = -0x40;
     *(s8*)(levels + 0x5d) = -0x40;
-    D_1F800044[4] = 1;
+    scratchpadWorkPointer[4] = 1;
   }
   D_80148210[5] -= 2;
 }

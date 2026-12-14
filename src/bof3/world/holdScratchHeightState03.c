@@ -15,25 +15,25 @@ void holdScratchHeightState03(void) {
   World00Area016Scratch* scratch;
   World00Area016Scratch* reload;
 
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   if (scratch->unk_0b == 0) {
     scratch->unk_04[5]++;
-    reload = D_1F800044;
+    reload = scratchpadWorkPointer;
     if (reload->unk_04[5] >= 0x5A) {
       reload->unk_0b++;
     }
   }
 
-  if ((D_801454F2 != 0 && D_1F800044->unk_0b != 0) || D_80143BB0 == 2 ||
+  if ((D_801454F2 != 0 && scratchpadWorkPointer->unk_0b != 0) || D_80143BB0 == 2 ||
       (D_80146258 & 0x100u) != 0) {
-    reload = D_1F800044;
+    reload = scratchpadWorkPointer;
     reload->state_03++;
   }
 
   {
     World00Area016Scratch* scratch2;
 
-    scratch2 = D_1F800044;
+    scratch2 = scratchpadWorkPointer;
     emitMarkerSpritePair(0x5C, scratch2->field_30);
   }
 }

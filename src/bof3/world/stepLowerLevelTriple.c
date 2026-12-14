@@ -6,7 +6,7 @@
  * pointer and may alias the cell itself.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared channel halfword at 0x8014932C. Entry 0 of this overlay's byte-1
  * handler run seeds it with 0x1C80, this body subtracts 0x2A from it per frame
@@ -74,20 +74,20 @@ void stepLowerLevelTriple(
     void) {
   u8* work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (--work[9] != 0) {
     s8* level;
 
     D_8014932C -= 0x2A;
-    level = (s8*)(D_1F800044 + 0x5D);
+    level = (s8*)(scratchpadWorkPointer + 0x5D);
     if (*level != 0) {
       *level = *level - 1;
-      D_1F800044[0x5E] -= 1;
-      D_1F800044[0x5F] -= 1;
+      scratchpadWorkPointer[0x5E] -= 1;
+      scratchpadWorkPointer[0x5F] -= 1;
     }
   } else {
     D_8014932C = 0x400;
-    D_1F800044[1] = 3;
+    scratchpadWorkPointer[1] = 3;
   }
   D_80149333 = 2;
   renderFullscreenColorTile();

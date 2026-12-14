@@ -6,7 +6,7 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 void renderShadedSteppingDepth(
     s32 arg0, s32 arg1);
@@ -39,16 +39,16 @@ void renderRampStepAdvance(void) {
   u8* stepCell;
   s32 ramp;
 
-  drawCell = D_1F800044;
+  drawCell = scratchpadWorkPointer;
   ramp = 0x1F - drawCell[9];
   renderShadedSteppingDepth(
       ramp / 4, ramp * 4);
-  incCell = D_1F800044;
+  incCell = scratchpadWorkPointer;
   incCell[9]++;
-  stepCell = D_1F800044;
+  stepCell = scratchpadWorkPointer;
   if (stepCell[9] >= 0x19) {
     stepCell[9] = 0;
-    stepCell = D_1F800044;
+    stepCell = scratchpadWorkPointer;
     stepCell[2]++;
   }
 }

@@ -46,7 +46,7 @@ segments:
     - '@behavior: overlay step handler at index 2 of the four-word handler run at 0x801F39C8: draws the soft radial disc at the fixed extent 0x80, runs the per-frame step over the shared work table at 0x800E4800 and discards its report, claims a free record of that table while the shared frame word D_80143E6C reads a multiple of 8, then decrements the record countdown word at +0xC published through the scratchpad pointer cell 0x1F800044 and, once it reads zero, reloads it with 0x10 and increments the record state byte at +0x1 so the dispatcher callWorkStepTable enters the following handler. Takes no arguments, returns nothing and reserves a 0x18-byte frame that holds only the return address.'
   - - 324
     - asm
-    - func_801F2D44
+    - tickConditionalReset
   - - 436
     - asm
     - func_801F2DB4
@@ -95,5 +95,5 @@ segments:
     - '@behavior: Asks the shared free-record selector func_8019601C for an index, masks the result to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 occupied (byte +0 = 1) and writes handler selector 0x3D into record byte +5. Takes no arguments and returns nothing; the only in-image reference is the second word of the code-pointer group at 0x801F3E5C, which holds 0x801F38F4, this address and 0x801F3A08.'
   - - 3528
     - textbin
-    - D_801F39C8
+    - workStepHandlers
 - - 4776

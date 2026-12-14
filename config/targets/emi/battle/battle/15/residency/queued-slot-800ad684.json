@@ -1,0 +1,26 @@
+{
+  "schema": "bof3.game-residency/v1",
+  "caller": {
+    "disc_id": "BIN/BATTLE/BATTLE.EMI#15",
+    "payload_sha256": "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140",
+    "load_address": 2148100096,
+    "size": 133316
+  },
+  "supplier": {
+    "disc_id": "BIN/BATTLE/BATTLE.EMI#3",
+    "payload_sha256": "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1",
+    "load_address": 2149387264,
+    "size": 118224
+  },
+  "caller_address": 2148193924,
+  "supplier_address": 2149472648,
+  "context": "battle-slot-6-after-load",
+  "method": "loader-review",
+  "loader": "exe/slus_004_22",
+  "loader_inputs": {
+    "out/binaries/exe/slus_004_22.bin": "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff",
+    "out/extracted/BIN/BATTLE/BATTLE.EMI": "74c4b1e4e5ab638c5af136e90e9f73cb103c7c11249715108332c59eee59c3cf"
+  },
+  "observation": "After a successful full load of slot 6 with bit 0x20 clear at 0x80146854, entry 15 calls entry 3 from 0x800AD684 to 0x801E5988. This context ends at the first overlapping RAM write.",
+  "review": "SLUS table 0x80182444 and the original disc directory place BATTLE.EMI at LBA 235. The loader at 0x80162500 rounds each payload to sectors. With bit 0x20 clear, 0x80162B08 stages both type-0 entries. Table 0x80183248 dispatches to 0x801625E4. Entry 3 starts at LBA 369 and entry 15 at 511. Their RAM ranges are disjoint and no intervening type-0 entry overwrites them. The original JAL and both target maps agree."
+}

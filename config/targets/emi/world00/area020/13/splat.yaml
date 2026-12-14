@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - selectWeightedWorkRecord
   - - 300
     - c
     - invokeHelper

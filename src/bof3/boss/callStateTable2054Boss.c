@@ -10,7 +10,7 @@
  * 0x801E52E8 and 0x801E5288. The next word, 0x800C2084, begins the sibling
  * table of the dispatcher at 0x800C1D00.
  */
-extern void (*D_800C2054[])(void); /* @source 0x800C2054 @kind data */
+extern void (*workStepHandlers[])(void); /* @source 0x800C2054 @kind data */
 
 /* @source 0x800C1C58
  * @behavior Overlay state dispatch: loads the scratchpad work pointer cell at
@@ -30,4 +30,4 @@ extern void (*D_800C2054[])(void); /* @source 0x800C2054 @kind data */
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStateTable2054Boss, D_800C2054);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callStateTable2054Boss, workStepHandlers);

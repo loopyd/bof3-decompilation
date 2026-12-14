@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 24
     - asm
-    - dispatchWorkByte1Render
+    - dispatchDrawStage
   - - 212
     - c
     - setupActionSlotsBands
@@ -41,7 +41,7 @@ segments:
     - stateCounterRaiseAdvance
   - - 652
     - c
-    - incrementWorkByte
+    - incrementWorkStep
   - - 704
     - c
     - stateCountdownStepAdvance
@@ -52,7 +52,7 @@ segments:
     - forwardBattleIdleFlag
   - - 876
     - asm
-    - dispatchWorkByte1Band
+    - dispatchTextureBand
   - - 1012
     - c
     - decrementCopyTripletReset
@@ -85,6 +85,6 @@ segments:
     - '@source: src/bof3/bmagic/renderThirtyFanTriangles.c'
     - '@behavior: Draws thirty-two translucent Gouraud fan triangles at radius 128 with work byte 9 scaled by four and six as tint, linked at slot 5 between draw-mode packets.'
   - - 4308
-    - asm
-    - func_801EFCD4
+    - textbin
+    - workStepHandlers
 - - 4320

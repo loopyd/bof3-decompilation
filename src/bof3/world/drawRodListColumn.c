@@ -54,14 +54,14 @@ void drawRodListColumn(s16 arg0, s32 arg1) {
     if (D_801C9E8A[*slot * 20] != 11) {
       continue;
     }
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     if (FIELD_REF(s32, work, 0x0C) == rows) {
       FIELD_REF(u16, work, 0x36) = (u16)slotIndex;
     }
     if (D_80145E94[0] != 2) {
       goto unselected;
     }
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     if ((work[7] & 1) != 0) {
       goto unselected;
     }
@@ -99,7 +99,7 @@ row_drawn:
     rowOffset += 0x0D;
     rows++;
   }
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   selectedRow = FIELD_REF(s32, work, 0x0C);
   FIELD_REF(s32, work, 0x18) = rows;
   if (selectedRow >= rows) {

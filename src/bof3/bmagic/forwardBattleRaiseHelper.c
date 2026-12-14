@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * func_800A9820 consumes and that pickTargetStoreGlobal publishes. It lives
  * outside this overlay, so it keeps its address-qualified name. */
-extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
+extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
 
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind the
  * same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it keeps
@@ -18,7 +18,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * load, passes the zero-extended value to the shared helper func_800A9820,
  * raises bit 0x4 of the shared battle global halfword at 0x801462E8 (unsigned
  * halfword load, ori, halfword store) and then invokes the shared helper
- * clearQueuedSlotBytes. It takes no arguments, returns nothing and writes no other
+ * clearQueuedSlotState. It takes no arguments, returns nothing and writes no other
  * state; the 0x18-byte frame only keeps $ra across the two calls. Both shared
  * words are reached through plain global accesses, which is what the original
  * shows: the byte load is materialised before the frame is created because the
@@ -35,7 +35,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual none
  */
 void forwardBattleRaiseHelper(void) {
-  func_800A9820(D_80146384);
+  func_800A9820(battleTargetCode);
   D_801462E8 |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

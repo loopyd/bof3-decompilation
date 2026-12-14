@@ -179,19 +179,28 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
         for target, manifest in manifests.items()
     }
     from harness.macros.index import (
-        SHARED_MACRO_HEADERS,
         macro_input_rows,
         macro_inputs,
     )
 
-    paths = {
-        root / "include/base/types.h",
-        *(
-            root / relative
-            for relative in SHARED_MACRO_HEADERS
-            if (root / relative).is_file()
-        ),
+    macro_sources = {
+        target: tuple(
+            macro_inputs(
+                root,
+                target,
+                manifest,
+                source_paths=sources[target],
+                header_paths=headers[target],
+                read_source=lambda path: capture(
+                    format_relative_path(root, path)
+                ).decode("utf-8"),
+                validate_paths=False,
+            )
+        )
+        for target, manifest in manifests.items()
     }
+    paths = {root / "include/base/types.h"}
+    paths.update(row.path for rows in macro_sources.values() for row in rows)
     optional_paths = {root / "config/targets/shared/symbols.txt"}
     fallback_sources: dict[str, tuple[Path, ...]] = {}
     for target, manifest in manifests.items():
@@ -308,24 +317,6 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
                 digest_file=files.digest,
                 source_paths=sources[target],
                 header_paths=headers[target],
-                validate_paths=False,
-            )
-        )
-        for target, manifest in manifests.items()
-    }
-    macro_sources = {
-        target: tuple(
-            macro_inputs(
-                root,
-                target,
-                manifest,
-                source_paths=sources[target],
-                header_paths=headers[target],
-                shared_header_paths=tuple(
-                    root / relative
-                    for relative in SHARED_MACRO_HEADERS
-                    if root / relative in paths
-                ),
                 validate_paths=False,
             )
         )

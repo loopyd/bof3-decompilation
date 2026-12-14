@@ -41,7 +41,7 @@ segments:
     - '@behavior: Entry 1 of the first byte-1 dispatch table of this overlay (0x801F5124, indexed by the dispatcher at 0x801F2C04), between the reset handler at entry 0 (0x801F2C48) and the shared exit tail at entry 2 (0x801F2D78). Returns untouched while the shared mode cells block world stepping: the front-end phase byte at 0x80143BB0 reads 2 or 1, the halfword at 0x80143B90 reads 4 or 3, the unsigned byte at 0x8014623B reads 2, or the halfwords 0x80145AA8 and 0x80145AB8 overlap. Otherwise it reads the overlay halfword at 0x801F59E4, whose bit 15 is the flag the entry 0 handler clears, whose bits 8 to 14 are the phase count it advances and whose bits 0 to 7 are the counter; it increments the phase count, resets it to zero and increments the counter once it reaches 0x28 with bit 15 set or 0x1E with bit 15 clear, repacks bit 15, the phase count and the counter into that halfword, and increments the work record state byte at offset 0x01 when the stored counter reads 0x0F or more so the next dispatch takes entry 2. Takes no arguments and returns nothing; the body is a leaf with no frame and the work pointer cell 0x1F800044 is loaded once, only on the last path.'
   - - 376
     - asm
-    - func_801F2D78
+    - requestModeAndReset
   - - 544
     - c
     - callStateTable5130World

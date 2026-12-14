@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word; it lives outside this overlay, so it keeps its
@@ -34,5 +34,5 @@ void stateRaiseFlagCall(void) {
   u16 *flags = (u16 *)&D_801462E8;
 
   *flags |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

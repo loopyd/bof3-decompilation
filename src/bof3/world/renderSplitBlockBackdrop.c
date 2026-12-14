@@ -6,7 +6,7 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared primitive cursor of the main executable. Splat binds the address
  * through this target's generated undefined_syms_auto.txt.
@@ -63,7 +63,7 @@ void renderSplitBlockBackdrop(void) {
   s32 width;
   s32 height;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   width = ((*(s32*)(work + 0x34) >> 12) & 0x1F ^ 0x10) >> 1;
   height = (*(s32*)(work + 0x38) >> 12) & 0x1F;
 

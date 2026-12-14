@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * dispatches from the three-entry tail at 0x801F250C. The table sits inside the
  * pointer run whose own row begins at 0x801F24A4, so its base is bound by this
  * target's map. */
-extern void (*workByte2StepTable[])(void); /* @source 0x801F24F0 @kind data */
+extern void (*shadeStageHandlers[])(void); /* @source 0x801F24F0 @kind data */
 
 /* Sixteen two-byte entries at 0x801F24D0, 0x2C bytes into the same run. The
  * entry work byte 4 selects is passed to the draw routine at 0x801F0D0C: its
@@ -64,7 +64,7 @@ void callShadePairPop(
   u32 *words;
   s32 shade;
 
-  workByte2StepTable[g_battle_work[2]]();
+  shadeStageHandlers[g_battle_work[2]]();
   step_record = g_battle_work;
   if (step_record[0] != 0 && step_record[2] != 0) {
     renderWorkObjectMatrix();

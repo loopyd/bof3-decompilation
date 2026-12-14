@@ -3,7 +3,7 @@
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
 extern u8 D_801F5138[];
 extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind unknown */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
@@ -49,9 +49,9 @@ void decrementSemiTransFlat(
   long flag;
   s32 mode;
 
-  D_1F800044[9]--;
-  if (D_1F800044[9] == 0) {
-    D_1F800044[2] = 1;
+  scratchpadWorkPointer[9]--;
+  if (scratchpadWorkPointer[9] == 0) {
+    scratchpadWorkPointer[2] = 1;
   }
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     mode = 0x2A5;
@@ -59,22 +59,22 @@ void decrementSemiTransFlat(
     mode = 0xB5;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, mode, 0);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                FIELD_REF(s32, D_1F800044, 0x38), 1, 0xC);
+  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xC);
   renderCellTexturedQuad(
-      D_1F800044[0xB] +
-          (func_8015B5D4((u32)&D_80144ED0, D_801F5138[D_1F800044[0xB]]) << 2) +
+      scratchpadWorkPointer[0xB] +
+          (func_8015B5D4((u32)&D_80144ED0, D_801F5138[scratchpadWorkPointer[0xB]]) << 2) +
           1,
       0x40);
 
   prim = (POLY_F4*)g_PrimCursor;
   func_8017A9A4(prim);
   SetSemiTrans(prim, 1);
-  prim->r0 = prim->g0 = prim->b0 = D_1F800044[9] * 30;
+  prim->r0 = prim->g0 = prim->b0 = scratchpadWorkPointer[9] * 30;
   RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2, D_1F800014 + 3,
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                 (long*)&prim->x3, &depth, &flag);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                FIELD_REF(s32, D_1F800044, 0x38), 1, 0x18);
+  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0x18);
   func_801F48E0();
 }

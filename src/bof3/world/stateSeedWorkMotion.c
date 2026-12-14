@@ -7,7 +7,7 @@
  * makes one constant-address pseudo that the compiler hoists into a
  * call-saved register across the resident position call, which costs $s0 and
  * the wider frame. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
 
 /* Resident shared position routine outside this payload. */
@@ -45,10 +45,10 @@ void stateSeedWorkMotion(
   u8* shared;
   s32 layer;
 
-  D_1F800044[0] &= 0xBF;
-  layer = func_80154F28(FIELD_REF(s32, D_1F800044, 0x34),
-                        FIELD_REF(s32, D_1F800044, 0x38));
-  work = D_1F800044;
+  scratchpadWorkPointer[0] &= 0xBF;
+  layer = func_80154F28(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                        FIELD_REF(s32, scratchpadWorkPointer, 0x38));
+  work = scratchpadWorkPointer;
   FIELD_REF(u16, work, 0x3E) = layer + 0x7D0;
   work[4] = 1;
   shared = D_80146250;

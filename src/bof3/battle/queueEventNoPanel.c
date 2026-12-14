@@ -13,7 +13,7 @@ void queueEventNoPanel(void) {
   submitSlotScriptEvent((s32)BATTLE_ACTIVE_MESSAGE_SLOT_PTR);
   D_801462E1 = 4u;
   D_801462EF = 0u;
-  D_801462E2 = 1u;
+  battleDispatchStep = 1u;
   D_801462E3 = 0u;
   D_801462E4 = 1u;
 }

@@ -18,22 +18,22 @@ void publishPanelTemplateSelect(void) {
   u8* work;
 
   if (D_80145E92 == 1) {
-    D_1F800044[2] = 0;
+    scratchpadWorkPointer[2] = 0;
     return;
   }
   if (D_8014930E >= 0x39) {
-    /* The fixed-address cursor view, not the named D_1F800044 symbol: it is the
+    /* The fixed-address cursor view, not the named scratchpadWorkPointer symbol: it is the
      * only representation that reproduces the original's constant-in-delay-slot
      * store schedule (li v0,3 ahead of the folded cursor load), because a single
      * use folds to lui/lw %lo instead of CSE-ing a shared cursor base
      * (sibling renderPanelPadGate records the same lever). */
     WORLD00_AREA030_SCRATCH_PTR[2] = 3;
   }
-  D_1F800044[0x2A] = D_80145EBA;
-  D_1F800044[0x49] = D_80145ED9;
-  D_1F800044[0x4A] = D_80145EDA;
-  D_1F800044[0x4B] = D_80145EDB;
-  work = D_1F800044;
+  scratchpadWorkPointer[0x2A] = D_80145EBA;
+  scratchpadWorkPointer[0x49] = D_80145ED9;
+  scratchpadWorkPointer[0x4A] = D_80145EDA;
+  scratchpadWorkPointer[0x4B] = D_80145EDB;
+  work = scratchpadWorkPointer;
   *(s32*)(work + 0x50) = D_80145EE0;
   *(s32*)(work + 0x54) = D_80145EE4;
   *(u16*)(work + 0x58) = D_80145EE8;

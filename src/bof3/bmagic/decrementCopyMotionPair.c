@@ -14,10 +14,10 @@ typedef struct BmagicMagic00903StepTriplet {
 
 /* The step triplet table is the tail of the code-pointer run this overlay
  * stores at 0x801EF89C, which Splat places as the single `textbin` row
- * D_801EF89C: the run's first five words are in-image code pointers
+ * workStepHandlers: the run's first five words are in-image code pointers
  * 0x801EF120, 0x801EF6B0, 0x801EF198, 0x801EF2D4 and 0x801EF340, and the
  * triplets begin at 0x801EF8B0, twenty bytes into that row. The indexed
- * address is declared here and the run stays the single D_801EF89C row in this
+ * address is declared here and the run stays the single workStepHandlers row in this
  * target's map, as the exact sibling
  * callHandlerDrawSet
  * declares the run's 0x801EF8A4 word; this span's original bytes keep the

@@ -11,7 +11,7 @@ extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind bss */
  * the loaded pointer for both position words, so the named cell symbol - not
  * the scratchpad accessor, which folds to the same pair - is the binding, and
  * one pointer local serves the pair. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte row
  * at 0x80143FC8, or 0xFF when the table is full. */
@@ -68,7 +68,7 @@ void stateSeedFrontPosition(
     record = &D_80143FC8[(u32)index * 0x74u];
     record[0] = 1;
     record[5] = 0x2D;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     *(u32*)(record + 0x34) = *(u32*)(work + 0x34);
     *(u32*)(record + 0x38) = *(u32*)(work + 0x38);
   }

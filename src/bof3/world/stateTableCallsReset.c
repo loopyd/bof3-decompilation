@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
 extern u8 tableStepRamp[]; /* @source 0x801F3E90 @kind data */
 extern u8 D_801F3EBC[]; /* @source 0x801F3EBC @kind data */
@@ -35,25 +35,25 @@ void stateTableCallsReset(void) {
   u32 step;
   u32 index;
 
-  step = D_1F800044[9];
+  step = scratchpadWorkPointer[9];
   if (step != 0) {
     func_801F2F38(1, tableStepRamp[step] << 4);
-    D_1F800044[9]++;
+    scratchpadWorkPointer[9]++;
   }
-  if (D_1F800044[9] == 23) {
+  if (scratchpadWorkPointer[9] == 23) {
     func_8015B580(&D_80144F28, 0x50);
     func_8015507C(0x13, 0x25);
-    D_1F800044[9] = 0;
+    scratchpadWorkPointer[9] = 0;
   }
   if (func_8015B5D4((u32)&D_80144F28, 0x4F) != 0) {
-    index = D_1F800044[10];
+    index = scratchpadWorkPointer[10];
     if (index < 25) {
       renderTexturedQuadPrim(D_801F3EBC[index] << 2, D_801F3ED8[index >> 1]);
     }
-    renderSampledTileRing(D_1F800044[10]);
+    renderSampledTileRing(scratchpadWorkPointer[10]);
   }
-  D_1F800044[10]++;
-  if (D_1F800044[10] >= 49) {
+  scratchpadWorkPointer[10]++;
+  if (scratchpadWorkPointer[10] >= 49) {
     func_80196070();
   }
 }

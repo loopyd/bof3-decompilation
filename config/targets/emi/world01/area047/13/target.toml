@@ -15,6 +15,7 @@ sources = [
     "src/bof3/world/claimFrontendRecord3d.c",
 ]
 support_sources = [
+    "src/bof3/support/world01_area047_13_symbols.c",
     "src/bof3/support/area047_13_psyq.c",
     "src/bof3/world/renderPositionGouraudDisc.c",
     "src/bof3/world/area04713DispatchTables.c",

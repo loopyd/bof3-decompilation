@@ -21,13 +21,13 @@ sources = [
     "src/bof3/world/emitMarkerQuad.c",
     "src/bof3/world/stateArmStage1.c",
     "src/bof3/world/stateArmStage2.c",
-    "src/bof3/world/stateProgress5Or6.c",
-    "src/bof3/world/stateProgress91Or90.c",
-    "src/bof3/world/stateProgress92Or93.c",
+    "src/bof3/world/selectLowProgress.c",
+    "src/bof3/world/selectDescendingProgress.c",
+    "src/bof3/world/selectHighProgress.c",
     "src/bof3/world/claimRecordSlot.c",
     "src/bof3/world/queueMarkerBlock.c",
-    "src/bof3/world/stateStartupSequenceFirst.c",
-    "src/bof3/world/stateStartupSequenceSecond.c",
+    "src/bof3/world/runFlag1Startup.c",
+    "src/bof3/world/runFlag0Startup.c",
 ]
 support_sources = [
     "src/bof3/support/world00_area027_13_symbols.c",

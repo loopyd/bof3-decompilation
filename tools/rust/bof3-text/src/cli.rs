@@ -1808,7 +1808,7 @@ fn run_windows(
     let (mut windows, inspected) = parsed_windows(&repo, root, &archives)?;
     let payload_path = anchored(payload_path);
     let payloads = crate::filters::load_payloads(&payload_path, false)?;
-    let rows = identified_payloads(root, &payloads)?;
+    let rows = identified_payloads(root, &archives, &payloads)?;
     if rows.is_empty() {
         return Err(Error::Invalid(
             "no identified payloads; refusing a registry without them".to_string(),
@@ -1956,12 +1956,43 @@ fn run_windows(
 /// turns them into `known_payload` windows, so the two cannot disagree about what is identified.
 fn identified_payloads(
     root: &Path,
+    archives: &[PathBuf],
     payloads: &crate::filters::KnownPayload,
 ) -> Result<Vec<serde_json::Value>> {
-    let base = root;
+    // Each worker can launch a texture classifier. Join contiguous chunks in
+    // archive order so the rows and the first reported error stay deterministic.
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
+    if workers == 1 || archives.len() < 2 {
+        return identify_archives(root, archives, payloads);
+    }
+    std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        for chunk in archives.chunks(archives.len().div_ceil(workers)) {
+            handles.push(
+                std::thread::Builder::new()
+                    .spawn_scoped(scope, move || identify_archives(root, chunk, payloads))?,
+            );
+        }
+        let mut rows = Vec::new();
+        for handle in handles {
+            rows.extend(
+                handle
+                    .join()
+                    .map_err(|_| Error::Invalid("payload worker failed".into()))??,
+            );
+        }
+        Ok(rows)
+    })
+}
+
+fn identify_archives(
+    base: &Path,
+    archives: &[PathBuf],
+    payloads: &crate::filters::KnownPayload,
+) -> Result<Vec<serde_json::Value>> {
     let mut results = Vec::new();
-    for path in archives_under(root)? {
-        let data = read(&path, "archive")?;
+    for path in archives {
+        let data = read(path, "archive")?;
         let archive = path
             .strip_prefix(base)
             .map_err(|_| Error::Invalid(format!("{}: outside {}", path.display(), base.display())))?
@@ -2006,7 +2037,7 @@ fn run_payloads(cli: &Cli, root: &Path) -> Result<()> {
     // including the pairing rule and its named records, and `--no-payloads` therefore reports nothing
     // rather than discovering payloads of its own.
     let payloads = known_payloads(&cli.payloads, cli.no_payloads)?;
-    let results = identified_payloads(root, &payloads)?;
+    let results = identified_payloads(root, &archives_under(root)?, &payloads)?;
     info!(
         "{} identified payload(s) over the corpus in {}",
         results.len(),

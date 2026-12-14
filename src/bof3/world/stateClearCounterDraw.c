@@ -1,9 +1,6 @@
 #include "bof3/bof3.h"
 
-/* Draw routine of this overlay, a lifted `c` span of this target at 0x801F4640.
- * Its argument is stored once and tested with `beqz`, so a non-zero value
- * enables the second rendering pass; this handler and the sibling entry at
- * 0x801F45E4 pass zero. */
+/* Both passes use the variant to select fixed or distance-based depths. */
 void renderPassTexturedDepth(
     s32 variant);
 
@@ -17,8 +14,8 @@ void renderPassTexturedDepth(
  *           quad's horizontal origin, and the value the sibling entries
  *           advance and decrement - and then stores the state byte advanced by
  *           one, so the next dispatch takes entry 1 at 0x801F4574. The draw
- *           routine then runs with argument 0, the variant flag whose zero
- *           keeps its second rendering pass off. Takes no arguments and
+ *           routine then runs with argument 0, selecting fixed depths
+ *           for both passes. Takes no arguments and
  *           returns nothing; the 0x18-byte frame only keeps $ra at 0x10.
  *
  * Name evidence: the payload word at 0x801F58BC names this span as the first

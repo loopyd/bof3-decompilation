@@ -21,6 +21,7 @@ sources = [
     "src/bof3/boss/stateHelperReturnsNonzero.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss034_16_symbols.c",
     "src/bof3/boss/invokeSharedHelper6.c",
     "src/bof3/boss/noopHandler75.c",
     "src/bof3/boss/noopStub19.c",

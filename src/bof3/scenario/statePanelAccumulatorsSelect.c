@@ -33,7 +33,7 @@ extern u8 D_80149333;
  * at file offset 0x504 are the payload's second code word and no in-image jal
  * or pointer word names them, so the overlay loader enters the function from
  * outside this payload; the only in-image reference to 0x801F7104 is the
- * second word of the overlay handler run D_801FAEC0, whose dispatcher indexes
+ * second word of the overlay handler run panelStepHandlers, whose dispatcher indexes
  * the run from its base.
  * @status exact
  * @match 100.00

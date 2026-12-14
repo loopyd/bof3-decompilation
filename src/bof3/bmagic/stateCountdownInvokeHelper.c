@@ -21,7 +21,7 @@ extern void func_8015D71C(u16 arg0); /* @source 0x8015D71C */
 /* @source 0x801F01D0
  * @behavior Entry 4 (index 3, verified against the payload word at 0x801F08D0)
  *           of this overlay's six-word work-byte-2 handler pointer run based at
- *           0x801F08C4, whose in-image consumer func_801F0024 loads that run's
+ *           0x801F08C4, whose in-image consumer dispatchBetweenModeCalls loads that run's
  *           base, scales the incoming index by four and calls the selected word
  *           through jalr, so this function has no jal caller and takes no
  *           arguments. It decrements the scratchpad work object's unsigned byte

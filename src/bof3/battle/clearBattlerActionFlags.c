@@ -22,7 +22,7 @@ void clearBattlerActionFlags(u8 arg0) {
   }
 
   index = 0u;
-  while (index < *(&BATTLE_GLOBAL_BYTE_6323)) {
+  while (index < *(&rankingCount)) {
     if (arg0 == (&D_8014630C)[index]) {
       (&D_8014630C)[index] = 0xffu;
     }

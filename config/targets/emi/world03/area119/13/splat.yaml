@@ -42,7 +42,7 @@ segments:
   - - 224
     - c
     - countdownScratchStateMode3
-    - '@source: src/bof3/world/area11913_countdown.c'
+    - '@source: src/bof3/world/countdownScratchMode.c'
   - - 280
     - c
     - retreatScratchClearCountdown
@@ -56,7 +56,7 @@ segments:
   - - 452
     - c
     - countdownScratchStateMode6
-    - '@source: src/bof3/world/area11913_countdown.c'
+    - '@source: src/bof3/world/countdownScratchMode.c'
   - - 508
     - c
     - stateRetreatWorkStep
@@ -95,7 +95,7 @@ segments:
     - '@behavior: Increments work halfword 0x30 by 0x20; when nonnegative calls the camera-window handler, returns on state 2, otherwise sets state 1 and conditionally queues cue 0x201, then draws.'
   - - 1688
     - asm
-    - func_801F3298
+    - setFlaggedWorkValue
   - - 1828
     - asm
     - renderDistanceSizedQuad
@@ -110,7 +110,7 @@ segments:
     - '@behavior: Overlay step handler and first entry of the two-entry handler table at 0x801F4604: when the shared overlay state byte at 0x8014933B is nonzero it increments the work record state byte at offset 0x02, advancing the byte-2 dispatch to 0x801F3608.'
   - - 2568
     - asm
-    - func_801F3608
+    - advanceRampCounter
   - - 2716
     - asm
     - func_801F369C
@@ -154,7 +154,7 @@ segments:
     - renderRingQuadFan
   - - 5432
     - asm
-    - func_801F4138
+    - seedSlot0Kind1Record
   - - 5560
     - c
     - advanceCounter2By2
@@ -166,22 +166,22 @@ segments:
     - stateClearCounter
   - - 5668
     - asm
-    - func_801F4224
+    - seedSlot0Kind4Record
   - - 5796
     - asm
-    - func_801F42A4
+    - seedSlot0Kind1Alternate
   - - 5924
     - asm
-    - func_801F4324
+    - seedSlot1Kind1Record
   - - 6052
     - asm
-    - func_801F43A4
+    - seedSlot2Kind1Record
   - - 6180
     - asm
-    - func_801F4424
+    - seedSlot2Kind3Record
   - - 6308
     - asm
-    - func_801F44A4
+    - seedSlot2Kind4Record
   - - 6436
     - c
     - callSharedValuePair

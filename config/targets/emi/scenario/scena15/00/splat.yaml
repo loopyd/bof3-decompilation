@@ -35,16 +35,16 @@ segments:
     - '@behavior: Dispatches the SCENA15 per-frame handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044, takes its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local 27-entry handler table at 0x801FE57C (entries 0..4 = 0x801F6F7C, 0x801F6FCC, 0x801F7078, 0x801F7100, 0x801F717C; entry 26 = 0x801F9000). It reads no other state and writes none; the 0x18-byte frame only keeps $ra across the indirect call.'
   - - 892
     - asm
-    - func_801F6F7C
+    - seedAxisPairAdvance
   - - 972
     - asm
     - func_801F6FCC
   - - 1144
     - asm
-    - func_801F7078
+    - startChannelOnProgress
   - - 1280
     - asm
-    - func_801F7100
+    - decreaseChannelUntilClear
   - - 1404
     - c
     - stateNoEntryCleared
@@ -55,7 +55,7 @@ segments:
     - func_801F71B0
   - - 2348
     - asm
-    - func_801F752C
+    - submitBinaryShadeTile
   - - 2476
     - c
     - stateClearWorkTable128
@@ -77,7 +77,7 @@ segments:
     - func_801F783C
   - - 3328
     - c
-    - renderSetupScreenQuad
+    - renderScreenTint
   - - 3360
     - asm
     - func_801F7920
@@ -86,7 +86,7 @@ segments:
     - noopHandler
   - - 3524
     - asm
-    - func_801F79C4
+    - renderScreenTintTile
   - - 3752
     - c
     - dispatchWorkStateHandler3
@@ -103,7 +103,7 @@ segments:
     - func_801F7E2C
   - - 4956
     - asm
-    - func_801F7F5C
+    - decayCounterPair
   - - 5116
     - asm
     - func_801F7FFC
@@ -126,16 +126,16 @@ segments:
     - func_801F8548
   - - 6640
     - c
-    - callTwoHelpers2
+    - tintScreenAndParty
   - - 6680
     - asm
     - func_801F8618
   - - 6916
     - asm
-    - func_801F8704
+    - applyInvertedPartyTint
   - - 7092
     - asm
-    - func_801F87B4
+    - dispatchRecordTint
   - - 7160
     - asm
     - stateMarkRecordsAdvance2
@@ -144,16 +144,16 @@ segments:
     - func_801F8874
   - - 7472
     - c
-    - callTwoHelpers3
+    - tintScreenMarkRecords
   - - 7512
     - asm
-    - func_801F8958
+    - markSelectedWorkRecords
   - - 7772
     - asm
-    - func_801F8A5C
+    - dispatchAxisMotion
   - - 7840
     - asm
-    - func_801F8AA0
+    - seedAxisMotionCue
   - - 8132
     - asm
     - func_801F8BC4
@@ -165,7 +165,7 @@ segments:
     - func_801F8D30
   - - 8872
     - asm
-    - func_801F8EA8
+    - advanceVectorCue
   - - 9036
     - asm
     - func_801F8F4C
@@ -203,7 +203,7 @@ segments:
     - func_801FA6BC
   - - 15444
     - asm
-    - func_801FA854
+    - claimSignedVectorRecord
   - - 15768
     - c
     - callProgressHandler5
@@ -238,13 +238,13 @@ segments:
     - func_801FCBAC
   - - 28548
     - asm
-    - func_801FDB84
+    - cycleRandomCountdown
   - - 28688
     - asm
-    - func_801FDC10
+    - addShiftedFrameDelta
   - - 28780
     - asm
-    - func_801FDC6C
+    - seedRaisedDistanceRecord
   - - 29056
     - c
     - callRecordCallback5
@@ -252,25 +252,25 @@ segments:
     - '@behavior: Dispatches the SCENA15 per-record callback selected by the record unsigned byte field at offset 0x7A through the overlay-local callback-pointer table at 0x801FE6EC (twelve entries: 0x801FDDC0 five times, then 0x801FDE2C, 0x801FDE64, 0x801FDEB4, 0x801FDF04, 0x801FDF4C, 0x801FDF9C and 0x801FDFEC), passing the record pointer unchanged and the word held in the shared cell D_8014686C as the second argument.'
   - - 29120
     - asm
-    - func_801FDDC0
+    - submitIndexedRequest
   - - 29228
     - asm
-    - func_801FDE2C
+    - requestPrimaryWithSubstate
   - - 29284
     - asm
-    - func_801FDE64
+    - advanceFlag13Counter
   - - 29364
     - asm
-    - func_801FDEB4
+    - advanceFlag14Counter
   - - 29444
     - asm
-    - func_801FDF04
+    - advanceFlag12Counter
   - - 29516
     - asm
-    - func_801FDF4C
+    - advanceFlag16Counter
   - - 29596
     - asm
-    - func_801FDF9C
+    - advanceFlag15Counter
   - - 29676
     - c
     - callStartupIncrementRecord
@@ -292,7 +292,7 @@ segments:
     - '@behavior: Thin overlay wrapper calling the helper at 0x801C187C with the constant argument 4, then the same helper with the constant argument 2, and finally the helper at 0x801C1630 with no arguments; it takes no arguments, returns nothing and touches no state of its own. The 0x18-byte frame only keeps $ra across the three calls.'
   - - 30924
     - asm
-    - func_801FE4CC
+    - initializeMixedTrio
   - - 31008
     - asm
     - stateArmEffect784Tail
@@ -301,14 +301,14 @@ segments:
     - noopHandler3
   - - 31100
     - textbin
-    - func_801FE57C
+    - workStepHandlers
   - - 31196
     - textbin
     - T_801FE5DC
   - - 31484
     - textbin
-    - T_801FE6FC
+    - recordCallbackTail
   - - 31516
-    - asm
-    - func_801FE71C
+    - textbin
+    - recordActionSelectors
 - - 31576

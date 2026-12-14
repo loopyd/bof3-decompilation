@@ -13,7 +13,7 @@
 void renderPanelInputMask(void) {
     renderInsetPanel(0x44, 0x4E);
     if (D_80145AA8 & (D_80145AC2 | D_80145AC4)) {
-        u8 *work = D_1F800044;
+        u8 *work = scratchpadWorkPointer;
         work[3]++;
     }
     appendDimTile();

@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable, Mapping
+from contextlib import nullcontext
 import hashlib
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
 
 from harness.build.arguments import parse_arguments
 from harness.common.inputs import InputBatch, relative
 from harness.common.observation import PathWatch
+from harness.common.paths import format_relative_path
 from harness.domain.includes import parse_literal_includes
 
 _FILE_LIMIT = 64 * 1024 * 1024
@@ -59,6 +63,21 @@ class SourceImage:
         }
 
 
+@lru_cache(maxsize=4096)
+def _search_paths(root: Path, parent: Path | None, filename: str):
+    """Cache candidate names only. Each snapshot still reads its own search results."""
+    if Path(filename).is_absolute():
+        return ()
+    roots = (root / "src", root / "include", root / "toolchains/psyq/4.7/include")
+    searches = []
+    for directory in roots if parent is None else (parent, *roots):
+        candidate = directory / filename
+        local = directory / "header.gcc"
+        nested = candidate.parent / "header.gcc"
+        searches.append((candidate, (local,) if nested == local else (local, nested)))
+    return tuple(searches)
+
+
 class IncludeSnapshot:
     """Keep one bounded search generation and reject later input/lookup mutations."""
 
@@ -69,33 +88,51 @@ class IncludeSnapshot:
         *,
         image: SourceImage | None = None,
         forced: tuple[Path, ...] = (),
+        overrides: Mapping[Path, bytes | None] | None = None,
+        watch: PathWatch | None = None,
+        sample: Callable[[Path], tuple[dict | None, bytes | None]] | None = None,
     ) -> None:
         self.root = root
-        self._watch: PathWatch | None = None
+        # Replay reads still pin their physical checkout entries, even absence.
+        self._overrides = overrides if overrides is not None else {}
+        self._watch = watch
+        self._owns_watch = watch is None
+        if sample is not None and self._owns_watch:
+            raise ValueError("shared include samples require an owner watch")
         self._states: dict[Path, dict | None] = {}
         self._content: dict[Path, bytes] = {}
         self._includes: dict[Path, set[Path]] = {}
         self._total = 0
         self._failed = False
         self._active = False
-        name = relative(source.relative_to(root).as_posix())
+        name = relative(format_relative_path(root, source))
         if image is not None and (
             not isinstance(image, SourceImage) or image.source != name
         ):
             raise ValueError("include source image differs from its nominal path")
         if len(forced) > _INPUT_LIMIT:
             raise ValueError("forced include seeds exceed the input bound")
-        roots = (root / "src", root / "include", root / "toolchains/psyq/4.7/include")
-        with InputBatch(root) as batch:
+        with InputBatch(root) if sample is None else nullcontext() as batch:
+
+            def read(path):
+                if sample is not None:
+                    return sample(path)
+                return batch.read(
+                    path, max_bytes=_FILE_LIMIT, include_metadata=True, single_link=True
+                )
+
             physical = image is None or image.kind == "current"
             if physical:
-                content = self._read(batch, source)
+                content = self._read(read, source)
                 if content is None:
                     raise ValueError(f"missing include source: {source}")
                 if image is not None and image.content != content:
                     raise ValueError("current source image differs from captured bytes")
                 image = SourceImage(
-                    name, content, "current", self._states[source]["sha256"]
+                    name,
+                    content,
+                    "retained" if source in self._overrides else "current",
+                    hashlib.sha256(content).hexdigest(),
                 )
             else:
                 self._total += len(image.content)
@@ -105,7 +142,7 @@ class IncludeSnapshot:
             pending = [(source, image.content)]
             scheduled = {source} if physical else set()
             for path in forced:
-                content = self._read(batch, path)
+                content = self._read(read, path)
                 if content is None:
                     raise ValueError(f"missing forced include source: {path}")
                 if path not in scheduled:
@@ -118,23 +155,20 @@ class IncludeSnapshot:
                     text = content.decode("utf-8")
                 except UnicodeError as error:
                     raise ValueError(f"include source is not UTF-8: {path}") from error
+                parent = path.parent
                 for filename, quoted in parse_literal_includes(text, source=str(path)):
-                    if Path(filename).is_absolute():
+                    search = _search_paths(root, parent if quoted else None, filename)
+                    if not search:
                         raise ValueError(
                             f"external include filename: {path}: {filename}"
                         )
-                    search = ((path.parent,) if quoted else ()) + roots
-                    for directory in search:
-                        candidate = directory / filename
-                        for mapping in (
-                            directory / "header.gcc",
-                            candidate.parent / "header.gcc",
-                        ):
-                            if self._read(batch, mapping) is not None:
+                    for candidate, mappings in search:
+                        for mapping in mappings:
+                            if self._read(read, mapping) is not None:
                                 raise ValueError(
                                     f"unsupported compiler header mapping: {mapping}"
                                 )
-                        content = self._read(batch, candidate)
+                        content = self._read(read, candidate)
                         if content is not None:
                             self._includes[path].add(candidate)
                             if candidate not in scheduled:
@@ -146,25 +180,29 @@ class IncludeSnapshot:
                             f"unresolved literal include: {path}: {filename}"
                         )
         try:
-            if self._states:
+            if self._states and self._owns_watch:
                 self._watch = PathWatch(
                     set(self._states),
-                    directories={path.parent for path in self._content},
+                    directories={
+                        path.parent for path, state in self._states.items() if state
+                    },
                 )
             self._active = True
-            self.validate()
+            if self._owns_watch:
+                self.validate()
         except BaseException:
             self.close()
             raise
 
-    def _read(self, batch: InputBatch, path: Path) -> bytes | None:
+    def _read(self, read, path: Path) -> bytes | None:
         if path not in self._states:
             if len(self._states) >= _INPUT_LIMIT:
                 raise ValueError("include search exceeds its input bound")
-            state, content = batch.read(
-                path, max_bytes=_FILE_LIMIT, include_metadata=True, single_link=True
-            )
+            if not self._owns_watch:
+                self._watch.add_paths({path})
+            state, content = read(path)
             self._states[path] = state
+            content = self._overrides.get(path, content)
             if content is not None:
                 self._total += len(content)
                 if self._total > _TOTAL_LIMIT:
@@ -195,10 +233,19 @@ class IncludeSnapshot:
                 pending.extend(self._includes[path] - seen)
         return False
 
+    def describe_digests(self) -> dict[str, str | None]:
+        """Return content pins, including absent search candidates, without copying metadata."""
+        return {
+            format_relative_path(self.root, path): None
+            if state is None
+            else state["sha256"]
+            for path, state in self._states.items()
+        }
+
     def describe_inputs(self) -> dict:
         """Describe captured present files and negative search candidates."""
         return {
-            path.relative_to(self.root).as_posix(): copy.deepcopy(state)
+            format_relative_path(self.root, path): copy.deepcopy(state)
             for path, state in sorted(self._states.items())
         }
 
@@ -236,7 +283,7 @@ class IncludeSnapshot:
         """Release the watch without allowing this snapshot to be revived."""
         self._active = False
         watch, self._watch = self._watch, None
-        if watch is not None:
+        if watch is not None and self._owns_watch:
             watch.close()
 
 

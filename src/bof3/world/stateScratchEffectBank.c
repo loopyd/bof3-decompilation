@@ -3,7 +3,7 @@
 /* Published scratch work object. The original materialises this cell with its
  * own lui 0x1F80 plus a load at displacement 0x44 once for the byte seed and
  * again before the state byte is advanced. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared effect-bank byte at 0x8014832E, bound by the shared map. */
 extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
@@ -46,9 +46,9 @@ void stateScratchEffectBank(
   u8* work;
   u8* next;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   work[9] = 0x20;
-  next = D_1F800044;
+  next = scratchpadWorkPointer;
   *(u32*)(work + 0xc) = 0;
   next[1]++;
   D_8014832E = 0;

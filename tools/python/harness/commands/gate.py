@@ -12,13 +12,17 @@ import sys
 import time
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, resolve_function_selector, run_main
+from harness.common.cli import (
+    add_example_argument,
+    resolve_function_selectors,
+    run_main,
+)
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.io import repo_layout
 
 USAGE = "usage: bin/harness lift gate TARGET@0xADDRESS [TARGET]\n       bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]"
-EXAMPLE = "bin/harness lift gate exe/logo@0x801CE758 exe/logo"
+EXAMPLE = "bin/harness lift gate exe/logo@0xADDRESS exe/logo"
 
 _RACE_RE = re.compile(
     r"stale configured build inventory|manifest claim directory changed|"
@@ -107,7 +111,7 @@ def _evidence_line(payload: dict) -> str:
     )
 
 
-def _measure_native(root: Path, selector: str) -> tuple[int, str, str]:
+def _measure_native(selector: str, resolved) -> tuple[int, str, str]:
     """One in-process native measurement yielding both the diff and byte match.
 
     Returns ``(returncode, output_text, byte_status)`` where ``byte_status`` is
@@ -117,7 +121,6 @@ def _measure_native(root: Path, selector: str) -> tuple[int, str, str]:
 
     from harness.commands.lift import _run_match
 
-    resolved = resolve_function_selector(selector)
     function, manifest, source = resolved
     if source is None:
         return (
@@ -284,7 +287,7 @@ def _run(args: argparse.Namespace) -> int:
 
     # Resolve the complete membership before any target metadata write. Registry
     # refs and canonical selectors must name the same target as the metadata gates.
-    resolved = [resolve_function_selector(selector) for selector in selectors]
+    resolved = resolve_function_selectors(selectors)
     if target is None:
         target = resolved[0][0].target.value
     else:
@@ -324,9 +327,12 @@ def _run(args: argparse.Namespace) -> int:
         rc = 1
 
     # ---- one native measurement per selector --------------------------------
-    for selector in selectors:
+    current = resolve_function_selectors(selectors)
+    if current != resolved:
+        raise ValueError("selector membership changed during target metadata checks")
+    for selector, member in zip(selectors, current, strict=True):
         print(f"== asm-diff {selector} ==")
-        native_rc, output, byte_status = _measure_native(root, selector)
+        native_rc, output, byte_status = _measure_native(selector, member)
         print(output.rstrip())
         print(f"== byte-match {selector} ==\n{byte_status} (single measurement)")
         if native_rc:

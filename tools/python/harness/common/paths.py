@@ -14,19 +14,23 @@ from harness.common.directory import validate_repo_path, open_parent_fd
 @lru_cache(maxsize=32768)
 def is_path_within(path: Path, parent: Path) -> bool:
     """Cache lexical containment for immutable paths."""
+    if isinstance(path, PurePosixPath) and isinstance(parent, PurePosixPath):
+        prefix = parent.parts
+        return path.parts[: len(prefix)] == prefix if prefix else not path.anchor
     return path.is_relative_to(parent)
 
 
+@lru_cache(maxsize=32768)
 def format_relative_path(root: Path, path: Path) -> str:
     """Format a lexical descendant without resolving filesystem paths."""
     if not isinstance(path, PurePosixPath):
         return path.relative_to(root).as_posix()
-    parent = path.with_segments(root)
+    parent = root if isinstance(root, PurePosixPath) else path.with_segments(root)
     parts = path.parts
     count = len(parent.parts)
-    if path.with_segments(*parts[:count]) != parent or (not count and path.anchor):
+    if parts[:count] != parent.parts or (not count and path.anchor):
         raise ValueError(f"{str(path)!r} is not in the subpath of {str(parent)!r}")
-    return path.with_segments(*parts[count:]).as_posix()
+    return "/".join(parts[count:]) or "."
 
 
 def require_absent(root: Path, name: str) -> None:

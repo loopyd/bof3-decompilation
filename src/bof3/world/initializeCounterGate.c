@@ -14,7 +14,7 @@ void initializeCounterGate(void)
     if (D_80149332 == 0) {
         counter = &D_8014403D;
         *counter = *counter + 1;
-        D_1F800044[2] = 1;
-        D_1F800044[3] = 0;
+        scratchpadWorkPointer[2] = 1;
+        scratchpadWorkPointer[3] = 0;
     }
 }

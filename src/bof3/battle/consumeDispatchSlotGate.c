@@ -19,7 +19,7 @@ void consumeDispatchSlotGate(void) {
   u8*          mask;
   u16          half;
 
-  slot = D_801EB4DC;
+  slot = dispatchSlot;
   half = FIELD_REF(u16, slot, 8);
   if (half != 0xFFu) {
     mask = &D_80146329;
@@ -28,7 +28,7 @@ void consumeDispatchSlotGate(void) {
     FIELD_REF(u16, slot, 8) = half;
     if (half == 0u) {
       slot[0] = 0;
-      next = D_801EB4DC;
+      next = dispatchSlot;
       *mask &= (u8)~next[1];
       if (queuedSlotKindAbsent(1) != 0u) {
         D_801483C3 = 0;

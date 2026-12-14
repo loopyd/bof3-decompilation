@@ -19,6 +19,7 @@ sources = [
     "src/bof3/world/stateRescaleBlocksUnity.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area198_13_symbols.c",
     "src/bof3/support/area198_13_psyq.c",
     "src/bof3/world/area19813DispatchTables.c",
     "src/bof3/world/scalePaletteBlocks.c",

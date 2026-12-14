@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+import hashlib
+import json
 import re
 import struct
 from pathlib import Path
@@ -165,7 +168,9 @@ def _jal_target(word: int, caller_address: int) -> int | None:
     return ((caller_address + 4) & 0xF0000000) | ((word & 0x03FFFFFF) << 2)
 
 
-def resolve_shipped_entry(root: Path, identifier: str) -> dict[str, Any]:
+def resolve_shipped_entry(
+    root: Path, identifier: str, *, read_input: Callable[[str], bytes] | None = None
+) -> dict[str, Any]:
     """Read one declared extracted EMI entry without inventorying every archive."""
 
     match = TARGET_RE.fullmatch(identifier.replace("\\", "/"))
@@ -181,7 +186,12 @@ def resolve_shipped_entry(root: Path, identifier: str) -> dict[str, Any]:
     manifest_path = archive_dir / "emi.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"missing extracted EMI manifest: {manifest_path}")
-    entries = read_json(manifest_path).get("entries", [])
+    document = (
+        read_json(manifest_path)
+        if read_input is None
+        else json.loads(read_input(manifest_path.relative_to(root).as_posix()))
+    )
+    entries = document.get("entries", []) if isinstance(document, dict) else None
     if not isinstance(entries, list):
         raise ValueError(f"invalid EMI manifest: {manifest_path}")
     matches = [
@@ -204,7 +214,11 @@ def resolve_shipped_entry(root: Path, identifier: str) -> dict[str, Any]:
         raise FileNotFoundError(f"missing extracted EMI payload: {payload}")
     entry_type = int(raw.get("type") or 0)
     load_address = int(raw.get("ram_ptr") or 0)
-    size = payload.stat().st_size
+    if read_input is None:
+        size, digest = payload.stat().st_size, file_sha256(payload)
+    else:
+        content = read_input(payload.relative_to(root).as_posix())
+        size, digest = len(content), hashlib.sha256(content).hexdigest()
     return {
         "id": f"{archive_id}#{slot}",
         "archive_path": str(archive_dir.parent / f"{archive_dir.name}.EMI"),
@@ -212,10 +226,10 @@ def resolve_shipped_entry(root: Path, identifier: str) -> dict[str, Any]:
         "index": slot,
         "entry": raw,
         "payload_path": str(payload),
-        "sha256": file_sha256(payload),
+        "sha256": digest,
         "load_address": load_address,
         "size": size,
-        "payload_kind": _payload_kind(entry_type, load_address, size),
+        "payload_kind": _payload_kind(entry_type),
     }
 
 
@@ -237,23 +251,11 @@ def _archive_parts(archive_id: str) -> tuple[str, str]:
     return parts[0], parts[1]
 
 
-def _payload_kind(entry_type: int, load_address: int, size: int) -> str:
+def _payload_kind(entry_type: int) -> str:
     if entry_type == 3:
         return "image"
     if entry_type in AUDIO_TYPES:
         return "audio"
-    if (
-        entry_type == 0
-        and 0x80033000 <= load_address <= 0x8003AFFF
-        and size
-        in {
-            0x40,
-            0x200,
-            0x400,
-            0x1000,
-        }
-    ):
-        return "image"
     return "ram" if entry_type == 0 else "unresolved"
 
 

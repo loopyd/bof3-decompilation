@@ -119,20 +119,24 @@ def _read_string(strings: bytes, offset: int, *, symbol: bool = False) -> str:
         raise ValueError("ELF section name is not ASCII") from error
 
 
-def _read_sections(content: bytes) -> tuple[list[Section], list[str]]:
+def _read_sections(
+    content: bytes, *, elf_type=2, reviewed_rodata_size=0
+) -> tuple[list[Section], list[str]]:
     if len(content) < _HEADER.size:
         raise ValueError("truncated ELF header")
     header = _HEADER.unpack_from(content)
     identity, kind, machine, version = header[:4]
     if (
         identity[:7] != b"\x7fELF\x01\x01\x01"
-        or kind != 2
+        or kind != elf_type
         or machine != 8
         or version != 1
         or header[8] != _HEADER.size
     ):
         raise ValueError(
             "function extraction requires a linked ELF32 little-endian MIPS image"
+            if elf_type == 2
+            else "object evidence requires a relocatable ELF32 little-endian MIPS image"
         )
     section_offset, entry_size, count, names_index = (
         header[6],
@@ -160,14 +164,34 @@ def _read_sections(content: bytes) -> tuple[list[Section], list[str]]:
     sections = [Section(*values) for values in _SECTION.iter_unpack(table)]
     if any(_SECTION.unpack_from(table)):
         raise ValueError("unsupported ELF null section or extended numbering")
+    word_tables = []
     for section in sections:
         if section.alignment and section.alignment & (section.alignment - 1):
             raise ValueError("invalid ELF section alignment")
         if section.alignment and (
             (section.flags & 6 and section.address % section.alignment)
-            or (section.kind not in {0, 8} and section.offset % section.alignment)
+            or (
+                section.kind not in {0, 8}
+                and section.offset % section.alignment
+                # Legacy relocatable producers misalign MIPS metadata on disk.
+                # Still require exact bounds and alignment for code and relocations.
+                and not (elf_type == 1 and section.kind in {0x7000001E, 0x7000002A})
+            )
         ):
-            raise ValueError("ELF section violates its declared alignment")
+            # Legacy MIPS objects can store a word table at a four-byte file
+            # offset while requiring eight-byte alignment in the linked image.
+            if not (
+                elf_type == 1
+                and section.kind == 1
+                and section.flags == 2
+                and section.address == 0
+                and section.alignment == 8
+                and section.offset % 4 == 0
+                and 0 < section.size == reviewed_rodata_size
+                and section.size % 4 == 0
+            ):
+                raise ValueError("ELF section violates its declared alignment")
+            word_tables.append(section)
         if section.kind not in {0, 8}:
             _read_range(content, section.offset, section.size, "section payload")
             if section.size and any(
@@ -185,10 +209,18 @@ def _read_sections(content: bytes) -> tuple[list[Section], list[str]]:
     )
     if not names or names[0] != 0 or names[-1] != 0:
         raise ValueError("invalid ELF section-name string table")
-    return sections, [_read_string(names, section.name_offset) for section in sections]
+    section_names = [_read_string(names, section.name_offset) for section in sections]
+    if word_tables and (
+        section_names.count(".rodata") != 1
+        or word_tables != [sections[section_names.index(".rodata")]]
+    ):
+        raise ValueError("ELF section violates its declared alignment")
+    return sections, section_names
 
 
-def _read_symbols(content: bytes, sections: list[Section]) -> tuple[LinkedSymbol, ...]:
+def _read_symbols(
+    content: bytes, sections: list[Section], *, relocatable=False
+) -> tuple[LinkedSymbol, ...]:
     records = []
     for table_index, section in enumerate(sections):
         if section.kind != 2:
@@ -224,7 +256,7 @@ def _read_symbols(content: bytes, sections: list[Section]) -> tuple[LinkedSymbol
                     and index >= section.info
                     and (symbol[3] & 15 not in {0, 4} or symbol[2] != 0)
                 )
-            ):
+            ) and not relocatable:
                 raise ValueError(
                     "ELF symbol binding disagrees with the local partition"
                 )
@@ -393,7 +425,22 @@ def read_function_bytes(
     )
 
 
+def read_relocatable_image(
+    data: bytes, *, limit: int, reviewed_rodata_size: int = 0
+) -> LinkedImage:
+    """Read object relocation evidence without relaxing linked image admission."""
+    return _read_image(
+        data, limit=limit, elf_type=1, reviewed_rodata_size=reviewed_rodata_size
+    )
+
+
 def read_linked_image(data: bytes, *, limit: int) -> LinkedImage:
+    return _read_image(data, limit=limit, elf_type=2)
+
+
+def _read_image(
+    data: bytes, *, limit: int, elf_type: int, reviewed_rodata_size: int = 0
+) -> LinkedImage:
     if (
         type(data) is not bytes
         or type(limit) is not int
@@ -401,12 +448,15 @@ def read_linked_image(data: bytes, *, limit: int) -> LinkedImage:
         or len(data) > min(limit, _MAX_FILE_SIZE)
     ):
         raise ValueError("linked image requires bounded immutable bytes")
-    sections, names = _read_sections(data)
+    sections, names = _read_sections(
+        data, elf_type=elf_type, reviewed_rodata_size=reviewed_rodata_size
+    )
     if len(sections) > 4096:
         raise ValueError("linked section inventory exceeds its bound")
     if any(section.kind == 11 for section in sections):
         raise ValueError("associated linked census does not support SHT_DYNSYM")
-    symbols = _read_symbols(data, sections)
+    # Legacy relocatable producers interleave local labels and globals.
+    symbols = _read_symbols(data, sections, relocatable=elf_type == 1)
     storage = tuple(
         LinkedStorage(
             index,
@@ -473,7 +523,12 @@ def read_linked_image(data: bytes, *, limit: int) -> LinkedImage:
             if len(referenced) != 1:
                 raise ValueError("linked relocation symbol index exceeds its table")
             target = sections[row.info]
-            storage_size = 4 if info & 255 == 2 else 1
+            relocation_kind = info & 255
+            storage_size = (
+                4
+                if relocation_kind == 2 or (elf_type == 1 and relocation_kind == 4)
+                else 1
+            )
             if (
                 offset < target.address
                 or offset + storage_size > target.address + target.size

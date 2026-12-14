@@ -38,7 +38,7 @@ segments:
     - callResetSelectorInitial
   - - 424
     - asm
-    - func_801F2DA8
+    - setFlag112CheckGroup
   - - 536
     - textbin
     - D_801F2E18

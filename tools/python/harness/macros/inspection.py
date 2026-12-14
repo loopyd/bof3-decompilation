@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import closing
+from functools import cache
 from pathlib import Path
 import re
 import sqlite3
@@ -10,7 +11,7 @@ import sqlite3
 from harness.analysis.index import connect
 from harness.common.lexicon import mask_c_text
 from harness.domain.ids import normalize_target_id, parse_function_id
-from harness.domain.manifests import load_target_manifests
+from harness.domain.manifests import TargetManifest, load_target_manifests
 from .blocks import block_opportunities_payload
 from .impact import definition_impact_payload
 from .opportunities import repetition_rows
@@ -20,21 +21,30 @@ from .similarity import near_duplicates_payload
 KINDS = ("definitions", "uses", "repetitions", "byte-repeats", "all")
 
 
-def _target(root: Path, target: str) -> str:
+def _target_manifest(root: Path, target: str) -> TargetManifest:
     target = normalize_target_id(target).value
-    if target not in load_target_manifests(root):
+    manifests = load_target_manifests(root)
+    if target not in manifests:
+        raise ValueError(f"unknown target: {target}")
+    return manifests[target]
+
+
+def _target(connection: sqlite3.Connection, target: str) -> str:
+    """The full index validation has already checked exact manifest coverage."""
+    if not connection.execute(
+        "SELECT 1 FROM targets WHERE id = ?", (target,)
+    ).fetchone():
         raise ValueError(f"unknown target: {target}")
     return target
 
 
 def _definition(row: dict) -> dict:
+    body = mask_c_text(row["body"]) if row["parameters"] else ""
     return {
         "record_kind": "definition",
         **{key: value for key, value in row.items() if key != "candidate_status"},
         "parameter_mentions": {
-            name: len(
-                re.findall(r"\b" + re.escape(name) + r"\b", mask_c_text(row["body"]))
-            )
+            name: len(re.findall(r"\b" + re.escape(name) + r"\b", body))
             for name in row["parameters"] or ()
         },
     }
@@ -66,13 +76,14 @@ def list_report(
     root: Path, target: str, *, kind: str = "definitions", limit: int | None = None
 ) -> dict:
     root = root.resolve()
-    target = _target(root, target)
+    target = normalize_target_id(target).value
     if kind not in KINDS or limit is not None and limit < 1:
         raise ValueError("listing requires a supported kind and a positive limit")
     rows, findings = [], []
     try:
         with closing(connect(root)) as connection:
             connection.execute("PRAGMA query_only = ON")
+            target = _target(connection, target)
             if kind in {"definitions", "all"}:
                 rows.extend(
                     _definition(row)
@@ -119,6 +130,7 @@ def list_report(
                     if any(member["target"] == target for member in row["members"])
                 )
     except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
+        _target_manifest(root, target)
         findings.append({"status": "unavailable", "message": str(error)})
     if kind == "byte-repeats":
         rows.sort(key=_rank_byte_repeat)
@@ -146,13 +158,17 @@ def list_report(
 
 def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> dict:
     root = root.resolve()
-    target = _target(root, target)
+    target = normalize_target_id(target).value
     selected = {parse_function_id(value) for value in selectors}
     if any(value.target.value != target for value in selected):
         raise ValueError("every selector must belong to the selected target")
     findings, definitions = [], []
-    manifest = load_target_manifests(root)[target]
-    support_sources = {str(path) for path in manifest.support_sources}
+
+    @cache
+    def support_sources():
+        # Index validation checks the target. Only unbound C uses need its support list.
+        return frozenset(_target_manifest(root, target).support_sources)
+
     # Index ids spell addresses without the 0x prefix, so every identity here is
     # normalised through parse_function_id before it is compared or reported.
     consumers = {str(parse_function_id(str(value))) for value in selected}
@@ -231,9 +247,10 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
                         foreign.add(use["target_id"])
                 elif use["function_id"]:
                     consumers.add(str(parse_function_id(use["function_id"])))
-                elif use["source_path"] in support_sources or use[
-                    "source_path"
-                ].endswith((".h", ".inc")):
+                elif (
+                    use["source_path"].endswith((".h", ".inc"))
+                    or use["source_path"] in support_sources()
+                ):
                     # A declaration or include-guard use names no function by
                     # construction; it is a coverage note, not a gap.
                     findings.append(
@@ -280,6 +297,7 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
                     }
                 )
     except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
+        _target_manifest(root, target)
         findings.append(
             {"status": "unavailable", "code": "macro_inputs", "message": str(error)}
         )

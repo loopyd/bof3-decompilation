@@ -10,3 +10,4 @@ WEAK_SYMBOL_AT(checkProjectedWorkRecords, 0x801ceae0);
 WEAK_SYMBOL_AT(commitProjectedCueSlot, 0x801ce654);
 WEAK_SYMBOL_AT(pickNearerSignIndex, 0x801cec40);
 WEAK_SYMBOL_AT(selectArrivalRouteReached, 0x801ce514);
+WEAK_SYMBOL_AT(clearOrPickNearer, 0x801cf23c);

@@ -5,6 +5,6 @@
  * scratchpad pointer cell 0x1F800044.
  * @source 0x801EF818 @kind table
  */
-extern void (*workByte1HandlerTable[])(void);
+extern void (*workStepHandlers[])(void);
 
 #endif

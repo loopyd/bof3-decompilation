@@ -17,19 +17,19 @@ void initializePanelMessageRun(void) {
   u8* tail;
   u8 index;
 
-  cursor = (u8*)D_1F800044;
+  cursor = (u8*)scratchpadWorkPointer;
   cursor[0x4Bu] = D_801E1F20[cursor[6u]][cursor[0x4Au]];
 
-  next = (u8*)D_1F800044;
+  next = (u8*)scratchpadWorkPointer;
   index = next[0x4Bu];
   entry_word = D_801E1E78[index].word_04;
   next[0x49u] = 0u;
-  countdown = (u8*)D_1F800044;
+  countdown = (u8*)scratchpadWorkPointer;
   *(s16*)(next + 0x58u) = 0;
   *(u32*)(next + 0x50u) = entry_word;
   countdown[9u] = 4u;
 
-  tail = (u8*)D_1F800044;
+  tail = (u8*)scratchpadWorkPointer;
   *(s16*)(tail + 0x2Eu) = 293;
   tail[1u] = (u8)(tail[1u] + 1u);
 }

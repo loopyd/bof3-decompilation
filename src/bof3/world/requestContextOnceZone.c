@@ -22,7 +22,7 @@ void func_8015DF18(u16 arg0);
 /* Shared front selector request at 0x8019FA28: it copies the seed and the two
  * context words into the shared front-selection cells, resolves the pending
  * request and sets the front-end phase byte; declaration taken from its lifted
- * body in src/bof3/ui/func_8019FA28.c. */
+ * body in src/bof3/ui/resolveFrontSelection.c. */
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 

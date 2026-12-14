@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
 extern s8 D_801F6780[]; /* @source 0x801F6780 @kind table */
 extern u8 g_ScenarioProgress;
@@ -24,7 +24,7 @@ void stepAccumulatorsPhaseSnap(void) {
   s32 step;
 
   if (g_ScenarioProgress < 7) {
-    volatile u8* work = D_1F800044;
+    volatile u8* work = scratchpadWorkPointer;
     u8* shared;
 
     /* The original re-reads the phase byte for each of its three uses even
@@ -38,7 +38,7 @@ void stepAccumulatorsPhaseSnap(void) {
     *(s32*)(work + 0x38) -= step;
     *(u16*)(shared + 0x122) -= 2;
   } else {
-    u8* work = D_1F800044;
+    u8* work = scratchpadWorkPointer;
 
     *(u32*)(work + 0x34) &= 0xffff8000;
     *(u32*)(work + 0x38) &= 0xffff8000;

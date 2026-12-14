@@ -41,16 +41,16 @@ void sweepGridHighlightCells(void) {
   s32 ypos;
   s32 highlightYpos;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[0xA] != 0) {
     value = work[0xB];
     value++;
     queueIconStrip(0xD4, 0x8A, 0, value);
-    queuedState = D_1F800044;
+    queuedState = scratchpadWorkPointer;
     col = (u8)(queuedState[9] / 12);
   } else {
     work[9] = work[9] + 1;
-    state = D_1F800044;
+    state = scratchpadWorkPointer;
     col = (u8)(state[9] / 12);
     if (D_801E2050[state[0xB]][col] != 0xFF) {
       goto phase_ready;
@@ -58,7 +58,7 @@ void sweepGridHighlightCells(void) {
     state[0xA] = 0x32;
   }
 
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
 phase_ready:
   if (state[0xA] == 0) {
     if (D_801E2050[state[0xB]][col] == 1) {
@@ -78,7 +78,7 @@ phase_ready:
       if (value == 0xFF) {
         break;
       }
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       if (row == work[0xB]) {
         if (((u8)(work[9] % 12) < 10) && (column == col)) {
           drawEncodedTextAt(xpos >> 16, highlightYpos >> 16, value, 1,
@@ -100,15 +100,15 @@ phase_ready:
   }
 
   queueUnprojectedActiveWork();
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (work[0xA] != 0) {
     work[0xA] = work[0xA] - 1;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     if (work[0xA] == 0) {
       work[9] = 0;
-      rowWork = D_1F800044;
+      rowWork = scratchpadWorkPointer;
       rowWork[0xB] = rowWork[0xB] + 1;
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       if (work[0xB] >= 4) {
         work[0xB] = 0;
       }

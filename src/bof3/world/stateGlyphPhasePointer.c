@@ -4,7 +4,7 @@
  * map binds it, and the original re-reads the cell for the second access group
  * instead of keeping the pointer live, so the cell is named through the map
  * rather than through a fixed-address accessor. */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Row phases of the overlay glyph banner, one byte per glyph, inside this
  * overlay's own payload. The exact draw routine at 0x801F31DC reads the same
@@ -35,7 +35,7 @@ extern u8 D_801F5990; /* @source 0x801F5990 @kind data */
  * word (`lui v1` against `lui a0`), because a single variable takes one color
  * for both groups. Reading the cell into a separate local per access group
  * gives the two temporaries their own colors and closed the diff. The
- * direct-cell spelling `D_1F800044[1] += 1;` for the first group measured the
+ * direct-cell spelling `scratchpadWorkPointer[1] += 1;` for the first group measured the
  * same 17/17, so the two locals are a readable equivalent with equal bytes.
  */
 void stateGlyphPhasePointer(
@@ -44,9 +44,9 @@ void stateGlyphPhasePointer(
   u8* record;
   u8* phase;
 
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[1] += 1;
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   *(u16*)(record + 0x2E) = 5;
   phase = (u8*)&D_801F5990 + record[6];
   *(u8**)(record + 0x4C) = phase;

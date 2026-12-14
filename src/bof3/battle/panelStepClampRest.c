@@ -15,12 +15,12 @@ void panelStepClampRest(void) {
     s16 value;
 
     func_800B0F9C();
-    task = panelTaskRoot;
+    task = battlePanelRoot;
     value = task->x;
     if (value < 0x5B) {
         task->x = value + 0x20;
     }
-    clamp_task = panelTaskRoot;
+    clamp_task = battlePanelRoot;
     if ((s16)clamp_task->x >= 0x5C) {
         clamp_task->x = 0x5B;
     }

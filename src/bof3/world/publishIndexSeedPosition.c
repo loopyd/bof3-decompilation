@@ -18,7 +18,7 @@ extern u8 D_80144004[];
  * address for every access, so it keeps the symbol form.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Record published through the global pointer cell at 0x80148210; this body
  * reads and writes back the halfword at its +0x0A offset through one base.
  * @source 0x80148210 @kind unknown
@@ -80,13 +80,13 @@ u8 func_8019601C(void);
 void publishIndexSeedPosition(void) {
   u8* work;
 
-  D_1F800044[0x0B] = func_8019601C();
+  scratchpadWorkPointer[0x0B] = func_8019601C();
 
-  if (D_1F800044[0x0B] != 0xFFu) {
-    D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
-    D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 0xA7u;
+  if (scratchpadWorkPointer[0x0B] != 0xFFu) {
+    D_80143FC8[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 1u;
+    D_80143FCD[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 0xA7u;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     *(u32*)(D_80143FFC + (u32)work[0x0B] * 0x74u) = *(u32*)(work + 0x34);
     *(u32*)(D_80144000 + (u32)work[0x0B] * 0x74u) = *(u32*)(work + 0x38);
     *(u32*)(D_80144004 + (u32)work[0x0B] * 0x74u) =

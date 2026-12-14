@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import cache
 import re
 from pathlib import Path
 
@@ -40,7 +41,8 @@ from harness.domain.tags import (
     parse_declaration_source_tag,
 )
 from .debt import collect_naming_debt, load_naming_baseline, naming_debt_regressions
-from .shape import same_shape
+from harness.familiars.shape import same_shape
+from harness.familiars.siblings import source_parents
 
 
 def _sdk_symbols(root: Path, manifest) -> list[MapSymbol]:
@@ -58,100 +60,109 @@ def _sdk_symbols(root: Path, manifest) -> list[MapSymbol]:
 _ORDINAL = re.compile(r"^(?P<stem>.*?[a-z])(?P<number>\d{1,3}|[A-Z])$")
 
 
-def ordinal_findings(root: Path, target: str, manifest, manifests) -> list[str]:
-    """An ordinal is licensed only when the bodies it separates share a shape.
+def ordinal_findings(root: Path, targets, manifests, *, proposed=None) -> list[str]:
+    """Check the current maps or just the destinations of a proposed transaction."""
 
-    A name that ends in a digit token is admitted when some row carrying the same
-    stem in this target or in another target of the same source parent has an
-    identical instruction shape, i.e. differs only by an immediate such as a table
-    base. Anything else must be described, not numbered.
-    """
+    if proposed is not None and not any(
+        _ORDINAL.match(name) for name in proposed.values()
+    ):
+        return []
+
+    def spelling(owner, symbol):
+        if proposed is None:
+            return symbol.name
+        return proposed.get((owner, symbol.name), symbol.name)
+
+    @cache
+    def layout_for(owner):
+        manifest = manifests[owner]
+        try:
+            return parse_splat_layout(root / manifest.splat, manifest.load_address)
+        except (OSError, ValueError):
+            return None
+
+    @cache
+    def symbols_for(owner):
+        return load_map(map_path(root, owner))
+
+    @cache
+    def parents(owner):
+        return source_parents(root, manifests[owner])
+
+    @cache
+    def family_for(directories):
+        return [
+            (owner, symbol)
+            for owner in manifests
+            if not parents(owner).isdisjoint(directories)
+            for symbol in symbols_for(owner)
+        ]
+
     findings: list[str] = []
-    try:
-        layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
-    except (OSError, ValueError):
-        return findings
-    binary = root / manifest.binary
-    if not binary.is_file():
-        return findings
-    rows = load_map(map_path(root, target))
-    # The licence is family-wide: a same-shape sibling in another target of the
-    # same source parent licenses the ordinal just as one in this target does.
-    parent_dirs = {path.parent for path in manifest_source_paths(root, manifest)}
-    family: list[tuple[str, MapSymbol]] = []
-    layouts: dict[str, object] = {}
-    for owner, other in manifests.items():
-        other_dirs = {path.parent for path in manifest_source_paths(root, other)}
-        if not (other_dirs & parent_dirs):
+    for target in targets:
+        manifest = manifests[target]
+        layout = layout_for(target)
+        binary = root / manifest.binary
+        if layout is None or not binary.is_file():
             continue
-        try:
-            layouts[owner] = parse_splat_layout(root / other.splat, other.load_address)
-        except (OSError, ValueError):
-            layouts[owner] = None
-        for symbol in load_map(map_path(root, owner)):
-            family.append((owner, symbol))
-    own = {
-        symbol.name: symbol.address
-        for symbol in rows
-        if _ORDINAL.match(symbol.name)
-    }
-    if not own:
-        return findings
-    sizes: dict[int, int] = {}
-    for symbol in rows:
-        boundary = layout.find_boundary_at(symbol.address)
-        if boundary is not None and boundary.virtual_end is not None:
-            sizes[symbol.address] = boundary.virtual_end - boundary.virtual_start
-    for name, address in own.items():
-        match = _ORDINAL.match(name)
-        stem = match.group("stem")
-        size = sizes.get(address)
-        if size is None:
-            continue
-        try:
-            body = extract_original_bytes(
-                binary,
-                address=address,
-                size=size,
-                load_address=manifest.load_address,
-            )
-        except (OSError, ValueError):
-            continue
-        licensed = False
-        for owner, other in family:
-            if owner == target and other.address == address:
-                continue
-            if not other.name.startswith(stem):
-                continue
-            other_manifest = manifests[owner]
-            other_layout = layouts.get(owner)
-            boundary = (
-                None
-                if other_layout is None
-                else other_layout.find_boundary_at(other.address)
-            )
+        family = family_for(parents(target))
+        own = {
+            spelling(target, symbol): symbol.address
+            for symbol in symbols_for(target)
+            if (proposed is None or (target, symbol.name) in proposed)
+            and _ORDINAL.match(spelling(target, symbol))
+        }
+        for name, address in own.items():
+            match = _ORDINAL.match(name)
+            stem = match.group("stem")
+            boundary = layout.find_boundary_at(address)
             if boundary is None or boundary.virtual_end is None:
                 continue
-            other_size = boundary.virtual_end - boundary.virtual_start
-            if other_size != size:
-                continue
+            size = boundary.virtual_end - boundary.virtual_start
             try:
-                sibling = extract_original_bytes(
-                    root / other_manifest.binary,
-                    address=other.address,
-                    size=other_size,
-                    load_address=other_manifest.load_address,
+                body = extract_original_bytes(
+                    binary,
+                    address=address,
+                    size=size,
+                    load_address=manifest.load_address,
                 )
             except (OSError, ValueError):
                 continue
-            if same_shape(body, sibling):
-                licensed = True
-                break
-        if not licensed:
-            findings.append(
-                f"ordinal without shape licence: {target} 0x{address:08X} {name} "
-                "has no sibling of the same shape"
-            )
+            licensed = False
+            for owner, other in family:
+                if owner == target and other.address == address:
+                    continue
+                if not spelling(owner, other).startswith(stem):
+                    continue
+                other_manifest = manifests[owner]
+                other_layout = layout_for(owner)
+                boundary = (
+                    None
+                    if other_layout is None
+                    else other_layout.find_boundary_at(other.address)
+                )
+                if boundary is None or boundary.virtual_end is None:
+                    continue
+                other_size = boundary.virtual_end - boundary.virtual_start
+                if other_size != size:
+                    continue
+                try:
+                    sibling = extract_original_bytes(
+                        root / other_manifest.binary,
+                        address=other.address,
+                        size=other_size,
+                        load_address=other_manifest.load_address,
+                    )
+                except (OSError, ValueError):
+                    continue
+                if same_shape(body, sibling):
+                    licensed = True
+                    break
+            if not licensed:
+                findings.append(
+                    f"ordinal without shape licence: {target} 0x{address:08X} {name} "
+                    "has no sibling of the same shape"
+                )
     return findings
 
 
@@ -185,6 +196,22 @@ def symbol_findings(
     manifests: dict[str, TargetManifest] | None = None,
 ) -> list[str]:
     manifests = load_target_manifests(root) if manifests is None else manifests
+    from harness.match.members import resident_scalar
+    from harness.match.storage import capture_data_binding
+
+    def read_input(path):
+        return (root / path).read_bytes()
+
+    @cache
+    def resident_digest(address, name):
+        from harness.match.members import resident_image
+
+        supplier, _, _ = resident_image(root, address, read_input)
+        if supplier.id.value not in manifests:
+            return None
+        storage = capture_data_binding(root, supplier, address, name, read_input)
+        return storage["original_sha256"] if storage.get("scalar_export") else None
+
     errors: list[str] = []
     for target in sorted(manifests) if selected_target is None else [selected_target]:
         manifest = manifests[target]
@@ -218,6 +245,7 @@ def symbol_findings(
             layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
             expected = expected_lift_sources(layout, source_dir)
         except (OSError, ValueError):
+            layout = None
             expected = {}
         try:
             lift_rows = collect_manifest_source_addresses(
@@ -297,7 +325,8 @@ def symbol_findings(
         # Tracking rule: every non-address-named game symbol (SDK exempt)
         # needs a definition carrying its origin address: a lift file with a
         # matching @source tag, a tagged header declaration, or a matching
-        # WEAK_SYMBOL_AT binding.
+        # WEAK_SYMBOL_AT binding. A retained string needs its own Splat
+        # boundary and a reference in the original image.
         sdk_names = {symbol.canonical_name for symbol in _sdk_symbols(root, manifest)}
         header = source_dir / "internal.h"
         header_text = header.read_text(encoding="utf-8") if header.is_file() else ""
@@ -308,6 +337,19 @@ def symbol_findings(
                 continue
             if symbol.address in lift_addresses:
                 continue
+            span = layout.find_boundary_at(symbol.address) if layout else None
+            if span and span.kind == "textbin" and span.name == name:
+                from harness.match.members import retained_string_sites
+
+                try:
+                    storage = capture_data_binding(
+                        root, manifest, symbol.address, name, read_input
+                    )
+                    if retained_string_sites(manifest, storage, name, read_input):
+                        continue
+                except (OSError, ValueError) as exc:
+                    errors.append(f"unverified retained string {name}: {exc}")
+                    continue
             declared = parse_declaration_source_tag(header_text, name)
             if declared != symbol.address:
                 sources = manifest_header_paths(root, manifest) + sorted(
@@ -327,6 +369,22 @@ def symbol_findings(
                 continue
             if parse_weak_symbol_bindings(top_text).get(name) == symbol.address:
                 continue
+            if manifest.kind == "emi" and resident_scalar(
+                manifest, symbol.address, read_input
+            ):
+                try:
+                    if digest := resident_digest(symbol.address, name):
+                        storage = capture_data_binding(
+                            root, manifest, symbol.address, name, read_input
+                        )
+                        if (
+                            storage.get("map_only")
+                            and storage["original_sha256"] == digest
+                        ):
+                            continue
+                except (OSError, ValueError) as exc:
+                    errors.append(f"unverified resident binding {name}: {exc}")
+                    continue
             errors.append(
                 f"untracked symbol: {path.relative_to(root)} has {name} = "
                 f"0x{symbol.address:08X} with no @source-tagged definition"
@@ -337,16 +395,9 @@ def symbol_findings(
             if selected_target is None
             else {selected_target: manifests[selected_target]}
         )
-        debt = collect_naming_debt(root, selected_manifests)
-        if selected_target is not None:
-            from dataclasses import replace
-
-            claimed = set(manifests[selected_target].sources)
-            debt = replace(
-                debt,
-                raw_function_files=frozenset(debt.raw_function_files & claimed),
-                invalid_semantic_files=frozenset(debt.invalid_semantic_files & claimed),
-            )
+        debt = collect_naming_debt(
+            root, selected_manifests, claimed_only=selected_target is not None
+        )
         errors.extend(naming_debt_regressions(debt, load_naming_baseline(root)))
         identities = [
             identity
@@ -405,6 +456,5 @@ def symbol_findings(
         if selected_target is None
         else {selected_target: manifests[selected_target]}
     )
-    for target, manifest in ordinal_scope.items():
-        errors.extend(ordinal_findings(root, target, manifest, manifests))
+    errors.extend(ordinal_findings(root, ordinal_scope, manifests))
     return errors

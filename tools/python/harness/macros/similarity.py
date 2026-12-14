@@ -11,6 +11,7 @@ from typing import Any
 
 from harness.domain.mips import normalized_instruction_stream
 from harness.domain.psx import payload_for
+from harness.familiars.indexed import indexed_calls
 
 _GENERATED = re.compile(
     r"(?:generated\s+by|auto[- ]?generated|do\s+not\s+edit|@generated)", re.IGNORECASE
@@ -28,20 +29,16 @@ def _calls(
         "SELECT address FROM functions WHERE id = ?", (function_id,)
     ).fetchone()
     base = function[0]
-    resolved = [
-        (callsite - base, "resolved", int(callee.rsplit("@", 1)[1], 16))
-        for callee, callsite in connection.execute(
-            "SELECT callee, callsite FROM calls WHERE caller = ?", (function_id,)
+    return tuple(
+        sorted(
+            (
+                edge.callsite - base,
+                "resolved" if edge.callee else edge.provenance,
+                edge.destination_address,
+            )
+            for edge in indexed_calls(connection, function_id, incoming=False)
         )
-    ]
-    unresolved = [
-        (callsite - base, kind, target_address)
-        for target_address, callsite, kind in connection.execute(
-            "SELECT target_address, callsite, kind FROM unresolved_calls WHERE caller = ?",
-            (function_id,),
-        )
-    ]
-    return tuple(sorted(resolved + unresolved))
+    )
 
 
 def _data_shape(

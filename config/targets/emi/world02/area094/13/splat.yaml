@@ -124,8 +124,8 @@ segments:
     - textbin
     - T_801F4DE4
   - - 8868
-    - asm
-    - func_801F4EA4
+    - textbin
+    - recordPointerTail
   - - 9732
     - textbin
     - T_801F5204

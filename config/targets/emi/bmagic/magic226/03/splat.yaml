@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 16
     - asm
-    - func_801EEC10
+    - dispatchWorkState
   - - 280
     - asm
     - func_801EED18
@@ -46,7 +46,7 @@ segments:
     - '@source: src/bof3/bmagic/magic22603DispatchTables.c'
   - - 1096
     - asm
-    - func_801EF048
+    - dispatchSubstepSwapBase
   - - 1292
     - asm
     - func_801EF10C
@@ -98,7 +98,7 @@ segments:
     - func_801F01B8
   - - 6356
     - asm
-    - func_801F04D4
+    - dispatchWorkSubstep
   - - 6492
     - c
     - decrementCopyFieldsRearm
@@ -106,7 +106,7 @@ segments:
     # @behavior Counts down work byte 9, copies record fields and rearms the work step.
   - - 6684
     - asm
-    - func_801F061C
+    - copyPositionSubtractDelta
   - - 6796
     - asm
     - func_801F068C
@@ -120,12 +120,12 @@ segments:
     - '@behavior: Draw thirty-two translucent Gouraud quads with work-byte radii and tint.'
   - - 8076
     - asm
-    - func_801F0B8C
+    - claimFreeRecord
   - - 8176
     - c
     - stateClearWorkHead
     - '@source: src/bof3/bmagic/stateClearWorkHead20.c'
   - - 8256
     - textbin
-    - D_801F0C40
+    - workStepHandlers
 - - 14096

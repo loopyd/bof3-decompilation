@@ -10,7 +10,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Helper of the shared main executable at 0x801E5988, outside this overlay's
  * image and bound by this target's generated undefined_funcs_auto.txt row. This
  * payload never establishes its role, so the generated raw name stays. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* @source 0x801EF3A4
  * @behavior Work byte 2 handler of this overlay, the third entry of the
@@ -41,5 +41,5 @@ extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
  */
 void stateCountdownGlobalCall(void) {
   D_801EB4E0[0x09]--;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

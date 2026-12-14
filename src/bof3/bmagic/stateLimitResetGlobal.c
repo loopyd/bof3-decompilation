@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * undefined_syms_auto.txt, so no target-map row is needed. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF130
  * @behavior Per-frame handler of the work object published at the scratchpad
@@ -55,6 +55,6 @@ void stateLimitResetGlobal(void)
   g_battle_work[0xA] = countdown;
   if (countdown == 0x80) {
     D_801EB4E0[0x0B] = 0xFF;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

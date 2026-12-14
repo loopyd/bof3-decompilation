@@ -18,7 +18,7 @@ void selectNextAvailableEntry(void) {
   u8* state;
 
   start = 0;
-  mode = D_1F800044;
+  mode = scratchpadWorkPointer;
   work = (s16*)mode;
   work[31] = 0;
   work[30] = 0;
@@ -38,8 +38,8 @@ void selectNextAvailableEntry(void) {
   }
 selected:
   WORLD00_AREA030_DRAW_HEADER_AND_STATUS(mode, mask);
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[9] = 4;
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   state[1]++;
 }

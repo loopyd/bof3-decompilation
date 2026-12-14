@@ -97,9 +97,9 @@ def normalize_target_id(value: str) -> TargetId:
 def parse_function_id(value: str) -> FunctionId:
     """Parse the shared function selector accepted by harness commands.
 
-    Executables use a target name such as ``SLUS_004.22@0x8014AE08``. An EMI
+    Executables use a target name such as ``SLUS_004.22@0xADDRESS``. An EMI
     entry uses its archive path and slot, for example
-    ``BIN/BATTLE/BATL_END.EMI#0@0x800AF66C``.
+    ``BIN/BATTLE/BATL_END.EMI#0@0xADDRESS``.
     """
     match = _FUNCTION_RE.match(value.strip())
     if match is None:

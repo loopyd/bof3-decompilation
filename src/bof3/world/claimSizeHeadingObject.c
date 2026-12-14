@@ -6,7 +6,7 @@
  * the body keeps one pointer local per read.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Heading helper of this payload, still on its assembled boundary: it projects
  * each of the two three-word points through 0x801AFF04 and returns the 12-bit
@@ -74,7 +74,7 @@ void claimSizeHeadingObject(
 
   record[3] = 1;
   record[4] = 0;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(u32*)(record + 0xC) = *(u32*)(work + 0x34);
   *(u32*)(record + 0x10) = *(u32*)(work + 0x38);
   *(u32*)(record + 0x14) = *(u32*)(work + 0x3C);
@@ -84,7 +84,7 @@ void claimSizeHeadingObject(
   *(u16*)(record + 0x8) = 0x40;
   *(u16*)(record + 0xA) = 0x20;
   record[5] = 0x20;
-  next = D_1F800044;
+  next = scratchpadWorkPointer;
   *(s32*)(record + 0x24) = step;
   *(u16*)(record + 0x6) = mathHeadingBetweenPoints(next + 0x34, next + 0xC);
 }

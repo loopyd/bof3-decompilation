@@ -11,9 +11,9 @@ void stateWorkAdvanceHandler(void) {
   u8* cursor;
   u8* next;
 
-  cursor = (u8*)D_1F800044;
+  cursor = (u8*)scratchpadWorkPointer;
   cursor[7u] = 0u;
-  next = (u8*)D_1F800044;
+  next = (u8*)scratchpadWorkPointer;
   *(s16*)(cursor + 0x30u) = -25;
   next[1u] = (u8)(next[1u] + 1u);
 }

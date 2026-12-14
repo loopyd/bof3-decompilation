@@ -25,17 +25,17 @@ void stampMapCellCode(void) {
 
   queryWorldSlotIndex();
   applyMainLookupRecord(0x205);
-  D_1F800044->unk_48 = 0;
-  FIELD_REF(u8, D_1F800044, 0x24u) = 0;
-  FIELD_REF(u8, D_1F800044, 0x2Au) = 0;
-  FIELD_REF(u8, D_1F800044, 0x5Du) = 0;
-  FIELD_REF(u8, D_1F800044, 0x5Eu) = 0;
-  FIELD_REF(u8, D_1F800044, 0x5Fu) = 0;
+  scratchpadWorkPointer->unk_48 = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x24u) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x2Au) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Du) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Eu) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Fu) = 0;
 
-  index = D_1F800044->unk_0b;
+  index = scratchpadWorkPointer->unk_0b;
   *(u8*)(D_8014931C + D_801F4DA0[index][1] * D_80104000 +
          D_801F4DA0[index][0]) = 0xA0;
 
   func_8014D6B8(0);
-  FIELD_REF(u8, D_1F800044, 0x01u) = 1;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x01u) = 1;
 }

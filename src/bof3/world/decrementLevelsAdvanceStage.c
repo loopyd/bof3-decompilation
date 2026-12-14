@@ -16,23 +16,23 @@ void decrementLevelsAdvanceStage(void) {
   u8* thresholdWork;
   u8* flagsWork;
 
-  firstLevelWork = (u8*)D_1F800044;
+  firstLevelWork = (u8*)scratchpadWorkPointer;
   firstLevelWork[0x5Du] = (u8)(firstLevelWork[0x5Du] - 16u);
-  secondLevelWork = (u8*)D_1F800044;
+  secondLevelWork = (u8*)scratchpadWorkPointer;
   secondLevelWork[0x5Eu] = (u8)(secondLevelWork[0x5Eu] - 16u);
-  work = (u8*)D_1F800044;
+  work = (u8*)scratchpadWorkPointer;
   work[0x5Fu] = (u8)(work[0x5Fu] - 16u);
 
-  thresholdWork = (u8*)D_1F800044;
+  thresholdWork = (u8*)scratchpadWorkPointer;
   if ((s8)thresholdWork[0x5Du] == -128) {
     thresholdWork[0x5Du] = 0u;
-    ((u8*)D_1F800044)[0x5Eu] = 0u;
-    ((u8*)D_1F800044)[0x5Fu] = 0u;
-    flagsWork = (u8*)D_1F800044;
+    ((u8*)scratchpadWorkPointer)[0x5Eu] = 0u;
+    ((u8*)scratchpadWorkPointer)[0x5Fu] = 0u;
+    flagsWork = (u8*)scratchpadWorkPointer;
     flagsWork[0u] = (u8)(flagsWork[0u] & 0xDFu);
-    work = (u8*)D_1F800044;
+    work = (u8*)scratchpadWorkPointer;
     work[0x27u] = work[0x0Bu];
-    work = (u8*)D_1F800044;
+    work = (u8*)scratchpadWorkPointer;
     work[3u] = (u8)(work[3u] + 1u);
   } else {
     publishPanelTemplateSelect();

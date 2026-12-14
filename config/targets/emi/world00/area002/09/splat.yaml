@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - publishFlag30Mode
   - - 112
     - textbin
     - D_801F2C70

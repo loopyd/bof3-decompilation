@@ -32,7 +32,7 @@ void renderObjectTrailCell(void) {
   Scena00Tint color;
   s16 more;
 
-  obj = (Scena00WorkCell*)D_1F800044;
+  obj = (Scena00WorkCell*)scratchpadWorkPointer;
   color = *(Scena00Tint*)g_WorkObjectTint;
   rec = &D_80146888 + (u32)obj->index_06 * sizeof(Scena00WorkCell);
   cur.coord_x_00 = obj->cursor_34.coord_x_00;
@@ -61,6 +61,6 @@ void renderObjectTrailCell(void) {
   } while (more);
 
   if (D_80146866 == 50) {
-    ((Scena00WorkCell*)D_1F800044)->state_01 = 2;
+    ((Scena00WorkCell*)scratchpadWorkPointer)->state_01 = 2;
   }
 }

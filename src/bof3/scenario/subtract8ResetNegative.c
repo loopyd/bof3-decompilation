@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 void setupVerticesCentreAngles(
     u8 *work);
 void renderTranslucentGouraudQuad(
@@ -31,7 +31,7 @@ void subtract8ResetNegative(void) {
   u8 *helper_work;
   u32 halfword;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   helper_work = work + 0x0C;
   setupVerticesCentreAngles(
       helper_work);
@@ -40,7 +40,7 @@ void subtract8ResetNegative(void) {
   halfword = *(u16 *)(work + 0x58) - 8;
   *(u16 *)(work + 0x58) = halfword;
   if ((s16)halfword < 0) {
-    D_1F800044[6] = 1;
+    scratchpadWorkPointer[6] = 1;
     func_80196070();
   }
 }

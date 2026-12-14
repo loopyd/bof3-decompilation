@@ -3,7 +3,7 @@
 /*
  * @source 0x801CE8DC
  * @behavior publishes the LOGO display environment selected by the double
- * buffer index D_801EB4A8 through PutDispEnv, then flips the index for the next
+ * buffer index streamDisplayIndex through PutDispEnv, then flips the index for the next
  * frame.
  * @status exact
  * @match 100.00
@@ -13,7 +13,7 @@
 void flipStreamBuffer(void) {
   s32 index;
 
-  index = D_801EB4A8;
-  PutDispEnv(&D_801EB480[index]);
-  D_801EB4A8 = D_801EB4A8 ^ 1;
+  index = streamDisplayIndex;
+  PutDispEnv(&streamDisplayEnvironments[index]);
+  streamDisplayIndex = streamDisplayIndex ^ 1;
 }

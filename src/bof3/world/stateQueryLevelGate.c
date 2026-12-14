@@ -20,10 +20,10 @@ void stateQueryLevelGate(void) {
   u8* record;
 
   if (!(u8)offsetTintChannels(8)) {
-    record = D_1F800044;
+    record = scratchpadWorkPointer;
     *(u16*)(D_80146250 + 0x122) -= 2;
     *(s32*)(record + 0x34) += *(s32*)(record + 0x0c);
   } else {
-    D_1F800044[4] = 0;
+    scratchpadWorkPointer[4] = 0;
   }
 }

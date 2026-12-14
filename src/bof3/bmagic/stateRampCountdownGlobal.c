@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the D_<ADDRESS> spelling needs no target-map row. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF100
  * @behavior Handler of the work object published at the scratchpad pointer cell
@@ -65,6 +65,6 @@ void stateRampCountdownGlobal(void) {
 
     record = D_801EB4E0;
     record[0x0B] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

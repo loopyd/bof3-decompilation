@@ -31,13 +31,13 @@ segments:
     - '@source: src/bof3/world/area04813DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - chooseFlaggedStepOffset
   - - 164
     - asm
-    - func_801F2CA4
+    - initializeFlaggedCoordinates
   - - 356
     - asm
-    - func_801F2D64
+    - seedFlaggedCoordinatePairs
   - - 672
     - c
     - callWorkReset
@@ -149,7 +149,7 @@ segments:
     - '@behavior: entry 5, at index 4, of the eight-word handler run based at 0x801F6398; loads the scratch work record published at the scratchpad pointer cell 0x1F800044, stores the level 1 into its byte +0x08, then stores the shared mode byte 0x8014686B shifted left by two into byte +0x07 of the record published at 0x80148210; when that byte reads nonzero it calls the shared status helper 0x8015C148 and, when the answer is 2, calls the shared view routine 0x801C5DFC with the work record byte +0x08, clears the shared facing halfword 0x80149330 and sets bit 0x40 in the published record byte 0, while otherwise it calls the shared arming helper 0x801ABBA8 with the published record and that work byte as the level and sets bit 0x80 in that byte; on every path it then reloads the scratchpad cell, clears the work record word +0x14 and stores 0x480 into its halfword +0x3E.'
   - - 7860
     - asm
-    - func_801F4AB4
+    - selectStatusByMode
   - - 8000
     - c
     - stateFlagClearMode
@@ -162,7 +162,7 @@ segments:
     - '@behavior: reads the shared selector byte 0x801448ED; while it reads 1, maps the shared mode byte 0x8014686B to a cue id (2 to 6, 6 to 7, 8 to 1, every other value to 8) and passes it to the shared cue helper 0x801BE1B0, otherwise runs that helper with 0 while the selector reads 0 and with 2 while it reads 2; on every path it then runs the shared overlay release helper 0x8015C058 and clears the shared selector bytes 0x801448EB, 0x801448EC and 0x801448ED; takes no arguments and returns nothing.'
   - - 8232
     - asm
-    - func_801F4C28
+    - selectStateByCoordinates
   - - 8492
     - c
     - queueFrontFrontSide

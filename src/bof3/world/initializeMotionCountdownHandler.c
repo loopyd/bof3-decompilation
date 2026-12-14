@@ -14,13 +14,13 @@ void initializeMotionCountdownHandler(void) {
   u8* dispatchWork;
   u8 handlerIndex;
 
-  D_1F800044[8u] = 0u;
-  D_1F800044[6u] = 0u;
-  D_1F800044[7u] = 128u;
-  D_1F800044[9u] = 4u;
-  D_1F800044[10u] = 0u;
+  scratchpadWorkPointer[8u] = 0u;
+  scratchpadWorkPointer[6u] = 0u;
+  scratchpadWorkPointer[7u] = 128u;
+  scratchpadWorkPointer[9u] = 4u;
+  scratchpadWorkPointer[10u] = 0u;
 
-  workWords = (u32*)D_1F800044;
+  workWords = (u32*)scratchpadWorkPointer;
   ((u8*)workWords)[11u] = 0u;
   workWords[13] = 0u;
   workWords[14] = 0u;
@@ -28,7 +28,7 @@ void initializeMotionCountdownHandler(void) {
   workWords[3] = 0u;
   workWords[4] = 0u;
 
-  dispatchWork = (u8*)D_1F800044;
+  dispatchWork = (u8*)scratchpadWorkPointer;
   handlerIndex = dispatchWork[1u];
   *(volatile u16*)(dispatchWork + 0x2Cu) = 0xFFFFu;
   dispatchWork[1u] = (u8)(handlerIndex + 1u);

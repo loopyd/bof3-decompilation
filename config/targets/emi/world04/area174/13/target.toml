@@ -30,6 +30,7 @@ sources = [
     "src/bof3/world/callEndPhaseLower.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area174_13_symbols.c",
     "src/bof3/world/callWorkLocalHandlers.c",
     "src/bof3/world/decrementScratchLevelTriple.c",
     "src/bof3/world/noopStub.c",

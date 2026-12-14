@@ -25,7 +25,7 @@ sources = [
     "src/bof3/world/clearEntityActivitySelect.c",
     "src/bof3/world/stateSecondaryResourceSelect.c",
     "src/bof3/world/advanceSelectorCueSelect.c",
-    "src/bof3/world/func_801F34FC.c",
+    "src/bof3/world/selectEntityMode.c",
     "src/bof3/world/armEntityActivitySelect.c",
     "src/bof3/world/noopHandler12.c",
     "src/bof3/world/checkEntityPairSelect8.c",

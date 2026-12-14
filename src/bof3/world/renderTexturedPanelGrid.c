@@ -74,7 +74,7 @@ void renderTexturedPanelGrid(void) {
   long                   depth;
   long                   flag;
 
-  first_frame = D_1F800044;
+  first_frame = scratchpadWorkPointer;
   if (first_frame->state_02 == 0) {
     u8 count;
     u8 next;
@@ -88,14 +88,14 @@ void renderTexturedPanelGrid(void) {
     return;
   }
 
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   layer = (s32)scratch->unk_0b - 2;
   scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
   if (D_80104001 + 8 < FIELD_REF(s16, scratch, 0x3au)) {
     FIELD_REF(s16, scratch, 0x3au) = -8;
   }
 
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   if (abs(D_8014930A - FIELD_REF(s16, scratch, 0x36u)) >= 0x1a &&
       abs(D_8014930E - FIELD_REF(s16, scratch, 0x3au)) >= 0x1a) {
     return;
@@ -113,8 +113,8 @@ void renderTexturedPanelGrid(void) {
   SPAD_REF(s16, 0x30u) = -0x300;
 
   half = ((2 - layer) * 256) + abs(0xf - (D_80143E6C & 0x1f));
-  x = ((s32)D_1F800044->unk_34 >> 9) - 0x3fc0;
-  y = ((s32)D_1F800044->unk_38 >> 9) - 0x3fc0;
+  x = ((s32)scratchpadWorkPointer->unk_34 >> 9) - 0x3fc0;
+  y = ((s32)scratchpadWorkPointer->unk_38 >> 9) - 0x3fc0;
 
   vertices[0].vx = x - half;
   SPAD_REF(s16, 0x16u) = y - half;
@@ -140,8 +140,8 @@ void renderTexturedPanelGrid(void) {
     }
     for (column = 0; column < (2 - layer) * 4; column++) {
       record = func_801559AC(
-          FIELD_REF(s16, D_1F800044, 0x36u) - 2 + layer + column,
-          FIELD_REF(s16, D_1F800044, 0x3au) - 2 + layer + row);
+          FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - 2 + layer + column,
+          FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - 2 + layer + row);
       if (record == 0) {
         continue;
       }
@@ -174,7 +174,7 @@ void renderTexturedPanelGrid(void) {
       *(u8*)(primitive + 0x0d) = D_801F51DC[layer] +
                                  row * D_801F51E0[layer] -
                                  (D_801F51E0[layer] *
-                                  FIELD_REF(u16, D_1F800044, 0x38u)) /
+                                  FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) /
                                      0x10000;
       *(u8*)(primitive + 0x14) =
           D_801F51E0[layer] +
@@ -182,24 +182,24 @@ void renderTexturedPanelGrid(void) {
       *(u8*)(primitive + 0x15) = D_801F51DC[layer] +
                                  row * D_801F51E0[layer] -
                                  (D_801F51E0[layer] *
-                                  FIELD_REF(u16, D_1F800044, 0x38u)) /
+                                  FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) /
                                      0x10000;
       *(u8*)(primitive + 0x1c) = D_801F51D8[layer] + column * D_801F51E0[layer];
       *(u8*)(primitive + 0x1d) =
           D_801F51E0[layer] +
           (D_801F51DC[layer] + row * D_801F51E0[layer] -
-           (D_801F51E0[layer] * FIELD_REF(u16, D_1F800044, 0x38u)) / 0x10000);
+           (D_801F51E0[layer] * FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) / 0x10000);
       *(u8*)(primitive + 0x24) =
           D_801F51E0[layer] +
           (D_801F51D8[layer] + column * D_801F51E0[layer]);
       *(u8*)(primitive + 0x25) =
           D_801F51E0[layer] +
           (D_801F51DC[layer] + row * D_801F51E0[layer] -
-           (D_801F51E0[layer] * FIELD_REF(u16, D_1F800044, 0x38u)) / 0x10000);
+           (D_801F51E0[layer] * FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) / 0x10000);
 
       func_80155A08(
-          (FIELD_REF(s16, D_1F800044, 0x36u) - 2 + layer + column) << 16,
-          (FIELD_REF(s16, D_1F800044, 0x3au) - 2 + layer + row) << 16, 1, 0x28);
+          (FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - 2 + layer + column) << 16,
+          (FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - 2 + layer + row) << 16, 1, 0x28);
     }
   }
 }

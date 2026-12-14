@@ -31,7 +31,7 @@ s32 checkDistanceChance(u32 referenceByte, u32 spanScale) {
 
   span = (((u8*)D_801E320C)[3] * 8 + 0x18);
   spanProduct = span * (spanScale & 0xFF);
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   signedDifference = (s8)work[0xA] - (s32)(referenceByte & 0xFF);
   byteDistance = (u32)(signedDifference < 0 ? -signedDifference : signedDifference) & 0xFF;
   byteLimit = spanProduct & 0xFF;

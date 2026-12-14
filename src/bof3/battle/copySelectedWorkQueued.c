@@ -20,7 +20,7 @@ void copySelectedWorkQueued(void) {
 
   index = (u8)claimFreeActionSlot(0u, 0xFu);
   record = &D_801EC330[index];
-  src = (Battle03SlotBody*)&D_80145E90[BATTLE_GLOBAL_BYTE_6374];
+  src = (Battle03SlotBody*)&D_80145E90[actingBattlerIndex];
   *(Battle03SlotBody*)record = *src;
   D_801EC330[index].unk_06 = 0u;
   D_801EC330[index].unk_05 = 0xFu;

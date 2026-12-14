@@ -7,7 +7,7 @@ typedef void (*Boss01716Handler)(void);
  * 0x14 into g_ScenarioProgress and calls func_801DDED8, and otherwise calls
  * func_801DDF00. The second calls func_800AC844 with argument zero. The third
  * returns a zero result, which the void slot type drops. */
-void func_800C1A04(void);
+void initProgressFlagBit(void);
 void callOwnerRecordFlag(void);
 s32  noopStub(void);
 
@@ -22,7 +22,7 @@ extern Boss01716Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C19C4
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * func_800C1A04 (state switch: tests the 0x2 bit of D_80146328 and, while it is
+ * initProgressFlagBit (state switch: tests the 0x2 bit of D_80146328 and, while it is
  * set, stores 0x14 into g_ScenarioProgress and calls func_801DDED8, and
  * otherwise calls func_801DDF00) into 0x801463A4,
  * callOwnerRecordFlag (calls func_800AC844(0)) into 0x801463A8,
@@ -37,7 +37,7 @@ extern Boss01716Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooksMode14(void) {
-  D_801463A4 = func_800C1A04;
+  D_801463A4 = initProgressFlagBit;
   D_801463A8 = callOwnerRecordFlag;
   D_801463AC = (Boss01716Handler)noopStub;
 }

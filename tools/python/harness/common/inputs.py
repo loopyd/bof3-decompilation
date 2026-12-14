@@ -47,11 +47,7 @@ def load(path: Path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique_object)
 
 
-_READ_INPUT_CACHE: dict[tuple, tuple[dict, bytes]] = {}
-_READ_INPUT_CACHE_LIMIT = 8192
-
-
-@lru_cache(maxsize=_READ_INPUT_CACHE_LIMIT)
+@lru_cache(maxsize=8192)
 def _input_ancestors(path: Path) -> tuple[Path, ...]:
     """Cache lexical ancestry only; callers still observe every path component."""
     return (path, *path.parents)
@@ -60,7 +56,9 @@ def _input_ancestors(path: Path) -> tuple[Path, ...]:
 def read_input(path: Path) -> tuple[dict | None, bytes | None]:
     """Bind input state to the exact bytes read between stable metadata samples."""
     before = None
-    for part in _input_ancestors(path):
+    parent = path.parent
+    ancestors = _input_ancestors(parent) if parent != path else ()
+    for part in (path, *ancestors):
         try:
             observed = part.stat(follow_symlinks=False)
         except (FileNotFoundError, NotADirectoryError):
@@ -79,25 +77,19 @@ def read_input(path: Path) -> tuple[dict | None, bytes | None]:
         raise ValueError(f"not a regular input: {path}")
     # The key binds identity, file type and mutation metadata, so a changed file is
     # always re-read; repeated stable reads of the same input reuse the hash.
-    cache_key = (str(path), _capture_metadata(before))
-    cached = _READ_INPUT_CACHE.get(cache_key)
-    if cached is not None:
-        return cached
+    digest, content = _read_stable_input(path, _capture_metadata(before))
+    return {"sha256": digest}, content
+
+
+# Leave room for a full manifest scan plus the current target's build inputs.
+@lru_cache(maxsize=16384)
+def _read_stable_input(path: Path, metadata: tuple[int, ...]) -> tuple[str, bytes]:
     content = path.read_bytes()
     after = path.stat(follow_symlinks=False)
     # Reading may update atime; identity and mutation metadata must stay stable.
-    if _capture_metadata(before) != _capture_metadata(after):
+    if metadata != _capture_metadata(after):
         raise ValueError(f"moving input: {path}")
-    result = (
-        {
-            "sha256": hashlib.sha256(content).hexdigest(),
-        },
-        content,
-    )
-    if len(_READ_INPUT_CACHE) >= _READ_INPUT_CACHE_LIMIT:
-        _READ_INPUT_CACHE.clear()
-    _READ_INPUT_CACHE[cache_key] = result
-    return result
+    return hashlib.sha256(content).hexdigest(), content
 
 
 class InputBatch:
@@ -217,7 +209,7 @@ class InputBatch:
         if chain is None:
             chain = tuple(
                 (ancestor, ancestor.parent)
-                for ancestor in reversed((path, *path.parents))
+                for ancestor in reversed(_input_ancestors(path))
             )
             self._chains[path] = chain
         for ancestor, parent in chain:
@@ -255,9 +247,10 @@ class InputBatch:
         ):
             raise ValueError("input batch path must be canonical and confined")
         self._watch.add_paths({path})
-        parent = self._open_directory(path.parent)
+        directory = path.parent
+        parent = self._open_directory(directory)
         if parent is not None:
-            self._verify_chain(path.parent)
+            self._verify_chain(directory)
         return parent
 
     def validate_path(self, path: Path) -> None:

@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Main-executable helper at 0x801E5988, below this overlay's image, so the
  * payload reaches it only through the call immediate and the generated
  * undefined-function table binds the raw address spelling. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF190
  * @behavior Work byte 2 entry 2 of the five-entry code pointer run this
@@ -38,6 +38,6 @@ void clearQueuedSlotBytes(void);
  */
 void callGateWorkClear(void) {
   if (g_battle_work[0x0B] == 0) {
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

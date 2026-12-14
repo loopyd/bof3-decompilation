@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801490C7;
-extern u16 D_801490A8;
+extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
+extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 g_ScenarioProgress;
 
 /* @source 0x801F4320
- * @behavior Loads the shared gate byte D_801490C7 with a signed byte read
+ * @behavior Loads the shared gate byte areaMode with a signed byte read
  *           (`lb`, so the cell is s8), stores 0xFFFF into the shared status
- *           halfword D_801490A8 unconditionally (`ori v0,0,0xFFFF`, `sh`),
+ *           halfword areaStatusCode unconditionally (`ori v0,0,0xFFFF`, `sh`),
  *           then stores 0x1E into the shared scenario progress byte
  *           g_ScenarioProgress while the gate byte is nonzero, and 0x28 when
  *           it is zero. The mapped progress is a conditional expression
@@ -22,7 +22,7 @@ void stateStatusGateElse28(
     void) {
   s32 gate;
 
-  gate = D_801490C7;
-  D_801490A8 = 0xFFFFu;
+  gate = areaMode;
+  areaStatusCode = 0xFFFFu;
   g_ScenarioProgress = (gate != 0) ? 0x1E : 0x28;
 }

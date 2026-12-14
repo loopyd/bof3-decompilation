@@ -13,7 +13,7 @@ extern u16 D_80143F10;
 
 /* Local resource table at 0x801F5900: four-byte rows of a 16-bit key followed
  * by the row's resource id, so the companion byte sits at 0x801F5902. Both
- * words are interior to the reviewed pointer run labelled D_801F58DC and keep
+ * words are interior to the reviewed pointer run labelled workStepHandlers and keep
  * their generated auto-symbol rows. */
 extern u16 D_801F5900[];
 extern u8 D_801F5902[];

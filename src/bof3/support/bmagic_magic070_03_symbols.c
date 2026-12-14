@@ -2,9 +2,9 @@
 
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
-WEAK_SYMBOL_AT(mathByte9EffectSubmit, 0x801eefa4);
+WEAK_SYMBOL_AT(stateCountdownSubmitEffect, 0x801eefa4);
 WEAK_SYMBOL_AT(bootDriveActiveRecords, 0x801eec28);
-WEAK_SYMBOL_AT(dispatchByte2DrawRotated, 0x801ef380);
+WEAK_SYMBOL_AT(dispatchPhaseFan, 0x801ef380);
 WEAK_SYMBOL_AT(mathRecordMotionStep, 0x801ef47c);
 WEAK_SYMBOL_AT(statePhaseCountdownExpire, 0x801ef72c);
 WEAK_SYMBOL_AT(renderPhaseFanTriangles, 0x801efcdc);

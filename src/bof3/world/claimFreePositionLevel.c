@@ -3,7 +3,7 @@
 /* Published scratch work object: the original materialises this cell with a
  * lui 0x1F80 plus a load at displacement 0x44, so the cell is its own
  * fixed-address symbol. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F38E8
  * @behavior Overlay work-record spawn: it walks the 8 entries of the
@@ -86,7 +86,7 @@ void claimFreePositionLevel(
     *record = 1;
     record[1] = 0;
     record[2] = 0x20;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     *(u32*)(record + 0x04) = *(u32*)(work + 0x34);
     *(u32*)(record + 0x08) = *(u32*)(work + 0x38);
     *(u32*)(record + 0x0C) = *(u32*)(work + 0x3C);

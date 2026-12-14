@@ -19,7 +19,7 @@ extern u8 D_800F7244; /* @source 0x800F7244 @kind unknown */
 /* Shared gate halfword outside the AREA030/05 image, read by the phase-1
  * entry restartPhaseOnGate (lhu at 0x800F5110) and by the AREA030 companion target
  * as an AREA030 transition-idle flag. */
-extern u16 D_80143C40; /* @source 0x80143C40 @kind unknown */
+extern u16 frontModeGate; /* @source 0x80143C40 @kind unknown */
 
 void callCompanionHandler(void); /* @source 0x800F500C */
 void dispatchPhasePanelSetup(void); /* @source 0x800F5048 */

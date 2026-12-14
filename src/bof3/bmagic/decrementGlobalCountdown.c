@@ -16,7 +16,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Shared main-executable helper at 0x801E5988, reached by the 0x0C jal word in
  * this overlay. Its body is outside every payload lifted here, so it keeps its
  * raw name. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801F0638
  * @behavior Entry 2 of the three-entry handler table at 0x801F0A2C that this
@@ -72,6 +72,6 @@ void decrementGlobalCountdown(void) {
    * truncated (andi 0xFF) instead of reloading the cell a fourth time. */
   if (--slots[0x11][0x0A] == 0) {
     D_801EB4E0[0xB] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

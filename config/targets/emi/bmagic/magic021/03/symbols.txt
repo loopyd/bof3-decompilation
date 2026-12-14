@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
-lookupParticipantByte = 0x800AFF98;
-clearQueuedSlotBytes = 0x801E5988;
+lookupParticipantCountdown = 0x800AFF98;
+clearQueuedSlotState = 0x801E5988;
 runEachPublishStep = 0x801EEC28;
 seedClaimSlotRecord = 0x801EED30;
 stateHelperFlagAdvance = 0x801EEF38;

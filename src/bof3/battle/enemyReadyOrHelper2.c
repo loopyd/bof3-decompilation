@@ -14,7 +14,7 @@ u8 enemyReadyOrHelper2(void) {
   if ((BATTLE_ENEMY_FLAGS_82(enemy) & 0x44u) != 0u) {
     return 1u;
   }
-  if ((BATTLE_GLOBAL_BYTE_63CE != 0u) &&
+  if ((suppressionCountdown != 0u) &&
       ((BATTLE_ENEMY_WORD_104(enemy) & 0x10u) == 0u)) {
     return 1u;
   }

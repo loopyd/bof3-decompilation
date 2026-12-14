@@ -106,7 +106,7 @@ WEAK_SYMBOL_AT(D_801459F4, 0x801459f4);
 WEAK_SYMBOL_AT(D_8014502C, 0x8014502c);
 WEAK_SYMBOL_AT(D_801462E0, 0x801462e0);
 WEAK_SYMBOL_AT(D_801462E1, 0x801462e1);
-WEAK_SYMBOL_AT(BATTLE_GLOBAL_BYTE_62E2, 0x801462e2);
+WEAK_SYMBOL_AT(battleDispatchStep, 0x801462e2);
 /* ---- Local work record array gate byte (advancePendingWorkRequest) ---- */
 WEAK_SYMBOL_AT(D_80145E90, 0x80145e90);
 WEAK_SYMBOL_AT(D_80145E91, 0x80145e91);
@@ -264,3 +264,10 @@ WEAK_SYMBOL_AT(D_801C81DC, 0x801c81dc);
 
 /* Original Game00 ASM entry; no C prototype or emitted body. */
 WEAK_SYMBOL_AT(drawFramedTexturedPanel, 0x801AE3F0);
+WEAK_SYMBOL_AT(selectFlaggedRowValue, 0x801a0380);
+WEAK_SYMBOL_AT(probeIncreasedSpeedRoute, 0x801A1C5C);
+WEAK_SYMBOL_AT(probeBaseSpeedRoute, 0x801A1ED8);
+WEAK_SYMBOL_AT(testRouteTileClass, 0x801A20F8);
+WEAK_SYMBOL_AT(queueHorizontalLine, 0x801AE214);
+WEAK_SYMBOL_AT(queueYellowRectangle, 0x801AE2B0);
+WEAK_SYMBOL_AT(checkCategoryEligibility, 0x801AF494);

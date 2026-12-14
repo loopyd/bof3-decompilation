@@ -10,6 +10,6 @@
 void NO_SIBLING_CALLS dispatchPanelTaskState(void) {
   Battle03FourDispatchTable table;
 
-  table = stateByte3Handlers1004;
-  table.handlers[((u8*)panelTaskRoot)[3]]();
+  table = panelRingStateHandlers;
+  table.handlers[((u8*)battlePanelRoot)[3]]();
 }

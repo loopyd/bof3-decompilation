@@ -83,7 +83,7 @@ segments:
     - noopStub
   - - 540
     - asm
-    - func_800C1A1C
+    - incrementFlaggedCounter
   - - 644
     - c
     - stateOwnerRecordHeads

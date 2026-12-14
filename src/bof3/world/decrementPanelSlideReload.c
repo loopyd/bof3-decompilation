@@ -14,10 +14,10 @@ void decrementPanelSlideReload(void) {
   u32 recordIndex;
   u32 cue;
 
-  slideWork = D_1F800044;
+  slideWork = scratchpadWorkPointer;
   slideWork[9] = slideWork[9] - 1;
-  submitPanelPair((s16)(-40 * D_1F800044[9]), 78);
-  if (D_1F800044[9] == 0) {
+  submitPanelPair((s16)(-40 * scratchpadWorkPointer[9]), 78);
+  if (scratchpadWorkPointer[9] == 0) {
     recordIndex = D_80146888[D_801E3208].unk_02[4];
     if (D_801E2AB8[recordIndex].unk_1C[1] > 1) {
       cue = 0x20C;
@@ -25,8 +25,8 @@ void decrementPanelSlideReload(void) {
       cue = 0x20B;
     }
     func_8015DF18((u16)cue);
-    D_1F800044[9] = 4;
-    slideWork = D_1F800044;
+    scratchpadWorkPointer[9] = 4;
+    slideWork = scratchpadWorkPointer;
     slideWork[3]++;
   }
   func_8014D978();

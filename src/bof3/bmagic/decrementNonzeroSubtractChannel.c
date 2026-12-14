@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* @source 0x801E5988 @kind function */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind data */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 /* @source 0x801EF698
  * @behavior Subtracts 2 from work byte 0xA when it is nonzero, then subtracts
@@ -28,6 +28,6 @@ void decrementNonzeroSubtractChannel(void) {
 
     if (((s8 *)g_battle_work)[0x5D] == -0x80) {
         D_801EB4E0[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

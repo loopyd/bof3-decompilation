@@ -23,7 +23,7 @@ extern SVECTOR D_1F800014[];
 /* Scratchpad work-record pointer cell this overlay publishes and every record
  * handler of the target reads. */
 /* @source 0x1F800044 @kind bss */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 /* Shared primitive cursor of the main executable. */
 /* @source 0x8014598C @kind bss */
 extern u8* g_PrimCursor;
@@ -113,9 +113,9 @@ void renderPassTexturedDepth(
   vq = (s16*)v + 4;
   vz3 = (s16*)v + 0x0E;
   SPAD_REF(s16, 0x14u) = SPAD_REF(s16, 0x24u) =
-      FIELD_REF(u16, D_1F800044, 0x30) - 0x3BC0;
+      FIELD_REF(u16, scratchpadWorkPointer, 0x30) - 0x3BC0;
   SPAD_REF(s16, 0x1cu) = SPAD_REF(s16, 0x2cu) =
-      FIELD_REF(u16, D_1F800044, 0x30) - 0x3AC0;
+      FIELD_REF(u16, scratchpadWorkPointer, 0x30) - 0x3AC0;
   for (i = 0; i < 2; i++) {
     if (GetGraphType() == 1) {
       tpage = 0x225;
@@ -125,8 +125,8 @@ void renderPassTexturedDepth(
       tpage = 0x95;
     }
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                  FIELD_REF(s32, D_1F800044, 0x38), 2, 0xC);
+    func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                  FIELD_REF(s32, scratchpadWorkPointer, 0x38), 2, 0xC);
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
@@ -164,7 +164,7 @@ void renderPassTexturedDepth(
     RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     func_80155560(D_801F58C8[i], (void*)prim, 1);
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                  FIELD_REF(s32, D_1F800044, 0x38), 2, 0x28);
+    func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                  FIELD_REF(s32, scratchpadWorkPointer, 0x38), 2, 0x28);
   }
 }

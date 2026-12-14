@@ -6,7 +6,7 @@
  * byte data follow them, and the rest of the row (from 0x801FAEE0) is further
  * in-image code pointers. This dispatcher indexes the row from its base, so the
  * index is not bounded by the three leading code words. */
-extern void (*D_801FAEC0[])(void);
+extern void (*panelStepHandlers[])(void); /* @source 0x801FAEC0 @kind table */
 
 /* Shared main-RAM mode byte, bound by config/targets/shared/symbols.txt. */
 extern u8 D_80149333;
@@ -34,6 +34,6 @@ extern u8 D_80149333;
  * @residual none
  */
 void callHandlerPublish(void) {
-  D_801FAEC0[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
+  panelStepHandlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
   D_80149333 = 2;
 }

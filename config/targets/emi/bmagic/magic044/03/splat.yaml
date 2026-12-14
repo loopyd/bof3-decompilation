@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - dispatchWorkByte1Copy
+    - dispatchLocalHandlers
   - - 92
     - asm
     - resourceReserveActionSlots

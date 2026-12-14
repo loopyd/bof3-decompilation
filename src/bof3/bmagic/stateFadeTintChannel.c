@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell. This body reads the cell twice, once for
  * the byte-9 update and once for the byte-0x5D update, so it stays the named
@@ -57,6 +57,6 @@ void stateFadeTintChannel(void) {
 
         object = (u8 *)record801EB4E0;
         object[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

@@ -10,7 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Mapping
 
-from ..build.compilation import compile_object
+from ..build.compilation import compile_object, compiler_log
 from ..common.files import read_file
 from ..domain.psx import payload_for
 from ..io import write_json, RepoLayout
@@ -67,14 +67,9 @@ def run_build_object(
         _BUILT.add(key)
         return
     result = compile_object(layout.root, source_path, object_path)
-    log_text = result.stdout
-    if result.stderr:
-        if log_text:
-            log_text += "\n"
-        log_text += result.stderr
     if build_log_path is not None:
         build_log_path.parent.mkdir(parents=True, exist_ok=True)
-        build_log_path.write_text(log_text, encoding="utf-8")
+        build_log_path.write_text(compiler_log(result), encoding="utf-8")
     if result.returncode != 0:
         suffix = "" if build_log_path is None else f"; see {build_log_path}"
         raise RuntimeError(f"object build failed for {source_path}{suffix}")
@@ -269,9 +264,9 @@ def _asm_diff_compare(
                 f"reviewed {placement.section} placement for {function_name} does not "
                 "match original bytes"
             )
-    if emitted is not None and byte_match:
-        if manifest is None:
-            raise ValueError("emitted ranges require an explicit target owner")
+    partial_table = None
+    reviewed_sections = []
+    if request.image_evidence or (emitted is not None and byte_match):
         content = read_file(
             repo.root,
             linked_path.relative_to(repo.root).as_posix(),
@@ -282,31 +277,39 @@ def _asm_diff_compare(
             content, function_name=function_name, address=address
         )
         if function.content != compiled_bytes:
-            raise ValueError("linked function changed during emitted-byte capture")
+            raise ValueError("linked function changed during image capture")
         allowed = {function.section, *section_addresses, ".reginfo", ".MIPS.abiflags"}
-        if any(
-            section.flags & 2 and section.size and section.name not in allowed
+        extra = [
+            section
             for section in image.sections
-        ):
-            raise ValueError("linked runtime data has no reviewed placement")
-        selector = f"{manifest.id.value}@0x{address:08X}"
-        source_name = source_path.relative_to(repo.root).as_posix()
-        binary = read_file(repo.root, manifest.binary, max_bytes=64 * 1024 * 1024)
-        original_payload = payload_for(
-            binary, load_address, binary_name=manifest.binary
-        )
-        ranges = [
-            EmittedRange(
-                source=source_name,
-                address=address,
-                original_file_start=original_payload.binary_offset
-                + address
-                - load_address,
-                content=compiled_bytes,
-                owners=(selector,),
-                symbol=function_name,
-            )
+            if section.flags & 2 and section.size and section.name not in allowed
         ]
+        if extra:
+            # Preservation can compare an unplaced local jump table across
+            # builds. It cannot count those bytes as an original placement.
+            table = extra[0]
+            if not (
+                request.preserve_partial_table
+                and request.image_evidence
+                and not byte_match
+                and emitted is None
+                and not placements
+                and len(extra) == 1
+                and table.name == ".rodata"
+                and table.kind == 1
+                and table.flags == 2
+                and table.content
+                and not table.size % 4
+                and not any(
+                    r["target_section"] == table.index for r in image.relocations
+                )
+            ):
+                raise ValueError("linked runtime data has no reviewed placement")
+            partial_table = {
+                "address": table.address,
+                "size": table.size,
+                "sha256": hashlib.sha256(table.content).hexdigest(),
+            }
         for placement in placements:
             sections = [row for row in image.sections if row.name == placement.section]
             if len(sections) != 1:
@@ -324,24 +327,48 @@ def _asm_diff_compare(
                 )
             ):
                 raise ValueError("linked initialized data has unsupported placement")
-            ranges.append(
-                EmittedRange(
-                    source=source_name,
-                    address=section.address,
-                    original_file_start=original_payload.binary_offset
-                    + section.address
-                    - load_address,
-                    content=section.content,
-                    owners=(selector,),
-                    section=section.name,
-                )
+            reviewed_sections.append(section)
+    if emitted is not None and byte_match:
+        if manifest is None:
+            raise ValueError("emitted ranges require an explicit target owner")
+        selector = f"{manifest.id.value}@0x{address:08X}"
+        source_name = source_path.relative_to(repo.root).as_posix()
+        binary = read_file(repo.root, manifest.binary, max_bytes=64 * 1024 * 1024)
+        original_payload = payload_for(
+            binary, load_address, binary_name=manifest.binary
+        )
+        emitted.append(
+            EmittedRange(
+                source=source_name,
+                address=address,
+                original_file_start=original_payload.binary_offset
+                + address
+                - load_address,
+                content=compiled_bytes,
+                owners=(selector,),
+                symbol=function_name,
             )
-        emitted.extend(ranges)
+        )
+        emitted.extend(
+            EmittedRange(
+                source=source_name,
+                address=section.address,
+                original_file_start=original_payload.binary_offset
+                + section.address
+                - load_address,
+                content=section.content,
+                owners=(selector,),
+                section=section.name,
+            )
+            for section in reviewed_sections
+        )
     current_size = len(compiled_bytes)
     image_evidence = {
         "original_sha256": hashlib.sha256(original_bytes).hexdigest(),
         "current_sha256": hashlib.sha256(compiled_bytes).hexdigest(),
     }
+    if partial_table:
+        image_evidence["partial_jump_table"] = partial_table
     if not request.diagnostics:
         payload = {
             "schema": "harness.byte-match-one/v1",

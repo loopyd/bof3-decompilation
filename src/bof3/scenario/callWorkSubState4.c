@@ -7,9 +7,7 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
  * entry 1 is 0x801F7480 and entry 2 is the exact sibling
  * stateTableIdle, whose metadata
  * records this run and this dispatcher. The next label D_801FDD7C is the
- * non-pointer data 0x00000103, closing the run. The overlay's final Splat asm
- * block (the code-shaped boundary func_801FDD14) defines the label D_801FDD70;
- * the target map does not own it. */
+ * non-pointer data 0x00000103, closing the run. */
 extern ScenarioScena0700WorkSubStateHandler D_801FDD70[];
 
 /* @source 0x801F73C4

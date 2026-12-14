@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           that byte reaches zero it re-reads the cell and increments the
  *           object's byte 1 by one at byte width, which is the state byte the
  *           overlay's step dispatcher at 0x801EF310 reads to index the handler
- *           table D_801EFCBC. The second read of the cell is required: the store
+ *           table workStepHandlers. The second read of the cell is required: the store
  *           through the loaded work pointer may alias the cell. The function is
  *           a leaf with no frame; it takes no arguments, returns nothing and
  *           touches no other state. The only in-image reference to 0x801EEF20 is

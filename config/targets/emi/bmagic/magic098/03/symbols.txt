@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
-dispatchWorkByte1Inline = 0x801EEC04;
+clearQueuedSlotState = 0x801E5988;
+dispatchLocalHandlers = 0x801EEC04;
 stateClaimEligibleSlots = 0x801EEC5C;
 stateRaiseFlagInvoke = 0x801EEF38;
 callStateTable0340 = 0x801EEF84;
@@ -13,4 +13,4 @@ installWorkTransform = 0x801EF520;
 renderJitteredQuadRibbon = 0x801EF5D4;
 renderScaledLineCounted = 0x801EFE24;
 func_801F00C4 = 0x801F00C4;
-workByte1HandlerTable = 0x801F0340;
+workStepHandlers = 0x801F0340;

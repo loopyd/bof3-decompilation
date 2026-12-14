@@ -12,9 +12,62 @@ from __future__ import annotations
 import hashlib
 import struct
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
 PSX_EXE_MAGIC = b"PS-X EXE"
 PSX_EXE_HEADER_SIZE = 0x800
+
+
+# MIPS KSEG0 and KSEG1 alias the physical RAM installed on a retail PSX.
+CACHED_SEGMENT = 1 << 31
+UNCACHED_SEGMENT = CACHED_SEGMENT | (1 << 29)
+RAM_BYTES = 2 << 20
+RAM_END = CACHED_SEGMENT + RAM_BYTES
+PHYSICAL_MASK = (1 << 29) - 1
+SEGMENT_MASK = 0xFFFFFFFF ^ PHYSICAL_MASK
+RAM_SEGMENTS = frozenset((0, CACHED_SEGMENT, UNCACHED_SEGMENT))
+# The boot ROM occupies the final 4 MiB window of the uncached segment.
+BOOT_ROM_WINDOW = 4 << 20
+BOOT_ROM_BASE = UNCACHED_SEGMENT + PHYSICAL_MASK + 1 - BOOT_ROM_WINDOW
+SCRATCHPAD_HEADER = "include/memory/scratchpad.h"
+
+
+@lru_cache(maxsize=4)
+def _scratchpad_range(text: str) -> range:
+    """Use the same memory layout as the authored pointer declarations."""
+    from harness.macros.facts import parse_macro_definitions
+
+    definitions = parse_macro_definitions(text)
+    names = {definition.name for definition in definitions}
+    pairs = [
+        (name, name.removesuffix("_BASE") + "_SIZE")
+        for name in names
+        if name.endswith("_BASE") and name.removesuffix("_BASE") + "_SIZE" in names
+    ]
+    if len(pairs) != 1:
+        raise ValueError("expected one scratchpad base and size pair")
+    base, length = pairs[0]
+    fields = {}
+    for definition in definitions:
+        key = definition.name
+        if key not in (base, length):
+            continue
+        if key in fields or definition.parameters is not None or definition.diagnostic:
+            raise ValueError(f"ambiguous scratchpad constant: {key}")
+        fields[key] = int(definition.body.rstrip("uUlL"), 0)
+    start, size = fields[base], fields[length]
+    if not 0 <= start < start + size <= 1 << 32 or (start | size) & 3:
+        raise ValueError("invalid scratchpad memory layout")
+    return range(start, start + size, 4)
+
+
+def scratchpad_word(address: int) -> bool:
+    """An aligned word in the declared CPU scratchpad."""
+    if address & 3 or address >= CACHED_SEGMENT:
+        return False
+    header = Path(__file__).resolve().parents[4] / SCRATCHPAD_HEADER
+    return address in _scratchpad_range(header.read_text(encoding="utf-8"))
 
 
 def is_psx_exe(data: bytes) -> bool:

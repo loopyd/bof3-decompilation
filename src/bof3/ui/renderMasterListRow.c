@@ -43,19 +43,19 @@ void renderMasterListRow(u16 x, u16 y, u8 entry, u8 icon) {
   emitPanelKindSprite((u16)(x + 0x56), (u16)(y + 2), record->unk_05,
                 (u8)((record->status.half >> 6) & 2));
   func_8014F800((s16)(x + 0x14), (s16)(y + 3), 0, 5, (u32)record);
-  sprintf((char*)D_80145AD4, D_801D0C04, record->unk_06);
+  sprintf((char*)D_80145AD4, statDecimalFormat, record->unk_06);
   func_80150098((s16)(x + 0x16), (s16)(y + 0x17), 0, D_80145AD4);
 
   if ((record->status.word & 0xA0) == 0xA0) {
     if (D_80143E6C & 0x20) {
-      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, D_801D4048);
+      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, poisonLabel);
     } else {
-      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, D_801D4050);
+      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, confusionLabel);
     }
   } else if (record->status.half & 0x80) {
-    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, D_801D4048);
+    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, poisonLabel);
   } else if (record->status.half & 0x20) {
-    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, D_801D4050);
+    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, confusionLabel);
   }
 
   value = record->unk_14;

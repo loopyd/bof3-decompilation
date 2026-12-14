@@ -31,7 +31,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           with no frame: takes no arguments, returns nothing, reads or
  *           writes no other state. Address 0x801EFD2C is index 2 of the
  *           eight-address code-pointer run at 0x801F035C inside the reviewed
- *           textbin row D_801F02A4, and no in-image jal reaches it, so it is
+ *           textbin row workStepHandlers, and no in-image jal reaches it, so it is
  *           published for a consumer outside the demonstrated set. A payload
  *           search for this 88-byte body found no twin, and a source search
  *           found no lifted body that guards on work byte 0x1, so the clone

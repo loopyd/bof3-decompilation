@@ -13,7 +13,7 @@ void adoptSelectedRecord(void) {
   s32 index;
   s32 value;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   index = *(s32 *)(work + 0x18);
   value = *(s32 *)(D_80147A58 + index * 152 + 0x54);
 

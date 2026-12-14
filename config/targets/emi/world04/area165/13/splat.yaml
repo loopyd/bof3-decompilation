@@ -31,10 +31,10 @@ segments:
     - '@source: src/bof3/world/area16513DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - stateRouteNextCell
   - - 440
     - asm
-    - advanceWorkByte2Play
+    - stateAdvanceOnscreenStep
   - - 760
     - asm
     - stateAdvanceAt100Draw
@@ -58,7 +58,7 @@ segments:
     - '@behavior: copies the two-byte row of the work step row table at 0x801F35C0 selected by the scratch work record halfword +0x36 into that halfword and into halfword +0x3A, sets halfwords +0x3E to -0x80 and +0x30 to 0x100, sets byte +0x08 from the halfword +0x3A zero test and advances the state byte +0x02.'
   - - 2248
     - asm
-    - func_801F34C8
+    - stateAdvanceAfterCount
   - - 2328
     - c
     - stateDecrementCountdownDraw
@@ -66,5 +66,5 @@ segments:
     - '@behavior: Byte-2 state handler, entry 2 of the four-entry handler table based at 0x801F35B0: subtracts 0x10 from the scratch work record halfword +0x30, then, once that stored signed halfword falls to zero or below, queues sound cue 0x201 through func_8015DF18 only while the front-end phase byte D_80143BB0 is zero and advances the record state byte +0x02 so the next dispatch takes entry 3 at 0x801F30D4; the overlay draw routine at 0x801F30D4 runs on every call and reads the same halfword as a sprite screen offset.'
   - - 2452
     - textbin
-    - D_801F3594
+    - workStateHandlers
 - - 2740

@@ -24,7 +24,7 @@ extern u8 paletteStageSerial;
  *           shared palette-stage byte at 0x80145988, the byte the sibling lifts
  *           name paletteStageSerial. Leaf: no frame, `jr $ra` plus `nop`. Both
  *           callers inside this payload scale one row: mathRedBlueHalf passes the
- *           constant 0x40, and func_80117ACC passes 0x80 minus half of the work
+ *           constant 0x40, and resetFlaggedWorkState passes 0x80 minus half of the work
  *           byte at +9, so the row fades from unity towards black as that byte
  *           climbs to 0x80. Takes the factor as its only argument and returns
  *           nothing.

@@ -7,14 +7,14 @@
  * emi/etc/commu02/08 and 0x801F3D88 of emi/world00/area008/13 - so it takes a
  * rectangle in the first four words and one scratch argument word. This body
  * only calls it, with the five constants below.
- * @source 0x801F765C @kind function */
+ * @source 0x801F765C */
 extern void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* Line-text drawer of the main executable at 0x8014FF0C: it takes the pen
  * position, a colour word and the text buffer, and is the same callee the
  * shared overlay UI rows draw their formatted values through. This payload
  * only calls it.
- * @source 0x8014FF0C @kind function */
+ * @source 0x8014FF0C */
 extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 extern int sprintf(char* buffer, const char* format, ...);

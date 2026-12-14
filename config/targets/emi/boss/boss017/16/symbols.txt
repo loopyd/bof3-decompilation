@@ -10,6 +10,6 @@ noopHandler4 = 0x800C19B4;
 noopHandler5 = 0x800C19BC;
 publishBattleHooksMode14 = 0x800C19C4;
 noopStub = 0x800C19FC;
-func_800C1A04 = 0x800C1A04;
+initProgressFlagBit = 0x800C1A04;
 callOwnerRecordFlag = 0x800C1A50;
 D_800C1A70 = 0x800C1A70;

@@ -24,30 +24,30 @@ void advanceEntrySlideSelect(void) {
   u8* state;
   u8* step_byte;
 
-  D_1F800044[9]++;
-  submitPanelPair((s16)(D_1F800044[9] * -80), 78);
-  configureSpriteClut((s16)(128 + D_1F800044[9] * 48), 91,
+  scratchpadWorkPointer[9]++;
+  submitPanelPair((s16)(scratchpadWorkPointer[9] * -80), 78);
+  configureSpriteClut((s16)(128 + scratchpadWorkPointer[9] * 48), 91,
                       D_80146888[D_801E3208].unk_02[4]);
   renderSlidingAmountSummary(D_80146888[D_801E3208].unk_02[4],
-                D_80146888[D_801E3208].unk_90[0], D_1F800044[9]);
-  renderSummaryThresholdIcons(176, (s16)(D_1F800044[9] * 30 + 156));
-  work = D_1F800044;
+                D_80146888[D_801E3208].unk_90[0], scratchpadWorkPointer[9]);
+  renderSummaryThresholdIcons(176, (s16)(scratchpadWorkPointer[9] * 30 + 156));
+  work = scratchpadWorkPointer;
   if (work[0xB] == 1) {
     renderSpriteOptionalIndexed(8, work[9] * 30 + 148, 68);
   } else if (work[0xB] == 2) {
     renderSpriteOptionalIndexed(8, work[9] * 30 + 148, 66);
   }
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   if (state[9] == 4) {
     state[9] = 0;
-    state = D_1F800044;
+    state = scratchpadWorkPointer;
     if (state[0xB] == 1 && state[6] == 0) {
       state[2] = 0x0B;
-      D_1F800044[3] = 0;
+      scratchpadWorkPointer[3] = 0;
     } else {
-      work = D_1F800044;
+      work = scratchpadWorkPointer;
       work[2] = 1;
-      D_1F800044[3] = 0;
+      scratchpadWorkPointer[3] = 0;
       step_byte = &D_8014403D;
       *step_byte = *step_byte + 1;
     }

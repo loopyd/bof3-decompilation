@@ -6,7 +6,7 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 s16 func_8015477C(s32 coord_x, s32 coord_y);
 
@@ -31,8 +31,8 @@ void stateWorkPositionDistance(void) {
   u8* target;
   s16 distance;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   distance = func_8015477C(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38));
-  target = D_1F800044;
+  target = scratchpadWorkPointer;
   *(s16 *)(target + 0x3E) = distance;
 }

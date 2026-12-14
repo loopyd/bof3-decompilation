@@ -6,7 +6,7 @@
  *           D_80148651; the entry-0 step
  *           publishShopFlagsUnless advances that
  *           byte into this step. It runs only while the shared gate halfword
- *           D_80143C40 reads zero, and every run starts by appending the
+ *           frontModeGate reads zero, and every run starts by appending the
  *           fullscreen dim tile through appendFullscreenDimTile. It then divides
  *           on the world/selection id D_80143F00: for the ids 0xBB and 0xC1, and
  *           for 0xBF while the shared scenario-state byte D_80146870 reads 0xE
@@ -15,7 +15,7 @@
  *           with an unsigned byte counter and calls the main-exe per-entry helper
  *           func_8016BB6C with the constant 0 and the row index of every nonzero
  *           entry. Every other id takes the rebuild arm: it stores 0xFF into the
- *           main-RAM record index byte D_80145029 (the same none-selected value
+ *           main-RAM record index byte frontSelection (the same none-selected value
  *           the battle overlays store there) and picks the group of the
  *           sixteen-byte table D_801E537C - 1 after clearing save flag 0x77 of
  *           the flag bank D_80144F28 through func_8015B5A8 when the id is 0x85,
@@ -49,7 +49,7 @@
  * @residual The body compiles to 712 bytes against the original 708. Three
  *           placement residuals remain, all of them code-motion decisions of
  *           the owning compiler rather than source facts. First, the rebuild
- *           arm: the original stores 0xFF into D_80145029 and only then reloads
+ *           arm: the original stores 0xFF into frontSelection and only then reloads
  *           D_80143F00, entering that block once at its head, while this build
  *           hoists the reload above the store, folds the store address into
  *           $at instead of the register the original reuses to derive
@@ -72,7 +72,7 @@ void stateUpRowsTriples(void) {
   u8 i;
   u32 triple;
 
-  if (D_80143C40 != 0) {
+  if (frontModeGate != 0) {
     return;
   }
   appendFullscreenDimTile();
@@ -86,7 +86,7 @@ void stateUpRowsTriples(void) {
     }
   } else {
     group = 0;
-    D_80145029 = 0xFF;
+    frontSelection = 0xFF;
     if (D_80143F00 == 0x85) {
       func_8015B5A8(&D_80144F28, 0x77);
       group = 1;
@@ -112,7 +112,7 @@ void stateUpRowsTriples(void) {
       scratchpadWorkRecordState[3] = 0;
       scratchpadWorkRecordState[4] = 0;
     }
-    playerPositionWord = D_80145EC4;
+    primaryPlayerPosition = D_80145EC4;
     D_8014930C = D_80145EC8;
     func_80153DE8();
     func_801A3E50(*(u32*)selectedRecordPointerTable[D_80143F00]);

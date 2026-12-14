@@ -3,9 +3,9 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
 /* @source 0x800E5500 @kind unknown */
-extern u16 workTableHalfword800E5500;
+extern u16 vertexTwistAngle;
 /* @source 0x800E5502 @kind unknown */
-extern u8 workTableByte800E5502;
+extern u8 vertexTwistAdvancing;
 
 /* @source 0x80143E6C @kind data
  * Shared per-frame counter in the main executable. The seeded entry takes its
@@ -86,16 +86,16 @@ void mathBuildVertexPairs(void) {
   record->position_y_04 = *(s32*)(work + 0x38);
   angle_offset = func_801782FC((u16)~(D_80143E6C << 7));
   work = workRecordCursor1F800044;
-  twist = workTableHalfword800E5500;
-  twist_enabled = workTableByte800E5502;
+  twist = vertexTwistAngle;
+  twist_enabled = vertexTwistAdvancing;
   entry_z = *(s32*)(work + 0x3C) + (angle_offset << 10);
   record->angle_30 = twist;
   record->position_z_08 = entry_z;
   if (twist_enabled != 0) {
     next_twist = twist + 0x40;
-    workTableHalfword800E5500 = next_twist;
+    vertexTwistAngle = next_twist;
     if (next_twist == 0) {
-      workTableByte800E5502 = 0;
+      vertexTwistAdvancing = 0;
     }
   }
   i = 0;

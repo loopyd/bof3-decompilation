@@ -32,7 +32,7 @@ segments:
     - '@behavior: Overlay state dispatch on work-record byte 1: it loads the work-record pointer from the scratchpad pointer cell 0x1F800044, takes that record byte at offset 1, scales it by four and calls the handler selected from the twelve-word 0x800C1B44 code pointer run, so the selected handler result stays in the return register'
   - - 72
     - asm
-    - func_800C1848
+    - installIndexedStep
   - - 160
     - c
     - callIndexedHandler8
@@ -54,7 +54,7 @@ segments:
     - '@behavior: Overlay state dispatch on work-record byte 1 against the entry table at 0x800C1B80: it loads the work-record pointer from the scratchpad pointer cell 0x1F800044, takes that record byte at offset 1, scales it by four and calls the handler selected from the twelve-word 0x800C1B80 code pointer run whose first entry is the overlay entry point 0x800C1934, so the selected handler result stays in the return register'
   - - 308
     - asm
-    - func_800C1934
+    - installFlaggedIndexedStep
   - - 408
     - c
     - callIndexedHandler9
@@ -71,13 +71,13 @@ segments:
     - c
     - publishBattleHooks7
     - '@source: src/bof3/boss/publishBattleHooks7.c'
-    - '@behavior: Publishes this overlay handler trio into the shared hook slots: func_800C1A28 into 0x801463A4, callOwnerRecordHead into 0x801463A8 and noopStub into 0x801463AC'
+    - '@behavior: Publishes this overlay handler trio into the shared hook slots: initProgressFlagBit into 0x801463A4, callOwnerRecordHead into 0x801463A8 and noopStub into 0x801463AC'
   - - 544
     - c
     - noopStub
   - - 552
     - asm
-    - func_800C1A28
+    - initProgressFlagBit
   - - 628
     - c
     - callOwnerRecordHead
@@ -96,6 +96,6 @@ segments:
     - c
     - noopHandler7
   - - 808
-    - asm
-    - func_800C1B28
+    - textbin
+    - resourceStepData
 - - 956

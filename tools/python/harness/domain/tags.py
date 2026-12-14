@@ -23,12 +23,27 @@ _TAG_OCCURRENCES = {
 }
 _COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
 _STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
-DECLARATION_KINDS = frozenset({"bss", "data", "rodata", "string", "table", "unknown"})
+DECLARATION_KINDS = frozenset(
+    {"bss", "data", "function", "rodata", "string", "table", "unknown"}
+)
 
 # Raw address-encoding symbol names; conflicts resolve by a different name or
 # a suffix, never an overlay-name prefix (`SCENA16_D_*` ban).
 RAW_SYMBOL_NAME_RE = re.compile(r"^(?:func|D|T)_[0-9A-Fa-f]{8}$")
 PREFIXED_RAW_NAME_RE = re.compile(r"(?:^|_)(?:func|D)_[0-9A-Fa-f]{8}\b")
+
+
+def function_source_addresses(text: str) -> tuple[int, ...]:
+    """List function tag leads without requiring complete lift metadata."""
+    addresses = []
+    for comment in iter_c_lexemes(text):
+        body = comment.group()
+        if not body.startswith(("/*", "//")) or "@source" not in body:
+            continue
+        if "@behavior" not in body and is_declaration_metadata(text, *comment.span()):
+            continue
+        addresses.extend(int(value, 16) for value in SOURCE_TAG_RE.findall(body))
+    return tuple(addresses)
 
 
 def count_function_metadata(text: str) -> int:
@@ -321,6 +336,10 @@ def _classify_declaration_line(text: str, name: str | None = None) -> str | None
     )
     if data is not None:
         return "declaration" if name is None or data.group("name") == name else None
+    if name is None and re.match(
+        r"(?:[A-Za-z_]\w*\s+)+\**\s*[A-Za-z_]\w*\s*\([^;{}]*\)\s*;", code
+    ):
+        return "declaration"
     if (named is not None and code[named.end() :].lstrip().startswith("(")) or (
         re.search(r"\b[A-Za-z_]\w*\s*\([^;{}]*\)\s*[;{]", code)
     ):
@@ -397,6 +416,7 @@ def parse_declaration_kind_tag(text: str, name: str) -> str | None:
         if _classify_declaration_line(line, name) is not None
     ]
     tags = _kind_tags_by_line(text)
+    attached = False
     values: list[str] = []
     for index, line in enumerate(lines):
         if _classify_declaration_line(line) is None:
@@ -419,9 +439,10 @@ def parse_declaration_kind_tag(text: str, name: str) -> str | None:
         ]
         if len(set(declaration_values)) > 1:
             raise ValueError(f"conflicting @kind tags for {name}")
+        attached |= bool(declaration_values)
         if index in declaration_indexes:
             values.extend(declaration_values)
-    if not values and len(tags) == 1 and declaration_indexes:
+    if not attached and len(tags) == 1 and declaration_indexes:
         tag_line = next(iter(tags))
         if tag_line < declaration_indexes[0] and any(
             not line.strip() for line in lines[tag_line + 1 : declaration_indexes[0]]
@@ -429,6 +450,17 @@ def parse_declaration_kind_tag(text: str, name: str) -> str | None:
             raise ValueError(f"free-floating @kind tag for {name}")
     if len(set(values)) > 1:
         raise ValueError(f"conflicting @kind tags for {name}")
+    if "function" in values:
+        from harness.domain.c_context import declaration_records
+
+        rows = [row for row in declaration_records(text) if name in row.names]
+        if (
+            len(rows) != 1
+            or rows[0].diagnostic
+            or len(rows[0].declarators) != 1
+            or rows[0].declarators[0].kind != "prototype"
+        ):
+            raise ValueError(f"@kind function requires a unique prototype for {name}")
     return values[0] if values else None
 
 
@@ -451,7 +483,7 @@ def parse_declaration_source_tag(text: str, name: str) -> int | None:
         trailing = SOURCE_TAG_RE.search(line, match.end() - line_start)
         if trailing is not None:
             return int(trailing.group(1), 16)
-        if ";" not in line[line.find(name) : ]:
+        if ";" not in line[line.find(name) :]:
             # A declaration may be wrapped: the tag then trails its closing line,
             # which is where a multi-line extern in this repository carries it.
             rest = text[line_end if line_end != -1 else len(text) :]
@@ -470,7 +502,9 @@ def parse_declaration_source_tag(text: str, name: str) -> int | None:
             prev_start = text.rfind("\n", 0, prev_end) + 1
             prev = text[prev_start:prev_end].strip()
             comment = (
-                prev == "" or prev.startswith(("/*", "*", "//")) or prev.endswith("*/")
+                prev == ""
+                or prev.startswith(("/*", "*", "//"))
+                or (prev.endswith("*/") and "/*" not in prev)
             )
             if not comment:
                 break

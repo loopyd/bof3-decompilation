@@ -91,13 +91,13 @@ segments:
     - c
     - publishLateHooks
     - '@source: src/bof3/boss/publishLateHooks.c'
-    - '@behavior: Publishes this overlay late-phase handler trio into the shared battle hook slots: func_800C1AC8 (mode-transition handler: tests the 0x2 bit of D_80146328 and, while it is set, stores 0x26 into D_80146875 and calls func_801DDED8, and otherwise calls func_801DDF00) into 0x801463A4, the inert handler noopHandler8 into 0x801463A8 and the zero-result accessor noopStub2 into 0x801463AC'
+    - '@behavior: Publishes this overlay late-phase handler trio into the shared battle hook slots: initModeFlagBit (mode-transition handler: tests the 0x2 bit of D_80146328 and, while it is set, stores 0x26 into D_80146875 and calls func_801DDED8, and otherwise calls func_801DDF00) into 0x801463A4, the inert handler noopHandler8 into 0x801463A8 and the zero-result accessor noopStub2 into 0x801463AC'
   - - 704
     - c
     - noopStub2
   - - 712
     - asm
-    - func_800C1AC8
+    - initModeFlagBit
   - - 788
     - c
     - noopHandler8

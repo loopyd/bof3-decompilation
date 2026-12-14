@@ -32,7 +32,7 @@ segments:
     - '@behavior: Overlay step dispatch on work-record byte 1: reads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 1, scales it by four and calls the entry of the handler run based at 0x800C1E74, so the handler''s result stays in the return register.'
   - - 72
     - asm
-    - func_800C1848
+    - installIndexedDispatcher
   - - 180
     - c
     - callSecondaryHandler
@@ -57,7 +57,7 @@ segments:
     - '@behavior: Overlay frame step, entry 2 of the byte-3 handler run based at 0x800C1EBC: reads the work-record pointer published at the scratchpad pointer cell 0x1F800044 and renders that record''s unsigned halfword at 0x20 twice, then advances the record''s word at 0x20 by two and writes 3 into that record''s byte at offset 3 when the advanced word equals 0x56.'
   - - 656
     - asm
-    - func_800C1A90
+    - markRecordResetPhase
   - - 792
     - c
     - callIndexedTable1ecc

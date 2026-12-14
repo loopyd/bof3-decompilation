@@ -13,9 +13,7 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
  * to - closes it. The address is word 4 of the twelve-word code-pointer run
  * based at 0x801FDDC0 that the exact sibling
  * callWorkSubState8 indexes, so this table is
- * that run's suffix from its fifth word. It sits inside the overlay's final
- * Splat asm block (the code-shaped boundary func_801FDD14), which defines the
- * label; the target map does not own it. */
+ * that run's suffix from its fifth word. */
 extern ScenarioScena0700WorkSubStateHandler D_801FDDD0[];
 
 /* @source 0x801F7E24

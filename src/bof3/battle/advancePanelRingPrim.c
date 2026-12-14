@@ -15,15 +15,15 @@
 void advancePanelRingPrim(void) {
   s16 state;
 
-  state = *(s16*)&((u8*)panelTaskRoot)[6];
+  state = *(s16*)&((u8*)battlePanelRoot)[6];
   if (state == -0x16) {
     D_801EC2E4 = 0;
-    ((u8*)panelTaskRoot)[3] = 0;
+    ((u8*)battlePanelRoot)[3] = 0;
   } else {
-    *(s16*)&((u8*)panelTaskRoot)[6] = state - 8;
+    *(s16*)&((u8*)battlePanelRoot)[6] = state - 8;
   }
-  drawBattlePanelStrip(*(s16*)&((u8*)panelTaskRoot)[4], *(s16*)&((u8*)panelTaskRoot)[6]);
-  func_8014F800((s16)(*(u16*)&((u8*)panelTaskRoot)[4] + 4u),
-                (s16)(*(u16*)&((u8*)panelTaskRoot)[6] + 3u), 0, 0xffu,
+  drawBattlePanelStrip(*(s16*)&((u8*)battlePanelRoot)[4], *(s16*)&((u8*)battlePanelRoot)[6]);
+  func_8014F800((s16)(*(u16*)&((u8*)battlePanelRoot)[4] + 4u),
+                (s16)(*(u16*)&((u8*)battlePanelRoot)[6] + 3u), 0, 0xffu,
                 uiRingEntries[(uiRingHead - 1u) & 0xFu].unk_04);
 }

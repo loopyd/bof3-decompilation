@@ -1,8 +1,8 @@
-D_800C1804 = 0x800C1804;
+selectorCaseTargets = 0x800C1804;
 callWorkStepTable = 0x800C181C;
 publishWorkStepHandler2 = 0x800C1860;
 callSecondaryHandler = 0x800C18B8;
-func_800C18FC = 0x800C18FC;
+markRecordResetPhase = 0x800C18FC;
 callIndexedHandler23 = 0x800C198C;
 clearBattleState = 0x800C19C4;
 noopHandler = 0x800C19D4;

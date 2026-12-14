@@ -78,6 +78,6 @@ segments:
     - '@source: src/bof3/bmagic/renderGouraudRadiusBand.c'
     - '@behavior: Draw sixteen translucent Gouraud ring quads around work halfwords 0x2E and 0x30 between two incoming radii plus bit zero of D_80143E6C, fading from blue-grey to RGB one.'
   - - 2976
-    - asm
-    - func_801EF7A0
+    - textbin
+    - workStepHandlers
 - - 2988

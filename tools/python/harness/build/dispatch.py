@@ -6,18 +6,17 @@ import hashlib
 import os
 import shutil
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
-from harness.build.arguments import inspect_arguments, observe_input, read_source
+from harness.build.arguments import inspect_arguments, observe_input
 from harness.build.compilation import configured_command
 from harness.build.compiler import (
     build_compiler_arguments,
     has_compiler_annotations,
-    parse_object_compilers,
-    parse_object_flags,
+    parse_compiler_configuration,
     resolve_compiler_settings,
     select_configured_compiler,
-    validate_object_configuration,
 )
 from harness.build.invocation import Invocation, plan_dispatch, plan_invocation
 from harness.build.programs import ProgramSnapshot
@@ -67,9 +66,8 @@ def close_dispatch(dispatch: Dispatch) -> None:
         dispatch.programs.close()
 
 
-def _select_profile_compiler(
-    root, arguments, sources, output, grouped, *, configured=False
-):
+def _select_profile_compiler(root, arguments, operands, grouped, *, configured=False):
+    sources, output = operands.sources, operands.output
     if configured and (
         len(sources) != 1 or sources[0].suffix != ".c" or output is None
     ):
@@ -98,7 +96,11 @@ def _select_profile_compiler(
         source
         for source in sources
         if source.suffix == ".c"
-        and (configured or grouped or has_compiler_annotations(read_source(source)))
+        and (
+            configured
+            or grouped
+            or has_compiler_annotations(operands.source_text(source))
+        )
     ]
     if not annotated:
         return None, set()
@@ -128,12 +130,12 @@ def _select_profile_compiler(
         root, "config/compiler/object-flags.cmake", missing_ok=True, max_bytes=_LIMIT
     )
     text = configuration.decode("utf-8") if configuration is not None else ""
-    validate_object_configuration(text)
+    flags, compilers = parse_compiler_configuration(text, max_bytes=_LIMIT)
     settings = resolve_compiler_settings(
         source.relative_to(root).as_posix(),
-        read_source(source),
-        parse_object_flags(text),
-        parse_object_compilers(text),
+        operands.source_text(source),
+        flags,
+        compilers,
     )
     compiler = select_configured_compiler(root, settings.compiler_id)
     if trial:
@@ -178,7 +180,7 @@ def plan_compiler(root, arguments, operands, grouped, cwd, *, configured=False):
     """Resolve the native recipe without creating outputs or staging artifacts."""
     sources, output = list(operands.sources), operands.output
     annotated_compiler, metadata_paths = _select_profile_compiler(
-        root, arguments, sources, output, grouped, configured=configured
+        root, arguments, operands, grouped, configured=configured
     )
     compiler = (
         annotated_compiler if annotated_compiler is not None else select_compiler(root)
@@ -226,7 +228,9 @@ def prepare_dispatch(
     operands = inspect_arguments(arguments, cwd=Path(working_directory["path"]))
     sources = list(operands.sources)
     grouped = [
-        path for path in sources if count_function_metadata(read_source(path)) >= 2
+        path
+        for path in sources
+        if count_function_metadata(operands.source_text(path)) >= 2
     ]
     if type(configured) is not bool:
         raise ValueError("compiler selection mode must be a boolean")
@@ -266,7 +270,7 @@ def _prepare_invocation(
     if cwd.parent != cwd:
         paths.add(cwd)
     environment = dict(os.environ)
-    programs = ProgramSnapshot(root, invocation)
+    programs = ProgramSnapshot(root, invocation, pin_lookups=True)
     watch = None
     try:
         programs.protect_outputs(
@@ -380,6 +384,12 @@ def _capture_dispatch(
     return dispatch
 
 
+@lru_cache(maxsize=256)
+def _input_path(name: str) -> Path:
+    """Reuse lexical paths while checking their identities and content afresh."""
+    return Path(name)
+
+
 def validate_dispatch(dispatch: Dispatch) -> None:
     """Reject source, configuration or argument drift through a live invocation."""
     dispatch.watch.validate()
@@ -387,13 +397,13 @@ def validate_dispatch(dispatch: Dispatch) -> None:
     if json_sha256(dispatch.state) != dispatch.fingerprint:
         raise ValueError("compiler invocation binding changed")
     state = dispatch.state
-    if state["programs"] != dispatch.programs.describe():
+    if not dispatch.programs.matches(state["programs"]):
         raise ValueError("compiler program generation binding changed")
     if state["working_directory"] != _observe_working_directory():
         raise ValueError("compiler working directory changed during dispatch")
     dispatch.programs.protect_outputs(
         [dispatch.output] if dispatch.output else [],
-        inputs=[Path(name) for name in state["contents"]],
+        inputs=[_input_path(name) for name in state["contents"]],
     )
     operands = inspect_arguments(
         list(dispatch.arguments), cwd=Path(state["working_directory"]["path"])
@@ -401,16 +411,16 @@ def validate_dispatch(dispatch: Dispatch) -> None:
     sources, output = list(operands.sources), operands.output
     if state["compiler_selection"] not in ("configured", "invocation"):
         raise ValueError("compiler selection mode changed")
+    grouped = [
+        source
+        for source in sources
+        if count_function_metadata(operands.source_text(source)) >= 2
+    ]
     annotated_compiler, _ = _select_profile_compiler(
         dispatch.root,
         list(dispatch.arguments),
-        sources,
-        output,
-        [
-            source
-            for source in sources
-            if count_function_metadata(read_source(source)) >= 2
-        ],
+        operands,
+        grouped,
         configured=state["compiler_selection"] == "configured",
     )
     selected = sources[0] if len(sources) == 1 else None
@@ -445,10 +455,10 @@ def validate_dispatch(dispatch: Dispatch) -> None:
     ):
         raise ValueError("compiler stage recipe changed")
     for name, observation in state["observations"].items():
-        if observe_input(Path(name)) != observation:
+        if observe_input(_input_path(name)) != observation:
             raise ValueError(f"compiler input or ancestor changed: {name}")
     for name, checksum in state["contents"].items():
-        path = Path(name)
+        path = _input_path(name)
         if (
             hashlib.sha256(
                 read_file(path.parent, path.name, max_bytes=64 * 1024 * 1024)
@@ -456,15 +466,10 @@ def validate_dispatch(dispatch: Dispatch) -> None:
             != checksum
         ):
             raise ValueError(f"compiler input changed: {name}")
-    grouped = [
-        path
-        for path in state["sources"]
-        if count_function_metadata(read_source(Path(path))) >= 2
-    ]
     if bool(grouped) != state["grouped"]:
         raise ValueError("compiler source grouping changed")
     for name, observation in state["observations"].items():
-        if observe_input(Path(name)) != observation:
+        if observe_input(_input_path(name)) != observation:
             raise ValueError(f"compiler input or ancestor changed: {name}")
     dispatch.watch.validate()
     dispatch.programs.validate(dispatch.invocation)

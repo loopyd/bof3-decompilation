@@ -42,7 +42,7 @@ u8 checkReferenceUnderGates(void) {
     do {
       positionLimit = 0x7FFF;
     } while (0);
-    workRecord = (Area030WorkRecord*)D_1F800044;
+    workRecord = (Area030WorkRecord*)scratchpadWorkPointer;
     sample = D_80143FFC;
     test = workRecord->x_34;
     test -= sample;

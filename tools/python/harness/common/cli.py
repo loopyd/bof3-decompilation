@@ -11,7 +11,7 @@ from typing import Any, Callable, Generic, TypeVar
 
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import FunctionId
-from harness.domain.manifests import TargetManifest
+from harness.domain.manifests import TargetManifest, load_target_manifests
 from harness.io import repo_layout
 
 ParserBuilder = Callable[[], argparse.ArgumentParser]
@@ -58,10 +58,22 @@ def resolve_function_selector(
     report the explicit absence.
     """
 
+    return resolve_function_selectors([value])[0]
+
+
+def resolve_function_selectors(
+    values: Sequence[str],
+) -> list[tuple[FunctionId, TargetManifest, Path | None]]:
+    """Resolve one ordered group against a single current manifest inventory."""
     from harness.domain.registry import resolve_function
 
-    resolved = resolve_function(repo_layout().root, value)
-    return resolved.id, resolved.manifest, resolved.source
+    root = repo_layout().root
+    manifests = load_target_manifests(root) if len(values) > 1 else None
+    results = []
+    for value in values:
+        resolved = resolve_function(root, value, manifests=manifests)
+        results.append((resolved.id, resolved.manifest, resolved.source))
+    return results
 
 
 def add_root_argument(

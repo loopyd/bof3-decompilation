@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_8014932A;
+extern u16 areaStepCounter; /* @source 0x8014932A @kind unknown */
 extern u8 D_80149333;
 
 /* @source 0x801F52A8
@@ -18,7 +18,7 @@ extern u8 D_80149333;
 void retreatCounter2By8(void) {
   u16 count_;
 
-  count_ = D_8014932A;
+  count_ = areaStepCounter;
   D_80149333 = 2;
-  D_8014932A = (u16)(count_ - 0x08);
+  areaStepCounter = (u16)(count_ - 0x08);
 }

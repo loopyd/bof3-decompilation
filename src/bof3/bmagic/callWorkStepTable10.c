@@ -11,7 +11,7 @@ extern u8 *D_801F22BC; /* @source 0x801F22BC @kind data */
 
 /* Handler run inside the trailing data block. Above this base the words at
  * 0x801F125C through 0x801F1294 are fifteen in-image code pointers
- * (func_801EEF14 first), 0x801F1298 through 0x801F12A7 hold the byte ramp
+ * (dispatchStepGatedCalls first), 0x801F1298 through 0x801F12A7 hold the byte ramp
  * 0c/0e/0a/0c/08/0a/06/08/04/06/03/04/01/02/01/01, and from 0x801F12A8 the run
  * resumes with func_801F0960, decrementSeedRecordPose, func_801F0B34, func_801F0C7C and
  * func_801F0DA4 followed by zeros. This dispatcher indexes the run from

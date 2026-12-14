@@ -9,13 +9,14 @@ load_address = 0x800C1800
 
 sources = []
 support_sources = [
+    "src/bof3/support/boss_boss007_16_symbols.c",
     "src/bof3/boss/callIndexedHandler13.c",
     "src/bof3/boss/setupBitEffectBank.c",
     "src/bof3/boss/publishStepDataClear.c",
     "src/bof3/boss/callIndexedRecordClear.c",
     "src/bof3/boss/publishWorkStepSetup.c",
     "src/bof3/boss/callWorkStepTable2.c",
-    "src/bof3/boss/stateClearRecordHalfword.c",
+    "src/bof3/boss/clearRecordField.c",
     "src/bof3/boss/stateClearOwnerFlag.c",
     "src/bof3/boss/noopHandler513.c",
     "src/bof3/boss/noopHandler414.c",

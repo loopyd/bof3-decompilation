@@ -5,7 +5,7 @@
  * at displacement 0x44 for every one of the five access groups below, one group
  * per statement, so the cell is its own fixed-address symbol rather than the
  * constant-address accessor. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared scenario progress byte at 0x80146864, bound by the shared map. The body
  * reads it through the plain symbol expression, which is the `lui $v1,%hi` plus
@@ -68,7 +68,7 @@ void renderQuadReseedEntries(
   u8* entry;
   u8 index;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   func_801F36C0(work + 0x34, *(s16*)(work + 0x2e), 7);
   if (g_ScenarioProgress == 0xa) {
     stateClearTableHead();
@@ -82,9 +82,9 @@ void renderQuadReseedEntries(
       index += 1u;
     } while (index < 0x20u);
     PopMatrix();
-    D_1F800044[6] = 0;
-    D_1F800044[0x5d] = 8;
-    D_1F800044[9] = 0x78;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[6] = 0;
+    scratchpadWorkPointer[0x5d] = 8;
+    scratchpadWorkPointer[9] = 0x78;
+    scratchpadWorkPointer[1]++;
   }
 }

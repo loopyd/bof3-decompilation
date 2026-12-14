@@ -7,7 +7,7 @@ typedef void (*BossBoss05116Handler)(void);
  * 0xF into D_80146875 and calls func_801DDED8, and otherwise calls
  * func_801DDF00. The second is an inert handler returning immediately. The
  * third returns a zero result, which the void slot type drops. */
-void func_800C1A54(void);
+void initModeFlagBit(void);
 void noopHandler6(void);
 s32  noopStub(void);
 
@@ -21,7 +21,7 @@ extern BossBoss05116Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1A14
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * func_800C1A54 (state switch: tests the 0x2 bit of D_80146328 and, while it is
+ * initModeFlagBit (state switch: tests the 0x2 bit of D_80146328 and, while it is
  * set, stores 0xF into D_80146875 and calls func_801DDED8, and otherwise calls
  * func_801DDF00) into 0x801463A4, the inert handler
  * noopHandler6 into 0x801463A8, and the zero-result
@@ -37,7 +37,7 @@ extern BossBoss05116Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks11(void) {
-  D_801463A4 = func_800C1A54;
+  D_801463A4 = initModeFlagBit;
   D_801463A8 = noopHandler6;
   D_801463AC = (BossBoss05116Handler)noopStub;
 }

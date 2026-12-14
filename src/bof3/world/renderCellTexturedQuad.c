@@ -9,7 +9,7 @@ extern SVECTOR D_1F800014[];
  * handler of the target reads.
  * @source 0x1F800044 @kind bss
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared primitive cursor of the main executable, the primitive this routine
  * seeds as a textured quad.
@@ -73,34 +73,34 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1) {
 
   v = D_1F800014;
 
-  col = FIELD_REF(s16, D_1F800044, 0x36);
+  col = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
   cx = ((col - 0x80) << 7) + 0x40;
   v[0].vx = v[1].vx = v[2].vx = v[3].vx = cx;
 
-  row = FIELD_REF(s16, D_1F800044, 0x3A);
+  row = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
   cy = ((row - 0x80) << 7) + arg1 - 8;
   SPAD_REF(s16, 0x16u) = SPAD_REF(s16, 0x26u) = cy;
 
-  row2 = FIELD_REF(s16, D_1F800044, 0x3A);
+  row2 = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
   SPAD_REF(s16, 0x1eu) = SPAD_REF(s16, 0x2eu) =
       ((row2 - 0x80) << 7) - arg1 + 8;
 
   SPAD_REF(s16, 0x18u) =
       -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
-      FIELD_REF(u16, D_1F800044, 0x3E) - arg1 + 8;
+      FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - arg1 + 8;
   SPAD_REF(s16, 0x28u) =
       -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
-      FIELD_REF(u16, D_1F800044, 0x3E) + arg1;
+      FIELD_REF(u16, scratchpadWorkPointer, 0x3E) + arg1;
 
   hx = v[1].vx;
   hy = FIELD_REF(s16, v, 0x0A);
 
   SPAD_REF(s16, 0x20u) =
       -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
-      FIELD_REF(u16, D_1F800044, 0x3E) - arg1 + 8;
+      FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - arg1 + 8;
   SPAD_REF(s16, 0x30u) =
       -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
-      FIELD_REF(u16, D_1F800044, 0x3E) + arg1;
+      FIELD_REF(u16, scratchpadWorkPointer, 0x3E) + arg1;
 
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
@@ -108,6 +108,6 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1) {
   RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0, (long*)&prim->x1,
                 (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
   func_80155560(arg0 + 0x285000F3, (void*)prim, 1);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
-                FIELD_REF(s32, D_1F800044, 0x38), 1, 0x28);
+  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0x28);
 }

@@ -23,6 +23,7 @@ sources = [
     "src/bof3/world/stateStatusSeedGate2.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area167_13_symbols.c",
     "src/bof3/world/stateAdvanceFrontCondition.c",
     "src/bof3/world/copyGlobalWorkTriple3.c",
     "src/bof3/world/stateSharedMode16.c",

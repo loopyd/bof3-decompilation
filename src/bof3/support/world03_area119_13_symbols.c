@@ -1,0 +1,10 @@
+#include "bof3/symbols.h"
+WEAK_SYMBOL_AT(seedSlot0Kind1Record, 0x801f4138);
+WEAK_SYMBOL_AT(seedSlot0Kind4Record, 0x801f4224);
+WEAK_SYMBOL_AT(seedSlot0Kind1Alternate, 0x801f42a4);
+WEAK_SYMBOL_AT(seedSlot1Kind1Record, 0x801f4324);
+WEAK_SYMBOL_AT(seedSlot2Kind1Record, 0x801f43a4);
+WEAK_SYMBOL_AT(seedSlot2Kind3Record, 0x801f4424);
+WEAK_SYMBOL_AT(seedSlot2Kind4Record, 0x801f44a4);
+WEAK_SYMBOL_AT(setFlaggedWorkValue, 0x801f3298);
+WEAK_SYMBOL_AT(advanceRampCounter, 0x801f3608);

@@ -154,7 +154,7 @@ extern u8 D_1F800000[];
 
 u16 audioActionPresentCandidate(
     u8* candidates, s16* actions);
-u8 func_801F7A18(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
+u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 u8 func_8019601C(void);
 void func_8015C088(void);
 void func_801BE1B0(u32 arg0);
@@ -251,7 +251,7 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 0xB) {
       return;
     }
-    if (func_801F7A18(0x31, -0x2AA, D_801492DA, 0x200, 0x1E, 0) == 0) {
+    if (claimSignedVectorRecord(0x31, -0x2AA, D_801492DA, 0x200, 0x1E, 0) == 0) {
       return;
     }
     D_80146875 = 5;
@@ -378,7 +378,7 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 3) {
       return;
     }
-    func_801F7A18(0x13, -0x2AA, D_801492DA, 0x200, 0x80, 0);
+    claimSignedVectorRecord(0x13, -0x2AA, D_801492DA, 0x200, 0x80, 0);
     D_80146875 = 0x12;
     return;
   case 0x12:
@@ -693,7 +693,7 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 3) {
       return;
     }
-    if (func_801F7A18(0x13, -0x344, D_801492DA, 0x34A, 0x20, 0) == 0) {
+    if (claimSignedVectorRecord(0x13, -0x344, D_801492DA, 0x34A, 0x20, 0) == 0) {
       return;
     }
     D_80146875 = 0x46;
@@ -714,7 +714,7 @@ void statePrimary6Steps(void) {
     if (--*count != 0) {
       return;
     }
-    if (func_801F7A18(0x13, -0x2AA, D_801492DA, 0x200, 0x20, 0) == 0) {
+    if (claimSignedVectorRecord(0x13, -0x2AA, D_801492DA, 0x200, 0x20, 0) == 0) {
       return;
     }
     D_80146875 = 0x48;

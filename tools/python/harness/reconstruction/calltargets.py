@@ -2,6 +2,15 @@
 
 from __future__ import annotations
 
+from harness.domain.psx import (
+    RAM_BYTES,
+    CACHED_SEGMENT,
+    RAM_END,
+    PHYSICAL_MASK,
+    SEGMENT_MASK,
+    RAM_SEGMENTS,
+)
+
 from dataclasses import asdict, dataclass
 import hashlib
 import json
@@ -164,7 +173,7 @@ def _address_views(row):
             and type(start) is int
             and type(width) is int
             and width in {8, 16, 32}
-            and 0x80000000 <= start <= 0x80200000 - width // 8
+            and CACHED_SEGMENT <= start <= RAM_END - width // 8
             and start % (width // 8) == 0,
             "conditional address view identity, width or RAM interval differs",
         )
@@ -999,7 +1008,7 @@ def _validate_reviewed_member(row, root, payload, load):
 
 
 def _overlay_owner(context, address, count):
-    canonical = (address & 0x1FFFFFFF) | 0x80000000
+    canonical = (address & PHYSICAL_MASK) | CACHED_SEGMENT
     for interval in context["visible_intervals"]:
         if interval["start"] <= canonical < interval["end"]:
             return (
@@ -1158,11 +1167,11 @@ def validate_overlay_context(
             hashlib.sha256(payload).hexdigest() == row["payload_sha256"],
             "native overlay original payload differs",
         )
-        base = (row["load_address"] & 0x1FFFFFFF) | 0x80000000
+        base = (row["load_address"] & PHYSICAL_MASK) | CACHED_SEGMENT
         _require(
             row["load_address"] == base
-            and 0x80000000 <= base < 0x80200000
-            and len(payload) <= 0x80200000 - base,
+            and CACHED_SEGMENT <= base < RAM_END
+            and len(payload) <= RAM_END - base,
             "original-only overlay consumer requires canonical KSEG0 mappings",
         )
         payloads[mount["image_id"]] = payload, row["load_address"]
@@ -1179,11 +1188,11 @@ def validate_overlay_context(
         for address, count in ranges:
             if (
                 not 0 <= address <= 0xFFFFFFFF
-                or address & 0xE0000000 not in (0, 0x80000000, 0xA0000000)
-                or address & 0x1FFFFFFF >= 0x200000
+                or address & SEGMENT_MASK not in RAM_SEGMENTS
+                or address & PHYSICAL_MASK >= RAM_BYTES
             ):
                 continue
-            base = (address & 0x1FFFFFFF) | 0x80000000
+            base = (address & PHYSICAL_MASK) | CACHED_SEGMENT
             _require(
                 copy_end <= base or base + count <= copy_start,
                 "native copied window overlaps a catalog mount or reviewed function",
@@ -1192,7 +1201,7 @@ def validate_overlay_context(
     ordered = sorted(boundaries)
     for start, end in zip(ordered, ordered[1:]):
         for mount in reversed(mounts):
-            base = (mount["load_address"] & 0x1FFFFFFF) | 0x80000000
+            base = (mount["load_address"] & PHYSICAL_MASK) | CACHED_SEGMENT
             if not base <= start < base + mount["payload_bytes"]:
                 continue
             if (
@@ -1431,7 +1440,7 @@ def validate_contract_graph(
             _require(
                 type(start) is int
                 and type(end) is int
-                and 0x80000000 <= start < end <= 0x80200000
+                and CACHED_SEGMENT <= start < end <= RAM_END
                 and start % 4 == end % 4 == 0
                 and start < end <= start + 1024
                 and start not in entries
@@ -1539,7 +1548,7 @@ def validate_contract_graph(
         identity = identities[key]
         if active_images is not None:
             _require(
-                0x80000000 <= identity["start"] < identity["end"] <= 0x80200000
+                CACHED_SEGMENT <= identity["start"] < identity["end"] <= RAM_END
                 and _overlay_owner(
                     context, identity["start"], identity["end"] - identity["start"]
                 )

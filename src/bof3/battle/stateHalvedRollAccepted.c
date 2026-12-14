@@ -23,7 +23,7 @@ void stateHalvedRollAccepted(void)
     }
     /* Non-volatile view: the roll gate above already read the cell, and
      * letting the volatile u8 widen into the u32 itself costs an extra `andi`
-     * on the load. storeNegatedWorkHalfword reads the same cell through this view for the
+     * on the load. storeNegatedSelection reads the same cell through this view for the
      * same reason. */
     index = *(u8*)&D_80146394;
     if (index < 3) {

@@ -16,9 +16,7 @@ from harness.build.driver import protect_staging
 from harness.build.compiler import (
     build_compiler_arguments,
     resolve_compiler_settings,
-    parse_object_flags,
-    parse_object_compilers,
-    validate_object_configuration,
+    parse_compiler_configuration,
 )
 from harness.build.receipts import produce_object, verify_production
 from harness.match.members import capture_members
@@ -545,12 +543,12 @@ def _compare_members(root, source, output_name, output_limit, *, request=None):
             max_bytes=_LIMIT,
         )
         text = configuration.decode("utf-8") if configuration is not None else ""
-        validate_object_configuration(text)
+        flags, compilers = parse_compiler_configuration(text, max_bytes=_LIMIT)
         settings = resolve_compiler_settings(
             source,
             source_path.read_text(encoding="utf-8"),
-            parse_object_flags(text),
-            parse_object_compilers(text),
+            flags,
+            compilers,
         )
         arguments = [
             *build_compiler_arguments(root, settings.flags)[1:],

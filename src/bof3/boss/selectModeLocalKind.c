@@ -15,7 +15,7 @@ extern u8 battleModeState;   /* @source 0x80146255 @kind unknown */
  * overlay animates. Every arm ends at the one store site, which the written
  * per-arm stores cross-jump into, and the two arms that store the last two
  * constants reuse one tail. Takes no arguments, returns nothing, and calls
- * nothing; its callers are func_800C2258, func_800C253C and func_800C2820, which
+ * nothing; its callers are selectMode27Branch, selectMode35Branch and selectMode41Branch, which
  * set the action byte 0x80146875 first and run initModeTuple530 (0x801DDF28)
  * after it.
  * @status exact

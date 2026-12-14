@@ -9,13 +9,12 @@ from dataclasses import asdict
 from pathlib import Path
 
 from harness.build.compiler import (
-    parse_object_compilers,
-    parse_object_flags,
+    parse_compiler_configuration,
     resolve_compiler_settings,
-    validate_object_configuration,
 )
 from harness.common.files import read_file
 from harness.common.observation import PathWatch
+from harness.common.paths import format_relative_path
 from harness.domain.cache import collect_manifest_paths
 from harness.domain.tags import count_function_metadata
 from harness.io import unique_object
@@ -29,6 +28,7 @@ _OWNERS = (
     "tools/python/harness/domain/functions.py",
     "tools/python/harness/domain/tags.py",
     "tools/python/harness/common/lexicon.py",
+    "tools/python/harness/common/paths.py",
     "tools/python/harness/domain/cache.py",
     "tools/python/harness/common/directory.py",
     "tools/python/harness/common/files.py",
@@ -46,7 +46,7 @@ def _list_sources(root: Path) -> list[str]:
     if not source_root.is_dir():
         raise ValueError("build inventory requires the source directory")
     sources = sorted(
-        path.relative_to(root).as_posix() for path in source_root.rglob("*.c")
+        format_relative_path(root, path) for path in source_root.rglob("*.c")
     )
     if any(any(character in name for character in ";|\\\r\n") for name in sources):
         raise ValueError("unsupported CMake source inventory path")
@@ -72,9 +72,7 @@ def capture_inventory(root: Path) -> dict:
                 content.decode("utf-8") if content is not None else ""
             )
         flags_text = configuration_text["config/compiler/object-flags.cmake"]
-        validate_object_configuration(flags_text)
-        flags = parse_object_flags(flags_text)
-        compilers = parse_object_compilers(flags_text)
+        flags, compilers = parse_compiler_configuration(flags_text)
         classified = {}
         profiles = {}
         for name in sources:

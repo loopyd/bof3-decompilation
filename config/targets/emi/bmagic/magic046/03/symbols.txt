@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchPoolRecordSweep = 0x801EEC28;
 statePoolPoseHalf = 0x801EED28;
 forwardBattleIdleFlag = 0x801EEF10;
@@ -21,5 +21,5 @@ renderTintedTextureQuad = 0x801EF7E8;
 projectInstallTransform = 0x801EFB90;
 renderTintedTriangleFan = 0x801EFC48;
 reservePool48 = 0x801EFED0;
-workByte1HandlerTable = 0x801EFF34;
+workStepHandlers = 0x801EFF34;
 slotFlagTable = 0x801EFF3C;

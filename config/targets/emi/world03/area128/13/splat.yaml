@@ -32,7 +32,7 @@ segments:
     - c
     - stateStatusProgressGate
     - '@source: src/bof3/world/stateStatusProgressGate.c'
-    - '@behavior: Resets the shared status halfword D_801490A8 to 0xFFFF, then branches on the shared gate byte D_801490C7. When the gate byte is zero it stores 0xB into the unsigned halfword at +0x7E of the work record published through the pointer cell D_80148208, stores 0xF into the shared scenario progress byte g_ScenarioProgress, and requests sub-state 3 through D_80146875; when the gate byte is nonzero it requests sub-state 8 instead.'
+    - '@behavior: Resets the shared status halfword areaStatusCode to 0xFFFF, then branches on the shared gate byte areaMode. When the gate byte is zero it stores 0xB into the unsigned halfword at +0x7E of the work record published through the pointer cell D_80148208, stores 0xF into the shared scenario progress byte g_ScenarioProgress, and requests sub-state 3 through D_80146875; when the gate byte is nonzero it requests sub-state 8 instead.'
   - - 984
     - c
     - stateProgressGateStatus
@@ -60,7 +60,7 @@ segments:
     - '@behavior: Calls the shared front-end startup helper, sets state-entry byte 0x801448EB to 0x38, clears progress byte 0x801448EC, and increments the supplied work record halfword at +0x7E.'
   - - 1488
     - asm
-    - func_801F31D0
+    - switchFlagPairPoints
   - - 1760
     - textbin
     - D_801F32E0

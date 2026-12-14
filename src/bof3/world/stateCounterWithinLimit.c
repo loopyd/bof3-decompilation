@@ -6,7 +6,7 @@ extern u8 D_8014623B;
 extern u16 D_80145AA8;
 extern u16 D_80145AB8;
 extern u16 D_801F59E4; /* @source 0x801F59E4 @kind data */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* @source 0x801F2C6C
  * @behavior Byte-1 state handler that the overlay's first byte-1 dispatch
@@ -56,7 +56,7 @@ void stateCounterWithinLimit(void) {
   packed = (flag << 15) | (phase << 8) | counter;
   D_801F59E4 = packed;
   if ((packed & 0xFF) >= 0xF) {
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[1]++;
   }
 }

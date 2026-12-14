@@ -49,6 +49,7 @@ class PathWatch:
         self._descriptor: int | None = None
         self._directories: dict[Path, int] = {}
         self._identities: dict[Path, tuple[int, ...]] = {}
+        self._checks: list[tuple[Path, int, int | None, tuple[int, ...]]] = []
         self._entries: dict[int, set[bytes]] = {}
         self._watch_paths: dict[int, set[Path]] = {}
         self._watch_of: dict[Path, int] = {}
@@ -113,27 +114,36 @@ class PathWatch:
                     parent = child.parent
                     if child == parent:
                         break
-                    entries.setdefault(parent, set()).add(os.fsencode(child.name))
+                    # Siblings share the ancestor chain already queued in this batch.
+                    if parent in entries:
+                        entries[parent].add(os.fsencode(child.name))
+                        break
+                    entries[parent] = {os.fsencode(child.name)}
                     if parent in self._directories:
                         break
                     child = parent
-            if len(set(entries) | self._directories.keys()) > 32768:
+            if (
+                len(self._directories)
+                + sum(path not in self._directories for path in entries)
+                > 32768
+            ):
                 raise ValueError("path watch ancestor count exceeds limit")
             watch_paths = self._watch_of
             for path in sorted(entries, key=lambda item: (len(item.parts), item)):
+                parent = path.parent
                 existing = path in self._directories
                 if existing:
                     directory = self._directories[path]
-                elif path == path.parent:
+                elif path == parent:
                     directory = os.open(path, _DIRECTORY_FLAGS)
-                elif path.parent not in self._directories:
+                elif parent not in self._directories:
                     continue
                 else:
                     try:
                         directory = os.open(
                             path.name,
                             _DIRECTORY_FLAGS,
-                            dir_fd=self._directories[path.parent],
+                            dir_fd=self._directories[parent],
                         )
                     except FileNotFoundError:
                         continue
@@ -162,10 +172,10 @@ class PathWatch:
                 after = capture_directory_identity(after_status)
                 linked = (
                     os.stat(path, follow_symlinks=False)
-                    if path == path.parent
+                    if path == parent
                     else os.stat(
                         path.name,
-                        dir_fd=self._directories[path.parent],
+                        dir_fd=self._directories[parent],
                         follow_symlinks=False,
                     )
                 )
@@ -187,7 +197,10 @@ class PathWatch:
                 ):
                     self._fail(f"input directory changed during watch setup: {path}")
                 self._identities[path] = after
-            if directories - self._directories.keys():
+                if not existing:
+                    parent_fd = None if path == parent else self._directories[parent]
+                    self._checks.append((path, directory, parent_fd, after))
+            if any(path not in self._directories for path in directories):
                 self._fail("input membership directory is missing")
             self._inputs.update(pending)
             self._drain()
@@ -273,20 +286,19 @@ class PathWatch:
             self._fail("input watch is closed")
         self._drain()
         try:
-            for path, descriptor in self._directories.items():
+            for path, descriptor, parent_fd, expected in self._checks:
                 linked = (
                     os.stat(path, follow_symlinks=False)
-                    if path == path.parent
+                    if parent_fd is None
                     else os.stat(
                         path.name,
-                        dir_fd=self._directories[path.parent],
+                        dir_fd=parent_fd,
                         follow_symlinks=False,
                     )
                 )
                 if (
-                    capture_directory_identity(linked) != self._identities[path]
-                    or capture_directory_identity(os.fstat(descriptor))
-                    != self._identities[path]
+                    capture_directory_identity(linked) != expected
+                    or capture_directory_identity(os.fstat(descriptor)) != expected
                 ):
                     self._fail(f"input watch directory detached or changed: {path}")
         except OSError as error:

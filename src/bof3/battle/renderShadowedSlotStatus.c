@@ -22,27 +22,27 @@ void renderShadowedSlotStatus(void) {
   s16 value;
   u8  flags;
 
-  panel = panelTaskRoot;
+  panel = battlePanelRoot;
   index = panel[0xA] - 3;
   offset = (u32)index * 0x118;
 
   do {
     *(s16*)&panel[4] =
         *(s16*)&D_801EB65E[offset] + *(s8*)&D_801EB712[offset] +
-        (D_801EB638[offset] == 0 || D_801EB638[offset] == 3 ? D_801EAEA4
-                                                           : D_801EAEA6);
+        (enemyPanelBiasSelector[offset] == 0 || enemyPanelBiasSelector[offset] == 3 ? panelEdgeBias
+                                                           : panelDefaultBias);
   } while (0);
 
   value = *(u16*)&D_801EB660[(u32)index * 0x118] +
           (s8)D_801EB713[(u32)index * 0x118] + 12;
-  *(s16*)&((u8*)panelTaskRoot)[6] = value;
-  renderShadowedBattlerStatus(*(s16*)&((u8*)panelTaskRoot)[4], value,
-                                 ((u8*)panelTaskRoot)[0xA]);
+  *(s16*)&((u8*)battlePanelRoot)[6] = value;
+  renderShadowedBattlerStatus(*(s16*)&((u8*)battlePanelRoot)[4], value,
+                                 ((u8*)battlePanelRoot)[0xA]);
 
   if (D_801462EF != 0) {
     flags = *D_801EB4D8;
     if ((flags & 0xC0) == 0) {
-      if (flags == ((u8*)panelTaskRoot)[0xA]) {
+      if (flags == ((u8*)battlePanelRoot)[0xA]) {
         return;
       }
     } else if ((flags & 0x40) != 0) {

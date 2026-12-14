@@ -2,7 +2,7 @@
 
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
-WEAK_SYMBOL_AT(dispatchWorkByteStep, 0x801eec10);
+WEAK_SYMBOL_AT(dispatchWorkStep, 0x801eec10);
 WEAK_SYMBOL_AT(setupActionSlotsBands, 0x801eec70);
 WEAK_SYMBOL_AT(queuePerEligibleBattler, 0x801eee14);
 WEAK_SYMBOL_AT(publishDispatchService, 0x801ef114);

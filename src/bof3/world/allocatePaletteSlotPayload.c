@@ -5,7 +5,7 @@
  * across the three calls - so every access materialises the cell again.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Pointer run of this payload's textbin blob: the seventeen words from
  * 0x801F66D4 to 0x801F6714 all name the same 0x24-byte record run at
@@ -53,8 +53,8 @@ void func_8014D6B8(u32 resource);
  */
 void allocatePaletteSlotPayload(
     void) {
-  func_8014E4BC(D_1F800044);
-  func_80196CF0(D_1F800044, (u8*)D_801F66D4);
-  D_1F800044[0x2A] = 1;
+  func_8014E4BC(scratchpadWorkPointer);
+  func_80196CF0(scratchpadWorkPointer, (u8*)D_801F66D4);
+  scratchpadWorkPointer[0x2A] = 1;
   func_8014D6B8(9);
 }

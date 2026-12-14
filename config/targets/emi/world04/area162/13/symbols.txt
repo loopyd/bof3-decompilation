@@ -1,8 +1,8 @@
 dispatchWorkState = 0x801F2C04;
-func_801F2C48 = 0x801F2C48;
+stateRouteNextCell = 0x801F2C48;
 stateAdvanceOnscreenStep = 0x801F2DB8;
 decrementMinusFfDraw = 0x801F2EF8;
 advanceRecordCoordinateWindow = 0x801F2F54;
 incrementNonNegativeDraw = 0x801F3064;
 renderRecordTexturedQuad = 0x801F30D4;
-D_801F3418 = 0x801F3418;
+workStateHandlers = 0x801F3418;

@@ -6,7 +6,7 @@ typedef void (*Boss03016Handler)(void);
  * state switch (it tests the 0x2 bit of 0x80146328), the second is the owner
  * record hook and the third returns a zero result, which the void slot type
  * drops. */
-void func_800C1A1C(void);
+void incrementFlaggedCounter(void);
 void stateOwnerRecordHeads(void);
 s32 noopStub(void);
 
@@ -19,7 +19,7 @@ extern Boss03016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C19DC
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * func_800C1A1C (state switch: while the 0x2 bit of 0x80146328 is set it
+ * incrementFlaggedCounter (state switch: while the 0x2 bit of 0x80146328 is set it
  * increments g_ScenarioProgress, stores 0xC into 0x80146875, calls
  * func_801DDED8 and stores 0x5A into 0x80145029, and otherwise calls
  * func_801DDF00) into 0x801463A4, stateOwnerRecordHeads
@@ -36,7 +36,7 @@ extern Boss03016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishHooksOwnerHeads(void) {
-  D_801463A4 = func_800C1A1C;
+  D_801463A4 = incrementFlaggedCounter;
   D_801463A8 = stateOwnerRecordHeads;
   D_801463AC = (Boss03016Handler)noopStub;
 }

@@ -1,13 +1,9 @@
 #include "bof3/ui/shop00_internal.h"
 
-/* Both accesses need the target-local symbol relocation, matching the sibling
- * state dispatchers dispatchMoneyPanelState, dispatchPriceListState and dispatchInkPanelState: reading
- * the cell twice through the shared panelTaskRoot view folds the address
- * into one hoisted callee-saved base. */
 /* @source 0x801E29C8
  * @behavior panel state dispatcher sibling of dispatchMoneyPanelState, dispatchPriceListState,
  *           dispatchPanelState1 and dispatchInkPanelState: calls the handler selected by the
- *           panel task root state byte (D_801E5DC0[panelTaskRoot->state]) with no
+ *           panel task root state byte (D_801E5DC0[shopPanelRoot->state]) with no
  *           arguments (framed jalr), then draws the shop command row through
  *           drawShopCommandRow with the same task root's x and field-6
  *           halfwords, its bytes 0xA and 0xB and the constant 0.
@@ -16,7 +12,7 @@
  * @residual none
  */
 void dispatchCommandRowState(void) {
-  D_801E5DC0[panelTaskRoot->state]();
-  drawShopCommandRow(panelTaskRoot->x, panelTaskRoot->field_06,
-                    *((u8*)((u8*)panelTaskRoot) + 0xA), *((u8*)((u8*)panelTaskRoot) + 0xB), 0);
+  D_801E5DC0[shopPanelRoot->state]();
+  drawShopCommandRow(shopPanelRoot->x, shopPanelRoot->field_06,
+                    *((u8*)((u8*)shopPanelRoot) + 0xA), *((u8*)((u8*)shopPanelRoot) + 0xB), 0);
 }

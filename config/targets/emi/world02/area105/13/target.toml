@@ -15,6 +15,7 @@ sources = [
     "src/bof3/world/advanceWorkShiftDraw.c",
 ]
 support_sources = [
+    "src/bof3/support/world02_area105_13_symbols.c",
     "src/bof3/support/area105_13_psyq.c",
     "src/bof3/world/area10513DispatchTables.c",
     "src/bof3/world/setupFrontMode9.c",

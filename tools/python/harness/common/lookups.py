@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import copy
 import hashlib
 import os
 import stat
 from collections import deque
 from collections.abc import Callable
+from functools import lru_cache
 from pathlib import Path
 
 
@@ -51,6 +51,12 @@ def _identity(status: os.stat_result) -> list[int]:
     return values
 
 
+@lru_cache(maxsize=8192)
+def lookup_child(parent: Path, component: str) -> Path:
+    """Reuse lexical components while observing each live lookup independently."""
+    return parent / component
+
+
 def resolve_lookup(
     name: str, *, cwd: Path, observe: Callable[[Path, str], dict]
 ) -> dict:
@@ -87,7 +93,7 @@ def resolve_lookup(
             status = "directory"
             trail.append(str(parent))
             continue
-        terminal = parent / component
+        terminal = lookup_child(parent, component)
         trail.append(str(terminal))
         node = observe(parent, component)
         status = node["kind"]
@@ -121,6 +127,7 @@ class LookupBatch:
     def __init__(self) -> None:
         self._directories: dict[Path, int] = {}
         self._nodes: dict[str, dict] = {}
+        self._entries: list[tuple[Path, int | None, dict]] = []
         self._bytes = 0
         self._active = False
         self._closed = False
@@ -139,6 +146,7 @@ class LookupBatch:
                 "kind": "directory",
                 "identity": _identity(status),
             }
+            self._entries.append((root, None, self._nodes[str(root)]))
             return self
         except BaseException:
             self.close()
@@ -202,8 +210,11 @@ class LookupBatch:
             os.close(descriptor)
 
     def _observe(self, parent: Path, name: str) -> dict:
+        return self._capture(lookup_child(parent, name), parent)
+
+    def _capture(self, path: Path, parent: Path) -> dict:
         self._require_active()
-        path = parent / name
+        name = path.name
         key = str(path)
         if key in self._nodes:
             return self._nodes[key]
@@ -235,6 +246,7 @@ class LookupBatch:
                 os.stat(name, dir_fd=descriptor, follow_symlinks=False)
             ) != _identity(before):
                 raise ValueError("lookup entry changed during capture")
+        self._entries.append((path, descriptor, node))
         self._nodes[key] = node
         return node
 
@@ -249,26 +261,49 @@ class LookupBatch:
             self._failed = True
             raise
 
+    def verify_nodes(
+        self, expected: dict[str, dict], paths: tuple[tuple[Path, Path], ...]
+    ) -> None:
+        """Re-observe a resolved inventory in parent-first capture order."""
+        self._require_active()
+        for path, parent in paths:
+            if self._capture(path, parent) != expected[str(path)]:
+                raise ValueError("compiler program inputs changed")
+        if self._nodes.keys() != expected.keys() or self._nodes["/"] != expected["/"]:
+            raise ValueError("compiler program input inventory changed")
+
     def describe(self) -> dict[str, dict]:
         """Return provisional node copies; successful exit remains mandatory."""
         try:
             self._require_active()
-            return copy.deepcopy(self._nodes)
+            # Identity is the only mutable field in a lookup node.
+            result = {name: node.copy() for name, node in self._nodes.items()}
+            for node in result.values():
+                if "identity" in node:
+                    node["identity"] = node["identity"].copy()
+            return result
+        except BaseException:
+            self._failed = True
+            raise
+
+    def revalidate(self) -> None:
+        """Check every live entry against the held parent descriptors."""
+        try:
+            self._verify()
         except BaseException:
             self._failed = True
             raise
 
     def _verify(self) -> None:
         self._require_active()
-        for name, node in self._nodes.items():
-            path = Path(name)
+        for path, parent_fd, node in self._entries:
             try:
                 status = (
                     os.stat(path, follow_symlinks=False)
-                    if path == path.parent
+                    if parent_fd is None
                     else os.stat(
                         path.name,
-                        dir_fd=self._directories[path.parent],
+                        dir_fd=parent_fd,
                         follow_symlinks=False,
                     )
                 )
@@ -285,8 +320,7 @@ class LookupBatch:
                 raise ValueError("lookup directory became detached")
             if (
                 node["kind"] == "symlink"
-                and os.readlink(path.name, dir_fd=self._directories[path.parent])
-                != node["target"]
+                and os.readlink(path.name, dir_fd=parent_fd) != node["target"]
             ):
                 raise ValueError("lookup alias changed before batch exit")
 

@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 40
     - asm
-    - func_801EEC28
+    - dispatchWorkState
   - - 280
     - asm
     - statePerEligibleOrdinal

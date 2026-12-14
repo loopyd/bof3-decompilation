@@ -6,7 +6,7 @@
  * them into a single saved register.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects into
  * the primitive's four corner pairs. The corner writes reach this base for the
@@ -123,7 +123,7 @@ void renderShadedSteppingDepth(
   long    flag;
 
   shade = arg1;
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   xSpan = (*(s16*)(record + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
   distance = func_8015477C(*(s32*)(record + 0x34), *(s32*)(record + 0x38));
@@ -159,7 +159,7 @@ void renderShadedSteppingDepth(
     slice -= phase;
     shade = (slice * (shade << 18) / 0x80) & 0x00F80000;
     func_80155560(0xBA009124 | ((slice / 4) << 19), prim, 1);
-    cell = D_1F800044;
+    cell = scratchpadWorkPointer;
     acc += arg0;
     func_80155A08(*(s32*)(cell + 0x34), *(s32*)(cell + 0x38), 2, 0x28);
   }

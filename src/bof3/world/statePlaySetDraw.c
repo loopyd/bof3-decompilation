@@ -20,11 +20,8 @@ s32 func_8015B5D4(u32 bank, s32 flag);
  * payload. */
 void func_8015DF18(u16 cue);
 
-/* Draw routine of this overlay, still an `asm` span of this target at
- * 0x801F4640. Its argument is stored once and tested with `beqz`, so a
- * non-zero value enables a second rendering pass; the sibling dispatch
- * entries at 0x801F453C and 0x801F45E4 pass zero. */
-void func_801F4640(s32 variant);
+/* Both passes use the variant to select fixed or distance-based depths. */
+void renderPassTexturedDepth(s32 variant);
 
 /* @source 0x801F4574
  * @behavior Byte-2 state handler gated on flag 0x67. Asks the shared flag
@@ -37,10 +34,9 @@ void func_801F4640(s32 variant);
  *           advanced by one so the next dispatch takes the following entry.
  *           The pointer cell is re-read after the cue gate, as `lui` plus the
  *           offset load. The draw routine at 0x801F4640 then runs with
- *           argument 1, the variant flag its own body tests to add its second
- *           pass; that call runs on every call, including the frames that
- *           leave the flag clear. Takes no arguments and returns nothing; the
- *           0x18-byte frame only keeps $ra at 0x10.
+ *           argument 1, selecting distance-based depths for both passes
+ *           even when the flag is clear. Takes no arguments and returns
+ *           nothing. The 0x18-byte frame only keeps $ra at 0x10.
  *
  * Shape evidence: entry 4 of the same handler table at 0x801F4080 gates the
  * same byte-2 advance on a halfword countdown instead of a flag and draws with
@@ -75,5 +71,5 @@ void statePlaySetDraw(
     cursor = *(u8**)SPAD_ADDR(u8, 0x44u);
     cursor[2]++;
   }
-  func_801F4640(1);
+  renderPassTexturedDepth(1);
 }

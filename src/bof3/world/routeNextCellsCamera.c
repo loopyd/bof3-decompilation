@@ -22,7 +22,7 @@ extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 
 /* Work record pointer cell of the scratchpad. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* Resident map base pointer of the main executable. It lies outside this
  * overlay's payload and is a D_<ADDRESS> name, so the generated undefined-syms
@@ -117,77 +117,77 @@ void routeNextCellsCamera(
   s32 value;
   s32 base;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   FIELD_REF(u8, work, 0x0A) = FIELD_REF(u8, work, 0x3A) + 1;
 
   col = FIELD_REF(s16, work, 0x36);
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   FIELD_REF(u8, record, 0x0B) = D_801F5138[FIELD_REF(s16, record, 0x3A)];
 
-  FIELD_REF(s16, D_1F800044, 0x36) = D_801F515C[col * 2];
-  FIELD_REF(u8, D_1F800044, 0x08) = col == 0;
-  FIELD_REF(s16, D_1F800044, 0x3A) = D_801F515D[col * 2];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x36) = D_801F515C[col * 2];
+  FIELD_REF(u8, scratchpadWorkPointer, 0x08) = col == 0;
+  FIELD_REF(s16, scratchpadWorkPointer, 0x3A) = D_801F515D[col * 2];
 
-  dist = func_8015477C(FIELD_REF(s32, D_1F800044, 0x34), FIELD_REF(s32, D_1F800044, 0x38));
+  dist = func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34), FIELD_REF(s32, scratchpadWorkPointer, 0x38));
 
-  FIELD_REF(s16, D_1F800044, 0x3E) = -dist / 2 - D_801F513C[col];
-  FIELD_REF(s16, D_1F800044, 0x32) = D_801F513C[col];
-  FIELD_REF(s16, D_1F800044, 0x2E) = D_801F514C[col];
-  FIELD_REF(s16, D_1F800044, 0x30) = 0;
+  FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - D_801F513C[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x32) = D_801F513C[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x2E) = D_801F514C[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x30) = 0;
 
-  if (func_8015B5D4((u32)&D_80144ED0, FIELD_REF(u8, D_1F800044, 0x0B)) == 0) {
+  if (func_8015B5D4((u32)&D_80144ED0, FIELD_REF(u8, scratchpadWorkPointer, 0x0B)) == 0) {
     stride = PSX_PTR(u8, 0x80104000u);
-    *(u8*)(D_8014931C + FIELD_REF(s16, D_1F800044, 0x3A) * stride[0] +
-           FIELD_REF(s16, D_1F800044, 0x36)) = 0x52;
+    *(u8*)(D_8014931C + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
+           FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0x52;
 
-    col = FIELD_REF(s16, D_1F800044, 0x36) + FIELD_REF(u8, D_1F800044, 0x08);
-    row = FIELD_REF(s16, D_1F800044, 0x3A);
-    if (FIELD_REF(u8, D_1F800044, 0x08) == 0) {
+    col = FIELD_REF(s16, scratchpadWorkPointer, 0x36) + FIELD_REF(u8, scratchpadWorkPointer, 0x08);
+    row = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
+    if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) == 0) {
       row = row + 1;
     }
     *(u8*)(D_8014931C + row * stride[0] + col) = 0x52;
 
-    FIELD_REF(u8, D_1F800044, 0x02) = 5;
+    FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 5;
     goto draw;
   }
 
   stride = PSX_PTR(u8, 0x80104000u);
-  *(u8*)(D_8014931C + FIELD_REF(s16, D_1F800044, 0x3A) * stride[0] +
-         FIELD_REF(s16, D_1F800044, 0x36)) = 0xA1;
+  *(u8*)(D_8014931C + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
+         FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0xA1;
 
-  col = FIELD_REF(s16, D_1F800044, 0x36) + FIELD_REF(u8, D_1F800044, 0x08);
-  row = FIELD_REF(s16, D_1F800044, 0x3A);
-  if (FIELD_REF(u8, D_1F800044, 0x08) == 0) {
+  col = FIELD_REF(s16, scratchpadWorkPointer, 0x36) + FIELD_REF(u8, scratchpadWorkPointer, 0x08);
+  row = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
+  if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) == 0) {
     row = row + 1;
   }
   *(u8*)(D_8014931C + row * stride[0] + col) = 0xA1;
 
-  ++FIELD_REF(u8, D_1F800044, 0x02);
+  ++FIELD_REF(u8, scratchpadWorkPointer, 0x02);
 
-  if (FIELD_REF(u8, D_1F800044, 0x08) != 0) {
+  if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) != 0) {
     s32 diff;
 
-    diff = D_80145EC8 - (((FIELD_REF(s16, D_1F800044, 0x3A) + 1) << 16) | 0x8000);
+    diff = D_80145EC8 - (((FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) << 16) | 0x8000);
     if (diff < 0) {
       diff = -diff;
     }
     if (diff > 0x8000) {
       goto draw;
     }
-    value = FIELD_REF(s16, D_1F800044, 0x36);
+    value = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
     base = D_80145EC4;
   } else {
     s32 diff;
 
-    diff = D_80145EC4 - (((FIELD_REF(s16, D_1F800044, 0x36) + 1) << 16) | 0x8000);
+    diff = D_80145EC4 - (((FIELD_REF(s16, scratchpadWorkPointer, 0x36) + 1) << 16) | 0x8000);
     if (diff < 0) {
       diff = -diff;
     }
     if (diff > 0x8000) {
       goto draw;
     }
-    value = FIELD_REF(s16, D_1F800044, 0x3A);
+    value = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
     base = D_80145EC8;
   }
 
@@ -209,8 +209,8 @@ void routeNextCellsCamera(
     }
   }
 
-  FIELD_REF(s16, D_1F800044, 0x30) = -0x100;
-  FIELD_REF(u8, D_1F800044, 0x02) = 3;
+  FIELD_REF(s16, scratchpadWorkPointer, 0x30) = -0x100;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 3;
 
 draw:
   func_801F381C(0);

@@ -12,7 +12,7 @@ void submitSlotScriptEvent(s32 arg0) {
   void* script = &D_801492B8;
 
   func_801501E4(script, (u32)(arg0 + 0x74), 5u);
-  if (BATTLE_GLOBAL_BYTE_63BA != 0u) {
+  if (flaggedActorMode != 0u) {
     strcat(script, (const char*)(D_801EB000 + 0xdu));
   }
   overwriteEventSlot(0u, 1u, 1u, 0u, 0xffu, (u32)script);

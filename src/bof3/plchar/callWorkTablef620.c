@@ -21,9 +21,8 @@ extern void (*D_801CF620[])(void); /* @source 0x801CF620 @kind data */
  *           creation, the 0x18-byte frame only keeps $ra at 0x10 across the
  *           indirect call, and the slot after the index byte and the slot after
  *           the table load stay nops. Its only in-image reference is the word
- *           0x801CF328 at 0x801CF630, word 1 of the six-word code-pointer run at
- *           0x801CF62C that this target's Splat row still declares as code, so
- *           it has no jal caller and takes no arguments.
+ *           0x801CF328 at 0x801CF630, word 1 of the six-word pointer run at 0x801CF62C. It has no direct jal
+ *           caller and takes no arguments.
  * @status exact
  * @match 100.00
  * @residual none

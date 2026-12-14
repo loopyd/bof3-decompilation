@@ -22,9 +22,9 @@ void initSelectionStateSlot5(void) {
   tail = D_801EC328;
   D_80146303 = counter + 1;
   D_801EB5B1[((tail - 1) & 0x0F) << 3] = 1;
-  runPanelTasks16To19();
+  runSelectionPanelTasks();
   D_801462E1 = 1;
-  D_801462E2 = 0;
+  battleDispatchStep = 0;
   D_801462E3 = 0;
   D_801462E4 = 0;
 }

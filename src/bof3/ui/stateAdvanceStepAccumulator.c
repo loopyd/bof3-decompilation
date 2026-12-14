@@ -11,7 +11,7 @@
  * returning.
  * @source 0x801D2978
  */
-extern void rampWorkBytesDraw(void);
+extern void drawWithRecordRamp(void);
 
 /* The overlay's step accumulator, part of the work block 0x801DA028..0x801DA12D:
  * initializeUiRecords clears it while setting up that
@@ -26,7 +26,7 @@ extern u32 D_801DA0B4; /* @source 0x801DA0B4 @kind data */
  *           then runs the shared step: it takes the unsigned word at 0x801DA0B4,
  *           adds 0x20 to it and stores it back in the call's delay slot before
  *           calling the record ramp and draw step
- *           rampWorkBytesDraw
+ *           drawWithRecordRamp
  *           with no arguments. Its
  *           only in-image reference is the word 0x801D2C50 at 0x801D9724, entry
  *           1 of the step handler run based at 0x801D9720, and no jal in this
@@ -44,5 +44,5 @@ void stateAdvanceStepAccumulator(void)
     u32 *workWord = &D_801DA0B4;
 
     *workWord += 0x20;
-    rampWorkBytesDraw();
+    drawWithRecordRamp();
 }

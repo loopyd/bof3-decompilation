@@ -8,7 +8,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * slot 2 = 0x800C1E80, slot 3 = 0x800C1F2C, slot 4 = 0x800C2024,
  * slot 5 = 0x800C20C8, slot 6 = 0x800C2120. Its first five words sit inside
  * the 0x800C2180 textbin row, which the reviewed Splat layout places whole, and
- * its last two are the words the layout labels T_800C21C0, so only the
+ * its last two are the words the layout labels workStepHandlerTail, so only the
  * indexed word is named here.
  */
 extern void (*D_800C21AC[])(void); /* @source 0x800C21AC @kind data */

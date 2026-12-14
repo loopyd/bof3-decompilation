@@ -16,6 +16,7 @@ sources = [
     "src/bof3/world/stateStatusPrimaryGate.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area191_13_symbols.c",
     "src/bof3/world/invokeHelper12.c",
     "src/bof3/world/renderFullscreenColorTile.c",
     "src/bof3/world/stateStepDispatch2.c",

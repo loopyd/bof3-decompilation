@@ -12,15 +12,15 @@
 void decrementEntrySpriteCountdown(void) {
   u8* countdownWork;
 
-  countdownWork = D_1F800044;
+  countdownWork = scratchpadWorkPointer;
   countdownWork[9] = countdownWork[9] - 1;
   submitPanelPair(0, 78);
-  configureSpriteClut((s16)(D_1F800044[9] * 0x30 + 0x80), 91,
+  configureSpriteClut((s16)(scratchpadWorkPointer[9] * 0x30 + 0x80), 91,
                       D_80146888[D_801E3208].unk_02[4]);
-  countdownWork = D_1F800044;
+  countdownWork = scratchpadWorkPointer;
   if (countdownWork[9] == 0) {
     countdownWork[9] = 4;
-    countdownWork = D_1F800044;
+    countdownWork = scratchpadWorkPointer;
     countdownWork[3]++;
   }
   func_8014D978();

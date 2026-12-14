@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import struct
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -35,7 +36,7 @@ def resolve_symbol_address(
     return load_weak_symbol_bindings(symbols_c_path).get(name)
 
 
-def _object_section_alignments(content: bytes) -> dict[str, int]:
+def _object_section_alignments(content: bytes) -> dict[str, tuple[int, int]]:
     """Read a relocatable object's per-section required alignments."""
     header = _HEADER.unpack_from(content)
     section_offset, entry_size, count, names_index = (
@@ -55,14 +56,42 @@ def _object_section_alignments(content: bytes) -> dict[str, int]:
     sections = [Section(*values) for values in _SECTION.iter_unpack(table)]
     names = sections[names_index]
     strings = content[names.offset : names.offset + names.size]
-    alignments: dict[str, int] = {}
-    for section in sections:
+    alignments = {}
+    for index, section in enumerate(sections):
         end = strings.find(b"\0", section.name_offset)
         if end < 0:
             continue
         name = strings[section.name_offset : end].decode("ascii", "replace")
-        alignments[name] = section.alignment
+        alignments[name] = (section.alignment, section_offset + index * entry_size)
     return alignments
+
+
+def _placement_adjustments(content: bytes, addresses: Mapping[str, int]):
+    current = _object_section_alignments(content)
+    adjustments = {}
+    for name, address in addresses.items():
+        alignment, offset = current.get(name, (0, 0))
+        if alignment and address % alignment:
+            adjustments[name] = (address & -address, offset)
+    return adjustments
+
+
+def verified_link_input(object_path: Path, addresses: Mapping[str, int], read) -> Path:
+    """Verify that the linker input differs only in reviewed section alignments."""
+    if not addresses:
+        return object_path
+    original = read(object_path)
+    adjustments = _placement_adjustments(original, addresses)
+    if not adjustments:
+        return object_path
+    expected = bytearray(original)
+    for alignment, offset in adjustments.values():
+        # ELF32 sh_addralign is the penultimate word in the section header.
+        struct.pack_into("<I", expected, offset + _SECTION.size - 8, alignment)
+    adjusted = object_path.with_suffix(".placed.o")
+    if read(adjusted) != expected:
+        raise ValueError("placed object differs beyond reviewed alignment changes")
+    return adjusted
 
 
 def _exactly_placeable_object(
@@ -85,23 +114,13 @@ def _exactly_placeable_object(
     """
     if not section_addresses:
         return object_path
-    current = _object_section_alignments(object_path.read_bytes())
-    adjustments: dict[str, int] = {}
-    for section, section_address in section_addresses.items():
-        alignment = current.get(section, 0)
-        if alignment == 0 or section_address % alignment == 0:
-            continue
-        reduced = section_address & -section_address
-        while reduced > alignment:
-            reduced //= 2
-        if reduced:
-            adjustments[section] = reduced
+    adjustments = _placement_adjustments(object_path.read_bytes(), section_addresses)
     if not adjustments:
         return object_path
     objcopy = layout.psyqo_toolchain_root / "bin" / "mipsel-none-elf-objcopy"
     adjusted = object_path.with_suffix(".placed.o")
     command = [str(objcopy)]
-    for section, alignment in sorted(adjustments.items()):
+    for section, (alignment, _) in sorted(adjustments.items()):
         command.append(f"--set-section-alignment={section}={alignment}")
     command.extend([str(object_path), str(adjusted)])
     result = subprocess.run(command, capture_output=True, text=True)

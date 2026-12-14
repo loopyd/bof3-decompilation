@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 16
     - asm
-    - dispatchWorkByteStep
+    - dispatchWorkStep
   - - 112
     - asm
     - stateSeedPositionSlot
@@ -56,7 +56,7 @@ segments:
     - statePositionStepCountdown
   - - 1100
     - asm
-    - stateWordRampAdvance
+    - stateRampCycleAdvance
   - - 1188
     - c
     - stateRampPairDecrement
@@ -100,5 +100,5 @@ segments:
     - installWorkTransform
   - - 5220
     - textbin
-    - D_801F0064
+    - workStepHandlers
 - - 5300

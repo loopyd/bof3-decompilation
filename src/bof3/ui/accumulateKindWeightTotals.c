@@ -34,7 +34,7 @@ void accumulateKindWeightTotals(void) {
   offset = 0;
   end = weight + 540;
   do {
-    if (((volatile u8*)activeRecordBytes)[offset] != 0) {
+    if (((volatile u8*)fairyRecords)[offset] != 0) {
       address_or_kind = D_801455C9[offset];
 
       if (address_or_kind == match_a) {

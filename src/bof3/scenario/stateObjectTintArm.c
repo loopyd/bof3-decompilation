@@ -16,7 +16,7 @@
  * @residual none
  */
 void stateObjectTintArm(void) {
-  D_1F800044[0x5D] = D_1F800044[0x5E] = D_1F800044[0x5F] = 0;
-  D_1F800044[9] = 0xF0;
-  D_1F800044[1] = 1;
+  scratchpadWorkPointer[0x5D] = scratchpadWorkPointer[0x5E] = scratchpadWorkPointer[0x5F] = 0;
+  scratchpadWorkPointer[9] = 0xF0;
+  scratchpadWorkPointer[1] = 1;
 }

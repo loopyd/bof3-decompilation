@@ -9,7 +9,7 @@ typedef void (*Boss00216Handler)(void);
  * overlay's pointer run at 0x800C1F9C, which stays one reviewed data row; this
  * word is named at the index the scaled argument adds to.
  */
-extern Boss00216Handler D_800C2084[]; /* @source 0x800C2084 @kind data */
+extern Boss00216Handler inertIndexHandlers[]; /* @source 0x800C2084 @kind data */
 
 /* @source 0x800C1D00
  * @behavior Byte-indexed overlay dispatcher: masks the index argument with
@@ -24,5 +24,5 @@ extern Boss00216Handler D_800C2084[]; /* @source 0x800C2084 @kind data */
  * @residual none
  */
 void callIndexedTable2084(u8 index) {
-  D_800C2084[index]();
+  inertIndexHandlers[index]();
 }

@@ -6,7 +6,7 @@ typedef void (*BossBoss05416Handler)(void);
  * overlay, 0x800C1D7C: it copies the three-word pointer run at 0x800C182C into
  * its own frame, calls the entry selected by work-record byte 2, and then runs
  * the two shared updates that bit 0 of the record's byte 0 selects. */
-void func_800C1D7C(void);
+void dispatchWorkSubstep(void);
 
 /* @source 0x800C1D30
  * @behavior Overlay step dispatch on work-record byte 1: creates its 0x20-byte
@@ -32,6 +32,6 @@ void func_800C1D7C(void);
 void callLocalHandlerBoss(void) {
   BossBoss05416Handler handlers[2];
 
-  handlers[0] = func_800C1D7C;
+  handlers[0] = dispatchWorkSubstep;
   handlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

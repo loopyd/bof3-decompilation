@@ -16,7 +16,7 @@
  *           from 0x800E4815 and skips every record whose flag is zero
  *           (`lbu $v0, 0x0($s0)` at 0x801F31F8 with $s0 = 0x800E4815), so this
  *           function releases the whole block. Its only in-payload caller is
- *           the func_801F2D08 row (`jal` at 0x801F2D90): the call arrives
+ *           the scanHandlerCue row (`jal` at 0x801F2D90): the call arrives
  *           after that path has cleared byte 0x6 of the struct the 0x1F800044
  *           cell points at, its delay slot clears byte 0x9 of the same struct,
  *           and the row continues with `jal 0x8015DF18(0x203)`. The callee

@@ -1,9 +1,9 @@
 #include "bof3/emi/dispatchers.h"
 
-extern void (*workByte1HandlerTable[])(void); /* @source 0x801F0878 @kind table */
+extern void (*workStepHandlers[])(void); /* @source 0x801F0878 @kind table */
 
 /* Encoded addresses dispatched on work byte 2 by 0x801EEF28. */
-extern u32 workByte2HandlerTable[]; /* @source 0x801F0880 @kind table */
+extern u32 phasedRecordHandlers[]; /* @source 0x801F0880 @kind table */
 /* Angle inputs used while constructing draw vertices in 0x801EF318. */
 extern u32 drawVertexAngleTable[]; /* @source 0x801F089C @kind table */
 /* Indexed handler addresses used by the dispatch at 0x801F0024.
@@ -28,4 +28,4 @@ extern u32 indexedHandlerAddressTable[]; /* @source 0x801F08C4 @kind table */
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable, workByte1HandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable, workStepHandlers);

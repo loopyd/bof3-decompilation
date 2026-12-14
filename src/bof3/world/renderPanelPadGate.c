@@ -12,7 +12,7 @@ void renderPanelPadGate(void) {
   WORLD00_AREA030_DRAW_PANEL_ROW(156);
   renderSpriteOptionalIndexed(8, 148, 66);
   if ((D_80145AA8 & 0x50) != 0) {
-    /* The fixed-address scratch cursor view, not the named D_1F800044 symbol:
+    /* The fixed-address scratch cursor view, not the named scratchpadWorkPointer symbol:
      * only this representation reproduces the original's constant-in-delay-slot
      * store schedule (li v0,14 before the cursor load). */
     WORLD00_AREA030_SCRATCH_PTR[3] = 0x0E;

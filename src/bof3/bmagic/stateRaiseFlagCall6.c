@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
@@ -12,7 +12,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * and then invokes the shared helper at 0x801E5988. Its address is the code
  * pointer held by the table word at 0x801EEC0C, the third entry of the
  * four-word run that starts at 0x801EEC04 and that
- * dispatchWorkByte1Stamp selects on unsigned work
+ * dispatchWorkStep selects on unsigned work
  * byte 1. The original materializes the halfword address once in a register
  * (the same register serves the load and the store) and keeps it live across
  * the call's delay slot, so the read-modify-write is written through a local
@@ -28,5 +28,5 @@ void stateRaiseFlagCall(void) {
   u16 *flags = (u16 *)&D_801462E8;
 
   *flags |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

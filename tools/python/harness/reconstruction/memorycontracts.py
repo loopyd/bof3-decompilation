@@ -1,5 +1,14 @@
 from __future__ import annotations
 
+from harness.domain.psx import (
+    RAM_BYTES,
+    CACHED_SEGMENT,
+    RAM_END,
+    PHYSICAL_MASK,
+    SEGMENT_MASK,
+    RAM_SEGMENTS,
+)
+
 from collections import deque
 
 from harness.domain.mips import word_fields
@@ -199,14 +208,10 @@ def _observed_restoration(row, proof, admitted=frozenset()):
     protected = {}
 
     def physical(address, width):
-        if not 0 <= address <= 0xFFFFFFFF or address & 0xE0000000 not in {
-            0,
-            0x80000000,
-            0xA0000000,
-        }:
+        if not 0 <= address <= 0xFFFFFFFF or address & SEGMENT_MASK not in RAM_SEGMENTS:
             return None
-        address &= 0x1FFFFFFF
-        return address if address + width <= 0x200000 else None
+        address &= PHYSICAL_MASK
+        return address if address + width <= RAM_BYTES else None
 
     def joined(parents):
         registers, pending, words, used, link = parents[0]
@@ -536,10 +541,10 @@ def _observed_restoration(row, proof, admitted=frozenset()):
 def _admission_physical(address, width):
     if type(address) is not int or not 0 <= address <= 0xFFFFFFFF:
         return None
-    if address & 0xE0000000 not in {0, 0x80000000, 0xA0000000}:
+    if address & SEGMENT_MASK not in RAM_SEGMENTS:
         return None
-    physical = address & 0x1FFFFFFF
-    return physical if width > 0 and physical + width <= 0x200000 else None
+    physical = address & PHYSICAL_MASK
+    return physical if width > 0 and physical + width <= RAM_BYTES else None
 
 
 def _admission_offset(base, add):
@@ -814,7 +819,7 @@ def frame_admission_census(row, call, closure, *, frame, entry_sp, captured, pro
         "admission census settled direct call",
     )
     identities = {start: key for start, (key, _) in closure.items()}
-    call_sp_physical = (entry_sp - frame) & 0x1FFFFFFF
+    call_sp_physical = (entry_sp - frame) & PHYSICAL_MASK
     entry = [None] * 34
     entry[0] = ("constant", 0)
     entry[29] = ("stack", 0)
@@ -956,7 +961,7 @@ def frame_admission_census(row, call, closure, *, frame, entry_sp, captured, pro
         _require(
             offset >= outgoing
             and offset % 4 == 0
-            and ((entry_sp - frame + offset) & 0x1FFFFFFF) == word["physicalWord"],
+            and ((entry_sp - frame + offset) & PHYSICAL_MASK) == word["physicalWord"],
             "admission census protected word interval",
         )
     for access in caller["rows"]:
@@ -2226,7 +2231,7 @@ def validate_access(
         _integer(byte, 255)
     if context is not None:
         _require(images is not None, "mounted backing lacks verified images")
-        canonical = (value & 0x1FFFFFFF) | 0x80000000
+        canonical = (value & PHYSICAL_MASK) | CACHED_SEGMENT
         interval = next(
             (
                 span
@@ -2236,8 +2241,8 @@ def validate_access(
             None,
         )
         _require(
-            value & 0xE0000000 in {0, 0x80000000, 0xA0000000}
-            and canonical < 0x80200000
+            value & SEGMENT_MASK in RAM_SEGMENTS
+            and canonical < RAM_END
             and interval is not None
             and size <= interval["end"] - canonical,
             "memory backing lacks one complete visible RAM span",

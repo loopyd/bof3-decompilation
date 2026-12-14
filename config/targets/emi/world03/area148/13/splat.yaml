@@ -39,7 +39,7 @@ segments:
     - '@behavior: Byte-2 state handler at entry 0 of the dispatch run based at 0x801F4FC4. Seeds the work record at the scratchpad pointer cell 0x1F800044 from the per-index tables at 0x801F5004, 0x801F5005, 0x801F4FD8, 0x801F4FF0, 0x801F4FE4 and 0x801F5010 indexed by the signed record halfword at +0x36, records whether the halfword at +0x3A was zero in the record byte at +8, clears the halfword at +0x30 and advances the state byte at +2. It then picks its window axis from that route byte and stamps 0x80 into the record halfword at +0x30 and 3 into the state byte at +2 when the camera word lies within 0x8000 of the cell centre and within 0x10000 of either cell start, before drawing through 0x801F31AC with mode 0. Takes no arguments and returns nothing while keeping a 0x18-byte frame whose only saved register is ra at +0x10.'
   - - 612
     - asm
-    - func_801F2E64
+    - advanceOrientedProximityCue
   - - 932
     - c
     - stateAdvanceDrawMode
@@ -69,7 +69,7 @@ segments:
     - '@behavior: Handler at word 0 of the overlay state-byte-2 dispatch run based at 0x801F5024, reached only through the dispatcher at 0x801F35D8. Probes flag 0x5A of the main-RAM flag bank D_80144F28 through the shared flag tester at 0x8015B5D4. When the flag reads set it stamps 0x80 into the work record halfword at +0x30 of the scratchpad pointer cell 0x1F800044, writes 3 into the record dispatch byte at +2 and calls the overlay quad routine at 0x801F37B8 with selection 0 and mode -2. When the flag reads clear it reloads the record pointer, reads the dispatch byte at +2 once, clears the halfword at +0x30, writes that byte plus one back and calls the quad routine twice, selection 0 and selection 1, both with mode 1. Takes no arguments, returns nothing and keeps a 0x18-byte frame whose only saved register is ra at +0x10; the frame is created before the flag probe.'
   - - 2720
     - asm
-    - func_801F36A0
+    - advanceFlagPairCue
   - - 2848
     - c
     - stateStepPanelSelection
@@ -114,7 +114,7 @@ segments:
     - '@behavior: Loads the shared gate byte D_801490C7 and stores 6 into the shared status halfword D_801490A8 while the gate byte is nonzero, and 4 when the gate byte is zero.'
   - - 4048
     - asm
-    - func_801F3BD0
+    - setFlag89Status
   - - 4132
     - c
     - dispatchEntryMode
@@ -122,7 +122,7 @@ segments:
     - '@behavior: Steps the shared front-end mode byte 0x801448EC through this overlay area-entry sequence, selecting the arm from the 22-slot jump table the payload keeps at 0x801F2C04. Modes 0, 1, 10, 11, 12, 13, 14, 20 and 21 have bodies and every other slot returns untouched. Mode 0 runs func_801BE1B0 with 0 and advances to 1. Mode 1 waits for the shared byte 0x80146867 to read 0x18, then clears 0x801448EB and the mode byte, raises flag 0x46 of the main-RAM flag bank 0x80144F28 through func_8015B580 and requests the front selector context 0x95 with 0x1C0000, 0xC0000 and kind 0x80. Modes 10 and 13 claim a front-end record through func_8019601C, publish the index in 0x801448ED and, unless the index is 0xFF, seed that 0x74-byte row: +0 = 1, +5 = 0x13, a word at +0x64 that is -0x39A in mode 10 and -0x2AA in mode 13, the signed halfword 0x801492DA at +0x68, a word at +0x6C that is 0x190 in mode 10 and 0x200 in mode 13, and +9 = 0x30 or 0x20; mode 10 advances to 11 while mode 13 advances to 14. Mode 11 waits for bit 0 of the row to clear and runs func_801C601C with 2. Mode 12 waits for 0x80146867 to read 0x20, runs the shared bit service func_8015B580 on bit 0x5A of the same bank and arms the halfword countdown 0x801448EE with 0x20. Mode 14 releases the overlay through func_8015C058 and clears the state pair once 0x80146867 reads zero. Mode 20 runs that bit service on bit 0x6A, queues cue 0x204 through func_8015DF18 and runs func_8015822C with (0, 0x380, -6, -4, -4) or (0, 0x180, 0, 0, 0) depending on the flag tester func_8015B5D4, then arms the countdown with 0xF and advances to 21. Mode 21 ticks that countdown, arms 0x1F in the effect bank 0x8014832E at zero and releases the overlay through the same shared trailing block as mode 14. Takes no arguments and answers nothing while keeping a 0x20-byte frame that saves ra at 0x1C and s0 at 0x18.'
   - - 5384
     - asm
-    - func_801F4108
+    - requestStateInStrip
   - - 5480
     - c
     - setupFrontendState1F
@@ -161,7 +161,7 @@ segments:
     - '@behavior: Position step of this overlay, called by the plain jal at 0x801F42F4 from the state-byte-1 handler run based at 0x801F6160. Reads the work record through the scratchpad pointer cell 0x1F800044, selects the eight-byte record of the route byte at +0x08 from the offset tables 0x80181B94 and 0x80181B98, multiplies the selected offset words by five, adds them to the record words +0x34 and +0x38 and stores those derived position words into +0x18 and +0x1C. It passes exactly those two stored words to the shared distance helper at 0x8015477C and stores the answer shifted left by 16 into the record word +0x20, reloading the scratchpad cell for that last store. Takes no arguments, returns nothing and keeps a 0x18-byte frame whose only saved register is ra at +0x10; the scratchpad record pointer cell is loaded before the frame is created.'
   - - 6600
     - asm
-    - func_801F45C8
+    - doubleIndexedPair
   - - 6676
     - c
     - stateOffsetsFoundOctant
@@ -184,5 +184,5 @@ segments:
     - '@behavior: Overlay gouraud fan emitter of the payload, called by the plain jal at 0x801F49A4 inside the record builder 0x801F4798 with the record halfwords at 0xC and 0xE as the fan centre, the record halfword 0x28 plus the low bit of 0x80143E6C as the signed amplitude and the record heading 0xC00 further on as the start angle. It seeds eight POLY_G3 triangles in the shared primitive cursor g_PrimCursor through func_8017A97C and SetSemiTrans, giving each one the centre as its first vertex and the rotator samples func_801783C8 and func_801782FC of the current angle and of the angle one 0x100 step further on, scaled by the amplitude through a shift of 12, for its other two vertices; the centre shade comes from the triple at 0x801F6138 + 3 * work byte 6 and the two far shades are black. func_80155A08 then links the record fixed-point position pair at 0x18/0x1C with kind 0 and the 0x1C size class. The angle advances 0x100 per triangle, so the eight triangles span a half turn.'
   - - 9156
     - textbin
-    - D_801F4FC4
+    - cameraDrawSteps
 - - 13760

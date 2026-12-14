@@ -13,7 +13,7 @@ extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data *
 
 /* @source 0x801F2F94
  * @behavior State-handler word 0 of this overlay's handler run based at
- *           0x801F4F64, which the overlay update func_801F2E20 indexes with
+ *           0x801F4F64, which the overlay update renderProjectScrollScratch indexes with
  *           work-record byte 0x01. It stores 0x80 in work byte 0x24, applies
  *           main lookup entry 0xF through the resident applyMainLookupRecord helper,
  *           stores 5 in work byte 0x29, clears work bytes 0x2A and 0x5D..0x5F,

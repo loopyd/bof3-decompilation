@@ -4,7 +4,7 @@
 extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Original callee returns a table-selected byte and consumes no arguments. */
-u8 lookupParticipantByte(void);
+u8 lookupParticipantCountdown(void);
 
 /* File-local prototype: the shared main-executable service func_8014D290 is
  * declared per caller, not in a shared header; this caller passes no
@@ -33,7 +33,7 @@ void stateHelperSharedService(
     void) {
   u8 value;
 
-  value = lookupParticipantByte();
+  value = lookupParticipantCountdown();
   g_battle_work[9] = value;
   g_battle_work[2]++;
   func_8014D290();

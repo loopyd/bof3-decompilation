@@ -4,7 +4,7 @@
  * calls it (jal 0x801E5988), so the generated undefined_funcs map keeps the raw
  * spelling and the address needs no map row; the prototype matches the one this
  * target's other exact lift gives this helper. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
@@ -44,5 +44,5 @@ void stateRaiseFlagCall(void) {
   volatile u16 *flags = &D_801462E8;
 
   *flags |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

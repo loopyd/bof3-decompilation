@@ -13,8 +13,8 @@ void renderFixedIconInput(void) {
   WORLD00_AREA030_DRAW_PANEL_ROW(156);
   renderSpriteOptionalIndexed(8, 148, 67);
   if (D_80145AA8 != 0) {
-    D_1F800044[6] = 0;
-    D_1F800044[3]++;
+    scratchpadWorkPointer[6] = 0;
+    scratchpadWorkPointer[3]++;
   }
   func_8014D978();
   appendDimTile();

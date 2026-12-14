@@ -1,9 +1,9 @@
 g_battle_work = 0x1F800044;
-lookupParticipantByte = 0x800AFF98;
+lookupParticipantCountdown = 0x800AFF98;
 checkBattlerInactiveFlag4000 = 0x801DB524;
 statePublishEnemyWork = 0x801E257C;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStamp = 0x801EECF0;
 stateActingHeadStamp = 0x801EED5C;
 callHelperClearIs = 0x801EEF6C;
@@ -68,4 +68,4 @@ callReadinessBattleHelpers2 = 0x801F1804;
 advanceOnHelperReady = 0x801F1880;
 callNonQueuedRepark = 0x801F18F4;
 callSharedRoutine4 = 0x801F1BCC;
-workByte1HandlerTable = 0x801F1BEC;
+workStepHandlers = 0x801F1BEC;

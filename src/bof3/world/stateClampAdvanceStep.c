@@ -2,7 +2,7 @@
 
 /* Shared published work-pointer cell: the original re-materialises the cell
  * address and reloads the pointer for each of the four access groups below. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 void func_801F38DC(void);
 
@@ -66,21 +66,21 @@ void stateClampAdvanceStep(
   s32 limit;
   u8 countdown;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   next = FIELD_REF(s32, work, 0x1C) + 0x1000000;
   limit = FIELD_REF(s32, work, 0x14) + 0x8000000;
   FIELD_REF(s32, work, 0x1C) = next;
   if (limit < next) {
     FIELD_REF(s32, work, 0x1C) = limit;
   }
-  sweep = D_1F800044;
+  sweep = scratchpadWorkPointer;
   FIELD_REF(u16, sweep, 0x20) -= 0x200;
   func_801F38DC();
-  cursor = D_1F800044;
+  cursor = scratchpadWorkPointer;
   countdown = (u8)(cursor[9] - 1);
   cursor[9] = countdown;
   if (countdown == 0) {
-    D_1F800044[9] = 0x10;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[9] = 0x10;
+    scratchpadWorkPointer[1]++;
   }
 }

@@ -19,14 +19,11 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
  * family's other step handlers test it against the mode values they serve. */
 extern u8 D_801462EA; /* @source 0x801462EA @kind data */
 
-/* The shared halfword run at 0x80144E00, 0x80144E04 and 0x80144E06: the
- * scenario overlay BIN/SCENARIO/SCENA06.EMI#00 seeds those three fields
- * together with their +0x20 mirrors (seedSharedFieldsScenarioScena0600_801FD29C),
- * and this handler copies the run into the work record, so the same shared cell
- * names are used here. */
-extern u16 sharedFieldHalfword2; /* @source 0x80144E00 @kind data */
-extern u16 sharedFieldHalfword3; /* @source 0x80144E04 @kind data */
-extern u16 sharedFieldHalfword4; /* @source 0x80144E06 @kind data */
+/* SCENA06 seeds maximum HP, power and defense along with the corresponding
+ * base values at +0x20. This handler copies the active values. */
+extern u16 sharedMaxHp; /* @source 0x80144E00 @kind data */
+extern u16 sharedPower; /* @source 0x80144E04 @kind data */
+extern u16 sharedDefense; /* @source 0x80144E06 @kind data */
 
 /* This payload's byte-indexed overlay dispatcher at 0x800C1A68: it masks its
  * argument with 0xFF, scales it by four and calls the entry of the 0x800C31E4
@@ -93,12 +90,19 @@ void publishDataBattlerFields(
     D_801EB4E8[0x7F] = 1;
     D_801EB4E8[0xF0] = 0x1E;
     work = D_801EB4E8;
-    FIELD_REF(u16, work, 0x94u) = sharedFieldHalfword2;
-    FIELD_REF(u16, work, 0xC0u) = sharedFieldHalfword2;
-    FIELD_REF(u16, work, 0xA0u) = sharedFieldHalfword2;
-    FIELD_REF(u16, work, 0xC4u) = sharedFieldHalfword3;
-    FIELD_REF(u16, work, 0xA4u) = sharedFieldHalfword3;
-    FIELD_REF(u16, work, 0xC6u) = sharedFieldHalfword4;
-    FIELD_REF(u16, work, 0xA6u) = sharedFieldHalfword4;
+    FIELD_REF(u16, work, 0x94u) =
+        sharedMaxHp;
+    FIELD_REF(u16, work, 0xC0u) =
+        sharedMaxHp;
+    FIELD_REF(u16, work, 0xA0u) =
+        sharedMaxHp;
+    FIELD_REF(u16, work, 0xC4u) =
+        sharedPower;
+    FIELD_REF(u16, work, 0xA4u) =
+        sharedPower;
+    FIELD_REF(u16, work, 0xC6u) =
+        sharedDefense;
+    FIELD_REF(u16, work, 0xA6u) =
+        sharedDefense;
   }
 }

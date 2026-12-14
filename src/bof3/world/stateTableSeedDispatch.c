@@ -31,7 +31,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * +0x3C into its words at +0x0C, +0x10 and +0x14 and starts the interpolated
  * word at +0x1C from that same +0x3C copy, clears the halfword at +0x20, stores
  * 0x01000000 in the word at +0x24 - the step the next handler
- * advanceWorkWord1C
+ * advanceRibbonSweep
  * adds to +0x1C and clamps against +0x14 - and arms the countdown byte at +0x09
  * with 0x40, four times that handler's 0x10 re-arm. It finally reads the cell
  * again, advances the record's state byte at +0x01 by one so the next frame

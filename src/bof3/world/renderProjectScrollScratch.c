@@ -24,29 +24,29 @@ void NO_SIBLING_CALLS renderProjectScrollScratch(void) {
   x = (D_80145EC4 + D_80145E9C * scale) >> 16;
   y = (D_80145EC8 + D_80145EA0 * scale) >> 16;
 
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   scratch->unk_0c = x;
   scratch->unk_10 = y;
 
   code = (u8)func_80166CB0(x, y);
   if (code == 0xA1) {
-    state = D_1F800044;
+    state = scratchpadWorkPointer;
     state->unk_0b = 1;
   } else {
     code = (u8)func_80166CB0(x, y);
     if (code == 0xA0) {
-      state = D_1F800044;
+      state = scratchpadWorkPointer;
       state->unk_0b = 2;
     } else {
       code = (u8)func_80166CB0(x, y);
       if (code == 0xAE) {
-        state = D_1F800044;
+        state = scratchpadWorkPointer;
         state->unk_0b = 3;
       } else if (D_8014625A & 0x1000) {
-        state = D_1F800044;
+        state = scratchpadWorkPointer;
         state->unk_0b = 4;
       } else {
-        D_1F800044->unk_0b = 0;
+        scratchpadWorkPointer->unk_0b = 0;
       }
     }
   }

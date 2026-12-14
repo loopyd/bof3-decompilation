@@ -7,7 +7,7 @@
  * each of them go through the loaded pointer and may alias the cell itself.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared halfword at 0x8014932C. This body stores 0x1C80 into it, and the
  * scenario overlays publish camera channels through the same cell
@@ -66,7 +66,7 @@ void stateChannelFlagsTriple(
   u8* work;
 
   D_8014932C = 0x1C80;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   D_80149333 = 2;
   D_80145ED8 = 1;
   D_80146018 = 1;
@@ -74,6 +74,6 @@ void stateChannelFlagsTriple(
   work[0x5F] = 0x7F;
   work[0x5E] = 0x7F;
   work[0x5D] = 0x7F;
-  D_1F800044[9] = 0x96;
-  D_1F800044[1] = 1;
+  scratchpadWorkPointer[9] = 0x96;
+  scratchpadWorkPointer[1] = 1;
 }

@@ -35,7 +35,7 @@ u8 func_80166CB0(s16 col, s16 row);
 
 /* @source 0x801CFFD4
  * @behavior Handler of the front-end work object read through the scratchpad
- *           pointer cell 0x1F800044, reached only from func_801CF724 in this
+ *           pointer cell 0x1F800044, reached only from adjustEvenSampleProbe in this
  *           payload: it projects the work position by adding the doubled
  *           movement offsets of 0x80181B94 and 0x80181B98 selected by the work
  *           route byte 0x08 to the work words 0x34 and 0x38. It hands that pair

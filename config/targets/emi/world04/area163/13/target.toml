@@ -12,6 +12,6 @@ support_sources = [
     "src/bof3/support/world04_area163_13_symbols.c",
     "src/bof3/support/area163_13_psyq.c",
     "src/bof3/world/area16313DispatchTables.c",
-    "src/bof3/world/advanceWorkByte2Play2.c",
+    "src/bof3/world/stateAdvanceOnscreenStep3.c",
 ]
 psyq_source = "src/bof3/support/area163_13_psyq.c"

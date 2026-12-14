@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_801F59E4; /* @source 0x801F59E4 @kind data */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 /* @source 0x801F2C48
  * @behavior Byte-1 state handler that the overlay's first byte-1 dispatch
@@ -23,7 +23,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
  * @residual none
  */
 void stateResetPhaseCounter(void) {
-  u8* work = D_1F800044;
+  u8* work = scratchpadWorkPointer;
 
   D_801F59E4 = 0;
   work[1]++;

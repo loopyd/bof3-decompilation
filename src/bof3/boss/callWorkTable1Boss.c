@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /*
  * Code pointer run at 0x800C1B2C, the workspace-state handler table this
@@ -39,5 +39,5 @@ extern void (*D_800C1B2C[])(void); /* @source 0x800C1B2C @kind data */
  * @residual none
  */
 void callWorkTable1Boss(void) {
-  D_800C1B2C[D_1F800044[1]]();
+  D_800C1B2C[scratchpadWorkPointer[1]]();
 }

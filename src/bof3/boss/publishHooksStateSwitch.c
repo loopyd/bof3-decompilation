@@ -5,7 +5,7 @@ typedef void (*Boss03316Handler)(void);
 /* Overlay entrypoints this installer publishes. The first is the overlay's
  * state switch and the second is an inert handler; both are void routines. The
  * third returns a zero result, which the void slot type drops. */
-void func_800C1DB0(void);
+void selectBattleModeTuple(void);
 void noopHandler3(void);
 s32 noopStub(void);
 
@@ -18,7 +18,7 @@ extern Boss03316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1D70
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * func_800C1DB0 (state switch: tests the 0x6 bits of D_80146328 and, while any
+ * selectBattleModeTuple (state switch: tests the 0x6 bits of D_80146328 and, while any
  * is set, calls func_800AC934 for channel 0, publishes D_80145EC4/D_80145EC8
  * into 0x80149308/0x8014930C, stores 8 into D_80146875 and calls func_801DDED8,
  * and otherwise calls func_801DDF00) into 0x801463A4, the inert
@@ -34,7 +34,7 @@ extern Boss03316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishHooksStateSwitch(void) {
-  D_801463A4 = func_800C1DB0;
+  D_801463A4 = selectBattleModeTuple;
   D_801463A8 = noopHandler3;
   D_801463AC = (Boss03316Handler)noopStub;
 }

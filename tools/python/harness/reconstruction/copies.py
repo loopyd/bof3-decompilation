@@ -2,6 +2,16 @@
 
 from __future__ import annotations
 
+from harness.domain.psx import (
+    BOOT_ROM_BASE,
+    RAM_BYTES,
+    CACHED_SEGMENT,
+    RAM_END,
+    PHYSICAL_MASK,
+    SEGMENT_MASK,
+    RAM_SEGMENTS,
+)
+
 from collections import Counter
 from dataclasses import dataclass
 import hashlib
@@ -80,11 +90,11 @@ def _cycle(value):
 def _canonical(address):
     _require(
         _integer(address, 0, 0xFFFFFFFF)
-        and address & 0xE0000000 in (0, 0x80000000, 0xA0000000)
-        and address & 0x1FFFFFFF < 0x200000,
+        and address & SEGMENT_MASK in RAM_SEGMENTS
+        and address & PHYSICAL_MASK < RAM_BYTES,
         "copy address is outside standard RAM",
     )
-    return address & 0x1FFFFFFF | 0x80000000
+    return address & PHYSICAL_MASK | CACHED_SEGMENT
 
 
 def descriptor_bytes(descriptor):
@@ -121,7 +131,7 @@ def validate_descriptor(value):
     _require(
         _canonical(destination) == destination
         and destination % 4 == 0
-        and destination + length <= 0x80200000
+        and destination + length <= RAM_END
         and value["entry"] == destination
         and _digest(value["sha256"]),
         "copy instruction range differs",
@@ -240,7 +250,7 @@ def validate_files(descriptor, files):
         and _integer(history.get("frame_limit"), 1, 36000),
         "copy history did not reach its stop within guest bounds",
     )
-    length, start = descriptor["bytes"], descriptor["destination"] & 0x1FFFFFFF
+    length, start = descriptor["bytes"], descriptor["destination"] & PHYSICAL_MASK
     _require(
         history.get("ram_start") == start
         and history.get("ram_length") == length
@@ -328,10 +338,10 @@ def validate_files(descriptor, files):
             )
             source_pc = fields["instruction_pc"]
             _require(
-                _integer(source_pc, 0xBFC00000, 0xBFC7FFFC)
+                _integer(source_pc, BOOT_ROM_BASE, BOOT_ROM_BASE + len(bios) - 4)
                 and source_pc % 4 == 0
                 and fields["instruction_word"]
-                == struct.unpack_from("<I", bios, source_pc - 0xBFC00000)[0],
+                == struct.unpack_from("<I", bios, source_pc - BOOT_ROM_BASE)[0],
                 "copy writer is not an original BIOS instruction",
             )
             index = fields["backing_offset"] - start

@@ -13,13 +13,13 @@
 void decrementPanelSlideBase(void) {
     u8 *work;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[9] = work[9] - 1;
-    renderInsetPanel((s16)(D_1F800044[9] * 0x50 + 0x44), 0x4E);
-    work = D_1F800044;
+    renderInsetPanel((s16)(scratchpadWorkPointer[9] * 0x50 + 0x44), 0x4E);
+    work = scratchpadWorkPointer;
     if (work[9] == 0) {
         work[6] = 1;
-        work = D_1F800044;
+        work = scratchpadWorkPointer;
         work[3]++;
     }
     appendDimTile();

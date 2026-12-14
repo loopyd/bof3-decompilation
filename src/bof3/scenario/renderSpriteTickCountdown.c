@@ -14,10 +14,10 @@
 void renderSpriteTickCountdown(void) {
   renderObjectTintSprite(1);
 
-  if (D_1F800044[9] != 0) {
-    D_1F800044[9]--;
+  if (scratchpadWorkPointer[9] != 0) {
+    scratchpadWorkPointer[9]--;
   } else {
-    D_1F800044[1]++;
-    D_1F800044[9] = 0xFF;
+    scratchpadWorkPointer[1]++;
+    scratchpadWorkPointer[9] = 0xFF;
   }
 }

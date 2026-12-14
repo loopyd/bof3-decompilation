@@ -13,7 +13,7 @@ extern u8 D_80143BB0;
  * once and only when the guard holds.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Helper of the shared main executable at 0x8014E4BC. The bytes prove only that
  * this body calls it once with the work record as its single argument; its role
@@ -45,6 +45,6 @@ void func_8014E4BC(void* work);
 void callFrontEndPhase(
     void) {
   if (D_80143BB0 == 5) {
-    func_8014E4BC(D_1F800044);
+    func_8014E4BC(scratchpadWorkPointer);
   }
 }

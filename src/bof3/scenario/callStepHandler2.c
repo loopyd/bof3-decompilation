@@ -1,15 +1,9 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's work-state handler run based at 0x801D27CC: nineteen in-image
- * code-pointer words, entry 0 = 0x801D0D7C (the countdown arming handler
- * stateArmCountdown, which advances the
- * very work byte this dispatcher reads) through entry 18 = 0x801D16BC at
- * 0x801D2814, the last word before the payload ends at 0x801D2818. It starts
- * immediately after the separate three-word run at 0x801D27C0
- * ({0x801D0C48, 0x801D0CC4, 0x801D0D18}), whose first words belong to another
- * handler family. The base word sits inside the Splat `asm` span labelled
- * func_801D27B0 and the following words inside the workStepHandlerTable `textbin`, so no
- * reviewed data row places it; this dispatcher is its only reference.
+/* This dispatcher indexes 19 handlers from 0x801D27CC through 0x801D2814.
+ * The first pointer selects stateArmCountdown at 0x801D0D7C. It follows
+ * the separate three-pointer table at 0x801D27C0. The remaining pointers
+ * start at the workStepHandlerTable boundary at 0x801D27D0.
  * @source 0x801D27CC @kind table
  */
 extern void (*D_801D27CC[])(void);

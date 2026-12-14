@@ -31,7 +31,7 @@ segments:
     - '@source: src/bof3/world/area06013DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - seedOffsetAdvance
   - - 144
     - asm
     - func_801F2C90
@@ -45,5 +45,5 @@ segments:
     - '@source: src/bof3/world/raiseWorldFlag.c'
   - - 1840
     - textbin
-    - D_801F3330
+    - workStateHandlers
 - - 2184

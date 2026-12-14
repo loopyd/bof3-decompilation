@@ -15,7 +15,7 @@ support_sources = [
     "src/bof3/bmagic/renderWorkObjectMatrix8.c",
     "src/bof3/bmagic/setupActionSlotsBands.c",
     "src/bof3/support/magic118_03_psyq.c",
-    "src/bof3/bmagic/incrementWorkByte3.c",
+    "src/bof3/bmagic/incrementWorkStep4.c",
     "src/bof3/bmagic/stateCountdownStepAdvance2.c",
     "src/bof3/bmagic/mathAccumulateWorkStep.c",
     "src/bof3/bmagic/decrementCopyTripletReset.c",

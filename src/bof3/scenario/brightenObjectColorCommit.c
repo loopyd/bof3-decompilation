@@ -14,13 +14,13 @@
  */
 void brightenObjectColorCommit(void) {
   renderObjectTintSprite(1);
-  D_1F800044[0x5D] += 2;
-  D_1F800044[0x5E] += 2;
-  D_1F800044[0x5F] += 2;
+  scratchpadWorkPointer[0x5D] += 2;
+  scratchpadWorkPointer[0x5E] += 2;
+  scratchpadWorkPointer[0x5F] += 2;
 
-  if (D_1F800044[0x5D] == 0x80) {
+  if (scratchpadWorkPointer[0x5D] == 0x80) {
     *(u8 *)&g_ScenarioProgress = 0x14u;
-    D_1F800044[1] = 2;
-    D_1F800044[9] = 0xFF;
+    scratchpadWorkPointer[1] = 2;
+    scratchpadWorkPointer[9] = 0xFF;
   }
 }

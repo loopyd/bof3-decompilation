@@ -27,7 +27,7 @@ void stateProgressSelectionStep(void) {
   switch (*(s8*)progress) {
   case 0:
   {
-    u32 value = D_80145029;
+    u32 value = frontSelection;
 
     D_801F2944[1] = value;
     value = value << 2;

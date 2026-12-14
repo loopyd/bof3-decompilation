@@ -23,7 +23,7 @@ extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
  * (05 08, 05 07, 04 06, 04 05, 03 04, 03 03, 02 02, 01 01), so each row here is
  * a byte array the work record's byte 0xB scales by two before indexing. The
  * externs are declared at the indexed byte and the run stays the single
- * D_801F0B74 row in this target's map; the generated undefined_syms_auto.txt
+ * drawRecordSteps row in this target's map; the generated undefined_syms_auto.txt
  * rows for 0x801F0B9C and 0x801F0B9D already name these bytes. */
 extern u8 D_801F0B9C[]; /* @source 0x801F0B9C @kind data */
 extern u8 D_801F0B9D[]; /* @source 0x801F0B9D @kind data */

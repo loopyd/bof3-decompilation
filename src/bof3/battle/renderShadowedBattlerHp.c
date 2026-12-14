@@ -14,8 +14,8 @@ extern const char D_801D0C6C[];
 /* @source 0x801D8DF8
  * @behavior Draws the HP status panel of the battler whose panel index is arg2
  * at the anchor (arg0, arg1) over an offset shadow copy of itself: under
- * GetTPage(0, 0, 0x3C0, 0) it emits the D_801EAE50 row-8 panel tile at
- * (arg0 + 4, arg1 + 8) and the D_801EAD30 quadrangle caps of rows 2 and 3 at
+ * GetTPage(0, 0, 0x3C0, 0) it emits the tileDimensions row-8 panel tile at
+ * (arg0 + 4, arg1 + 8) and the quadCornerOffsets quadrangle caps of rows 2 and 3 at
  * (arg0 + 4, arg1 + 6) and (arg0 + 4, arg1 + 0x19) in palette entry 1, then
  * under GetTPage(0, 1, 0x3C0, 0) the panel itself in opaque palette entry 0:
  * the row-8 tile at (arg0, arg1 + 2) and the caps of rows 2 and 3 at (arg0,

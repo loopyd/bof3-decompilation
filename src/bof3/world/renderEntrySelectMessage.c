@@ -22,7 +22,7 @@ void renderEntrySelectMessage(void) {
     maskedFlags = D_80144287 & 0x7Fu;
     D_80144287 = maskedFlags;
     func_801647C4(0x1Cu, (u16)(((u32)maskedFlags << 4) + 0x58u), 0);
-    D_1F800044[4]++;
+    scratchpadWorkPointer[4]++;
   }
   if ((D_80144287 & 1u) == 0u) {
     drawEncodedTextAt(0x1Du, 0x14, 0, 0xFFu, 0x80010000u + (u32)D_800100A2);

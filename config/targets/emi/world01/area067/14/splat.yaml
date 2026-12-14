@@ -31,7 +31,7 @@ segments:
     - '@source: src/bof3/world/area06714DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - seedProjectedPairCue
   - - 416
     - c
     - stepWorkGrowAdvance
@@ -49,10 +49,10 @@ segments:
     - '@behavior: steps the work-record halfword at +0x10 up by 1 and clamps it to 0x40, grows the halfword at +0x12 by 0x40 and redraws the quad at +0xC, then decrements the countdown byte at +9 and, once that byte reaches zero, clears the countdown halfword of every 0xE-stride record at 0x800E4800, zeroes the halfword at +0x14, clears its own +9 byte and advances the state byte at +1'
   - - 860
     - asm
-    - func_801F2F5C
+    - advanceCounterSequenceCue
   - - 1096
     - asm
-    - func_801F3048
+    - finishPairCountdownCue
   - - 1260
     - c
     - renderBurstGrowingLowering
@@ -62,7 +62,7 @@ segments:
     - c
     - raiseDecisionReset
     - '@source: src/bof3/world/raiseDecisionReset.c'
-    - '@behavior: word 7 of the state-byte handler table D_801F4624 (its own word at 0x801F4640 holds this address), reached through the dispatcher callWorkStepTable; reads the shared decision halfword D_801490A4, writes 0x32 to the shared scenario progress byte g_ScenarioProgress, ORs bit 0x2 into that halfword and stores it back, then calls the shared work-area reset func_80196070'
+    - '@behavior: word 7 of the state-byte handler table growthStepHandlers (its own word at 0x801F4640 holds this address), reached through the dispatcher callWorkStepTable; reads the shared decision halfword D_801490A4, writes 0x32 to the shared scenario progress byte g_ScenarioProgress, ORs bit 0x2 into that halfword and stores it back, then calls the shared work-area reset func_80196070'
   - - 1480
     - c
     - renderRadialLineBurst
@@ -136,7 +136,7 @@ segments:
     - '@behavior: seeds the front-end record claimed by func_8019601C with occupancy byte 1, handler selector 0x2D at +5 and the scratch work object position pair at +0x34/+0x38'
   - - 4992
     - asm
-    - func_801F3F80
+    - storeValidSlotIndex
   - - 5132
     - c
     - publishWorkRecordSeed
@@ -154,25 +154,25 @@ segments:
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through func_8015CB18 with the mode-indexed byte of the payload byte table at 0x801F4644 and the halfwords D_80145EBE/D_80145EC0, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5540
     - c
-    - publishSecondKind3Mode
-    - '@source: src/bof3/world/publishSecondKind3Mode.c'
+    - seedSlot1Kind3Record
+    - '@source: src/bof3/world/seedSlot1Kind3Record.c'
     - '@behavior: publishes the second shared work base D_80145FD0 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through func_8015CB18 with the mode-indexed byte of the payload byte table at 0x801F4644 and the halfwords D_80145FFE/D_80146000, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5668
     - c
-    - publishThirdKind3Party
-    - '@source: src/bof3/world/publishThirdKind3Party.c'
+    - seedSlot2Kind3Record
+    - '@source: src/bof3/world/seedSlot2Kind3Record2.c'
     - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through func_8015CB18 with the party-indexed byte of the payload byte table at 0x801F4644 and the halfwords D_8014613E/D_80146140, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5796
     - c
-    - publishFirstKind1Mode
-    - '@source: src/bof3/world/publishFirstKind1Mode.c'
+    - seedSlot0Kind1Record
+    - '@source: src/bof3/world/seedSlot0Kind1Record.c'
     - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and seeds one kind-1 front-end record through func_8015CB18 with the mode-indexed byte of the payload mode table at 0x801F464C and the halfwords D_80145EBE/D_80145EC0, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5924
     - asm
-    - func_801F4324
+    - seedSlot1Kind1Record
   - - 6052
     - asm
-    - func_801F43A4
+    - seedSlot2Kind1Record
   - - 6180
     - c
     - retreatCounterBy800
@@ -195,7 +195,7 @@ segments:
     - '@behavior: stops the selection-specific frontend effect pair (group 0, id 1) through the executable-side helper at 0x8015D404 and returns'
   - - 6300
     - asm
-    - func_801F449C
+    - seedSlot0Kind4Record
   - - 6428
     - c
     - stateAnimStartupParty
@@ -213,5 +213,5 @@ segments:
     - '@behavior: runs the shared front-end startup helper at 0x8015C088 and then writes 0x2C, 0 and 1 to the three consecutive shared mode bytes at 0x801448EB, 0x801448EC and 0x801448ED'
   - - 6692
     - textbin
-    - D_801F4624
+    - growthStepHandlers
 - - 10152

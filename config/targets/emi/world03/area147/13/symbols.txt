@@ -1,8 +1,8 @@
 callDrawStepTable = 0x801F2C04;
 func_801F2C48 = 0x801F2C48;
-func_801F2DF4 = 0x801F2DF4;
+advanceOrientedProximityCue = 0x801F2DF4;
 stateAdvanceDrawPhase = 0x801F2F34;
 func_801F2FB0 = 0x801F2FB0;
-func_801F30AC = 0x801F30AC;
+decreasePositionCue = 0x801F30AC;
 drawLayeredTexturedQuad = 0x801F313C;
-D_801F358C = 0x801F358C;
+workStateHandlers = 0x801F358C;

@@ -9,10 +9,10 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/publishBaseSeedRecord.c",
-    "src/bof3/world/publishSecondWorkKind4.c",
-    "src/bof3/world/publishThirdWorkKind3.c",
+    "src/bof3/world/seedPartyModeRecord.c",
+    "src/bof3/world/seedSlot2Kind3Record.c",
     "src/bof3/world/queueSharedUiRow.c",
-    "src/bof3/world/stateSharedSetFlag3.c",
+    "src/bof3/world/transitionSharedFlags.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area049_14_symbols.c",
@@ -20,14 +20,14 @@ support_sources = [
     "src/bof3/world/stateClearCounter22.c",
     "src/bof3/world/stateClearCounter6.c",
     "src/bof3/world/noopHandler14.c",
-    "src/bof3/world/stateSharedOneFour.c",
-    "src/bof3/world/stateSharedByteOne.c",
+    "src/bof3/world/flagSlot1Member4Match.c",
+    "src/bof3/world/setConditionalSceneFlag.c",
     "src/bof3/world/advanceCounter24.c",
     "src/bof3/support/area049_14_psyq.c",
     "src/bof3/world/queryPositionBounds.c",
-    "src/bof3/world/publishThirdWorkKind4.c",
-    "src/bof3/world/stateStartupRequestFive.c",
-    "src/bof3/world/stateStartupRequestSix.c",
+    "src/bof3/world/seedSlot2Kind4Record.c",
+    "src/bof3/world/requestSubstate5Startup.c",
+    "src/bof3/world/requestSubstate6Startup.c",
     "src/bof3/world/stateQueueAnimParty.c",
     "src/bof3/world/queueUiMarkerBlock.c",
     "src/bof3/world/syncFlagsBounds.c",

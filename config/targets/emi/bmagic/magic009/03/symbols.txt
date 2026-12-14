@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
-queryParticipantLookupByte = 0x800B0058;
-clearQueuedSlotBytes = 0x801E5988;
+lookupAlternateParticipantCountdown = 0x800B0058;
+clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC28;
 resourceSeedActingSlot = 0x801EEC98;
 resourceClaimChildSlots = 0x801EEF08;
@@ -18,4 +18,4 @@ stateHelperAdvance = 0x801EF740;
 stateCountdownBattleAdvance = 0x801EF788;
 stateCountdownGlobalAdvance = 0x801EF814;
 callSharedRoutine = 0x801EF87C;
-D_801EF89C = 0x801EF89C;
+workStepHandlers = 0x801EF89C;

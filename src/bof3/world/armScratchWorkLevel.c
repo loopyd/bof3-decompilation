@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F4AAC
  * @behavior Sets flag bit 0x20 of byte 0 of the scratch work record reached
@@ -15,9 +15,9 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 void armScratchWorkLevel(void) {
   u8* record;
 
-  D_1F800044[0] |= 0x20;
-  D_1F800044[0x5c] = 1;
-  record = D_1F800044;
+  scratchpadWorkPointer[0] |= 0x20;
+  scratchpadWorkPointer[0x5c] = 1;
+  record = scratchpadWorkPointer;
   *(s8*)(record + 0x5f) = -0x40;
   *(s8*)(record + 0x5e) = -0x40;
   *(s8*)(record + 0x5d) = -0x40;

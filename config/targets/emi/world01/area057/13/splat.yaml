@@ -32,10 +32,10 @@ segments:
     - '@behavior: selects the halfword indexed by the signed shared mode byte at 0x801490C7 from the target-local halfword table at 0x801F4AFC and publishes it into the shared status halfword at 0x801490A8.'
   - - 48
     - asm
-    - func_801F2C30
+    - seedSlot0Kind2Record
   - - 176
     - asm
-    - func_801F2CB0
+    - seedSlot0Kind4Record
   - - 304
     - c
     - callSharedArgument

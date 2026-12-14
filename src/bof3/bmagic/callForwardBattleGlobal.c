@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared no-argument update helper of the main executable, outside this
  * overlay's image. This target's generated undefined-funcs map bound it at
@@ -52,7 +52,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  *           the body loads the shared battle work record pointer at 0x801EB4E0
  *           once, decrements that record's byte 0x0B at byte width (lbu 0xB /
  *           addiu -1 / sb 0xB, the stored value is never tested) and invokes the
- *           shared helper clearQueuedSlotBytes, the store filling the call delay slot.
+ *           shared helper clearQueuedSlotState, the store filling the call delay slot.
  *           The 0x18-byte frame keeps only $ra at 0x10 across the calls, and
  *           every branch and call delay slot in the span is nop. The roles of
  *           work byte 0x0B, of that byte on the 0x801EB4E0 record and of the
@@ -79,6 +79,6 @@ void callForwardBattleGlobal(
       func_800A9820(D_80146384);
     }
     D_801EB4E0[0xB]--;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

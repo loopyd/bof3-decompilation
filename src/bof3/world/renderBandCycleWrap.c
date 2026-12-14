@@ -6,7 +6,7 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared overlay state word. This handler compares the whole word against a
  * packed pair of halfwords; other scenes write single small values through the
@@ -25,7 +25,7 @@ extern u16 D_801EB7CA;
 /* Block drawer at 0x801F4E70, still unlifted assembly inside this target, so
  * only its prototype is declared. It draws the four-way block set that the
  * ramp and step handlers of this overlay select with a variant index. */
-void func_801F4E70(u32 variant);
+void submitIndexedBlockCopy(u32 variant);
 
 /* @source 0x801F457C
  * @behavior Overlay step handler, entry 13 of the work-byte-2 handler table at
@@ -36,7 +36,7 @@ void func_801F4E70(u32 variant);
  *           frame dispatches entry 14 of the same table. It then rewinds the
  *           record's byte 0x09 to zero when that byte stands at 0x0F and, on
  *           every tick whose byte 0x09 is a multiple of five, hands the block
- *           drawer func_801F4E70 the band index (byte 0x09 / 5) + 7. A final
+ *           drawer submitIndexedBlockCopy the band index (byte 0x09 / 5) + 7. A final
  *           cell read advances byte 0x09 by one. Takes no arguments, returns
  *           nothing and uses a 0x18-byte frame that holds only the saved return
  *           address at 0x10. The roles of the state word, the status halfword
@@ -54,18 +54,18 @@ void renderBandCycleWrap(
   u32 ticks;
 
   if (D_80143B90 == 0x00050005u && (D_801EB7CA & 0x4000) != 0) {
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[2]++;
   }
-  bandCursor = D_1F800044;
+  bandCursor = scratchpadWorkPointer;
   if (bandCursor[9] == 0x0F) {
     bandCursor[9] = 0;
   }
-  tickCursor = D_1F800044;
+  tickCursor = scratchpadWorkPointer;
   ticks = tickCursor[9];
   if ((u8)(ticks % 5) == 0) {
-    func_801F4E70((u8)(ticks / 5) + 7);
+    submitIndexedBlockCopy((u8)(ticks / 5) + 7);
   }
-  stepCursor = D_1F800044;
+  stepCursor = scratchpadWorkPointer;
   stepCursor[9]++;
 }

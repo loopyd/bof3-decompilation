@@ -19,7 +19,7 @@
  * @match 100.00
  * @residual none
  * The leading transition-byte read spells the published pointer cell
- * D_1F800044 directly (`(D_1F800044[6] >> 1) & 0xFF`), which keeps that load in
+ * scratchpadWorkPointer directly (`(scratchpadWorkPointer[6] >> 1) & 0xFF`), which keeps that load in
  * $v0 hoisted above the prologue; binding the same access to the `u8* work`
  * local used for the corner block allocated the load to $a0 instead
  * (102/105, first=+0x0000) because the local's range crosses the SetPolyFT4
@@ -33,10 +33,10 @@ void emitObjectTexturedQuad(void) {
   u8* work;
   u8 offset;
 
-  offset = (D_1F800044[6] >> 1) & 0xFF;
+  offset = (scratchpadWorkPointer[6] >> 1) & 0xFF;
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
 
   prim->x0 = *(u16*)(work + 0x2E) - offset;
   prim->y0 = *(u16*)(work + 0x30) - offset;
@@ -56,9 +56,9 @@ void emitObjectTexturedQuad(void) {
   prim->u3 = 0xFF;
   prim->v3 = 0x50;
 
-  prim->r0 = D_1F800044[0x5D];
-  prim->g0 = D_1F800044[0x5E];
-  prim->b0 = D_1F800044[0x5F];
+  prim->r0 = scratchpadWorkPointer[0x5D];
+  prim->g0 = scratchpadWorkPointer[0x5E];
+  prim->b0 = scratchpadWorkPointer[0x5F];
   prim->clut = GetClut(160, 483);
   prim->tpage = GetTPage(0, 1, 704, 256);
   SetShadeTex(prim, 0);

@@ -27,22 +27,22 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - armFlag8Cue
   - - 172
     - asm
-    - func_801F2CAC
+    - armFlag9Cue
   - - 340
     - asm
-    - func_801F2D54
+    - armFlag10Cue
   - - 508
     - asm
-    - func_801F2DFC
+    - armFlag11Cue
   - - 680
     - asm
-    - func_801F2EA8
+    - armFlag12Cue
   - - 848
     - asm
-    - func_801F2F50
+    - armFlag13Cue
   - - 1020
     - c
     - dispatchGateFrontendCue
@@ -50,29 +50,29 @@ segments:
     - '@behavior: stores the no-gate sentinel 0xFFFF into the shared status halfword D_801490A8, then re-reads the shared gate byte D_801490C7 per test: a zero gate arms the shared front-end request record (gate byte to 2, type byte to 7, selector byte to 0) and calls func_8015507C over the shared scroll pair D_80145EC6/D_80145ECA, a gate of 1 submits the shared flag bank D_80144EA0 bit 0x0E through func_8015B580, and any gate other than 2 queues front-end cue 0x208 through func_8015DF18.'
   - - 1188
     - c
-    - stateStatusNineUnless
-    - '@source: src/bof3/world/area05613_gate_status.c'
+    - writeGate0Status9Match
+    - '@source: src/bof3/world/writeGateStatus.c'
   - - 1228
     - c
-    - stateStatusTenUnless
-    - '@source: src/bof3/world/area05613_gate_status.c'
+    - writeGate0Status10Match
+    - '@source: src/bof3/world/writeGateStatus.c'
   - - 1268
     - c
-    - stateStatusElevenUnless
-    - '@source: src/bof3/world/area05613_gate_status.c'
+    - writeGate0Status11Match
+    - '@source: src/bof3/world/writeGateStatus.c'
   - - 1308
     - c
-    - stateStatusTwelveTwo
-    - '@source: src/bof3/world/stateStatusTwelveTwo.c'
+    - writeGate2Status12Match
+    - '@source: src/bof3/world/writeGate2Status12Match.c'
     - '@behavior: loads the shared gate byte D_801490C7 and stores 0xC into the shared status halfword D_801490A8 while the gate byte equals 2, and stores 0xFFFF into D_801490A8 when it differs.'
   - - 1348
     - c
-    - stateStatusThirteenGate
-    - '@source: src/bof3/world/area05613_gate_status.c'
+    - writeGate1Status13Match
+    - '@source: src/bof3/world/writeGateStatus.c'
   - - 1388
     - c
-    - stateStatusFourteenGate
-    - '@source: src/bof3/world/area05613_gate_status.c'
+    - writeGate1Status14Match
+    - '@source: src/bof3/world/writeGateStatus.c'
   - - 1428
     - c
     - statePublishFrontendRequest

@@ -6,12 +6,12 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared per-frame counter, incremented once for each displayed frame. */
 extern u32 D_80143E6C;
 
-void func_801F4E70(u32 variant);
+void submitIndexedBlockCopy(u32 variant);
 void func_801F49A0(u32 pass);
 void renderSplitBlockBackdrop(void);
 
@@ -27,7 +27,7 @@ void renderSplitBlockBackdrop(void);
  *           once the halfword has reached 0x4F it retreats the fixed-point x
  *           word at 0x34 by 0x1000 per frame instead. Every frame then
  *           re-reads the shared counter and, when it is a multiple of five,
- *           drives the block drawer func_801F4E70 with the four-way variant
+ *           drives the block drawer submitIndexedBlockCopy with the four-way variant
  *           (counter / 5) & 3, and ends with func_801F49A0(0),
  *           func_801F49A0(1) and the four-block drawer
  *           renderSplitBlockBackdrop, which
@@ -45,7 +45,7 @@ void stateLateralLimitGate(
   u8* work;
   u32 frame;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if (*(s16*)(work + 0x36) >= 0x4F) {
     *(s32*)(work + 0x34) -= 0x1000;
   } else {
@@ -56,7 +56,7 @@ void stateLateralLimitGate(
   }
   frame = D_80143E6C;
   if (frame % 5 == 0) {
-    func_801F4E70((frame / 5) & 3);
+    submitIndexedBlockCopy((frame / 5) & 3);
   }
   func_801F49A0(0);
   func_801F49A0(1);

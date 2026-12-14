@@ -9,7 +9,7 @@ typedef void (*PlcharPlp05600WorkStateHandler)(void);
  * function of this payload (entry 0 = 0x801CE448, entry 1 = 0x801CE628,
  * entry 14 = 0x801CF934, entry 23 = 0x801D02F4).
  */
-extern PlcharPlp05600WorkStateHandler workByte2HandlerTable[]; /* @source 0x801D0858 @kind data */
+extern PlcharPlp05600WorkStateHandler workStateHandlers[]; /* @source 0x801D0858 @kind data */
 
 /* @source 0x801CE404
  * @behavior Overlay work-byte-2 dispatcher and entry point: reads the
@@ -22,10 +22,9 @@ extern PlcharPlp05600WorkStateHandler workByte2HandlerTable[]; /* @source 0x801D
  * precedes frame creation, the 0x18-byte frame only keeps $ra across the
  * indirect call, and the slot after the index byte and the slot after the
  * table load stay nops. Its only in-image reference is the word 0x801CE404 at
- * 0x801D08BC, entry 1 of the seven-entry code-pointer run at 0x801D08B8, so
- * the overlay loader that starts the payload here is its caller.
+ * 0x801D08BC, entry 1 of the seven-entry code-pointer run at 0x801D08B8.
  * @status exact
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkHandler, workByte2HandlerTable);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkHandler, workStateHandlers);

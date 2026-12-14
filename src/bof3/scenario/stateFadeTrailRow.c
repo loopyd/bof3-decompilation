@@ -19,17 +19,17 @@ void stateFadeTrailRow(void) {
   u8* work;
   s8  fade;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(u16*)(work + 0x30) -= 2;
   fade = *(s8*)(work + 0x5D);
 
   if (fade != 0) {
     *(s8*)(work + 0x5D) = fade - 4;
-    *(u8*)(D_1F800044 + 0x5F) -= 4;
-    *(u8*)(D_1F800044 + 0x5E) -= 4;
+    *(u8*)(scratchpadWorkPointer + 0x5F) -= 4;
+    *(u8*)(scratchpadWorkPointer + 0x5E) -= 4;
 
-    if ((D_1F800044[9] & 7) == 0) {
-      D_1F800044[6]++;
+    if ((scratchpadWorkPointer[9] & 7) == 0) {
+      scratchpadWorkPointer[6]++;
     }
 
     emitObjectTexturedQuad();

@@ -101,7 +101,7 @@ extern u8 D_801FC4C0;
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-u8 func_801F7A18(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
+u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 void func_801BE1B0(u32 arg0);
 void func_8014ECAC(u16 arg0);
 void func_80150224(s32 action_id);
@@ -125,7 +125,7 @@ void stepViewReferenceDistances(
  *           flag 0x10 of the bank D_8014686C through func_8015B580, seeds the
  *           selector context func_8019FA28(0x94, 0x180000, 0x268000, 0x82) and
  *           advances to 1. Sub-state 1 hands action 0x13 to the overlay move
- *           helper func_801F7A18 with the shared position halfword D_801492DA,
+ *           helper claimSignedVectorRecord with the shared position halfword D_801492DA,
  *           x -0x344, step 0x284, 0x98 and 0 while the progress byte reads 1,
  *           and advances to 2 when the helper reports a nonzero low byte.
  *           Sub-state 2 repeats that hand-off with x -0x2AA, step 0x200 and 0x98
@@ -228,7 +228,7 @@ void statePrimary4Steps(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    if (func_801F7A18(0x13, -0x344, D_801492DA, 0x284, 0x98, 0) == 0) {
+    if (claimSignedVectorRecord(0x13, -0x344, D_801492DA, 0x284, 0x98, 0) == 0) {
       return;
     }
     D_80146875 = 2;
@@ -237,7 +237,7 @@ void statePrimary4Steps(void) {
     if (g_ScenarioProgress != 2) {
       return;
     }
-    if (func_801F7A18(0x13, -0x2AA, D_801492DA, 0x200, 0x98, 0) == 0) {
+    if (claimSignedVectorRecord(0x13, -0x2AA, D_801492DA, 0x200, 0x98, 0) == 0) {
       return;
     }
     D_80146874 = 0;
@@ -306,7 +306,7 @@ void statePrimary4Steps(void) {
     return;
   case 0x12:
     if (D_80143BB0 != 2) {
-      if (func_801F7A18(0x13, -0x4BA, D_801492DA, 0x360, 0x78, 0) != 0) {
+      if (claimSignedVectorRecord(0x13, -0x4BA, D_801492DA, 0x360, 0x78, 0) != 0) {
         D_80146876 = 0x50;
         D_80146875 = 0x13;
         D_8014932E = (s16)D_8014932E / 2;

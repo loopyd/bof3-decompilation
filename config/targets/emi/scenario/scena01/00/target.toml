@@ -48,7 +48,7 @@ support_sources = [
     "src/bof3/support/scena01_00_psyq.c",
     "src/bof3/scenario/requestState17Sub2.c",
     "src/bof3/scenario/requestState17Sub5.c",
-    "src/bof3/scenario/stateSub28Request9.c",
+    "src/bof3/scenario/clearProgressRequestState.c",
     "src/bof3/scenario/callCoordinateLookup.c",
     "src/bof3/scenario/publishBaseSeedEnd.c",
     "src/bof3/scenario/bootProgressState.c",

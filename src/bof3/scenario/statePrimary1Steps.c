@@ -83,7 +83,7 @@ extern u16 D_80144F54;
  */
 extern u8 D_80143FC8[];
 
-/* Overlay-local selector byte the move helper func_801F7A18 publishes and this
+/* Overlay-local selector byte the move helper claimSignedVectorRecord publishes and this
  * body indexes the field-record table with; it lives in the payload's trailing
  * data word at 0x801FC4C0. */
 extern u8 D_801FC4C0;
@@ -96,7 +96,7 @@ void func_80150224(s32 action_id);
 void func_8015C058(void);
 void func_801BE1B0(u32 arg0);
 void func_801647C4(u16 arg0, u16 arg1, s32 arg2);
-void func_801F7A18(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
+void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 
 /* @source 0x801F7BA0
  * @behavior Primary-state handler of this scenario overlay: the dispatcher
@@ -118,7 +118,7 @@ void func_801F7A18(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
  *           starts action 0x12 through func_80150224 once the gate halfword
  *           D_80143C40 is clear, publishes phase 2 and advances to 3.
  *           Sub-states 3 and 5, while the phase is not 2, call the overlay move
- *           helper func_801F7A18 with action 0x13, the shared position pair
+ *           helper claimSignedVectorRecord with action 0x13, the shared position pair
  *           D_801492D8/D_801492DA, the step -0x200 or 0x400, 0x20 and 0, and
  *           advance to 4 and 6; while the phase still reads 2 they hand 0x98
  *           and 0x28 or 0x38 to func_801647C4 instead. Sub-states 4 and 6 start
@@ -225,7 +225,7 @@ void statePrimary1Steps(void) {
     return;
   case 3:
     if (D_80143BB0 != 2) {
-      func_801F7A18(0x13, D_801492D8, D_801492DA, -0x200, 0x20, 0);
+      claimSignedVectorRecord(0x13, D_801492D8, D_801492DA, -0x200, 0x20, 0);
       D_80146875 = 4;
       return;
     }
@@ -241,7 +241,7 @@ void statePrimary1Steps(void) {
     return;
   case 5:
     if (D_80143BB0 != 2) {
-      func_801F7A18(0x13, D_801492D8, D_801492DA, 0x400, 0x20, 0);
+      claimSignedVectorRecord(0x13, D_801492D8, D_801492DA, 0x400, 0x20, 0);
       D_80146875 = 6;
       return;
     }

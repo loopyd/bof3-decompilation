@@ -16,7 +16,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
 /* Main-executable helper at 0x801E5988, invoked after the shared record's byte
  * 0xB has been decremented. Outside this payload, so it keeps a raw
  * origin-tagged prototype and its role stays address-anchored. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind function */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* In-payload helpers this handler calls before the countdown. Their bodies are
  * still assembly rows of this target: 0x801EFBE8 opens a matrix frame and
@@ -62,6 +62,6 @@ void decrementAfterHelpersGlobal(void) {
     PopMatrix();
     if (--g_battle_work[9] == 0) {
         D_801EB4E0[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

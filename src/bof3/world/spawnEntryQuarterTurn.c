@@ -19,12 +19,12 @@ void spawnEntryQuarterTurn(void) {
   u8* cursor;
 
   index = func_8019601C();
-  D_1F800044[0xB] = index;
-  if (D_1F800044[0xB] != 0xFF) {
-    D_80143FC8[D_1F800044[0xB]].flags_00 = 1;
-    D_80143FC8[D_1F800044[0xB]].unk_05 = 0x50;
-    D_80143FC8[D_1F800044[0xB]].unk_06 = D_1F800044[8];
-    cursor = D_1F800044;
+  scratchpadWorkPointer[0xB] = index;
+  if (scratchpadWorkPointer[0xB] != 0xFF) {
+    D_80143FC8[scratchpadWorkPointer[0xB]].flags_00 = 1;
+    D_80143FC8[scratchpadWorkPointer[0xB]].unk_05 = 0x50;
+    D_80143FC8[scratchpadWorkPointer[0xB]].unk_06 = scratchpadWorkPointer[8];
+    cursor = scratchpadWorkPointer;
     D_80143FC8[cursor[0xB]].unk_34 = *(s32*)(cursor + 0x34);
     D_80143FC8[cursor[0xB]].unk_38 = *(s32*)(cursor + 0x38) + 0x4000;
     D_80143FC8[cursor[0xB]].unk_3C = *(s32*)(cursor + 0x3C) + 0x1000000;

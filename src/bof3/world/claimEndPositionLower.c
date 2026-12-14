@@ -6,7 +6,7 @@
  * different base.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Record published through the global pointer cell at 0x80148210. The body
  * lowers its halfword +0x0A by 2 when the front-end record table is full; the
@@ -76,7 +76,7 @@ void claimEndPositionLower(
     row = (u32)index * 0x74u;
     D_80143FC8[row] = 1;
     D_80143FCD[row] = 0x4D;
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     *(u32*)(D_80143FFC + row) = *(u32*)(work + 0x34);
     *(u32*)(D_80144000 + row) = *(u32*)(work + 0x38);
     *(u32*)(D_80144004 + row) = *(u32*)(work + 0x3C);

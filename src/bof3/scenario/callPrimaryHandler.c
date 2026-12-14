@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern s8 D_80146874;
-extern u32 D_801FA210[];
+extern u32 primaryStageCallbacks[]; /* @source 0x801FA210 @kind table */
 
 /* @source 0x801F863C
  * @behavior Per-frame primary state dispatcher of this overlay: it reads the
@@ -32,5 +32,5 @@ extern u32 D_801FA210[];
  * @residual none
  */
 void callPrimaryHandler(void) {
-  ((void (*)(void))D_801FA210[(s8)D_80146874])();
+  ((void (*)(void))primaryStageCallbacks[(s8)D_80146874])();
 }

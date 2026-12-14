@@ -1,8 +1,8 @@
 #include "bof3/world/area03213_internal.h"
 
 /* @source 0x801F363C
- * @behavior Stores 0xFFFF at the shared flag D_801490A8; when the gate byte
- * D_801490C7 equals 1, publishes the D_80145E90 work base as the scratchpad
+ * @behavior Stores 0xFFFF at the shared flag areaStatusCode; when the gate byte
+ * areaMode equals 1, publishes the D_80145E90 work base as the scratchpad
  * cursor at 0x1F800044, requests resource 0x80 through func_8014D6B8, and
  * restores the previously published cursor.
  * @status exact
@@ -17,11 +17,11 @@
 void publishWorkBaseGate(void) {
   u8* previous;
 
-  D_801490A8 = 0xFFFF;
-  if (D_801490C7 == 1) {
-    previous = D_1F800044;
-    D_1F800044 = D_80145E90;
+  areaStatusCode = 0xFFFF;
+  if (areaMode == 1) {
+    previous = scratchpadWorkPointer;
+    scratchpadWorkPointer = D_80145E90;
     func_8014D6B8(0x80);
-    D_1F800044 = previous;
+    scratchpadWorkPointer = previous;
   }
 }

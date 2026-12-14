@@ -32,7 +32,7 @@ s32 func_8015477C(s32 x, s32 y);
  * Evidence: the payload span 0x801F431C-0x801F43AF is one complete function of
  * 0x94 bytes with a single `jr $ra` epilogue, so it is neither data nor a
  * fragment. The store sequence and the compiler's multiply-by-0x74 chain come
- * from the bytes; the neighbouring asm span func_801F4290 is the same body one
+ * from the bytes; the neighbouring asm span seedFixedPositionRecord is the same body one
  * literal set away (handler 0x48, byte 0x0B = 8, coordinates 0x880000 and
  * 0x110000) and supplied the statement order. No other payload of this tree
  * holds these 0x94 bytes, so the span has no byte-identical twin.

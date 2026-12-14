@@ -14,7 +14,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared main-executable helper at 0x800AFF98, also bound by this target's
  * generated function map. It takes no arguments and returns the battle-
  * participant lookup byte this handler stores in work byte 9. */
-extern u8 lookupParticipantByte(void); /* @source 0x800AFF98 @kind function */
+extern u8 lookupParticipantCountdown(void); /* @source 0x800AFF98 @kind function */
 
 /* @source 0x801EF544
  * @behavior Work byte 2 step handler of this overlay's work object, entry 0 of
@@ -44,7 +44,7 @@ extern u8 lookupParticipantByte(void); /* @source 0x800AFF98 @kind function */
 void stateSeedWorkReturn(void) {
   u8 value;
 
-  value = lookupParticipantByte();
+  value = lookupParticipantCountdown();
   D_1F800044[9] = value;
   D_1F800044[2]++;
 }

@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-dispatchWorkByte1Stamp = 0x801EEC14;
+dispatchWorkStep = 0x801EEC14;
 stateSeedDistanceTables = 0x801EEC80;
 stateFramesSignedRamp = 0x801EF218;
 stateAccumulateGridHeights = 0x801EF2B8;

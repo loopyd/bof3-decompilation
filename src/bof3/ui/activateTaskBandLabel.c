@@ -15,7 +15,7 @@ void activateTaskBandLabel(u8 source_index, u8 task_index, u8 record_kind_index)
   scratch = SPAD_PTR_SLOT(volatile s8, 0x44);
   scratch[6] = 1;
 
-  elapsed = D_8014502C - COMMU00_ACTIVE_RECORDS[source_index & 0xFF].progress_anchor;
+  elapsed = D_8014502C - fairyRecords[source_index & 0xFF].progress_anchor;
   if (elapsed < 20) {
     band = 0;
   } else if (elapsed < 40) {
@@ -25,6 +25,6 @@ void activateTaskBandLabel(u8 source_index, u8 task_index, u8 record_kind_index)
   }
 
   offset = (task_index & 0xFF) * 76;
-  FIELD_REF(u16, taskLabelWords, offset * 2) =
+  FIELD_REF(u16, taskLabelCodes, offset * 2) =
       taskLabelBandTable[band][variantRotation[record_kind_index & 0xFF]];
 }

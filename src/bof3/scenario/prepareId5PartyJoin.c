@@ -1,0 +1,23 @@
+#include "bof3/bof3.h"
+
+void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_801C1400(u32 arg0);
+void func_801C187C(s32 arg0);
+void func_801C1630(void);
+
+/* @source 0x801FE048
+ * @behavior Requests party ID 5 after calling func_80166E88(0, 1, 5, 0)
+ * and func_801C1400(0). It passes each ID to func_801C187C and finishes
+ * with func_801C1630(). The 22 pointers at 0x801FE48C end just before the
+ * null word at 0x801FE4E4. Slot 5 at 0x801FE4A0 holds this address.
+ * The four records in dispatchCoordinateLookup only select slots 0 to 3.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void prepareId5PartyJoin(void) {
+  func_80166E88(0, 1, 5, 0);
+  func_801C1400(0);
+  func_801C187C(5);
+  func_801C1630();
+}

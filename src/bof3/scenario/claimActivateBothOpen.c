@@ -26,7 +26,7 @@ typedef struct ScenarioScena1300WorkRecord {
 extern ScenarioScena1300WorkRecord D_80146888[]; /* @source 0x80146888 @kind data */
 
 /* In-image activation entry that follows this overlay's twelve-word work-object
- * handler table D_801FBEF0. Both activations of this handler hand the same
+ * handler table tintStepHandlers. Both activations of this handler hand the same
  * entry to the shared activator; its role beyond being the activation template
  * is unknown, so it stays address-anchored. */
 extern u8 D_801FBF20[]; /* @source 0x801FBF20 @kind unknown */
@@ -49,7 +49,7 @@ s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* @source 0x801F763C
  * @behavior Work-byte-1 handler of this overlay, entry 8 (the word at
- *           0x801FBF10) of the twelve-word work-object handler table D_801FBEF0
+ *           0x801FBF10) of the twelve-word work-object handler table tintStepHandlers
  *           that dispatchWorkStateHandler selects
  *           with byte 1 of the scratchpad work object published at 0x1F800044;
  *           that one data word is this body's only reference in the payload.

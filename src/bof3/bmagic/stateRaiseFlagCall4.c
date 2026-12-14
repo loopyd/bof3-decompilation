@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
 
@@ -17,5 +17,5 @@ void stateRaiseFlagCall4(void) {
   u16 *flags = &D_801462E8;
 
   *flags |= 4;
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

@@ -13,4 +13,4 @@ renderGouraudQuadPacket = 0x801EF750;
 renderJitterUvTriangle = 0x801EF9E0;
 reserveClearFlagSlot = 0x801EFCA0;
 stateClearWorkHead = 0x801EFD04;
-D_801EFD54 = 0x801EFD54;
+workStepHandlers = 0x801EFD54;

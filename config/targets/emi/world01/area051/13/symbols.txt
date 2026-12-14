@@ -1,7 +1,7 @@
 workCursorPointer = 0x1F800044;
-func_801F2C04 = 0x801F2C04;
+submitGatedSlot = 0x801F2C04;
 copyPositionDistance = 0x801F2C7C;
-stateStatus1GateElse14 = 0x801F2CD8;
-func_801F2D00 = 0x801F2D00;
+selectGatedStatus = 0x801F2CD8;
+patchFlaggedEntryPair = 0x801F2D00;
 D_801F2DB8 = 0x801F2DB8;
 D_801F2DF0 = 0x801F2DF0;

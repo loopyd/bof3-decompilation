@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F2C48
  * @behavior Entry 0 of the state byte 1 handler run dispatched through the
@@ -20,10 +20,10 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 void stateScratchLevelTriple(void) {
   u8* record;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   record[0x5f] = 0;
   record[0x5e] = 0;
   record[0x5d] = 0;
-  D_1F800044[9] = 0x5a;
-  D_1F800044[1] = 1;
+  scratchpadWorkPointer[9] = 0x5a;
+  scratchpadWorkPointer[1] = 1;
 }

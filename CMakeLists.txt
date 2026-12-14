@@ -66,12 +66,25 @@ set(BOF3_ADAPTER_COMMAND
     "PYTHONDONTWRITEBYTECODE=1" "${BOF3_CLAIMS_PYTHON}" -m harness.build.cli
     --root "${CMAKE_SOURCE_DIR}")
 execute_process(
-  COMMAND ${BOF3_ADAPTER_COMMAND} inventory
-  OUTPUT_VARIABLE _inventory_json
+  COMMAND ${BOF3_ADAPTER_COMMAND} inventory --cmake
+  OUTPUT_VARIABLE _inventory_output
   RESULT_VARIABLE _inventory_result
   OUTPUT_STRIP_TRAILING_WHITESPACE)
 if(NOT _inventory_result EQUAL 0)
   message(FATAL_ERROR "C translation-unit inventory failed")
+endif()
+# Parse each profile once. Repeated JSON lookups on the full inventory
+# reparse every manifest and source for each translation unit.
+string(FIND "${_inventory_output}" "\n" _split)
+string(SUBSTRING "${_inventory_output}" 0 ${_split} _inventory_json)
+if(NOT _split EQUAL -1)
+  math(EXPR _start "${_split} + 1")
+  string(SUBSTRING "${_inventory_output}" ${_start} -1 _rows)
+  string(REPLACE "\n" ";" _rows "${_rows}")
+  foreach(_row IN LISTS _rows)
+    string(JSON _path GET "${_row}" source)
+    set("_profile_${_path}" "${_row}")
+  endforeach()
 endif()
 set(BOF3_INVENTORY_FILE "${CMAKE_CURRENT_BINARY_DIR}/bof3-inventory.json")
 file(CONFIGURE OUTPUT "${BOF3_INVENTORY_FILE}" CONTENT "${_inventory_json}" @ONLY)
@@ -84,10 +97,23 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${CMAKE_SOURCE_DIR}/tools/python/harness/toolchain/gcc.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/domain/tags.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/common/lexicon.py"
+  "${CMAKE_SOURCE_DIR}/tools/python/harness/common/paths.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/domain/cache.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/common/directory.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/common/files.py")
+# Share the common prerequisites across C objects. Track list changes too,
+# including removal or addition of a header older than the current stamp.
+set(BOF3_INPUT_LIST "${CMAKE_CURRENT_BINARY_DIR}/bof3-compiler-inputs.list")
+set(BOF3_INPUT_STAMP "${CMAKE_CURRENT_BINARY_DIR}/bof3-compiler-inputs.stamp")
+file(CONFIGURE OUTPUT "${BOF3_INPUT_LIST}"
+     CONTENT "@BOF3_SHARED_HEADERS@\n@BOF3_COMPILER_INPUTS@\n" @ONLY)
+add_custom_command(
+  OUTPUT "${BOF3_INPUT_STAMP}"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${BOF3_INPUT_STAMP}"
+  DEPENDS ${BOF3_SHARED_HEADERS} ${BOF3_COMPILER_INPUTS} "${BOF3_INPUT_LIST}"
+  VERBATIM)
 add_custom_target(bof3_inventory
+  DEPENDS "${BOF3_INPUT_STAMP}"
   COMMAND ${BOF3_ADAPTER_COMMAND} inventory --snapshot "${BOF3_INVENTORY_FILE}"
           --expected-sha256 "${BOF3_INVENTORY_SHA256}"
   WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" VERBATIM)
@@ -119,10 +145,6 @@ execute_process(
 if(NOT _claims_result EQUAL 0)
   message(FATAL_ERROR "manifest claims generation failed (${_claims_result})")
 endif()
-set(BOF3_CLAIMED_PATHS)
-set(BOF3_CLAIMED_OWNERS)
-set(BOF3_CLAIMED_HEADER_PATHS)
-set(BOF3_CLAIMED_HEADER_OWNERS)
 set(BOF3_MIGRATED_SOURCE_DIRS)
 # execute_process stores output as one list element with embedded newlines;
 # split it into lines explicitly so every claim parses independently.
@@ -140,11 +162,11 @@ foreach(_line IN LISTS _manifest_lines)
   list(GET _fields 1 _owner)
   list(GET _fields 2 _path)
   if(_kind STREQUAL "source")
-    list(APPEND BOF3_CLAIMED_PATHS "${_path}")
-    list(APPEND BOF3_CLAIMED_OWNERS "${_owner}")
+    if(NOT DEFINED "_claim_${_path}")
+      set("_claim_${_path}" "${_owner}")
+    endif()
   elseif(_kind STREQUAL "header")
-    list(APPEND BOF3_CLAIMED_HEADER_PATHS "${_path}")
-    list(APPEND BOF3_CLAIMED_HEADER_OWNERS "${_owner}")
+    list(APPEND "_headers_${_owner}" "${CMAKE_SOURCE_DIR}/${_path}")
   elseif(_kind STREQUAL "migrated")
     # Explicit-claim target: unclaimed files under its legacy source_dir are
     # not owned by it and must never join its build target.
@@ -160,11 +182,16 @@ foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
 
   get_filename_component(extension "${source}" EXT)
   get_filename_component(source_parent "${source}" DIRECTORY)
-  file(GLOB source_headers CONFIGURE_DEPENDS "${source_parent}/*.h")
+  # Track each directory once. Private headers are added per owner below.
+  if(NOT DEFINED "_local_headers_${source_parent}")
+    file(GLOB _local_headers CONFIGURE_DEPENDS "${source_parent}/*.h")
+    set("_local_headers_${source_parent}" "${_local_headers}")
+  endif()
+  set(source_headers "${_local_headers_${source_parent}}")
   set(grouped FALSE)
   if(extension STREQUAL ".c")
-    string(JSON grouped GET "${_inventory_json}" sources "src/${relative}")
-    string(JSON _source_profile GET "${_inventory_json}" profiles "src/${relative}")
+    set(_source_profile "${_profile_src/${relative}}")
+    string(JSON grouped GET "${_source_profile}" grouped)
     string(JSON _flags_type TYPE "${_source_profile}" flags)
     if(_flags_type STREQUAL "ARRAY")
       set(_object_flags)
@@ -225,10 +252,8 @@ foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
   # target group (the global `lifts` target still compiles them).
   get_filename_component(source_directory "src/${relative}" DIRECTORY)
   set(group_directory "${source_directory}")
-  set(_claim_owner "")
-  list(FIND BOF3_CLAIMED_PATHS "src/${relative}" _claim_index)
-  if(_claim_index GREATER -1)
-    list(GET BOF3_CLAIMED_OWNERS ${_claim_index} _claim_owner)
+  set(_claim_owner "${_claim_src/${relative}}")
+  if(_claim_owner)
     set(group_directory "${_claim_owner}")
   else()
     set(_best_prefix_len -1)
@@ -255,14 +280,7 @@ foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
   endif()
   if(_claim_owner)
     # Claimed header deps: every explicit private header of the owning target.
-    set(_i 0)
-    foreach(_h IN LISTS BOF3_CLAIMED_HEADER_PATHS)
-      list(GET BOF3_CLAIMED_HEADER_OWNERS ${_i} _h_owner)
-      if(_h_owner STREQUAL _claim_owner)
-        list(APPEND source_headers "${CMAKE_SOURCE_DIR}/${_h}")
-      endif()
-      math(EXPR _i "${_i} + 1")
-    endforeach()
+    list(APPEND source_headers ${_headers_${_claim_owner}})
   elseif(NOT group_directory STREQUAL ""
          AND NOT group_directory STREQUAL source_directory)
     # Nested lift: rebuild when any target-root header changes.
@@ -280,8 +298,7 @@ foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
     bof3_add_lift("${lift_target}" "${source}" "${object}" "${grouped}"
       COMMAND ${_cc_command} ${BOF3_CPPFLAGS} ${object_cflags} ${BOF3_CC_ASFLAGS}
               -c "${source}" -o "${object}"
-      DEPENDS ${source_headers} ${BOF3_SHARED_HEADERS}
-              ${BOF3_COMPILER_INPUTS})
+      DEPENDS ${source_headers} "${BOF3_INPUT_STAMP}")
   else()
     bof3_add_lift("${lift_target}" "${source}" "${object}" FALSE
       COMMAND "${BOF3_AS}" ${BOF3_ASFLAGS} -o "${object}" "${source}")

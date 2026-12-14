@@ -10,7 +10,7 @@ typedef void (*Boss03816Handler)(void);
  * not proven; the void slot type only needs its address. The second is this
  * target's exact inert handler 0x800C1C08, and the third its exact zero-result
  * accessor 0x800C1BB4, which the void slot type drops. */
-void func_800C1BBC(void);
+void initModeFlagBit(void);
 void noopHandler8(void);
 s32 noopStub2(void);
 
@@ -27,7 +27,7 @@ extern Boss03816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1B7C
  * @behavior Publishes this overlay's handler trio into the shared battle hook
- * slots in slot order: the battle-flag state switch func_800C1BBC into
+ * slots in slot order: the battle-flag state switch initModeFlagBit into
  * 0x801463A4, the inert handler noopHandler8 into
  * 0x801463A8, and the zero-result accessor noopStub2
  * into 0x801463AC through the void slot type. The original materialises each
@@ -43,7 +43,7 @@ extern Boss03816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishFlagHooks2(void) {
-  D_801463A4 = func_800C1BBC;
+  D_801463A4 = initModeFlagBit;
   D_801463A8 = noopHandler8;
   D_801463AC = (Boss03816Handler)noopStub2;
 }

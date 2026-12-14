@@ -94,17 +94,11 @@ segments:
     - renderPhasedWorkMatrix
   - - 4996
     - asm
-    - func_801EFF84
-  - - 5092
-    - textbin
-    - T_801EFFE4
-  - - 5156
-    - asm
-    - func_801F0024
+    - dispatchBetweenModeCalls
   - - 5280
     - c
-    - func_801F00A0
-    - '@source: src/bof3/bmagic/func_801F00A0.c'
+    - advanceOnLinkedState
+    - '@source: src/bof3/bmagic/advanceOnLinkedState.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once, loads the record pointer held in that object''s word 0x4C and tests that record''s byte 0xB against 1; only on equality it clears the work object''s byte 0xA through the loaded pointer, reloads the pointer cell and increments the work object''s byte 0x2. Takes no arguments and returns nothing.'
   - - 5356
     - c
@@ -123,7 +117,7 @@ segments:
     - '@behavior: Decrements work-object byte 0xA through the scratchpad cell at 0x1F800044 and, only when it reaches zero, invokes helper 0x8015D71C with 0x102, reloads the cell and increments work byte 2.'
   - - 5680
     - asm
-    - func_801F0230
+    - advanceOnLinkedTest
   - - 5812
     - c
     - stateRampQueueClear
@@ -139,10 +133,10 @@ segments:
     - '@behavior: Pushes the matrix stack, projects work-record position words 0x34 and 0x38 and signed halfword 0x3E, builds a zero-angle rotation, composes matrix 0x801492E8, and installs the rotation and translation. Takes no arguments and returns nothing.'
   - - 7288
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
   - - 7296
     - textbin
-    - workByte2HandlerTable
+    - phasedRecordHandlers
   - - 7324
     - textbin
     - drawVertexAngleTable

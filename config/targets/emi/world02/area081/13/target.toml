@@ -13,7 +13,8 @@ sources = [
     "src/bof3/world/stateStatusGateGate.c",
 ]
 support_sources = [
-    "src/bof3/world/stateRetreatHalfword2.c",
+    "src/bof3/support/world02_area081_13_symbols.c",
+    "src/bof3/world/retreatCounterStep.c",
     "src/bof3/world/stateClearCounter9.c",
     "src/bof3/support/area081_13_psyq.c",
 ]

@@ -14,6 +14,6 @@ void queueEventNoSubstate(void) {
   submitSlotScriptEvent((s32)BATTLE_ACTIVE_MESSAGE_SLOT_PTR);
   D_801462EF = 0u;
   D_801462E1 = 2u;
-  D_801462E2 = 0u;
+  battleDispatchStep = 0u;
   D_801462E3 = 0u;
 }

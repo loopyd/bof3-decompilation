@@ -37,6 +37,7 @@ sources = [
     "src/bof3/world/stateArmAdvanceFlag.c",
 ]
 support_sources = [
+    "src/bof3/support/world04_area170_13_symbols.c",
     "src/bof3/world/callWorkReset17.c",
     "src/bof3/world/area17013DispatchTables.c",
     "src/bof3/support/area170_13_psyq.c",

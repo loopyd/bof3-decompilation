@@ -112,7 +112,7 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead6.c'
   - - 6468
     - asm
-    - mathAverageRecordHalfword
+    - averageEligibleRecords
   - - 6748
     - textbin
     - T_801F065C

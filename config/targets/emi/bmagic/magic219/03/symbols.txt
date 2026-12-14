@@ -1,14 +1,14 @@
 g_battle_work = 0x1F800044;
-func_801EEC14 = 0x801EEC14;
+dispatchWorkState = 0x801EEC14;
 func_801EED28 = 0x801EED28;
 func_801EEE50 = 0x801EEE50;
 decrementInvokeRaiseTarget = 0x801EEF54;
 forwardBattleIdleFlag = 0x801EEFC4;
 callStateTablefa00 = 0x801EF024;
-func_801EF068 = 0x801EF068;
+dispatchSubstepSwapBase = 0x801EF068;
 func_801EF118 = 0x801EF118;
 checkShiftHitBand = 0x801EF3CC;
-func_801EF530 = 0x801EF530;
+savePositionAdvanceSequence = 0x801EF530;
 stateDecrementCountdownClear = 0x801EF5DC;
 renderProjectRecord = 0x801EF664;
 func_801EF71C = 0x801EF71C;

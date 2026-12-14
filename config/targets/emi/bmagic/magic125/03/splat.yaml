@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - dispatchWorkByte1Pair
+    - dispatchActiveSlots
   - - 260
     - asm
     - stateResetClaimSlots
@@ -42,7 +42,7 @@ segments:
     - '@source: src/bof3/bmagic/magic12503DispatchTables.c'
   - - 772
     - asm
-    - dispatchByte2DrawObject
+    - dispatchObjectVolume
   - - 1016
     - asm
     - stateSeedLaunchMotion
@@ -114,5 +114,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead12.c'
   - - 6616
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 14340

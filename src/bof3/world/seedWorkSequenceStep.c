@@ -26,42 +26,42 @@ void seedWorkSequenceStep(void) {
 
   applyMainLookupRecord(0x46);
 
-  D_1F800044->unk_48 = 0;
-  FIELD_REF(u8, D_1F800044, 0x24u) = 0;
-  FIELD_REF(u8, D_1F800044, 0x29u) = 5;
+  scratchpadWorkPointer->unk_48 = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x24u) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x29u) = 5;
 
-  D_1F800044->unk_0c = (s16)D_801F51B8[D_1F800044->unk_04[4]][0];
-  D_1F800044->unk_10 = (s16)D_801F51B8[D_1F800044->unk_04[4]][1];
-  D_1F800044->unk_34 = D_80145EC4;
-  D_1F800044->unk_38 = D_80145EC8;
+  scratchpadWorkPointer->unk_0c = (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][0];
+  scratchpadWorkPointer->unk_10 = (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][1];
+  scratchpadWorkPointer->unk_34 = D_80145EC4;
+  scratchpadWorkPointer->unk_38 = D_80145EC8;
 
-  if (D_1F800044->unk_04[2] != 0) {
-    FIELD_REF(u16, D_1F800044, 0x36u) -=
-        (s16)D_801F51B8[D_1F800044->unk_04[4]][0] >> 13;
-    stepped = FIELD_REF(u16, D_1F800044, 0x3au) -
-              ((s16)D_801F51B8[D_1F800044->unk_04[4]][1] >> 13);
-    FIELD_REF(u16, D_1F800044, 0x3au) = stepped;
+  if (scratchpadWorkPointer->unk_04[2] != 0) {
+    FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -=
+        (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][0] >> 13;
+    stepped = FIELD_REF(u16, scratchpadWorkPointer, 0x3au) -
+              ((s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][1] >> 13);
+    FIELD_REF(u16, scratchpadWorkPointer, 0x3au) = stepped;
 
-    if (D_1F800044->unk_04[2] == 1) {
-      if (D_1F800044->unk_0c == 0) {
-        FIELD_REF(u16, D_1F800044, 0x36u) += 2;
+    if (scratchpadWorkPointer->unk_04[2] == 1) {
+      if (scratchpadWorkPointer->unk_0c == 0) {
+        FIELD_REF(u16, scratchpadWorkPointer, 0x36u) += 2;
       } else {
-        FIELD_REF(u16, D_1F800044, 0x3au) = stepped + 2;
+        FIELD_REF(u16, scratchpadWorkPointer, 0x3au) = stepped + 2;
       }
     } else {
-      if (D_1F800044->unk_0c == 0) {
-        FIELD_REF(u16, D_1F800044, 0x36u) -= 2;
+      if (scratchpadWorkPointer->unk_0c == 0) {
+        FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -= 2;
       } else {
-        FIELD_REF(u16, D_1F800044, 0x3au) = stepped - 2;
+        FIELD_REF(u16, scratchpadWorkPointer, 0x3au) = stepped - 2;
       }
     }
   }
 
-  FIELD_REF(u16, D_1F800044, 0x36u) -= (s16)D_801F51B8[D_1F800044->unk_04[4]][0] >> 9;
-  FIELD_REF(u16, D_1F800044, 0x3au) -= (s16)D_801F51B8[D_1F800044->unk_04[4]][1] >> 9;
-  D_1F800044->unk_0b = 0;
-  D_1F800044->mode = D_1F800044->mode + 1;
-  func_8014D6B8(D_801F51C8[D_1F800044->unk_04[4]][0]);
-  FIELD_REF(u8, D_1F800044, 0x2au) = D_801F51C8[D_1F800044->unk_04[4]][1];
+  FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -= (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][0] >> 9;
+  FIELD_REF(u16, scratchpadWorkPointer, 0x3au) -= (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][1] >> 9;
+  scratchpadWorkPointer->unk_0b = 0;
+  scratchpadWorkPointer->mode = scratchpadWorkPointer->mode + 1;
+  func_8014D6B8(D_801F51C8[scratchpadWorkPointer->unk_04[4]][0]);
+  FIELD_REF(u8, scratchpadWorkPointer, 0x2au) = D_801F51C8[scratchpadWorkPointer->unk_04[4]][1];
   func_8014D290();
 }

@@ -1,0 +1,16 @@
+#include "bof3/bof3.h"
+
+extern s8 D_80146872;
+extern u32 D_801F6DD0[];
+
+/* @source 0x801F6C04
+ * @behavior Reads the signed progress byte at 0x80146872 and calls the
+ * function at that index from 0x801F6DD0 with no arguments. Seven pointers
+ * start there. The record dispatcher starts at the fifth pointer.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void dispatchWorkProgress(void) {
+  ((void (*)(void))D_801F6DD0[(s8)D_80146872])();
+}

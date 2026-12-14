@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Record pool of this overlay at 0x801F0424: 80 records of stride 0x78 whose
- * byte 0 holds the flag bit that the frame dispatcher func_801EEC38 tests
+ * byte 0 holds the flag bit that the frame dispatcher dispatchWorkState tests
  * before it runs a record, and whose word 0x74 that dispatcher publishes
  * through the shared battle-record cell 0x801EB4E0. Byte 0 plus the two bytes
  * that follow it are cleared here for every record. The map carries no row at
@@ -40,7 +40,7 @@ extern void func_8015D71C(u16 selector); /* @source 0x8015D71C */
 
 /* @source 0x801EED8C
  * @behavior Entry stage 0 of this overlay: word 0 of the thirteen-word code
- *           pointer run at 0x801EEC04; the frame dispatcher func_801EEC38
+ *           pointer run at 0x801EEC04; the frame dispatcher dispatchWorkState
  *           copies that run's first four words onto its own stack and calls
  *           through the work-object byte 0x1 scaled by four, so no jal in this
  *           payload names the body. It

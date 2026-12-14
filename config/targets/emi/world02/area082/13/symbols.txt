@@ -39,6 +39,6 @@ renderWhiteRestoreBias = 0x801F52D8;
 mathPaletteChannelScale = 0x801F5388;
 fillScreenGradient = 0x801F5428;
 stateModeFieldAdjust = 0x801F5594;
-stateWorkFieldFive = 0x801F55F4;
+setScratchRecordValue = 0x801F55F4;
 stateModeFieldSequence = 0x801F5608;
 audioSharedSetFrontend = 0x801F56EC;

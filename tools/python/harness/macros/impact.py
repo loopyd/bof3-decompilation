@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from typing import Any
 
+from harness.familiars.macro_uses import definition_containers
 from harness.macros.queries import (
     macro_uses_in_files,
     macro_uses_payload,
@@ -12,12 +13,14 @@ from harness.macros.queries import (
     macros_payload,
 )
 
+
 def _body_references(connection, files: set[tuple[str, str]]) -> list[dict]:
     return macro_uses_in_files(connection, sorted(files))
 
 
 def _definitions_in_files(connection, files: set[tuple[str, str]]) -> list[dict]:
     return macros_in_files(connection, sorted(files))
+
 
 SCHEMA = "bof3.macro-impact/v1"
 
@@ -71,7 +74,9 @@ def definition_impact_payload(
     def close_scope(scope: set[tuple[str, str]]) -> None:
         """Grow the closure until no body reference reaches an unloaded file."""
         while True:
-            fresh = scope - {(row["owner_target"], row["source_path"]) for row in loaded.values()}
+            fresh = scope - {
+                (row["owner_target"], row["source_path"]) for row in loaded.values()
+            }
             if not fresh:
                 return
             loaded.update(
@@ -116,27 +121,16 @@ def definition_impact_payload(
             limit=0,
             definition_ids=sorted(loaded),
         )
-    by_source: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
-    for definition in loaded.values():
-        by_source[(definition["owner_target"], definition["source_path"])].append(
-            definition
-        )
+    containing = definition_containers(loaded.values(), uses)
     # A selected wrapper also depends on definitions referenced by its macro body.
     dependencies = defaultdict(set)
     for use in uses:
         if use["use_context"] != "definition_body":
             continue
-        containers = [
-            row
-            for owner in (use["target_id"], "__shared__")
-            for row in by_source.get((owner, use["source_path"]), ())
-            if row["source_line"] <= use["source_line"]
-        ]
-        if containers:
-            start = max(row["source_line"] for row in containers)
-            for row in containers:
-                if row["source_line"] == start:
-                    dependencies[row["id"]].add(use["definition_id"])
+        for definition in containing[
+            use["target_id"], use["source_path"], use["source_line"]
+        ]:
+            dependencies[definition].add(use["definition_id"])
     pending_definitions = list(roots)
     while pending_definitions:
         for dependency in dependencies[pending_definitions.pop()]:
@@ -155,30 +149,22 @@ def definition_impact_payload(
         for use in consumers.get((referenced_id, target), []):
             if use["use_context"] != "definition_body":
                 continue
-            containers = [
-                definition
-                for owner in (target, "__shared__")
-                for definition in by_source.get((owner, use["source_path"]), [])
-                if definition["source_line"] <= use["source_line"]
-            ]
+            containers = containing[target, use["source_path"], use["source_line"]]
             if not containers:
                 unresolved.append(use)
                 continue
-            start = max(row["source_line"] for row in containers)
             for container in containers:
-                if container["source_line"] != start:
-                    continue
                 edges.append(
                     {
                         "target": target,
                         "referenced_definition": referenced_id,
-                        "containing_definition": container["id"],
+                        "containing_definition": container,
                         "source_path": use["source_path"],
                         "source_line": use["source_line"],
                         "source_column": use["source_column"],
                     }
                 )
-                key = (container["id"], target)
+                key = (container, target)
                 if key not in reached:
                     reached.add(key)
                     pending.append(key)

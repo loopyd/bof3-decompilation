@@ -5,7 +5,7 @@
  * original materialises the cell as `lui 0x1F80` plus `lw 0x44(reg)` once,
  * before the two rand() calls, and keeps that pointer in $s3 for both
  * coordinate halves, so the named cell symbol is the binding. */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared angular helpers: func_801783C8 and func_801782FC return the
  * 12-bit-scaled sine and cosine of a column angle handed in as $a0. */
@@ -28,7 +28,7 @@ s32 func_801782FC(s32 arg0);
  *           countdown the ticker decrements before re-arming through this
  *           helper. The scratch work object is the one published at
  *           0x1F800044, read once into $s3 before the rand() calls. Caller
- *           evidence: the overlay's phase handler func_801F2F5C calls it at
+ *           evidence: the overlay's phase handler advanceCounterSequenceCue calls it at
  *           0x801F2FEC only with a record returned by
  *           queryFreeRecordCountdown,
  *           and the ticker calls it at 0x801F3A60 on the table entry whose +0xC
@@ -75,7 +75,7 @@ void stateRandomAroundObject(
   s32 y;
   s32 reach;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   angle = rand() & 0xFC0;
   reach = rand() & 0x38;
   FIELD_REF(u16, record, 0x0u) =

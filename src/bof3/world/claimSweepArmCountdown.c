@@ -7,7 +7,7 @@
  * one pointer local per group.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Alternating-direction claim pass of this target at 0x801F3630, which its own
  * claimed source defines; only its prototype is declared here. It takes the
@@ -61,12 +61,12 @@ void claimSweepArmCountdown(
   claimFreeAlternatingDirection();
   stateStatesRenderActive();
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   remain = *(u16*)(work + 0x32) - 1;
   *(u16*)(work + 0x32) = remain;
   if (remain == 0) {
     work[6] = 1;
-    stage = D_1F800044;
+    stage = scratchpadWorkPointer;
     *(u16*)(stage + 0x32) = 0x3C;
     stage[1]++;
   }

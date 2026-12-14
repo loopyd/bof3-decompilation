@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell. This body reads the cell once, so the
  * single access stays one plain pointer load and the target map binds the
@@ -47,6 +47,6 @@ void stateAdvanceCountdownGlobal(void) {
     *(s32 *)(work + 0x14) = value;
     if ((work[0x9] -= 2) == 0) {
         ((u8 *)record801EB4E0)[0xB] -= 1;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

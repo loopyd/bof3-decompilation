@@ -31,8 +31,8 @@ segments:
     - queueScriptRecord0Advance
   - - 744
     - c
-    - dispatchSubstateTable43c0
-    - '@source: src/bof3/battle/dispatchSubstateTable43c0.c'
+    - dispatchSelectionReset
+    - '@source: src/bof3/battle/dispatchSelectionReset.c'
   - - 804
     - c
     - storeSlot3AdvanceSubstate
@@ -54,7 +54,7 @@ segments:
     - '@behavior: Queues event 0x106, stages the active message slot, and resets battle selection state.'
   - - 1792
     - c
-    - dispatchSubstateTable43d4
+    - dispatchListCursor
   - - 1852
     - c
     - dispatchSubstateTable43ec
@@ -81,8 +81,8 @@ segments:
     - func_8009761C
   - - 3900
     - c
-    - dispatchSubstateTable43f4
-    - '@source: src/bof3/battle/dispatchSubstateTable43f4.c'
+    - dispatchBattlerSelection
+    - '@source: src/bof3/battle/dispatchBattlerSelection.c'
   - - 3960
     - asm
     - initSelectionBattlerSlot
@@ -235,7 +235,7 @@ segments:
     - func_8009A518
   - - 15760
     - c
-    - dispatchSubstateTable44a0
+    - dispatchSlotInitialization
   - - 15820
     - asm
     - func_8009A5CC
@@ -269,16 +269,16 @@ segments:
     - '@behavior: Initialises the battle panel state bytes at 0x80148573/0x801485B8..0x801485C5, stores the 0x800B6F50 pointer in D_801485D8 and copies work byte +0x05 of the record at D_801EBF08 into 0x801485C4 and 0x80148656.'
   - - 18956
     - c
-    - runPanelTasks16To19
+    - runSelectionPanelTasks
   - - 19060
     - c
-    - dispatchSubstateTable44c8
+    - dispatchOffsetBranches
   - - 19120
     - asm
     - func_8009B2B0
   - - 19532
     - c
-    - dispatchSubstateTable44d4
+    - dispatchOffsetSteps
   - - 19592
     - asm
     - func_8009B488
@@ -293,7 +293,7 @@ segments:
     - func_8009B828
   - - 20836
     - c
-    - dispatchSubstateTable44e4
+    - dispatchSelectionGate
   - - 20896
     - asm
     - func_8009B9A0
@@ -334,7 +334,7 @@ segments:
     - c
     - stateLocalPanelRule
     - '@source: src/bof3/battle/stateLocalPanelRule.c'
-    - '@behavior: Applies one 16-byte local panel rule to a battle work record: the rule byte +0x01 selects which work fields the rule writes (halfword 0x80, the 0x1F800044 publish pair, the masked selection calls to applyScaledBattlerField and storeIndexedSelectionByte, bytes 0x9A and 0x9E, the percentage-scaled halfwords 0x86 and 0x84, or the selection byte 0x801463D7), and every rule stores byte +0x04 at work +0x7E, copies bytes +0x08..+0x0F to work +0x8C..+0x93, refreshes through func_800A9BD8 and appends the local panel entry of the rule halfword +0x06.'
+    - '@behavior: Applies one 16-byte local panel rule to a battle work record: the rule byte +0x01 selects which work fields the rule writes (halfword 0x80, the 0x1F800044 publish pair, the masked selection calls to applyScaledBattlerField and storeIndexedSelectionField, bytes 0x9A and 0x9E, the percentage-scaled halfwords 0x86 and 0x84, or the selection byte 0x801463D7), and every rule stores byte +0x04 at work +0x7E, copies bytes +0x08..+0x0F to work +0x8C..+0x93, refreshes through func_800A9BD8 and appends the local panel entry of the rule halfword +0x06.'
   - - 25788
     - c
     - name: applyScaledBattlerField
@@ -342,8 +342,8 @@ segments:
       behavior: applies the percentage-scaled halfword update selected by the bit index to the actor fields 0x88/0x94/0x96/0xC0..0xCA, clamping each result to the paired limit or 999
   - - 26496
     - c
-    - storeIndexedSelectionByte
-    - '@source: src/bof3/battle/storeIndexedSelectionByte.c'
+    - storeIndexedSelectionField
+    - '@source: src/bof3/battle/storeIndexedSelectionField.c'
     - '@behavior: Stores the value byte into the selection byte chosen by the masked index; indexes of 8 or more store nothing.'
   - - 26604
     - c
@@ -396,8 +396,8 @@ segments:
     - setRecordField4Neg100
   - - 30348
     - c
-    - storeNegatedWorkHalfword
-    - '@source: src/bof3/battle/storeNegatedWorkHalfword.c'
+    - storeNegatedSelection
+    - '@source: src/bof3/battle/storeNegatedSelection.c'
     - '@behavior: Negates the halfword selected by the active battler index byte and stores it in field 0x04 of the selection record pointer D_801463A0, or stores -1 and sets bit 2 of the enemy status byte at 0x801EB72C when the enemy-work halfword is the 0xFFFF sentinel.'
   - - 30576
     - c
@@ -432,7 +432,7 @@ segments:
     - func_8009E184
   - - 31200
     - c
-    - forwardSelectorZero
+    - rollModifierBaseSlot
   - - 31232
     - c
     - stateRecordFlag8Field6
@@ -447,10 +447,10 @@ segments:
     - func_8009E500
   - - 32708
     - c
-    - forwardSelectorOne
+    - rollModifierSlot1
   - - 32740
     - c
-    - forwardSelectorTwo
+    - rollModifierSlot2
   - - 32772
     - c
     - resetSelectionApplyInput40
@@ -473,8 +473,8 @@ segments:
     - storeHalvedSelectionResult
   - - 33484
     - c
-    - name: storeHalvedResultPlus1
-      source: src/bof3/battle/storeHalvedResultPlus1.c
+    - name: storeAdjustedHalfDamage
+      source: src/bof3/battle/storeAdjustedHalfDamage.c
       behavior: sets selection flag and stores half target result
   - - 33576
     - asm
@@ -492,7 +492,7 @@ segments:
     - '@behavior: Applies the battle modifier for the current battler index and base value with element flag 0x14 and stores the signed halfword result in work field 4 of the record pointed to by D_801463A0.'
   - - 34568
     - c
-    - forwardSelectorThree
+    - rollModifierSlot3
   - - 34600
     - asm
     - func_8009EF28
@@ -528,8 +528,8 @@ segments:
     - '@behavior: Stores 4 into battle state byte D_80146375 and 0x62 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
   - - 35616
     - c
-    - setIndexedFlag200
-    - '@source: src/bof3/battle/setIndexedFlag200.c'
+    - setSelectedBattlerFlag
+    - '@source: src/bof3/battle/setSelectedBattlerFlag.c'
     - '@behavior: Runs selection pass stateRefreshFlagStatus, then sets flag 0x200 in the word indexed by D_80146394, choosing the local or reserve array according to D_80146374.'
   - - 35804
     - c
@@ -578,7 +578,7 @@ segments:
     - '@behavior: Stores 4 into battle state byte D_80146375 and 0x64 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
   - - 36308
     - c
-    - stateResetInput57
+    - resetSelectionWithInput
   - - 36364
     - c
     - stateStoreDamage61
@@ -596,9 +596,9 @@ segments:
     - '@behavior: Stores 4 into battle state byte D_80146375 and 0x67 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
   - - 36532
     - c
-    - stateMarkFlag56
-    - '@source: src/bof3/battle/stateMarkFlag56.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x56 into battle state halfword D_801463C0, then calls setIndexedFlag200.'
+    - markIndexedFlag
+    - '@source: src/bof3/battle/markIndexedFlag.c'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x56 into battle state halfword D_801463C0, then calls setSelectedBattlerFlag.'
   - - 36588
     - c
     - stateFlag2000StoreDoubled
@@ -649,7 +649,7 @@ segments:
     - c
     - stateFlagCopy4000
     - '@source: src/bof3/battle/stateFlagCopy4000.c'
-    - '@behavior: Raises bit 0x4000 of the battle global halfword D_801462E8, copies the battle bytes D_80146374 and D_80146384 into D_801463CA and D_801463CB, then runs the selection-input refresh pass stateRefreshFlagStatus.'
+    - '@behavior: Raises bit 0x4000 of the battle global halfword D_801462E8, copies the battle bytes D_80146374 and battleTargetCode into D_801463CA and D_801463CB, then runs the selection-input refresh pass stateRefreshFlagStatus.'
   - - 37688
     - asm
     - func_8009FB38
@@ -687,7 +687,7 @@ segments:
     - c
     - stateClearStatusBFC
     - '@source: src/bof3/battle/stateClearStatusBFC.c'
-    - '@behavior: Applies the 0xBFC flags value to the active battler index byte D_80146394 through stateClearStatusBits, then negates the halfword selected by that index through storeNegatedWorkHalfword.'
+    - '@behavior: Applies the 0xBFC flags value to the active battler index byte D_80146394 through stateClearStatusBits, then negates the halfword selected by that index through storeNegatedSelection.'
   - - 38884
     - c
     - stateSetMinus5
@@ -730,8 +730,8 @@ segments:
     - func_800A0660
   - - 40912
     - c
-    - doubleEnemyHalfwordsClamped
-    - '@source: src/bof3/battle/doubleEnemyHalfwordsClamped.c'
+    - doubleClampedEnemyPair
+    - '@source: src/bof3/battle/doubleClampedEnemyPair.c'
     - '@behavior: Runs the selection-input refresh pass stateRefreshFlagStatus, then doubles the two halfwords at +0x00 and +0x02 of the 0x118-stride enemy work record field base D_801EB6B4/D_801EB6B6 selected by the active battler byte D_80146394 rebased by -3, saturates each doubled value at 0xFFFF, and stores both back.'
   - - 41112
     - asm
@@ -741,8 +741,8 @@ segments:
     - func_800A0920
   - - 41476
     - c
-    - stateClampAdd10
-    - '@source: src/bof3/battle/stateClampAdd10.c'
+    - applyClampedIncrease
+    - '@source: src/bof3/battle/applyClampedIncrease.c'
     - '@behavior: Runs the selection-input refresh pass stateRefreshFlagStatus, adds 10 to the clamped byte +0x14 of the record at index 4 of the active selection record pointer, then forwards the active battler index byte D_80146394 to func_800A9BD8.'
   - - 41536
     - c
@@ -796,7 +796,7 @@ segments:
     - c
     - runSelectionClearState
     - '@source: src/bof3/battle/runSelectionClearState.c'
-    - '@behavior: Runs selection pass stateRefreshFlagStatus, then clears the selected battler''s record state - zeroes the eight state bytes at record +0x08, clears bits 0x8000 and 0x10000 of the record word at +0x00 and bits 0x40, 0x80, 0x100, 0x200, 0x800, 0x1000, 0x2000 and 0x40000 of the word at +0x04 - of the 0x140-stride party record above 0x80145FB8 for selected bytes below three, or of the 0x118-stride reserve record above 0x801EB734 at index minus three otherwise, then calls func_800A9BD8 with the selected byte D_80146394.'
+    - '@behavior: Runs selection pass stateRefreshFlagStatus, then clears the selected battler''s record state - zeroes the eight stat modifiers at record +0x08, clears bits 0x8000 and 0x10000 of the record word at +0x00 and bits 0x40, 0x80, 0x100, 0x200, 0x800, 0x1000, 0x2000 and 0x40000 of the word at +0x04 - of the 0x140-stride party record above 0x80145FB8 for selected bytes below three, or of the 0x118-stride reserve record above 0x801EB734 at index minus three otherwise, then calls func_800A9BD8 with the selected byte D_80146394.'
   - - 45432
     - asm
     - func_800A1978
@@ -838,8 +838,8 @@ segments:
     - '@behavior: Runs the battle selection roll querySelectionChance for the acting battler byte D_80146374 and selected battler byte D_80146394; a nonzero roll stores 1 in byte +0x08 of the selection record pointer D_8014639C.record and calls func_800AAC88 with effect kind 0 and the selected battler byte, while a zero roll raises bit 0x800 in the flag word at 0x80145FB8 (stride 0x140) below index 3 or at 0x801EB734 (stride 0x118) rebased by -3 and calls func_800A9BD8 with the selected battler byte; both paths finish with the selection refresh pass stateRefreshFlagStatus.'
   - - 47820
     - c
-    - clearSelectedRecordByte
-    - '@source: src/bof3/battle/clearSelectedRecordByte.c'
+    - markSelectedRecord
+    - '@source: src/bof3/battle/markSelectedRecord.c'
     - '@behavior: Runs selection pass stateRefreshFlagStatus, sets selected flag 0x4000, reloads the selection to clear the byte at word +0x0E, then calls func_800A9BD8 with D_80146394.'
   - - 48076
     - c
@@ -907,13 +907,13 @@ segments:
     - func_800A31E0
   - - 52792
     - c
-    - passesBytePairGate
+    - passesBattlerPairGate
   - - 52872
     - c
-    - checkBattlerByte85
+    - battlerFieldDiffers2
   - - 52924
     - c
-    - checkBattlerByte84
+    - battlerFieldDiffers
   - - 52976
     - c
     - stateClearStatusBits
@@ -921,8 +921,8 @@ segments:
     - '@behavior: Clears the status-word bits named by the input mask on the selected battler and, when the mask asks for bit 0x20 and the battler still carries it, copies the battler''s three-word defence row over the head of its action record, staging the record base in the scratchpad work cell across the two helper calls.'
   - - 53684
     - c
-    - clampIndexedBattleByte14
-    - '@source: src/bof3/battle/clampIndexedBattleByte14.c'
+    - clampBattleModifier
+    - '@source: src/bof3/battle/clampBattleModifier.c'
     - '@behavior: Adds the signed halfword delta to byte 0x14 of the record selected by the masked index byte read off the D_801463A0 pointer; the stored value is clamped to 0x32 when the sum reaches it, to -25 when the sum falls below it, and is the sum otherwise.'
   - - 53776
     - c
@@ -972,7 +972,7 @@ segments:
     - dispatchSubstateTable4cac
   - - 57028
     - c
-    - dispatchSubstateTable4cc8
+    - dispatchSelectionStream
   - - 57088
     - c
     - setupSelectionStreamSlot
@@ -986,7 +986,7 @@ segments:
     - func_800A47AC
   - - 57600
     - c
-    - dispatchSubstateTable4cd0
+    - dispatchMenuEntry
   - - 57660
     - asm
     - func_800A493C
@@ -1003,10 +1003,10 @@ segments:
     - c
     - enterSelectionWhenReady
     - '@source: src/bof3/battle/enterSelectionWhenReady.c'
-    - '@behavior: Once the EXE-side EMI loader reports ready through func_80162D00, requests engine action 0x1B through func_8014E3A0, raises the shared flag byte D_80145988, and arms the battle selection state bytes D_801462E2 = 1, D_801462E3 = 1, D_801462E4 = 0.'
+    - '@behavior: Once the EXE-side EMI loader reports ready through func_80162D00, requests engine action 0x1B through func_8014E3A0, raises the shared flag byte paletteStageSerial, and arms the battle selection state bytes battleDispatchStep = 1, D_801462E3 = 1, D_801462E4 = 0.'
   - - 58376
     - c
-    - dispatchSubstateTable4ce4
+    - dispatchMenuSetup
   - - 58436
     - c
     - armMenuModeCleared
@@ -1117,17 +1117,17 @@ segments:
     - func_800A65BC
   - - 65648
     - c
-    - presetPanelStateBytes
+    - presetPanelState
   - - 65700
     - c
     - resolveDragonFormInstall
     - '@source: src/bof3/battle/resolveDragonFormInstall.c'
-    - '@behavior: Resets the acting battler''s party record state - the eight state bytes at +0x08 of its 0x140-stride row above 0x80145FBC zeroed, bits 0x8000 and 0x10000 cleared in the word at 0x80145FB4 and bits 0x100, 0x200, 0x800, 0x1000, 0x2000, 0x4000 and 0x40000 cleared in the word at 0x80145FB8 - then refreshes through func_800A9BD8, clears the form bytes 0x800B6F58 and 0x800B6F5C and raises bit 0x2 of the flag word. Resolves the dragon form from the gene tables: the 0xFF result runs func_800A6E14 with 0xFF, otherwise func_800A7C14 runs with the form and the form code (form + 4) is stored at 0x800B6F58, where code 8 raises flag 0x10000 and codes 7 and 4 raise flag 0x20000. Every path shifts the four-byte rows 1 through 5 of the table at 0x80145500 down from the row above, refills row 0''s bytes 0 through 2 from the active byte list 0x801463C4 up to its count 0x801463C7 and pads the rest with 0xFF, stores the packed byte (group << 5) + (code & 0x1F) in row 0''s byte 3, publishes the code at 0x801463C9 and the group at 0x801463B9, and refreshes again through func_800A9BD8.'
+    - '@behavior: Resets the acting battler''s party record state - the eight stat modifiers at 0x80145FBC with a stride of 0x140 zeroed, bits 0x8000 and 0x10000 cleared in the word at 0x80145FB4 and bits 0x100, 0x200, 0x800, 0x1000, 0x2000, 0x4000 and 0x40000 cleared in the word at 0x80145FB8 - then refreshes through func_800A9BD8, clears the form bytes 0x800B6F58 and 0x800B6F5C and raises bit 0x2 of the flag word. Resolves the dragon form from the gene tables: the 0xFF result runs func_800A6E14 with 0xFF, otherwise func_800A7C14 runs with the form and the form code (form + 4) is stored at 0x800B6F58, where code 8 raises flag 0x10000 and codes 7 and 4 raise flag 0x20000. Every path shifts the four-byte rows 1 through 5 of the table at 0x80145500 down from the row above, refills row 0''s bytes 0 through 2 from the active byte list 0x801463C4 up to its count 0x801463C7 and pads the rest with 0xFF, stores the packed byte (group << 5) + (code & 0x1F) in row 0''s byte 3, publishes the code at 0x801463C9 and the group at 0x801463B9, and refreshes again through func_800A9BD8.'
   - - 66604
     - c
     - resolveDragonFormGenes
     - '@source: src/bof3/battle/resolveDragonFormGenes.c'
-    - '@behavior: Takes the first of the eleven rows of the three-byte table at 0x800B4D58 whose three entries are each the 0xFF sentinel or present in the active byte list at 0x801463C4, then copies the row group byte from the table at 0x800B4D4C into 0x800B6F5C and returns the row index, or returns 0xFF when no row is covered. Row six is decided by the guard queryDragonFormRow6 instead: its non-zero low byte returns, otherwise that row is skipped and the scan resumes at the next one.'
+    - '@behavior: Takes the first of the eleven rows of the three-byte table at 0x800B4D58 whose three entries are each the 0xFF sentinel or present in the active byte list at 0x801463C4, then copies the row group byte from the table at 0x800B4D4C into 0x800B6F5C and returns the row index, or returns 0xFF when no row is covered. Row six is decided by the guard queryDragonFormGuard instead: its non-zero low byte returns, otherwise that row is skipped and the scan resumes at the next one.'
   - - 66808
     - c
     - queryTableEntryListed
@@ -1135,8 +1135,8 @@ segments:
     - '@behavior: Reads the 3-byte row selected by the two index bytes from the lookup table at 0x800B4D58 and reports whether that entry is the 0xFF sentinel or appears in the active byte list at 0x801463C4.'
   - - 66948
     - c
-    - queryDragonFormRow6
-    - '@source: src/bof3/battle/queryDragonFormRow6.c'
+    - queryDragonFormGuard
+    - '@source: src/bof3/battle/queryDragonFormGuard.c'
     - '@behavior: Returns zero unless the active byte list at 0x801463C4 holds the entry 0x10 while the party counter byte 0x801462F1 equals 3, in which case it runs func_800A805C and returns the low byte of its result.'
   - - 67092
     - asm
@@ -1148,18 +1148,18 @@ segments:
     - '@behavior: Clamps the offset index to zero through four and returns the corresponding signed-byte table value.'
   - - 69268
     - c
-    - writeClassSlotBytes
-    - '@source: src/bof3/battle/writeClassSlotBytes.c'
+    - writeClassSlotValues
+    - '@source: src/bof3/battle/writeClassSlotValues.c'
     - '@behavior: Writes the nine class-slot bytes 0x801EBEFA..0x801EBF02 and their record copies at +0x2B and +0x4B of the active battler record 0x80145F04 + D_80146374 * 0x140: each signed index argument is offset by two and clamped to 0..4 before indexing the local byte tables 0x800B4E94 (slots 0-2), 0x800B4E9E (slot 5) and 0x800B4E99 (slots 7-8), while slots 3, 4 and 6 store the constant 2.'
   - - 69816
     - c
     - renderListFormGroups
     - '@source: src/bof3/battle/renderListFormGroups.c'
-    - '@behavior: Fills the ten-entry slot list at +0x70 of the active battler record 0x80145F04 + D_80146374 * 0x140: the three bytes of the row selected by the form byte 0x800B6F58 in the three-byte table 0x800B4EA4 are copied in order up to the first zero byte, then the positive group bytes 0x800B6F60 through 0x800B6F64 append their groups 0 through 4 through appendSlotGroupBytes, groups 6 through 9 append only while the shared gate byte 0x800B6F69 is positive, group 5 and group 0xE append under 0x800B6F69 and 0x800B6F63 inside the 0x800B6F60 block, groups 0xC, 0xB and 0xD append under 0x800B6F6C, 0x800B6F6B and 0x800B6F69, and the byte 0xD9 is stored at the resulting count with every remaining entry up to ten zeroed.'
+    - '@behavior: Fills the ten-entry slot list at +0x70 of the active battler record 0x80145F04 + D_80146374 * 0x140: the three bytes of the row selected by the form byte 0x800B6F58 in the three-byte table 0x800B4EA4 are copied in order up to the first zero byte, then the positive group bytes 0x800B6F60 through 0x800B6F64 append their groups 0 through 4 through appendUniqueGroupSlots, groups 6 through 9 append only while the shared gate byte 0x800B6F69 is positive, group 5 and group 0xE append under 0x800B6F69 and 0x800B6F63 inside the 0x800B6F60 block, groups 0xC, 0xB and 0xD append under 0x800B6F6C, 0x800B6F6B and 0x800B6F69, and the byte 0xD9 is stored at the resulting count with every remaining entry up to ten zeroed.'
   - - 70464
     - c
-    - appendSlotGroupBytes
-    - '@source: src/bof3/battle/appendSlotGroupBytes.c'
+    - appendUniqueGroupSlots
+    - '@source: src/bof3/battle/appendUniqueGroupSlots.c'
     - '@behavior: Appends the non-zero bytes of the three-byte group list at 0x800B4EB0 selected by group into the 0x70-offset slot array of the current battler record, skipping entries already present, and returns the resulting slot count or 9 when full.'
   - - 70676
     - asm
@@ -1172,15 +1172,15 @@ segments:
     - queryActiveListMember
   - - 72440
     - c
-    - accumulateActiveListBytes
-    - '@source: src/bof3/battle/accumulateActiveListBytes.c'
+    - sumActiveEntryCosts
+    - '@source: src/bof3/battle/sumActiveEntryCosts.c'
     - '@behavior: Zeroes the byte accumulator and adds the mapped value of every active list byte into it, once per entry of the active byte count.'
   - - 72544
     - c
     - initSelectionStateBlock
   - - 72696
     - c
-    - dispatchWorkByte1Pair
+    - dispatchSelectionPair
   - - 72784
     - c
     - setupRecordStateAdvance
@@ -1196,8 +1196,8 @@ segments:
     - func_800A8540
   - - 73128
     - c
-    - copyIntoRequestByte
-    - '@source: src/bof3/battle/copyIntoRequestByte.c'
+    - requestAndAdvanceWork
+    - '@source: src/bof3/battle/requestAndAdvanceWork.c'
     - '@behavior: Loads the scratchpad work object published at the pointer cell 0x1F800044, stores its word at 0x3C plus 0x4000000 into its own word at 0x20, requests the resource id of its byte 0x08 plus 0x38 through the main-executable helper at 0x8014D6B8, then re-reads the cell to set its byte 0x0B to 0x10 and again to advance its byte 0x01 by one.'
   - - 73232
     - asm
@@ -1233,8 +1233,8 @@ segments:
     - func_800A8D80
   - - 75240
     - c
-    - raiseSetXByte
-    - '@source: src/bof3/battle/raiseSetXByte.c'
+    - stateSetScaledTriplet
+    - '@source: src/bof3/battle/stateSetScaledTriplet.c'
     - '@behavior: Loads the scratch work object at the pointer cell 0x1F800044, raises bit 0x20 of byte 0, sets byte 0x5C to 3, writes -(byte 0xB << 4) to bytes 0x5D, 0x5F and 0x5E in that order, sets byte 0x9 to 8 and advances byte 0x01 before the readiness helper func_8014DAEC.'
   - - 75448
     - asm
@@ -1326,6 +1326,7 @@ segments:
   - - 85856
     - c
     - pickRandomUnblockedId
+    - '@source: src/bof3/battle/pickRandomUnblockedId2.c'
   - - 86068
     - asm
     - func_800AB834
@@ -1374,7 +1375,7 @@ segments:
   - - 89940
     - c
     - findOwnerRecord
-    - '@source: src/bof3/battle/findOwnerRecord_battle15.c'
+    - '@source: src/bof3/battle/findOwnerRecord.c'
     - '@behavior: Scans the thirty 0x98-byte work records and returns the base of the first record whose kind byte is 7 and whose owner byte at +0x8C equals id, or NULL when no record matches.'
   - - 90064
     - c
@@ -1401,13 +1402,13 @@ segments:
     - func_800AC964
   - - 92032
     - c
-    - stateClearRecordBytes
+    - clearBattleRecordPrefix
   - - 92148
     - c
     - stateClearWorkHead
   - - 92228
     - c
-    - queryWordFlagBit
+    - testIndexedBattleFlag
   - - 92276
     - c
     - stateSetIndexedBit
@@ -1456,8 +1457,8 @@ segments:
     - func_800AD8D8
   - - 94512
     - c
-    - advanceBytesUnlessMode
-    - '@source: src/bof3/battle/advanceBytesUnlessMode.c'
+    - stateAdvanceWhenUnmasked
+    - '@source: src/bof3/battle/stateAdvanceWhenUnmasked.c'
     - '@behavior: Counts local work byte 2 down while D_801462E6 is not 0xFF; when bit 0 of D_80148624 is clear, advances byte 1 and clears byte 2.'
   - - 94636
     - c
@@ -1478,8 +1479,8 @@ segments:
     - callSharedRoutine3
   - - 95428
     - c
-    - name: dispatchWorkTable69b8
-      source: src/bof3/battle/dispatchWorkTable69b8.c
+    - name: dispatchGridSlotCursor
+      source: src/bof3/battle/dispatchGridSlotCursor.c
       behavior: copies the three handlers at 0x800969B8 and dispatches the entry selected by battle work byte 0x01
   - - 95556
     - asm
@@ -1500,7 +1501,7 @@ segments:
     - dispatchLocalHandlerPair
   - - 96364
     - c
-    - setWorkByte9Advance
+    - setFieldAdvanceStep
   - - 96412
     - asm
     - stateCountdownApplyPending
@@ -1520,16 +1521,16 @@ segments:
     - func_800AE2D4
   - - 97100
     - c
-    - dispatchWorkTable6bf4
+    - dispatchWorkFlagSteps
   - - 97168
     - c
-    - clearByte9AdvanceByte1
+    - clearFieldAdvanceStep
   - - 97216
     - asm
     - func_800AE3C0
   - - 97336
     - c
-    - raiseFlag4AdvanceByte
+    - advanceWorkIfFlagged
   - - 97396
     - asm
     - func_800AE474
@@ -1636,8 +1637,8 @@ segments:
     - func_800AFB48
   - - 103508
     - c
-    - stateCopyHalfwordBuffer
-    - '@source: src/bof3/battle/stateCopyHalfwordBuffer.c'
+    - copyBattleBuffer
+    - '@source: src/bof3/battle/copyBattleBuffer.c'
     - '@behavior: Copies 0x100 halfwords between fixed battle RAM buffers and sets the completion flag.'
   - - 103576
     - asm
@@ -1647,13 +1648,13 @@ segments:
     - func_800AFD9C
   - - 104344
     - c
-    - lookupParticipantByte
-    - '@source: src/bof3/battle/lookupParticipantByte.c'
+    - lookupParticipantCountdown
+    - '@source: src/bof3/battle/lookupParticipantCountdown.c'
     - '@behavior: Returns the participant lookup byte for the current index: party records below three test flag bit 2 of 0x80145FB8 + index*0x140 and select through 0x800B6C4C or 0x800B6C40, larger indices read 0x800E40CE through 0x801EB710 + (index-3)*0x118.'
   - - 104536
     - c
-    - queryParticipantLookupByte
-    - '@source: src/bof3/battle/queryParticipantLookupByte.c'
+    - lookupAlternateParticipantCountdown
+    - '@source: src/bof3/battle/lookupAlternateParticipantCountdown.c'
     - '@behavior: Returns the participant lookup byte for the current index: party records below three test flag bit 2 of 0x80145FB8 + index*0x140 and select through 0x800B6C74 or 0x800B6C68, larger indices read 0x800E40CF through 0x801EB710 + (index-3)*0x118.'
   - - 104728
     - c
@@ -1697,8 +1698,8 @@ segments:
     - stateSeedPanelOrigin
   - - 107092
     - c
-    - panelStepDownSettle29
-    - '@source: src/bof3/battle/panelStepDownSettle29.c'
+    - stepPanelDown
+    - '@source: src/bof3/battle/stepPanelDown.c'
     - '@behavior: Steps the signed panel y by 0x10 below 0x29, otherwise resets it to 0x29, then draws the panel slots.'
   - - 107184
     - c
@@ -1720,8 +1721,8 @@ segments:
     - func_800B0D54
   - - 108068
     - c
-    - panelStepRightSettle5
-    - '@source: src/bof3/battle/panelStepRightSettle5.c'
+    - stepPanelRight
+    - '@source: src/bof3/battle/stepPanelRight.c'
     - '@behavior: Runs the panel-task pass func_800B0F9C, then steps the panel x right by 0x20 while it is below 0x5B and resets it to 0x5B otherwise.'
   - - 108140
     - c
@@ -1747,8 +1748,8 @@ segments:
     - func_800B13EC
   - - 109756
     - c
-    - panelStepLeftSettle5
-    - '@source: src/bof3/battle/panelStepLeftSettle5.c'
+    - stepPanelLeft
+    - '@source: src/bof3/battle/stepPanelLeft.c'
     - '@behavior: Runs the panel-task pass func_800B1728, then resets the panel x to 0x5B while it is below 0x5C and steps it left by 0x20 otherwise.'
   - - 109828
     - c
@@ -1805,7 +1806,7 @@ segments:
       behavior: leaf
   - - 113048
     - c
-    - panelStepRightEnd54
+    - finishPanelRightStep
   - - 113112
     - c
     - panelStepLeftEnd53
@@ -1826,8 +1827,8 @@ segments:
     - '@source: src/bof3/battle/panelTasksBattle15.c'
   - - 113388
     - c
-    - panelMoveLeftClamp53
-    - '@source: src/bof3/battle/panelMoveLeftClamp53.c'
+    - finishPanelLeftStep
+    - '@source: src/bof3/battle/finishPanelLeftStep.c'
     - '@behavior: Moves the panel left by 32 pixels, clamping it to x=83 and clearing its state.'
   - - 113452
     - c

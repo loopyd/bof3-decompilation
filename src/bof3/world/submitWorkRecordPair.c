@@ -10,7 +10,7 @@
  * @residual none
  */
 void submitWorkRecordPair(void) {
-  func_80196718(&((World00Area032WorkRecord*)D_80146888)[D_1F800044[3]]);
-  func_80196718(&((World00Area032WorkRecord*)D_80146888)[D_1F800044[4]]);
+  func_80196718(&((World00Area032WorkRecord*)D_80146888)[scratchpadWorkPointer[3]]);
+  func_80196718(&((World00Area032WorkRecord*)D_80146888)[scratchpadWorkPointer[4]]);
   func_80196070();
 }

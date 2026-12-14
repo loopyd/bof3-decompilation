@@ -19,7 +19,7 @@ void stateSeedWorkRecord(void) {
   u8* work;
   s32 origin[3];
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   *(s32 *)(work + 0x34) = *(s32 *)(D_80147A58 + 0x34);
   *(s32 *)(work + 0x38) = *(s32 *)(D_80147A58 + 0x38);
   *(s32 *)(work + 0x3C) = *(s32 *)(D_80147A58 + 0x3C);
@@ -27,8 +27,8 @@ void stateSeedWorkRecord(void) {
   *(s32 *)(work + 0x68) = *(s32 *)(D_80147A58 + 0x68);
   *(s32 *)(work + 0x6C) = *(s32 *)(D_80147A58 + 0x6C);
   func_801AC1DC(origin, work[0x1C]);
-  *(s32 *)(D_1F800044 + 0x34) += origin[0];
-  *(s32 *)(D_1F800044 + 0x38) += origin[1];
-  *(u16 *)(D_1F800044 + 0x3E) += (u16)origin[2];
-  *(u8 *)(D_1F800044 + 0x01) += 1;
+  *(s32 *)(scratchpadWorkPointer + 0x34) += origin[0];
+  *(s32 *)(scratchpadWorkPointer + 0x38) += origin[1];
+  *(u16 *)(scratchpadWorkPointer + 0x3E) += (u16)origin[2];
+  *(u8 *)(scratchpadWorkPointer + 0x01) += 1;
 }

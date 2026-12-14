@@ -65,13 +65,7 @@ segments:
     - '@source: src/bof3/bmagic/magic09303DispatchTables.c'
   - - 2076
     - asm
-    - func_801EF41C
-  - - 2172
-    - textbin
-    - T_801EF47C
-  - - 2236
-    - asm
-    - func_801EF4BC
+    - dispatchAdvanceGatedCalls
   - - 2248
     - c
     - stateRandomRadiusProject
@@ -145,5 +139,5 @@ segments:
     - averageBattlerPosition
   - - 7324
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 11220

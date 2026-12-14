@@ -36,8 +36,8 @@ void renderRandomRadialBands(void) {
 
   base = (s32*)&D_1F800000;
   *base = 0x40;
-  D_1F800004 = (s32)((s32)(((((u8*)D_1F800044)[0x0b]) + 2) & 0x0fu) << 8);
-  D_1F80000C = ((u8*)D_1F800044)[0x0a];
+  D_1F800004 = (s32)((s32)(((((u8*)scratchpadWorkPointer)[0x0b]) + 2) & 0x0fu) << 8);
+  D_1F80000C = ((u8*)scratchpadWorkPointer)[0x0a];
   *(s32*)&D_1F800008 = rand() & 0x3f;
   i = 1;
   D_1F800014.vx = 0;
@@ -71,7 +71,7 @@ void renderRandomRadialBands(void) {
       D_1F800000 = 0x80 - (rand() & 0x3f);
     }
 
-    phase = (s32)((s32)(((((u8*)D_1F800044)[0x0b]) + i + 2) & 0x0fu) << 8);
+    phase = (s32)((s32)(((((u8*)scratchpadWorkPointer)[0x0b]) + i + 2) & 0x0fu) << 8);
     D_1F800014.vx = 0;
     stage[0] = phase;
     rotation_or_product = func_801782FC(phase);

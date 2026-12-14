@@ -8,5 +8,5 @@
  */
 
 void callSharedRoutine4(void) {
-  clearQueuedSlotBytes();
+  clearQueuedSlotState();
 }

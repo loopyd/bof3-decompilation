@@ -39,7 +39,7 @@ extern u8* D_1F800044;
  *           `lw $ra` restore is scheduled ahead of the final flag store. No
  *           `jal` of this payload names the body. Its own address is the word at
  *           0x801F42B0, index 17 of the twenty-three-word in-image pointer run
- *           based at 0x801F426C inside the reviewed `textbin` row D_801F3D2C,
+ *           based at 0x801F426C inside the reviewed `textbin` row workStepHandlers,
  *           and no instruction of this payload references that run's base, so
  *           its consumer lies outside the lifted set.
  * @status exact

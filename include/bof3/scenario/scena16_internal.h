@@ -19,7 +19,7 @@ extern u8 D_80143BB0;
 /* @source 0x80143C30 @kind unknown */
 extern u8  D_80143C30;
 /* @source 0x80143C40 @kind unknown */
-extern volatile u16 D_80143C40;
+extern volatile u16 frontModeGate;
 /* @source 0x80143F00 @kind unknown — pending world id read by the primary
  * 0x801F6D90 route switch with an unsigned halfword load. */
 extern u16 D_80143F00;
@@ -28,9 +28,9 @@ extern u8  D_80143F03;
 /* @source 0x80143F80 @kind unknown */
 extern s32          D_80143F80;
 /* @source 0x80145029 @kind unknown */
-extern u8  D_80145029;
+extern u8  frontSelection;
 /* @source 0x80145988 @kind unknown */
-extern volatile u8  D_80145988;
+extern volatile u8  paletteStageSerial;
 /* @source 0x80146258 @kind unknown */
 extern volatile u16 D_80146258;
 /* @source 0x80146864 @kind unknown */
@@ -132,8 +132,8 @@ void dispatchSceneHandler(u32 arg0);
 void func_801C601C(u32 arg0);
 void func_801C187C(s32 arg0);
 
-void dispatchPrimaryState(void);
-void bootPrimaryState(void);
+void dispatchRouteState(void);
+void bootRouteSelection(void);
 void selectRoutePendingWorld(void);
 void stateRouteChannelArm(void);
 void stateRouteEffectRearm(void);

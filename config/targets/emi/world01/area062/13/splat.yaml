@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - func_801F2C04
+    - advanceGatedRecordState
   - - 124
     - asm
     - func_801F2C7C

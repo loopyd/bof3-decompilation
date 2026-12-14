@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 dispatchLocalHandlers = 0x801EEC04;
 queueActionPointerTriplet = 0x801EEC5C;
 stateRaiseFlagInvoke = 0x801EED24;
@@ -13,4 +13,4 @@ installWorkTransform = 0x801EF188;
 func_801EF23C = 0x801EF23C;
 renderGouraudBandOver = 0x801EF9A4;
 func_801EFC74 = 0x801EFC74;
-workByte1HandlerTable = 0x801EFEE8;
+workStepHandlers = 0x801EFEE8;

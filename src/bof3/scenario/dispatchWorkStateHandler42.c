@@ -3,7 +3,7 @@
 
 typedef void (*Scena1500FrameHandler)(void);
 
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern Scena1500FrameHandler D_801FE5B0[];
 
 /* @source 0x801F8488

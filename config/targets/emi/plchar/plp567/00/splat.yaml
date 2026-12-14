@@ -205,8 +205,8 @@ segments:
     - dispatchWorkSlot2
   - - 9100
     - textbin
-    - workByte2HandlerTable
+    - routeStateHandlers
   - - 9196
-    - asm
-    - func_801D07EC
+    - textbin
+    - routeHandlerTail
 - - 9224

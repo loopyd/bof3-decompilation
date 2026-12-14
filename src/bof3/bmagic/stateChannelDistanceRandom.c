@@ -27,7 +27,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
 
 /* @source 0x801EEC5C
  * @behavior Work byte 1 state 0 of the MAGIC080 overlay: entry 0 of the
- *           two-entry handler table func_801EEC04 builds in its own frame
+ *           two-entry handler table dispatchWorkState builds in its own frame
  *           (0x801EEC5C, 0x801EECE4) and dispatches on the scratchpad work
  *           object's state byte 1. It seeds the work object published at the
  *           pointer cell 0x1F800044: work word 0x34 takes the shared channel

@@ -381,6 +381,9 @@ fn scan_judged(
     max_run: usize,
     readability: Option<&crate::filters::Vocabulary>,
 ) -> Vec<Latch> {
+    static TEXTISH: std::sync::LazyLock<[bool; 256]> = std::sync::LazyLock::new(|| {
+        std::array::from_fn(|i| literal_char(i as u8).is_some() || command_for(i as u8).is_some())
+    });
     let mut latches = Vec::new();
     // A run is one contiguous stretch of text however many windows it spans, so its readability is
     // judged **once, over the whole run**, before any of it is reported. Judging each window alone let
@@ -399,10 +402,8 @@ fn scan_judged(
     let mut index = 0usize;
     while index <= bytes.len() {
         let byte = bytes.get(index).copied();
-        let textish =
-            byte.is_some_and(|value| literal_char(value).is_some() || command_for(value).is_some());
         if let Some(value) = byte {
-            if textish {
+            if TEXTISH[value as usize] {
                 printable += 1;
                 gap = 0;
                 seen[value as usize] = true;
@@ -416,34 +417,30 @@ fn scan_judged(
         if gap_closed || cap_closed {
             let length = index - start;
             let distinct = seen.iter().filter(|value| **value).count();
-            // `min_run` counts **decoded literal characters**, not bytes: a run of command tokens
-            // with few letters does not clear the floor even when its bytes are all textish. The
-            // floors themselves are `filters::FLOORS`, so the thresholds live in one place.
-            let span = &bytes[start..index];
-            let decoded = command::deserialize(span);
-            let characters = literal_only(&decoded).chars().count();
-            {
+            if FLOORS.admits_window(length, printable, distinct) {
+                let span = &bytes[start..index];
+                let decoded = command::deserialize(span);
                 let (scripts, language) = script_profile(&decoded);
                 let alpha: usize = scripts.iter().map(|share| share.characters).sum();
                 let ratio = printable as f64 / length as f64;
                 let literal = literal_only(&decoded);
-                let word = literal
-                    .split(|character: char| !character.is_alphabetic())
-                    .max_by_key(|token| token.chars().count())
-                    .unwrap_or("")
-                    .to_lowercase();
                 let candidate = PostFilterInput {
                     encoded: span,
                     length,
                     printable,
                     unknown,
                     distinct,
-                    characters,
+                    characters: literal.chars().count(),
                     alpha,
                     literal: &literal,
                     min_run,
                 };
                 if FLOORS.keeps(&candidate) {
+                    let word = literal
+                        .split(|character: char| !character.is_alphabetic())
+                        .max_by_key(|token| token.chars().count())
+                        .unwrap_or("")
+                        .to_lowercase();
                     // The verdict is stamped when the whole run is known; this window's own measurements
                     // are kept for the latch's extents.
                     run.push(Latch {
@@ -479,34 +476,36 @@ fn scan_judged(
                 // is dropped or double counted.
                 start = index;
             } else {
-                // The run ends here, so judge it whole and release its windows with that verdict.
-                let length = index - run_start;
-                let span = &bytes[run_start..index];
-                let decoded = command::deserialize(span);
-                let literal = literal_only(&decoded);
-                let alpha: usize = script_profile(&decoded)
-                    .0
-                    .iter()
-                    .map(|share| share.characters)
-                    .sum();
-                let candidate = PostFilterInput {
-                    encoded: span,
-                    length,
-                    printable: run_printable,
-                    unknown: run_unknown,
-                    distinct: run_seen.iter().filter(|value| **value).count(),
-                    characters: literal.chars().count(),
-                    alpha,
-                    literal: &literal,
-                    min_run,
-                };
-                let verdict =
-                    crate::filters::readability_verdict(&candidate, &literal, readability);
-                for mut latch in run.drain(..) {
-                    latch.attested = verdict.attested;
-                    latch.shaped = verdict.shaped;
-                    latch.readable = verdict.readable;
-                    latches.push(latch);
+                if !run.is_empty() {
+                    // The run ends here, so judge it whole and release its windows with that verdict.
+                    let length = index - run_start;
+                    let span = &bytes[run_start..index];
+                    let decoded = command::deserialize(span);
+                    let literal = literal_only(&decoded);
+                    let alpha: usize = script_profile(&decoded)
+                        .0
+                        .iter()
+                        .map(|share| share.characters)
+                        .sum();
+                    let candidate = PostFilterInput {
+                        encoded: span,
+                        length,
+                        printable: run_printable,
+                        unknown: run_unknown,
+                        distinct: run_seen.iter().filter(|value| **value).count(),
+                        characters: literal.chars().count(),
+                        alpha,
+                        literal: &literal,
+                        min_run,
+                    };
+                    let verdict =
+                        crate::filters::readability_verdict(&candidate, &literal, readability);
+                    for mut latch in run.drain(..) {
+                        latch.attested = verdict.attested;
+                        latch.shaped = verdict.shaped;
+                        latch.readable = verdict.readable;
+                        latches.push(latch);
+                    }
                 }
                 start = index + 1;
                 run_start = start;

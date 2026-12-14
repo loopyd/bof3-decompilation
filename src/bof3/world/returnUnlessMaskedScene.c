@@ -6,7 +6,7 @@
  * source keeps a single pointer local.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Quad drawer of this target at 0x801F3F5C, which its own claimed source
  * defines. Only its prototype is declared here. Its head adds the third
@@ -38,7 +38,7 @@ void returnUnlessMaskedScene(
     void) {
   u8* work;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   if ((*(u32*)*(u32*)(work + 0xC) & 0xFFFF00) != 0x20800) {
     work[2] = 2;
   }

@@ -24,7 +24,7 @@ extern u8 D_80145BD8[]; /* @source 0x80145BD8 @kind table */
 
 /* @source 0x801EF048
  * @behavior Handler at entry 2, zero-based, of the six-entry code pointer run
- *           at 0x801EEC04: this overlay's entry dispatcher callWorkByte1Records copies
+ *           at 0x801EEC04: this overlay's entry dispatcher bootDriveActiveRecords copies
  *           the six words at 0x801EEC04 into its frame and calls the word the
  *           work-object byte at offset 1 scales by four, and this address is
  *           word 2 of that run. It reads the scratchpad work-object pointer

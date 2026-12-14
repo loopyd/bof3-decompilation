@@ -4,6 +4,6 @@
  * reviewed name to the payload address so the map row is tracked. */
 WEAK_SYMBOL_AT(stateRequestFrontendMode, 0x801eec40);
 WEAK_SYMBOL_AT(stateGreyOutPalettes, 0x801eef10);
-WEAK_SYMBOL_AT(stateClearWorkBytes, 0x801ef0a8);
+WEAK_SYMBOL_AT(renderPanelResetWork, 0x801ef0a8);
 WEAK_SYMBOL_AT(emitTintedPanelBorder, 0x801ef180);
 WEAK_SYMBOL_AT(renderFullscreenColorTile, 0x801ef318);

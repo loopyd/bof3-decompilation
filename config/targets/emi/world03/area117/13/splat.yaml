@@ -37,7 +37,7 @@ segments:
     - func_801F2C60
   - - 520
     - asm
-    - func_801F2E08
+    - gatePositionStateCue
   - - 768
     - c
     - decrementBelowMinusDraw
@@ -65,16 +65,16 @@ segments:
     - '@source: src/bof3/world/area11713DispatchTables.c'
   - - 2040
     - asm
-    - func_801F33F8
+    - seedFlaggedPosition
   - - 2248
     - asm
-    - func_801F34C8
+    - updateFlaggedStepTimer
   - - 2448
     - asm
-    - func_801F3590
+    - tickFlaggedStepTimer
   - - 2636
     - asm
-    - func_801F364C
+    - selectFlaggedStepTimer
   - - 2764
     - asm
     - func_801F36CC
@@ -86,16 +86,16 @@ segments:
     - func_801F3AF8
   - - 4464
     - c
-    - publishThirdBaseEnd
-    - '@source: src/bof3/world/publishThirdBaseEnd.c'
+    - seedSlot2Kind3Record
+    - '@source: src/bof3/world/seedSlot2Kind3Record5.c'
     - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator 0x8015CB18 with word +0x0C = 0, word +0x10 = D_801F4660[D_80144F5C] and halfwords +0x2E/+0x30 = D_8014613E/D_80146140; unless the call reports 0xFF the returned record index is stored in work byte +0x0B; takes no arguments and returns nothing.'
   - - 4592
     - asm
-    - func_801F3DF0
+    - seedSlot2Kind4Record
   - - 4720
     - c
-    - publishThirdWorkBase
-    - '@source: src/bof3/world/publishThirdWorkBase.c'
+    - seedSlot2Kind5Record
+    - '@source: src/bof3/world/seedSlot2Kind5Record.c'
     - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 5 through the shared allocator 0x8015CB18 with word +0x0C = 0, word +0x10 = the byte D_801F466C[D_80144F5C] and halfwords +0x2E/+0x30 = D_8014613E/D_80146140; unless the call reports 0xFF the returned record index is stored in work byte +0x0B; takes no arguments and returns nothing.'
   - - 4848
     - c
@@ -136,8 +136,8 @@ segments:
     - func_801F41D8
   - - 6452
     - asm
-    - func_801F4534
+    - matchFacingFlagCue
   - - 6692
     - textbin
-    - D_801F4624
+    - countdownDrawSteps
 - - 10740

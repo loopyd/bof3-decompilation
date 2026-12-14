@@ -5,7 +5,7 @@
  * stateRampQueueClear of this
  * target. The call takes no arguments in the original (jal with no argument
  * setup). */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
  * This target's map binds it at 0x1F800044 as g_battle_work, the same binding
@@ -63,6 +63,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void mathSetGlobalHelper(void) {
   if (--g_battle_work[9] == 0) {
     D_801EB4E0[0xB] = 0xFF;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

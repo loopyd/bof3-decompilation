@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - callByte1Publish
+    - dispatchActiveSlots
   - - 260
     - asm
     - stateResetClaimRecords
@@ -109,5 +109,5 @@ segments:
     - stateAllocateSlot
   - - 6408
     - textbin
-    - D_801F0508
+    - workStepHandlers
 - - 16076

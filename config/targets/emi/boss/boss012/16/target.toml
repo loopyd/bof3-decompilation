@@ -12,6 +12,7 @@ sources = [
     "src/bof3/boss/stateSetWorkStep.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss012_16_symbols.c",
     "src/bof3/boss/callIndexedTable1ecc.c",
     "src/bof3/boss/callSecondaryHandler3.c",
     "src/bof3/boss/noopHandler416.c",

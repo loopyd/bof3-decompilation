@@ -30,7 +30,7 @@ segments:
   subsegments:
   - - 16
     - asm
-    - dispatchByte1DrawObject
+    - dispatchRingEffect
   - - 204
     - asm
     - publishPoseClaimSlots
@@ -43,7 +43,7 @@ segments:
     - stateCountersSubmitBattle
   - - 884
     - asm
-    - dispatchWorkByte1Render
+    - dispatchDrawStage
   - - 1020
     - asm
     - stateCopyPositionRearm

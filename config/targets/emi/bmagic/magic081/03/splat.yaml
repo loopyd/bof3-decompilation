@@ -106,5 +106,5 @@ segments:
     - '@source: src/bof3/bmagic/resourceReserveFreeRecord.c'
   - - 3716
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 9484

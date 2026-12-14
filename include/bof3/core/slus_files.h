@@ -25,4 +25,10 @@ extern const size_t                g_slot_table_count;
 /* @source 0x80149800 @kind rodata */
 extern const char                  logoExePathStrings[];
 
+bool isEmiHeaderValid(const void* header, size_t size);
+u32  nextEmiPayloadOffset(u32 current_offset, u32 current_size);
+void buildEmiEntryLbas(u32 base_lba, const EmiTocEntry* entries,
+                       size_t entry_count, u32* entry_lbas);
+u32  emiSlotToLba(const u32* slot_lba_table, size_t slot_count, u32 slot_id);
+
 #endif

@@ -20,6 +20,6 @@ void snapshotBattlersAdvanceState(void) {
   copyCurrentVisibleTemplate(2u);
   func_80158E50();
   func_80161FDC(0x256u);
-  state = (u8*)&BATTLE_GLOBAL_BYTE_62E2;
+  state = (u8*)&battleDispatchStep;
   *state += 1u;
 }

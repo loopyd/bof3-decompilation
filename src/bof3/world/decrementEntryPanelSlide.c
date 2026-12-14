@@ -23,28 +23,28 @@ void decrementEntryPanelSlide(void) {
   s32 value_index;
   u32 mask;
 
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[9]--;
-  pair = D_1F800044;
+  pair = scratchpadWorkPointer;
   submitPanelPair((s16)(-(pair[9] * 80)), 78);
-  entry = D_1F800044;
+  entry = scratchpadWorkPointer;
   index = FIELD_REF(s16, entry, 0x3E);
   if (D_80144FE4[index] != 0) {
     configureSpriteClut((s16)(128 + entry[9] * 48), 91, (u8)index);
-    values = D_1F800044;
+    values = scratchpadWorkPointer;
     value_index = FIELD_REF(s16, values, 0x3E);
     renderSlidingAmountSummary((u8)value_index, D_80144FE4[value_index], values[9]);
   } else {
     configureSpriteClut((s16)(128 + entry[9] * 48), 91, 255);
-    values = D_1F800044;
+    values = scratchpadWorkPointer;
     renderSlidingAmountSummary(255, 0, values[9]);
   }
-  icons = D_1F800044;
+  icons = scratchpadWorkPointer;
   renderSummaryThresholdIcons(176, (s16)(156 + icons[9] * 30));
-  texture = D_1F800044;
+  texture = scratchpadWorkPointer;
   renderSpriteOptionalIndexed(8, 148 + texture[9] * 30, 0xFFFF);
   WORLD00_AREA030_DRAW_HEADER_AND_STATUS(mode, mask);
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   if (state[9] == 0) {
     state[1]++;
   }

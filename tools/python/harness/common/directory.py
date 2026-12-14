@@ -9,23 +9,24 @@ from pathlib import Path
 from harness.common.root import root_fd
 
 
-def validate_repo_path(value: object) -> str:
+def _repo_parts(value: object) -> list[str]:
     if not isinstance(value, str) or not value or "\\" in value:
         raise ValueError("transaction path must be canonical repo-relative")
-    path = Path(value)
-    if (
-        path.is_absolute()
-        or path.as_posix() != value
-        or any(part in {"", ".", ".."} for part in path.parts)
-    ):
+    parts = value.split("/")
+    if any(part in {"", ".", ".."} for part in parts):
         raise ValueError("transaction path must be canonical repo-relative")
+    return parts
+
+
+def validate_repo_path(value: object) -> str:
+    _repo_parts(value)
     return value
 
 
 def open_parent_chain(
     root: Path, name: str, *, create: bool = False
 ) -> tuple[list[int], str]:
-    parts = Path(validate_repo_path(name)).parts
+    parts = _repo_parts(name)
     descriptors = [root_fd(root)]
     try:
         for part in parts[:-1]:
@@ -72,7 +73,7 @@ def verify_parent_chain(root: Path, name: str, descriptors: list[int]) -> None:
         root_stat.st_ino,
     ) != (opened_root.st_dev, opened_root.st_ino):
         raise ValueError(f"transaction parent detached from canonical path: {name}")
-    for index, part in enumerate(Path(name).parts[:-1]):
+    for index, part in enumerate(_repo_parts(name)[:-1]):
         try:
             linked = os.stat(part, dir_fd=descriptors[index], follow_symlinks=False)
         except FileNotFoundError as error:

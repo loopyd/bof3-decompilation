@@ -7,7 +7,7 @@
  * them into a single saved register.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* The one scratchpad vector at 0x1F800014 the band centre is built in. Its vx
  * lane is written through the base register the projection argument also
@@ -136,7 +136,7 @@ void renderRadialCellsArgument(
   long    p;
   long    flag;
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   xSpan = (*(s16*)(record + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
   distance = func_8015477C(*(s32*)(record + 0x34), *(s32*)(record + 0x38));
@@ -154,7 +154,7 @@ void renderRadialCellsArgument(
   }
   scale = arg0 << 2;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_80155A08(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 1, 0xC);
+  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 1, 0xC);
   i = 0;
   do {
     prim = g_PrimCursor;
@@ -168,7 +168,7 @@ void renderRadialCellsArgument(
     prim[5] = ((scale ^ 0x3F) << 1) * (D_80143E6C & 1);
     prim[6] = (scale ^ 0x3F) * (D_80143E6C & 1);
     *(u16*)(prim + 0xA) = D_1F800034[1] + (((cy * scale) >> 15) + 8);
-    func_80155A08(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 2,
+    func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 2,
                   0xC);
     i++;
   } while (i < 0x40);

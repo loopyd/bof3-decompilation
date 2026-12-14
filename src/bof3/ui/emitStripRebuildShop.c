@@ -6,7 +6,7 @@
  *           sub-step byte D_80148652: emits the shop panel strip through
  *           renderPanelStrip with the fixed panel arguments (0x14, 0x12, 0x118,
  *           0x13) and the main-RAM CLUT-bank byte D_80144952 as the fifth
- *           argument. When the global gate halfword D_80143C40 is set the
+ *           argument. When the global gate halfword frontModeGate is set the
  *           handler returns after the strip. When the gate is clear it calls
  *           this target's record rebuild helper rebuildFieldRecordSlots with
  *           the constant 1, arms the work-block byte D_8014865B with 1, advances
@@ -25,7 +25,7 @@ void emitStripRebuildShop(void) {
   s16 i;
 
   renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
-  if (D_80143C40 == 0) {
+  if (frontModeGate == 0) {
     rebuildFieldRecordSlots(1);
     D_8014865B = 1;
     D_80148652 = D_80148652 + 1;

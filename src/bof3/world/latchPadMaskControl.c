@@ -22,20 +22,20 @@ void latchPadMaskControl(void) {
   u8* inputWork;
 
   if (D_80143FC9 == 3) {
-    D_1F800044[2] = 3;
-    D_1F800044[3] = 0;
+    scratchpadWorkPointer[2] = 3;
+    scratchpadWorkPointer[3] = 0;
   } else {
     if (D_80143FDC == 0 && (D_80145AA8 & 0x40) != 0 && D_80143FD8 > 0x110000) {
       D_80143FD8 -= 0x4000;
     }
-    inputWork = D_1F800044;
+    inputWork = scratchpadWorkPointer;
     if (inputWork[0x0B] == 0) {
       if (inputWork[0x07] == 0) {
         u32 latchedMask = D_80145AA4 & 0xA000;
         if (latchedMask != 0) {
           *(u32*)(inputWork + 0x0C) = latchedMask;
           sharedWords[3] = (latchedMask == 0x8000) ? -0x800 : 0x800;
-          D_1F800044[7] = 1;
+          scratchpadWorkPointer[7] = 1;
         }
       } else {
         u32 activeMask = D_80145AA4 & *(u32*)(inputWork + 0x0C);

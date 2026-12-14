@@ -1,16 +1,8 @@
 #include "bof3/emi/dispatchers.h"
 
-/* The handler run this body indexes is the six-word code-pointer run at
- * 0x801CF62C: entry 0 = 0x801CE404, entry 1 = 0x801CF328, entry 2 = 0x801CF544,
- * entry 3 = 0x801CE610, entry 4 = 0x801CF534 and entry 5 = 0x801CF554. This
- * target's Splat row at 0x801CF62C still declares that run as the function
- * func_801CF62C although every one of its six words is a code pointer, so the
- * run is only referenced here, under the row's own name and with no second map
- * row. This dispatcher indexes it from that first word, so its base is the run's
- * own base and it reaches entry 0 through entry 5. The sixteen-word pointer run
- * at 0x801CF5EC, which the byte-slot dispatchers of this overlay index, ends
- * four words below this run and is a separate table. */
-extern void (*func_801CF62C[])(void); /* @source 0x801CF62C @kind data */
+/* The six pointers at 0x801CF62C follow the separate byte-indexed
+ * table at 0x801CF5EC. The other halfword dispatcher starts at entry 3. */
+extern void (*routeSlotHandlers[])(void); /* @source 0x801CF62C @kind data */
 
 /* Seeded from the lift of the same body at 0x801CF5A8 in this payload, which
  * measured exact before this seed was written. These 68 bytes agree with that
@@ -42,5 +34,5 @@ extern void (*func_801CF62C[])(void); /* @source 0x801CF62C @kind data */
  * @residual none
  */
 void callWorkTablef62(void) {
-  func_801CF62C[SPAD_PTR_SLOT(u16, 0x44u)[0x16]]();
+  routeSlotHandlers[SPAD_PTR_SLOT(u16, 0x44u)[0x16]]();
 }

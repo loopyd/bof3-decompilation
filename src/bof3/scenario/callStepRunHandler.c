@@ -1,14 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's handler run at 0x801D1B1C: fourteen in-image code pointers from
- * 0x801D0C70 (entry 0) through 0x801D11A4 (entry 13) at 0x801D1B50, the last
- * word before the payload's zero padding. The target's Splat `textbin` row
- * labels the first eight words func_801D1B1C and the remaining six sit in the
- * neighbour span labelled func_801D1B3C, so no reviewed data row places this
- * dispatcher's base; the generated D_ row for its interior word and this
- * reference are all that bind it. The overlay entry func_801D0C04 indexes the
- * same run from its first word, so work byte 0 reaches 0x801D0C70 while this
- * dispatcher's base is entry 4. */
+/* This dispatcher starts at entry 4 of the fourteen pointers at 0x801D1B1C. */
 extern void (*D_801D1B2C[])(void); /* @source 0x801D1B2C @kind data */
 
 /* @source 0x801D0DA4

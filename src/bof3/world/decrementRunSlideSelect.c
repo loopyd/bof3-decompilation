@@ -12,20 +12,20 @@
 void decrementRunSlideSelect(void) {
   u8* slideWork;
 
-  slideWork = D_1F800044;
+  slideWork = scratchpadWorkPointer;
   slideWork[9] = slideWork[9] - 1;
   WORLD00_AREA030_DRAW_PANEL_ROW(156);
-  slideWork = D_1F800044;
+  slideWork = scratchpadWorkPointer;
   if (slideWork[0xB] == 1) {
     renderSpriteOptionalIndexed(8, slideWork[9] * 30 + 148, 67);
   } else if (slideWork[0xB] == 2) {
     renderSpriteOptionalIndexed(8, slideWork[9] * 30 + 148, 66);
   }
-  slideWork = D_1F800044;
+  slideWork = scratchpadWorkPointer;
   if (slideWork[9] == 0) {
     if (slideWork[0xB] == 1) {
       slideWork[6] = 0;
-      slideWork = D_1F800044;
+      slideWork = scratchpadWorkPointer;
       slideWork[3] = 0x0C;
     } else if (slideWork[0xB] == 2) {
       slideWork[3]++;

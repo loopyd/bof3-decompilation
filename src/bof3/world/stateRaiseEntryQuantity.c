@@ -14,7 +14,7 @@ void stateRaiseEntryQuantity(void) {
   u8 valueIndex;
   u32 recordValue;
 
-  if (D_80144199_BYTE == 4) {
+  if (selectionCount == 4) {
     valueIndex = D_80146888[D_801E3208].unk_02[4];
     recordValue = *(u16*)&D_80146888[D_801E3208].unk_90[0];
     if (D_80144FE4[valueIndex] < recordValue) {
@@ -22,9 +22,9 @@ void stateRaiseEntryQuantity(void) {
       D_801E3214 = 1;
     }
     func_8015DF18(0x102);
-    dispatchWork = D_1F800044;
+    dispatchWork = scratchpadWorkPointer;
     dispatchWork[9] = 8;
-    dispatchWork = D_1F800044;
+    dispatchWork = scratchpadWorkPointer;
     dispatchWork[3]++;
   }
   func_8014D978();

@@ -2,7 +2,7 @@
 
 /* Scratchpad cursor cell every overlay step reads its work slot from, and the
  * scratchpad halfword that publishes the slot index being activated. */
-extern u8 *D_1F800044;
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
 
 /* 0x98-byte work-slot array of the shared main-executable data segment. The
@@ -82,24 +82,24 @@ void claimActivateBothTemplate(void) {
    * choice, so the declaration is flagged for review. */
   u8 frameSlack[8];
 
-  D_1F800044[3] = func_8015CA48();
-  if (D_1F800044[3] == 0xFF) {
+  scratchpadWorkPointer[3] = func_8015CA48();
+  if (scratchpadWorkPointer[3] == 0xFF) {
     return;
   }
 
-  offset = D_1F800044[3] * 0x98;
+  offset = scratchpadWorkPointer[3] * 0x98;
   workRecordTable[offset] = 1;
-  D_1F800044[4] = func_8015CA48();
-  if (D_1F800044[4] == 0xFF) {
-    offset = D_1F800044[3] * 0x98;
+  scratchpadWorkPointer[4] = func_8015CA48();
+  if (scratchpadWorkPointer[4] == 0xFF) {
+    offset = scratchpadWorkPointer[3] * 0x98;
     workRecordTable[offset] = 0;
     return;
   }
 
-  offset = D_1F800044[4] * 0x98;
+  offset = scratchpadWorkPointer[4] * 0x98;
   workRecordTable[offset] = 1;
 
-  cursor = D_1F800044;
+  cursor = scratchpadWorkPointer;
   entry = D_801FCF30;
   slot = &D_1F800000;
 
@@ -109,7 +109,7 @@ void claimActivateBothTemplate(void) {
   *slot = cursor[4];
   func_801A65A0(entry);
   func_8014D6DC(0x61, 0xC);
-  D_1F800044 = cursor;
+  scratchpadWorkPointer = cursor;
 
   offset = cursor[3] * 0x98;
   accum = *(s32 *)(D_801468BC + offset);
@@ -132,12 +132,12 @@ void claimActivateBothTemplate(void) {
   value = workRecordTable[offset];
   value |= 0x20;
   workRecordTable[offset] = value;
-  offset = D_1F800044[4] * 0x98;
+  offset = scratchpadWorkPointer[4] * 0x98;
   value = workRecordTable[offset];
   value |= 0x20;
   workRecordTable[offset] = value;
 
-  pair = D_1F800044;
+  pair = scratchpadWorkPointer;
   offset = pair[4] * 0x98;
   D_801468E4[offset] = 0;
   offset = pair[3] * 0x98;
@@ -146,6 +146,6 @@ void claimActivateBothTemplate(void) {
   func_8019651C(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
   func_8019651C(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
 
-  D_1F800044[9] = 4;
-  D_1F800044[1] = 1;
+  scratchpadWorkPointer[9] = 4;
+  scratchpadWorkPointer[1] = 1;
 }

@@ -6,7 +6,7 @@ void stateIndexedBaseService(
 
 /* @source 0x801F72A0
  * @behavior Work-object step handler of this overlay, the word at 0x801FBF04:
- * entry 5 of the twelve-word work-object handler run D_801FBEF0
+ * entry 5 of the twelve-word work-object handler run tintStepHandlers
  * (0x801FBEF0..0x801FBF1C) that the frame dispatcher func_801F6EA4 indexes with
  * byte 0x01 of the scratchpad work object published at pointer slot 0x1F800044,
  * and entry 2 of the run the second byte-1 dispatcher func_801F7198 indexes from
@@ -23,7 +23,7 @@ void stateIndexedBaseService(
  * it instead stores the 0x1E the `beqz` delay slot loads back into that same
  * byte through the pointer the test already holds, re-reads the cell and stores
  * 3 into the object dispatch byte 0x01, which hands the next frame to entry 3
- * of D_801FBEF0 (0x801F71DC, the step that re-clears the triplet, latches the
+ * of tintStepHandlers (0x801F71DC, the step that re-clears the triplet, latches the
  * shared front-end phase byte and moves byte 0x01 to 1). Both arms rejoin at the
  * two overlay helper calls renderFullscreenColorTile2 and
  * stateIndexedBaseService,

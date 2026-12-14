@@ -51,13 +51,13 @@ void stateMessageScrollEntry(void) {
   /* The entry read of the pause byte keeps a wide accumulator while the local
    * re-read that feeds the span arguments stays at the record's byte width;
    * both read the same unsigned byte 0x0A and truncate only at their stores. */
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   offset = *(u16*)(record + 0x2Eu);
   pause = record[0x0Au];
   *(u16*)(record + 0x2Eu) = (u16)(offset - 2u);
   if (pause != 0u) {
     record[0x0Au] = (u8)(pause - 1u);
-    next = D_1F800044;
+    next = scratchpadWorkPointer;
     remaining = next[0x0Au];
     span = D_801E1E78[next[0x4Bu]].byte_08;
     entryOffset = span * 3;
@@ -66,30 +66,30 @@ void stateMessageScrollEntry(void) {
                   (s16)(0x125 - (4 - remaining) * 2));
   } else {
     record[9u] = (u8)(record[9u] - 1u);
-    step = D_1F800044;
+    step = scratchpadWorkPointer;
     if (step[9u] == 0u) {
       step[0x4Au] = (u8)(step[0x4Au] + 1u);
-      row = D_1F800044;
+      row = scratchpadWorkPointer;
       marker = row[0x4Au];
       if ((marker >= 3u) || (D_801E1F20[row[6u]][marker] == 0xFFu)) {
         row[0x4Au] = 0u;
       }
-      if (modeByte != 7u) {
+      if (selectionMode != 7u) {
         pick = (s8)findFreeRecord();
         if (pick != -1) {
           D_80143FC8[pick].flags_00 = 1u;
           D_80143FC8[pick].byte_05 = 15u;
           D_80143FC8[pick].unk_01 = 8u;
-          D_80143FC8[pick].byte_06 = D_1F800044[6u];
-          slot = D_1F800044[0x4Au];
+          D_80143FC8[pick].byte_06 = scratchpadWorkPointer[6u];
+          slot = scratchpadWorkPointer[0x4Au];
           D_80143FC8[pick].byte_0B = 0u;
           D_80143FC8[pick].byte_4A = slot;
         }
       }
-      advance = D_1F800044;
+      advance = scratchpadWorkPointer;
       advance[1u] = (u8)(advance[1u] + 1u);
     }
-    panel = D_1F800044;
+    panel = scratchpadWorkPointer;
     span = D_801E1E78[panel[0x4Bu]].byte_08;
     if (span != 0xFFu) {
       panelOffset = span * 3;
@@ -99,7 +99,7 @@ void stateMessageScrollEntry(void) {
     }
   }
 
-  cursor = D_1F800044;
+  cursor = scratchpadWorkPointer;
   drawEncodedTextAt(*(s16*)(cursor + 0x2Eu), (s16)(D_80144154 + 2u), 0,
                 cursor[0x49u], *(u32*)(cursor + 0x50u));
 }

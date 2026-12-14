@@ -15,6 +15,7 @@ sources = [
     "src/bof3/boss/publishHooksCenterChannel.c",
 ]
 support_sources = [
+    "src/bof3/support/boss_boss038_16_symbols.c",
     "src/bof3/boss/stateFlagProgressSwitch.c",
     "src/bof3/boss/publishStepSetup2.c",
     "src/bof3/boss/noopHandler83.c",

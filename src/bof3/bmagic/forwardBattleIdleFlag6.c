@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * func_800A9820 consumes. It lives outside this overlay, so it keeps its
  * address-qualified name and binds through a row in this target's own map. */
-extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
+extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
 
 /* Shared battle global halfword at 0x801462E8. It lives outside this overlay, so
  * it keeps its address-qualified name and binds through a row in this target's
@@ -20,7 +20,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           0x80146384 unsigned and passes it to the shared helper
  *           func_800A9820, raises bit 0x4 of the shared battle global halfword at
  *           0x801462E8 (unsigned halfword load, ori, halfword store) and then
- *           invokes the shared helper clearQueuedSlotBytes. It takes no arguments,
+ *           invokes the shared helper clearQueuedSlotState. It takes no arguments,
  *           returns nothing and writes no other state; the 0x18-byte frame only
  *           keeps $ra at 0x10 across the two calls. The pointer cell is loaded
  *           before that frame is created, and the halfword store re-materialises
@@ -42,8 +42,8 @@ void forwardBattleIdleFlag(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0) {
-    func_800A9820(D_80146384);
+    func_800A9820(battleTargetCode);
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

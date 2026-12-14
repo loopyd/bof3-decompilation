@@ -649,6 +649,7 @@ segments:
   - - 26268
     - c
     - stateSharedFieldSeed
+    - '@source: src/bof3/scenario/stateSharedFieldSeed.c'
   - - 26444
     - c
     - forwardArgsHandler
@@ -736,26 +737,22 @@ segments:
     - c
     - armEffectTearPair
     - '@source: src/bof3/scenario/armEffectTearPair.c'
-    - '@behavior: Word 4 (0-based) of the 22-word coordinate-lookup handler run
-      at 0x801FE48C. Re-arms the overlay effect group for ids 0, 1 and 5,
-      resets the entry-0 front script bank with the constant mode 0, invokes the
-      per-id helper for ids 0 and 5, and finishes with the shared no-argument
-      tail helper.'
+    - '@behavior: Slot 4 at 0x801FE49C holds this handler. It calls
+      func_80166E88(0, 1, 5, 0) and func_801C1400(0), passes party IDs 0 and 5
+      to func_801C187C and finishes with func_801C1630().'
   - - 29768
     - c
-    - armGroupThreeHelpers
+    - prepareId5PartyJoin
   - - 29836
     - c
-    - armEffectThreeHelpers
+    - prepareId1PartyJoin
   - - 29904
     - c
     - armEffectTearCommit
     - '@source: src/bof3/scenario/armEffectTearCommit.c'
-    - '@behavior: Word 7 (0-based) of the 22-word coordinate-lookup handler run
-      at 0x801FE48C. Re-arms the overlay effect group for ids 0, 1 and 5, resets
-      the entry-0 front script bank with the constant mode 0, invokes the per-id
-      helper for ids 1 and 5, and finishes with the shared no-argument tail
-      helper.'
+    - '@behavior: Slot 7 at 0x801FE4A8 holds this handler. It calls
+      func_80166E88(0, 1, 5, 0) and func_801C1400(0), passes party IDs 1 and 5
+      to func_801C187C and finishes with func_801C1630().'
   - - 29980
     - c
     - tearEffectId2

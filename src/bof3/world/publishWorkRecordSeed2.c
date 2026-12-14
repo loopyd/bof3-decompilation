@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80146110[]; /* @source 0x80146110 @kind unknown */
-extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_80144F5C; /* @source 0x80144F5C @kind unknown */
 extern s16 D_8014613E; /* @source 0x8014613E @kind unknown */
 extern s16 D_80146140; /* @source 0x80146140 @kind unknown */
@@ -31,7 +31,7 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  *           +0x0B. Takes no arguments and returns nothing. No jal reaches this
  *           address: its only in-image reference is the code-pointer word at
  *           0x801F5274, the third word of the handler run at 0x801F5260 inside
- *           this payload's D_801F4624 textbin blob, so the state dispatcher
+ *           this payload's growthStepHandlers textbin blob, so the state dispatcher
  *           that owns that run enters it indirectly.
  * Selector D_80144F5C's finer role is unverified; the inherited party
  * description does not establish it. The sixth argument's destination is also
@@ -45,7 +45,7 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  * publishWorkRecordSeed
  * at 0x801F400C in this same payload apart from which work base it publishes
  * and which cells it forwards, and its literal set is the one the five-argument
- * exact sibling publishThirdKind3Party
+ * exact sibling seedSlot2Kind3Record
  * at 0x801F4224 already binds: the third 0x140-byte-stride work base
  * D_80146110, the shared selector D_80144F5C and that base's own
  * +0x2E/+0x30 halfword pair D_8014613E/D_80146140. The extended seeder
@@ -64,10 +64,10 @@ void publishWorkRecordSeed2(
     void) {
   u8 result;
 
-  D_1F800044 = D_80146110;
+  scratchpadWorkPointer = D_80146110;
   result = func_8015CC00(3, 0, D_801F4644[D_80144F5C], D_8014613E, D_80146140,
                          D_8014614C);
   if (result != 0xFF) {
-    D_1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

@@ -1,11 +1,11 @@
 checkBattlerInactiveFlag4000 = 0x801DB524;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
-func_801EEC28 = 0x801EEC28;
+clearQueuedSlotState = 0x801E5988;
+dispatchWorkState = 0x801EEC28;
 statePerEligibleOrdinal = 0x801EED18;
-func_801EEF50 = 0x801EEF50;
+finishWhenGateClear = 0x801EEF50;
 callStateTable0668 = 0x801EEFB0;
-dispatchWorkByte2Handler = 0x801EEFF4;
+dispatchWorkHandler = 0x801EEFF4;
 stateSpawnBattlerRecords = 0x801EF06C;
 decrementSubmitSelectedStore = 0x801EF2DC;
 stateIncrementRecordCounters = 0x801EF3D4;

@@ -107,10 +107,10 @@ void resolveDamagePendingEffects(void) {
     }
     D_801EC303 = (u8)next;
   }
-  switch (*(u8*)&BATTLE_GLOBAL_BYTE_6375) {
+  switch (*(u8*)&battleActionMode) {
   case 1u:
     D_801463A0[2] =
-        stateResolvedDamageTarget(BATTLE_GLOBAL_BYTE_6374, D_80146394);
+        stateResolvedDamageTarget(actingBattlerIndex, D_80146394);
     break;
   case 4u:
   case 5u:
@@ -126,7 +126,7 @@ void resolveDamagePendingEffects(void) {
   }
   record = D_80146250;
   if ((record->unk_124 & 0x200u) == 0u) {
-    switch (*(u8*)&BATTLE_GLOBAL_BYTE_6375) {
+    switch (*(u8*)&battleActionMode) {
     case 1u:
       forwardSelectedEffectId();
       break;
@@ -178,11 +178,11 @@ void resolveDamagePendingEffects(void) {
     func_8015D71C(0x206u);
   }
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x2000u) == 0u) {
-    if (*(u8*)&BATTLE_GLOBAL_BYTE_6375 == 1u) {
+    if (*(u8*)&battleActionMode == 1u) {
       func_800AB834();
       func_800AB910();
     }
-    if (*(u8*)&BATTLE_GLOBAL_BYTE_6375 == 4u) {
+    if (*(u8*)&battleActionMode == 4u) {
       if ((D_801CA71C[(u32)BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
         func_800AB834();
         func_800AB910();

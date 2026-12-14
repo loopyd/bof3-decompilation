@@ -14,7 +14,7 @@
  * @status exact
  * @match 100.00
  * @residual none
- * The three cursor locals and the direct D_1F800044 expressions are deliberate:
+ * The three cursor locals and the direct scratchpadWorkPointer expressions are deliberate:
  * the original reloads the volatile pointer cell per store group (the 0x48 and
  * 0x2E/0x30 stores share one load, the byte-9 store has its own), so each reload
  * point gets its own quantity instead of one reused cursor.
@@ -36,20 +36,20 @@ void initializePanelEntrySlots(void) {
     D_80143FC8[index].unk_03 = 4;
   }
   applyMainLookupRecord(0x47);
-  D_1F800044[0x24] = 0x80;
-  D_1F800044[0x29] = 1;
-  D_1F800044[0x2A] = 0;
-  panel = D_1F800044;
+  scratchpadWorkPointer[0x24] = 0x80;
+  scratchpadWorkPointer[0x29] = 1;
+  scratchpadWorkPointer[0x2A] = 0;
+  panel = scratchpadWorkPointer;
   panel[0x48] = 0;
-  timer = D_1F800044;
+  timer = scratchpadWorkPointer;
   *(u16*)(panel + 0x2E) = 0x5E;
   *(u16*)(panel + 0x30) = 0xC2;
   timer[9] = 0;
-  D_1F800044[0xA] = 0;
-  D_1F800044[0x5D] = 0;
-  D_1F800044[0x5E] = 0;
-  D_1F800044[0x5F] = 0;
-  dispatch = D_1F800044;
+  scratchpadWorkPointer[0xA] = 0;
+  scratchpadWorkPointer[0x5D] = 0;
+  scratchpadWorkPointer[0x5E] = 0;
+  scratchpadWorkPointer[0x5F] = 0;
+  dispatch = scratchpadWorkPointer;
   {
     u8 next = dispatch[3];
     dispatch[3] = next + 1;

@@ -9,7 +9,7 @@
 void stateAdvanceModeStep(void) {
   u8* scratch;
 
-  if (modeByte == 6) {
+  if (selectionMode == 6) {
     scratch = WORLD00_AREA030_SCRATCH_PTR;
     scratch[3]++;
   }

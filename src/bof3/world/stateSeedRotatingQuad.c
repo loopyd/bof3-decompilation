@@ -3,7 +3,7 @@
 /* Scratchpad work-record pointer cell, read once.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x801F349C
  * @behavior Seeds the three 0x4BC-byte records of the table at 0x800E4800:
@@ -43,7 +43,7 @@ void stateSeedRotatingQuad(void) {
   (void)unusedFrameSlot;
   record = PSX_PTR(u8, 0x800E4800u);
   i = 0u;
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   do {
     *(u32*)(record + 0x00) = *(u32*)(work + 0x34);
     *(u32*)(record + 0x04) = *(u32*)(work + 0x38);

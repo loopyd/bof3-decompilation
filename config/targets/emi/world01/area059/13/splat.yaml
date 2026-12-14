@@ -62,16 +62,16 @@ segments:
     - '@behavior: clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, then reloads that cell and passes the record to the shared submitter func_80196718.'
   - - 400
     - asm
-    - func_801F2D90
+    - clearMapRows
   - - 520
     - asm
-    - func_801F2E08
+    - stampTieredMapRows
   - - 640
     - asm
-    - func_801F2E80
+    - checkFlag51Bounds
   - - 820
     - asm
-    - func_801F2F34
+    - requestRecordIndexedState
   - - 976
     - c
     - callWorkStepTable

@@ -16,15 +16,15 @@ void renderEntryPanelsInitialize(void) {
   u32 mask;
 
   WORLD00_AREA030_DRAW_HEADER_AND_STATUS(cursor, mask);
-  cursor = D_1F800044;
+  cursor = scratchpadWorkPointer;
   cursor[8] = 0;
-  cleared = D_1F800044;
+  cleared = scratchpadWorkPointer;
   cleared[10] = 0;
-  initialized = D_1F800044;
+  initialized = scratchpadWorkPointer;
   *(u32*)(cleared + 0x3C) = 0;
   *(u32*)(cleared + 0x14) = 0;
   *(u32*)(cleared + 0x20) = 0;
   initialized[9] = 4;
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   state[1]++;
 }

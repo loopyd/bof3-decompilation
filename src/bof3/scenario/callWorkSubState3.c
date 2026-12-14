@@ -6,10 +6,7 @@ typedef void (*ScenarioScena0700WorkSubStateHandler)(void);
  * selected by the work object's byte at offset 0x02: 0x801F7050, 0x801F70F8,
  * 0x801F71C0, 0x801F724C, 0x801F72E0, stateAdvanceSubState,
  * stateAdvanceSubState2 and
- * callWorkReset. The overlay's final Splat asm block
- * (the code-shaped boundary func_801FDD14) labels the run D_801FDD50 and emits
- * the next run D_801FDD70 immediately after it, so the target map does not own
- * the address. */
+ * callWorkReset. */
 extern ScenarioScena0700WorkSubStateHandler D_801FDD50[];
 
 /* @source 0x801F700C

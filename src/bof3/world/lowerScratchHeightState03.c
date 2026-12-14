@@ -14,21 +14,21 @@
 void lowerScratchHeightState03(void) {
   World00Area016Scratch* scratch;
 
-  scratch = D_1F800044;
+  scratch = scratchpadWorkPointer;
   scratch->field_30 -= 0xA;
   if (scratch->field_30 < 0xC9) {
     scratch->state_03++;
   }
 
-  if ((D_801454F2 != 0 && D_1F800044->unk_0b != 0) || D_80143BB0 == 2 ||
+  if ((D_801454F2 != 0 && scratchpadWorkPointer->unk_0b != 0) || D_80143BB0 == 2 ||
       (D_80146258 & 0x100u) != 0) {
-    D_1F800044->state_03 = 3;
+    scratchpadWorkPointer->state_03 = 3;
   }
 
   {
     World00Area016Scratch* scratch2;
 
-    scratch2 = D_1F800044;
+    scratch2 = scratchpadWorkPointer;
     emitMarkerSpritePair(0x5C, scratch2->field_30);
   }
 }

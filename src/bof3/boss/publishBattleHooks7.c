@@ -10,7 +10,7 @@ typedef void (*Boss01416Handler)(void);
  * 0x18-byte frame across the chosen call. The second is a thin wrapper that
  * calls the helper at 0x800AC934 with argument zero. The third returns a zero
  * result, which the void slot type drops. */
-void func_800C1A28(void);
+void initProgressFlagBit(void);
 void callOwnerRecordHead(void);
 s32  noopStub(void);
 
@@ -23,7 +23,7 @@ extern Boss01416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C19E8
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * func_800C1A28 (state switch: tests bit 0x2 of the shared battle flag byte
+ * initProgressFlagBit (state switch: tests bit 0x2 of the shared battle flag byte
  * 0x80146328 and, while it is set, stores 0xC into the shared scenario progress
  * byte 0x80146864 and runs initModeTuple510, and otherwise runs
  * initModeTuple520) into 0x801463A4, the thin wrapper
@@ -44,7 +44,7 @@ extern Boss01416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks7(void) {
-  D_801463A4 = func_800C1A28;
+  D_801463A4 = initProgressFlagBit;
   D_801463A8 = callOwnerRecordHead;
   D_801463AC = (Boss01416Handler)noopStub;
 }

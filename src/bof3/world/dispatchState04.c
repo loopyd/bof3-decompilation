@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 #include "bof3/emi/dispatchers.h"
 
-extern void (*D_801F67B4[])(void);
+extern void (*lowerRecordRampHandlers[])(void); /* @source 0x801F67B4 @kind table */
 
 /* @source 0x801F2C3C
  * @behavior Overlay step dispatch: reads the work-record state byte at offset
@@ -12,4 +12,4 @@ extern void (*D_801F67B4[])(void);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, dispatchState04, D_801F67B4);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_4, dispatchState04, lowerRecordRampHandlers);

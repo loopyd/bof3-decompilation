@@ -30,7 +30,7 @@ void resolveLocalReadyFlags(void) {
   } else {
     flags = (u16*)&BATTLE_GLOBAL_HALF_62E8;
     if ((*flags & 0x40u) == 0u) {
-      if ((D_80146384 & 0xc0u) == 0u) {
+      if ((battleTargetCode & 0xc0u) == 0u) {
         if (D_80146375 == 1u) {
           if (checkLocalQueuedBranch() != 0u) {
             *flags |= 0x40u;

@@ -9,7 +9,7 @@
 
 /* @behavior Runs the secondary SCENA16 controller selected by the state byte
  * D_80146875 through a ten-entry absolute jump table: state 0, while the gate
- * word D_80143C40 is clear, runs func_8014ECAC(1) and advances; state 1 draws
+ * word frontModeGate is clear, runs func_8014ECAC(1) and advances; state 1 draws
  * the 0x50/0x50 window from D_80010004 over the shared VRAM base and, while the
  * gate word is clear, reloads 0x7F into D_80146876 and advances; state 2
  * re-draws that window, counts D_80146876 down and at zero runs
@@ -43,7 +43,7 @@ void stateWindowFadeIntro(void) {
 
   switch (D_80146875) {
     case 0:
-      if (D_80143C40 != 0u) {
+      if (frontModeGate != 0u) {
         break;
       }
 
@@ -54,7 +54,7 @@ void stateWindowFadeIntro(void) {
 
     case 1:
       SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010004);
-      if (D_80143C40 == 0u) {
+      if (frontModeGate == 0u) {
         D_80146876 = 0x7fu;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
@@ -74,7 +74,7 @@ void stateWindowFadeIntro(void) {
     }
 
     case 3:
-      if (D_80143C40 != 0u) {
+      if (frontModeGate != 0u) {
         SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010004);
         break;
       }
@@ -107,7 +107,7 @@ void stateWindowFadeIntro(void) {
       break;
 
     case 4:
-      if (D_80143C40 != 0u) {
+      if (frontModeGate != 0u) {
         break;
       }
 

@@ -14,12 +14,12 @@
 void activateTaskStatusCB(u8 task_index, u8 record_kind_index) {
   if (variantRotation[record_kind_index & 0xFF] != 0) {
     commu00ScratchTask->active = 1;
-    taskLabelWords[(task_index & 0xFF) * 76] =
+    taskLabelCodes[(task_index & 0xFF) * 76] =
         (u16)(variantRotation[record_kind_index & 0xFF] + 0xCF);
   } else {
     commu00ScratchTask->active = 5;
     commu00ScratchTask->variant_arg_0 = 6;
     commu00ScratchTask->variant_arg_1 = 0;
-    taskLabelWords[(task_index & 0xFF) * 76] = 0xCB;
+    taskLabelCodes[(task_index & 0xFF) * 76] = 0xCB;
   }
 }

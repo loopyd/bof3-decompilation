@@ -21,7 +21,7 @@ extern s32 func_8015477C(s32 arg0, s32 arg1);
  * arguments. Its role is not established, so it keeps its address-anchored
  * spelling; the target map already carries its row, backed by this declared
  * prototype. */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* @source 0x800C1F2C
  * @behavior Per-frame field integrator of this payload's boss step state: it
@@ -98,6 +98,6 @@ void workAccumulatePreviousAbove(
       func_8015477C(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38)) + 0x1000) {
     D_801EB4E0[1] = 5;
     D_801EB4E0[2] = 0;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

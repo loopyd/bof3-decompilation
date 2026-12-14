@@ -17,26 +17,26 @@ void stateAdvanceLevelRamp(void) {
   u8* cursor;
   u8* work;
 
-  if (((s8*)D_1F800044)[0x5d] < -0x40) {
-    ((s8*)D_1F800044)[0x5d] += 4;
+  if (((s8*)scratchpadWorkPointer)[0x5d] < -0x40) {
+    ((s8*)scratchpadWorkPointer)[0x5d] += 4;
   }
-  if (((s8*)D_1F800044)[0x5e] < -0x40) {
-    ((s8*)D_1F800044)[0x5e] += 4;
+  if (((s8*)scratchpadWorkPointer)[0x5e] < -0x40) {
+    ((s8*)scratchpadWorkPointer)[0x5e] += 4;
   }
-  if (((s8*)D_1F800044)[0x5f] < -0x40) {
-    ((s8*)D_1F800044)[0x5f] += 4;
+  if (((s8*)scratchpadWorkPointer)[0x5f] < -0x40) {
+    ((s8*)scratchpadWorkPointer)[0x5f] += 4;
   }
 
-  record = D_1F800044;
+  record = scratchpadWorkPointer;
   if ((*(u32*)(record + 0x5c) & 0xffffff00) == 0xc0c0c000) {
     func_80196670(D_80146884[0x93]);
-    D_1F800044[0] &= 0xdf;
-    D_1F800044[0x5c] = 0;
-    cursor = D_1F800044;
+    scratchpadWorkPointer[0] &= 0xdf;
+    scratchpadWorkPointer[0x5c] = 0;
+    cursor = scratchpadWorkPointer;
     cursor[0x5f] = 0;
     cursor[0x5e] = 0;
     cursor[0x5d] = 0;
-    D_1F800044[4] = 0;
+    scratchpadWorkPointer[4] = 0;
     D_80146884[0x78] = 2;
   } else {
     work = D_80146884;

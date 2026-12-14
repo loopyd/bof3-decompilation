@@ -15,7 +15,7 @@
  * assembly also loads the address. */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF0A0
  * @behavior Per-frame handler of the battle work object published at the
@@ -50,6 +50,6 @@ void stateBattleCountdownExpire(void)
   slots[0x11][0x09] += 1;
   if (--slots[0x11][0x0A] == 0) {
     D_801EB4E0[0x0B] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

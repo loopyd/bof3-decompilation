@@ -21,6 +21,7 @@ sources = [
     "src/bof3/world/renderRadialCellsArgument.c",
 ]
 support_sources = [
+    "src/bof3/support/world02_area103_13_symbols.c",
     "src/bof3/world/stateClampAdvanceStep.c",
     "src/bof3/world/stateSlideWorkDiagonal.c",
     "src/bof3/world/stateRaiseWorkHeight.c",

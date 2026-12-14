@@ -18,7 +18,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * the original constrains neither the argument widths nor the return type; the
  * three exact lifts of this body in bmagic/magic059, bmagic/magic126 and
  * bmagic/magic145 declare the same no-argument, no-return prototype. */
-void clearQueuedSlotBytes(void);
+void clearQueuedSlotState(void);
 
 /* @source 0x801EF340
  * @behavior Step handler of the shared overlay handler run at 0x801EF89C. The
@@ -57,6 +57,6 @@ void stateBattleCountdownExpire(
   g_battle_work[0x9] += 1;
   if (--g_battle_work[0xA] == 0) {
     D_801EB4E0[0xB] -= 1;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

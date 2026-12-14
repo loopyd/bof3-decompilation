@@ -34,7 +34,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 extern void func_80196670(u8 kind); /* @source 0x80196670 */
 extern void func_800A9820(u8 target); /* @source 0x800A9820 */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* @source 0x801EEEB0
  * @behavior Per-frame effect step reached as entry 2 of the three-word code
@@ -50,7 +50,7 @@ extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 */
  *           non-zero value returns. On zero it ends the effect: submits that same
  *           work byte 0xA to the shared helper func_80196670, forwards the shared
  *           battle byte at 0x80146384 to func_800A9820, raises bit 0x4 of the
- *           shared battle halfword at 0x801462E8 and invokes clearQueuedSlotBytes with
+ *           shared battle halfword at 0x801462E8 and invokes clearQueuedSlotState with
  *           no arguments. The 0x18-byte frame only keeps $ra at 0x10 across the
  *           three calls. Takes no arguments and returns nothing.
  *           Shape evidence: the same record triplet is written by the exact
@@ -77,6 +77,6 @@ void stateCountdownEffectExpire(void) {
     func_80196670(g_battle_work[0xA]);
     func_800A9820(D_80146384);
     D_801462E8 |= 4;
-    clearQueuedSlotBytes();
+    clearQueuedSlotState();
   }
 }

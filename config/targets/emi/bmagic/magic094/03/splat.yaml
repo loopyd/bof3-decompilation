@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - asm
-    - dispatchWorkByte1Pair
+    - dispatchLocalHandlers
   - - 92
     - asm
     - stateSeedWorkPosition
@@ -74,5 +74,5 @@ segments:
     - renderRingQuadSweep
   - - 3464
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 3480

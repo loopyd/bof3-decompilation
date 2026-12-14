@@ -13,9 +13,9 @@ void decrementFlagsQueuePointer(void) {
     u8 *work;
     u8 *reload;
 
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[9] = work[9] - 1;
-    reload = D_1F800044;
+    reload = scratchpadWorkPointer;
     if (reload[9] == 0) {
         func_80196070();
     } else if (reload[9] & 8) {

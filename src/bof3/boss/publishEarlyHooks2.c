@@ -29,7 +29,7 @@ extern Boss04916Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * value is materialized with a lui/addiu address pair and stored through a lui
  * base, so the body returns without reading any state of its own. The later
  * installer of this overlay at 0x800C1A88 replaces the same three slots in the
- * same order with func_800C1AC8 and the closing handlers of the overlay. No
+ * same order with initModeFlagBit and the closing handlers of the overlay. No
  * in-payload caller: this function's address appears in no word of this payload
  * and no jal reaches it, so the main program reaches it through its overlay
  * entry point. The 0x38 bytes of this span compare equal to the exact lift of

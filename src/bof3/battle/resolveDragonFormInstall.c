@@ -4,7 +4,7 @@
  * battler, indexed by the acting battler byte. The base keeps its own symbol
  * because the original materialises it with a `lui %hi`/`addiu %lo` pair into
  * a register and adds the row offset. */
-extern u8 battlePartyStateBytes[][0x140]; /* @source 0x80145FBC @kind table */
+extern u8 partyStatModifiers[][0x140]; /* @source 0x80145FBC @kind table */
 
 /* Resolved dragon-form outputs: the form code (gene-table row index + 4) and
  * the group byte the gene table holds for that row. */
@@ -20,8 +20,8 @@ extern u8 func_800A7C14(u8 value); /* @source 0x800A7C14 */
 
 /* @source 0x800A68A4
  * @behavior Resets the acting battler's party record state and installs the
- *   dragon form resolved from the gene tables. It zeroes the eight state bytes
- *   at +0x08 of the acting battler's 0x140-stride row above 0x80145FBC, clears
+ *   dragon form resolved from the gene tables. It zeroes the eight stat modifiers
+ *   at 0x80145FBC with a stride of 0x140, clears
  *   bits 0x8000 and 0x10000 of the word at 0x80145FB4 and bits 0x100, 0x200,
  *   0x800, 0x1000, 0x2000, 0x4000 and 0x40000 of the word at 0x80145FB8 - both
  *   rows indexed by the acting battler byte D_80146374, which every use
@@ -61,7 +61,7 @@ void resolveDragonFormInstall(void)
 
   i = 0;
   do {
-    battlePartyStateBytes[((u8 *)&D_80146374)[0]][i] = 0;
+    partyStatModifiers[((u8 *)&D_80146374)[0]][i] = 0;
     i++;
   } while (i < 8);
   sel = &D_80146374;

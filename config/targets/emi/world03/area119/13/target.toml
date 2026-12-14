@@ -15,6 +15,7 @@ sources = [
     "src/bof3/world/stateRestartCycle.c",
 ]
 support_sources = [
+    "src/bof3/support/world03_area119_13_symbols.c",
     "src/bof3/world/stateWorkSharedSet.c",
     "src/bof3/world/stateRouteCameraDraw.c",
     "src/bof3/world/incrementNonNegativeDraw3.c",
@@ -27,7 +28,7 @@ support_sources = [
     "src/bof3/world/retreatCounter2By2.c",
     "src/bof3/world/callSharedValuePair.c",
     "src/bof3/world/stateFlagBit3Queue.c",
-    "src/bof3/world/area11913_countdown.c",
+    "src/bof3/world/countdownScratchMode.c",
     "src/bof3/support/area119_13_psyq.c",
     "src/bof3/world/stateRetreatWorkStep.c",
     "src/bof3/world/armCountdownClearShared.c",

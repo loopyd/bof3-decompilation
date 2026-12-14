@@ -3,7 +3,7 @@
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* @source 0x801E5988 @kind function */
-extern void clearQueuedSlotBytes(void); /* @source 0x801E5988 @kind data */
+extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 /* @source 0x801EF688
  * @behavior Adds 0x10 to work-object colour bytes 0x5D, 0x5E and 0x5F,
@@ -25,6 +25,6 @@ void addTintDecrementCall(void) {
 
     if (((s8 *)D_1F800044)[0x5D] == -0x40) {
         D_801EB4E0[0xB]--;
-        clearQueuedSlotBytes();
+        clearQueuedSlotState();
     }
 }

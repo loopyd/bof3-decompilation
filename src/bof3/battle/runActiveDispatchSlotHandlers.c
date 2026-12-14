@@ -25,7 +25,7 @@ void runDispatchSlotHandlers(void) {
   for (pass = 0; pass < 2; pass++) {
     for (index = 0; index < 8; index++) {
       slot = (u8*)&battleDispatchSlots[index * 12];
-      D_801EB4DC = slot;
+      dispatchSlot = slot;
       if (slot[0] == 0) {
         continue;
       }

@@ -37,10 +37,10 @@ segments:
     - '@behavior: Reads the shared signed gate byte D_801490C7, indexes the shared halfword table D_801F37FC with it, stores the selected halfword into the shared status halfword D_801490A8, then stores 3 into g_ScenarioProgress when that byte reads 0 and 4 when it reads 1, leaving the progress byte untouched otherwise.'
   - - 148
     - asm
-    - func_801F2C94
+    - seedWorkPositionRecord
   - - 276
     - c
-    - stateRetreatHalfword2
+    - retreatCounterStep
   - - 316
     - c
     - stateCounterAdvance

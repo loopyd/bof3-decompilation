@@ -37,7 +37,7 @@ segments:
     - '@behavior: clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, then reloads that cell and submits the record through the shared submitter func_80196718. The payload records this handler at 0x801F32BC, the second word of the two-entry run based at 0x801F32B8, so the entry takes no arguments and returns nothing.'
   - - 100
     - asm
-    - func_801F2C64
+    - checkFlag51Bounds
   - - 280
     - c
     - callCursorStepTable

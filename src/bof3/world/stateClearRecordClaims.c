@@ -25,7 +25,7 @@ extern u8* D_801F4A88; /* @source 0x801F4A88 @kind data */
  * documents the same 0x20-entry table for the same stride.
  *
  * Caller evidence: both in-payload call sites are `jal` at 0x801F2E40 in
- * func_801F2E38 and at 0x801F2FC4 in func_801F2F98, each with a `nop` delay
+ * func_801F2E38 and at 0x801F2FC4 in seedIndexedBatchCue, each with a `nop` delay
  * slot and no argument setup, so the parameters stay structural and the
  * function is declared void (void).
  *

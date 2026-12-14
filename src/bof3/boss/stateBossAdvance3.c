@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145FA8;
-extern u8 D_80146384;
+extern u8 battleTargetCode; /* @source 0x80146384 @kind data */
 
 /* @source 0x800C1CA4
  * @behavior Overlay handler: when the record state byte at 0x80145FA8 equals
@@ -13,6 +13,6 @@ extern u8 D_80146384;
  */
 void stateBossAdvance3(void) {
   if (D_80145FA8 == 4) {
-    D_80146384 = 5;
+    battleTargetCode = 5;
   }
 }

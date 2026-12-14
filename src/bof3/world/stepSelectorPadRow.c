@@ -61,7 +61,7 @@ void stepSelectorPadRow(void) {
             *state = 0xF;
         }
         padPressedTransitionCleared = 0;
-        record = D_1F800044;
+        record = scratchpadWorkPointer;
         record[3] = 4;
     } else if (*pad & D_80145AC2) {
         func_8015DF18(0x103);
@@ -90,11 +90,11 @@ void stepSelectorPadRow(void) {
                 D_80144281 = 0xB;
             }
         }
-        record = D_1F800044;
+        record = scratchpadWorkPointer;
         record[3] = record[3] + 1;
     }
 
-    if (D_1F800044[3] == 2) {
+    if (scratchpadWorkPointer[3] == 2) {
         switch (D_80144286 & 3) {
         case 0:
             drawEncodedTextAt(0x1Du, 0x14, 0, 0xFFu,
@@ -102,11 +102,11 @@ void stepSelectorPadRow(void) {
             break;
         case 1:
             drawEncodedTextAt(0x1Du, 0x14, 0, 0xFFu,
-                          0x80010000u + (u32)stateHandlerSelectorOne);
+                          0x80010000u + (u32)selector1TextOffset);
             break;
         case 2:
             drawEncodedTextAt(0x1Du, 0x14, 0, 0xFFu,
-                          0x80010000u + (u32)stateHandlerSelectorTwo);
+                          0x80010000u + (u32)selector2TextOffset);
             break;
         default:
             break;

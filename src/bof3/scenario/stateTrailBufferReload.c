@@ -7,7 +7,7 @@
  * loads, which is what keeps the countdown arm's two pointer reads separate
  * `lui`/`lw` pairs in the original bytes. */
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
-extern u16 scenarioHalfword800; /* @source 0x800E4C1E @kind unknown */
+extern u16 trailSizeInput; /* @source 0x800E4C1E @kind unknown */
 
 /* Trail rebuild at 0x801F88B8, still an `asm` row when this lift was written:
  * it shifts the trail records and recomputes their projected points and
@@ -63,9 +63,9 @@ void stateTrailBufferReload(void) {
 
   func_801F88B8(PSX_PTR(u8, 0x800E48E0u));
   func_801F8BE8(PSX_PTR(u8, 0x800E48E0u));
-  value = scenarioHalfword800;
+  value = trailSizeInput;
   work = workPointerCell;
-  scenarioHalfword800 = (u16)(value + 6);
+  trailSizeInput = (u16)(value + 6);
   countdown = (u8)(work[9] - 1);
   work[9] = countdown;
   if (countdown == 0) {

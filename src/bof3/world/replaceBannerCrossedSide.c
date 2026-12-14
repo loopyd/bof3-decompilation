@@ -14,12 +14,12 @@ extern s8 D_801448EB; /* @source 0x801448EB @kind data */
 extern u8 D_80143F06;
 extern u8 D_80143F03;
 
-/* Overlay banner routine at 0x801F3994, still an `asm` span of this target. It
+/* The local banner routine at 0x801F3994
  * tests flag 0x7E of the shared flag bank 0x80144F28 through func_8015B5D4 and
  * queues banner glyph cells through func_801A4BC0; the `jal` that reaches it
  * here carries only a dead leftover address in $a0, so the prototype takes no
  * arguments. */
-void func_801F3994(void);
+void stampElementsAttachTexture(void);
 
 /* Shared frontend cue dispatcher of the main executable, outside this
  * overlay's payload; the cue id arrives zero-extended, as the sibling
@@ -82,7 +82,7 @@ void replaceBannerCrossedSide(
   if (*state == 0x33) {
     *state = 0x25;
   }
-  func_801F3994();
+  stampElementsAttachTexture();
   if (D_80143F06 == 2) {
     if (D_80143F03 == 1) {
       func_8015DF18(0x20C);

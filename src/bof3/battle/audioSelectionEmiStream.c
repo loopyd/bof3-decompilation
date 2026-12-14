@@ -9,11 +9,11 @@
  *           entry effect bytes go to D_80146855/D_80146856, the 0x20 transfer
  *           bit of D_80146854 is raised (with the 0x40 bit as well while
  *           D_80146328 carries bit 0x10), and the entry stream slot is
- *           published at sharedBattleWord and started through func_80161FDC. A 0xFF
+ *           published at streamSlotOrTimer and started through func_80161FDC. A 0xFF
  *           selection raises bit 0x08 of D_80146328 instead. Every path that
  *           passes the loader gate advances the battle front-end state byte
- *           BATTLE_GLOBAL_BYTE_62E2 that dispatchStateTableAd20 uses to select
- *           entry 1 of the D_801EAD20 handler table, which is this handler.
+ *           battleDispatchStep that dispatchStateTableAd20 uses to select
+ *           entry 1 of the battlerSnapshotHandlers handler table, which is this handler.
  * @status partial
  * @match 95.77
  * @residual The whole 71-instruction body is present with one displaced
@@ -48,7 +48,7 @@ void audioSelectionEmiStream(void) {
     D_801463A8();
     if ((D_80146325 & 0x40u) == 0u) {
       func_8015D5D8();
-      selection = D_80145029;
+      selection = frontSelection;
       if (selection != 0xFFu) {
         loaderState = D_80146854;
         D_80146855 = D_80181EBA[selection * 4];
@@ -59,13 +59,13 @@ void audioSelectionEmiStream(void) {
           D_80146854 = loaderState | 0x60u;
         }
         slot = D_80181EB8[selection * 2];
-        sharedBattleWord = slot;
+        streamSlotOrTimer = slot;
         func_80161FDC(slot);
       } else {
         D_80146328 |= 8u;
       }
     }
-    state = &BATTLE_GLOBAL_BYTE_62E2;
+    state = &battleDispatchStep;
     *state += 1u;
   }
 }

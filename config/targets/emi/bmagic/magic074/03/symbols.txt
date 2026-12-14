@@ -1,4 +1,4 @@
-func_801EEC28 = 0x801EEC28;
+dispatchWorkState = 0x801EEC28;
 statePerEligibleOrdinal = 0x801EED18;
 stateRaiseFlagInvoke = 0x801EEF50;
 callStateTable0554 = 0x801EEF9C;

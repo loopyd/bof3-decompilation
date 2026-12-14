@@ -45,7 +45,7 @@ segments:
     - c
     - publishPointerUpdateForward
     - '@source: src/bof3/bmagic/publishPointerUpdateForward.c'
-    - '@behavior: Overlay header handler, entry index 2 of the nine-word handler pointer run at 0x801EEC04 (payload word 0x801EEC0C); publishes the shared battle work record pointer held at 0x801EB4E0 into the scratchpad work-object pointer cell at 0x1F800044, invokes the shared update helper at 0x8014D978, restores the cell, and when the restored work object byte 0xB is zero forwards the shared battle byte 0x80146384 through func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes clearQueuedSlotBytes.'
+    - '@behavior: Overlay header handler, entry index 2 of the nine-word handler pointer run at 0x801EEC04 (payload word 0x801EEC0C); publishes the shared battle work record pointer held at 0x801EB4E0 into the scratchpad work-object pointer cell at 0x1F800044, invokes the shared update helper at 0x8014D978, restores the cell, and when the restored work object byte 0xB is zero forwards the shared battle byte 0x80146384 through func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes clearQueuedSlotState.'
   - - 864
     - c
     - callStateTablef72
@@ -85,6 +85,6 @@ segments:
     - '@source: src/bof3/bmagic/decrementGlobalStateFlush9.c'
     - '@behavior: Overlay header handler, index 8 of the handler-pointer run at 0x801EEC04 (the payload word at 0x801EEC24, its only in-image reference): reads the shared battle work record pointer at 0x801EB4E0 once, decrements that record''s byte 0xB by one at byte width with the store filling the call delay slot, then invokes the shared helper at 0x801E5988 unconditionally; takes no arguments, returns nothing, and the 0x18-byte frame only keeps $ra across the call.'
   - - 2860
-    - asm
-    - func_801EF72C
+    - textbin
+    - workStepHandlers
 - - 2868

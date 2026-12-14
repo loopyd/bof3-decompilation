@@ -33,7 +33,7 @@ void func_801F2DB4(VECTOR* pos, s16 arg1, u8 arg2, u8 arg3);
  * Evidence notes: both callers prove the argument is a signed halfword.
  * renderDiscSpawnPeriod
  * calls it with the constant 0x80 (`addiu $a0, $zero, 0x80` in
- * the `jal` delay slot at 0x801F2CD4) and func_801F2D44 with the countdown
+ * the `jal` delay slot at 0x801F2CD4) and tickConditionalReset with the countdown
  * word 0x0C of the record published at the scratchpad cell 0x1F800044 scaled
  * by eight (`sll $a0, $a0, 19` then `sra $a0, $a0, 16` before the `jal` at
  * 0x801F2D80), so the same 0x80..0x08 extent serves both a fixed and a decaying

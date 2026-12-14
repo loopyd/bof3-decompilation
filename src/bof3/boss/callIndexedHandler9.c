@@ -5,11 +5,7 @@ typedef void (*Boss01416Handler)(void);
 /*
  * Handler table at 0x800C1BB0, the table this dispatcher selects from: its
  * three words are 0x800C19D0, 0x800C19D8 and 0x800C19E0, the inert handlers of
- * this overlay. They are the last words of the pointer run the payload keeps
- * from 0x800C1B34 to 0x800C1BBC inside the Splat asm span at 0x800C1B28, which
- * disassembles as a word run. The generated undefined_syms_auto.txt row for
- * D_800C1BB0 already binds the word the scaled index is added to, so this
- * declaration needs no map row.
+ * this overlay. These are the last three words of resourceStepData.
  */
 extern Boss01416Handler D_800C1BB0[]; /* @source 0x800C1BB0 @kind data */
 

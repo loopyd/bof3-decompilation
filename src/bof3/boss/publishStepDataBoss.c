@@ -20,7 +20,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
 /* Scratchpad work-object pointer cell: the battle code publishes the scratch
  * work record here, and its byte at +1 is the dispatch state the overlay entry
  * dispatcher callStateTable275Boss reads. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* This payload's byte-indexed handler dispatcher at 0x800C1CA4: it masks its
  * argument with 0xFF, scales it by four and calls the entry of the 0x800C27A0
@@ -64,6 +64,6 @@ void publishStepDataBoss(void) {
   FIELD_REF(Boss03316StepHandler, work, 0xE4u) =
       callIndexedHandler;
   FIELD_REF(void *, work, 0xE8u) = &D_800C2750;
-  D_1F800044[1] = 2;
+  scratchpadWorkPointer[1] = 2;
   func_8014D978();
 }

@@ -28,6 +28,7 @@ segments:
   - - 4
     - c
     - callWorkHandler
+    - '@source: src/bof3/plchar/callWorkHandler.c'
   - - 72
     - c
     - chooseScanSignChosen
@@ -171,14 +172,14 @@ segments:
     - claimLayerProbe
   - - 9168
     - c
-    - callWorkHalfword2Table08
+    - dispatchRouteSelection
   - - 9236
     - c
-    - callWorkHalfword2Table
+    - dispatchRouteSampling
   - - 9304
     - textbin
-    - workByte2HandlerTable
+    - workStateHandlers
   - - 9400
-    - asm
-    - func_801D08B8
+    - textbin
+    - routeHandlerTail
 - - 9428

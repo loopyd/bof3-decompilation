@@ -23,30 +23,30 @@ void renderSlideEntryPanel(void) {
   s16 index;
   u32 mask;
 
-  panel = D_1F800044;
+  panel = scratchpadWorkPointer;
   if (panel[0x0B] == 0) {
     renderFilledInsetBorder(20, (18 - panel[9] * 16) & 0xFFFE, 280, 19, 0);
-    sliding = D_1F800044;
+    sliding = scratchpadWorkPointer;
     renderLabeledStatusCells(88 + sliding[9] * 45, 40, 0);
   } else {
     renderFilledInsetBorder(20, 18, 280, 19, 0);
     if (D_80145E93 >= 3u) {
-      mode = D_1F800044;
+      mode = scratchpadWorkPointer;
       mask = (u8)(1u << mode[6]);
     } else {
       mask = 0u;
     }
     renderLabeledStatusCells(88, 40, mask);
   }
-  step = D_1F800044;
+  step = scratchpadWorkPointer;
   step[9]++;
-  pair = D_1F800044;
+  pair = scratchpadWorkPointer;
   submitPanelPair((s16)(-(pair[9] * 80)), 78);
-  entry = D_1F800044;
+  entry = scratchpadWorkPointer;
   index = FIELD_REF(s16, entry, 0x3E);
   if (D_80144FE4[index] != 0) {
     configureSpriteClut((s16)(128 + entry[9] * 48), 91, (u8)index);
-    sprite = D_1F800044;
+    sprite = scratchpadWorkPointer;
     {
       s16 sprite_index = FIELD_REF(s16, sprite, 0x3E);
 
@@ -54,14 +54,14 @@ void renderSlideEntryPanel(void) {
     }
   } else {
     configureSpriteClut((s16)(128 + entry[9] * 48), 91, 255);
-    sprite = D_1F800044;
+    sprite = scratchpadWorkPointer;
     renderSlidingAmountSummary(255, 0, sprite[9]);
   }
-  value = D_1F800044;
+  value = scratchpadWorkPointer;
   renderSummaryThresholdIcons(176, (s16)(156 + value[9] * 30));
-  image = D_1F800044;
+  image = scratchpadWorkPointer;
   renderSpriteOptionalIndexed(8, 148 + image[9] * 30, 0xFFFF);
-  state = D_1F800044;
+  state = scratchpadWorkPointer;
   if (state[9] == 4) {
     if (state[0x0B] == 0) {
       state[1] = 0;

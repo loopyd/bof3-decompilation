@@ -52,10 +52,10 @@ segments:
     - '@source: src/bof3/bmagic/magic11103DispatchTables.c'
   - - 1084
     - asm
-    - dispatchWorkByte2Steps
+    - callWorkStepGuarded
   - - 1216
     - c
-    - setWorkByte29Increment
+    - setConstantAndAdvance
   - - 1264
     - c
     - decrementGlobalAdvance
@@ -116,5 +116,5 @@ segments:
     - renderScreenTintQuad
   - - 3740
     - textbin
-    - workByte1HandlerTable
+    - workStepHandlers
 - - 3780

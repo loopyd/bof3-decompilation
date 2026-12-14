@@ -8,10 +8,6 @@ typedef void (*GameCallbackEntry)(void);
 /* Runtime equipment-record dispatch. */
 void* getEquipRecordBase(s32 item_type, s32 item_index);
 
-/* LOGO.EXE is loaded independently; this call targets its reviewed entry
- * address rather than linking LOGO.EXE implementation into SLUS_004.22. */
-void noopHandler(void);
-
 /* SLUS startup, callback scheduler, and executable-file loading. */
 void noopHandler2(void);
 void bootMainLoop(void);
@@ -37,7 +33,7 @@ void yieldCallbackSlotScheduler(u16 countdown);
 void appendRenderPrim(u32 ot_index, u32 primitive_size);
 void fadeLoop(s32 a0, s32 a1, s32 a2);
 u8   drawFadeTile(s16* value, s32 arg, u8 arg2, u8 arg3, u8 arg4);
-void drawGlyphString8x8(s16 x, s16 y, u16 clut, const u8* text);
+void drawGlyphString(s16 x, s16 y, u16 clut, const u8* text);
 void dispatchSoundCue(u32 cue_id);
 /* Reviewed ASM helpers truncate sums before their 999/100 cap checks.
  * The byte helper also clears sign-bit sums. Neither is universal saturation.
@@ -46,10 +42,10 @@ void dispatchSoundCue(u32 cue_id);
  * field is not volatile: the original reads its stored sum back from the
  * register and lets the zeroing store follow a `negu` in a branch delay slot. */
 /* @source 0x801654F4 */
-s16  adjustHalfwordWith999Cap(u16* target, s32 value);
+s16  addDeltaWith999Cap(u16* target, s32 value);
 s32  adjustBoundedCounter(u8* counter, s32 delta);
 /* @source 0x80165694 */
-s32  adjustByteWith100Cap(volatile u8* target, s32 value);
+s32  addDeltaWith100Cap(volatile u8* target, s32 value);
 
 /* EMI loader and CD callback path. */
 void    initEmiLoader(void);
@@ -67,7 +63,7 @@ void    selectPrimaryEmiDestination(void);
 void    selectAlternateEmiDestination(void);
 s32     stageEmiTransferSlot(u8 slot);
 void    copyEmiTransferChunk(void);
-void    selectEmiLoaderMode6(void);
+void    selectEmiPauseMode(void);
 void    dispatchEmiModeCallback(void);
 int     dequeueIntRpIrq(void);
 void    func_80163010(void);

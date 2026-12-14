@@ -1,27 +1,12 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's work-state handler run based at 0x801D2800: six in-image
- * code-pointer words holding 0x801D1420, 0x801D1460, 0x801D14DC, 0x801D15CC,
- * 0x801D1614 and 0x801D16BC, the last word at 0x801D2814 being the final word
- * before the payload ends at 0x801D2818. It is the tail of the longer run based
- * at 0x801D27CC (nineteen entries, 0x801D0D7C through 0x801D16BC): this base is
- * that run's entry 13. Entry 0 here is 0x801D1420, the countdown-clearing
- * handler stateCountdownSet
- * lifted exactly in this target, which advances the very work byte this
- * dispatcher reads, so work bytes 0 through 5 select this base's handlers. The
- * base word sits 0x30 bytes into the workStepHandlerTable `textbin` span (0x801D27D0
- * through 0x801D280F) and the run's final two words fall inside the Splat `asm`
- * span labelled func_801D2810, whose eight bytes are the pointer words 0x801D1614
- * and 0x801D16BC rather than instructions, so no reviewed data row places the
- * base; this dispatcher is its only reference.
+/* This view starts at entry 13 of the nineteen pointers at 0x801D27CC.
+ * The final two pointers occupy the data span at 0x801D2810.
  * @source 0x801D2800 @kind table
  */
 extern void (*D_801D2800[])(void);
 
-/* The Splat `textbin` span at 0x801D27D0..0x801D280F: it carries the tail of
- * this overlay's nineteen-entry work-step handler run (the run based at
- * 0x801D27CC, whose entry 13 opens this span at 0x801D27D0) through the last
- * word at 0x801D280F, so the span holds code-pointer words and no instructions.
+/* This span holds entries 1 through 16 of the run at 0x801D27CC.
  * @source 0x801D27D0 @kind table
  */
 extern u8 workStepHandlerTable[];

@@ -1,6 +1,6 @@
-lookupParticipantByte = 0x800AFF98;
+lookupParticipantCountdown = 0x800AFF98;
 claimFreeActionSlot = 0x801E590C;
-clearQueuedSlotBytes = 0x801E5988;
+clearQueuedSlotState = 0x801E5988;
 callWorkHandlerTable801 = 0x801EEC14;
 dispatchWorkStep = 0x801EEC24;
 stateActingHeadBands = 0x801EEC90;
@@ -18,4 +18,4 @@ stateSeedWorkReturn = 0x801EF544;
 decrementReadinessReadyGlobal = 0x801EF58C;
 decrementGlobalHelperReady = 0x801EF648;
 callSharedRoutine = 0x801EF6AC;
-func_801EF6CC = 0x801EF6CC;
+workStepHandlers = 0x801EF6CC;

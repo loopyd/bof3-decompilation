@@ -3,7 +3,7 @@
 void func_801F358C(u8* quad);
 void stateWorkRecordCountdowns(void);
 
-extern u8* volatile D_1F800044;
+extern u8* volatile scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F2E98
  * @behavior State-3 step handler of this overlay work-byte-1 dispatcher (its
@@ -34,7 +34,7 @@ void stepGrowClearCountdowns(
   s16 level;
   u8 count;
 
-  work = D_1F800044;
+  work = scratchpadWorkPointer;
   quad = work + 0xCu;
   level = (s16)(FIELD_REF(u16, work, 0x10u) + 1);
   FIELD_REF(u16, work, 0x10u) = level;
@@ -43,14 +43,14 @@ void stepGrowClearCountdowns(
   }
   FIELD_REF(u16, work, 0x12u) += 0x40;
   func_801F358C(quad);
-  count_work = D_1F800044;
+  count_work = scratchpadWorkPointer;
   count = (u8)(count_work[9] - 1);
   count_work[9] = count;
   if (count == 0) {
     stateWorkRecordCountdowns();
-    exit_work = D_1F800044;
+    exit_work = scratchpadWorkPointer;
     FIELD_REF(u16, work, 0x14u) = 0;
     exit_work[9] = 0;
-    D_1F800044[1]++;
+    scratchpadWorkPointer[1]++;
   }
 }

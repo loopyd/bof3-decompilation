@@ -6,7 +6,7 @@
  * and load through offset zero instead.
  * @source 0x1F800044 @kind data
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared scenario progress byte of the main executable, outside this overlay's
  * payload. This handler draws its fourth block variant only while the byte
@@ -26,7 +26,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 /* Block drawer at 0x801F4E70, still unlifted assembly inside this target, so
  * only its prototype is declared. It draws the four-way block set that the
  * ramp and step handlers of this overlay select with a variant index. */
-void func_801F4E70(u32 variant);
+void submitIndexedBlockCopy(u32 variant);
 
 /* Drawing pass at 0x801F49A0, still unlifted assembly inside this target; the
  * sibling step handlers run it with pass 0 and pass 1, this handler with pass
@@ -46,7 +46,7 @@ extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
  *           table at 0x801F5948. While the shared scenario progress byte
  *           g_ScenarioProgress reads 0x0F and the shared frame counter
  *           0x80143E6C divided by five is 3 modulo 4, it hands the block drawer
- *           func_801F4E70 the fixed variant 4, passes the pair 0x43 and 0x1A to
+ *           submitIndexedBlockCopy the fixed variant 4, passes the pair 0x43 and 0x1A to
  *           the shared request helper func_8015507C, then increments the work
  *           record's byte 0x02 through one read of the scratchpad pointer cell
  *           0x1F800044 so the next frame dispatches the following entry of the
@@ -71,16 +71,16 @@ void renderFixedVariantRequest(
   u32 band;
 
   if (g_ScenarioProgress == 0xF && ((D_80143E6C / 5) & 3) == 3) {
-    func_801F4E70(4);
+    submitIndexedBlockCopy(4);
     func_8015507C(0x43, 0x1A);
-    work = D_1F800044;
+    work = scratchpadWorkPointer;
     work[2]++;
     return;
   }
   ticks = D_80143E6C;
   band = ticks / 5;
   if (ticks == band * 5) {
-    func_801F4E70(band & 3);
+    submitIndexedBlockCopy(band & 3);
   }
   func_801F49A0(2);
 }

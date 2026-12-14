@@ -8,7 +8,7 @@ typedef void (*Boss02916Handler)(void);
  * func_801DDF00. The second takes no argument and forwards zero to
  * func_800AC934. The third returns a zero result, which the void slot type
  * drops. */
-void func_800C1930(void);
+void selectFlaggedContext(void);
 void callOwnerRecordHead(void);
 s32 noopStub(void);
 
@@ -35,7 +35,7 @@ extern Boss02916Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks34(void) {
-  D_801463A4 = func_800C1930;
+  D_801463A4 = selectFlaggedContext;
   D_801463A8 = callOwnerRecordHead;
   D_801463AC = (Boss02916Handler)noopStub;
 }

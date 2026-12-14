@@ -38,7 +38,7 @@ segments:
     - stateAdvanceDispatch
   - - 252
     - asm
-    - dispatchWorkByte2Run
+    - dispatchWorkHandler
   - - 380
     - asm
     - statePublishRecordCue
@@ -92,10 +92,10 @@ segments:
     - callDispatchPieceStage
   - - 3196
     - c
-    - incrementWorkByte2
+    - advanceWorkSubstate2
   - - 3228
     - c
-    - callWorkByte3Handler
+    - dispatchBattlerPieceStep
   - - 3316
     - asm
     - setupBattlerPieces
@@ -110,7 +110,7 @@ segments:
     - stateUpdateWorkRecords
   - - 5572
     - c
-    - stateByteInvokeHelper
+    - claimRecordAndAdvance
     # @source 0x801F01C4
     # @behavior Clears work byte B, sets byte 9 to 64, invokes the local helper, then advances byte 2.
   - - 5652
@@ -120,7 +120,7 @@ segments:
     # @behavior Calls the local helper, decrements work byte 9, then advances work byte 2 on zero.
   - - 5752
     - c
-    - callHelperByteBoth
+    - advancePairedWorkStates
     # @source 0x801F0278
     # @behavior Calls helper then, with global bit 0 clear, advances work byte 0xB below 24 or both record byte-2 states otherwise.
   - - 5904
@@ -162,7 +162,7 @@ segments:
     - stateAwaitSequenceReady
   - - 8468
     - c
-    - incrementWorkByte22
+    - advanceWorkSubstate
   - - 8500
     - c
     - submitObjectInvokeHelper

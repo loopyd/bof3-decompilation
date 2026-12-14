@@ -5,7 +5,7 @@
  * keeps its own pointer local: one reused cursor became a single global pseudo
  * whose register conflicted with the two the original reads into (v1 for the
  * mode-0 bounce and v0 for the gradient-bar tail). */
-#define AREA030_SCRATCH ((u8*)D_1F800044)
+#define AREA030_SCRATCH ((u8*)scratchpadWorkPointer)
 
 /* @source 0x801D1CF0
  * @behavior AREA030 message-panel fade step, handler index 2 of the work-byte-1

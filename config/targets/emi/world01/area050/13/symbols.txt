@@ -3,5 +3,5 @@ setHandlerIndex3Gate = 0x801F2C60;
 setHandlerIndex5Gate = 0x801F2C90;
 stateGateStatusMode = 0x801F2CC0;
 stateStatus84Mode6 = 0x801F2D04;
-func_801F2D48 = 0x801F2D48;
+stampUniformMapColumn = 0x801F2D48;
 setupFrontendCursorRow = 0x801F2DA0;

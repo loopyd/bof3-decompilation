@@ -8,7 +8,7 @@ extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
 /* The local emitter at 0x801F3A0C selects one four-byte entry of the local
  * sprite table 0x801F5770 with its third argument and emits the
  * semi-transparent sprite at the two signed coordinates it is given. */
-void func_801F3A0C(s16 arg0, s16 arg1, u8 arg2);
+void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2);
 void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801F40F8
@@ -39,8 +39,8 @@ void renderMainRamSprite(
 
   if ((D_8014832E & 0x1bu) != 0u) {
     y = arg1;
-    func_801F3A0C(arg0, y, 4u);
-    func_801F3A0C((s16)(arg0 + 0x80), y, 5u);
+    emitSemiTransparentSprite(arg0, y, 4u);
+    emitSemiTransparentSprite((s16)(arg0 + 0x80), y, 5u);
     func_8014F800((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
                   0x80010000u + PSX_PTR(u16, 0x80010000u)[0]);
   }

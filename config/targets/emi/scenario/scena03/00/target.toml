@@ -25,7 +25,7 @@ support_sources = [
     "src/bof3/scenario/renderGrowAdvance.c",
     "src/bof3/scenario/tickCountdownReload128Step.c",
     "src/bof3/scenario/renderTickWork.c",
-    "src/bof3/scenario/tickCountdownSelectedBytes.c",
+    "src/bof3/scenario/tickSelectedRecords.c",
     "src/bof3/scenario/tickCountdownRecordClear.c",
     "src/bof3/scenario/stateAdvanceCameraToggle.c",
     "src/bof3/scenario/stateAdvanceCameraPulse.c",

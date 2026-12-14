@@ -13,7 +13,7 @@
  * materializes zero in $v0, and a found record leaves the loop through the
  * lead-byte branch with its copy in that branch's delay slot. The lead byte is
  * the claim flag: the only caller in this payload, jal 0x801F8B14 at 0x801F7A34
- * inside func_801F79EC, discards a zero result and otherwise passes the
+ * inside advancePeriodicCountdownCue, discards a zero result and otherwise passes the
  * returned pointer to func_801F8B50, which writes 1 to that record's byte 0 and
  * seeds bytes 1/2/3/4 with 0/8/0/0x40 and its words at 0x08/0x0C/0x10/0x14 from
  * the scratch work object published at pointer slot 0x1F800044 + 0x44. The

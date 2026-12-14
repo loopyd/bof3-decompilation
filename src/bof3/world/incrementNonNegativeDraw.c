@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F2E08(void);
+void gatePositionStateCue(void);
 void func_801F314C(void);
 extern u8* D_1F800044;
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
@@ -59,7 +59,7 @@ void incrementNonNegativeDraw(
   half = *(u16*)(work + 0x30) + 0x20;
   *(u16*)(work + 0x30) = half;
   if ((s16)half >= 0) {
-    func_801F2E08();
+    gatePositionStateCue();
     resumedWork = D_1F800044;
     if (resumedWork[2] == 2) {
       return;
