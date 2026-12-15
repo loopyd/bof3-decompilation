@@ -674,7 +674,13 @@ def _inspect_phase(
             f"preservation {phase} assembler inspection omitted translation units"
         )
     for description in result["programs"].values():
-        watch.add_paths({Path(name) for name in description["nodes"] if name != "/"})
+        # External nodes are declared lookups only; their ancestor chains would
+        # pull volatile directories outside the repository into the event watch.
+        watch.add_paths({
+            Path(name)
+            for name, node in description["nodes"].items()
+            if name != "/" and node.get("root") == "repository"
+        })
         requests = [
             {key: value for key, value in row.items() if key != "lookups"}
             for row in description["requests"]
