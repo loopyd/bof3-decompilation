@@ -29,7 +29,7 @@ void publishGridOffsetCount(void)
       *(u16 *)&D_80148628 + ((u8)(work[0xB] % 6) * 30 + 0x13);
   *(u16 *)(work + 0x30) = D_8014862A + ((u8)(work[0xB] / 6) * 32 + 0x30);
 
-  count = &D_801463C7;
+  count = &activeListMatchCount;
   i = 0;
   if (*count != 0) {
     do {
@@ -37,7 +37,7 @@ void publishGridOffsetCount(void)
       if (D_801463C4[i] == current_work[0xB]) {
         current_work[2]++;
       }
-      loop_count = &D_801463C7;
+      loop_count = &activeListMatchCount;
       i++;
     } while (i < *loop_count);
   }

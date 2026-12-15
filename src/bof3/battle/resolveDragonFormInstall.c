@@ -99,7 +99,7 @@ void resolveDragonFormInstall(void)
    * the volatile cell itself scored 207 instructions and 900 bytes, a pointer
    * local for that loop 218, and the plain byte view above 219, with the count
    * pointer below closing all 226. */
-  count = &D_801463C7;
+  count = &activeListMatchCount;
   i = 0;
   for (; i < *count; i++) {
     D_80145500[0][i] = D_801463C4[i];

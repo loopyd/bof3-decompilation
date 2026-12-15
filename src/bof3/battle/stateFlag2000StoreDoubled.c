@@ -15,7 +15,7 @@ void stateFlag2000StoreDoubled(void)
     u16 flag_value;
     u32 arg0;
 
-    flags = &D_801462E8;
+    flags = &localReadyFlags;
     flag_value = *flags;
     D_801EC2EE = 0;
     do {

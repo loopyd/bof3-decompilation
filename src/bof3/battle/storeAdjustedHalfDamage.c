@@ -13,7 +13,7 @@ void storeAdjustedHalfDamage(void)
     s16 result;
     u32 new_var;
 
-    flags = &D_801462E8;
+    flags = &localReadyFlags;
     do {
         *flags |= 0x2000;
         new_var = actingBattlerWorkIndex;

@@ -14,7 +14,7 @@ void storeIndexedDamageResult(void)
   u8 base_value;
   s16 result;
 
-  index = D_801463C0;
+  index = battleStateCode;
   battler_index = actingBattlerWorkIndex;
   base_value = D_80146394;
   result = mathScaledDamageRoll(battler_index, base_value,

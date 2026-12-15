@@ -18,7 +18,7 @@ u8 queryTableEntryListed(u8 index, u8 value)
   if (entry == 0xFF) {
     return 1;
   }
-  count = D_801463C7;
+  count = activeListMatchCount;
   i = 0;
   if (count != 0) {
     do {

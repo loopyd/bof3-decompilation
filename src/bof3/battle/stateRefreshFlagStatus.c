@@ -2,7 +2,7 @@
 
 /**
  * @source 0x800A3F28
- * @behavior Raises bit 0x2000 of the battle global halfword D_801462E8, then
+ * @behavior Raises bit 0x2000 of the battle global halfword localReadyFlags, then
  *   marks flag 0x200 of the active battler's record (0x140-stride local-work
  *   record above 0x80145FB0 for index bytes below three, 0x118-stride
  *   enemy-work record above 0x801EB72C otherwise) and clears status bit 0 of
@@ -26,7 +26,7 @@ void stateRefreshFlagStatus(void) {
   u16 value;
   u32 index;
 
-  flags = &D_801462E8;
+  flags = &localReadyFlags;
   value = *flags;
   index = *(u8 *)&D_80146394;
   *flags = value | 0x2000;

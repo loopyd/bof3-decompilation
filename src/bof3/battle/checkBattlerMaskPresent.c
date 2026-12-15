@@ -28,7 +28,7 @@ u8 checkBattlerMaskPresent(u16 required_mask) {
     return 0;
   }
   if (D_80146375 == 4) {
-    result = D_801CA71C[D_801463C0].mask & required_mask;
+    result = D_801CA71C[battleStateCode].mask & required_mask;
     if (result != 0) {
       return 1;
     }

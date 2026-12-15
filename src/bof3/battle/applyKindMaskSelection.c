@@ -14,7 +14,7 @@ void applyKindMaskSelection(void) {
   u8 arg1;
   s16 result;
 
-  index = D_801463C0;
+  index = battleStateCode;
   arg0 = actingBattlerWorkIndex;
   mask = D_801CA71C[index].mask & 0x1FFu;
   arg1 = D_80146394;

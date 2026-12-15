@@ -16,7 +16,7 @@ void sumActiveEntryCosts(void)
   u8 *accumulator;
 
   listIndex = 0;
-  entryCount = D_801463C7;
+  entryCount = activeListMatchCount;
   accumulatorAddress = &D_801463B8;
   *accumulatorAddress = 0;
   if (entryCount != 0) {
@@ -24,6 +24,6 @@ void sumActiveEntryCosts(void)
     do {
       *accumulator += entryCostTable[D_801463C4[listIndex]];
       listIndex++;
-    } while (listIndex < D_801463C7);
+    } while (listIndex < activeListMatchCount);
   }
 }

@@ -3,7 +3,7 @@
 /**
  * @source 0x800A30E8
  * @behavior Computes a negated, table-scaled battle value for a selector: the
- *   battle globals D_801EC312 (+100) and D_801463C0 (times 20) scale the
+ *   battle globals D_801EC312 (+100) and battleStateCode (times 20) scale the
  *   percentage byte of the record at D_801CA71B, and the selector byte picks
  *   the element byte of the 320-byte-stride table at 0x80145F34 (indices below
  *   three) or of the 280-byte-stride table at 0x801EB6E4 (larger indices),
@@ -15,7 +15,7 @@
  *   global loads now come first and independently, as the original's
  *   `lui`/`lhu` pairs do, and the range size is exact; the live diff is the
  *   entry register assignment (the candidate loads D_801EC312 into $v1 and
- *   D_801463C0 into $a0, the original the opposite way) plus one scheduler
+ *   battleStateCode into $a0, the original the opposite way) plus one scheduler
  *   move: the candidate hoists the D_801CA71B percent-byte load above the
  *   amount*100 scaling, the original finishes that scaling first. Every later
  *   difference only renames $v0/$v1 to follow that entry assignment. The split
@@ -38,7 +38,7 @@
 s32 mathNegatedScaleRoll(u32 unused, u8 selector)
 {
   u32 amount = D_801EC312;
-  u32 record = D_801463C0;
+  u32 record = battleStateCode;
   u32 base;
   u32 index;
   u32 offset;

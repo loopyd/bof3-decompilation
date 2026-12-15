@@ -7,7 +7,7 @@ extern void sumActiveEntryCosts(void); /* @source 0x800A82F8 */
  * @behavior Rebuilds the active byte list at D_801463C4 from the three entries
  *   of the four-byte grid cell addressed by the D_801485C8/D_801485CA pair,
  *   keeping every entry that is not the 0xFF sentinel and counting the kept
- *   entries in D_801463C7, then refreshes the list accumulator through
+ *   entries in activeListMatchCount, then refreshes the list accumulator through
  *   sumActiveEntryCosts, stores 2 into D_801485BB, sets bit 2 of local work field
  *   unk_128 and advances the substate byte D_801462E4.
  * @status exact
@@ -22,7 +22,7 @@ void collectGridEntriesAccumulator(void) {
   u8 index;
   u8 value;
 
-  countAddress = &D_801463C7;
+  countAddress = &activeListMatchCount;
   *countAddress = 0;
   index = 0;
   pair = &D_801485C8;
@@ -30,7 +30,7 @@ void collectGridEntriesAccumulator(void) {
     value = D_80145500[pair[0] + pair[1]][index];
     if (value != 0xFF) {
       D_801463C4[index] = value;
-      count = &D_801463C7;
+      count = &activeListMatchCount;
       *count = *count + 1;
     }
     index++;

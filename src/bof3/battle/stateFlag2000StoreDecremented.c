@@ -1,7 +1,7 @@
 #include "bof3/battle/battle15_internal.h"
 
 /* @source 0x800A0A40
- * @behavior Arms flag 0x2000 on D_801462E8, then stores one less than the current battler's slot counter into the active record halfword +0x04 and resets that slot counter to 1; battler indexes below 3 use the 0x140-stride table at 0x80145F18, higher indexes use the 0x118-stride table at 0x801EB6C4 rebased by -3.
+ * @behavior Arms flag 0x2000 on localReadyFlags, then stores one less than the current battler's slot counter into the active record halfword +0x04 and resets that slot counter to 1; battler indexes below 3 use the 0x140-stride table at 0x80145F18, higher indexes use the 0x118-stride table at 0x801EB6C4 rebased by -3.
  * @status exact
  * @match 100.00
  * @residual none
@@ -13,7 +13,7 @@ void stateFlag2000StoreDecremented(void)
     u32 offset;
     u32 slot;
 
-    flags = &D_801462E8;
+    flags = &localReadyFlags;
     index = *(u8*)&actingBattlerWorkIndex;
     *flags |= 0x2000;
     if (index < 3) {

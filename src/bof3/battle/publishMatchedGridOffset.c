@@ -23,7 +23,7 @@ void publishMatchedGridOffset(void)
   u32 target;
   u8 i;
 
-  count = &D_801463C7;
+  count = &activeListMatchCount;
   i = 0;
   if (*count != 0) {
     pair = (u16 *)&D_80148628;
@@ -35,7 +35,7 @@ void publishMatchedGridOffset(void)
         *(u16 *)(work + 0x30) = pair[1] + 0x12;
         return;
       }
-      loop_count = &D_801463C7;
+      loop_count = &activeListMatchCount;
       i++;
     } while (i < *loop_count);
   }

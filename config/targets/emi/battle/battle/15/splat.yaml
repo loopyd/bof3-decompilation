@@ -371,7 +371,7 @@ segments:
     - c
     - storeIndexedDamageResult
     - '@source: src/bof3/battle/storeIndexedDamageResult.c'
-    - '@behavior: Reads the battle selection index D_801463C0, the active battler byte actingBattlerWorkIndex and the base value byte D_80146394, looks the selected element byte up in the 0x14-stride table D_801CA71B, resolves the battle modifier through mathScaledDamageRoll and stores the signed halfword result in field +0x04 of the selection record pointer D_801463A0.'
+    - '@behavior: Reads the battle selection index battleStateCode, the active battler byte actingBattlerWorkIndex and the base value byte D_80146394, looks the selected element byte up in the 0x14-stride table D_801CA71B, resolves the battle modifier through mathScaledDamageRoll and stores the signed halfword result in field +0x04 of the selection record pointer D_801463A0.'
   - - 29984
     - c
     - clearBattlerFlag80
@@ -515,17 +515,17 @@ segments:
     - c
     - applyModifier66
     - '@source: src/bof3/battle/applyModifier66.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x66 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x66 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 35504
     - c
     - applyModifier65
     - '@source: src/bof3/battle/applyModifier65.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x65 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x65 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 35560
     - c
     - applyModifier62
     - '@source: src/bof3/battle/applyModifier62.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x62 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x62 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 35616
     - c
     - setSelectedBattlerFlag
@@ -535,47 +535,47 @@ segments:
     - c
     - applyModifier55Roll
     - '@source: src/bof3/battle/applyModifier55Roll.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x55 into battle state halfword D_801463C0, then calls querySelectionRollClamp with argument 0.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x55 into battle state halfword battleStateCode, then calls querySelectionRollClamp with argument 0.'
   - - 35860
     - c
     - applyModifier5d
     - '@source: src/bof3/battle/applyModifier5d.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x5D into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x5D into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 35916
     - c
     - applyModifier60
     - '@source: src/bof3/battle/applyModifier60.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x60 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x60 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 35972
     - c
     - applyModifier68
     - '@source: src/bof3/battle/applyModifier68.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x68 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x68 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 36028
     - c
     - stateStoreDamage5B
     - '@source: src/bof3/battle/stateStoreDamage5B.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x5B into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x5B into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 36084
     - c
     - stateApplyRoll52
     - '@source: src/bof3/battle/stateApplyRoll52.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x52 into battle state halfword D_801463C0, then calls querySelectionRollClamp with argument 1.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x52 into battle state halfword battleStateCode, then calls querySelectionRollClamp with argument 1.'
   - - 36140
     - c
     - stateApplyRoll5A
     - '@source: src/bof3/battle/stateApplyRoll5A.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x5A into battle state halfword D_801463C0, then calls querySelectionRollClamp with argument 1.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x5A into battle state halfword battleStateCode, then calls querySelectionRollClamp with argument 1.'
   - - 36196
     - c
     - stateStoreDamage5C
     - '@source: src/bof3/battle/stateStoreDamage5C.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x5C into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x5C into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 36252
     - c
     - stateStoreDamage64
     - '@source: src/bof3/battle/stateStoreDamage64.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x64 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x64 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 36308
     - c
     - resetSelectionWithInput
@@ -583,22 +583,22 @@ segments:
     - c
     - stateStoreDamage61
     - '@source: src/bof3/battle/stateStoreDamage61.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x61 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x61 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 36420
     - c
     - stateStoreModifier
     - '@source: src/bof3/battle/stateStoreModifier.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x46 into battle state halfword D_801463C0, then calls storeNegatedScaledValue.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x46 into battle state halfword battleStateCode, then calls storeNegatedScaledValue.'
   - - 36476
     - c
     - stateStoreDamage67
     - '@source: src/bof3/battle/stateStoreDamage67.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x67 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x67 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 36532
     - c
     - markIndexedFlag
     - '@source: src/bof3/battle/markIndexedFlag.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x56 into battle state halfword D_801463C0, then calls setSelectedBattlerFlag.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x56 into battle state halfword battleStateCode, then calls setSelectedBattlerFlag.'
   - - 36588
     - c
     - stateFlag2000StoreDoubled
@@ -649,7 +649,7 @@ segments:
     - c
     - stateFlagCopy4000
     - '@source: src/bof3/battle/stateFlagCopy4000.c'
-    - '@behavior: Raises bit 0x4000 of the battle global halfword D_801462E8, copies the battle bytes actingBattlerWorkIndex and battleTargetCode into D_801463CA and D_801463CB, then runs the selection-input refresh pass stateRefreshFlagStatus.'
+    - '@behavior: Raises bit 0x4000 of the battle global halfword localReadyFlags, copies the battle bytes actingBattlerWorkIndex and battleTargetCode into D_801463CA and D_801463CB, then runs the selection-input refresh pass stateRefreshFlagStatus.'
   - - 37688
     - asm
     - func_8009FB38
@@ -682,7 +682,7 @@ segments:
     - c
     - stateStoreDamage63
     - '@source: src/bof3/battle/stateStoreDamage63.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x63 into battle state halfword D_801463C0, then calls storeIndexedDamageResult.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x63 into battle state halfword battleStateCode, then calls storeIndexedDamageResult.'
   - - 38836
     - c
     - stateClearStatusBFC
@@ -850,7 +850,7 @@ segments:
     - c
     - stateRejectRoll6A
     - '@source: src/bof3/battle/stateRejectRoll6A.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x6A into battle state halfword D_801463C0, then runs the 0x6A action selection stateValueRollRejected.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x6A into battle state halfword battleStateCode, then runs the 0x6A action selection stateValueRollRejected.'
   - - 48188
     - c
     - stateEstimateKind2Clamp
@@ -865,7 +865,7 @@ segments:
     - c
     - stateEnterAction4E
     - '@source: src/bof3/battle/stateEnterAction4E.c'
-    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x4E into battle state halfword D_801463C0, then calls func_8009E500.'
+    - '@behavior: Stores 4 into battle state byte D_80146375 and 0x4E into battle state halfword battleStateCode, then calls func_8009E500.'
   - - 48536
     - asm
     - func_800A2598
@@ -1515,7 +1515,7 @@ segments:
     - c
     - stateKindGroupedPointer
     - '@source: src/bof3/battle/stateKindGroupedPointer.c'
-    - '@behavior: Stores the packed selection id in the selection-kind halfword D_801463C0, resolves the grouped byte at D_800B6AB0[selector >> 8][selector & 0xFF], claims a queued slot of mode 2 carrying that byte through claimFreeActionSlot, and publishes the second argument into the claimed slot''s +0x74 pointer word.'
+    - '@behavior: Stores the packed selection id in the selection-kind halfword battleStateCode, resolves the grouped byte at D_800B6AB0[selector >> 8][selector & 0xFF], claims a queued slot of mode 2 carrying that byte through claimFreeActionSlot, and publishes the second argument into the claimed slot''s +0x74 pointer word.'
   - - 96980
     - asm
     - func_800AE2D4

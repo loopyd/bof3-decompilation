@@ -2,13 +2,13 @@
 
 /* @source 0x8009F644
  * @behavior Stores 4 into battle state byte D_80146375 and 0x46 into battle
- * state halfword D_801463C0, then calls storeNegatedScaledValue.
+ * state halfword battleStateCode, then calls storeNegatedScaledValue.
  * @status exact
  * @match 100.00
  * @residual none
  */
 void stateStoreModifier(void) {
   D_80146375 = 4;
-  D_801463C0 = 0x46;
+  battleStateCode = 0x46;
   storeNegatedScaledValue();
 }

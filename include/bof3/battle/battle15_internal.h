@@ -162,7 +162,7 @@ extern BattleSelectionHandler workFlagStepHandlers[]; /* @source 0x800B6BF4 @kin
 extern BattleRecord D_801EB630[]; /* @source 0x801EB630 @kind unknown */
 extern u8 D_801463B8; /* @source 0x801463B8 @kind unknown */
 extern u8 D_801463C4[]; /* @source 0x801463C4 @kind unknown */
-extern u8 D_801463C7; /* @source 0x801463C7 @kind unknown */
+extern u8 activeListMatchCount; /* @source 0x801463C7 @kind unknown */
 typedef struct BattleIdentityRecord {
   u8 id;
   u8 unk_01[0x87];
@@ -192,7 +192,7 @@ extern u16 D_80145FAA[]; /* @source 0x80145FAA @kind unknown */
 /* Shared runtime flag byte raised by enterSelectionWhenReady once the EXE-side EMI
  * loader reports ready; its consumer is outside this target. */
 extern u8 paletteStageSerial; /* @source 0x80145988 @kind unknown */
-extern volatile u32  D_80146250; /* @source 0x80146250 @kind unknown */
+extern volatile u32  publishedWorkRecordPointer; /* @source 0x80146250 @kind unknown */
 extern volatile u8   D_801462E0; /* @source 0x801462E0 @kind unknown */
 extern volatile u8   D_801462E1; /* @source 0x801462E1 @kind unknown */
 extern volatile u8   battleDispatchStep; /* @source 0x801462E2 @kind unknown */
@@ -262,7 +262,7 @@ extern u8            D_80148330[]; /* @source 0x80148330 @kind unknown */
 extern u8            D_801462E5; /* @source 0x801462E5 @kind unknown */
 extern u8            D_801462E6; /* @source 0x801462E6 @kind unknown */
 extern BattleSelectionAction battleSelectionActionTable[]; /* @source 0x800B65FC @kind table */
-extern volatile u16  D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16  localReadyFlags; /* @source 0x801462E8 @kind unknown */
 /* Shared pending-battler bitset read by raiseFlag4PendingBits; the
  * sibling lifts at 0x801DE1B0 and 0x801DE1?? set and clear one bit per
  * battler index. */
@@ -298,7 +298,7 @@ extern volatile s8   D_80145558; /* @source 0x80145558 @kind unknown */
 extern volatile s16  D_801EC2EE; /* @source 0x801EC2EE @kind unknown */
 extern volatile u8   D_80146394; /* @source 0x80146394 @kind unknown */
 extern BattleSelectionPointers D_8014639C; /* @source 0x8014639C @kind data */
-extern volatile u16  D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern volatile u16  battleStateCode; /* @source 0x801463C0 @kind unknown */
 extern u16 D_801EC2F2; /* @source 0x801EC2F2 @kind unknown */
 extern u16 D_801EC312; /* @source 0x801EC312 @kind unknown */
 extern u8 D_801CA71B[]; /* @source 0x801CA71B @kind unknown */
@@ -562,7 +562,7 @@ s32  func_800A3B6C(s32 arg0, s32 battler_index, s32 selection_mask);
 /* Selection roll at 0x800A3C9C: the 0x800B496C modifier-table twin of
  * querySelectionChance (identical body apart from its callee). Its first parameter is
  * not read by the decoded body; the second selects the battler (& 0xFF) and the
- * selection mask is the halfword of the 0x14-byte row 0x801CA71C[D_801463C0].
+ * selection mask is the halfword of the 0x14-byte row 0x801CA71C[battleStateCode].
  * Returns a 0/1 success flag. */
 s32  func_800A3C9C(s32 arg0, s32 battler_index);
 u16  stateClearStatusBits(u8 battler_index, u16 flags);

@@ -16,7 +16,7 @@ u8 querySelectionClampIndexed(u8 index)
 
   result = querySelectionChance(actingBattlerWorkIndex, D_80146394);
   if (result == 0) {
-    clampBattleModifier((s8)D_801CA71B[D_801463C0 * 20], index);
+    clampBattleModifier((s8)D_801CA71B[battleStateCode * 20], index);
     func_800A9BD8(D_80146394);
     result = 0;
   } else {

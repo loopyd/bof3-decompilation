@@ -11,7 +11,7 @@ s32 passesBattlerPairGate(u8 battler_index, u8 value) {
   BattleLocalWork* work;
 
   if (battler_index < 3) {
-    work = (BattleLocalWork*)D_80146250;
+    work = (BattleLocalWork*)publishedWorkRecordPointer;
     if (work->unk_86 == value || work->unk_87 == value) {
       return 0;
     }

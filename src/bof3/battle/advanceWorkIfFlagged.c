@@ -10,7 +10,7 @@
 void advanceWorkIfFlagged(void) {
   volatile u8* sp_byte;
 
-  if (D_801462E8 & 4) {
+  if (localReadyFlags & 4) {
     sp_byte = *(volatile u8**)SPAD_ADDRESS(0x44u);
     sp_byte[1] = sp_byte[1] + 1;
   }

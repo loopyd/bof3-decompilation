@@ -29,7 +29,7 @@ s32 querySelectionChance(s32 battler_index, s32 selection_kind)
   }
 
   modifier = queryElementModifierSentinel(selection_kind & 0xFF,
-                           D_801CA71C[D_801463C0].mask & 0x1FF);
+                           D_801CA71C[battleStateCode].mask & 0x1FF);
   if (modifier != -1) {
     return (rand() % 100) >= ((upper * lower * modifier) / 10000);
   }

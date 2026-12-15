@@ -12,7 +12,7 @@ s32 battlerFieldDiffers2(s32 arg0, s32 arg1) {
   volatile u8* entry;
 
   if ((u32)(arg0 & 0xFF) < 3U) {
-    entry = (volatile u8*)D_80146250;
+    entry = (volatile u8*)publishedWorkRecordPointer;
     return (*(entry + 0x85)) != (arg1 & 0xFF);
   }
   return 1;

@@ -8,7 +8,7 @@
  */
 void dispatchActionTableHandler(void)
 {
-    if (D_801462E8 & 0x800) {
+    if (localReadyFlags & 0x800) {
         battleSelectionActionTable[g_battle_work[5]].handler();
     }
 }

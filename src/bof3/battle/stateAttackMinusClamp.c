@@ -4,7 +4,7 @@
  * @behavior Selection-action handler, entry 104 of the battle selection-action
  *   table selectionActionHandlerTable. Stores into the signed halfword at byte +0x04 of the
  *   selection record pointer D_8014639C.record the value mathScaledDamageRoll scales
- *   from the 0x14-row table byte D_801CA71B[D_801463C0 * 0x14] for the active
+ *   from the 0x14-row table byte D_801CA71B[battleStateCode * 0x14] for the active
  *   battler byte actingBattlerWorkIndex and the selected battler byte D_80146394 with
  *   element flag 0, subtracts the selected battler's work-record halfword - the
  *   0x140-stride party work record halfword at 0x80145F26 while that byte is
@@ -33,8 +33,8 @@ void stateAttackMinusClamp(void) {
   u32 selection;
   s16* record;
 
-  index = D_801463C0;
-  /* The index leaves D_801463C0 before the call arguments are read, so the
+  index = battleStateCode;
+  /* The index leaves battleStateCode before the call arguments are read, so the
    * leading loads stay on their named cells instead of a shared base. */
   *(volatile s16 *)&D_8014639C.record[2] =
       mathScaledDamageRoll(actingBattlerWorkIndex, D_80146394, D_801CA71B[index * 0x14], 0);
