@@ -99,7 +99,7 @@ segments:
   - - 1812
     - c
     - averageQuadCorners
-    - '@source: src/bof3/world/initMotionRecords_area02414.c'
+    - '@source: src/bof3/world/averageQuadCorners.c'
     - '@behavior: overlay init step called by initOverlayTables: copies the 27-entry 0x28-byte quad source table into the local target array, averages each quad''s four corners into the matching 0x18-byte motion record at 0x800e4940, hands that average and the record''s velocity halfwords to func_80178804, trims each velocity to a signed byte, clears the record''s rotation halfwords and recenters all four corners around the average.'
   - - 2604
     - c
@@ -114,7 +114,7 @@ segments:
   - - 3396
     - c
     - emitFlatTriangle
-    - '@source: src/bof3/world/emitSpinTriangle_area02414.c'
+    - '@source: src/bof3/world/emitFlatTriangle.c'
     - '@behavior: emits one translucent flat triangle for the spin-work record passed by drawSpin: projects the record''s own three-word point into the first vertex, builds the second and third vertices from its `+0x10`/`+0x12`/`+0x14` and `+0x18`/`+0x1a`/`+0x1c` halfwords rotated by the `+0x24` angle, scaled by the `+0x28` factor and translated by its `+0x00`/`+0x04`/`+0x08` words, then colours the first vertex from the clamped `+0x2a` halfword (blue is half of red/green), zeroes the other two colours and appends the 0x1c-byte primitive.'
   - - 4068
     - c
