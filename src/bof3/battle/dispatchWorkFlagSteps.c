@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchWorkFlagSteps(void) {
-  D_800B6BF4[((volatile u8*)g_battle_work)[1]]();
+  workFlagStepHandlers[((volatile u8*)g_battle_work)[1]]();
 }

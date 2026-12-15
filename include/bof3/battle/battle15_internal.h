@@ -158,7 +158,7 @@ extern u8 classSlotHighTable[]; /* @source 0x800B4E99 @kind table */
 extern u8 classSlotMidTable[]; /* @source 0x800B4E9E @kind table */
 extern u8 entryCostTable[]; /* @source 0x800B4C7C @kind table */
 extern u8 listedEntryTable[][3]; /* @source 0x800B4D58 @kind table */
-extern BattleSelectionHandler D_800B6BF4[]; /* @source 0x800B6BF4 @kind unknown */
+extern BattleSelectionHandler workFlagStepHandlers[]; /* @source 0x800B6BF4 @kind unknown */
 extern BattleRecord D_801EB630[]; /* @source 0x801EB630 @kind unknown */
 extern u8 D_801463B8; /* @source 0x801463B8 @kind unknown */
 extern u8 D_801463C4[]; /* @source 0x801463C4 @kind unknown */
