@@ -24,16 +24,16 @@ void scanNotificationQueue(void) {
     kind = COMMU00_TYPE45_NOTIFICATION_TABLE[index];
     if (kind == 4) {
       if (!(seen & 1)) {
-        s32 slot = D_80145E5D * 2;
+        s32 slot = pendingQueueAppendIndex * 2;
         D_80145E60[slot] = kind;
-        D_80145E5D = D_80145E5D + 1;
+        pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
         seen |= 1;
       }
     } else if (kind == 5) {
       if (!(seen & 2)) {
-        s32 slot = D_80145E5D * 2;
+        s32 slot = pendingQueueAppendIndex * 2;
         D_80145E60[slot] = 5;
-        D_80145E5D = D_80145E5D + 1;
+        pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
         seen |= 2;
       }
     }

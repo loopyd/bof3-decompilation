@@ -9,7 +9,7 @@
  * @residual none
  */
 void requestStreamSlotProgress(void) {
-  D_80146854 = 0x20;
+  emiLoaderState = 0x20;
   func_8016728C(D_80145024 & 0x7F, 0);
   D_801448EC += 1;
 }

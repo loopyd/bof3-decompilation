@@ -32,8 +32,8 @@ void removeRandomActiveRecord(void) {
     if (fairyRecords[index].active != 0) {
       if (fairyRecords[index].kind != 9 || found != 0) {
         fairyRecords[index].active = 0;
-        D_80145E30[D_80145E44] = index;
-        D_80145E44 = D_80145E44 + 1;
+        D_80145E30[removalQueueCount] = index;
+        removalQueueCount = removalQueueCount + 1;
         return;
       }
     }

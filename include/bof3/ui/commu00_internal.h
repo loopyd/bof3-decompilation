@@ -66,13 +66,13 @@ extern u8           D_80145E30[];
  * requests UI mode 6 only while this byte, the pending queue count, and the
  * queue append index are all clear.
  */
-extern u8           D_80145E44;
+extern u8           removalQueueCount;
 /* @source 0x80145E5C @kind unknown */
 extern volatile u8  COMMU00_PENDING_QUEUE_COUNT;
 /* @source 0x80145E5D @kind unknown: append index of the pending queue, advanced once
  * per notification stored by the type-45 notification scan.
  */
-extern volatile u8  D_80145E5D;
+extern volatile u8  pendingQueueAppendIndex;
 /* @source 0x80145E60 @kind unknown: pending notification queue bytes, indexed in
  * pairs by the append index.
  */
@@ -190,7 +190,7 @@ extern u8           D_80145024;
 /* @source 0x80146854 @kind unknown: shared EMI loader state byte; the 0x20 bit
  * gates the staged transfer slots in stageEmiTransferSlot.
  */
-extern u8           D_80146854;
+extern u8           emiLoaderState;
 /* @source 0x801490A8 @kind unknown: shared u16 flag word that the world resets
  * publish as 0xFFFF; the commu00 progress advance takes its 0xF9 arm when this
  * word holds 0xF9.

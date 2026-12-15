@@ -75,6 +75,6 @@ void advanceVillageExpansionTier(void) {
 
   *state = level + 1;
   tierCounterSnapshot = prev + need;
-  ((u8*)D_80145E60)[D_80145E5D * 2] = 7;
-  D_80145E5D = D_80145E5D + 1;
+  ((u8*)D_80145E60)[pendingQueueAppendIndex * 2] = 7;
+  pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
 }

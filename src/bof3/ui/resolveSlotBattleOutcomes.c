@@ -176,9 +176,9 @@ void resolveSlotBattleOutcomes(void) {
           }
         }
       }
-      ((u8*)D_80145E60)[D_80145E5D * 2] = 3;
-      ((u8*)D_80145E61)[D_80145E5D * 2] = record;
-      D_80145E5D = D_80145E5D + 1;
+      ((u8*)D_80145E60)[pendingQueueAppendIndex * 2] = 3;
+      ((u8*)D_80145E61)[pendingQueueAppendIndex * 2] = record;
+      pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
     }
   }
 }

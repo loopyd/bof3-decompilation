@@ -10,7 +10,7 @@
  * @residual none
  */
 void stateRequestMode6Stream(void) {
-  if (D_80145E44 == 0 && COMMU00_PENDING_QUEUE_COUNT == 0 && D_80145E5D == 0) {
+  if (removalQueueCount == 0 && COMMU00_PENDING_QUEUE_COUNT == 0 && pendingQueueAppendIndex == 0) {
     uiMode = 6;
   } else {
     D_8014625A |= 7;
