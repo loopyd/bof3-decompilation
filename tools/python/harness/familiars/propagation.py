@@ -112,7 +112,10 @@ def _supplier_error(
         return _NO_RESIDENCY
     token = re.compile(r"\b" + re.escape(spelling) + r"\b")
     sources = tuple(sources)
-    if not any(source in manifest.sources for source in sources):
+    if not any(
+        source in manifest.sources or source in manifest.support_sources
+        for source in sources
+    ):
         return "foreign binding lacks an authored caller"
     for source in sources:
         content, _ = facts.file(source, "foreign-rename-consumer")

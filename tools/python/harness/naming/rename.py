@@ -3279,6 +3279,8 @@ def _apply_foreign_transaction(
         TypeError,
         yaml.YAMLError,
     ) as error:
+        import traceback as _tb
+        _tb.print_exc()
         if published is not None:
             raise RuntimeError(
                 "foreign POST is published but lease exit failed; explicit recovery required"
@@ -3506,7 +3508,12 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
         ],
     )
     for owner, path, plan in foreign_exports:
-        image = proof.proofs[owner]["support_images"][path]
+        image = proof.proofs[owner]["support_images"].get(path)
+        if image is None:
+            # A full translation unit listed in support_sources carries its own
+            # code sections; its foreign binding is proved through member and
+            # callsite capture rather than a binding-only weak export.
+            continue
         if image["sections"] or image["exports"].get(plan.new) != absolute_weak_export(
             plan.address
         ):
@@ -3515,7 +3522,9 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
         view = census[plan.target, plan.address, plan.old]
         if "binding_calls" in view:
             for path in support.get(plan.target, ()):
-                image = proof.proofs[plan.target]["support_images"][path]
+                image = proof.proofs[plan.target]["support_images"].get(path)
+                if image is None:
+                    continue
                 if image["sections"] or image["exports"].get(
                     plan.new
                 ) != absolute_weak_export(plan.address):

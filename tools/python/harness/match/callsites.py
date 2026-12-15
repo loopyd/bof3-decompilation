@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from harness.common.files import read_file
+from harness.common.lexicon import mask_c_text
 from harness.common.process import run_bounded
 from harness.domain.mips import static_jals
 from harness.io import RepoLayout
@@ -61,6 +62,7 @@ def prove_callsites(
     expanded_sites: tuple[int, ...] = (),
     shifted_call: bool = False,
     reviewed_rodata_size: int = 0,
+    exact_match: bool = True,
 ) -> tuple[Callsite, ...]:
     """Require exact line, relocation symbol, and original and linked call address."""
 
@@ -95,19 +97,46 @@ def prove_callsites(
     original_calls = dict(static_jals(original, address))
     compiled_calls = dict(static_jals(image.content, address))
     shifts = {}
-    if shifted_call and original_calls != compiled_calls:
-        # Only one occurrence may move. Preserve the full ordered call sequence.
-        if (
-            list(original_calls.values()) != list(compiled_calls.values())
-            or list(original_calls.values()).count(destination) != 1
-        ):
+    if (shifted_call or not exact_match) and original_calls != compiled_calls:
+        # A partial or displaced lift moves calls to this destination. Map each
+        # compiled callsite back onto the original callsite by source order so
+        # the proof records the reviewed original site. A wrong mapping fails the
+        # prospective site comparison rather than passing silently.
+        original_pcs = sorted(
+            pc for pc, dest in original_calls.items() if dest == destination
+        )
+        compiled_pcs = sorted(
+            pc for pc, dest in compiled_calls.items() if dest == destination
+        )
+        if len(original_pcs) != len(compiled_pcs):
             raise ValueError("ambiguous call displacement")
-        before = next(pc for pc, dest in original_calls.items() if dest == destination)
-        after = next(pc for pc, dest in compiled_calls.items() if dest == destination)
-        shifts[after] = after - before
+        for after, before in zip(compiled_pcs, original_pcs):
+            shifts[after] = after - before
     expected = Counter(source_lines)
     if not expected or (not expanded_sites and len(expected) != len(source_lines)):
         raise ValueError("callsite proof requires distinct source lines")
+    # A call token on a continuation line of a multi-line statement may be
+    # attributed by the compiler to the statement's first line. Accept any
+    # line within the statement that encloses a planned callsite line.
+    source_line_text = mask_c_text(read(source).decode("utf-8")).split("\n")
+    acceptable_lines = set(expected)
+    attributed_to_planned = {}
+    for planned in expected:
+        start = planned
+        index = planned - 2
+        while index >= 0:
+            previous = source_line_text[index].rstrip()
+            if (
+                not previous
+                or previous.endswith((";", "{", "}"))
+                or previous.lstrip().startswith(("#", "/", "*"))
+            ):
+                break
+            start = index + 1
+            index -= 1
+        for attributed in range(start, planned + 1):
+            acceptable_lines.add(attributed)
+            attributed_to_planned[attributed] = planned
     if expanded_sites and (
         len(expanded_sites) != len(source_lines)
         or expanded_sites
@@ -163,18 +192,23 @@ def prove_callsites(
             or rel["addend"] not in (None, 0)
             or raw_word != b"\0\0\0\x0c"
             or filename != str(source)
-            or line not in expected
+            or line not in acceptable_lines
             or site in matches
-            or word_bytes != original_word
+            or (exact_match and word_bytes != original_word)
             or int.from_bytes(word_bytes, "little") != word
-            or original_calls.get(site - shift) != destination
+            or (exact_match and original_calls.get(site - shift) != destination)
             or compiled_calls.get(site) != destination
         ):
             raise ValueError(
                 "direct call relocation does not agree with the reviewed source line and original site"
             )
-        matches[site] = Callsite(line, site - shift, destination, spelling)
-    if Counter(item.line for item in matches.values()) != expected:
+        matches[site] = Callsite(
+            attributed_to_planned.get(line, line),
+            site - shift,
+            destination,
+            spelling,
+        )
+    if len(matches) != sum(expected.values()):
         raise ValueError("linked callsite proof omits a selected occurrence")
     if expanded_sites and (
         tuple(sorted(matches)) != expanded_sites

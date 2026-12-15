@@ -1143,6 +1143,7 @@ def _worker(request_path: Path) -> None:
                         destination=claim["destination"],
                         source_lines=tuple(claim["lines"]),
                         shifted_call=claim.get("shifted_call", False),
+                        exact_match=payload["exact_match"],
                         reviewed_rodata_size=next(
                             (
                                 item.size
@@ -1918,7 +1919,7 @@ def scan_rename_transaction(
                                 or (
                                     target in external
                                     and kind == "jal"
-                                    and boundary.kind == "asm"
+                                    and boundary.kind in {"asm", "c"}
                                 )
                                 or (
                                     target in functions
@@ -1942,7 +1943,8 @@ def scan_rename_transaction(
                                 boundary.function_address == boundary.virtual_start
                                 or peer is not None
                                 or coordinated
-                                or numeric_asm
+                                or (numeric_asm or target in external)
+                                and kind == "jal"
                                 and bindings.get(boundary.name)
                                 == boundary.virtual_start
                                 or (
@@ -3205,25 +3207,31 @@ def verify_prospective_view(
                     raise ValueError("prospective native check omitted callsite proof")
                 for selector, claims in callsites.items():
                     proven = phase["callsites"][selector]
+                    differences = []
                     if len(proven) != sum(
                         len(claim["sites"]) for claim in claims
-                    ) or any(
-                        sorted(
-                            row["line"]
-                            for row in proven
-                            if row["symbol"] == claim[spelling]
-                            and row["destination"] == claim["destination"]
-                        )
-                        != claim["lines"]
-                        or sorted(
-                            row["address"]
-                            for row in proven
-                            if row["symbol"] == claim[spelling]
-                            and row["destination"] == claim["destination"]
-                        )
-                        != claim["sites"]
-                        for claim in claims
                     ):
+                        differences.append(
+                            f"count {len(proven)} != {sum(len(c['sites']) for c in claims)}"
+                        )
+                    for claim in claims:
+                        rows = [
+                            row
+                            for row in proven
+                            if row["symbol"] == claim[spelling]
+                            and row["destination"] == claim["destination"]
+                        ]
+                        proven_lines = sorted(row["line"] for row in rows)
+                        proven_sites = sorted(row["address"] for row in rows)
+                        if proven_lines != claim["lines"]:
+                            differences.append(
+                                f"lines {proven_lines} != {claim['lines']}"
+                            )
+                        if proven_sites != claim["sites"]:
+                            differences.append(
+                                f"sites {[hex(s) for s in proven_sites]} != {[hex(s) for s in claim['sites']]}"
+                            )
+                    if differences:
                         raise ValueError(
                             "prospective callsite proof differs from the reviewed original site"
                         )

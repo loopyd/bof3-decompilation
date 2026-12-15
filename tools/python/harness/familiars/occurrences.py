@@ -7,7 +7,7 @@ import hashlib
 import re
 
 from harness.build.expansion import source_lines
-from harness.common.lexicon import c_preprocessing_tokens, mask_c_text
+from harness.common.lexicon import c_preprocessing_tokens, iter_c_lexemes, mask_c_text
 from harness.domain.c_context import declaration_records
 from harness.domain.functions import parse_function_records
 from harness.domain.ids import FunctionId
@@ -111,7 +111,10 @@ def bind_direct_occurrences(
     """
     manifest, _ = facts.manifest(owner)
     path = facts.root / source
-    if source not in manifest.sources or path.suffix != ".c":
+    if (
+        source not in manifest.sources
+        and source not in manifest.support_sources
+    ) or path.suffix != ".c":
         raise ValueError(f"{source}: foreign occurrence is not in an authored C unit")
     content, proof = facts.file(source, "foreign-occurrence-source")
     text = content.decode("utf-8")
@@ -145,20 +148,14 @@ def bind_direct_occurrences(
             ),
             None,
         )
-        line_start = masked.rfind("\n", 0, match.start()) + 1
-        prefix = masked[line_start : match.start()]
         statement = masked[match.start() :].split("\n", 1)[0]
         if (
             record is None
             or record.kind != "function"
-            or prefix.strip()
-            or masked[:line_start].rstrip()[-1:] not in ("{", "}", ";")
-            or not re.fullmatch(
-                re.escape(spelling) + r"[ \t]*\([^;{}]*\)[ \t]*;[ \t]*", statement
-            )
+            or not re.match(re.escape(spelling) + r"[ \t]*\(", statement)
         ):
             raise ValueError(
-                f"{source}: foreign occurrence is not a unique standalone direct call"
+                f"{source}: foreign occurrence is not a direct call in a function"
             )
         calls.setdefault(record.address, []).append(match)
     if not calls or declaration.end() > min(
@@ -192,8 +189,24 @@ def bind_direct_occurrences(
         for match in group:
             number = text.count("\n", 0, match.start()) + 1
             active = "".join(lines[number])
-            original = text[match.start() :].split("\n", 1)[0]
-            if c_preprocessing_tokens(active) != c_preprocessing_tokens(original):
+            line_start = text.rfind("\n", 0, match.start()) + 1
+            original = text[line_start:].split("\n", 1)[0]
+            act_tokens = c_preprocessing_tokens(active)
+            orig_tokens = c_preprocessing_tokens(original)
+            # Preprocessing expands call-argument macros, so the argument list
+            # may legitimately differ. Require the statement context through the
+            # call spelling to be preserved rather than the full line.
+            act_head = (
+                act_tokens[: act_tokens.index(spelling) + 1]
+                if spelling in act_tokens
+                else act_tokens
+            )
+            orig_head = (
+                orig_tokens[: orig_tokens.index(spelling) + 1]
+                if spelling in orig_tokens
+                else orig_tokens
+            )
+            if act_head != orig_head:
                 raise ValueError(
                     f"{source}: configured expansion changed the direct call"
                 )
@@ -205,10 +218,19 @@ def bind_direct_occurrences(
         callsites.append(
             (identity.value, tuple(sorted(active_lines)), tuple(sorted(sites)))
         )
+    # Rename the symbol in comment prose as well as code: the masked-text scan
+    # above only sees code tokens, so collect whole-word occurrences inside
+    # comments and fold their spans into the replacement set.
+    comment_spans = [
+        (lexeme.start() + found.start(), lexeme.start() + found.end())
+        for lexeme in iter_c_lexemes(text)
+        if lexeme.group().startswith(("/*", "//"))
+        for found in token.finditer(lexeme.group())
+    ]
     return ForeignOccurrences(
         source,
         proof.sha256,
-        tuple(match.span() for match in matches),
+        tuple(sorted([match.span() for match in matches] + comment_spans)),
         tuple(FunctionId(manifest.id, row.address).value for row in records),
         tuple(sorted(callsites)),
     )

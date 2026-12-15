@@ -443,7 +443,12 @@ def prepare_foreign_edit(
                 )
                 spelling = census.get("caller_spellings", {}).get(owner, old)
                 manifest, _ = facts.manifest(owner)
-                imports = set(paths).intersection(manifest.support_sources)
+                imports = {
+                    name
+                    for name in paths
+                    if name in manifest.support_sources
+                    and name.endswith("_symbols.c")
+                }
                 paths = authored[owner] = sorted(set(paths) - imports)
                 if imports and (verify or not paths):
                     raise ValueError("weak imports need a combined native caller proof")
@@ -487,6 +492,7 @@ def prepare_foreign_edit(
                                     "destination": address,
                                     "lines": list(lines),
                                     "sites": list(sites),
+                                    "shifted_call": len(sites) == 1,
                                 }
                             ]
                             for selector, lines, sites in plan.callsites
