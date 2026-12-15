@@ -137,7 +137,7 @@ extern u8           D_80143BB0;
  * compares it against the shared counter at 0x8014502C and republishes the
  * counter there after advancing the 0x801455C2 byte.
  */
-extern u32          D_801455B4;
+extern u32          tickCounterSnapshot;
 /* @source 0x801455B8 @kind unknown: shared counter snapshot word of the
  * village-expansion tier path; advanceVillageExpansionTier compares the
  * counter at 0x8014502C against it and advances it by the tier total

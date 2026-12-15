@@ -36,7 +36,7 @@ void advanceWeightedCounterTick(u8 active_count) {
   s32 value;
   s32 clamped;
 
-  tick = (D_8014502C - D_801455B4) / 5;
+  tick = (D_8014502C - tickCounterSnapshot) / 5;
   if ((u16)tick == 0) {
     return;
   }
@@ -66,5 +66,5 @@ void advanceWeightedCounterTick(u8 active_count) {
     clamped = 0;
   }
   D_801455C2 = clamped;
-  D_801455B4 = D_8014502C;
+  tickCounterSnapshot = D_8014502C;
 }
