@@ -2,7 +2,7 @@
 
 /* @source 0x800A0D64
  * @behavior Selection-action handler, entry 104 of the battle selection-action
- *   table D_800B471C. Stores into the signed halfword at byte +0x04 of the
+ *   table selectionActionHandlerTable. Stores into the signed halfword at byte +0x04 of the
  *   selection record pointer D_8014639C.record the value mathScaledDamageRoll scales
  *   from the 0x14-row table byte D_801CA71B[D_801463C0 * 0x14] for the active
  *   battler byte D_80146374 and the selected battler byte D_80146394 with

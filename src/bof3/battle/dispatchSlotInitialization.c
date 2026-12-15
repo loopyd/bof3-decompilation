@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchSlotInitialization(void) {
-  D_800B44A0[D_801462E4]();
+  slotInitHandlerTable[D_801462E4]();
 }

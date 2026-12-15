@@ -22,9 +22,9 @@ u8 lookupAlternateParticipantCountdown(void) {
   if (index < 3u) {
     offset = index * 0x140u;
     if ((D_80145FB8[index].flags_00 & 2u) != 0u) {
-      return D_800B6C74[D_801463C9];
+      return alternateLookupModeTable[D_801463C9];
     }
-    return D_800B6C68[D_80145F09[offset]];
+    return alternateLookupPartyTable[D_80145F09[offset]];
   }
   index -= 3u;
   offset = D_801EB710[index * 0x118u];

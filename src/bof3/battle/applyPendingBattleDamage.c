@@ -54,11 +54,11 @@ void applyPendingBattleDamage(void) {
   }
 
   if (D_80146375 == 4u) {
-    D_800B471C[D_800B44F8[*(u16*)&D_801463C0]]();
+    selectionActionHandlerTable[D_800B44F8[*(u16*)&D_801463C0]]();
   } else {
     u16 action;
     action = *(u16*)(D_80146380 + 2);
-    D_800B471C[D_800B470C[action >> 8][action & 0xFF]]();
+    selectionActionHandlerTable[D_800B470C[action >> 8][action & 0xFF]]();
   }
 
   mode = *(u8*)&D_80146394;

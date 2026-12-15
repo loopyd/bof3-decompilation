@@ -14,7 +14,7 @@ void selectOffsetPairMode(void) {
   u8 table_index;
 
   work = (BattleWork *)g_battle_work;
-  table_index = D_800B6D00[D_801463C9];
-  work->unk_0C = D_800B6C90[table_index].values[work->unk_08 & 3][0];
-  work->unk_10 = D_800B6C90[table_index].values[work->unk_08 & 3][1];
+  table_index = offsetPairModeTable[D_801463C9];
+  work->unk_0C = localOffsetPairTable[table_index].values[work->unk_08 & 3][0];
+  work->unk_10 = localOffsetPairTable[table_index].values[work->unk_08 & 3][1];
 }

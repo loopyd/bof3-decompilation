@@ -27,7 +27,7 @@ u32 appendUniqueGroupSlots(u8 group, u8 slot)
   u8* slots;
 
   i = 0;
-  row = &D_800B4EB0[(u32)group * 3u];
+  row = &groupSlotTable[(u32)group * 3u];
   slots = &battleWorkRecordBase[(u32)D_80146374 * 0x140u];
 
   for (; i < 3u; i++) {

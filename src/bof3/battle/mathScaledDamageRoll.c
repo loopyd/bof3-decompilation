@@ -51,7 +51,7 @@ s16 mathScaledDamageRoll(u8 selection_index, u8 battler_index, u16 base_value,
     damage = damage * modifier / 0x64;
   }
 
-  damage = damage * D_800B492C[rand() & 7] / 10000;
+  damage = damage * damageBandTable[rand() & 7] / 10000;
 
   if (D_80146394 < 3u && PSX_REF(u8, 0x80144F58u) == 2u && damage > 0) {
     damage -= damage >> 2;

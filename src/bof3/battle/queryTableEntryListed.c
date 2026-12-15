@@ -14,7 +14,7 @@ u8 queryTableEntryListed(u8 index, u8 value)
   u8 entry;
   u8 i;
 
-  entry = D_800B4D58[index][value];
+  entry = listedEntryTable[index][value];
   if (entry == 0xFF) {
     return 1;
   }

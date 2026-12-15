@@ -2,7 +2,7 @@
 
 /* @source 0x800A243C
  * @behavior Selection-action handler, entry 124 of the battle selection-action
- *   table D_800B471C. Stores into the signed halfword at byte +0x04 of the
+ *   table selectionActionHandlerTable. Stores into the signed halfword at byte +0x04 of the
  *   selection record pointer D_8014639C.record the func_800A4294 estimate for
  *   request kind 2 minus the selected battler's work-record halfword: for an
  *   active battler byte D_80146394 below 3 that is the 0x140-stride party work

@@ -5,7 +5,7 @@ extern u8 D_801EB6CE[]; /* @source 0x801EB6CE @kind unknown */
 
 /* @source 0x800A0000
  * @behavior Selection-action handler stored at 0x800B4878 in the battle
- *   selection-action table D_800B471C. Runs the selection-input refresh pass
+ *   selection-action table selectionActionHandlerTable. Runs the selection-input refresh pass
  *   stateRefreshFlagStatus, then addresses the 0x118-byte enemy work record band by the
  *   active battler byte D_80146394 rebased by -3 and applies one raise-once step
  *   to two of its byte pairs. When the byte at D_801EB6CA (record + 0x06) is

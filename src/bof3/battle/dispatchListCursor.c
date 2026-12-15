@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchListCursor(void) {
-  D_800B43D4[D_801462E3]();
+  listCursorHandlerTable[D_801462E3]();
 }

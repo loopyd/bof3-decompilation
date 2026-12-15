@@ -29,7 +29,7 @@ void resetPanelBandFlags(void) {
   D_801485C2 = 0;
   D_801485C3 = 0xff;
   value = work[5];
-  D_801485D8 = (u32)D_800B6F50;
+  D_801485D8 = (u32)panelBandState;
   D_801485BC = -0xaa;
   D_801485BE = 0x3f;
   D_801485C5 = one;

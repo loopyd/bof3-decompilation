@@ -34,7 +34,7 @@ void resetPanelBandPosition(void) {
   D_801485B9 = 8;
   D_801485C2 = 0;
   D_801485C3 = 0xFF;
-  D_801485D8 = (u32)D_800B6F50;
+  D_801485D8 = (u32)panelBandState;
   D_801485BC = -0xAA;
   D_801485C5 = 1;
   D_801485BE = 0x3F;

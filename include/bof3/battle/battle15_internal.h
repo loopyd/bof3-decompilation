@@ -157,7 +157,7 @@ extern u8 classSlotLowTable[]; /* @source 0x800B4E94 @kind table */
 extern u8 classSlotHighTable[]; /* @source 0x800B4E99 @kind table */
 extern u8 classSlotMidTable[]; /* @source 0x800B4E9E @kind table */
 extern u8 entryCostTable[]; /* @source 0x800B4C7C @kind table */
-extern u8 D_800B4D58[][3]; /* @source 0x800B4D58 @kind table */
+extern u8 listedEntryTable[][3]; /* @source 0x800B4D58 @kind table */
 extern BattleSelectionHandler D_800B6BF4[]; /* @source 0x800B6BF4 @kind unknown */
 extern BattleRecord D_801EB630[]; /* @source 0x801EB630 @kind unknown */
 extern u8 D_801463B8; /* @source 0x801463B8 @kind unknown */
@@ -200,7 +200,7 @@ extern volatile u8   D_801462E3; /* @source 0x801462E3 @kind unknown */
 extern BattleSelectionHandler slotSubstateTable[]; /* @source 0x800B43C0 @kind unknown */
 extern BattleSelectionHandler secondarySubstateTable[]; /* @source 0x800B4450 @kind unknown */
 extern BattleSelectionHandler battleModeHandlerTable[]; /* @source 0x800B5108 @kind unknown */
-extern BattleSelectionHandler D_800B43D4[]; /* @source 0x800B43D4 @kind unknown */
+extern BattleSelectionHandler listCursorHandlerTable[]; /* @source 0x800B43D4 @kind unknown */
 extern BattleSelectionHandler battleSelectionHandlerTable4[]; /* @source 0x800B4CAC @kind table */
 extern BattleSelectionHandler battleSelectionHandlerTable42[]; /* @source 0x800B4CC8 @kind table */
 extern BattleSelectionHandler battleSelectionHandlerTable43[]; /* @source 0x800B4CD0 @kind table */
@@ -212,7 +212,7 @@ extern BattleSelectionHandler confirmSubstateTable[]; /* @source 0x800B43EC @kin
 extern BattleSelectionHandler resultSubstateTable[]; /* @source 0x800B43F4 @kind unknown */
 extern BattleSelectionHandler finalizeSubstateTable[]; /* @source 0x800B4408 @kind unknown */
 extern BattleSelectionHandler D_800B4418[]; /* @source 0x800B4418 @kind unknown */
-extern BattleSelectionHandler D_800B44A0[]; /* @source 0x800B44A0 @kind unknown */
+extern BattleSelectionHandler slotInitHandlerTable[]; /* @source 0x800B44A0 @kind unknown */
 extern BattleSelectionHandler D_800B4428[]; /* @source 0x800B4428 @kind unknown */
 extern BattleSelectionHandler D_800B4458[]; /* @source 0x800B4458 @kind unknown */
 extern BattleSelectionHandler D_800B446C[]; /* @source 0x800B446C @kind unknown */
@@ -225,12 +225,12 @@ extern BattleSelectionHandler battlePanelOuterState[]; /* @source 0x800B6E08 @ki
 extern BattleSelectionHandler battlePanelStateHandler[]; /* @source 0x800B6E20 @kind table */
 extern BattleSelectionHandler battlePanelStateHandler2[]; /* @source 0x800B6E34 @kind table */
 extern BattleSelectionHandler battlePanelStateHandler3[]; /* @source 0x800B6E50 @kind table */
-extern BattleLocalOffsetPair D_800B6C90[]; /* @source 0x800B6C90 @kind unknown */
-extern u8 D_800B6D00[]; /* @source 0x800B6D00 @kind unknown */
+extern BattleLocalOffsetPair localOffsetPairTable[]; /* @source 0x800B6C90 @kind unknown */
+extern u8 offsetPairModeTable[]; /* @source 0x800B6D00 @kind unknown */
 /* Eight-byte rodata blocks holding the "1" and "0" cursor-label strings at
  * +0x02; drawBattlePanelSlots passes their base addresses to func_801AF390. */
-extern u8 D_800B6D20[]; /* @source 0x800B6D20 @kind string */
-extern u8 D_800B6D28[]; /* @source 0x800B6D28 @kind string */
+extern u8 cursorLabelString1[]; /* @source 0x800B6D20 @kind string */
+extern u8 cursorLabelString0[]; /* @source 0x800B6D28 @kind string */
 /* "Data"/"Pick"/"Best" string run; drawBattlePanelSlots passes &panelSlotLabels[slot*3]
  * (three u16 rows, six bytes per panel slot) as the label record of each slot. */
 extern u16 panelSlotLabels[]; /* @source 0x800B6D30 @kind string */
@@ -727,8 +727,8 @@ extern u8 D_801485C4; /* @source 0x801485C4 @kind unknown */
 extern u8 D_801485C5; /* @source 0x801485C5 @kind unknown */
 extern u32 D_801485D8; /* @source 0x801485D8 @kind unknown */
 extern u8 D_80148656; /* @source 0x80148656 @kind unknown */
-extern u8 D_800B6F50[]; /* @source 0x800B6F50 @kind unknown */
-extern u8 D_800B4EB0[]; /* @source 0x800B4EB0 @kind table */
+extern u8 panelBandState[]; /* @source 0x800B6F50 @kind unknown */
+extern u8 groupSlotTable[]; /* @source 0x800B4EB0 @kind table */
 extern volatile u8 D_801485DC; /* @source 0x801485DC @kind unknown */
 
 /* @source 0x800B6D1C @kind unknown */
@@ -800,7 +800,7 @@ extern BattleEnemyGuardRecord D_801EB730[]; /* @source 0x801EB730 @kind unknown 
 
 /* Random damage-band table indexed by the three-bit roll in mathScaledDamageRoll;
  * eight signed halfwords directly above battleElementResistanceModifier. */
-extern u16 D_800B492C[]; /* @source 0x800B492C @kind table */
+extern u16 damageBandTable[]; /* @source 0x800B492C @kind table */
 
 /* Action records touched by stateClearStatusBits: the three words copied from the
  * 0x78-byte defence row land at +0x00..+0x08 and the status word this function
@@ -836,10 +836,10 @@ extern BattlePartyActionRecord D_80145EC4[]; /* @source 0x80145EC4 @kind unknown
 extern BattleEnemyActionRecord D_801EB664[]; /* @source 0x801EB664 @kind unknown */
 extern BattleDefenceRow D_801EC364[]; /* @source 0x801EC364 @kind unknown */
 extern u8 D_80145F09[]; /* @source 0x80145F09 @kind unknown */
-extern u8 D_800B6C40[]; /* @source 0x800B6C40 @kind unknown */
-extern u8 D_800B6C4C[]; /* @source 0x800B6C4C @kind unknown */
-extern u8 D_800B6C68[]; /* @source 0x800B6C68 @kind unknown */
-extern u8 D_800B6C74[]; /* @source 0x800B6C74 @kind unknown */
+extern u8 participantLookupPartyTable[]; /* @source 0x800B6C40 @kind unknown */
+extern u8 participantLookupModeTable[]; /* @source 0x800B6C4C @kind unknown */
+extern u8 alternateLookupPartyTable[]; /* @source 0x800B6C68 @kind unknown */
+extern u8 alternateLookupModeTable[]; /* @source 0x800B6C74 @kind unknown */
 extern u8 D_800E40CE[]; /* @source 0x800E40CE @kind unknown */
 extern u8 D_801EB710[]; /* @source 0x801EB710 @kind unknown */
 
@@ -858,7 +858,7 @@ extern u8  D_801EB745[]; /* @source 0x801EB745 @kind unknown */
 extern u8* D_80146380; /* @source 0x80146380 @kind unknown */
 extern u8  D_800B44F8[]; /* @source 0x800B44F8 @kind unknown */
 extern u8* D_800B470C[]; /* @source 0x800B470C @kind unknown */
-extern BattleSelectionHandler D_800B471C[]; /* @source 0x800B471C @kind unknown */
+extern BattleSelectionHandler selectionActionHandlerTable[]; /* @source 0x800B471C @kind unknown */
 
 #endif
 
