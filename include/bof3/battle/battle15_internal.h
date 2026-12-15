@@ -393,8 +393,8 @@ extern s16 elementModifierTable[]; /* @source 0x800B496C @kind unknown */
 extern s16 negatedScaleTable[]; /* @source 0x800B497C @kind unknown */
 extern u8            dragonFormCode; /* @source 0x801463C9 @kind unknown */
 extern volatile u8   battleTargetCode; /* @source 0x80146384 @kind unknown */
-extern volatile u8   D_801463CA; /* @source 0x801463CA @kind unknown */
-extern volatile u8   D_801463CB; /* @source 0x801463CB @kind unknown */
+extern volatile u8   battlerWorkIndexCopy; /* @source 0x801463CA @kind unknown */
+extern volatile u8   battleTargetCodeCopy; /* @source 0x801463CB @kind unknown */
 extern volatile BattleSelectionFlags D_801CA718[]; /* @source 0x801CA718 @kind unknown */
 extern volatile BattleSelectionKind D_801CA71C[]; /* @source 0x801CA71C @kind unknown */
 extern u8 D_801C90EB[]; /* @source 0x801C90EB @kind unknown */

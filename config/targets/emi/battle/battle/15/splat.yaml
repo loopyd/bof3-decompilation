@@ -649,7 +649,7 @@ segments:
     - c
     - stateFlagCopy4000
     - '@source: src/bof3/battle/stateFlagCopy4000.c'
-    - '@behavior: Raises bit 0x4000 of the battle global halfword localReadyFlags, copies the battle bytes actingBattlerWorkIndex and battleTargetCode into D_801463CA and D_801463CB, then runs the selection-input refresh pass stateRefreshFlagStatus.'
+    - '@behavior: Raises bit 0x4000 of the battle global halfword localReadyFlags, copies the battle bytes actingBattlerWorkIndex and battleTargetCode into battlerWorkIndexCopy and battleTargetCodeCopy, then runs the selection-input refresh pass stateRefreshFlagStatus.'
   - - 37688
     - asm
     - func_8009FB38
