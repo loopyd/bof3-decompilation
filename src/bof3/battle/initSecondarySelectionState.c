@@ -32,9 +32,9 @@ void initSecondarySelectionState(void) {
   sel->first = 1;
   D_80148573 = 2;
   D_80148578 = 2;
-  group = D_801454FD;
-  scroll = D_801454FE;
-  cursor = D_801454FF;
+  group = savedGroup;
+  scroll = savedScroll;
+  cursor = savedCursor;
   D_80148572 = 1;
   D_8014857D = 0xFF;
   D_80148574 = -0xAA;

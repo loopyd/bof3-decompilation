@@ -465,9 +465,9 @@ extern u8 D_80145518[][4]; /* @source 0x80145518 @kind unknown */
  * message slot (initSelectionGridBand). Same table as the index-3 symbols below. */
 extern u8 D_801454F4[]; /* @source 0x801454F4 @kind table */
 extern u8 D_80144952; /* @source 0x80144952 @kind unknown */
-extern u8 D_801454FD; /* @source 0x801454FD @kind unknown */
-extern u8 D_801454FE; /* @source 0x801454FE @kind unknown */
-extern u8 D_801454FF; /* @source 0x801454FF @kind unknown */
+extern u8 savedGroup; /* @source 0x801454FD @kind unknown */
+extern u8 savedScroll; /* @source 0x801454FE @kind unknown */
+extern u8 savedCursor; /* @source 0x801454FF @kind unknown */
 extern u8 D_80148624; /* @source 0x80148624 @kind unknown */
 extern volatile u8   D_80148626; /* @source 0x80148626 @kind unknown */
 extern volatile u8   D_80148627; /* @source 0x80148627 @kind unknown */
