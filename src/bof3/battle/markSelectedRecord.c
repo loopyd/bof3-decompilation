@@ -19,7 +19,7 @@ void markSelectedRecord(void)
   volatile u8 *selected;
 
   stateRefreshFlagStatus();
-  selected = &D_80146374;
+  selected = &actingBattlerWorkIndex;
   index = *selected;
   if (index < 3) {
     D_80145FB8[index].flags_00 |= 0x4000;

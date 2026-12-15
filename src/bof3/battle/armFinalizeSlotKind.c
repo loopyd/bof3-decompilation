@@ -22,5 +22,5 @@ void armFinalizeSlotKind(void)
     }
     D_801462E4 = 1;
     D_80145AC8 = 0;
-    D_801462EF = 1;
+    battleSelectionGate = 1;
 }

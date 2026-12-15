@@ -8,7 +8,7 @@
  *   0x80145F18, otherwise the 0x118-stride enemy-work record based at
  *   0x801EB6C4), then dispatches the current battle mode's action handler.
  *   Marks the target status byte with 0x31, consumes the mode-scaled counter
- *   of D_80146374, clears the pair when either record flag word holds
+ *   of actingBattlerWorkIndex, clears the pair when either record flag word holds
  *   0x10000, then clamps and consumes the record halfwords +0x04 and +0x06.
  * @status exact
  * @match 100.00
@@ -33,13 +33,13 @@ void applyPendingBattleDamage(void) {
 
   if ((D_80146375 != 4u) || (*(u16*)&D_801463C0 != 0xa3u)) {
     u32 pending_index;
-    pending_index = *(u8*)&D_80146374;
+    pending_index = *(u8*)&actingBattlerWorkIndex;
     if (pending_index < 3u) {
       if ((D_80145FB8[pending_index].flags_00 & 0x80u) != 0u) {
         counter = &D_801EC312;
         *counter = (u16)(*counter * (D_80145FC9[pending_index * 0x140] + 1));
         ((u8*)D_80145FB0)[pending_index * 0x140 + 0x19] = 0u;
-        D_80145FB8[D_80146374].flags_00 &= 0xffffff7fu;
+        D_80145FB8[actingBattlerWorkIndex].flags_00 &= 0xffffff7fu;
       }
     } else {
       u32 eoff;
@@ -48,7 +48,7 @@ void applyPendingBattleDamage(void) {
         counter = &D_801EC312;
         *counter = (u16)(*counter * (D_801EB745[eoff] + 1));
         ((u8*)D_801EB72C)[eoff + 0x19] = 0u;
-        D_801EB734[D_80146374 - 3].word_00 &= 0xffffff7fu;
+        D_801EB734[actingBattlerWorkIndex - 3].word_00 &= 0xffffff7fu;
       }
     }
   }

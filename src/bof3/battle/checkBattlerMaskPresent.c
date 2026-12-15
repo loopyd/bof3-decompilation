@@ -41,7 +41,7 @@ u8 checkBattlerMaskPresent(u16 required_mask) {
   /* Non-volatile view of the same byte: the original loads it once and uses the
    * zero-extended value directly in the 0x140-stride index, which the declared
    * volatile read cannot reproduce (it forces `lbu` + `andi`). */
-  index = *(u8*)&D_80146374;
+  index = *(u8*)&actingBattlerWorkIndex;
   if (index >= 3) {
     return 0;
   }

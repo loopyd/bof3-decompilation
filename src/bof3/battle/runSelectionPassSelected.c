@@ -3,7 +3,7 @@
 /**
  * @source 0x800A1414
  * @behavior Runs selection pass stateRefreshFlagStatus, then sets flag 0x8000 in
- *   the record selected by D_80146374: local record for indices below three,
+ *   the record selected by actingBattlerWorkIndex: local record for indices below three,
  *   reserve record at index minus three otherwise.
  * @status exact
  * @match 100.00
@@ -14,7 +14,7 @@ void runSelectionPassSelected(void)
   u32 index;
 
   stateRefreshFlagStatus();
-  index = *(u8 *)&D_80146374;
+  index = *(u8 *)&actingBattlerWorkIndex;
   if (index < 3) {
     D_80145FB0[index].flags |= 0x8000;
   } else {

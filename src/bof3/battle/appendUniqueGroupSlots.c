@@ -3,7 +3,7 @@
 /* @source 0x800A7B40
  * @behavior Appends the non-zero bytes of the three-byte group list at
  * 0x800B4EB0 selected by group into the 0x70-offset slot array of the current
- * battler record (0x80145F04 + D_80146374 * 0x140), skipping group bytes that
+ * battler record (0x80145F04 + actingBattlerWorkIndex * 0x140), skipping group bytes that
  * are already present in the first slot slots; returns the resulting slot
  * count, or 9 when all nine slots are occupied.
  * @status partial
@@ -28,7 +28,7 @@ u32 appendUniqueGroupSlots(u8 group, u8 slot)
 
   i = 0;
   row = &groupSlotTable[(u32)group * 3u];
-  slots = &battleWorkRecordBase[(u32)D_80146374 * 0x140u];
+  slots = &battleWorkRecordBase[(u32)actingBattlerWorkIndex * 0x140u];
 
   for (; i < 3u; i++) {
     if (row[i] == 0u) {

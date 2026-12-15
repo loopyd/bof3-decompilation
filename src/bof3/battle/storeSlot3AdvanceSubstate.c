@@ -11,7 +11,7 @@ void storeSlot3AdvanceSubstate(void) {
 
   *D_801EB4D8 = queryAvailableBattlerSlot(3);
   value = D_801462E4;
-  D_801462EF = 1;
+  battleSelectionGate = 1;
   D_80145AC8 = 0;
   D_801462E4 = value + 1;
 }

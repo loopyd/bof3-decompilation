@@ -6,8 +6,8 @@ extern void claimOwnerLocalCount(
 
 /* @source 0x800ABF5C
  * @behavior Clears the initialised record counter D_801462F2, resolves the
- *   party owner row for the battle mode byte D_801462EA by taking the byte of
- *   the 4-byte row D_801CD78E[D_801462EA] as a row index into the 9-byte rows
+ *   party owner row for the battle mode byte battleModeIndex by taking the byte of
+ *   the 4-byte row D_801CD78E[battleModeIndex] as a row index into the 9-byte rows
  *   rooted at the fixed work-area base 0x800E4000, and walks that row's eight
  *   leading bytes: for every byte that is not the empty marker 0xFF it claims
  *   the owner work record of that slot through
@@ -49,7 +49,7 @@ void claimOwnerSlotsRow(void) {
   u8 count;
 
   D_801462F2 = 0;
-  row = PSX_PTR(u8, 0x800E4000u) + D_801CD78E[D_801462EA][0] * 9;
+  row = PSX_PTR(u8, 0x800E4000u) + D_801CD78E[battleModeIndex][0] * 9;
 
   i = 0;
   count = 0;

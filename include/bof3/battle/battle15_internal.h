@@ -235,8 +235,8 @@ extern u8 cursorLabelString0[]; /* @source 0x800B6D28 @kind string */
  * (three u16 rows, six bytes per panel slot) as the label record of each slot. */
 extern u16 panelSlotLabels[]; /* @source 0x800B6D30 @kind string */
 extern u8 D_801462E4; /* @source 0x801462E4 @kind unknown */
-extern u8 D_801462EA; /* @source 0x801462EA @kind unknown */
-extern volatile u8   D_801462EF; /* @source 0x801462EF @kind unknown */
+extern u8 battleModeIndex; /* @source 0x801462EA @kind unknown */
+extern volatile u8   battleSelectionGate; /* @source 0x801462EF @kind unknown */
 /* Shared active-record count (config/targets/shared/symbols.txt); adjustBattleWorkValues
  * re-reads it in both loop conditions. */
 extern volatile u8   localBattlerCount; /* @source 0x801462F0 @kind unknown */
@@ -292,7 +292,7 @@ extern u8  D_801EC357[]; /* @source 0x801EC357 @kind unknown */
 extern u8  D_801EC390[]; /* @source 0x801EC390 @kind unknown */
 extern u8  D_801EC3A4[]; /* @source 0x801EC3A4 @kind unknown */
 extern volatile u8             D_80146329; /* @source 0x80146329 @kind unknown */
-extern volatile u8             D_80146374; /* @source 0x80146374 @kind unknown */
+extern volatile u8             actingBattlerWorkIndex; /* @source 0x80146374 @kind unknown */
 extern u8                      D_80146375; /* @source 0x80146375 @kind unknown */
 extern volatile s8   D_80145558; /* @source 0x80145558 @kind unknown */
 extern volatile s16  D_801EC2EE; /* @source 0x801EC2EE @kind unknown */
@@ -391,7 +391,7 @@ extern s16 sentinelModifierTable[]; /* @source 0x800B494C @kind unknown */
 extern s16 noneModifierTable[]; /* @source 0x800B495C @kind unknown */
 extern s16 elementModifierTable[]; /* @source 0x800B496C @kind unknown */
 extern s16 negatedScaleTable[]; /* @source 0x800B497C @kind unknown */
-extern u8            D_801463C9; /* @source 0x801463C9 @kind unknown */
+extern u8            dragonFormCode; /* @source 0x801463C9 @kind unknown */
 extern volatile u8   battleTargetCode; /* @source 0x80146384 @kind unknown */
 extern volatile u8   D_801463CA; /* @source 0x801463CA @kind unknown */
 extern volatile u8   D_801463CB; /* @source 0x801463CB @kind unknown */

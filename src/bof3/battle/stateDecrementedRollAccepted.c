@@ -2,7 +2,7 @@
 
 /* @source 0x800A0B2C
  * @behavior Runs the battle selection roll querySelectionChance for the current
- *   battler byte D_80146374 and selection byte D_80146394. When the roll
+ *   battler byte actingBattlerWorkIndex and selection byte D_80146394. When the roll
  *   accepts, stores one less than the selected battler's leading work-record
  *   halfword - read from the 0x140-stride party work record above 0x80145F18
  *   for selection bytes below 3, otherwise from the 0x118-stride enemy work
@@ -19,7 +19,7 @@ void stateDecrementedRollAccepted(void)
     u32 enemy_index;
     u16 value;
 
-    if ((u8)querySelectionChance(D_80146374, D_80146394) != 0) {
+    if ((u8)querySelectionChance(actingBattlerWorkIndex, D_80146394) != 0) {
         return;
     }
     /* Non-volatile view: the roll gate above already read the cell, and

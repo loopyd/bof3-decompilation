@@ -3,7 +3,7 @@
 /* @source 0x800A7694
  * @behavior Writes the nine class-slot bytes 0x801EBEFA..0x801EBF02 and their
  *   copies at record + 0x2B..0x33 and record + 0x4B..0x53, where record is the
- *   active battler record 0x80145F04 + D_80146374 * 0x140. Each of the five
+ *   active battler record 0x80145F04 + actingBattlerWorkIndex * 0x140. Each of the five
  *   signed index arguments is offset by two and clamped to 0..4, then indexes a
  *   local five-entry byte table: slots 0 through 2 read 0x800B4E94 with the
  *   first three arguments, slot 5 reads 0x800B4E9E with the fifth argument and
@@ -16,7 +16,7 @@
 void writeClassSlotValues(s8 a0, s8 a1, s8 a2, s8 a3, s8 a4) {
   u8* record;
 
-  record = &battleWorkRecordBase[(u32)D_80146374 * 0x140u];
+  record = &battleWorkRecordBase[(u32)actingBattlerWorkIndex * 0x140u];
 
   {
     s8 row;

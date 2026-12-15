@@ -2,9 +2,9 @@
 
 /* @source 0x800B0058
  * @behavior Returns the battle-participant lookup byte for the current
- *   participant index in D_80146374. Indices below three read the party
+ *   participant index in actingBattlerWorkIndex. Indices below three read the party
  *   record flag word at 0x80145FB8 + index*0x140: when flag bit 0x2 is set
- *   the byte comes from 0x800B6C74 indexed by D_801463C9, otherwise from
+ *   the byte comes from 0x800B6C74 indexed by dragonFormCode, otherwise from
  *   0x800B6C68 indexed by the party byte 0x80145F09 + index*0x140. Larger
  *   indices read 0x800E40CF indexed by the 280-byte-stride enemy byte
  *   0x801EB710 + (index-3)*0x118.
@@ -18,11 +18,11 @@ u8 lookupAlternateParticipantCountdown(void) {
 
   /* Non-volatile view of the same byte: the original emits `lbu` straight into
    * the compared word register with no masking `andi`. */
-  index = *(u8 *)&D_80146374;
+  index = *(u8 *)&actingBattlerWorkIndex;
   if (index < 3u) {
     offset = index * 0x140u;
     if ((D_80145FB8[index].flags_00 & 2u) != 0u) {
-      return alternateLookupModeTable[D_801463C9];
+      return alternateLookupModeTable[dragonFormCode];
     }
     return alternateLookupPartyTable[D_80145F09[offset]];
   }

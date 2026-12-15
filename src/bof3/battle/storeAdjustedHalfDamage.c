@@ -16,7 +16,7 @@ void storeAdjustedHalfDamage(void)
     flags = &D_801462E8;
     do {
         *flags |= 0x2000;
-        new_var = D_80146374;
+        new_var = actingBattlerWorkIndex;
     } while (0);
     result = resolveBattlerDamageAmount(new_var, D_80146394, 0xFFFF);
     D_8014639C.record[2] = (result >> 1) + 1;

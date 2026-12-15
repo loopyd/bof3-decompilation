@@ -17,7 +17,7 @@ void stateStoreIndexedModifier(void)
 
   ((u8 *)D_8014639C.record)[8] = 2;
   index = D_801463C0;
-  selection_index = D_80146374;
+  selection_index = actingBattlerWorkIndex;
   battler_index = D_80146394;
   result = mathScaledDamageRoll(selection_index, battler_index,
                         D_801CA71B[index * 0x14], 1);

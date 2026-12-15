@@ -15,7 +15,7 @@ void applyKindMaskSelection(void) {
   s16 result;
 
   index = D_801463C0;
-  arg0 = D_80146374;
+  arg0 = actingBattlerWorkIndex;
   mask = D_801CA71C[index].mask & 0x1FFu;
   arg1 = D_80146394;
   result = resolveBattlerDamageAmount(arg0, arg1, mask);

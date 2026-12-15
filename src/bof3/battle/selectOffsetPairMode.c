@@ -14,7 +14,7 @@ void selectOffsetPairMode(void) {
   u8 table_index;
 
   work = (BattleWork *)g_battle_work;
-  table_index = offsetPairModeTable[D_801463C9];
+  table_index = offsetPairModeTable[dragonFormCode];
   work->unk_0C = localOffsetPairTable[table_index].values[work->unk_08 & 3][0];
   work->unk_10 = localOffsetPairTable[table_index].values[work->unk_08 & 3][1];
 }

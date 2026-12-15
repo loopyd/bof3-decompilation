@@ -20,7 +20,7 @@ void stateFlag2000StoreDoubled(void)
     D_801EC2EE = 0;
     do {
         *flags = flag_value | 0x2000;
-        arg0 = D_80146374;
+        arg0 = actingBattlerWorkIndex;
     } while (0);
     result = resolveBattlerDamageAmount(arg0, D_80146394, 0xFFFF);
     *((volatile s16*)D_8014639C.record + 2) = (s16)((s32)result * 2);

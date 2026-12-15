@@ -24,7 +24,7 @@ extern u8 func_800A7C14(u8 value); /* @source 0x800A7C14 */
  *   at 0x80145FBC with a stride of 0x140, clears
  *   bits 0x8000 and 0x10000 of the word at 0x80145FB4 and bits 0x100, 0x200,
  *   0x800, 0x1000, 0x2000, 0x4000 and 0x40000 of the word at 0x80145FB8 - both
- *   rows indexed by the acting battler byte D_80146374, which every use
+ *   rows indexed by the acting battler byte actingBattlerWorkIndex, which every use
  *   re-reads - and refreshes through func_800A9BD8. It then clears the form
  *   bytes 0x800B6F58 and 0x800B6F5C and raises bit 0x2 of the flag word. The
  *   form comes from resolveDragonFormGenes: the 0xFF result runs
@@ -61,10 +61,10 @@ void resolveDragonFormInstall(void)
 
   i = 0;
   do {
-    partyStatModifiers[((u8 *)&D_80146374)[0]][i] = 0;
+    partyStatModifiers[((u8 *)&actingBattlerWorkIndex)[0]][i] = 0;
     i++;
   } while (i < 8);
-  sel = &D_80146374;
+  sel = &actingBattlerWorkIndex;
   clearMask = 0xFFFE7FFF;
   D_80145FB4[sel[0]].unk_00 &= clearMask;
   clearMask = 0xFFFB84FF;
@@ -108,7 +108,7 @@ void resolveDragonFormInstall(void)
     D_80145500[0][i] = 0xFF;
   }
   D_80145500[0][3] = (D_800B6F5C << 5) + (D_800B6F58 & 0x1F);
-  D_801463C9 = D_800B6F58;
+  dragonFormCode = D_800B6F58;
   D_801463B9 = D_800B6F5C;
-  func_800A9BD8(D_80146374);
+  func_800A9BD8(actingBattlerWorkIndex);
 }

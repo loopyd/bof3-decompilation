@@ -14,7 +14,7 @@ void runSelectionGuardFlag(void)
   u32 index;
 
   stateRefreshFlagStatus();
-  index = *(u8 *)&D_80146374;
+  index = *(u8 *)&actingBattlerWorkIndex;
   if (index < 3) {
     D_80145FB4[index].unk_00 |= 0x10000;
   } else {

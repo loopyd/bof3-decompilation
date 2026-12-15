@@ -12,7 +12,7 @@ void setupRecordStateAdvance(void) {
   volatile u8* selection_index;
   u8           value;
 
-  selection_index = &D_80146374;
+  selection_index = &actingBattlerWorkIndex;
   D_80145E90[*selection_index].unk_01 = 6u;
   value = 4u;
   D_80145E90[*selection_index].unk_02 = value;

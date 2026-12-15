@@ -21,7 +21,7 @@ void stateQueueScriptRoot(void) {
 
   func_801DE94C(2, 0);
 
-  D_801462EF = 1;
+  battleSelectionGate = 1;
   D_80145AC8 = 0;
   game_ram = (u8*)BATTLE_GAME_RAM_BASE;
   game_ram[0x62E3] = (u8)(game_ram[0x62E3] + 1u);

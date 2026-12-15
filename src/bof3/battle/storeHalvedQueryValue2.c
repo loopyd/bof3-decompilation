@@ -11,7 +11,7 @@ void storeHalvedQueryValue2(void) {
 
   s32 half;
 
-  half = resolveBattlerDamageAmount(D_80146374, D_80146394, 0xFFFF) / 2;
+  half = resolveBattlerDamageAmount(actingBattlerWorkIndex, D_80146394, 0xFFFF) / 2;
   ((u16*)D_8014639C.record)[2] = half;
   if (half != 0) {
     querySelectionApplyInput(0x20);

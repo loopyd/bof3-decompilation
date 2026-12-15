@@ -15,7 +15,7 @@ void storeFixedDamageResult(void)
   u8 base_value;
   s16 result;
 
-  battler_index = D_80146374;
+  battler_index = actingBattlerWorkIndex;
   base_value = D_80146394;
   result = mathScaledDamageRoll(battler_index, base_value, 0x14, 0);
   D_8014639C.record[2] = result;

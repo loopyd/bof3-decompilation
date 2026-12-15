@@ -15,7 +15,7 @@ void initSelectionStateSlot5(void) {
   u8 tail;
 
   func_8015DF18(0x104u);
-  D_801462EF = 0;
+  battleSelectionGate = 0;
   BATTLE_ACTIVE_SELECTION_SLOT_PTR[1] = 5;
   D_801EBF08_PTR->unk_01 = 2;
   counter = D_80146303;

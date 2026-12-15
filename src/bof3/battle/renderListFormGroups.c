@@ -13,7 +13,7 @@ extern s8 D_800B6F6C; /* @source 0x800B6F6C @kind data */
 
 /* @source 0x800A78B8
  * @behavior Fills the ten-entry slot list at +0x70 of the active battler record
- * 0x80145F04 + D_80146374 * 0x140. The three bytes of the row selected by the
+ * 0x80145F04 + actingBattlerWorkIndex * 0x140. The three bytes of the row selected by the
  * form byte 0x800B6F58 in the three-byte table 0x800B4EA4 are copied in order,
  * stopping at the first zero byte. Each of 0x800B6F60 through 0x800B6F64 that
  * is positive appends its group (0 through 4) through appendUniqueGroupSlots, and each
@@ -36,7 +36,7 @@ void renderListFormGroups(void) {
 
   count = 0;
   i = 0;
-  record = &battleWorkRecordBase[(u32)D_80146374 * 0x140u];
+  record = &battleWorkRecordBase[(u32)actingBattlerWorkIndex * 0x140u];
 
   for (; i < 3u; i++) {
     value = D_800B4EA4[D_800B6F58][i];

@@ -28,7 +28,7 @@ void advanceDamageMultiplier(void)
   u8 advance;
 
   stateRefreshFlagStatus();
-  selected = (BattleSelectionCell *)&D_80146374;
+  selected = (BattleSelectionCell *)&actingBattlerWorkIndex;
   index = selected->index;
   if (index < 3) {
     D_80145FB8[index].flags_00 |= 0x80;
