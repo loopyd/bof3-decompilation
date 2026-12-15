@@ -54,7 +54,7 @@ void applyPendingBattleDamage(void) {
   }
 
   if (battleState == 4u) {
-    selectionActionHandlerTable[D_800B44F8[*(u16*)&battleStateCode]]();
+    selectionActionHandlerTable[handlerIndexByState[*(u16*)&battleStateCode]]();
   } else {
     u16 action;
     action = *(u16*)(D_80146380 + 2);

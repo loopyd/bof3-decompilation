@@ -856,7 +856,7 @@ extern BattleEnemyWordRecord D_801EB734[]; /* @source 0x801EB734 @kind unknown *
 extern u8  D_80145FC9[]; /* @source 0x80145FC9 @kind unknown */
 extern u8  D_801EB745[]; /* @source 0x801EB745 @kind unknown */
 extern u8* D_80146380; /* @source 0x80146380 @kind unknown */
-extern u8  D_800B44F8[]; /* @source 0x800B44F8 @kind unknown */
+extern u8  handlerIndexByState[]; /* @source 0x800B44F8 @kind unknown */
 extern u8* D_800B470C[]; /* @source 0x800B470C @kind unknown */
 extern BattleSelectionHandler selectionActionHandlerTable[]; /* @source 0x800B471C @kind unknown */
 
