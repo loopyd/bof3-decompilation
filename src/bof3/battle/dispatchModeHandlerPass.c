@@ -4,12 +4,12 @@
  * @behavior Runs the battle substate pass
  *   claimOwnerSlotsRow, then dispatches the handler
  *   selected by the battle mode byte D_801462EA through the function table
- *   rooted at D_800B5108.
+ *   rooted at battleModeHandlerTable.
  * @status exact
  * @match 100.00
  * @residual none
  */
 void dispatchModeHandlerPass(void) {
   claimOwnerSlotsRow();
-  D_800B5108[D_801462EA]();
+  battleModeHandlerTable[D_801462EA]();
 }

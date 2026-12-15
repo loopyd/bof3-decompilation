@@ -197,9 +197,9 @@ extern volatile u8   D_801462E0; /* @source 0x801462E0 @kind unknown */
 extern volatile u8   D_801462E1; /* @source 0x801462E1 @kind unknown */
 extern volatile u8   battleDispatchStep; /* @source 0x801462E2 @kind unknown */
 extern volatile u8   D_801462E3; /* @source 0x801462E3 @kind unknown */
-extern BattleSelectionHandler D_800B43C0[]; /* @source 0x800B43C0 @kind unknown */
-extern BattleSelectionHandler D_800B4450[]; /* @source 0x800B4450 @kind unknown */
-extern BattleSelectionHandler D_800B5108[]; /* @source 0x800B5108 @kind unknown */
+extern BattleSelectionHandler slotSubstateTable[]; /* @source 0x800B43C0 @kind unknown */
+extern BattleSelectionHandler secondarySubstateTable[]; /* @source 0x800B4450 @kind unknown */
+extern BattleSelectionHandler battleModeHandlerTable[]; /* @source 0x800B5108 @kind unknown */
 extern BattleSelectionHandler D_800B43D4[]; /* @source 0x800B43D4 @kind unknown */
 extern BattleSelectionHandler battleSelectionHandlerTable4[]; /* @source 0x800B4CAC @kind table */
 extern BattleSelectionHandler battleSelectionHandlerTable42[]; /* @source 0x800B4CC8 @kind table */
@@ -208,9 +208,9 @@ extern BattleSelectionHandler battleSelectionHandlerTable45[]; /* @source 0x800B
 extern BattleSelectionHandler battleSelectionHandlerTable46[]; /* @source 0x800B4D00 @kind table */
 extern BattleSelectionHandler battleSelectionHandlerTable47[]; /* @source 0x800B4D14 @kind table */
 extern BattleSelectionHandler battleSelectionHandlerTable48[]; /* @source 0x800B4D30 @kind table */
-extern BattleSelectionHandler D_800B43EC[]; /* @source 0x800B43EC @kind unknown */
-extern BattleSelectionHandler D_800B43F4[]; /* @source 0x800B43F4 @kind unknown */
-extern BattleSelectionHandler D_800B4408[]; /* @source 0x800B4408 @kind unknown */
+extern BattleSelectionHandler confirmSubstateTable[]; /* @source 0x800B43EC @kind unknown */
+extern BattleSelectionHandler resultSubstateTable[]; /* @source 0x800B43F4 @kind unknown */
+extern BattleSelectionHandler finalizeSubstateTable[]; /* @source 0x800B4408 @kind unknown */
 extern BattleSelectionHandler D_800B4418[]; /* @source 0x800B4418 @kind unknown */
 extern BattleSelectionHandler D_800B44A0[]; /* @source 0x800B44A0 @kind unknown */
 extern BattleSelectionHandler D_800B4428[]; /* @source 0x800B4428 @kind unknown */
@@ -219,7 +219,7 @@ extern BattleSelectionHandler D_800B446C[]; /* @source 0x800B446C @kind unknown 
 extern BattleSelectionHandler D_800B447C[]; /* @source 0x800B447C @kind unknown */
 extern BattleSelectionHandler D_800B448C[]; /* @source 0x800B448C @kind unknown */
 extern BattleSelectionHandler battleSelectionHandlerTable44[]; /* @source 0x800B44C8 @kind table */
-extern BattleSelectionHandler D_800B44D4[]; /* @source 0x800B44D4 @kind unknown */
+extern BattleSelectionHandler offsetStepHandlerTable[]; /* @source 0x800B44D4 @kind unknown */
 extern BattleSelectionHandler battleSelectionHandlerTable442[]; /* @source 0x800B44E4 @kind table */
 extern BattleSelectionHandler battlePanelOuterState[]; /* @source 0x800B6E08 @kind table */
 extern BattleSelectionHandler battlePanelStateHandler[]; /* @source 0x800B6E20 @kind table */

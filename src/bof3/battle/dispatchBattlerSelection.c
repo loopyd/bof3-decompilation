@@ -8,5 +8,5 @@
  * @residual none
  */
 void dispatchBattlerSelection(void) {
-  D_800B43F4[D_801462E4]();
+  resultSubstateTable[D_801462E4]();
 }

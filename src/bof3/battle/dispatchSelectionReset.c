@@ -8,5 +8,5 @@
  * @residual none
  */
 void dispatchSelectionReset(void) {
-  D_800B43C0[D_801462E4]();
+  slotSubstateTable[D_801462E4]();
 }

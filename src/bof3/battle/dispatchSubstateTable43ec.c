@@ -8,5 +8,5 @@
  * @residual none
  */
 void dispatchSubstateTable43ec(void) {
-  D_800B43EC[D_801462E4]();
+  confirmSubstateTable[D_801462E4]();
 }

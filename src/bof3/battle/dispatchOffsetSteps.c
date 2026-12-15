@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchOffsetSteps(void) {
-  D_800B44D4[D_801462E4]();
+  offsetStepHandlerTable[D_801462E4]();
 }
