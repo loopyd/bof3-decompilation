@@ -22,7 +22,7 @@ s32 textFormatClockCounters(void) {
   sprintf(buffer, format, D_80144FC0);
   sprintf(buffer + 0x20, format, D_80144FC1);
   sprintf(buffer + 0x40, format, D_8014502C);
-  sprintf(buffer + 0x60, format, D_80145030);
+  sprintf(buffer + 0x60, format, clockCounter);
   func_80150224(0x55);
   D_80143BB0 = 2;
   return 0;

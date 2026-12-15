@@ -18,7 +18,7 @@ void activateTaskStatusC009(u8 task_index, u8 record_kind_index) {
   if (variant == 0) {
     taskLabelCodes[(task_index & 0xFF) * 76] = 0xC009;
   } else if (variant == 1) {
-    if (func_8015B5D4((u32)D_80144F28, 0x92) != 0) {
+    if (func_8015B5D4((u32)exeFlagBank, 0x92) != 0) {
       taskLabelCodes[(task_index & 0xFF) * 76] = 0xC00B;
     } else {
       taskLabelCodes[(task_index & 0xFF) * 76] = 0xD4;

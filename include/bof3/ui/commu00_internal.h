@@ -102,11 +102,11 @@ extern u8           fairySlotIndex;
 /* @source 0x801448F2 @kind unknown: byte stored as 1 once the commu00 mode-0x17 UI
  * request has been issued.
  */
-extern u8           D_801448F2;
+extern u8           uiMode23Issued;
 /* @source 0x80144F28 @kind unknown: shared EXE flag-byte bank; the commu00
  * variant-1 arm probes entry 0x92 of this bank through the EXE-side flag helper.
  */
-extern u8           D_80144F28[];
+extern u8           exeFlagBank[];
 /* @source 0x80145029 @kind unknown: shared EXE selected-record index byte; the
  * 0x801F23A4 state-0 handler publishes it into the second byte of the
  * 0x801F2944 pair and indexes the shared 4-byte-stride record pair at
@@ -170,7 +170,7 @@ extern u32          D_8014502C;
  * counter-formatting handler at 0x801F1318 prints into the fourth D_801490D8
  * text slot.
  */
-extern u32          D_80145030;
+extern u32          clockCounter;
 /* @source 0x80145034 @kind unknown: shared counter word that the commu00
  * counter-formatting handlers print into a D_801490D8 text slot.
  */
