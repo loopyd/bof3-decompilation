@@ -69,7 +69,7 @@ void selectLocalCleanupSubstate(void) {
     D_80146250->unk_139 = 0u;
     func_800A9BD8(D_1F800044->unk_05);
     if (allLocalRecordsReady() != 0u || availableLocalCount == 0u) {
-      ready = &D_80146328;
+      ready = &battleStateFlags;
       *ready |= 1u;
     }
     lateFlags = (u16*)&BATTLE_GLOBAL_HALF_62E8;

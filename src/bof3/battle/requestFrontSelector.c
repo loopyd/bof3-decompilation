@@ -13,7 +13,7 @@
  * @residual none
  */
 void requestFrontSelector(void) {
-    if ((D_80146328 & 1) != 0 && D_80143F04 == 0xBD) {
+    if ((battleStateFlags & 1) != 0 && frontEndGate == 0xBD) {
         D_80146874 = 1;
         D_80146875 = 0x19;
         func_8015C088();

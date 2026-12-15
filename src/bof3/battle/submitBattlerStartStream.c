@@ -6,14 +6,14 @@
  * record flag words at D_80145FB4 still carries the queued-slot flag 0x2000,
  * and when the D_801462E5 queue cursor differs from that count it steps the
  * battle state byte battleDispatchStep back by one and returns. With the
- * cursor matched and D_80146328 bit 0 clear it publishes each record through
+ * cursor matched and battleStateFlags bit 0 clear it publishes each record through
  * the scratchpad work pointer and, for a record whose D_80145F10 status
  * halfword carries bit 0x800, copies that record's D_80145F20/D_80145F22
  * halfwords and D_80145F2E byte into D_80145F18/D_80145F1A/D_80145F1C before
  * submitting the 0xBFFF-masked status; every record is then submitted with the
  * 0xBF5F mask, refreshed through func_80196718, ranked through advanceRankedLocalCounter,
  * and the countdown suppressionCountdown is cleared. When no enemy
- * cue is pending it maps D_80146328 bit 0 to battle mode byte 0x801462E1 = 2
+ * cue is pending it maps battleStateFlags bit 0 to battle mode byte 0x801462E1 = 2
  * and bit 1 to 1, then runs the battle hook D_801463A4 registered by
  * setupFrontScriptHooks, resets layout bank 0 through func_80161808, starts EMI stream
  * slot 1 or 2 through func_80161FDC for the mode byte it ended on, and clears
@@ -59,9 +59,9 @@ void submitBattlerStartStream(void) {
     battleDispatchStep -= 1;
     return;
   }
-  if ((D_80146328 & 1u) == 0u) {
+  if ((battleStateFlags & 1u) == 0u) {
     index = 0;
-    if ((D_80146328 & 1u) < D_801462E5) {
+    if ((battleStateFlags & 1u) < D_801462E5) {
       do {
         scaled = (u32)index * 5u;
         offset = scaled << 6;
@@ -87,7 +87,7 @@ void submitBattlerStartStream(void) {
     suppressionCountdown = 0;
   }
   if (enemyHandlerMode == 0u) {
-    mode_bits = D_80146328;
+    mode_bits = battleStateFlags;
     if ((mode_bits & 1u) != 0u) {
       D_801462E1[0] = 2;
     }

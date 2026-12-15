@@ -330,13 +330,13 @@ extern volatile Battle03EnemyWordRecord D_801EB734[]; /* @source 0x801EB734 @kin
 extern s32                          damageVarianceScales[]; /* @source 0x801EAFA0 @kind unknown */
 extern s16                          damagePercentages[]; /* @source 0x801EAFC0 @kind unknown */
 extern volatile u16                 D_1F800000; /* @source 0x1F800000 @kind unknown */
-extern u16                          D_80143F04; /* @source 0x80143F04 @kind unknown */
+extern u16                          frontEndGate; /* @source 0x80143F04 @kind unknown */
 /* @source 0x80143F00 @kind unknown — shared u16 added to 0x2AB to select the
  * EMI stream slot started by audioEmiStreamLoader. */
 extern u16                          D_80143F00;
 extern s32                          D_80143F24; /* @source 0x80143F24 @kind unknown */
 extern s32                          D_80143F28; /* @source 0x80143F28 @kind unknown */
-extern u8                           D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8                           battleStateFlags; /* @source 0x80146328 @kind unknown */
 extern u8                           D_80146329; /* @source 0x80146329 @kind unknown */
 /* @source 0x80146854 @kind unknown — shared EMI loader state byte whose 0x20
  * bit audioEmiStreamLoader raises before starting a stream slot;

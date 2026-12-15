@@ -124,7 +124,7 @@ segments:
     - c
     - submitBattlerStartStream
     - '@source: src/bof3/battle/submitBattlerStartStream.c'
-    - '@behavior: Runs the battle step that waits for the queued local work records to drain and then submits them. It returns while any of the localBattlerCount 0x140-byte record flag words at D_80145FB4 still carries the queued-slot flag 0x2000, and when the D_801462E5 queue cursor differs from that count it steps the battle state byte battleDispatchStep back by one and returns. With the cursor matched and D_80146328 bit 0 clear it publishes each record through the scratchpad work pointer and, for a record whose D_80145F10 status halfword carries bit 0x800, copies that record''s D_80145F20/D_80145F22 halfwords and D_80145F2E byte into D_80145F18/D_80145F1A/D_80145F1C before submitting the 0xBFFF-masked status; every record is then submitted with the 0xBF5F mask, refreshed through func_80196718, ranked through advanceRankedLocalCounter, and the countdown suppressionCountdown is cleared. When no enemy cue is pending it maps D_80146328 bit 0 to battle mode byte 0x801462E1 = 2 and bit 1 to 1, then runs the battle hook D_801463A4, resets layout bank 0 through func_80161808, starts EMI stream slot 1 or 2 through func_80161FDC for the mode byte it ended on, and clears the battle state byte battleDispatchStep.'
+    - '@behavior: Runs the battle step that waits for the queued local work records to drain and then submits them. It returns while any of the localBattlerCount 0x140-byte record flag words at D_80145FB4 still carries the queued-slot flag 0x2000, and when the D_801462E5 queue cursor differs from that count it steps the battle state byte battleDispatchStep back by one and returns. With the cursor matched and battleStateFlags bit 0 clear it publishes each record through the scratchpad work pointer and, for a record whose D_80145F10 status halfword carries bit 0x800, copies that record''s D_80145F20/D_80145F22 halfwords and D_80145F2E byte into D_80145F18/D_80145F1A/D_80145F1C before submitting the 0xBFFF-masked status; every record is then submitted with the 0xBF5F mask, refreshed through func_80196718, ranked through advanceRankedLocalCounter, and the countdown suppressionCountdown is cleared. When no enemy cue is pending it maps battleStateFlags bit 0 to battle mode byte 0x801462E1 = 2 and bit 1 to 1, then runs the battle hook D_801463A4, resets layout bank 0 through func_80161808, starts EMI stream slot 1 or 2 through func_80161FDC for the mode byte it ended on, and clears the battle state byte battleDispatchStep.'
   - - 24708
     - c
     - callLoaderSetupStep
@@ -177,7 +177,7 @@ segments:
     - c
     - audioSelectionEmiStream
     - '@source: src/bof3/battle/audioSelectionEmiStream.c'
-    - '@behavior: Runs the front-end hook published at D_801463A8 once the EXE-side EMI loader reports ready and, while the D_80146325 bit-0x40 gate is clear, resets the current front-end selection effect through func_8015D5D8 and then -- unless the frontSelection selection index reads 0xFF -- stages the 0x80181EB8 entry it selects into the EMI loader state record (effect bytes D_80146855/D_80146856, 0x20 transfer bit of D_80146854 plus 0x40 while D_80146328 carries bit 0x10) and starts that entry stream slot through func_80161FDC after publishing it at streamSlotOrTimer; a 0xFF selection raises bit 0x08 of D_80146328 instead. Every path that passes the loader gate advances the battle front-end state byte 0x801462E2.'
+    - '@behavior: Runs the front-end hook published at D_801463A8 once the EXE-side EMI loader reports ready and, while the D_80146325 bit-0x40 gate is clear, resets the current front-end selection effect through func_8015D5D8 and then -- unless the frontSelection selection index reads 0xFF -- stages the 0x80181EB8 entry it selects into the EMI loader state record (effect bytes D_80146855/D_80146856, 0x20 transfer bit of D_80146854 plus 0x40 while battleStateFlags carries bit 0x10) and starts that entry stream slot through func_80161FDC after publishing it at streamSlotOrTimer; a 0xFF selection raises bit 0x08 of battleStateFlags instead. Every path that passes the loader gate advances the battle front-end state byte 0x801462E2.'
   - - 26448
     - c
     - setupBattlerFieldRecords
@@ -1256,7 +1256,7 @@ segments:
     - c
     - finishBattlerAction
     - '@source: src/bof3/battle/finishBattlerAction.c'
-    - '@behavior: Clears battler action flags, decrements D_801462F3, sets D_80146328 bit 1 on zero, submits work, clears the pending bit and dispatch slots, and calls func_800ACFF4.'
+    - '@behavior: Clears battler action flags, decrements D_801462F3, sets battleStateFlags bit 1 on zero, submits work, clears the pending bit and dispatch slots, and calls func_800ACFF4.'
   - - 83592
     - c
     - selectScriptReadiness
@@ -1278,7 +1278,7 @@ segments:
     - c
     - accumulateEnemyTotals
     - '@source: src/bof3/battle/accumulateEnemyTotals.c'
-    - '@behavior: Raises scratch work flag 0x40, accumulates the current enemy halfwords +0x86/+0x84 into D_8014632C/D_80146330, sets enemy halfword +0x82 bit 0x4000 and clears +0x84, clears the selected battler action flags, runs the random enemy entry collection, decrements the D_801462F3 counter and raises D_80146328 bit 1 on zero, conditionally clears global halfword 62E8 bit 0x4000, runs func_800AD074 on enemy byte +0x7C, submits the scratch work, clears enemy word +0x100 bits 0x70 and the pending bit, then re-arms scratch bytes +1..+3 as 2/0/0.'
+    - '@behavior: Raises scratch work flag 0x40, accumulates the current enemy halfwords +0x86/+0x84 into D_8014632C/D_80146330, sets enemy halfword +0x82 bit 0x4000 and clears +0x84, clears the selected battler action flags, runs the random enemy entry collection, decrements the D_801462F3 counter and raises battleStateFlags bit 1 on zero, conditionally clears global halfword 62E8 bit 0x4000, runs func_800AD074 on enemy byte +0x7C, submits the scratch work, clears enemy word +0x100 bits 0x70 and the pending bit, then re-arms scratch bytes +1..+3 as 2/0/0.'
   - - 84604
     - c
     - resetEnemyScratchState

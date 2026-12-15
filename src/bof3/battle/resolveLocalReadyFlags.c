@@ -53,7 +53,7 @@ void resolveLocalReadyFlags(void) {
     clearPendingBit(D_1F800044->unk_05);
     D_80146250->unk_124 &= ~0x70u;
     if (allLocalRecordsReady() != 0u) {
-      pending_flag = &D_80146328;
+      pending_flag = &battleStateFlags;
       *pending_flag |= 1u;
     }
     D_80146250->unk_124 &= ~0x200u;

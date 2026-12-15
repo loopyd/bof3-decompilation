@@ -7,7 +7,7 @@
  * @residual none
  */
 void enterFrontendMode(void) {
-    if ((D_80146328 & 1) != 0 && D_80143F04 == 0xBD) {
+    if ((battleStateFlags & 1) != 0 && frontEndGate == 0xBD) {
         func_8014ECAC(4);
         battleDispatchStep = battleDispatchStep + 1;
     }

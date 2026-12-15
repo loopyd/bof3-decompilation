@@ -5,7 +5,7 @@ void stateClearWorkHead(void); /* @source 0x800ACFF4 */
 
 /* @source 0x801E51DC
  * @behavior Clears the scratch work battler's action flags, decrements byte
- * D_801462F3 and sets D_80146328 bit 1 when it reaches zero, submits the work
+ * D_801462F3 and sets battleStateFlags bit 1 when it reaches zero, submits the work
  * through func_80196718, clears the battler's pending bit, stores 2 in
  * D_801483C3, deactivates dispatch slots and calls stateClearWorkHead.
  * @status exact
@@ -19,7 +19,7 @@ void finishBattlerAction(void)
     clearBattlerActionFlags(D_1F800044->unk_05);
     counter = &D_801462F3;
     if (--*counter == 0) {
-        D_80146328 |= 2;
+        battleStateFlags |= 2;
     }
     func_80196718(D_1F800044);
     clearPendingBit(D_1F800044->unk_05);

@@ -10,7 +10,7 @@ extern u8 flaggedActorIndex; /* @source 0x801463CA @kind unknown */
  *           and D_80146330, sets enemy halfword +0x82 bit 0x4000 and clears
  *           +0x84, clears the selected battler's action flags, runs the random
  *           enemy entry collection, decrements the D_801462F3 counter and
- *           raises D_80146328 bit 1 when it reaches zero, clears global
+ *           raises battleStateFlags bit 1 when it reaches zero, clears global
  *           halfword 62E8 bit 0x4000 while the panel byte still names the same
  *           battler, runs stateSetIndexedBit on enemy byte +0x7C, submits the
  *           scratch work through func_80196718, clears enemy word +0x100 bits
@@ -40,7 +40,7 @@ void accumulateEnemyTotals(void) {
   clearBattlerActionFlags(D_1F800044->unk_05);
   collectRandomEnemyEntries();
   if (--D_801462F3 == 0) {
-    D_80146328 |= 2;
+    battleStateFlags |= 2;
   }
   flags = BATTLE_GLOBAL_HALF_62E8;
   if ((flags & 0x4000u) != 0u) {

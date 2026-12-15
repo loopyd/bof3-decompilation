@@ -24,7 +24,7 @@ void forwardSelectedPresentationOffset(void) {
   Battle03LocalWork* work;
 
   if ((D_80146325 & 0x20u) != 0u) {
-    if (D_801462E0 == 5 && (D_80146328 & 2u) != 0u) {
+    if (D_801462E0 == 5 && (battleStateFlags & 2u) != 0u) {
       if ((BATTLE_LOCAL_FLAGS_80(BATTLE_LOCAL_WORK_PTR) & 0x4000u) != 0u) {
         func_8014D5F0(D_1F800044->unk_08 + 0x1cu, 0x800f0800u, 0x1800);
       } else {
@@ -33,7 +33,7 @@ void forwardSelectedPresentationOffset(void) {
       return;
     }
   } else {
-    if (D_801462E0 == 5 && (D_80146328 & 2u) != 0u) {
+    if (D_801462E0 == 5 && (battleStateFlags & 2u) != 0u) {
       if ((BATTLE_LOCAL_FLAGS_80(BATTLE_LOCAL_WORK_PTR) & 0x4000u) != 0u) {
         func_8014D5F0(D_1F800044->unk_08 + 0x1cu, 0x800f0800u, 0x1800);
       } else {

@@ -8,9 +8,9 @@
  *           0x80181EB8 entry it selects into the EMI loader state record: the
  *           entry effect bytes go to D_80146855/D_80146856, the 0x20 transfer
  *           bit of D_80146854 is raised (with the 0x40 bit as well while
- *           D_80146328 carries bit 0x10), and the entry stream slot is
+ *           battleStateFlags carries bit 0x10), and the entry stream slot is
  *           published at streamSlotOrTimer and started through func_80161FDC. A 0xFF
- *           selection raises bit 0x08 of D_80146328 instead. Every path that
+ *           selection raises bit 0x08 of battleStateFlags instead. Every path that
  *           passes the loader gate advances the battle front-end state byte
  *           battleDispatchStep that dispatchStateTableAd20 uses to select
  *           entry 1 of the battlerSnapshotHandlers handler table, which is this handler.
@@ -53,7 +53,7 @@ void audioSelectionEmiStream(void) {
         loaderState = D_80146854;
         D_80146855 = D_80181EBA[selection * 4];
         D_80146854 = loaderState | 0x20u;
-        gate = D_80146328;
+        gate = battleStateFlags;
         D_80146856 = D_80181EBB[selection * 4];
         if ((gate & 0x10u) != 0u) {
           D_80146854 = loaderState | 0x60u;
@@ -62,7 +62,7 @@ void audioSelectionEmiStream(void) {
         streamSlotOrTimer = slot;
         func_80161FDC(slot);
       } else {
-        D_80146328 |= 8u;
+        battleStateFlags |= 8u;
       }
     }
     state = &battleDispatchStep;
