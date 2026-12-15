@@ -11,7 +11,7 @@ void resetFrontendState(void) {
   u32 i;
 
   PSX_REF(u8, 0x801448E8u) = 0;
-  D_801448EA = 1;
+  stateSelector = 1;
   D_801448EB = 0;
   PSX_REF(u8, 0x801448ECu) = 0;
   PSX_REF(u16, 0x801448EEu) = 0;

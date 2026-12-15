@@ -9,5 +9,5 @@
  * @residual none
  */
 void callSubstate(void) {
-  scenarioSubstateHandlerTable[D_80143F49]();
+  scenarioSubstateHandlerTable[scenarioSubstate]();
 }

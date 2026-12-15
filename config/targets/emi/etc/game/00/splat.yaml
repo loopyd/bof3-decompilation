@@ -936,7 +936,7 @@ segments:
     - c
     - dispatchStateHandler
     - '@source: src/bof3/ui/dispatchStateHandler.c'
-    - '@behavior: dispatches through the indexed handler table at stateHandlerTable using the s8 state selector at D_801448EA.'
+    - '@behavior: dispatches through the indexed handler table at stateHandlerTable using the s8 state selector at stateSelector.'
   - - 74796
     - c
     - resetFrontendState

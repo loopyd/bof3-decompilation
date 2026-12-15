@@ -3,7 +3,8 @@
 extern volatile u16 D_80143B90;
 extern volatile u16 D_80143F00;
 extern volatile u8  D_80143F1F;
-extern volatile u8  D_80143F49;
+/* @source 0x80143F49 @kind unknown */
+extern volatile u8  scenarioSubstate;
 extern volatile u8  D_80143F4B;
 extern volatile u16 D_801448FC;
 extern volatile u8  D_801448FF;
@@ -49,7 +50,7 @@ void resetSelectionState(void) {
   context_b = D_80144904;
   context_kind = D_801448FF;
   D_80146256 = 0u;
-  D_80143F49 = 0u;
+  scenarioSubstate = 0u;
   D_80143F4A = 0u;
   D_80143F4B = 0u;
   D_80146325 = 0u;

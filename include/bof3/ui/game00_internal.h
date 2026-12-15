@@ -20,7 +20,7 @@ extern GameEntry0StateHandler workStateHandlerTable[5];
 extern GameEntry0StateHandler stateHandlerTable[];
 
 /* @source 0x801448EA @kind unknown */
-extern s8 D_801448EA;
+extern s8 stateSelector;
 /* @source 0x801448EB @kind unknown */
 extern s8 D_801448EB;
 /* @source 0x801C84AC @kind table */
@@ -519,7 +519,7 @@ extern volatile u16 D_8014932C;
 /* @source 0x80143C40 @kind bss */
 extern u16          effectBusy;
 /* @source 0x80143F49 @kind unknown */
-extern volatile u8  D_80143F49;
+extern volatile u8  scenarioSubstate;
 /* @source 0x80143F4A @kind unknown */
 extern volatile u8  D_80143F4A;
 /* @source 0x80143FBC @kind unknown */
