@@ -91,22 +91,22 @@ segments:
       - - 0x6cc
         - c
         - drawPromptPanels
-        - '@source: src/bof3/ui/drawPromptPanels_game01_801D12CC.c'
+        - '@source: src/bof3/ui/drawPromptPanels.c'
         - '@behavior: draws both New Game/Load prompt panels, their labels and selection marker; when the popup is open, pulses the active marker primitive.'
       - - 0x90c
         - c
         - drawLabelGroups
-        - '@source: src/bof3/ui/drawLabelGroups_game01_801D150C.c'
+        - '@source: src/bof3/ui/drawLabelGroups.c'
         - '@behavior: draws two paired frontend label groups at the requested position; the first expanded pair is optional, while both groups share selection and alpha controls.'
       - - 0xadc
         - c
         - drawLabelGroup
-        - '@source: src/bof3/ui/drawLabelGroup_game01_801D16DC.c'
+        - '@source: src/bof3/ui/drawLabelGroup.c'
         - '@behavior: draws a paired frontend label group at the requested position, applying the supplied selection and alpha controls to both primitives.'
       - - 0xbd8
         - c
         - drawGlyph
-        - '@source: src/bof3/ui/drawGlyph_game01_801D17D8.c'
+        - '@source: src/bof3/ui/drawGlyph.c'
         - '@behavior: initializes the shared frontend primitive and applies one indexed glyph geometry record before returning the primitive to the caller.'
       - - 0xce8
         - c
@@ -121,7 +121,7 @@ segments:
       - - 0xf00
         - c
         - updateWindows
-        - '@source: src/bof3/ui/updateWindows_game01_801D1B00.c'
+        - '@source: src/bof3/ui/updateWindows.c'
         - '@behavior: advances the two frontend window fades, promotes the fade phase once both channels saturate, and draws the visible menu/window layers.'
   - [0x104c, bin, data]
   - [0x1134]

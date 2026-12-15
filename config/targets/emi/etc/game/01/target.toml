@@ -9,11 +9,11 @@ load_address = 0x801d0c00
 
 sources = [
     "src/bof3/ui/armFadeDelay.c",
-    "src/bof3/ui/drawGlyph_game01_801D17D8.c",
-    "src/bof3/ui/drawLabelGroup_game01_801D16DC.c",
-    "src/bof3/ui/drawLabelGroups_game01_801D150C.c",
+    "src/bof3/ui/drawGlyph.c",
+    "src/bof3/ui/drawLabelGroup.c",
+    "src/bof3/ui/drawLabelGroups.c",
     "src/bof3/ui/drawPrompt.c",
-    "src/bof3/ui/drawPromptPanels_game01_801D12CC.c",
+    "src/bof3/ui/drawPromptPanels.c",
     "src/bof3/ui/finalizeExit.c",
     "src/bof3/ui/finishSelection.c",
     "src/bof3/ui/handleMenuInput.c",
@@ -27,7 +27,7 @@ sources = [
     "src/bof3/ui/titleSetup.c",
     "src/bof3/ui/updateBanner.c",
     "src/bof3/ui/updatePrompt.c",
-    "src/bof3/ui/updateWindows_game01_801D1B00.c",
+    "src/bof3/ui/updateWindows.c",
 ]
 support_sources = [
     "src/bof3/support/game01_symbols.c",
