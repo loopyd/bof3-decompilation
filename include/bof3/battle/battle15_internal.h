@@ -152,10 +152,10 @@ extern BattleSelectionDispatchTable D_800969A0; /* @source 0x800969A0 @kind unkn
 extern BattleSelectionDispatchTable D_800969AC; /* @source 0x800969AC @kind unknown */
 extern BattleSelectionDispatchTable D_800969B8; /* @source 0x800969B8 @kind unknown */
 extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
-extern s8 D_800B4E8C[]; /* @source 0x800B4E8C @kind unknown */
-extern u8 D_800B4E94[]; /* @source 0x800B4E94 @kind table */
-extern u8 D_800B4E99[]; /* @source 0x800B4E99 @kind table */
-extern u8 D_800B4E9E[]; /* @source 0x800B4E9E @kind table */
+extern s8 clampedS8Table[]; /* @source 0x800B4E8C @kind unknown */
+extern u8 classSlotLowTable[]; /* @source 0x800B4E94 @kind table */
+extern u8 classSlotHighTable[]; /* @source 0x800B4E99 @kind table */
+extern u8 classSlotMidTable[]; /* @source 0x800B4E9E @kind table */
 extern u8 entryCostTable[]; /* @source 0x800B4C7C @kind table */
 extern u8 D_800B4D58[][3]; /* @source 0x800B4D58 @kind table */
 extern BattleSelectionHandler D_800B6BF4[]; /* @source 0x800B6BF4 @kind unknown */

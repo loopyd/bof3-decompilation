@@ -29,7 +29,7 @@ void writeClassSlotValues(s8 a0, s8 a1, s8 a2, s8 a3, s8 a4) {
     if (row >= 5) {
       row = 4;
     }
-    value = D_800B4E94[row];
+    value = classSlotLowTable[row];
     record[0x4B] = value;
     record[0x2B] = value;
     D_801EBEFA[0] = value;
@@ -45,7 +45,7 @@ void writeClassSlotValues(s8 a0, s8 a1, s8 a2, s8 a3, s8 a4) {
     if (row >= 5) {
       row = 4;
     }
-    value = D_800B4E94[row];
+    value = classSlotLowTable[row];
     record[0x4C] = value;
     record[0x2C] = value;
     D_801EBEFA[1] = value;
@@ -61,7 +61,7 @@ void writeClassSlotValues(s8 a0, s8 a1, s8 a2, s8 a3, s8 a4) {
     if (row >= 5) {
       row = 4;
     }
-    value = D_800B4E94[row];
+    value = classSlotLowTable[row];
     record[0x4D] = value;
     record[0x2D] = value;
     D_801EBEFA[2] = value;
@@ -83,7 +83,7 @@ void writeClassSlotValues(s8 a0, s8 a1, s8 a2, s8 a3, s8 a4) {
     if (row >= 5) {
       row = 4;
     }
-    value = D_800B4E9E[row];
+    value = classSlotMidTable[row];
     record[0x50] = value;
     record[0x30] = value;
     D_801EBEFA[5] = value;
@@ -103,11 +103,11 @@ void writeClassSlotValues(s8 a0, s8 a1, s8 a2, s8 a3, s8 a4) {
     if (row >= 5) {
       row = 4;
     }
-    value = D_800B4E99[row];
+    value = classSlotHighTable[row];
     record[0x52] = value;
     record[0x32] = value;
     D_801EBEFA[7] = value;
-    second = D_800B4E99[row];
+    second = classSlotHighTable[row];
     record[0x53] = second;
     record[0x33] = second;
     D_801EBEFA[8] = second;
