@@ -160,7 +160,7 @@ extern u8 entryCostTable[]; /* @source 0x800B4C7C @kind table */
 extern u8 listedEntryTable[][3]; /* @source 0x800B4D58 @kind table */
 extern BattleSelectionHandler workFlagStepHandlers[]; /* @source 0x800B6BF4 @kind unknown */
 extern BattleRecord D_801EB630[]; /* @source 0x801EB630 @kind unknown */
-extern u8 D_801463B8; /* @source 0x801463B8 @kind unknown */
+extern u8 entryCostAccumulator; /* @source 0x801463B8 @kind unknown */
 extern u8 D_801463C4[]; /* @source 0x801463C4 @kind unknown */
 extern u8 activeListMatchCount; /* @source 0x801463C7 @kind unknown */
 typedef struct BattleIdentityRecord {
@@ -240,7 +240,7 @@ extern volatile u8   battleSelectionGate; /* @source 0x801462EF @kind unknown */
 /* Shared active-record count (config/targets/shared/symbols.txt); adjustBattleWorkValues
  * re-reads it in both loop conditions. */
 extern volatile u8   localBattlerCount; /* @source 0x801462F0 @kind unknown */
-extern u8            D_801462F1; /* @source 0x801462F1 @kind unknown */
+extern u8            partyCounter; /* @source 0x801462F1 @kind unknown */
 extern volatile u8   D_80146303; /* @source 0x80146303 @kind unknown */
 extern volatile u16  D_80145AC8; /* @source 0x80145AC8 @kind unknown */
 /* sprintf work buffer of the panel label row: drawBattleLocalPanel formats the
@@ -259,14 +259,14 @@ extern u8*           D_801EBF08; /* @source 0x801EBF08 @kind unknown */
 extern u8            D_801EB5B1[]; /* @source 0x801EB5B1 @kind unknown */
 extern volatile u8   D_801EC328; /* @source 0x801EC328 @kind unknown */
 extern u8            D_80148330[]; /* @source 0x80148330 @kind unknown */
-extern u8            D_801462E5; /* @source 0x801462E5 @kind unknown */
-extern u8            D_801462E6; /* @source 0x801462E6 @kind unknown */
+extern u8            selectionCursor; /* @source 0x801462E5 @kind unknown */
+extern u8            selectionSubstate; /* @source 0x801462E6 @kind unknown */
 extern BattleSelectionAction battleSelectionActionTable[]; /* @source 0x800B65FC @kind table */
 extern volatile u16  localReadyFlags; /* @source 0x801462E8 @kind unknown */
 /* Shared pending-battler bitset read by raiseFlag4PendingBits; the
  * sibling lifts at 0x801DE1B0 and 0x801DE1?? set and clear one bit per
  * battler index. */
-extern u16           D_801463C2; /* @source 0x801463C2 @kind unknown */
+extern u16           pendingBattlerBitset; /* @source 0x801463C2 @kind unknown */
 extern volatile BattleLocalWork D_80145E90[]; /* @source 0x80145E90 @kind unknown */
 extern BattleStatusSlots D_80145F7E[]; /* @source 0x80145F7E @kind unknown */
 typedef struct BattleActiveRecord {

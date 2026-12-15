@@ -18,7 +18,7 @@ u8 queryDragonFormGuard(void)
   i = 0;
   if (activeListMatchCount != 0) {
     do {
-      if (D_801463C4[i] == 0x10 && D_801462F1 == 3) {
+      if (D_801463C4[i] == 0x10 && partyCounter == 3) {
         return func_800A805C();
       }
       i++;

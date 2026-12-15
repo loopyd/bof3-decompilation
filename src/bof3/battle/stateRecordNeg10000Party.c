@@ -26,7 +26,7 @@ void stateRecordNeg10000Party(void) {
        * after the 0x801462F1 store rather than in the counter load's delay
        * slot. Moving the bare increment back into the block loses that order. */
       do {
-        D_801462F1++;
+        partyCounter++;
       } while (0);
       stateClearStatusBits(*(volatile u8*)state, 0x4000);
     } else {

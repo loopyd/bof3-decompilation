@@ -1,7 +1,7 @@
 #include "bof3/battle/battle15_internal.h"
 
 /* @source 0x800A82F8
- * @behavior Zeroes the byte accumulator at D_801463B8, then adds the mapped
+ * @behavior Zeroes the byte accumulator at entryCostAccumulator, then adds the mapped
  *   value of every active list byte into it, once per entry of the active
  *   byte count.
  * @status exact
@@ -17,7 +17,7 @@ void sumActiveEntryCosts(void)
 
   listIndex = 0;
   entryCount = activeListMatchCount;
-  accumulatorAddress = &D_801463B8;
+  accumulatorAddress = &entryCostAccumulator;
   *accumulatorAddress = 0;
   if (entryCount != 0) {
     accumulator = accumulatorAddress;

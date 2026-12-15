@@ -11,7 +11,7 @@
  * @residual none
  */
 void raiseFlag4PendingBits(void) {
-  if (D_801463C2 == 0) {
+  if (pendingBattlerBitset == 0) {
     localReadyFlags |= 4;
     clearQueuedSlotState();
   }

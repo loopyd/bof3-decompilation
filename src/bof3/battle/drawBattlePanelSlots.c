@@ -32,7 +32,7 @@ void drawBattlePanelSlots(s16 base_x, s16 base_y) {
   do {
     slot_x = base_x + slot * 0x30;
     func_801AE3F0(slot_x, base_y, 0x2D, 0x14, 0, D_80144952);
-    selection = D_801462E5;
+    selection = selectionCursor;
     if (selection & 0x80) {
       active = selection & 0x7F;
       if (slot == active) {
@@ -52,7 +52,7 @@ void drawBattlePanelSlots(s16 base_x, s16 base_y) {
     slot++;
   } while (slot < 3);
 
-  selection = D_801462E5;
+  selection = selectionCursor;
   if (!(selection & 0x80)) {
     active = selection & 0x7F;
     func_801647C4((u16)(base_x + active * 0x30), (u16)(base_y + 4), 0);

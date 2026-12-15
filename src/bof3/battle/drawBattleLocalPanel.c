@@ -43,7 +43,7 @@ void drawBattleLocalPanel(void)
                 (u16)(BATTLE_PANEL_BOX->y + 0xA), 0x30, 0x10, 0,
                 *bank);
 
-  sel = &D_801463B8;
+  sel = &entryCostAccumulator;
   panel_count = (PSX_REF(u16, (u32)D_801EBF08 + 0x8Au) < *sel) ? 7 : 0;
   func_8014FF0C((s16)(BATTLE_PANEL_BOX->x + 0x88),
                 (s16)(BATTLE_PANEL_BOX->y + 0xC), panel_count,
@@ -58,7 +58,7 @@ void drawBattleLocalPanel(void)
    * header's volatile declaration makes the 4 test emit an extra
    * `andi v0,v0,0xff` that the original bytes do not carry. */
   if (PSX_REF(u8, 0x801462E3u) == 4) {
-    substate = (s8)D_801462E6;
+    substate = (s8)selectionSubstate;
     if (substate == (s8)-1) {
       cursor_x = (u16)(BATTLE_PANEL_BOX->x + 0xE);
       cursor_y = (u16)(BATTLE_PANEL_BOX->y + 0xC);
