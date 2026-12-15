@@ -11,7 +11,7 @@
  */
 void scanNotificationQueue(void) {
   u32 limit = D_80143F00;
-  u32 count = D_801455C0;
+  u32 count = notificationScanCount;
   s32 index;
   u8 seen = 0;
   u32 kind;
@@ -39,5 +39,5 @@ void scanNotificationQueue(void) {
     }
   }
 
-  D_801455C0 = D_80143F00;
+  notificationScanCount = D_80143F00;
 }

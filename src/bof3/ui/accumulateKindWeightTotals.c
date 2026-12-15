@@ -23,12 +23,12 @@ void accumulateKindWeightTotals(void) {
   match_a = 10;
   match_b = 11;
 
-  address_or_kind = (s32)&D_801455C5;
+  address_or_kind = (s32)&fairyKind10WeightTotal;
   total_a = (u8*)address_or_kind;
   total_b = total_a + 1;
 
   *total_a = 0;
-  D_801455C6 = 0;
+  fairyKind11WeightTotal = 0;
 
   weight = D_801F2706;
   offset = 0;

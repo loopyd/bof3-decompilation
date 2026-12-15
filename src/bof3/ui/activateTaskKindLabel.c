@@ -16,8 +16,8 @@
 void activateTaskKindLabel(u8 task_index, u8 record_kind_index) {
   commu00ScratchTask->active = 1;
 
-  if ((D_801455C4 == 7 && D_801457A9[(record_kind_index & 0xFF) * 8] != 0) ||
-      (D_801455C3 == 0xA &&
+  if ((villageExpansionTier == 7 && D_801457A9[(record_kind_index & 0xFF) * 8] != 0) ||
+      (listEntryCount == 0xA &&
        D_801457A9[(record_kind_index & 0xFF) * 8] == 0)) {
     taskLabelCodes[(task_index & 0xFF) * 76] = 0xCC;
   } else {

@@ -35,7 +35,7 @@ void advanceVillageExpansionTier(void) {
 
   total = 0;
   count = 0;
-  if (D_801455C4 >= 7) {
+  if (villageExpansionTier >= 7) {
     return;
   }
 
@@ -60,7 +60,7 @@ void advanceVillageExpansionTier(void) {
     return;
   }
 
-  state = &D_801455C4;
+  state = &villageExpansionTier;
   level = *state;
   need = (s16)(D_801F2514[level] - total);
   if (need <= 0) {
@@ -68,13 +68,13 @@ void advanceVillageExpansionTier(void) {
   }
 
   now = D_8014502C;
-  prev = D_801455B8;
+  prev = tierCounterSnapshot;
   if (now - prev < (u32)need) {
     return;
   }
 
   *state = level + 1;
-  D_801455B8 = prev + need;
+  tierCounterSnapshot = prev + need;
   ((u8*)D_80145E60)[D_80145E5D * 2] = 7;
   D_80145E5D = D_80145E5D + 1;
 }

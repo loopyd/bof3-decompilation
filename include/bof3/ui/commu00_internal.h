@@ -143,16 +143,16 @@ extern u32          tickCounterSnapshot;
  * counter at 0x8014502C against it and advances it by the tier total
  * consumed.
  */
-extern u32          D_801455B8;
+extern u32          tierCounterSnapshot;
 /* @source 0x801455C0 @kind unknown: u16 notification scan count latched to the
  * scan limit by the type-45 notification scan.
  */
-extern u16          D_801455C0;
+extern u16          notificationScanCount;
 /* @source 0x801455C2 @kind unknown: signed counter byte that advanceWeightedCounterTick
  * clamps to 0..99; the filler init path seeds it with 10 and func_801EEEF0
  * reads it as the signed entry bound it scales the row index against.
  */
-extern s8           D_801455C2;
+extern s8           weightedTickCounter;
 /* @source 0x80143F00 @kind unknown: u16 notification scan limit (pending queue
  * capacity) bounding the type-45 notification scan.
  */
@@ -201,19 +201,22 @@ extern u16          areaStatusCode;
  */
 extern u16          D_8014625A;
 /* @source 0x801455C3 @kind bss: village-expansion state byte (10 gate). */
-extern u8           D_801455C3;
+extern u8           listEntryCount;
 /* @source 0x801455C4 @kind bss: village-expansion state byte (7 gate). */
-extern u8           D_801455C4;
+extern u8           villageExpansionTier;
 /* @source 0x801455C5 @kind bss: byte total that accumulateKindWeightTotals accumulates the
  * weight byte of every active kind-10 record into.
  */
-extern u8           D_801455C5;
+extern u8           fairyKind10WeightTotal;
 /* @source 0x801455C6 @kind bss: byte total that accumulateKindWeightTotals accumulates the
  * weight byte of every active kind-11 record into.
  */
-extern u8           D_801455C6;
+extern u8           fairyKind11WeightTotal;
 /* @source 0x801455C8 @kind unknown: typed view of the active-record region. */
 extern volatile Commu00ActiveRecord fairyRecords[];
+/* @source 0x801455C9 @kind unknown: kind/owning-slot byte at +1 of the stride-8
+ * active record slots; consumers compare it against record kinds and slot+1 owners.
+ */
 extern u8           D_801455C9[];
 /* @source 0x801455CA @kind unknown: state byte at +2 of the stride-8 active
  * record slots; the non-volatile byte view the fairy outcome draw
@@ -224,8 +227,18 @@ extern u8           D_801455CA[];
  * record slots; the variant dispatcher selects its record-kind handler from it.
  */
 extern u8           D_801457A8[];
+/* @source 0x801457A9 @kind unknown: argument/second byte at +1 of the stride-8
+ * local record slots; compared against record arguments, gated nonzero, and
+ * shifted to seed a task slot's variant argument.
+ */
 extern u8           D_801457A9[];
+/* @source 0x801457AA @kind unknown: record-kind table pair value at +2 of the
+ * stride-8 local record slots; seeds a task slot's variant argument with it.
+ */
 extern u8           D_801457AA[];
+/* @source 0x801457AB @kind unknown: flags byte at +3 of the stride-8 local
+ * record slots; a nonzero flag gates the unclaimed-slot counter walk.
+ */
 extern u8           D_801457AB[];
 extern u8           D_801CA28C[];
 /* @source 0x80181EBA @kind table: shared EXE selection-effect record pair; the

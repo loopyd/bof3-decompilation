@@ -55,7 +55,7 @@ void advanceWeightedCounterTick(u8 active_count) {
     weight_offset += 9;
   } while (offset < 480);
 
-  value = D_801455C2 + ((s16)total - penalty) * (u16)tick;
+  value = weightedTickCounter + ((s16)total - penalty) * (u16)tick;
   if (value >= 0) {
     if (value < 100) {
       clamped = value;
@@ -65,6 +65,6 @@ void advanceWeightedCounterTick(u8 active_count) {
   } else {
     clamped = 0;
   }
-  D_801455C2 = clamped;
+  weightedTickCounter = clamped;
   tickCounterSnapshot = D_8014502C;
 }
