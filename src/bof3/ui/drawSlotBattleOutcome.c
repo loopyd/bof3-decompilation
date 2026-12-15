@@ -73,8 +73,8 @@ void drawSlotBattleOutcome(void) {
     }
     i = (i - 1) * 16;
     pair_index = i + (rand() & 0xF);
-    hi = D_801F2619[pair_index * 2];
-    lo = D_801F2618[pair_index * 2];
+    hi = rewardPairHigh[pair_index * 2];
+    lo = rewardPairLow[pair_index * 2];
     if (func_801650B4(hi, lo, 1, 0) == 0) {
       func_80150224(0x50);
     } else {
@@ -82,7 +82,7 @@ void drawSlotBattleOutcome(void) {
       for (i = 0; i < 12; i++) {
         D_801490D8[i] = name[i];
       }
-      D_801490E4[0] = 0;
+      itemNameTerminator[0] = 0;
       func_80150224(0x4F);
       fresh = &fairySlotIndex;
       fairyRecords[*fresh].progress_anchor = D_8014502C;

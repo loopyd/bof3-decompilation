@@ -41,7 +41,7 @@ void resolveBandItemName(void) {
     for (j = 0; j < 12; j++) {
       D_801490D8[j] = name[j];
     }
-    D_801490E4[0] = 0;
+    itemNameTerminator[0] = 0;
     func_80150224(0x96);
     if (func_801650B4(bands[i].unk_03, bands[i].unk_02, 1, 0) == 0) {
       fairyProgress[0] += 1;

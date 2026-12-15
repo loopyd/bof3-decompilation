@@ -62,7 +62,7 @@ void advanceVillageExpansionTier(void) {
 
   state = &villageExpansionTier;
   level = *state;
-  need = (s16)(D_801F2514[level] - total);
+  need = (s16)(tierTotalTable[level] - total);
   if (need <= 0) {
     need = 1;
   }

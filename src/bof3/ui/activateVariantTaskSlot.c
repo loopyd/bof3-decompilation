@@ -17,7 +17,7 @@
  * Two clean-C shapes carry the match. Each variant-record coordinate value is
  * held in the `s16` local `coord` between its clear and its store, which keeps
  * the original store order and its filled load-delay slots; a direct
- * `field_34 = 0; field_36 = D_801F25A4[v_idx];` pair measured 169/199 at 800
+ * `field_34 = 0; field_36 = variantRecords[v_idx];` pair measured 169/199 at 800
  * bytes because the two clears hoisted above the value stores. The index sums
  * read the rotation byte first (`variantRotation[record_index] * 3 +
  * record_index * 9`) so the emitted `addu` keeps the original operand order;
@@ -41,11 +41,11 @@ void activateVariantTaskSlot(u8 source_index, u8 task_index) {
   commu00ScratchTask->state = 0;
 
   v_idx = variantRotation[record_index] * 3 + record_index * 9;
-  coord = D_801F25A4[v_idx];
+  coord = variantRecords[v_idx];
   commu00ScratchTask->field_34 = 0;
   commu00ScratchTask->field_36 = coord;
   v_idx = variantRotation[record_index] * 3 + record_index * 9;
-  coord = D_801F25A4[v_idx + 1];
+  coord = variantRecords[v_idx + 1];
   commu00ScratchTask->field_38 = 0;
   commu00ScratchTask->field_3a = coord;
   /* Both coordinate words are read back as one 32-bit pair, matching the
@@ -55,10 +55,10 @@ void activateVariantTaskSlot(u8 source_index, u8 task_index) {
       func_8015477C(*(s32 *)&commu00ScratchTask->field_34,
                     *(s32 *)&commu00ScratchTask->field_38);
   v_idx = variantRotation[record_index] * 3 + record_index * 9;
-  commu00ScratchTask->resource_id = D_801F25A4[v_idx + 2];
+  commu00ScratchTask->resource_id = variantRecords[v_idx + 2];
   commu00ScratchTask->reset_flag = 0;
 
-  func_8014DD3C(D_801F24FC[commu00ScratchTask->source_index % 6]);
+  func_8014DD3C(mainLookupRecordIds[commu00ScratchTask->source_index % 6]);
   func_8015BAC4(commu00ScratchTask->resource_id);
 
   record_kind = D_801457A8[record_index * 8];

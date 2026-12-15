@@ -39,7 +39,7 @@ void resolveFairyLabelLevel(void) {
       D_801490D8[i] = name[i];
     }
     slot = &fairySlotIndex;
-    D_801490E4[0] = 0;
+    itemNameTerminator[0] = 0;
     if (func_801650B4(fairyRecords[*slot].unk_03 & 0xF,
                       fairyRecords[*slot].record_state,
                       (u8)D_801F26CC[level].unk_04, 0) != 0) {

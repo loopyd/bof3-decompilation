@@ -240,6 +240,9 @@ extern u8           D_801457AA[];
  * record slots; a nonzero flag gates the unclaimed-slot counter walk.
  */
 extern u8           D_801457AB[];
+/* @source 0x801CA28C @kind unknown: task-indexed UI record bytes; copySelectedKindTask
+ * stores the selected record-kind byte at a 23-byte stride.
+ */
 extern u8           D_801CA28C[];
 /* @source 0x80181EBA @kind table: shared EXE selection-effect record pair; the
  * 4-byte-stride entry selected by 0x80145029 carries the two effect indices at
@@ -259,7 +262,7 @@ extern u8           D_801490D8[];
 /* @source 0x801490E4 @kind unknown: terminator byte of the 0x801490D8 item-name
  * buffer.
  */
-extern u8           D_801490E4[];
+extern u8           itemNameTerminator[];
 /* @source 0x801EEC44 @kind rodata: container-local decimal format string at
  * payload offset 0x44; the commu00 counter-formatting handlers pass its address
  * as the sprintf format for each D_801490D8 text slot.
@@ -295,18 +298,18 @@ extern u8           D_801F294C[4];
 /* @source 0x801F24FC @kind unknown: u16 table read with the source index
  * reduced modulo six; the selected halfword seeds the slot table entry.
  */
-extern u16          D_801F24FC[];
+extern u16          mainLookupRecordIds[];
 /* @source 0x801F2514 @kind table: u16 tier totals indexed by the
  * village-expansion state byte at 0x801455C4; advanceVillageExpansionTier
  * requires the counter at 0x8014502C to have moved that far past its
  * snapshot before the tier byte may advance.
  */
-extern u16          D_801F2514[];
+extern u16          tierTotalTable[];
 /* @source 0x801F25A4 @kind unknown: three-byte variant records indexed by the
  * record index times nine plus the rotation byte times three; the bytes seed a
  * task slot's coordinate pair and resource id.
  */
-extern u8           D_801F25A4[];
+extern u8           variantRecords[];
 /* @source 0x801F25EC @kind table: six function pointers indexed by the fairy progress byte
  * (plus a second group dispatched at offset +6).
  */
@@ -318,11 +321,11 @@ extern void (*progressHandlerTable2[])(void);
  * times sixteen plus a random nibble and passes the selected pair to the local
  * label helpers.
  */
-extern u8           D_801F2618[];
+extern u8           rewardPairLow[];
 /* @source 0x801F2619 @kind table: +1 byte column of the 0x801F2618 reward pair
  * table.
  */
-extern u8           D_801F2619[];
+extern u8           rewardPairHigh[];
 /* @source 0x801F2678 @kind table: function pointers indexed by the fairy progress byte. */
 extern void (*progressHandlerTable3[])(void);
 /* @source 0x801F269C @kind table: function pointers indexed by the fairy progress byte. */
