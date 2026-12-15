@@ -37,11 +37,11 @@ void initSecondarySelectionState(void) {
   cursor = savedCursor;
   D_80148572 = 1;
   D_8014857D = 0xFF;
-  D_80148574 = -0xAA;
+  panelBandX = -0xAA;
   D_80148571 = eight;
   D_80148579 = 0;
   D_80148580 = 0;
-  D_80148576 = 0x3F;
+  panelBandY = 0x3F;
   selectionGroup = group;
   selectionScroll = scroll;
   selectionStateCursor = cursor;

@@ -47,8 +47,8 @@ void resetPanelBandPosition(void) {
 
     D_80148595 = 8;
     D_80148596 = 4;
-    old_x = D_80148574;
-    old_y = D_80148576;
+    old_x = panelBandX;
+    old_y = panelBandY;
     D_801485A0 = 0;
     D_8014859E = 0;
     D_8014859F = 0;
@@ -56,7 +56,7 @@ void resetPanelBandPosition(void) {
     D_801485A1 = 0;
     D_8014859D = 0;
     D_80148570.first = 0;
-    D_80148574 = 0x140;
+    panelBandX = 0x140;
     D_80148598 = old_x;
     D_8014859A = old_y;
     D_80148656 = work[5];

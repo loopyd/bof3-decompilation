@@ -36,8 +36,8 @@ void initActiveSelectionState(void) {
   D_80148579 = 0;
   selectionGroup = value;
   flags = *(u32 *)(active + 0x10);
-  D_80148574 = 0x140;
-  D_80148576 = 0x3F;
+  panelBandX = 0x140;
+  panelBandY = 0x3F;
   D_80148584 = (s16)(flags & 2);
   D_80148656 = work[5];
   sel->field_6C = 0;

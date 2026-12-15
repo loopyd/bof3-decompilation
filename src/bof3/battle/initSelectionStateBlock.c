@@ -25,14 +25,14 @@ void initSelectionStateBlock(void)
     D_80148572 = one;
     D_80148573 = 2;
     D_8014857D = 0xFF;
-    D_80148574 = -0xAA;
+    panelBandX = -0xAA;
     D_80148571 = eight;
     selectionGroup = 0;
     selectionScroll = 0;
     selectionStateCursor = 0;
     D_80148579 = 0;
     D_80148580 = 0;
-    D_80148576 = 0x3F;
+    panelBandY = 0x3F;
     state->field_6C = 0;
     D_801485DD = eight;
     D_801485DE = 0;

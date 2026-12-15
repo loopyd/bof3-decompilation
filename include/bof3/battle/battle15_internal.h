@@ -426,8 +426,8 @@ extern BattleSelectionState D_80148570; /* @source 0x80148570 @kind unknown */
 extern u8 D_80148571; /* @source 0x80148571 @kind unknown */
 extern u8 D_80148572; /* @source 0x80148572 @kind unknown */
 extern u8 D_80148573; /* @source 0x80148573 @kind unknown */
-extern s16 D_80148574; /* @source 0x80148574 @kind unknown */
-extern s16 D_80148576; /* @source 0x80148576 @kind unknown */
+extern s16 panelBandX; /* @source 0x80148574 @kind unknown */
+extern s16 panelBandY; /* @source 0x80148576 @kind unknown */
 extern u8 D_80148595; /* @source 0x80148595 @kind unknown */
 extern u8 D_80148596; /* @source 0x80148596 @kind unknown */
 extern u16 D_80148598; /* @source 0x80148598 @kind unknown */
