@@ -399,7 +399,7 @@ extern volatile BattleSelectionFlags D_801CA718[]; /* @source 0x801CA718 @kind u
 extern volatile BattleSelectionKind D_801CA71C[]; /* @source 0x801CA71C @kind unknown */
 extern u8 D_801C90EB[]; /* @source 0x801C90EB @kind unknown */
 extern volatile u8   D_8014837B; /* @source 0x8014837B @kind unknown */
-extern volatile u8   D_8014839F; /* @source 0x8014839F @kind unknown */
+extern volatile u8   bateUiState; /* @source 0x8014839F @kind unknown */
 extern volatile u8   D_801483C3; /* @source 0x801483C3 @kind unknown */
 extern volatile u8   D_80148597; /* @source 0x80148597 @kind unknown */
 extern volatile u8   D_801485BB; /* @source 0x801485BB @kind unknown */

@@ -9,7 +9,7 @@
  */
 void queueEvent106ResetState(void) {
   func_8015DF18(0x106u);
-  D_8014839F = 1u;
+  bateUiState = 1u;
   D_8014837B = 1u;
   submitSlotScriptEvent((s32)BATTLE_ACTIVE_MESSAGE_SLOT_PTR); /* @source 0x801DEA64 @kind data */
   battleSelectionGate = 0u;
