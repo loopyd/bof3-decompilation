@@ -7,3 +7,4 @@ WEAK_SYMBOL_AT(stateGreyOutPalettes, 0x801eef10);
 WEAK_SYMBOL_AT(renderPanelResetWork, 0x801ef0a8);
 WEAK_SYMBOL_AT(emitTintedPanelBorder, 0x801ef180);
 WEAK_SYMBOL_AT(renderFullscreenColorTile, 0x801ef318);
+WEAK_SYMBOL_AT(setupLocalWorkRecords, 0x801eec7c);
