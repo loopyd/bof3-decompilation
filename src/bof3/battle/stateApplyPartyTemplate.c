@@ -28,7 +28,7 @@ void stateApplyPartyTemplate(void) {
   u8 colour;
 
   slot = 0u;
-  tmpl = D_801EBEF0;
+  tmpl = partySlotTemplate;
   do {
     offset = (u32)slot * 0x140u;
     if ((D_80145FB8[slot].flags_00 & 0x2u) != 0u) {

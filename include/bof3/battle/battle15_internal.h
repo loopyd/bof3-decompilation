@@ -335,7 +335,7 @@ extern u8 D_80145F4A[]; /* @source 0x80145F4A @kind unknown */
  * and displacements -0x280/-0x140. The field's gameplay role is unresolved. */
 extern u8 battleCalculationInputAdjustment[]; /* @source 0x801461CA @kind unknown */
 /* Shared 0x20-byte party-slot template read by stateApplyPartyTemplate. */
-extern u8 D_801EBEF0[]; /* @source 0x801EBEF0 @kind unknown */
+extern u8 partySlotTemplate[]; /* @source 0x801EBEF0 @kind unknown */
 extern u8 D_801EB6E4[]; /* @source 0x801EB6E4 @kind unknown */
 extern u8 D_801EB6E5[]; /* @source 0x801EB6E5 @kind unknown */
 extern u8 D_801EB6E6[]; /* @source 0x801EB6E6 @kind unknown */
