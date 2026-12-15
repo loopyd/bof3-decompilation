@@ -177,10 +177,10 @@ void func_800AE9C4(u8 selector);
 
 /* Absolute-address globals. Bound via WEAK_SYMBOL_AT in symbols.c; values
  * equal the symbol-name addresses. */
-extern BattlePanelTaskDispatchTable D_800969E4; /* @source 0x800969E4 @kind unknown */
+extern BattlePanelTaskDispatchTable panelDispatchHandlers; /* @source 0x800969E4 @kind table */
 extern BattlePanelTaskDispatchTable D_80096A14; /* @source 0x80096A14 @kind unknown */
 extern BattleSelectionDispatchTable D_800969F8; /* @source 0x800969F8 @kind unknown */
-extern BattleSelectionDispatchTable D_80096A08; /* @source 0x80096A08 @kind unknown */
+extern BattleSelectionDispatchTable panelStepStateHandlers; /* @source 0x80096A08 @kind table */
 extern BattleSelectionDispatchTable D_80096A34; /* @source 0x80096A34 @kind unknown */
 extern BattleSelectionDispatchTable panelTaskStateHandlers; /* @source 0x80096A40 @kind table */
 /* Mode values 1..4 select battle work adjustments. Value 2 also reduces
