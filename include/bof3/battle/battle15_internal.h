@@ -483,7 +483,7 @@ extern u8 D_80143D44; /* @source 0x80143D44 @kind unknown */
 extern u8 D_80142CC4[]; /* @source 0x80142CC4 @kind unknown */
 
 /* Reference cell read as two s16 values by renderLinkCellPackets. */
-extern s16 D_80149320; /* @source 0x80149320 @kind unknown */
+extern s16 renderCellRefX; /* @source 0x80149320 @kind unknown */
 extern s16 D_80149322; /* @source 0x80149322 @kind unknown */
 
 /* PsyQ SDK primitive setup helpers called by this target.

@@ -2,7 +2,7 @@
 
 /* @behavior Maps two 16.16 battle positions onto the render cell table: the
  * cell index is the sum of both position halves minus the s16 reference pair at
- * D_80149320/D_80149322, plus the extra byte and one per nonzero fractional
+ * renderCellRefX/D_80149322, plus the extra byte and one per nonzero fractional
  * half. An out-of-table cell, or a cell whose block does not fit below the
  * primitive-arena limit (D_80143D44 * 0x9000 + 0x80028FCC), rolls the primitive
  * cursor back by rows * stride bytes. Otherwise, for each of rows iterations it
@@ -31,7 +31,7 @@ void renderLinkCellPackets(u32 pos0, u32 pos1, s32 *list, u8 *packet, u8 rows,
   s32 *slot;
   u32 offset;
 
-  delta = ((s32)pos0 >> 16) - D_80149320;
+  delta = ((s32)pos0 >> 16) - renderCellRefX;
   dy = ((s32)pos1 >> 16) - D_80149322;
   if (pos0 & 0xFFFF) {
     dy++;
