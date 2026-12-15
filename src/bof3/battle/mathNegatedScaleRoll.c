@@ -57,6 +57,6 @@ s32 mathNegatedScaleRoll(u32 unused, u8 selector)
     offset = (index - 3) * 280;
     index = D_801EB6E4[offset];
   }
-  scale = ((s32)base * D_800B497C[index]) / 10000;
+  scale = ((s32)base * negatedScaleTable[index]) / 10000;
   return (s16)-scale;
 }

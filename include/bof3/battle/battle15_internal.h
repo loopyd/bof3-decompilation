@@ -387,10 +387,10 @@ extern BattleLocalPanelEntry D_801ED9B0[]; /* @source 0x801ED9B0 @kind unknown *
 /* Kind byte of the 0x118-byte local panel record selected by an entry's owner
  * index (same record base the BATTLE_LOCAL_PANEL_* accessors describe). */
 extern BattleLocalPanelRecord D_801EB6AC[]; /* @source 0x801EB6AC @kind unknown */
-extern s16 D_800B494C[]; /* @source 0x800B494C @kind unknown */
-extern s16 D_800B495C[]; /* @source 0x800B495C @kind unknown */
-extern s16 D_800B496C[]; /* @source 0x800B496C @kind unknown */
-extern s16 D_800B497C[]; /* @source 0x800B497C @kind unknown */
+extern s16 sentinelModifierTable[]; /* @source 0x800B494C @kind unknown */
+extern s16 noneModifierTable[]; /* @source 0x800B495C @kind unknown */
+extern s16 elementModifierTable[]; /* @source 0x800B496C @kind unknown */
+extern s16 negatedScaleTable[]; /* @source 0x800B497C @kind unknown */
 extern u8            D_801463C9; /* @source 0x801463C9 @kind unknown */
 extern volatile u8   battleTargetCode; /* @source 0x80146384 @kind unknown */
 extern volatile u8   D_801463CA; /* @source 0x801463CA @kind unknown */

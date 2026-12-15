@@ -17,12 +17,12 @@ s32 queryElementModifier(u8 selector, u32 flags)
 
   if (selector < 3) {
     if (flags & 0x20) {
-      result = D_800B496C[D_80145F34[selector * 320]];
+      result = elementModifierTable[D_80145F34[selector * 320]];
     }
   } else {
     if (flags & 0x20) {
       offset = (selector - 3) * 280;
-      result = D_800B496C[D_801EB6E4[offset]];
+      result = elementModifierTable[D_801EB6E4[offset]];
     }
   }
   return result;
