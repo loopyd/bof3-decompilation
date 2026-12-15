@@ -531,7 +531,7 @@ extern u16 D_80143B92;
  * 0x801492DC is stepped toward its 512 target in stepWorldPositionTarget
  * (zero = downward, nonzero = upward). */
 /* @source 0x80143BB1 @kind unknown */
-extern u8 D_80143BB1;
+extern u8 worldYStepDirection;
 /* @behavior world/phase index for entry-0 world dispatch */
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;

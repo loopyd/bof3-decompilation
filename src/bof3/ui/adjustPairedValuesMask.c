@@ -3,7 +3,7 @@
 /* @source 0x80198F1C
  * @behavior gates the pad state word at D_80145AA4 with the mask at
  * D_80145ABA: while the two share no bit it publishes the world-facing
- * direction byte at D_80143BB1 from the signed front-end world y at
+ * direction byte at worldYStepDirection from the signed front-end world y at
  * D_801492DC (0 when y is above 512, 1 when y is below 512, untouched at
  * exactly 512) and advances the front-end sub-state word at D_80143B92 by one;
  * otherwise it steps the signed world x at D_801492D8 down by 22 while it stays
@@ -27,9 +27,9 @@ void adjustPairedValuesMask(void) {
     pos = &D_801492DC;
     v = *pos;
     if (v > 512) {
-      D_80143BB1 = 0;
+      worldYStepDirection = 0;
     } else if (v < 512) {
-      D_80143BB1 = 1;
+      worldYStepDirection = 1;
     }
     counter = &D_80143B92;
     *counter = *counter + 1;

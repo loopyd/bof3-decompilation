@@ -4,7 +4,7 @@
  * @behavior steps the signed front-end world x at D_801492D8 down by 22 toward
  * its -682 clamp while mirroring the delta into the u16 companion at
  * D_801481D8, then steps the signed world y at D_801492DC toward 512 by 22 in
- * the direction selected by the flag byte at D_80143BB1 (zero = downward,
+ * the direction selected by the flag byte at worldYStepDirection (zero = downward,
  * nonzero = upward) while mirroring that delta into the u16 companion at
  * D_801481DC; each pair clamps to its target and the y pair is left untouched
  * once it already equals 512, which is the arrival updateWorldPosition watches
@@ -35,7 +35,7 @@ void stepWorldPositionTarget(void) {
   ypos = &D_801492DC;
   y = *ypos;
   if (y != 0x200) {
-    if (D_80143BB1 == 0) {
+    if (worldYStepDirection == 0) {
       if (y > 0x200) {
         m = D_801481DC[0];
         y -= 0x16;
