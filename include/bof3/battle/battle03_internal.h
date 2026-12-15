@@ -437,21 +437,21 @@ extern volatile u8 D_8014497C[]; /* @source 0x8014497C @kind unknown */
 extern volatile u8 D_8014497E[]; /* @source 0x8014497E @kind unknown */
 extern volatile u8 D_80144980[]; /* @source 0x80144980 @kind unknown */
 extern Battle03DispatchTable D_801D0FE0; /* @source 0x801D0FE0 @kind table */
-extern volatile u8 D_80145F10[];
-extern volatile u8 D_80145F18[];
+extern volatile u8 D_80145F10[]; /* @source 0x80145F10 @kind unknown */
+extern volatile u8 D_80145F18[]; /* @source 0x80145F18 @kind unknown */
 /* Halfword 0x80145F26 (offset 0x0E of the D_80145F18 field block, which sits at
  * +0x88 of a 0x140-stride D_80145E90 local work record): the original folds the
  * zero-extended load (`lhu %lo(sym)($at)`), so the symbol stays non-volatile. */
 extern u8 D_80145F26[]; /* @source 0x80145F26 @kind unknown */
-extern volatile u8 D_80145F1A[];
-extern volatile u8 D_80145F1C[];
+extern volatile u8 D_80145F1A[]; /* @source 0x80145F1A @kind unknown */
+extern volatile u8 D_80145F1C[]; /* @source 0x80145F1C @kind unknown */
 extern volatile u8 D_80145F20[]; /* @source 0x80145F20 @kind unknown */
 /* Halfword and byte of the same 0x140-stride record (+0x92 and +0x9E) that the
  * 0x800-flagged status path of submitBattlerStartStream copies
  * into D_80145F1A and D_80145F1C. */
 extern u8 D_80145F22[]; /* @source 0x80145F22 @kind unknown */
 extern u8 D_80145F2E[]; /* @source 0x80145F2E @kind unknown */
-extern u8 D_80145FCC[];
+extern u8 D_80145FCC[]; /* @source 0x80145FCC @kind unknown */
 extern volatile u16           frontModeGate; /* @source 0x80143C40 @kind unknown */
 extern volatile u16           D_80145AA8; /* @source 0x80145AA8 @kind unknown */
 extern u8                     D_801462E0; /* @source 0x801462E0 @kind unknown */
