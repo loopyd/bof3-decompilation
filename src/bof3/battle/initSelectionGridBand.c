@@ -29,15 +29,15 @@ void initSelectionGridBand(void) {
   slot = D_801EBF08[5];
   active = D_801EB4D8;
   flags = *(u32 *)(active + 0x10);
-  D_8014857A = slot;
+  selectionGroup = slot;
   /* Name the shared scale so folded table addresses need no orphan slots. */
   row_offset = slot * 3;
-  D_8014857B = D_801454F4[row_offset];
+  selectionScroll = D_801454F4[row_offset];
   D_80148580 = D_801454F4[row_offset + 1];
   D_8014857D = 0xFF;
   D_80148578 = 2;
   D_80148579 = 0;
-  D_8014857C = D_801454F4[row_offset + 2];
+  selectionStateCursor = D_801454F4[row_offset + 2];
 
   if ((flags & 0x20002u) != 2u) {
     D_80148584 = 0;

@@ -29,12 +29,12 @@ void initActiveSelectionState(void) {
   D_80148571 = eight;
   D_80148572 = 2;
   D_80148573 = 2;
-  D_8014857B = 2;
+  selectionScroll = 2;
   value = work[5];
   D_8014857D = 0xFF;
   D_80148578 = 2;
   D_80148579 = 0;
-  D_8014857A = value;
+  selectionGroup = value;
   flags = *(u32 *)(active + 0x10);
   D_80148574 = 0x140;
   D_80148576 = 0x3F;

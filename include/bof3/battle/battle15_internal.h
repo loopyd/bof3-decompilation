@@ -440,9 +440,9 @@ extern u8 D_801485A0; /* @source 0x801485A0 @kind unknown */
 extern u8 D_801485A1; /* @source 0x801485A1 @kind unknown */
 extern u8 D_80148578; /* @source 0x80148578 @kind unknown */
 extern u8 D_80148579; /* @source 0x80148579 @kind unknown */
-extern u8 D_8014857A; /* @source 0x8014857A @kind unknown */
-extern u8 D_8014857B; /* @source 0x8014857B @kind unknown */
-extern u8 D_8014857C; /* @source 0x8014857C @kind unknown */
+extern u8 selectionGroup; /* @source 0x8014857A @kind unknown */
+extern u8 selectionScroll; /* @source 0x8014857B @kind unknown */
+extern u8 selectionStateCursor; /* @source 0x8014857C @kind unknown */
 extern u8 D_8014857D; /* @source 0x8014857D @kind unknown */
 extern s16 D_80148580; /* @source 0x80148580 @kind unknown */
 extern s16 D_80148584; /* @source 0x80148584 @kind unknown */

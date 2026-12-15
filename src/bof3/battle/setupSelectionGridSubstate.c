@@ -31,7 +31,7 @@ void setupSelectionGridSubstate(void) {
   flags = *(u32 *)(D_801EB4D8 + 0x10);
   if ((flags & 2u) != 0u) {
     if ((flags & 0x20000u) == 0u) {
-      D_8014857B = 2;
+      selectionScroll = 2;
     }
   }
   work = D_801EBF08;

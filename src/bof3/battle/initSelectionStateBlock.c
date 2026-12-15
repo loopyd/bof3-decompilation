@@ -27,9 +27,9 @@ void initSelectionStateBlock(void)
     D_8014857D = 0xFF;
     D_80148574 = -0xAA;
     D_80148571 = eight;
-    D_8014857A = 0;
-    D_8014857B = 0;
-    D_8014857C = 0;
+    selectionGroup = 0;
+    selectionScroll = 0;
+    selectionStateCursor = 0;
     D_80148579 = 0;
     D_80148580 = 0;
     D_80148576 = 0x3F;

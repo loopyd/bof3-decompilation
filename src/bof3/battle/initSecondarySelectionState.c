@@ -42,9 +42,9 @@ void initSecondarySelectionState(void) {
   D_80148579 = 0;
   D_80148580 = 0;
   D_80148576 = 0x3F;
-  D_8014857A = group;
-  D_8014857B = scroll;
-  D_8014857C = cursor;
+  selectionGroup = group;
+  selectionScroll = scroll;
+  selectionStateCursor = cursor;
   sel->field_6C = 0;
   D_801485DD = eight;
   D_801485DE = 0;
