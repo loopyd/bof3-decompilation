@@ -9,7 +9,7 @@
  * @match 75.86
  * @residual 44/58 instructions, size 232 -> 228 bytes, byte-match DIFFER; first mismatch
  * +0x0014: the original keeps the mode 0x4 result in $v0 (`and v0,v0,a0`, `li v0,1`) and
- * reloads D_80146375 into $v1, while this candidate puts the result in $v1 and reloads the
+ * reloads battleState into $v1, while this candidate puts the result in $v1 and reloads the
  * mode into $v0; the two downstream layout consequences are the 0x100 test's inverted branch
  * plus trailing `j` (original `bnez v0,<epilogue>; move v0,zero`) and the final
  * `sltu v0,zero,v0` return (original `bnez`/`li v0,1`/`move v0,zero`). About 25 clean-C
@@ -27,7 +27,7 @@ u8 checkBattlerMaskPresent(u16 required_mask) {
   if (FIELD_REF(s16, g_BtlCurrentBattler, 0xF8u) == 0) {
     return 0;
   }
-  if (D_80146375 == 4) {
+  if (battleState == 4) {
     result = D_801CA71C[battleStateCode].mask & required_mask;
     if (result != 0) {
       return 1;
@@ -35,7 +35,7 @@ u8 checkBattlerMaskPresent(u16 required_mask) {
   } else {
     result = 1;
   }
-  if (D_80146375 != result) {
+  if (battleState != result) {
     return 0;
   }
   /* Non-volatile view of the same byte: the original loads it once and uses the

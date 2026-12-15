@@ -16,10 +16,10 @@ void initSelectionResetAll(void) {
   battleSelectionGate = 0;
   BATTLE_ACTIVE_SELECTION_SLOT_PTR[1] = 1;
   D_801EBF08_PTR->unk_01 = 2;
-  counter = D_80146303;
+  counter = selectionStepCounter;
   D_801462E1 = 1;
   battleDispatchStep = 0;
   D_801462E3 = 0;
   D_801462E4 = 0;
-  D_80146303 = counter + 1;
+  selectionStepCounter = counter + 1;
 }

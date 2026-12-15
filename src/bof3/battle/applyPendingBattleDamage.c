@@ -31,7 +31,7 @@ void applyPendingBattleDamage(void) {
     D_801EB72C[index - 3].status |= 0x31;
   }
 
-  if ((D_80146375 != 4u) || (*(u16*)&battleStateCode != 0xa3u)) {
+  if ((battleState != 4u) || (*(u16*)&battleStateCode != 0xa3u)) {
     u32 pending_index;
     pending_index = *(u8*)&actingBattlerWorkIndex;
     if (pending_index < 3u) {
@@ -53,7 +53,7 @@ void applyPendingBattleDamage(void) {
     }
   }
 
-  if (D_80146375 == 4u) {
+  if (battleState == 4u) {
     selectionActionHandlerTable[D_800B44F8[*(u16*)&battleStateCode]]();
   } else {
     u16 action;

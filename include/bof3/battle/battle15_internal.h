@@ -241,7 +241,7 @@ extern volatile u8   battleSelectionGate; /* @source 0x801462EF @kind unknown */
  * re-reads it in both loop conditions. */
 extern volatile u8   localBattlerCount; /* @source 0x801462F0 @kind unknown */
 extern u8            partyCounter; /* @source 0x801462F1 @kind unknown */
-extern volatile u8   D_80146303; /* @source 0x80146303 @kind unknown */
+extern volatile u8   selectionStepCounter; /* @source 0x80146303 @kind unknown */
 extern volatile u16  D_80145AC8; /* @source 0x80145AC8 @kind unknown */
 /* sprintf work buffer of the panel label row: drawBattleLocalPanel formats the
  * battler index into it and prints it through func_8014FF0C. Declared as a
@@ -293,7 +293,7 @@ extern u8  D_801EC390[]; /* @source 0x801EC390 @kind unknown */
 extern u8  D_801EC3A4[]; /* @source 0x801EC3A4 @kind unknown */
 extern volatile u8             D_80146329; /* @source 0x80146329 @kind unknown */
 extern volatile u8             actingBattlerWorkIndex; /* @source 0x80146374 @kind unknown */
-extern u8                      D_80146375; /* @source 0x80146375 @kind unknown */
+extern u8                      battleState; /* @source 0x80146375 @kind unknown */
 extern volatile s8   D_80145558; /* @source 0x80145558 @kind unknown */
 extern volatile s16  D_801EC2EE; /* @source 0x801EC2EE @kind unknown */
 extern volatile u8   D_80146394; /* @source 0x80146394 @kind unknown */

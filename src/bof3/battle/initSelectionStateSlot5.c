@@ -18,9 +18,9 @@ void initSelectionStateSlot5(void) {
   battleSelectionGate = 0;
   BATTLE_ACTIVE_SELECTION_SLOT_PTR[1] = 5;
   D_801EBF08_PTR->unk_01 = 2;
-  counter = D_80146303;
+  counter = selectionStepCounter;
   tail = D_801EC328;
-  D_80146303 = counter + 1;
+  selectionStepCounter = counter + 1;
   D_801EB5B1[((tail - 1) & 0x0F) << 3] = 1;
   runSelectionPanelTasks();
   D_801462E1 = 1;

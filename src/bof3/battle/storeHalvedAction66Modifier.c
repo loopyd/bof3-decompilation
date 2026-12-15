@@ -13,7 +13,7 @@ void storeHalvedAction66Modifier(void)
   u8 battler;
   u8 power;
 
-  D_80146375 = 4;
+  battleState = 4;
   selection = actingBattlerWorkIndex;
   battler = D_80146394;
   power = D_801CA71B[0x66 * 0x14];
