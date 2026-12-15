@@ -61,8 +61,9 @@ segments:
     - asm
     - selectStepByCoordinates
   - - 2356
-    - asm
+    - c
     - selectCoordinateMask
+    - '@source: src/bof3/world/selectCoordinateMask2.c'
   - - 2432
     - c
     - stateToggleAlternate

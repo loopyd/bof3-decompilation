@@ -1,9 +1,11 @@
 #include "bof3/world/area01613_internal.h"
 
+extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
+
 /* @source 0x801F2C38
  * @behavior when the shared mode byte at 0x801448EC is 0 it calls the shared
  * func_8015C088 helper, probes the shared scroll pair at 0x80145EC6/0x80145ECA
- * through func_80166CB0, and then either searches the local 0x801F4FC4 table
+ * through readMapCellCode, and then either searches the local 0x801F4FC4 table
  * (16 halfwords per entry) for the entry whose key equals the shared
  * 0x80143F10 word and starts the halfword at its 0x80146870 column through
  * func_80150224, or scans the four-byte rows at 0x801F4DA0 for the row whose
@@ -39,7 +41,7 @@ void loadEquipNameEntries(void) {
   switch (*(s8*)D_801448EC) {
   case 0:
     func_8015C088();
-    code = (u8)func_80166CB0(D_80145EC6[0], D_80145ECA);
+    code = (u8)readMapCellCode(D_80145EC6[0], D_80145ECA);
     if (code == 0xA1) {
       for (index = 0; index < 9; index++) {
         offset = index * 32;

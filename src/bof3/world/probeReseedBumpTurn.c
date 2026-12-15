@@ -31,7 +31,7 @@ extern u16 D_8014625A;
 /* @source 0x8014625C @kind unknown */
 extern u16 D_8014625C;
 
-u8 func_80166CB0(s16 arg0, s16 arg1);
+extern u8 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801A0048(s16 arg0, s16 arg1);
@@ -70,14 +70,14 @@ void probeReseedBumpTurn(
   stepHoldDelay();
   func_801C2BEC();
   if (D_80143F02 & 1u) {
-    if ((u8)func_80166CB0(*(s16*)(scratchpadWorkRecord + 0x36),
+    if ((u8)readMapCellCode(*(s16*)(scratchpadWorkRecord + 0x36),
                           *(s16*)(scratchpadWorkRecord + 0x3A)) == 0xAF) {
       func_8019FA28(D_80143F10, D_80143F14, D_80143F18, D_80143F1C);
       D_80143F1E = 0;
       D_80143F1D = 0xC;
       return;
     }
-    if ((u8)func_80166CB0(*(s16*)(scratchpadWorkRecord + 0x36),
+    if ((u8)readMapCellCode(*(s16*)(scratchpadWorkRecord + 0x36),
                           *(s16*)(scratchpadWorkRecord + 0x3A)) == 0xC0) {
       func_801A0048(*(s16*)(scratchpadWorkRecord + 0x36),
                     *(s16*)(scratchpadWorkRecord + 0x3A));

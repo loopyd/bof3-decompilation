@@ -25,7 +25,7 @@ extern s32 checkRouteMovement(struct GameWorkArea* work); /* @source 0x801A1AE4 
  * each argument to that width at this call.
  * @source 0x80166CB0
  */
-extern u8 func_80166CB0(s16 col, s16 row);
+extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* @source 0x801F4058
  * @behavior Tests the map cell at the supplied signed column and row against the
@@ -43,7 +43,7 @@ extern u8 func_80166CB0(s16 col, s16 row);
  */
 s32 checkMoveProbeCode(s32 col, s32 row) {
     if (checkRouteMovement(D_80146884) != 0) {
-        if ((func_80166CB0(col, row) & 0xFF) != 0x89) {
+        if ((readMapCellCode(col, row) & 0xFF) != 0x89) {
             return 1;
         }
     }

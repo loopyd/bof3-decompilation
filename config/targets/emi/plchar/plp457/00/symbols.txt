@@ -1,3 +1,4 @@
+readMapCellCode = 0x80166CB0;
 callWorkTablef900 = 0x801CE404;
 pickNearerRouteSign = 0x801CE448;
 stateRouteWalkAdvance = 0x801CE514;

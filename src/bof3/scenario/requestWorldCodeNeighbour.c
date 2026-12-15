@@ -27,7 +27,7 @@ extern u8 D_80146875;
 
 s32 func_8015B5D4(u32 flags, s32 id);
 void func_8015C088(void);
-u8 func_80166CB0(s16 col, s16 row);
+extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* @source 0x801FB648
  * @behavior Overlay front-end gate that chooses between two primary-state
@@ -41,7 +41,7 @@ u8 func_80166CB0(s16 col, s16 row);
  * secondary sub-state byte D_80146875, and returns 1. Failing any test it falls
  * through to the second arm, which re-reads D_80143F00, needs it to read 0xBF and
  * needs func_8015B5D4 to report flag 5 set; it then probes the map code under the
- * projected position through func_80166CB0, counting the answer 0xA6 at that cell
+ * projected position through readMapCellCode, counting the answer 0xA6 at that cell
  * and, only while the matching low 16 bits of the argument are nonzero, at the
  * cell one further along the first coordinate, at the cell one further along the
  * second coordinate and at the cell one further along both, and on a nonzero count
@@ -69,7 +69,7 @@ u8 func_80166CB0(s16 col, s16 row);
  * @status partial
  * @match 69.77
  * @residual The original loads the 0xA6 comparison constant into $s6 before the
- * second probe's func_80166CB0 call and compares against it after the call; this
+ * second probe's readMapCellCode call and compares against it after the call; this
  * body materialises the same constant per site instead, so it saves seven
  * registers where the original saves eight and the saved-register numbering
  * shifts by one. Control flow, statement order, literals and every call site
@@ -99,23 +99,23 @@ s32 requestWorldCodeNeighbour(
   }
   col = arg0 >> 16;
   row = arg1 >> 16;
-  code = func_80166CB0(col, row);
+  code = readMapCellCode(col, row);
   centre = (code == 0xA6);
   hits = centre;
   if ((arg0 & 0xFFFF) != 0) {
-    code = func_80166CB0(col + 1, row);
+    code = readMapCellCode(col + 1, row);
     if (code == 0xA6) {
       hits = centre + 1;
     }
   }
   if ((arg1 & 0xFFFF) != 0) {
-    code = func_80166CB0(col, row + 1);
+    code = readMapCellCode(col, row + 1);
     if (code == 0xA6) {
       hits += 1;
     }
   }
   if ((arg0 & 0xFFFF) != 0 && (arg1 & 0xFFFF) != 0) {
-    code = func_80166CB0(col + 1, row + 1);
+    code = readMapCellCode(col + 1, row + 1);
     if (code == 0xA6) {
       hits += 1;
     }

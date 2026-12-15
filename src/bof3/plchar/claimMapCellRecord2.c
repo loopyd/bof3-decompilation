@@ -38,7 +38,7 @@ extern u8 D_801490E4[];
  * the one-byte code of the map cell at the supplied signed column and row, the
  * same helper the other lifts of this payload declare.
  */
-u8 func_80166CB0(s16 col, s16 row);
+extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* Front-end record allocator of the shared main executable: it answers the index
  * of the next free row of the front-end record table, or 0xFF when every row is
@@ -94,7 +94,7 @@ void func_801553B8(s16 x, s16 y);
 /* @source 0x801CED1C
  * @behavior Map cell claim of this front-end payload. The body narrows both
  *           arguments to the signed cell pair that the map probe and the record
- *           claim take and asks the shared map probe func_80166CB0 for the
+ *           claim take and asks the shared map probe readMapCellCode for the
  *           one-byte code of that cell. For the code 0xF2 it asks the shared
  *           allocator func_8019601C for a free front-end record and, unless that
  *           answer is 0xFF, claims one record with state 0 at the cell, rolls
@@ -160,7 +160,7 @@ u8 claimMapCellRecord(
 
   col = x;
   row = y;
-  code = func_80166CB0(col, row);
+  code = readMapCellCode(col, row);
   if (code == 0xF2) {
     index = func_8019601C();
     if (index != 0xFF) {

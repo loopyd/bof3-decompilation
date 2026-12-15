@@ -238,7 +238,7 @@ segments:
     start: 0xD04B0
     vram: 0x80166CB0
     subsegments:
-      - [0xD04B0, c, func_80166CB0, '@source: src/bof3/world/func_80166CB0.c']
+      - [0xD04B0, c, readMapCellCode, '@source: src/bof3/world/readMapCellCode.c']
   - [0xD04EC, bin, post_map_byte_query]
   - name: slus_function_8016728c
     type: code

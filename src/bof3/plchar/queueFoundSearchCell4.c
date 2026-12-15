@@ -67,7 +67,7 @@ s8 func_801B5AE4(void);
 s8 func_801BDE14(s32 x, s32 y, s32 range);
 
 /* Map cell claim of this same payload: it probes the map cell code through the
- * shared func_80166CB0 and claims a front-end record for the accepted codes. It
+ * shared readMapCellCode and claims a front-end record for the accepted codes. It
  * answers one for the codes it accepts and zero otherwise, and this body tests
  * only the low byte of that answer. Both cell offsets are signed sixteen-bit
  * values, so the original sign-extends each retry index after shifting it to that

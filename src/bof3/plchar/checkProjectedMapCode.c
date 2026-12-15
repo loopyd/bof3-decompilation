@@ -31,7 +31,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
  * asks for the projected cell and for the two cells one unit further on, and
  * compares each answer with the code 0xF2. The cell offsets are signed
  * sixteen-bit values, so the original converts each retry index to that width. */
-u8 func_80166CB0(s16 col, s16 row);
+extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* @source 0x801CEFF8
  * @behavior Handler of the front-end work object read through the scratchpad
@@ -41,7 +41,7 @@ u8 func_80166CB0(s16 col, s16 row);
  *           route byte 0x08 to the work words 0x34 and 0x38. It hands that pair
  *           to the slot search func_801BDE14 at range 0 and starts its answer at
  *           one when the search reports any slot rather than -1. It then probes
- *           the map code of the projected cell through func_80166CB0: the cell
+ *           the map code of the projected cell through readMapCellCode: the cell
  *           itself always, the cell one column further whenever the low half of
  *           the first projected word is nonzero, and the cell one row further
  *           whenever the low half of the second projected word is nonzero, each
@@ -74,16 +74,16 @@ u8 checkProjectedMapCode(
   x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
   y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
   hit = (func_801BDE14(x, y, 0) != -1);
-  if ((func_80166CB0(x >> 16, y >> 16) & 0xFF) == 0xF2) {
+  if ((readMapCellCode(x >> 16, y >> 16) & 0xFF) == 0xF2) {
     hit = 1;
   }
   if ((x & 0xFFFF) != 0) {
-    if ((func_80166CB0((x >> 16) + 1, y >> 16) & 0xFF) == 0xF2) {
+    if ((readMapCellCode((x >> 16) + 1, y >> 16) & 0xFF) == 0xF2) {
       hit = 1;
     }
   }
   if ((y & 0xFFFF) != 0) {
-    if ((func_80166CB0(x >> 16, (y >> 16) + 1) & 0xFF) == 0xF2) {
+    if ((readMapCellCode(x >> 16, (y >> 16) + 1) & 0xFF) == 0xF2) {
       hit = 1;
     }
   }

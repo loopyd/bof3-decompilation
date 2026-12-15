@@ -21,3 +21,13 @@ support_sources = [
     "src/bof3/world/setEntryGateClear5.c",
 ]
 psyq_source = "src/bof3/support/area040_13_psyq.c"
+
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD01/AREA040.EMI#13", payload_sha256 = "381c63d684b4ff71411c9ef6853f998c5bfe84340ad69f47531a196b6d731697", load_address = 0x801f2c00, size = 7572 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f381c
+supplier_address = 0x80166cb0
+context = "all-loads"
+evidence = "config/targets/emi/world01/area040/13/residency/map-probe-801f381c.json"
+evidence_sha256 = "2f8435e53b3e93dc161fbb63d9536bd340ea3ce9863d2fb0957df70fd3f9fa2a"

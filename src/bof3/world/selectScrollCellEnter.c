@@ -46,7 +46,7 @@ void func_8015C088(void);
  *
  * Name evidence: 0x80145EC6/0x80145ECA are the shared scroll pair the world
  *           overlays read (area01613 reads the same pair through
- *           func_80166CB0), the offset-8 byte of the 0x80147A58 records is the
+ *           readMapCellCode), the offset-8 byte of the 0x80147A58 records is the
  *           selector byte the step code at 0x801F35F4 publishes and 0x801F4140
  *           reads back masked with 0x7, and 0x801448EB is the state selector
  *           the dispatcher indexes. The argument has no separately proven role,

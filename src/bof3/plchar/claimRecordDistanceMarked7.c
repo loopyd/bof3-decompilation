@@ -58,7 +58,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           0x801CEF34 with state 3 and at 0x801CEFD0 with state 2; each passes
  *           the sign-extended halves of func_801CEE44's own first two
  *           arguments as the position pair, in $a1 and $a2, and also fills $a3
- *           with a masked byte of func_80166CB0's result, which this body
+ *           with a masked byte of readMapCellCode's result, which this body
  *           forwards without reading, so the caller's fourth argument has no
  *           role here and the parameter list stays three wide. No word of this
  *           payload holds 0x801CF050, so no code-pointer run names it, and

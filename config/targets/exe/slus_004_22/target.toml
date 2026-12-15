@@ -64,7 +64,7 @@ sources = [
     "src/bof3/io/validateEmiLoaderHeader.c",
     "src/bof3/callback/yieldCallbackSlotScheduler.c",
     "src/bof3/world/applyMainLookupRecord.c",
-    "src/bof3/world/func_80166CB0.c",
+    "src/bof3/world/readMapCellCode.c",
 ]
 support_sources = [
     "src/bof3/support/slus_004_22_symbols.c",

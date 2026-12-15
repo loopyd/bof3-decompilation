@@ -46,7 +46,7 @@ extern u8 D_801490E4[];
  * answer and narrows it only where it masks, so this declaration answers a
  * signed word rather than a byte.
  */
-extern s32 func_80166CB0(s16 col, s16 row);
+extern s32 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* Local name helper of the shared EXE image, outside this payload: it answers
  * the pointer to the name selected by the two arguments. This body asks for
@@ -106,7 +106,7 @@ extern void claimRecordDistanceMarked(
  *           further in turn and tests only the low byte of the answer, so the
  *           answer is a handled flag. The body narrows both arguments to the
  *           signed cell pair the map probe and the record claim take and asks
- *           the shared map probe func_80166CB0 for the one-byte code of that
+ *           the shared map probe readMapCellCode for the one-byte code of that
  *           cell. When that code is 0xF0, 0xF1 or 0xF4 it claims one front-end
  *           record with entry state 0 at the cell, rolls rand() and, when the low
  *           three bits read six or more, claims a second record with entry state
@@ -174,7 +174,7 @@ u8 claimCodesItemName4(
 
   col = x;
   row = y;
-  code = func_80166CB0(col, row);
+  code = readMapCellCode(col, row);
   if (((code + 0x10) & 0xFF) < 2 || (u8)code == 0xF4) {
     claimRecordDistanceMarked(
         0, col, row, code & 0xFF);

@@ -43,7 +43,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
 
 /* Record claim of this same payload, carried by the exact lift of its own row in
  * this target: it sign-extends both arguments through `sll` plus `sra` in its own
- * prologue, asks the shared map probe func_80166CB0 for the cell code, claims
+ * prologue, asks the shared map probe readMapCellCode for the cell code, claims
  * through claimRecordDistance
  * and answers one when the claim succeeded and zero when it did not. This body
  * narrows both coordinates to the signed cell pair it passes, so it declares the

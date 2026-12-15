@@ -81,14 +81,16 @@ segments:
     - asm
     - stepClearReportsDone3
   - - 4168
-    - asm
+    - c
     - claimSizeItemName3
+    - '@source: src/bof3/plchar/claimSizeItemName32.c'
   - - 4672
     - asm
     - claimRecordDistance
   - - 4900
-    - asm
+    - c
     - checkProjectedMapCode
+    - '@source: src/bof3/plchar/checkProjectedMapCode12.c'
   - - 5208
     - c
     - dispatchRouteWalk2

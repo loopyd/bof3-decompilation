@@ -63,8 +63,9 @@ segments:
     - stateInvokeHelperAdvance
     - '@source: src/bof3/world/stateInvokeHelperAdvance.c'
   - - 2468
-    - asm
+    - c
     - selectCoordinateMask
+    - '@source: src/bof3/world/selectCoordinateMask.c'
   - - 2544
     - c
     - stateToggleAlternate

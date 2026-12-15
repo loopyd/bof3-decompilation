@@ -1,4 +1,5 @@
 func_8014D978 = 0x8014D978;
+readMapCellCode = 0x80166CB0;
 callWorkHandler = 0x801CE404;
 chooseScanSignChosen = 0x801CE448;
 requestRouteResource = 0x801CE628;

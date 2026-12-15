@@ -46,7 +46,7 @@ extern u8 D_801490E4[];
  * whole word and never narrows it on the way in, so the probe is declared word
  * returning here.
  */
-extern s32 func_80166CB0(s16 col, s16 row);
+extern s32 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* Local name helper of the shared EXE image, outside this payload: it answers
  * the pointer to the name selected by the two arguments. This body asks for
@@ -103,7 +103,7 @@ extern void claimRecordDistanceMarked(
  *           projected work word pair and then again one column and one row
  *           further whenever the previous answer was zero. The body narrows both
  *           arguments to the signed cell pair that the map probe and the record
- *           claim take and asks the shared map probe func_80166CB0 for the code
+ *           claim take and asks the shared map probe readMapCellCode for the code
  *           of that cell. When that code is 0xF0, 0xF1 or 0xF4 it claims one
  *           front-end record with entry state 0 at the cell, rolls rand() and,
  *           when the low three bits read six or more, claims a second record with
@@ -166,7 +166,7 @@ u8 claimCodesItemName2(
 
   col = x;
   row = y;
-  code = func_80166CB0(col, row);
+  code = readMapCellCode(col, row);
   if (((code + 0x10) & 0xFF) < 2 || (u8)code == 0xF4) {
     claimRecordDistanceMarked(
         0, col, row, code & 0xFF);

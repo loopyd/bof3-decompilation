@@ -187,7 +187,6 @@ u8   func_8014D978(void);
 void applyMainLookupRecord(s32 arg0);
 void appendRenderPrim(u8 arg0, u8 arg1);
 void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
-s32  func_80166CB0(s16 arg0, s16 arg1);
 void func_80150224(s32 arg0);
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
 void* func_801559AC(s32 arg0, s32 arg1);

@@ -10,7 +10,7 @@
 u8 dispatchTileQueryMode(s32 arg0, s32 arg1, s32 mode, u8 value, u8 option)
 {
   if (mode == 0) {
-    return func_801C476C(arg0, arg1, value, option);
+    return queryForwardTileCodes(arg0, arg1, value, option);
   }
-  return func_801C48FC(arg0, arg1, value, option);
+  return queryBoundaryTileCodes(arg0, arg1, value, option);
 }

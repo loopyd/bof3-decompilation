@@ -2014,11 +2014,21 @@ segments:
     - c
     - dispatchTileQueryMode
   - - 192364
-    - asm
-    - func_801C476C
+    - c
+    - queryForwardTileCodes
+    - '@source: src/bof3/ui/queryForwardTileCodes.c'
+    - '@status: exact'
+    - '@match: 100.00'
+    - '@residual: none'
+    - '@behavior: Probes the four map cells from the packed column and row forward, normalizes class 0x20 codes and masks to the high nibble when option is set, and returns zero when a checked cell matches the low byte of value.'
   - - 192764
-    - asm
-    - func_801C48FC
+    - c
+    - queryBoundaryTileCodes
+    - '@source: src/bof3/ui/queryBoundaryTileCodes.c'
+    - '@status: exact'
+    - '@match: 100.00'
+    - '@residual: none'
+    - '@behavior: Probes the four forward map cells and, on exact coordinate boundaries, the backward column, row, and corner cells, normalizes their codes the same way, and returns zero when a checked cell matches the low byte of value.'
   - - 193608
     - asm
     - func_801C4C48

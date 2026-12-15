@@ -57,7 +57,7 @@ extern void (*D_801F4F48[])(void);
  * byte under it, which the original always masks to eight bits.
  * @source 0x80166CB0
  */
-extern u8 func_80166CB0(s16 arg0, s16 arg1);
+extern u8 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 
 /* @source 0x801F2EF0
  * @behavior Projects the shared scroll offsets at 0x80145E9C and 0x80145EA0,
@@ -91,17 +91,17 @@ void projectScrollIntoScratch(
   scratch->unk_0c = x;
   scratch->unk_10 = y;
 
-  code = (u8)func_80166CB0(x, y);
+  code = (u8)readMapCellCode(x, y);
   if (code == 0xA1) {
     state = scratchpadWorkPointer;
     state->unk_0b = 1;
   } else {
-    code = (u8)func_80166CB0(x, y);
+    code = (u8)readMapCellCode(x, y);
     if (code == 0xA0) {
       state = scratchpadWorkPointer;
       state->unk_0b = 2;
     } else {
-      code = (u8)func_80166CB0(x, y);
+      code = (u8)readMapCellCode(x, y);
       if (code == 0xAE) {
         state = scratchpadWorkPointer;
         state->unk_0b = 3;

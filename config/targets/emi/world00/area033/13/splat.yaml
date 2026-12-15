@@ -42,8 +42,9 @@ segments:
     - asm
     - selectIndexedRequest
   - - 544
-    - asm
+    - c
     - renderProjectScrollScratch
+    - '@source: src/bof3/world/renderProjectScrollScratch2.c'
   - - 916
     - c
     - initializeWorkCycle
@@ -134,8 +135,9 @@ segments:
     - '@source: src/bof3/world/renderSemiTransSprite.c'
     - '@behavior: Emits a semi-transparent flat-grey sprite at signed x and y using an indexed four-byte width, height and texture-coordinate record at 0x801F4FA0; appends its draw mode and sprite at ordering-table index 1.'
   - - 3636
-    - asm
-    - func_801F3A34
+    - c
+    - drawMaskedMarkerLayers
+    - '@source: src/bof3/world/drawMaskedMarkerLayers2.c'
   - - 4608
     - asm
     - renderAnchorQuadPanel

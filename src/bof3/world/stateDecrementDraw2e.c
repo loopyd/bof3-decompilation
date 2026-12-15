@@ -7,7 +7,7 @@ extern u8 D_801454F2;
 
 /* The local drawer narrows both arguments with `sll`/`sra 16` in its own
  * prologue and neither call site consumes a result. */
-void func_801F3A34(s16 arg0, s16 arg1);
+void drawMaskedMarkerLayers(s16 arg0, s16 arg1);
 
 /* @source 0x801F353C
  * @behavior Byte-2 state handler 3 of the byte-2 handler table based at
@@ -42,5 +42,5 @@ void stateDecrementDraw2e(
     D_1F800044[2] = 1;
   }
   draw = D_1F800044;
-  func_801F3A34(0x10, FIELD_REF(s16, draw, 0x2E));
+  drawMaskedMarkerLayers(0x10, FIELD_REF(s16, draw, 0x2E));
 }

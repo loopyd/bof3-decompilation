@@ -1,4 +1,5 @@
 scratchpadWorkPointer = 0x1F800044;
+readMapCellCode = 0x80166CB0;
 scaleEntityView = 0x801C2710;
 dispatchStateStep = 0x801F2C5C;
 func_801F2CA0 = 0x801F2CA0;
@@ -15,7 +16,7 @@ stateUnlessFrontSide = 0x801F3764;
 findWorkPositionBounds = 0x801F379C;
 syncBoundsMirrorChange = 0x801F3868;
 func_801F3B4C = 0x801F3B4C;
-func_801F3CF0 = 0x801F3CF0;
+testNeighborTileCode = 0x801F3CF0;
 checkFlag116Mode = 0x801F3EBC;
 stateSharedRequestQueue = 0x801F3F24;
 workStateHandlers = 0x801F3F5C;

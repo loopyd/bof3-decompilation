@@ -34,7 +34,7 @@ extern u8 D_801468FC[];
 
 /* Claim handler of this same payload, still `asm` in this target: it
  * sign-extends both arguments through `sll` plus `sra` in its own prologue, asks
- * the shared map probe func_80166CB0 for the one-byte code of that cell, claims
+ * the shared map probe readMapCellCode for the one-byte code of that cell, claims
  * a front-end record for the codes it handles and answers one when a record was
  * claimed and zero otherwise. The original passes the projected point's two high
  * halves as signed halves, and the retry paths let the compiler narrow the

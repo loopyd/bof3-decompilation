@@ -71,7 +71,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
 
 /* Map cell claim of this payload at 0x801CF224, carried by the exact lift of its
  * own row, measured after this body: it sign-extends its two signed halves,
- * probes the map cell code through the shared func_80166CB0 and claims a
+ * probes the map cell code through the shared readMapCellCode and claims a
  * front-end record for the accepted codes. It answers one when the claim
  * succeeded and zero when it did not, and this body tests only the low byte of
  * that answer. Both cell offsets are signed sixteen-bit values, so the original

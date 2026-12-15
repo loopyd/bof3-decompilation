@@ -45,7 +45,7 @@ s8 func_801B5AE4(void);
  * classifies each answer. The cell offsets are signed sixteen-bit values, so the
  * original converts each retry index to that width.
  */
-u8 func_80166CB0(s16 col, s16 row);
+extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* @source 0x801D06C4
  * @behavior Step test of the front-end work object read through the scratchpad
@@ -59,7 +59,7 @@ u8 func_80166CB0(s16 col, s16 row);
  *           one when the search reports any slot rather than -1, and raises the
  *           same answer to one when the no-argument slot search func_801B5AE4
  *           reports any of its own slots rather than -1. It then probes the map
- *           code of the projected cell through func_80166CB0: the cell itself
+ *           code of the projected cell through readMapCellCode: the cell itself
  *           always, the cell one column further whenever the low half of the
  *           first projected word is nonzero, and the cell one row further
  *           whenever the low half of the second projected word is nonzero. Each
@@ -97,18 +97,18 @@ u8 checkProjectedMapCodes(
   if (func_801B5AE4() != -1) {
     hit = 1;
   }
-  code = func_80166CB0(x >> 16, y >> 16);
+  code = readMapCellCode(x >> 16, y >> 16);
   if ((u8)(code + 0x10) < 2 || code == 0xF4 || (u8)(code + 0xA) < 2) {
     hit = 1;
   }
   if ((x & 0xFFFF) != 0) {
-    code = func_80166CB0((x >> 16) + 1, y >> 16);
+    code = readMapCellCode((x >> 16) + 1, y >> 16);
     if ((u8)(code + 0x10) < 2 || code == 0xF4 || (u8)(code + 0xA) < 2) {
       hit = 1;
     }
   }
   if ((y & 0xFFFF) != 0) {
-    code = func_80166CB0(x >> 16, (y >> 16) + 1);
+    code = readMapCellCode(x >> 16, (y >> 16) + 1);
     if ((u8)(code + 0x10) < 2 || code == 0xF4 || (u8)(code + 0xA) < 2) {
       hit = 1;
     }

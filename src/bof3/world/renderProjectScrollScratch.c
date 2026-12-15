@@ -1,5 +1,7 @@
 #include "bof3/world/area01613_internal.h"
 
+extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
+
 /* @source 0x801F2EEC
  * @behavior Projects the shared scroll offsets at 0x80145E9C and 0x80145EA0,
  * scaled by the shared byte at 0x80145E99, onto the scratch words at offsets
@@ -28,17 +30,17 @@ void NO_SIBLING_CALLS renderProjectScrollScratch(void) {
   scratch->unk_0c = x;
   scratch->unk_10 = y;
 
-  code = (u8)func_80166CB0(x, y);
+  code = (u8)readMapCellCode(x, y);
   if (code == 0xA1) {
     state = scratchpadWorkPointer;
     state->unk_0b = 1;
   } else {
-    code = (u8)func_80166CB0(x, y);
+    code = (u8)readMapCellCode(x, y);
     if (code == 0xA0) {
       state = scratchpadWorkPointer;
       state->unk_0b = 2;
     } else {
-      code = (u8)func_80166CB0(x, y);
+      code = (u8)readMapCellCode(x, y);
       if (code == 0xAE) {
         state = scratchpadWorkPointer;
         state->unk_0b = 3;

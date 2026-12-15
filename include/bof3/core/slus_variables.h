@@ -3,7 +3,7 @@
 
 #include "bof3/bof3.h"
 
-/* Map query state referenced by func_80166CB0. */
+/* Map query state referenced by readMapCellCode. */
 /* @source 0x80104000 @kind unknown */
 extern u8  D_80104000;
 /* @source 0x8014931C @kind unknown */

@@ -1,3 +1,4 @@
+readMapCellCode = 0x80166CB0;
 matchesProjectedWorkBounds = 0x801BDD58;
 callWorkTablefd80 = 0x801CE404;
 chooseScanSignChosen = 0x801CE448;

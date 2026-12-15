@@ -45,7 +45,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
 /* Record claim of this same payload, outside this lift: its prologue stores the
  * 0x28-byte frame, then sign-extends both arguments through `sll 16` plus
  * `sra 16`, so it takes the pair of signed 16-bit cells this body passes. It
- * asks the shared map-cell query func_80166CB0 for the map code at that point
+ * asks the shared map-cell query readMapCellCode for the map code at that point
  * and the shared allocator func_8019601C for a front-end record, reusing the
  * claim of this payload at 0x801D06E8, and answers a byte whose zero value is
  * the failure this body retries. The three call sites here are the only ones in

@@ -26,6 +26,6 @@ void retreatScratchHeightState02(void) {
     World00Area016Scratch* scratch2;
 
     scratch2 = scratchpadWorkPointer;
-    func_801F3B00(0x10, scratch2->field_2e);
+    drawMaskedMarkerLayers(0x10, scratch2->field_2e);
   }
 }

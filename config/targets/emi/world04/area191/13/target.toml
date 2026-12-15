@@ -8,6 +8,7 @@ splat = "config/targets/emi/world04/area191/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = [
+    "src/bof3/world/testNeighborTileCode.c",
     "src/bof3/world/stateStatusGateRow.c",
     "src/bof3/world/armRiseTintRise.c",
     "src/bof3/world/stateStatusOr10Gate.c",
@@ -49,3 +50,40 @@ function = 0x801F33C8
 section = ".rodata"
 address = 0x801F2C04
 size = 0x7C
+
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD04/AREA191.EMI#13", payload_sha256 = "02b18be7dbbff58eec85aaa81952b35ecd345ef66d1999a58a353abe732aa595", load_address = 0x801f2c00, size = 6116 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f3690
+supplier_address = 0x80166cb0
+context = "all-loads"
+evidence = "config/targets/emi/world04/area191/13/residency/map-probe-801f3690.json"
+evidence_sha256 = "dbdbf12535ad7885447fc37ef2b6bf447aeb7986a44d99bb92e614b81de88db7"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD04/AREA191.EMI#13", payload_sha256 = "02b18be7dbbff58eec85aaa81952b35ecd345ef66d1999a58a353abe732aa595", load_address = 0x801f2c00, size = 6116 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f36c0
+supplier_address = 0x80166cb0
+context = "all-loads"
+evidence = "config/targets/emi/world04/area191/13/residency/map-probe-801f36c0.json"
+evidence_sha256 = "fe81615c6a6aef210af0c2e89c01eeec681a4c539910d2e1cc47cf4f1d46d923"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD04/AREA191.EMI#13", payload_sha256 = "02b18be7dbbff58eec85aaa81952b35ecd345ef66d1999a58a353abe732aa595", load_address = 0x801f2c00, size = 6116 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f36f0
+supplier_address = 0x80166cb0
+context = "all-loads"
+evidence = "config/targets/emi/world04/area191/13/residency/map-probe-801f36f0.json"
+evidence_sha256 = "bfdf8c68ed472b9065b123b483f51317f8ae927716ef4f5f136d3e504175b1dd"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD04/AREA191.EMI#13", payload_sha256 = "02b18be7dbbff58eec85aaa81952b35ecd345ef66d1999a58a353abe732aa595", load_address = 0x801f2c00, size = 6116 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f3738
+supplier_address = 0x80166cb0
+context = "all-loads"
+evidence = "config/targets/emi/world04/area191/13/residency/map-probe-801f3738.json"
+evidence_sha256 = "f0d37080e3de7e10e9d3f703773de235ac6d6f95566060e625774c56c0abe096"

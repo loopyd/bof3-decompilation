@@ -8,7 +8,7 @@
  * offsets `0x48`, `0x24`, `0x2A` and `0x5D`..`0x5F`, then stamps `0xA0` into the
  * map byte at the column and row held by the four-byte record at `0x801F4DA0`
  * selected by the scratch byte at offset `0x0B` (`0x8014931C + row *
- * 0x80104000 + column`, the map base and width used by `func_80166CB0`), calls
+ * 0x80104000 + column`, the map base and width used by `readMapCellCode`), calls
  * the shared `func_8014D6B8` helper with `0` and finally sets the mode byte at
  * offset `0x01` to `1`.
  * @status exact

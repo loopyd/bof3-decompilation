@@ -52,7 +52,7 @@ void emitSemiTransSprite(
 void renderAnchorQuadPanel(s16 arg0, s16 arg1);
 
 /* Resident map probe returning the map byte under the given coordinates. */
-s32 func_80166CB0(s16 arg0, s16 arg1);
+extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 
 /* Resident gate probe the fourth layer is tested against. */
 u8 func_801B6610(s16 arg0, s16 arg1);
@@ -102,7 +102,7 @@ void renderMarkerLayersAppend(
   emitSemiTransSprite(
       (s16)arg0, (s16)arg1, 0);
 
-  marker = func_80166CB0(PSX_REF(s16, 0x8014930au),
+  marker = readMapCellCode(PSX_REF(s16, 0x8014930au),
                          PSX_REF(s16, 0x8014930eu));
   if (((u32)((marker + 0x60) & 0xff) >= 2) && ((marker & 0xff) != 0xae) &&
       !(PSX_REF(u16, 0x8014625au) & 0x1000)) {

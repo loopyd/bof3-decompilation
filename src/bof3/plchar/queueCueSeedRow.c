@@ -76,7 +76,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
 
 /* Map cell claim of this payload, still an `asm` row at 0x801D0148: it
  * sign-extends its two signed halves, probes the map cell code through the shared
- * func_80166CB0 and claims a front-end row for the accepted codes. It answers one
+ * readMapCellCode and claims a front-end row for the accepted codes. It answers one
  * when the claim succeeded and zero when it did not, and this body tests only the
  * low byte of that answer, so the declared return is that byte. Both cell offsets
  * are signed sixteen-bit values, so the original converts each retry index to

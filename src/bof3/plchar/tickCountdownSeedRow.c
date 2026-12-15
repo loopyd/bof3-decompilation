@@ -74,7 +74,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
 /* Map cell claim of this same payload, carried by the exact lift at 0x801CEC18
  * of this target: it sign-extends both arguments through sll plus sra in its
  * own prologue, probes the map cell code at the supplied signed column and row
- * through the shared func_80166CB0 and claims a front-end row for the codes it
+ * through the shared readMapCellCode and claims a front-end row for the codes it
  * handles, answering one when a row was claimed and zero otherwise. It reads no
  * third argument register, so the two coordinates are its whole argument list,
  * and this body tests only the low byte of its answer.

@@ -1,3 +1,4 @@
+readMapCellCode = 0x80166CB0;
 activateSlotOrRetry = 0x801F2C04;
 stateWorkBy8000Work = 0x801F2C74;
 clearModeSetFlag = 0x801F2CB4;

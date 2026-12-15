@@ -3,7 +3,7 @@
 extern u8 D_801454F2;
 
 /* Draws the work halfword as a signed 16-bit screen coordinate. */
-void func_801F3B00(s16 arg0, s16 arg1);
+void drawMaskedMarkerLayers(s16 arg0, s16 arg1);
 
 /* @source 0x801F35B8
  * @behavior When the shared mode byte 0x801454F2 reads 2, writes 3 to byte 0x02
@@ -31,5 +31,5 @@ void advanceState02Step(
     SPAD_PTR_SLOT(u8, 0x44)[2] = 3;
   }
   record = SPAD_PTR_SLOT(u8, 0x44);
-  func_801F3B00(0x10, FIELD_REF(s16, record, 0x2E));
+  drawMaskedMarkerLayers(0x10, FIELD_REF(s16, record, 0x2E));
 }

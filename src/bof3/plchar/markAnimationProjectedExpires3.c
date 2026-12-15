@@ -44,7 +44,7 @@ s8 func_801BDE14(s32 x, s32 y, s32 range);
 
 /* Map-cell claim handler of this payload, still `asm` in this target at
  * 0x801CEE6C: it sign-extends both arguments through `sll` plus `sra` in its own
- * prologue, asks the shared map probe func_80166CB0 for the one-byte code of
+ * prologue, asks the shared map probe readMapCellCode for the one-byte code of
  * that cell, claims a front-end record for the codes it handles and answers one
  * when a record was claimed and zero otherwise. It is a boundary of its own, so
  * its name stays address-anchored here and this body only calls it.

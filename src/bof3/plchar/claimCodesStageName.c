@@ -39,7 +39,7 @@ extern u8 D_801490E4[];
  * the one-byte code of the map cell at the supplied signed column and row, the
  * same helper the other lifts of this payload declare.
  */
-u8 func_80166CB0(s16 col, s16 row);
+extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* Front-end record claim of this same payload, already carried by the exact lift
  * of its own row in this target: it takes the entry state byte this body passes
@@ -90,7 +90,7 @@ void func_8016813C(s32 arg0, u8 arg1);
 /* @source 0x801D0148
  * @behavior Map cell claim step of this front-end payload. The body narrows both
  *           arguments to the signed cell pair the map probe and the record claim
- *           take and asks the shared map probe func_80166CB0 for the one-byte
+ *           take and asks the shared map probe readMapCellCode for the one-byte
  *           code of that cell. For the codes 0xF0 and 0xF1 (spelled
  *           (u8)(code + 0x10) below 2) and 0xF4 it claims one front-end record
  *           with state 0 at the cell and, when rand() masked to three bits reads
@@ -148,7 +148,7 @@ u8 claimCodesStageName(
 
   col = x;
   row = y;
-  code = func_80166CB0(col, row);
+  code = readMapCellCode(col, row);
   if ((u8)(code + 0x10) < 2 || (u8)code == 0xF4) {
     claimRecordDistanceMarked(
         0, col, row, (u8)code);

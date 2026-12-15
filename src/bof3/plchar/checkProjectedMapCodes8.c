@@ -47,7 +47,7 @@ s8 func_801B5AE4(void);
  * signed halves of the projected position, each retry widened by one before the
  * call re-narrows it.
  */
-u8 func_80166CB0(s16 col, s16 row);
+extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* Clone dry-run: this 0x1A4-byte span holds 105 words and compared byte for byte
  * equal to the original bytes of the exact lifts at plp349 0x801CF184, plp016
@@ -71,7 +71,7 @@ u8 func_80166CB0(s16 col, s16 row);
  *           slot rather than -1. The no-argument test func_801B5AE4 raises that
  *           answer to one again when it reports anything other than -1. The body
  *           then probes the map code of the projected cell through
- *           func_80166CB0 and raises the answer to one when a code reads 0xF0,
+ *           readMapCellCode and raises the answer to one when a code reads 0xF0,
  *           0xF1, 0xF4, 0xF6 or 0xF7: the projected cell always, the cell one
  *           column further whenever the low half of the first projected word is
  *           nonzero, and the cell one row further whenever the low half of the
@@ -106,20 +106,20 @@ u8 checkProjectedMapCodes(
   if (func_801B5AE4() != -1) {
     hit = 1;
   }
-  code = func_80166CB0(x >> 16, y >> 16);
+  code = readMapCellCode(x >> 16, y >> 16);
   if (code == 0xF0 || code == 0xF1 || code == 0xF4 || code == 0xF6 ||
       code == 0xF7) {
     hit = 1;
   }
   if ((x & 0xFFFF) != 0) {
-    code = func_80166CB0((x >> 16) + 1, y >> 16);
+    code = readMapCellCode((x >> 16) + 1, y >> 16);
     if (code == 0xF0 || code == 0xF1 || code == 0xF4 || code == 0xF6 ||
         code == 0xF7) {
       hit = 1;
     }
   }
   if ((y & 0xFFFF) != 0) {
-    code = func_80166CB0(x >> 16, (y >> 16) + 1);
+    code = readMapCellCode(x >> 16, (y >> 16) + 1);
     if (code == 0xF0 || code == 0xF1 || code == 0xF4 || code == 0xF6 ||
         code == 0xF7) {
       hit = 1;

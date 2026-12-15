@@ -1,3 +1,4 @@
+readMapCellCode = 0x80166CB0;
 stateStatusResetGate = 0x801F2C04;
 selectPositionRequest = 0x801F2C38;
 renderProjectScrollScratch = 0x801F2EEC;
@@ -21,7 +22,7 @@ lowerScratchHeightState03 = 0x801F3750;
 holdScratchHeightState03 = 0x801F3828;
 liftScratchHeightState03 = 0x801F3928;
 emitSemiTransparentSprite = 0x801F39D8;
-func_801F3B00 = 0x801F3B00;
+drawMaskedMarkerLayers = 0x801F3B00;
 renderAnchorQuadPanel = 0x801F3ECC;
 func_801F40C4 = 0x801F40C4;
 callWorkStepTable4 = 0x801F4178;

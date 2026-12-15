@@ -27,7 +27,7 @@ extern void func_80155038(s16 x, s16 y, u32 size);
 /* Shared map probe of the main executable: it answers the code byte of the
  * cell it is given as a column and a row. */
 /* @source 0x80166CB0 */
-extern s32 func_80166CB0(s16 col, s16 row);
+extern s32 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* Shared cue queue of the main executable. */
 /* @source 0x801A4BC0 */
@@ -77,12 +77,12 @@ void probeLeftColumnCodes(
   ((u16*)&proj_x)[1] -= 1;
   func_80155038(((u16*)&proj_x)[1], ((u16*)&proj_y)[1], 0x10);
   FIELD_REF(u32, D_1F800044, 0x18) |=
-      func_80166CB0(((u16*)&proj_x)[1], ((u16*)&proj_y)[1]) & 0xFF;
+      readMapCellCode(((u16*)&proj_x)[1], ((u16*)&proj_y)[1]) & 0xFF;
   func_801A4BC0(((u16*)&proj_x)[1], ((u16*)&proj_y)[1], 0x11);
   ((u16*)&proj_y)[1] += 1;
   func_80155038(((u16*)&proj_x)[1], ((u16*)&proj_y)[1], 0x10);
   FIELD_REF(u32, D_1F800044, 0x1C) |=
-      func_80166CB0(((u16*)&proj_x)[1], ((u16*)&proj_y)[1]) & 0xFF;
+      readMapCellCode(((u16*)&proj_x)[1], ((u16*)&proj_y)[1]) & 0xFF;
   func_801A4BC0(((u16*)&proj_x)[1], ((u16*)&proj_y)[1], 0x11);
   D_1F800044[8] = 7;
   func_801ABBA8(D_80148210, 7);

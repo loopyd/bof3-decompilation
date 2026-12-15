@@ -2,7 +2,7 @@
 
 /* Shared map-cell queries and primitive linker of the main executable. */
 /* @source 0x80166CB0 */
-extern u8 func_80166CB0(s16 x, s16 y);
+extern u8 readMapCellCode(s16 x, s16 y); /* @source 0x80166CB0 */
 /* @source 0x801558F0 */
 extern s32 func_801558F0(s32 x, s32 y);
 /* @source 0x8017A9A4 */
@@ -54,7 +54,7 @@ void renderPulsingQuadsBlock(void) {
     packedY = (y + 0x20) << 16;
     cellY = y + 0x20;
     for (x = 0; x < 4; x++) {
-      if ((u8)func_80166CB0(x + 0x94, packedY >> 16) == 0x50) {
+      if ((u8)readMapCellCode(x + 0x94, packedY >> 16) == 0x50) {
         cellX = x + 0x94;
         record = func_801558F0(cellX, cellY);
         if (record != 0) {

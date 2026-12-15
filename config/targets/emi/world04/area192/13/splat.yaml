@@ -65,8 +65,9 @@ segments:
     - asm
     - func_801F2E98
   - - 1304
-    - asm
+    - c
     - testNeighborTileCode
+    - '@source: src/bof3/world/testNeighborTileCode2.c'
   - - 1644
     - c
     - queryRowCodeEntry

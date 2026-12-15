@@ -224,8 +224,8 @@ s32 func_801C364C(s32 arg0, s32 arg1, s32 arg2);
 u8 checkPositionRejectedSelector(s32 x, s32 y, s16 reference);
 /* @source 0x801C41D0 */
 u8 checkRejectedNonzeroSelector(s32 x, s32 y, s16 reference);
-u8 func_801C476C(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
-u8 func_801C48FC(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
+u8 queryForwardTileCodes(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
+u8 queryBoundaryTileCodes(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
 u8 readBitmapPixel(s16 arg0, s16 arg1);
 
 typedef struct GameScenarioState {

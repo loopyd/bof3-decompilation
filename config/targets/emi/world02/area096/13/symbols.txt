@@ -1,3 +1,4 @@
+readMapCellCode = 0x80166CB0;
 callWorkStepTable = 0x801F2C04;
 resetFlag32Position = 0x801F2C48;
 setFlag32Offset = 0x801F2D04;

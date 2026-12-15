@@ -1,5 +1,7 @@
 #include "bof3/world/area01613_internal.h"
 
+extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
+
 /* @source 0x801F3B00
  * @behavior draws the AREA016 marker sprite layers selected by field state and
  * appends the transformed background panel.
@@ -22,7 +24,7 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
   appendRenderPrim(1, 0x0c);
   emitSemiTransparentSprite((s16)arg0, (s16)arg1, 0);
 
-  marker = func_80166CB0(PSX_REF(s16, 0x8014930au),
+  marker = readMapCellCode(PSX_REF(s16, 0x8014930au),
                          PSX_REF(s16, 0x8014930eu));
   if (((u32)((marker + 0x60) & 0xff) >= 2) && ((marker & 0xff) != 0xae) &&
       !(PSX_REF(u16, 0x8014625au) & 0x1000)) {

@@ -5,7 +5,7 @@ extern u8 D_801454F2;
 
 /* The local drawer narrows both arguments with `sll`/`sra 16` in its own
  * prologue and neither call site consumes a result. */
-void func_801F3A34(s16 arg0, s16 arg1);
+void drawMaskedMarkerLayers(s16 arg0, s16 arg1);
 
 /* @source 0x801F34EC
  * @behavior Byte-2 step tail of this overlay. When the shared mode byte at
@@ -35,5 +35,5 @@ void stateModeGateDraw(
     SPAD_PTR_SLOT(u8, 0x44)[2] = 3;
   }
   record = SPAD_PTR_SLOT(u8, 0x44);
-  func_801F3A34(0x10, FIELD_REF(s16, record, 0x2E));
+  drawMaskedMarkerLayers(0x10, FIELD_REF(s16, record, 0x2E));
 }

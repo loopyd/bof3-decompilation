@@ -1,4 +1,5 @@
 func_8014D978 = 0x8014D978;
+readMapCellCode = 0x80166CB0;
 callWorkTable078 = 0x801CE404;
 pickNearerRouteSign = 0x801CE448;
 selectArrivalReachedExpiry = 0x801CE514;
