@@ -20,7 +20,7 @@ extern const char D_801D0C6C[];
  * under GetTPage(0, 1, 0x3C0, 0) the panel itself in opaque palette entry 0:
  * the row-8 tile at (arg0, arg1 + 2) and the caps of rows 2 and 3 at (arg0,
  * arg1) and (arg0, arg1 + 0x13). The red, green and blue channels come from
- * palette entry 1 of the CLUT bank byte D_80144952. It then reads the record
+ * palette entry 1 of the CLUT bank byte clutBank. It then reads the record
  * halfword +0x0C of the 0x140-stride row D_80145F04 selected by arg2 and draws
  * that row name string at +0x00 through func_8014FC90 at (arg0 + 4, arg1 + 2),
  * styled 2 while the halfword carries bit 0x4000, 1 while any of its 0xBFC
@@ -64,7 +64,7 @@ void renderShadowedBattlerHp(s32 arg0, s32 arg1, u32 arg2) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
   appendRenderPrim(1, 0x0c);
-  palette_offset = ((D_80144952 * 2) + 1) * 32;
+  palette_offset = ((clutBank * 2) + 1) * 32;
   palette = *(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset);
   red = (palette & 0x1f) << 3;
   green = (palette >> 2) & 0xf8;

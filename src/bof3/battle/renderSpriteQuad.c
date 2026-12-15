@@ -3,7 +3,7 @@
 /* @source 0x801DA14C
  * @behavior Emits one 4x4 textured battle quad at (arg0, arg1): a POLY_FT4
  * opened by SetPolyFT4 with the texture page GetTPage(0, 0, 0x3c0, 0) at
- * +0x16, the CLUT of column (D_80144952 * 2 + arg3) * 0x10 on row 0x1e1 at
+ * +0x16, the CLUT of column (clutBank * 2 + arg3) * 0x10 on row 0x1e1 at
  * +0x0e, the neutral gray 0x80 in r0/g0/b0 and the corners (arg0, arg1),
  * (arg0 + 4, arg1), (arg0, arg1 + 4) and (arg0 + 4, arg1 + 4) at +0x08 to
  * +0x22. Its texture window comes from the 4-byte row {u, v, du, dv} of the
@@ -26,7 +26,7 @@ void renderSpriteQuad(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
   SetPolyFT4((POLY_FT4*)packet);
   *(u16*)(packet + 0x16) = GetTPage(0, 0, 0x3c0, 0);
   band = arg3 & 0xff;
-  *(u16*)(packet + 0xe) = GetClut(((D_80144952 * 2) + band) * 0x10, 0x1e1);
+  *(u16*)(packet + 0xe) = GetClut(((clutBank * 2) + band) * 0x10, 0x1e1);
   packet[4] = 0x80;
   packet[5] = 0x80;
   packet[6] = 0x80;

@@ -37,7 +37,7 @@ extern u8 D_8014833E[];
  * that halfword stays below the quarter of the record halfword +0x0E. The
  * red, green and blue channels of the column frame from
  * (x + 2, arg1 + 2) through (x + 0x5D, arg1 + 0x17) come from palette entry 1
- * of the CLUT bank byte D_80144952.
+ * of the CLUT bank byte clutBank.
  * @status partial
  * @match 66.57
  * @residual The column x base stays a strength-reduced multiply in this lift
@@ -67,7 +67,7 @@ void drawBattlerStatusColumns(s32 arg0, s32 arg1) {
                 (localBattlerCount * 2 + 0x0b) & 0xff, 1);
   drawTableTilePrim((s16)arg0, (s16)(arg1 + 2), (localBattlerCount + 0x0d) & 0xff,
                 1);
-  palette_offset = ((D_80144952 * 2) + 1) * 32;
+  palette_offset = ((clutBank * 2) + 1) * 32;
   palette = *(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset);
   red = (palette & 0x1f) << 3;
   green = (palette >> 2) & 0xf8;

@@ -432,10 +432,10 @@ extern u8                           D_80145F09[]; /* @source 0x80145F09 @kind un
  * re-reads it after the value store. */
 extern volatile Battle03LocalByteRecord D_80145F0A[]; /* @source 0x80145F0A @kind unknown */
 extern volatile Battle03LocalByteRecord D_80145FA9[]; /* @source 0x80145FA9 @kind unknown */
-extern volatile u8 D_80144974[];
-extern volatile u8 D_8014497C[];
-extern volatile u8 D_8014497E[];
-extern volatile u8 D_80144980[];
+extern volatile u8 D_80144974[]; /* @source 0x80144974 @kind unknown */
+extern volatile u8 D_8014497C[]; /* @source 0x8014497C @kind unknown */
+extern volatile u8 D_8014497E[]; /* @source 0x8014497E @kind unknown */
+extern volatile u8 D_80144980[]; /* @source 0x80144980 @kind unknown */
 extern Battle03DispatchTable D_801D0FE0; /* @source 0x801D0FE0 @kind table */
 extern volatile u8 D_80145F10[];
 extern volatile u8 D_80145F18[];
@@ -845,7 +845,7 @@ void drawDecimalGlyphRun(s16 arg0, s16 arg1, u8 arg2, u16 arg3);
  * stores only its low half, so the declaration stays signed to reproduce that
  * caller-side extension. */
 void renderDecimalDigits(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
-extern s8  D_80144952; /* @source 0x80144952 @kind unknown */
+extern s8  clutBank; /* @source 0x80144952 @kind unknown */
 extern u16 D_80033A08[]; /* @source 0x80033A08 @kind table */
 extern u16 quadCornerOffsets[]; /* @source 0x801EAD30 @kind table */
 extern u16 tileDimensions[][2]; /* @source 0x801EAE50 @kind table */

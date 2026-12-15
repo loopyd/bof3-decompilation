@@ -8,7 +8,7 @@
  * to (arg0 + 2, arg1 + 2) through (arg0 + 0x45, arg1 + 0x10) with four
  * semi-transparent sprite prims: the top and left edges from texture page 1 and
  * the right and bottom edges from texture page 0. The red/green/blue channels
- * come from palette entry 1 of the CLUT bank byte D_80144952. The instruction
+ * come from palette entry 1 of the CLUT bank byte clutBank. The instruction
  * stream is identical to the wide strip at 0x801D7EB0 and the message strip at
  * 0x801D8270 except for the panel tile row, the two cap rows and the right
  * inset, so the three siblings outline panels of three tile widths. No extracted
@@ -28,7 +28,7 @@ void drawNarrowPanelStrip(s32 arg0, s32 arg1) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
   appendRenderPrim(1, 0x0c);
-  palette_offset = ((D_80144952 * 2) + 1) * 32;
+  palette_offset = ((clutBank * 2) + 1) * 32;
   palette = *(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset);
   red = (palette & 0x1f) << 3;
   green = (palette >> 2) & 0xf8;

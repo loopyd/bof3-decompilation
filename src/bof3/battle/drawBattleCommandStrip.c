@@ -8,7 +8,7 @@
  * to (x + 2, y + 2) through (x + 0x25, y + 0x10) with four semi-transparent
  * sprite prims, drawing the top and left edges from texture page 1 and the
  * right and bottom edges from texture page 0 with the red/green/blue channels
- * of palette entry 1 of the CLUT bank byte D_80144952, and finally prints the
+ * of palette entry 1 of the CLUT bank byte clutBank, and finally prints the
  * 8-character command label at (x + 8, y + 3) through func_8014F800. The anchor
  * comes from the signed halfword at 0x801EAEE8 and the unsigned halfword at
  * 0x801EAEEA selected by that byte, and the label is the 8-byte row of
@@ -40,7 +40,7 @@ void drawBattleCommandStrip(u32 arg0) {
   appendRenderPrim(1, 0x0c);
   offset = (arg0 & 0xFF) << 3;
   x = *(s16*)(D_801EAEE8 + offset);
-  palette_offset = ((D_80144952 * 2) + 1) * 32;
+  palette_offset = ((clutBank * 2) + 1) * 32;
   y = *(u16*)(D_801EAEEA + offset);
   palette = *(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset);
   red = (palette & 0x1f) << 3;

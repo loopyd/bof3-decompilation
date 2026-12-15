@@ -10,7 +10,7 @@
  * the row-8 tile at (arg0, arg1 + 2), the row-9 colour tile at
  * (arg0 + 6, arg1 + 0xB) and the caps of rows 2 and 3 at (arg0, arg1) and
  * (arg0, arg1 + 0x13). The red/green/blue channels come from palette entry 1 of
- * the CLUT bank byte D_80144952. It reads byte +0x7F of the 0x118-byte
+ * the CLUT bank byte clutBank. It reads byte +0x7F of the 0x118-byte
  * D_801EB630 record selected by arg2 - 3: when that byte reads 1 it submits the
  * record's textured gauge through renderBattlerStatusGauge at (arg0 + 6,
  * arg1 + 0xA) with the current panel object bytes +0x0B/+0x0D as the two gauge
@@ -48,7 +48,7 @@ void renderShadowedBattlerStatus(s32 arg0, s32 arg1, s32 arg2) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
   index = arg2 - 3;
   appendRenderPrim(1, 0x0c);
-  palette_offset = ((D_80144952 * 2) + 1) * 32;
+  palette_offset = ((clutBank * 2) + 1) * 32;
   palette = *(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset);
   red = (palette & 0x1f) << 3;
   green = (palette >> 2) & 0xf8;

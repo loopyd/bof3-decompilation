@@ -4,7 +4,7 @@
  * @behavior Emits one colored tile primitive at the current primitive cursor:
  * the tile dimensions come from the 2-entry row of tileDimensions selected by the
  * low byte of arg2, the red/green/blue channels are packed from the palette
- * entry selected by the CLUT bank byte D_80144952 and the low byte of arg3, and
+ * entry selected by the CLUT bank byte clutBank and the low byte of arg3, and
  * the primitive is marked semi-transparent before the 0x10-mode close.
  * @status partial
  * @match 83.54
@@ -38,7 +38,7 @@ void drawTableTilePrim(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
   tile->y0 = arg1;
   tile->w = tileDimensions[(u8)arg2][0];
   tile->h = tileDimensions[(u8)arg2][1];
-  paletteBank = &D_80144952;
+  paletteBank = &clutBank;
   palette_offset = (((*paletteBank) * 2) + (u8)arg3) * 32;
   tile->r0 = (*(u16 *)(PSX_PTR(u8, 0x80033A08u) + palette_offset) & 0x1f) << 3;
   palette_offset = (((*paletteBank) * 2) + (u8)arg3) * 32;
