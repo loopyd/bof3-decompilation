@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import subprocess
 
@@ -13,6 +12,8 @@ from harness.common.cli import (
     resolved_root,
     run_main,
 )
+
+from harness.logging import emit_json, emit_text
 
 from ..analysis.engine import find_engine
 from ..analysis.project import analyze_project, prepare_target, rizin_argv, status
@@ -42,16 +43,16 @@ def run_query(args: argparse.Namespace) -> int:
 def run_status(args: argparse.Namespace) -> int:
     payload = status(_root(args), args.target)
     if args.json:
-        print(json.dumps(payload, indent=2, sort_keys=True))
+        emit_json(payload, indent=2)
     else:
-        print(f"{payload['target']}: {'fresh' if payload['fresh'] else 'stale'}")
-        print(f"snapshot: {payload['snapshot']}")
+        emit_text(f"{payload['target']}: {'fresh' if payload['fresh'] else 'stale'}")
+        emit_text(f"snapshot: {payload['snapshot']}")
     return 0 if payload["fresh"] else 1
 
 
 def run_analyze(args: argparse.Namespace) -> int:
     project = analyze_project(_root(args), args.target)
-    print(project.snapshot.relative_to(_root(args)))
+    emit_text(project.snapshot.relative_to(_root(args)))
     return 0
 
 

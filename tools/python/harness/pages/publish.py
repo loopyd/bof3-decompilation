@@ -10,6 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from harness.logging import emit_text
 from harness.pages.build import ASSETS
 
 
@@ -115,7 +116,7 @@ def publish(root: Path, remote: str, revision: str) -> None:
         if parent:
             previous = json.loads(git(root, "show", f"{parent}:status.json"))
             if previous.get("revision") == revision:
-                print("pages: pushed commit is already prepared")
+                emit_text("pages: pushed commit is already prepared")
                 return
         with tempfile.TemporaryDirectory(prefix="publish-", dir=scratch) as directory:
             output = Path(directory) / "site"
@@ -127,7 +128,9 @@ def publish(root: Path, remote: str, revision: str) -> None:
                 raise RuntimeError(
                     "remote gh-pages revision changed during publication"
                 )
-            print(f"pages: prepared gh-pages {commit[:12]} for main {revision[:12]}")
+            emit_text(
+                f"pages: prepared gh-pages {commit[:12]} for main {revision[:12]}"
+            )
 
 
 def pre_push(root: Path, remote: str, updates) -> None:
@@ -150,7 +153,7 @@ def install_hook(root: Path) -> None:
         raise RuntimeError("cannot read core.hooksPath")
     hooks_path = configured.stdout.strip()
     if hooks_path == ".githooks":
-        print("pages: hook is already installed")
+        emit_text("pages: hook is already installed")
         return
     if hooks_path:
         raise ValueError("existing core.hooksPath must be integrated explicitly")
@@ -160,4 +163,4 @@ def install_hook(root: Path) -> None:
     if hook.exists():
         raise ValueError("existing pre-push hook must be integrated explicitly")
     git(root, "config", "--local", "core.hooksPath", ".githooks")
-    print("pages: installed .githooks/pre-push")
+    emit_text("pages: installed .githooks/pre-push")

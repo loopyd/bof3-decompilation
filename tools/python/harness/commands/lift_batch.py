@@ -12,10 +12,10 @@ Lanes come out as ``{key, target, refs}``, ready for
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from harness.analysis.candidates import select_lanes
+from harness.logging import emit_json, emit_text
 
 _ROOT = Path(__file__).resolve().parents[4]
 
@@ -47,13 +47,13 @@ def main(argv: list[str] | None = None) -> int:
         exclude=set(args.exclude),
     )
     if args.json:
-        print(json.dumps({"lanes": lanes, "skipped": skipped}, indent=2))
+        emit_json({"lanes": lanes, "skipped": skipped}, indent=2)
     else:
         for lane in lanes:
-            print(f"{lane['target']}  {lane['refs'][0]}")
+            emit_text(f"{lane['target']}  {lane['refs'][0]}")
         for row in skipped:
-            print(f"skipped {row['selector']}: {row['reason']}")
-        print(f"{len(lanes)} lane(s)")
+            emit_text(f"skipped {row['selector']}: {row['reason']}")
+        emit_text(f"{len(lanes)} lane(s)")
     return 0 if lanes else 1
 
 

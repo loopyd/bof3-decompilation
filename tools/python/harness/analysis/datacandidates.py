@@ -15,13 +15,13 @@ index commands.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
+from harness.logging import emit_json, emit_text
 
 _PRINTABLE = re.compile(rb"[\x20-\x7e]{4,}")
 _JR_RA = 0x03E00008
@@ -157,16 +157,16 @@ def run(args) -> int:
         args.root.resolve(), args.targets, limit=args.limit
     )
     if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
+        emit_json(report, indent=2)
         return 0
-    print(f"data candidates: targets={report['targets']} total={report['total']}")
+    emit_text(f"data candidates: targets={report['targets']} total={report['total']}")
     for row in report["candidates"]:
-        print(
+        emit_text(
             f"{row['target']}@{row['virtual_start']} {row['name']} "
             f"kind={row['kind']} size={row['size']} "
             f"in_image={row['in_image_pointers']} jr_ra={row['has_jr_ra']}"
         )
-    print(report["limits"])
+    emit_text(report["limits"])
     return 0
 
 
