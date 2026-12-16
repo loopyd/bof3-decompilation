@@ -109,7 +109,7 @@ def run_main(
     raw = sys.argv[1:] if argv is None else argv
     example = parser.get_default("example_text")
     if example is not None and "--example" in raw:
-        print(example)
+        emit_text(example)
         return 0
     args = parser.parse_args(raw)
     validator = getattr(args, "argument_validator", None)

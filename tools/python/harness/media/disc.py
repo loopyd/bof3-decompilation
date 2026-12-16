@@ -6,6 +6,7 @@ import os
 
 from harness.common.native import exec_tool
 from harness.io import repo_layout
+from harness.logging import emit_text
 
 EXAMPLE = "bin/harness media disc extract -i inputs/external/disc.cue -o out/extracted"
 
@@ -13,7 +14,7 @@ EXAMPLE = "bin/harness media disc extract -i inputs/external/disc.cue -o out/ext
 def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
     if args == ["--example"]:
-        print(EXAMPLE)
+        emit_text(EXAMPLE)
         return 0
     layout = repo_layout()
     executable = os.environ.get("PSX_BOF3_DISK") or str(layout.harness_disk_bin)

@@ -12,6 +12,7 @@ from harness.common.cli import add_example_argument
 from harness.common.native import exec_tool
 from harness.commands.textures import build_binary as build_texture_binary
 from harness.io import repo_layout
+from harness.logging import emit_text
 from harness.logging import emit_error
 
 
@@ -145,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
     example = _requested_example(args)
     if example is not None:
-        print(example)
+        emit_text(example)
         return 0
     executable = tool_binary()
     if executable is None:

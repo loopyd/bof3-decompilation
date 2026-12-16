@@ -283,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError(f"unknown lift command: {command}")
     args = parser.parse_args(arguments)
     if args.example:
-        print(args.example_text)
+        emit_text(args.example_text)
         return 0
     if not getattr(args, "function", None):
         parser.error(f"{FUNCTION_ID_HELP} is required")
