@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from harness.build.payload import build_payload
@@ -15,15 +14,17 @@ from harness.common.cli import (
     run_main,
 )
 
+from harness.logging import emit_json, emit_text
+
 
 def run(args: argparse.Namespace) -> int:
     root = resolved_root(args)
     report = build_payload(root, args.target, args.output_dir)
     if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
+        emit_json(report, indent=2)
     else:
         report_path = root / report["output"]
-        print(
+        emit_text(
             f"{report['target']}: {report['compiled_bytes']} compiled bytes, "
             f"{report['retained_bytes']} retained bytes\n"
             f"Report: {report_path.parent / 'report.json'}"

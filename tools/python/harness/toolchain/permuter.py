@@ -5,12 +5,12 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
 from ..common.cli import add_root_argument, run_main
 from ..io import repo_layout
+from ..logging import emit_text, emit_warning
 from .base import PythonScriptSubmoduleToolchain
 
 
@@ -112,7 +112,7 @@ class DecompPermuterToolchain(PythonScriptSubmoduleToolchain):
         self.write_compile_script(directory)
         self.assemble_target(directory)
         self.write_settings(directory, function)
-        print(f"prepared {directory} ({len(base.splitlines())} lines)")
+        emit_text(f"prepared {directory} ({len(base.splitlines())} lines)")
 
     def preprocess(self, source: Path) -> str:
         command = [
@@ -142,10 +142,9 @@ class DecompPermuterToolchain(PythonScriptSubmoduleToolchain):
         except Exception as exc:
             from strip_other_fns import strip_other_fns
 
-            print(
+            emit_warning(
                 f"warning: AST context pruning failed for {function}: {exc}; "
-                "keeping all declarations",
-                file=sys.stderr,
+                "keeping all declarations"
             )
             return strip_other_fns(source, function)
 

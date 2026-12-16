@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import json
 
 from harness.common.cli import add_root_argument, run_main
+from harness.logging import emit_json, emit_text
 
 from ..analysis.data import collect_unlabeled_regions
 
@@ -15,11 +15,11 @@ def run(args: argparse.Namespace) -> int:
         args.root.resolve(), args.targets, lifted_only=not args.all
     )
     if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
+        emit_json(report, indent=2)
         return 0
     for target, regions in report.items():
         for region in regions:
-            print(
+            emit_text(
                 f"{target} {region['start']}..{region['end']} "
                 f"{region['class']} refs={region['refs']} "
                 f"type_candidates={len(region['type_candidates'])}"

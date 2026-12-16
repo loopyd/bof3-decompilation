@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import argparse
-import json
 import shutil
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_json, emit_text
 
 from ..media.str_media import convert_str, inspect_str, validate_str
 
@@ -22,9 +22,9 @@ def _output(args: argparse.Namespace) -> Path:
 
 def _print(payload: object, as_json: bool) -> None:
     if as_json:
-        print(json.dumps(payload, indent=2, sort_keys=True))
+        emit_json(payload, indent=2)
     elif isinstance(payload, dict):
-        print(
+        emit_text(
             " ".join(
                 f"{key}={value}"
                 for key, value in payload.items()
