@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import argparse
-import sys
 
 from harness.cleanup.inventory import Options, assess, estimate_bytes
 from harness.cleanup.operations import execute
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_error, emit_text
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -56,27 +56,29 @@ def run(args: argparse.Namespace) -> int:
     )
     plan = assess(args.root, options)
     for operation in plan.operations:
-        print(f"PLAN [{operation.category}] {operation.path}")
-        print(
+        emit_text(f"PLAN [{operation.category}] {operation.path}")
+        emit_text(
             f"  {operation.reason}; allocated estimate: {space(estimate_bytes([operation]))}"
         )
     for skipped in plan.skipped:
-        print(f"SKIP {skipped.path}: {skipped.reason}")
+        emit_text(f"SKIP {skipped.path}: {skipped.reason}")
     if plan.unreadable_processes:
-        print(
+        emit_text(
             "Process visibility gap: cannot inspect same-user PIDs "
             + ", ".join(map(str, plan.unreadable_processes))
         )
     if args.dry_run:
-        print(f"DRY RUN: {len(plan.operations)} planned operations; no changes made.")
-        print(f"Estimated savings: {space(plan.estimated_bytes)}")
+        emit_text(
+            f"DRY RUN: {len(plan.operations)} planned operations; no changes made."
+        )
+        emit_text(f"Estimated savings: {space(plan.estimated_bytes)}")
         return 0
     result = execute(plan)
     if result.error:
-        print(f"Cleanup stopped: {result.error}", file=sys.stderr)
-    print(f"Removed {len(result.completed)} operation(s).")
-    print(f"Estimated savings: {space(result.estimated_bytes)}")
-    print(f"Observed free-space change: {space(result.observed_bytes)}")
+        emit_error(f"Cleanup stopped: {result.error}")
+    emit_text(f"Removed {len(result.completed)} operation(s).")
+    emit_text(f"Estimated savings: {space(result.estimated_bytes)}")
+    emit_text(f"Observed free-space change: {space(result.observed_bytes)}")
     return 1 if result.error else 0
 
 

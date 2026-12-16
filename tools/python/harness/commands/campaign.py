@@ -12,11 +12,11 @@ import argparse
 import json
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, run_main
 from harness.io import repo_layout
+from harness.logging import emit_error, emit_text
 
 USAGE = (
     "usage: bin/harness lift campaign add SELECTOR exact|partial "
@@ -47,11 +47,11 @@ def _campaign_bookkeeping(root: Path, args: list[str]) -> int:
     if args and args[0] == "add":
         pairs = args[1:]
         if len(pairs) % 2:
-            print("lift campaign: add needs SELECTOR STATUS pairs", file=sys.stderr)
+            emit_error("lift campaign: add needs SELECTOR STATUS pairs")
             return 1
         for selector, status in zip(pairs[::2], pairs[1::2], strict=False):
             if status not in _STATUS:
-                print(f"lift campaign: unknown status {status!r}", file=sys.stderr)
+                emit_error(f"lift campaign: unknown status {status!r}")
                 return 1
             internal, field = _STATUS[status]
             if (
@@ -62,7 +62,7 @@ def _campaign_bookkeeping(root: Path, args: list[str]) -> int:
             target, _, address = selector.partition("@")
             row = by_target.get(target)
             if row is None:
-                print(f"lift campaign: unknown target {target!r}", file=sys.stderr)
+                emit_error(f"lift campaign: unknown target {target!r}")
                 return 1
             dispositions[selector] = {
                 "disposition": internal,
@@ -136,14 +136,10 @@ def _campaign_bookkeeping(root: Path, args: list[str]) -> int:
         + "\n"
     )
 
-    print(f"added {len(added)} disposition(s)")
-    print(
-        "TOTALS",
-        rows["totals"],
-        "| sdk-linked",
-        rows["totals"]["sdk"],
-        "| in-scope unlifted",
-        rows["in_scope_unlifted"],
+    emit_text(f"added {len(added)} disposition(s)")
+    emit_text(
+        f"TOTALS {rows['totals']} | sdk-linked {rows['totals']['sdk']} "
+        f"| in-scope unlifted {rows['in_scope_unlifted']}"
     )
     return 0
 
@@ -183,9 +179,9 @@ def _refresh(root: Path, changed: list[str]) -> None:
             cwd=root,
         ).returncode
     if status == 0:
-        print("index OK")
+        emit_text("index OK")
     else:
-        print(
+        emit_text(
             "index rc=1 (stale snapshot from an active lane; rebuild at next boundary)"
         )
     just = shutil.which("just") or str(root / "just")
@@ -198,11 +194,11 @@ def _refresh(root: Path, changed: list[str]) -> None:
             cwd=root,
         ).returncode
     if status == 0:
-        print("just check OK")
+        emit_text("just check OK")
     else:
         tail = _CHECK_LOG.read_text().splitlines()[-2:]
         for line in tail:
-            print(line)
+            emit_text(line)
 
 
 def _run(args: argparse.Namespace) -> int:
