@@ -15,6 +15,14 @@ from harness.domain.manifests import TargetManifest, load_target_manifests
 from harness.io import repo_layout
 from harness.logging import emit_error, emit_text
 
+try:
+    from harness.config import ActionInput, ActionResult
+except ImportError:
+    # stdlib-only execution (``agent context`` under ``-S``) carries no
+    # third-party packages, so dispatch on the parsed namespace instead.
+    ActionInput = None
+    ActionResult = None
+
 ParserBuilder = Callable[[], argparse.ArgumentParser]
 
 T = TypeVar("T")
@@ -101,6 +109,10 @@ def add_example_argument(parser: argparse.ArgumentParser, text: str) -> None:
     parser.set_defaults(example_text=text)
 
 
+#: Parser-carried dispatch fields kept out of an action's input config.
+_CONTROL_FIELDS = frozenset({"handler", "argument_validator"})
+
+
 def run_main(
     build_parser: ParserBuilder,
     argv: list[str] | None = None,
@@ -112,18 +124,35 @@ def run_main(
         emit_text(example)
         return 0
     args = parser.parse_args(raw)
+    # Bind the serializable input config object when pydantic is available;
+    # stdlib-only execution (agent context under -S) dispatches on the parsed
+    # namespace directly.
+    action_input = (
+        args
+        if ActionInput is None
+        else ActionInput.model_validate(
+            {
+                key: value
+                for key, value in vars(args).items()
+                if key not in _CONTROL_FIELDS
+            }
+        )
+    )
     validator = getattr(args, "argument_validator", None)
     if validator is not None:
-        validator(parser, args)
+        validator(parser, action_input)
     handler = getattr(args, "handler", None)
     if handler is None:
         parser.error("missing command handler")
     try:
-        return handler(args)
+        code = handler(action_input)
     except BrokenPipeError:
         return 0
     except ProcessCleanupError:
         raise
     except (FileNotFoundError, RuntimeError, ValueError) as exc:
-        emit_error(f"{getattr(args, 'error_prefix', 'error: ')}{exc}")
+        emit_error(f"{getattr(action_input, 'error_prefix', 'error: ')}{exc}")
         return 2
+    if ActionResult is None:
+        return code
+    return ActionResult(exit_code=code, status="ok" if not code else "error").exit_code
