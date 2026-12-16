@@ -53,20 +53,89 @@ def _input_ancestors(path: Path) -> tuple[Path, ...]:
     return (path, *path.parents)
 
 
+# Memoized observed inputs: one stat of the file itself proves that the
+# remembered bytes and hash are still exact, so a repeated read of an unchanged
+# input costs a single stat instead of re-observing every path component.
+# Ancestors were observed when the entry was remembered; a replaced, retargeted
+# or mutated file changes its identity or mutation metadata and misses here.
+_OBSERVED: dict[Path, tuple[tuple[int, ...], str, bytes]] = {}
+_OBSERVED_CAP = 16384
+
+
+def _remember_observed(
+    path: Path, metadata: tuple[int, ...], digest: str, content: bytes
+) -> None:
+    if len(_OBSERVED) >= _OBSERVED_CAP:
+        for stale in list(_OBSERVED)[: _OBSERVED_CAP // 2]:
+            _OBSERVED.pop(stale, None)
+    _OBSERVED[path] = (metadata, digest, content)
+
+
+# Ancestor observations are memoized per parent directory: every sibling in a
+# directory would otherwise re-stat the same chain. A component swapped
+# mid-process is still caught where it matters — the claim pass re-checks each
+# claimed directory's identity after the sweep — and a new directory is never
+# in the cache, so it observes fresh.
+_ANCESTORS_OBSERVED: dict[Path, tuple[tuple[Path, bool], ...]] = {}
+
+
+def observed_text(path: Path) -> str | None:
+    """Return the memoized text of an unchanged regular input, else None.
+
+    The bytes come from the same stat-proven sample that read_input caches,
+    so a repeated read of an unchanged input costs a dict lookup instead of a
+    fresh read. Inputs containing CR fall through to the caller's own
+    universal-newline read; anything not currently memoized returns None.
+    """
+    try:
+        observed = path.stat(follow_symlinks=False)
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    if not stat.S_ISREG(observed.st_mode):
+        return None
+    entry = _OBSERVED.get(path)
+    if entry is None or entry[0] != _capture_metadata(observed):
+        return None
+    content = entry[2]
+    if b"\r" in content:
+        return None
+    return content.decode("utf-8")
+
+
 def read_input(path: Path) -> tuple[dict | None, bytes | None]:
     """Bind input state to the exact bytes read between stable metadata samples."""
     before = None
-    parent = path.parent
-    ancestors = _input_ancestors(parent) if parent != path else ()
-    for part in (path, *ancestors):
-        try:
-            observed = part.stat(follow_symlinks=False)
-        except (FileNotFoundError, NotADirectoryError):
-            continue
+    try:
+        observed = path.stat(follow_symlinks=False)
+    except (FileNotFoundError, NotADirectoryError):
+        observed = None
+    if observed is not None:
         if stat.S_ISLNK(observed.st_mode):
             raise ValueError(f"symlink input: {path}")
-        if part == path:
-            before = observed
+        if stat.S_ISREG(observed.st_mode):
+            entry = _OBSERVED.get(path)
+            if entry is not None and entry[0] == _capture_metadata(observed):
+                return {"sha256": entry[1]}, entry[2]
+        before = observed
+    parent = path.parent
+    ancestors = _input_ancestors(parent) if parent != path else ()
+    observations = _ANCESTORS_OBSERVED.get(parent)
+    if observations is None:
+        observations = []
+        for part in ancestors:
+            try:
+                observed = part.stat(follow_symlinks=False)
+            except (FileNotFoundError, NotADirectoryError):
+                observations.append((part, False))
+                continue
+            observations.append((part, stat.S_ISLNK(observed.st_mode)))
+        observations = tuple(observations)
+        if len(_ANCESTORS_OBSERVED) >= 4096:
+            _ANCESTORS_OBSERVED.clear()
+        _ANCESTORS_OBSERVED[parent] = observations
+    for part, is_link in observations:
+        if is_link:
+            raise ValueError(f"symlink input: {path}")
     if before is None:
         try:
             path.stat(follow_symlinks=False)
@@ -77,7 +146,9 @@ def read_input(path: Path) -> tuple[dict | None, bytes | None]:
         raise ValueError(f"not a regular input: {path}")
     # The key binds identity, file type and mutation metadata, so a changed file is
     # always re-read; repeated stable reads of the same input reuse the hash.
-    digest, content = _read_stable_input(path, _capture_metadata(before))
+    metadata = _capture_metadata(before)
+    digest, content = _read_stable_input(path, metadata)
+    _remember_observed(path, metadata, digest, content)
     return {"sha256": digest}, content
 
 

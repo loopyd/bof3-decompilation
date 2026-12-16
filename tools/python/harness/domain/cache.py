@@ -106,13 +106,45 @@ def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
     return sorted(paths), sorted(directories)
 
 
+_MANIFEST_MEMO: dict[str, tuple[tuple[int, ...], str, bytes]] = {}
+
+
+def _manifest_stamp(status: os.stat_result) -> tuple[int, ...]:
+    return (
+        status.st_dev,
+        status.st_ino,
+        stat.S_IFMT(status.st_mode),
+        status.st_size,
+        status.st_mtime_ns,
+        status.st_ctime_ns,
+    )
+
+
 def read_manifest_inputs(
     root: Path, *, read_manifest: Callable[[str], bytes] | None = None
 ) -> tuple[ManifestFingerprint, dict[Path, bytes]]:
     """Read each manifest once and return its content-keyed generation."""
     contents = {}
+    digests = {}
     for name in collect_manifest_paths(root):
         path = root / name
+        # A regular manifest's own stat proves remembered bytes are still
+        # exact, so repeated loads within a process reuse content and digest
+        # instead of re-reading and re-hashing. Symlinked manifests read
+        # through the confined chain every time; the link stat would not
+        # observe target swaps.
+        try:
+            status = os.lstat(path)
+        except OSError:
+            status = None
+        stamp = None if status is None else _manifest_stamp(status)
+        memoizable = stamp is not None and not stat.S_ISLNK(status.st_mode)
+        if memoizable:
+            entry = _MANIFEST_MEMO.get(name)
+            if entry is not None and entry[0] == stamp:
+                contents[path] = entry[2]
+                digests[path] = entry[1]
+                continue
         content = (
             read_linked_input(root, name)
             if read_manifest is None
@@ -121,10 +153,17 @@ def read_manifest_inputs(
         if not isinstance(content, bytes):
             raise ValueError(f"manifest reader must return immutable bytes: {name}")
         contents[path] = content
-    fingerprint = tuple(
-        (path.as_posix(), hashlib.sha256(content).hexdigest())
-        for path, content in contents.items()
-    )
+        digests[path] = hashlib.sha256(content).hexdigest()
+        if read_manifest is None and memoizable:
+            try:
+                settled = os.lstat(path)
+            except OSError:
+                settled = None
+            if settled is not None and _manifest_stamp(settled) == stamp:
+                if len(_MANIFEST_MEMO) >= 2048:
+                    _MANIFEST_MEMO.clear()
+                _MANIFEST_MEMO[name] = (stamp, digests[path], content)
+    fingerprint = tuple((path.as_posix(), digests[path]) for path in contents)
     return fingerprint, contents
 
 

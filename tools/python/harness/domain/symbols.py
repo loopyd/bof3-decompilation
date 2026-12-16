@@ -162,6 +162,9 @@ def validate_symbols(symbols: list[MapSymbol], *, source: str = "map") -> None:
         addresses.setdefault(symbol.address, symbol)
 
 
+_MAP_CACHE: dict[str, tuple[tuple[int, int, int], list[MapSymbol]]] = {}
+
+
 def load_map(
     path: Path, *, read_file: Callable[[Path], bytes | None] | None = None
 ) -> list[MapSymbol]:
@@ -172,9 +175,30 @@ def load_map(
             if content is None
             else parse_map(content.decode("utf-8"), source=str(path))
         )
+    # One stat proves an unchanged map still parses to the remembered rows, so
+    # repeated loads of the same map within a process reuse the parsed list.
+    try:
+        status = path.stat()
+    except OSError:
+        status = None
+    stamp = (
+        None
+        if status is None
+        else (status.st_size, status.st_mtime_ns, status.st_ctime_ns)
+    )
+    key = str(path)
+    if stamp is not None:
+        entry = _MAP_CACHE.get(key)
+        if entry is not None and entry[0] == stamp:
+            return list(entry[1])
     if not path.is_file():
         return []
-    return parse_map(path.read_text(encoding="utf-8"), source=str(path))
+    symbols = parse_map(path.read_text(encoding="utf-8"), source=str(path))
+    if stamp is not None:
+        if len(_MAP_CACHE) >= 4096:
+            _MAP_CACHE.clear()
+        _MAP_CACHE[key] = (stamp, symbols)
+    return symbols
 
 
 def format_map(symbols: list[MapSymbol]) -> str:

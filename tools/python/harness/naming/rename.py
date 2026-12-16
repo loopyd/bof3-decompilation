@@ -20,7 +20,7 @@ import yaml
 
 from harness.build.compiler import CONFIGURATION_PATH, sanitize_identifier
 from harness.common.git import read_git
-from harness.common.inputs import InputBatch
+from harness.common.inputs import InputBatch, observed_text
 from harness.common.lease import acquire_writer
 from harness.common.lexicon import c_identifiers, mask_c_text
 from harness.common.paths import format_relative_path
@@ -661,7 +661,12 @@ def _census(root: Path, manifests):
     rows: dict[str, list[tuple[str, str]]] = {}
     for owner, source in files:
         try:
-            tokens = c_identifiers(source.read_text(encoding="utf-8"))
+            # The claim pass already sampled these sources, so reuse its
+            # stat-proven bytes instead of reading the corpus a second time.
+            text = observed_text(source)
+            if text is None:
+                text = source.read_text(encoding="utf-8")
+            tokens = c_identifiers(text)
         except (OSError, UnicodeError):
             continue
         mentions = spellings & tokens
@@ -3358,6 +3363,7 @@ def _apply_foreign_transaction(
         yaml.YAMLError,
     ) as error:
         import traceback as _tb
+
         _tb.print_exc()
         if published is not None:
             raise RuntimeError(
@@ -3515,9 +3521,7 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
             # Every foreign owner references the symbol, so the rename belongs
             # in its symbol-renames set: the combined proof maps it through
             # @behavior comments and emitted symbols, not only support files.
-            names.setdefault(owner, []).append(
-                (plan.caller_spellings[owner], plan.new)
-            )
+            names.setdefault(owner, []).append((plan.caller_spellings[owner], plan.new))
         edit = prepare_foreign_edit(
             root,
             plan.target,

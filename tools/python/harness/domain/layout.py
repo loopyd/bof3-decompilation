@@ -170,11 +170,37 @@ def _row(
     )
 
 
+_LAYOUT_CACHE: dict[
+    tuple[str, int], tuple[tuple[int, int, int], ReviewedSplatLayout]
+] = {}
+
+
 def parse_splat_layout(splat_path: Path, load_address: int) -> ReviewedSplatLayout:
     """Read a layout file with the existing UTF-8 text and newline conventions."""
-    return parse_splat_text(
+    # One stat proves an unchanged layout file still parses to the remembered
+    # frozen model, so repeated reads within a process reuse it.
+    try:
+        status = splat_path.stat()
+    except OSError:
+        status = None
+    stamp = (
+        None
+        if status is None
+        else (status.st_size, status.st_mtime_ns, status.st_ctime_ns)
+    )
+    key = (str(splat_path), load_address)
+    if stamp is not None:
+        entry = _LAYOUT_CACHE.get(key)
+        if entry is not None and entry[0] == stamp:
+            return entry[1]
+    layout = parse_splat_text(
         splat_path.read_text(encoding="utf-8"), load_address, origin=splat_path
     )
+    if stamp is not None:
+        if len(_LAYOUT_CACHE) >= 512:
+            _LAYOUT_CACHE.clear()
+        _LAYOUT_CACHE[key] = (stamp, layout)
+    return layout
 
 
 def parse_splat_text(
