@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import tempfile
 import zipfile
 
@@ -61,8 +60,8 @@ def build_binary(root: Path | None = None) -> Path | None:
         text=True,
     )
     if result.returncode != 0 or not binary.is_file():
-        sys.stdout.write(result.stdout)
-        sys.stderr.write(result.stderr)
+        emit_text(result.stdout, end="")
+        emit_error(result.stderr, end="")
         emit_error(
             "bof3-audio build failed: inspect mise/Cargo diagnostics and the project toolchain"
         )
@@ -78,8 +77,8 @@ def build_binary(root: Path | None = None) -> Path | None:
         (target / "driver" / name).is_file()
         for name in ("kernel.bin", "kernel.sym", "kernel.json")
     ):
-        sys.stdout.write(result.stdout)
-        sys.stderr.write(result.stderr)
+        emit_text(result.stdout, end="")
+        emit_error(result.stderr, end="")
         emit_error(
             "bof3-audio driver build failed: inspect make diagnostics and the MIPS binutils toolchain"
         )

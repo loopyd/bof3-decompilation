@@ -11,12 +11,12 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 from harness.common.commands import command_at
 from harness.domain.claims import collect_manifest_source_addresses
 from harness.domain.registry import lookup_target_manifest
+from harness.logging import emit_error
 from harness.domain.sdk_map import load_sdk_map, sdk_map_path
 
 _DIV_FUNCTS = {0x1A, 0x1B}
@@ -110,7 +110,7 @@ def _ranked_rows(root: Path, target: str, limit: int) -> list[dict]:
         capture_output=True,
     )
     if result.returncode != 0:
-        sys.stderr.write(result.stdout + result.stderr)
+        emit_error(result.stdout + result.stderr, end="")
         raise SystemExit(result.returncode)
     return json.loads(result.stdout)
 
@@ -151,7 +151,7 @@ def targets(root: Path, limit: int) -> list[str]:
         capture_output=True,
     )
     if result.returncode != 0:
-        sys.stderr.write(result.stdout + result.stderr)
+        emit_error(result.stdout + result.stderr, end="")
         raise SystemExit(result.returncode)
     ordered: list[str] = []
     for row in json.loads(result.stdout):

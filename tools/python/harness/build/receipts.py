@@ -6,13 +6,13 @@ import hashlib
 import json
 import re
 import stat
-import sys
 from contextlib import closing, nullcontext
 from pathlib import Path
 
 from harness.build.dispatch import close_dispatch, prepare_dispatch, validate_dispatch
 from harness.build.driver import execute_compiler
 from harness.build.execution import verify_execution
+from harness.logging import emit_error
 from harness.common.digests import json_sha256
 from harness.common.files import atomic_write, read_file
 from harness.common.lease import ACTIVE_WRITER, acquire_writer, verify_writer
@@ -64,7 +64,7 @@ def _write_receipt(root: Path, receipt: Path, content: bytes, expected: bytes | 
         root, receipt.relative_to(root).as_posix(), content, expected=expected
     )
     if quarantine is not None:
-        sys.stderr.write(f"producer receipt recovery retained: {quarantine}\n")
+        emit_error(f"producer receipt recovery retained: {quarantine}")
 
 
 def _verify_execution(dispatch, outputs: dict, execution: object) -> str:

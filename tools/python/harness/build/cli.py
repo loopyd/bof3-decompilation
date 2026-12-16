@@ -23,7 +23,7 @@ from .translation import prepare_translation
 def run_translation(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     source = args.source.resolve()
-    sys.stdout.write(prepare_translation(root, source, sys.stdin.read()))
+    emit_text(prepare_translation(root, source, sys.stdin.read()), end="")
     return 0
 
 

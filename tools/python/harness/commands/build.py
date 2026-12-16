@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import argparse
 import shutil
-import sys
 
 from harness.common.cli import add_example_argument, resolve_function_selector, run_main
-from harness.logging import emit_text
+from harness.logging import emit_error, emit_text
 
 from ..build.operations import (
     build,
@@ -46,8 +45,8 @@ def run(args: argparse.Namespace) -> int:
         target = cmake_target_for_directory(manifest.source_dir)
 
     result = build(root, target)
-    sys.stdout.write(result.stdout)
-    sys.stderr.write(result.stderr)
+    emit_text(result.stdout, end="")
+    emit_error(result.stderr, end="")
     return result.returncode
 
 

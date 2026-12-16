@@ -8,7 +8,6 @@ import io
 import json
 import re
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -20,7 +19,7 @@ from harness.common.cli import (
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.io import repo_layout
-from harness.logging import emit_text
+from harness.logging import emit_text, emit_warning
 
 USAGE = "usage: bin/harness lift gate TARGET@0xADDRESS [TARGET]\n       bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]"
 EXAMPLE = "bin/harness lift gate exe/logo@0xADDRESS exe/logo"
@@ -80,9 +79,9 @@ def _run_module(module: str, argv: list[str], label: str) -> tuple[int, str]:
         race = _RACE_RE.search(output)
         if race and race.group(0) not in failures:
             failures.add(race.group(0))
-            sys.stderr.write(
+            emit_warning(
                 f"[lift-gate] shared-tree/sibling race in {label} "
-                f"(attempt {attempt}); retrying\n"
+                f"(attempt {attempt}); retrying"
             )
             attempt += 1
             time.sleep(3)
@@ -142,9 +141,9 @@ def _measure_native(selector: str, resolved) -> tuple[int, str, str]:
             race = _RACE_RE.search(text)
             if race and race.group(0) not in failures:
                 failures.add(race.group(0))
-                sys.stderr.write(
+                emit_warning(
                     f"[lift-gate] shared-tree/sibling race in asm-diff "
-                    f"(attempt {attempt}); retrying\n"
+                    f"(attempt {attempt}); retrying"
                 )
                 attempt += 1
                 time.sleep(3)
