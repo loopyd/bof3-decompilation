@@ -6,6 +6,7 @@ import argparse
 import json
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_json, emit_text
 from .inspection import check_report, list_report
 
 
@@ -16,20 +17,20 @@ def run(args: argparse.Namespace) -> int:
         else list_report(args.root, args.target, limit=args.limit)
     )
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        emit_json(result, indent=2)
     else:
-        print(
+        emit_text(
             f"combiner {result['action']}: {json.dumps(result['scope'], sort_keys=True)}"
         )
         for row in result["records"]:
-            print(json.dumps(row, sort_keys=True))
+            emit_json(row)
         if "profiles" in result:
-            print("profiles=" + json.dumps(result["profiles"], sort_keys=True))
+            emit_text("profiles=" + json.dumps(result["profiles"], sort_keys=True))
         if "consumers" in result:
-            print("consumers=" + json.dumps(result["consumers"]))
+            emit_text("consumers=" + json.dumps(result["consumers"]))
         for finding in result["findings"]:
-            print(json.dumps(finding, sort_keys=True))
-        print(
+            emit_json(finding)
+        emit_text(
             f"records={result['total']} truncated={result['truncated']} "
             f"incomplete={result['incomplete']} passed={result['passed']}"
         )
