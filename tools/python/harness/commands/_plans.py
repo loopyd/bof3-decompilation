@@ -10,6 +10,8 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from harness.logging import emit_text
+
 STATES = ("open", "in-progress", "blocked", "done")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\.md\Z")
 ITEM = re.compile(r"(## |)([1-9][0-9]*)\. \[([A-Z][A-Z0-9.-]*)\] \(([^)]+)\) (.+)")
@@ -363,15 +365,15 @@ def consolidate(root: Path, review: Path, apply: bool, backup: Path | None) -> i
             raise ValueError("backup directory already exists")
         check_path(backup.parent)
     if replay:
-        print(
+        emit_text(
             f"Already consolidated: {canonical} {digest(candidate)} (read-only no-op)"
         )
         return 0
-    print(f"replace {canonical} {digest(candidate)}")
+    emit_text(f"replace {canonical} {digest(candidate)}")
     for name, raw in sources.items():
-        print(f"{'source' if name == canonical else 'delete'} {name} {digest(raw)}")
+        emit_text(f"{'source' if name == canonical else 'delete'} {name} {digest(raw)}")
     if not apply:
-        print("Preview only; independent semantic review required before --apply.")
+        emit_text("Preview only; independent semantic review required before --apply.")
         return 0
     assert backup is not None
     directory = root / "docs" / "plans"
@@ -431,5 +433,5 @@ def consolidate(root: Path, review: Path, apply: bool, backup: Path | None) -> i
         raise ValueError(
             f"consolidation failed: {exc}; recovery: {backup}; restoration failures: {failures}"
         ) from exc
-    print(f"Applied; verified original recovery bytes: {backup}")
+    emit_text(f"Applied; verified original recovery bytes: {backup}")
     return 0

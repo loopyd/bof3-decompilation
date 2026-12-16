@@ -10,6 +10,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import resolved_root
+from harness.logging import emit_text
 
 from ..domain.ids import normalize_target_id, parse_function_id
 from ..domain.manifests import load_target_manifests
@@ -50,7 +51,7 @@ def run_import_psyq(args: argparse.Namespace) -> int:
         root, manifests, selected, write=args.write
     )
     for message in messages:
-        print(message)
+        emit_text(message)
     return 1 if changed and not args.write else 0
 
 
@@ -65,9 +66,9 @@ def run_psyq_bindings(args: argparse.Namespace) -> int:
         if args.write:
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(content, encoding="utf-8")
-            print(output.relative_to(root))
+            emit_text(output.relative_to(root))
         else:
-            print(content, end="")
+            emit_text(content, end="")
     return 0
 
 
@@ -77,7 +78,9 @@ def run_psyq_report(args: argparse.Namespace) -> int:
     manifests = load_target_manifests(root)
     for target in _targets(root, args.target):
         space, referenced, total = sdk_references(root, manifests, target)
-        print(f"{target} ({space}): {len(referenced)}/{total} SDK symbols referenced")
+        emit_text(
+            f"{target} ({space}): {len(referenced)}/{total} SDK symbols referenced"
+        )
         for symbol in referenced:
-            print(f"  {symbol.canonical_name} = 0x{symbol.address:08X}")
+            emit_text(f"  {symbol.canonical_name} = 0x{symbol.address:08X}")
     return 0

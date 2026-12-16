@@ -9,10 +9,10 @@ that loop for up to 8 rows on every mission.
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from harness.analysis.candidates import candidate_address, surviving_rows
+from harness.logging import emit_json, emit_text
 
 _ROOT = Path(__file__).resolve().parents[4]
 
@@ -32,24 +32,26 @@ def main(argv: list[str] | None = None) -> int:
     survivors, _screened = surviving_rows(_ROOT, args.target, args.limit)
     if not survivors:
         if args.json:
-            print(json.dumps({"target": args.target, "candidate": None}, indent=2))
+            emit_json({"target": args.target, "candidate": None}, indent=2)
         else:
-            print(
+            emit_text(
                 f"{args.target}: no candidate survived the claimed + div/break screen"
             )
         return 1
     best = survivors[0]
     address = candidate_address(best)
     if args.json:
-        print(json.dumps(best, indent=2, sort_keys=True))
+        emit_json(best, indent=2)
         return 0
-    print(
+    emit_text(
         f"{best['target']}@{address:#010x}"
         f"  insns={best['instruction_count']} size={best['size']}"
         f"  trap_screened={best.get('trap_screened')}"
         f"  unresolved_calls={best['unresolved_calls']}"
     )
-    print(f"bin/harness lift gate {best['target']}@{address:#010x} {best['target']}")
+    emit_text(
+        f"bin/harness lift gate {best['target']}@{address:#010x} {best['target']}"
+    )
     return 0
 
 
