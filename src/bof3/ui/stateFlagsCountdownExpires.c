@@ -1,5 +1,11 @@
 #include "bof3/ui/game00_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @behavior Decrements the scratch work-area countdown byte at 0x09 while it is
  *           nonzero; once the countdown has already reached zero it clears bit
  *           0x1C of the shared main-RAM flag bank at 0x80144F28 through the

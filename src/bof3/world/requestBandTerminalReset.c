@@ -28,7 +28,7 @@ extern void func_80155218(s32 arg0, s32 arg1);
  * undefined-funcs map binds the address, so no map row is added.
  * @source 0x80196070
  */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F478C
  * @behavior Overlay step handler, entry 15 of the work-byte-2 handler table at
@@ -37,7 +37,7 @@ extern void func_80196070(void);
  *           pointer cell 0x1F800044 and forms the band index byte 0x09 / 5.
  *           Once that index stands at 4, the terminal band, it hands the shared
  *           request helper func_80155218 the pair (0x43, 0x1A), calls the
- *           shared helper func_80196070, and returns without advancing byte
+ *           shared helper stateClearWorkHead, and returns without advancing byte
  *           0x09. Every lower band instead hands the block drawer submitIndexedBlockCopy
  *           the variant 7 minus the band index on each tick whose byte 0x09 is
  *           a multiple of five, then advances byte 0x09 by one through a fresh
@@ -61,7 +61,7 @@ void requestBandTerminalReset(
   band = ticks / 5;
   if ((u8)band == 4) {
     func_80155218(0x43, 0x1A);
-    func_80196070();
+    stateClearWorkHead();
   } else {
     if ((u8)(ticks % 5) == 0) {
       submitIndexedBlockCopy(7 - (u8)band);

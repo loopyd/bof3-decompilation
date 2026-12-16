@@ -1,3 +1,4 @@
+stateClearWorkHead = 0x80196070;
 findPendingWorldRecord = 0x801A7AD8;
 callClearStepHandler = 0x801F73F8;
 incrementClearCounter = 0x801F743C;

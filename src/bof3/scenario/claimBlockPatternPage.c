@@ -78,7 +78,7 @@ extern void func_8014D290(void);
  * result.
  * @source 0x80196070
  */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* @source 0x801D21B4
  * @behavior Entry 0 of both work byte 1 code-pointer runs of this payload, the
@@ -101,7 +101,7 @@ extern void func_80196070(void);
  *           for resource (0x50, 0x24) when the halfword at record +0x2C is
  *           nonzero and for resource (0x4D, 0x1C) plus a clear of record byte
  *           0x2A otherwise. Then it runs func_8014D290 and the reset helper
- *           func_80196070 while the fresh record is the published one,
+ *           stateClearWorkHead while the fresh record is the published one,
  *           restores the cell to the previous work object and arms that
  *           object's countdown byte 0x09 with 2. Either way it then reads the
  *           cell back and increments work byte 0x01. The roles of the selector
@@ -170,7 +170,7 @@ void claimBlockPatternPage(
       }
     }
     func_8014D290();
-    func_80196070();
+    stateClearWorkHead();
     D_1F800044 = previous;
     previous[9] = 2;
   }

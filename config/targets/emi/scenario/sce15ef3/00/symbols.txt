@@ -1,4 +1,4 @@
-func_80196070 = 0x80196070;
+stateClearWorkHead = 0x80196070;
 callStepHandler = 0x801D0C04;
 seedWorkPositionTimer = 0x801D0C48;
 advanceOrCallPair = 0x801D0CC4;

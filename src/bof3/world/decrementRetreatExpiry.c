@@ -39,7 +39,7 @@ extern void stateSeedWorkDefaults(void);
  * address through this target's generated undefined_funcs_auto.txt.
  * @source 0x80196070
  */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* Shared per-frame helper of the main executable at 0x8014D4E0, outside this
  * payload: the countdown-still-running arm calls it and reads no result. Splat
@@ -87,7 +87,7 @@ void decrementRetreatExpiry(
   state = scratchpadWorkRecord;
   if (state->countdown == 0) {
     if (D_80143BB0 == 5) {
-      func_80196070();
+      stateClearWorkHead();
     } else {
       state->unk_48 = 0;
       work = scratchpadWorkRecord;

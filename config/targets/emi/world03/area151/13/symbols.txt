@@ -2,6 +2,7 @@ scratchpadWorkRecord = 0x1F800044;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
 readMapCellCode = 0x80166CB0;
+stateClearWorkHead = 0x80196070;
 stateStatusResetGate = 0x801F2C04;
 func_801F2C38 = 0x801F2C38;
 renderProjectScrollScratch = 0x801F2E5C;

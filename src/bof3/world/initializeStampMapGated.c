@@ -14,7 +14,11 @@ extern u32 D_8014931C;
 extern const u8 D_801F591C[][4];
 
 u8 func_8019A194(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 void applyMainLookupRecord(u16 entry);
 void func_8014D6B8(u32 flag);
 
@@ -51,7 +55,7 @@ void initializeStampMapGated(void) {
   u8 index;
 
   if (D_8014496D == 9 || (D_80146871 & 1) != 0) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
 

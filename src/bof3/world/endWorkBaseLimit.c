@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 extern int rand(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* Third shared work base of this overlay: the 0x140-byte-stride group the
  * overlay's third-base seeders publish as the scratchpad work cursor. */
@@ -26,7 +30,7 @@ extern u8 randomPickTable[]; /* @source 0x801F5724 @kind table */
  *           at 0x801F5804, which this target dispatches with the work record
  *           state byte at +1. When the shared area status byte D_80146865
  *           already reads 0xFE the body first resets the work-area header
- *           through func_80196070. It then publishes the third shared work base
+ *           through stateClearWorkHead. It then publishes the third shared work base
  *           D_80146110 as the shared work pointer D_80146250 and as the
  *           scratchpad work cursor at 0x1F800044, keeping the caller cursor
  *           aside in a register. When the word at +0x34 of that base
@@ -34,7 +38,7 @@ extern u8 randomPickTable[]; /* @source 0x801F5724 @kind table */
  *           the status byte takes the 0xFF end marker, the shared bytes
  *           D_80146866 and D_80146867 are cleared, the shared sub-state byte
  *           D_80146875 takes 0x14, the caller cursor is restored and the
- *           header of that restored record is reset through func_80196070
+ *           header of that restored record is reset through stateClearWorkHead
  *           before returning. Otherwise it restores the caller cursor, seeds
  *           the shared status byte with the byte the 16-entry table at
  *           0x801F5724 holds at the low nibble of rand(), and then arms mode 2
@@ -66,7 +70,7 @@ void endWorkBaseLimit(
 
   status = &D_80146865;
   if (*status == 0xFE) {
-    func_80196070();
+    stateClearWorkHead();
   }
   work = D_1F800044;
   D_80146250 = D_80146110;
@@ -77,7 +81,7 @@ void endWorkBaseLimit(
     D_80146867 = 0;
     D_80146875 = 0x14;
     D_1F800044 = work;
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
   D_1F800044 = work;

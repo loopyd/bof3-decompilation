@@ -84,7 +84,7 @@ extern void func_8014D290(void);
  * result.
  * @source 0x80196070
  */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* @source 0x801D2E30
  * @behavior Step handler 5 of the eleven-word code-pointer run at 0x801D397C
@@ -102,7 +102,7 @@ extern void func_80196070(void);
  *           GetTPage(0, 0, 0x340, 0x100), byte 0x26 = 0x80 and byte 0x24 |=
  *           0x88. It then publishes the fresh record through the scratchpad
  *           cell, requests main-executable resource 7, runs func_8014D290 and
- *           the reset helper func_80196070 while the fresh record is the
+ *           the reset helper stateClearWorkHead while the fresh record is the
  *           published one, restores the cell to the previous work object and
  *           arms that object's countdown byte 0x09 with 2. Either way it then
  *           reads the cell back and increments work byte 0x01. The roles of
@@ -165,7 +165,7 @@ void claimPatternOriginPage(
       D_1F800044 = record;
       func_8014D6B8(7);
       func_8014D290();
-      func_80196070();
+      stateClearWorkHead();
       D_1F800044 = previous;
       previous[9] = 2;
     }

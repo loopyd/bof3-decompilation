@@ -1,6 +1,7 @@
 workRecordCursor1F800044 = 0x1F800044;
 paletteStageSerial = 0x80145988;
 appendRenderPrim = 0x8014E5A0;
+stateClearWorkHead = 0x80196070;
 stateCountdownOriginIncrement = 0x801F2C6C;
 decrementCountdownAdjustUniform = 0x801F2C9C;
 decrementCountdownRearmIncrement = 0x801F2CF0;

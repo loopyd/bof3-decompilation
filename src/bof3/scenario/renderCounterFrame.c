@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 void renderFramedDigitCounter(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* Shared front-end mode byte in the main executable: the scenario substate
  * sequence scenario/scena04/00 stores 2 into it and then waits for it to stop
@@ -31,7 +35,7 @@ extern u16 D_80143B90;
  * shared text buffer D_80145AD4, and draws that buffer at (0x95, 0x22) with colour 0 through func_8014FF0C, so
  * this call paints the overlay's three-digit counter readout. It then reads the
  * front-end mode byte D_80143BB0 and the front-end cue selector halfword
- * D_80143B90 out of the main executable and calls func_80196070, the shared
+ * D_80143B90 out of the main executable and calls stateClearWorkHead, the shared
  * work-area reset that clears the scratchpad game work-area header, only when
  * the mode byte differs from 2 and the cue halfword differs from 4: the two
  * tests are one short-circuited conjunction, each compiling to beq on the same
@@ -49,6 +53,6 @@ extern u16 D_80143B90;
 void renderCounterFrame(void) {
   renderFramedDigitCounter();
   if (D_80143BB0 != 2 && D_80143B90 != 4) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

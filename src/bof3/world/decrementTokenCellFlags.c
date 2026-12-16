@@ -1,5 +1,11 @@
 #include "bof3/world/area03004_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @behavior Decrement work byte 9 modulo 256. A fresh zero read clears the work flags.
  * Otherwise select a token-cell row using work byte 0x4B and entry byte 8,
  * then draw it at x 29 with the countdown-derived width.
@@ -26,6 +32,6 @@ void decrementTokenCellFlags(void) {
     renderMessageTokenCell(D_801E1F14[tokenCellOffset + 2], &D_801E1F14[tokenCellOffset],
                   (u8)(((8 - ((4 - remainingCount) << 1)) & 0xFE) | 0x80), 29);
   } else {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

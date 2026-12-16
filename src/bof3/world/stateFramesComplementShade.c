@@ -2,7 +2,11 @@
 
 /* Shared work-area reset clearWorkFlags in emi/etc/game/00: zeroes work-object
  * bytes 0x00-0x04 and so returns the overlay to work state 0. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* Band draw of this overlay. On its asm row when this was written, the body
  * walks the entry-count table at 0x801181D4/0x801181D5/0x801181D7 indexed by the
@@ -32,7 +36,7 @@ extern u8* scratchpadWorkPointer;
  * frame whose shared per-frame counter 0x80143E6C has bit 0 clear it increments
  * the work object's byte at offset 9, the byte this overlay's earlier handlers
  * arm as a countdown, and here ramps upward instead. Once that byte reads 0x80
- * or more it resets the work object through the shared func_80196070
+ * or more it resets the work object through the shared stateClearWorkHead
  * (clearWorkFlags in emi/etc/game/00), which zeroes work-object bytes 0x00-0x04
  * and so returns the overlay to work state 0. Every frame, taken or not, it then
  * runs the overlay band draw renderShadedBandQuads with 0x80 minus that byte and a zero
@@ -53,7 +57,7 @@ void stateFramesComplementShade(
   }
 
   if (scratchpadWorkPointer[9] >= 0x80u) {
-    func_80196070();
+    stateClearWorkHead();
   }
 
   renderShadedBandQuads(0x80 - scratchpadWorkPointer[9], 0);

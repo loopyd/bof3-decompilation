@@ -10,7 +10,11 @@ void func_801F4B80(void);
 /* Shared EXE-side cue dispatcher. */
 void func_8015DF18(u32 arg0);
 /* Shared EXE-side work-area reset. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F40D4
  * @behavior Overlay work-byte-1 handler, entry 1 of the local handler table at
@@ -20,7 +24,7 @@ void func_80196070(void);
  *           func_8015DF18. It re-reads the work pointer and, while that
  *           countdown modulo 30 stays below 15, runs the overlay draw helper at
  *           0x801F4B80, then re-reads the work pointer once more, decrements
- *           the countdown and calls func_80196070, which resets the scratchpad
+ *           the countdown and calls stateClearWorkHead, which resets the scratchpad
  *           work area, when the countdown reaches zero. Takes no arguments and
  *           returns nothing; the 0x18-byte frame only keeps $ra and $s0, which
  *           holds the 0x88888889 reciprocal shared by both modulo words.
@@ -36,6 +40,6 @@ void stepCountdownQueueEffect(void) {
     func_801F4B80();
   }
   if (--*(s32*)(workRecordCursor1F800044 + 0x0C) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

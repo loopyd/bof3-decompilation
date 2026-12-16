@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 void drawTexturedRibbonAlong(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* Shared published work-pointer cell: the original re-materialises the cell
  * address and reloads the pointer for the countdown group and again for the
@@ -53,7 +57,7 @@ void retreatSweepResetWorkarea(
   countdown = (u8)(work[9] - 1);
   work[9] = countdown;
   if (countdown == 0) {
-    func_80196070();
+    stateClearWorkHead();
   } else {
     sweep = D_1F800044;
     FIELD_REF(u16, sweep, 0x20) -= 0x200;

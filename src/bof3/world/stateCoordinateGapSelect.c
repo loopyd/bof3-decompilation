@@ -9,7 +9,11 @@ extern u8 D_80145E90[];
 extern u8* D_80146250;
 extern u8 D_80146875;
 
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F34DC
  * @behavior Work-state handler: saves the work pointer published at scratchpad
@@ -22,7 +26,7 @@ void func_80196070(void);
  * briefly republishes 0x80145E90 and restores the saved pointer again; all
  * three stores go through the volatile slot so each one survives, and the
  * pointer stays restored on exit. Finally it selects the shared sub-state byte
- * 0x80146875 = 0x1E and invokes the shared reset helper func_80196070 through a
+ * 0x80146875 = 0x1E and invokes the shared reset helper stateClearWorkHead through a
  * 24-byte frame that homes $ra at +0x10. Word 23 of the state-byte-1 handler
  * table D_801F5744, which the dispatcher at 0x801F2C04 indexes, holds this
  * address, so it is that table's work-state 0x17 handler; the neighbouring
@@ -50,5 +54,5 @@ void stateCoordinateGapSelect(void) {
   D_1F800044 = D_80145E90;
   D_1F800044 = saved;
   D_80146875 = 0x1E;
-  func_80196070();
+  stateClearWorkHead();
 }

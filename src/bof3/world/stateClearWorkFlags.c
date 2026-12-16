@@ -2,11 +2,15 @@
 
 extern u8 D_80146875;
 
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F37F0
  * @behavior Overlay step: writes 8 into the shared secondary sub-state byte
- * D_80146875 and then runs the shared func_80196070 work-flag reset. Takes no
+ * D_80146875 and then runs the shared stateClearWorkHead work-flag reset. Takes no
  * arguments and returns nothing; the 0x18-byte frame only keeps $ra across
  * that call and the constant reaches the store through $v0.
  * @status exact
@@ -15,5 +19,5 @@ void func_80196070(void);
  */
 void stateClearWorkFlags(void) {
   D_80146875 = 8;
-  func_80196070();
+  stateClearWorkHead();
 }

@@ -97,7 +97,7 @@ extern void (*cursorPaletteHandlers[])(void);
 /* @source 0x801F4908 @kind table */
 extern void (*cursorEffectHandlers[])(void);
 
-void func_80196070(void);
+void stateClearWorkHead(void);
 
 /* @source 0x8015CA48 — returns the identifier of one free local effect slot;
  * stateArmEffectPair stores two of them at cursor offsets 3 and 4 and treats 0xFF

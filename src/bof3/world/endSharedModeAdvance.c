@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 extern int rand(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* Third shared work base of this overlay: the 0x140-byte-stride group the
  * overlay's third-base seeders publish as the scratchpad work cursor. */
@@ -31,7 +35,7 @@ extern u8 D_801F5734[]; /* @source 0x801F5734 @kind table */
  *           at 0x801F5804, which this target dispatches with the work record
  *           state byte at +1. When the shared area status byte D_80146865
  *           already reads 0xFE the body first resets the work-area header
- *           through func_80196070. It then publishes the third shared work base
+ *           through stateClearWorkHead. It then publishes the third shared work base
  *           D_80146110 as the shared work pointer D_80146250 and as the
  *           scratchpad work cursor at 0x1F800044, keeping the caller cursor
  *           aside in a register. When the word at +0x34 of that base
@@ -40,7 +44,7 @@ extern u8 D_801F5734[]; /* @source 0x801F5734 @kind table */
  *           status byte takes the 0xFF end marker, the shared bytes D_80146866
  *           and D_80146867 are cleared, the shared sub-state byte D_80146875
  *           takes 0x14, the caller cursor is restored and the header of that
- *           restored record is reset through func_80196070 before returning.
+ *           restored record is reset through stateClearWorkHead before returning.
  *           Otherwise it restores the caller cursor and splits on the status
  *           byte. While that byte still reads 0 it seeds work byte +9 with the
  *           byte the second 16-entry table at 0x801F5734 holds at the low
@@ -52,7 +56,7 @@ extern u8 D_801F5734[]; /* @source 0x801F5734 @kind table */
  *           the incremented byte is stored unconditionally and the value 0x80
  *           is stored over it when the old byte already reads at least 0x10;
  *           only that saturated path continues into the work-area header reset
- *           through func_80196070, the same call site the end-area arm jumps to,
+ *           through stateClearWorkHead, the same call site the end-area arm jumps to,
  *           while the unsaturated match and both non-matching paths return
  *           through the epilogue without calling. No jal in
  *           the payload reaches this address; its only in-image word is
@@ -91,7 +95,7 @@ void endSharedModeAdvance(
 
   status = &D_80146865;
   if (*status == 0xFE) {
-    func_80196070();
+    stateClearWorkHead();
   }
   work = D_1F800044;
   D_80146250 = D_80146110;
@@ -121,5 +125,5 @@ void endSharedModeAdvance(
     }
     *mode = 0x80;
   }
-  func_80196070();
+  stateClearWorkHead();
 }

@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 s32 stateTableReportActive(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7644
  * @behavior Last per-frame handler of this overlay's work-state machine: the
@@ -11,7 +15,7 @@ void func_80196070(void);
  * sweeper stateTableReportActive, which returns non-zero in the frames where it processed at
  * least one active 0x14-byte entry of the 0x800E4800 work table, and when the result
  * masked to a byte is zero it resets the work object's state through the shared
- * func_80196070 helper, which zeroes work-object bytes 0x00-0x04 - including the
+ * stateClearWorkHead helper, which zeroes work-object bytes 0x00-0x04 - including the
  * dispatch byte 1 - and so returns the overlay to work state 0. It takes no
  * arguments, returns nothing, reads and writes no other state, and the 0x18-byte
  * frame only keeps $ra across the two calls.
@@ -21,6 +25,6 @@ void func_80196070(void);
  */
 void stateResetNoEntry(void) {
   if ((stateTableReportActive() & 0xFF) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

@@ -1,5 +1,11 @@
 #include "bof3/world/area03004_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* Shared text y-argument halfword: the AREA030 panel steps submit D_80144154 + 2
  * as the second argument of drawEncodedTextAt. */
 extern u16 D_80144154; /* @source 0x80144154 @kind unknown */
@@ -22,7 +28,7 @@ extern u16 D_80144154; /* @source 0x80144154 @kind unknown */
  * record byte 0x4B is the 0xFF sentinel, submits the sliding message through
  * the same helper at (s16)(0x2E + 0x49 * 8) with the third byte of the 3-byte
  * row of 0x801E1F14 selected by that attribute. With no revealed token left it
- * submits only that sliding message, or runs func_80196070 when the attribute
+ * submits only that sliding message, or runs stateClearWorkHead when the attribute
  * is the sentinel, and when the attribute is not the sentinel and the vertical
  * offset has reached 0x1D it rearms the timer byte 0x09 with 4 and advances
  * the record state index byte 0x01.
@@ -113,7 +119,7 @@ void stateMessageLineUnreveal(void) {
         step[1u] = (u8)(step[1u] + 1u);
       }
     } else {
-      func_80196070();
+      stateClearWorkHead();
     }
   }
 }

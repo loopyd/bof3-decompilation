@@ -4,7 +4,11 @@
  * lui plus an offset load, so the cell is its own fixed-address symbol. */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 void renderZigzagSegmentChain(s16 level);
 
 /* @source 0x801D11B4
@@ -19,7 +23,7 @@ void renderZigzagSegmentChain(s16 level);
  * which forwards it as the third argument of every segment call, so this step
  * fades the zigzag the earlier steps draw at the fixed level 0x40. It then ticks
  * the work object's countdown byte at +0x9 down by one and, when that byte
- * reaches zero, calls func_80196070 (0x80196070) and does nothing else, so this
+ * reaches zero, calls stateClearWorkHead (0x80196070) and does nothing else, so this
  * step neither re-arms the countdown nor advances the run byte: the callee, the
  * main-executable lift clearWorkFlags in this project, zeroes work-object bytes
  * 0x00 through 0x04, the +0x1 run index among them, which returns the dispatcher
@@ -53,6 +57,6 @@ void decayAngleZigzagFlags(void) {
   *(u16*)(D_1F800044 + 0x2E) = level;
   renderZigzagSegmentChain(level);
   if (--D_1F800044[9] == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

@@ -2,7 +2,11 @@
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 void func_801F2DF4(s32 arg0);
 
 /* @source 0x801F2D98
@@ -24,7 +28,7 @@ void decrementSemiTransTile(
     void) {
   scratchpadWorkPointer[9]--;
   if (scratchpadWorkPointer[9] == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
   func_801F2DF4(1);
 }

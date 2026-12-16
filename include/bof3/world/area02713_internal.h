@@ -133,7 +133,7 @@ void projectTrailHead(void* arg0);
 void emitTrailStrip(const void* arg0);
 /* @source 0x80196070 — shared work-area reset helper this area's work-trail
  * stepper calls when its scratch-work countdown reaches zero. */
-void func_80196070(void);
+void stateClearWorkHead(void);
 void fillProjectedTrail(void* arg0);
 void emitMarkerPair(void);
 void renderAnchorMarker(void);

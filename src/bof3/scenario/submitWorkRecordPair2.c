@@ -4,7 +4,11 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 void func_80196718(void *arg0);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7A14
  * @behavior Entry 2 of the overlay-local work-byte-1 handler table at
@@ -13,7 +17,7 @@ void func_80196070(void);
  * 0x1F800044 and calls with no arguments. Reads that work pointer, submits the
  * 0x98-byte record at 0x80146888 selected by work byte 3 through func_80196718,
  * reloads the work pointer and submits the record selected by work byte 4 the
- * same way, then calls func_80196070, which clears the scratchpad work-area
+ * same way, then calls stateClearWorkHead, which clears the scratchpad work-area
  * header flags_00, unk_01, flags_02 and pad_03[0..1]. It writes no other state.
  * Takes no arguments and returns no value; the 0x18-byte frame only keeps $ra
  * and $s0 across the three calls, and each index half re-reads the scratchpad
@@ -29,5 +33,5 @@ void func_80196070(void);
 void submitWorkRecordPair2(void) {
   func_80196718(&workRecordTable[scratchpadWorkPointer[3] * 0x98]);
   func_80196718(&workRecordTable[scratchpadWorkPointer[4] * 0x98]);
-  func_80196070();
+  stateClearWorkHead();
 }

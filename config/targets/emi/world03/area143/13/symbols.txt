@@ -2,6 +2,7 @@ scratchpadWorkRecord = 0x1F800044;
 paletteStageSerial = 0x80145988;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
+stateClearWorkHead = 0x80196070;
 D_801D4286 = 0x801D4286;
 callCoordsStepTable = 0x801F2C04;
 stateCoordsInitializeRecords = 0x801F2C48;

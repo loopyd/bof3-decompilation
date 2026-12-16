@@ -9,7 +9,11 @@ s32 stateStatesRenderActive(void);
 /* Shared work-area reset helper at 0x80196070, outside this overlay's payload
  * in the main executable. It clears the work-state header bytes 0x00-0x04 of
  * the scratchpad work object, including byte 0x01. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F2DB0
  * @behavior Step 3 of the run this overlay dispatches through the handler
@@ -20,7 +24,7 @@ void func_80196070(void);
  *           over the 256 entries of the effect table at 0x800E4800; only when
  *           that result masked to a byte reads zero, meaning no entry was
  *           handled this frame, does it call the shared work-area reset helper
- *           func_80196070, which clears work record bytes 0x00-0x04 and so
+ *           stateClearWorkHead, which clears work record bytes 0x00-0x04 and so
  *           returns the overlay to step 0 of the same table. Takes no
  *           arguments, returns nothing, and its 0x18-byte frame holds only
  *           the saved return address at 0x10.
@@ -31,6 +35,6 @@ void func_80196070(void);
 void step3NoEffectHandled(void) {
   if ((stateStatesRenderActive() & 0xFF) ==
       0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

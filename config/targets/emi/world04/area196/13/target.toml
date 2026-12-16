@@ -16,6 +16,7 @@ support_sources = [
     "src/bof3/world/stateCallPartyMatch1.c",
     "src/bof3/world/stateCallPartyMatch2.c",
     "src/bof3/world/emitMoveOffsetHalf.c",
+    "src/bof3/world/decreaseWorkCounter.c",
     "src/bof3/support/area196_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area196_13_psyq.c"

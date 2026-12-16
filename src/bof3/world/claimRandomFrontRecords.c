@@ -1,5 +1,11 @@
 #include "bof3/world/area01613_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 extern int rand(void);
 
 /* @source 0x801F41BC
@@ -30,7 +36,7 @@ void claimRandomFrontRecords(void) {
   s32* source;
 
   if ((D_80146871 & 1) != 0) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
   if ((D_80143E6C & 0x3FF) != 0) {

@@ -11,7 +11,11 @@ typedef struct Area08713WorkRecord {
   u32 unk_38;
 } Area08713WorkRecord;
 
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 void func_8014D978(void);
 void func_8014D290(void);
 
@@ -51,7 +55,7 @@ void stepPositionPairUpdates(void) {
   work = SPAD_PTR_SLOT(Area08713WorkRecord, 0x44);
   if (work->unk_0b != 0) {
     if ((work->unk_00 & 0x80) != 0) {
-      func_80196070();
+      stateClearWorkHead();
       return;
     }
   } else if ((work->unk_00 & 0x80) == 0) {

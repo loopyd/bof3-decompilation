@@ -16,14 +16,18 @@ extern u8 D_80146867;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F40C8
  * @behavior State-byte-1 handler 3 of the five-entry local handler run at
  * 0x801F5804, the table the exact dispatcher
  * callWorkStepTable3 indexes with the work
  * record's byte at +1: when the area status byte D_80146865 already reads 0xFE
- * it first resets the work-area header through func_80196070, then publishes
+ * it first resets the work-area header through stateClearWorkHead, then publishes
  * the third shared work base D_80146110 as the overlay work pointer D_80146250
  * and as the scratchpad work cursor 0x1F800044 while keeping the caller's
  * cursor pointer aside in a register. When the word at +0x34 of that base
@@ -31,7 +35,7 @@ void func_80196070(void);
  * status byte takes the 0xFF end marker, the shared mode byte D_80146866 and
  * the shared byte D_80146867 are cleared, the shared sub-state byte D_80146875
  * takes 0x14, the caller's cursor is restored and the work-area header of that
- * restored record is reset through func_80196070 before returning. Otherwise it
+ * restored record is reset through stateClearWorkHead before returning. Otherwise it
  * restores the caller's cursor, reads that record's byte at +9 into a local and
  * stores the read value plus 0xFF back (the original spells the countdown step
  * as an addition of 0xFF rather than a subtraction), and when the read value
@@ -55,7 +59,7 @@ void endCountdownRearm(
 
   status = &D_80146865;
   if (*status == 0xFE) {
-    func_80196070();
+    stateClearWorkHead();
   }
   work = D_1F800044;
   D_80146250 = D_80146110;
@@ -66,7 +70,7 @@ void endCountdownRearm(
     D_80146867 = 0;
     D_80146875 = 0x14;
     D_1F800044 = work;
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
   D_1F800044 = work;

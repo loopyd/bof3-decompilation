@@ -19,7 +19,11 @@ s32 func_801F97E0(u8* obj);
  * clearWorkFlags under the ui module: it zeroes the work object's bytes
  * 0x00-0x04, the request this handler makes once its growing word passes the
  * limit. It takes no arguments and returns nothing. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7810
  * @behavior Entry 3, the last word of the four-word in-image code-pointer run
@@ -70,6 +74,6 @@ void expandObjectPastMax(
   *(s32*)(obj + 0x08) += 0x01000000;
   func_801F97E0(obj);
   if (*(s32*)(D_801FDFBC + 0x08) > 0x0FFFFFFF) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

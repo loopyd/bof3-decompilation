@@ -2,7 +2,11 @@
 
 void stepClampHeightDecay(
     void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7CA8
  * @behavior Overlay handler with no caller in this payload: no jal reaches
@@ -66,6 +70,6 @@ void stepActiveWorkRecords(
   count = *(s32*)(work + 0x0C) - 1;
   *(s32*)(work + 0x0C) = count;
   if (count == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

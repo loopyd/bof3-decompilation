@@ -1,5 +1,11 @@
 #include "bof3/world/area03004_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* Per-evaluation reload of the work cursor cell: the original emits
  * lui $v1,0x1f80 / lw $v1,0x44($v1) before each store group. */
 #define AREA030_SCRATCH_CURSOR ((volatile u8*)scratchpadWorkPointer)
@@ -20,7 +26,7 @@ void copySharedParametersFlags(void) {
   sharedFields = (volatile u8*)0x80140000u;
 
   if ((*(s16*)(sharedFields + 0x4006u) < 1) || (sharedFields[0x3fc9u] == 0u)) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
 

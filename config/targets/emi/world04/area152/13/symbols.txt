@@ -5,6 +5,7 @@ stampMapBase = 0x8014931C;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
 readMapCellCode = 0x80166CB0;
+stateClearWorkHead = 0x80196070;
 stateStatusResetGate = 0x801F2C04;
 clearProgressBits = 0x801F2C38;
 selectIndexedRequest = 0x801F2CA8;

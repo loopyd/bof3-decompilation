@@ -1,7 +1,12 @@
 #include "bof3/world/area00813_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 extern void func_8015D404(u32 arg0, s32 arg1);
-extern void func_80196070(void);
 
 /* @source 0x801F3BB4
  * @behavior marks the shared world byte 0x80146867 with bit 0x80, additionally
@@ -27,5 +32,5 @@ void disableFlagStopEffect(void) {
     *flags = value | 0x80;
     func_8015D404(0, 2);
   }
-  func_80196070();
+  stateClearWorkHead();
 }

@@ -1,10 +1,16 @@
 #include "bof3/world/area03213_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @source 0x801F35B4
  * @behavior Submits the 0x98-byte work record of 0x80146888 selected by byte
  *           0x03 of the scratch cursor record at 0x1F800044 through
  *           func_80196718, submits the record selected by cursor byte 0x04 the
- *           same way, then runs the shared tick func_80196070.
+ *           same way, then runs the shared tick stateClearWorkHead.
  * @status exact
  * @match 100.00
  * @residual none
@@ -12,5 +18,5 @@
 void submitWorkRecordPair(void) {
   func_80196718(&((World00Area032WorkRecord*)D_80146888)[scratchpadWorkPointer[3]]);
   func_80196718(&((World00Area032WorkRecord*)D_80146888)[scratchpadWorkPointer[4]]);
-  func_80196070();
+  stateClearWorkHead();
 }

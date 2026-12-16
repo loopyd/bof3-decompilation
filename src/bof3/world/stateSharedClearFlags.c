@@ -16,7 +16,11 @@ extern u8 D_8014933B; /* @source 0x8014933B @kind data */
  * only its prototype is declared. It takes no arguments, returns nothing and
  * zeroes work-object bytes 0x00-0x04, which also puts the game work area's
  * handler index back to zero. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F4128
  * @behavior Entry 3 of the four-pointer handler table at 0x801F5718 that the
@@ -40,6 +44,6 @@ void func_80196070(void);
 void stateSharedClearFlags(void) {
   if (g_ScenarioProgress == 0x1C) {
     D_8014933B = 0;
-    func_80196070();
+    stateClearWorkHead();
   }
 }

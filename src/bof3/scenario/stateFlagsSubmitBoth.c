@@ -30,7 +30,7 @@ extern void func_80196718(void* record); /* @source 0x80196718 @kind function */
 /* Shared work-area reset at 0x80196070: the exact ui lift clearWorkFlags
  * records it clearing the work-area header bytes 0x00-0x04 and nothing else.
  * It is called with no argument set, so the declaration stays argument-free. */
-extern void func_80196070(void); /* @source 0x80196070 @kind function */
+extern void stateClearWorkHead(void); /* @source 0x80196070 @kind function */
 
 /* @source 0x801F7C24
  * @behavior Work-record release handler of this overlay, entry 11 (the word at
@@ -55,7 +55,7 @@ extern void func_80196070(void); /* @source 0x80196070 @kind function */
  *           two references pass each selected record to the shared routine
  *           func_80196718 with `addu $a0,$a0,$s0` in the jal delay slot, byte 3
  *           first and byte 4 second. The body then calls the shared work-area
- *           reset func_80196070 with a nop delay slot and returns; it reads and
+ *           reset stateClearWorkHead with a nop delay slot and returns; it reads and
  *           writes no other state. The 0x18-byte frame keeps $ra at 0x14 and
  *           $s0 at 0x10, and the first cell load precedes that frame.
  *
@@ -84,5 +84,5 @@ void stateFlagsSubmitBoth(void) {
   D_80146888[D_1F800044[4]].flags_00 = 0;
   func_80196718(&D_80146888[D_1F800044[3]]);
   func_80196718(&D_80146888[D_1F800044[4]]);
-  func_80196070();
+  stateClearWorkHead();
 }

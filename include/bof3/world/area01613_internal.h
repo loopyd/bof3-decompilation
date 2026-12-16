@@ -195,7 +195,7 @@ void func_8015C058(void);
 void func_8015C088(void);
 u8*  func_80165D48(s32 arg0, u8 arg1);
 u8   func_801B6610(s16 arg0, s16 arg1);
-void func_80196070(void);
+void stateClearWorkHead(void);
 u8   func_8019601C(void);
 s16  func_8015477C(s32 arg0, s32 arg1);
 /* @source 0x8019A194 */

@@ -17,7 +17,11 @@ extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
  * takes no arguments, returns nothing, and zeroes the scratchpad work-area
  * header bytes 0x00-0x04, which puts the work object's handler index back to
  * zero. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F318C
  * @behavior Work-record state handler of this overlay: word 7 of the state-byte
@@ -29,7 +33,7 @@ void func_80196070(void);
  *           writes 0x32 into the shared scenario progress byte
  *           g_ScenarioProgress, ORs bit 0x2 into the halfword it read and
  *           stores it back through the same base, then calls the shared
- *           work-area reset func_80196070, whose `sh` fills the call's delay
+ *           work-area reset stateClearWorkHead, whose `sh` fills the call's delay
  *           slot. The raised bit is the shared decision flag the UI step
  *           handlers test, so this step requests that decision at scenario
  *           progress 50 and then clears the work area header. The 0x18-byte
@@ -49,5 +53,5 @@ void raiseDecisionReset(
   g_ScenarioProgress = 0x32;
   value |= 2;
   *flags = value;
-  func_80196070();
+  stateClearWorkHead();
 }

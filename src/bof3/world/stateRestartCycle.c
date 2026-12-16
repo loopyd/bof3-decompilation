@@ -8,7 +8,11 @@ extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable work-area reset helper. */
-extern void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F2E50
  * @behavior Overlay step handler, entry 7 of the byte-1 handler table based at
@@ -32,7 +36,7 @@ extern void func_80196070(void);
  */
 void stateRestartCycle(void) {
   if (g_ScenarioProgress == 0x28) {
-    func_80196070();
+    stateClearWorkHead();
   } else {
     scratchpadWorkRecord[1] = 0;
   }

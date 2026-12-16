@@ -2,7 +2,11 @@
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
 void func_801F9F8C(void* words, s32 unused, s32 offset, s32 mode);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F9B68
  * @behavior Per-frame work-state handler for work byte 1 == 7: it is entry 7
@@ -38,6 +42,6 @@ void stateAdvanceTripleReset(void) {
   func_801F9F8C(work + 0x34, 32, 8, 0);
   nextWork = workObjectPointer;
   if (*(u32*)(nextWork + 0x38) == 0x360000u) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

@@ -7,7 +7,11 @@ void scalePaletteBlocks(s32 scale);
  * work-area header fields flags_00, unk_01, flags_02 and pad_03. Its generated
  * undefined-functions map already binds the address, so the body needs no map
  * row for it. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* Work-record pointer cell at scratchpad byte offset 0x44. The original
  * re-reads the cell for every access, so the body names the cell instead of
@@ -26,7 +30,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  *           blocks through the payload scaler with that new byte as the
  *           scale, where 0x80 is unity, so the scale walks the blocks up from
  *           the black that entry 0 stores. Once the byte reaches 0x80 it calls
- *           func_80196070, the shared main-executable reset that clears the
+ *           stateClearWorkHead, the shared main-executable reset that clears the
  *           scratchpad work-area header, so the run ends in the state it
  *           started from. The cell is re-read for each of the three uses: the
  *           frame setup is scheduled after the first read, and the byte is
@@ -45,6 +49,6 @@ void stateRescaleBlocksUnity(
   scratchpadWorkPointer[9]++;
   scalePaletteBlocks(scratchpadWorkPointer[9]);
   if (scratchpadWorkPointer[9] >= 0x80) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

@@ -1,5 +1,6 @@
 scratchpadWorkRecord = 0x1F800044;
 readMapCellCode = 0x80166CB0;
+stateClearWorkHead = 0x80196070;
 checkRouteMovement = 0x801A1AE4;
 callDrawStepTable = 0x801F2C34;
 chooseFlag84Substep = 0x801F2C78;

@@ -2,7 +2,7 @@
 
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 extern void renderRingQuadFan(s32 arg0); /* @source 0x801F3F04 */
-extern void func_80196070(void); /* @source 0x80196070 */
+extern void stateClearWorkHead(void); /* @source 0x80196070 */
 
 /* @source 0x801F3E94
  * @behavior Fourth handler in the table at 0x801F4634, indexed by work byte 2.
@@ -23,6 +23,6 @@ void callQuarterDecrementReset(void) {
   work[9] -= 1;
   step = scratchpadWorkRecord;
   if (step[9] < 8) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

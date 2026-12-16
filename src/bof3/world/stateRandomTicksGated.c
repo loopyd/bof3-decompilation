@@ -28,7 +28,7 @@ extern s32 D_80145EC4[];
 
 extern int rand(void);
 /* @source 0x80196070 */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 /* Front-end record allocator: answers the index of the next free 0x74-byte row
  * at 0x80143FC8, or 0xFF when the table is full.
  * @source 0x8019601C */
@@ -90,7 +90,7 @@ void stateRandomTicksGated(
   s32* source;
 
   if ((D_80146871 & 1) != 0) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
   if ((D_80143E6C & 0x3FF) != 0) {

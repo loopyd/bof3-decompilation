@@ -7,7 +7,11 @@ s32 rampIntensityIntegrateRender(
  * it clears the work-area bytes at +0x00 through +0x04 of the object published
  * at the scratchpad pointer cell 0x1F800044. Declared here the way this
  * overlay's exact siblings declare the resident helpers they call. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F2F90
  * @behavior Entry 8, the ninth and last word of this overlay's state-handler
@@ -35,6 +39,6 @@ void func_80196070(void);
 void stateFlagsNoActive(void) {
   if ((rampIntensityIntegrateRender() &
        0xFF) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

@@ -27,7 +27,11 @@ void stateSeedWorkDefaults(void);
 
 /* Shared work-area reset at 0x80196070: clears the scratchpad game work-area
  * header bytes 0x00, 0x01, 0x02 and 0x03..0x04. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* Shared per-frame helper at 0x8014D4E0: the call site passes nothing and
  * consumes no result. */
@@ -63,7 +67,7 @@ void decrementRetreatResetExpiry(
   state = D_1F800044;
   if (state->unk_09 == 0) {
     if (D_80143BB0 == 5) {
-      func_80196070();
+      stateClearWorkHead();
     } else {
       state->unk_48 = 0;
       work = D_1F800044;

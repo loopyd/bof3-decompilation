@@ -1,6 +1,6 @@
 appendRenderPrim = 0x8014E5A0;
 dispatchSoundCue = 0x8015DF18;
-func_80196070 = 0x80196070;
+stateClearWorkHead = 0x80196070;
 callBeamStepHandler = 0x801D0C04;
 stateOriginTripleArm = 0x801D0C48;
 advanceWorkExtentTick = 0x801D0CC0;

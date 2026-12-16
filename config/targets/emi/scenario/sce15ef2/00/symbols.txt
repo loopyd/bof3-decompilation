@@ -1,4 +1,5 @@
 appendRenderPrim = 0x8014E5A0;
+stateClearWorkHead = 0x80196070;
 callDrawRecordActive = 0x801D0C04;
 armCountdownClearExtent = 0x801D0C70;
 tickCountdownGrowExtent = 0x801D0CA0;

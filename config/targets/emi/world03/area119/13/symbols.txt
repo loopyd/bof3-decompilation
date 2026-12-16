@@ -3,6 +3,7 @@ areaStepCounter = 0x8014932A;
 func_8015B580 = 0x8015B580;
 func_8015B5A8 = 0x8015B5A8;
 func_8015DF18 = 0x8015DF18;
+stateClearWorkHead = 0x80196070;
 callStateTable45World = 0x801F2C04;
 stateCountdownSeedRandom = 0x801F2C48;
 stateAdvanceWorkStep1 = 0x801F2C88;

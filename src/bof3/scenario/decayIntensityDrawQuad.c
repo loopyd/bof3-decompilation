@@ -18,7 +18,11 @@ void renderSliverSteppedLags(
 
 /* Resident executable reset helper at 0x80196070, which zeroes work-object
  * bytes 0x00-0x04. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801D13F4
  * @behavior Entry 8 of the overlay's step-handler code-pointer run at
@@ -74,6 +78,6 @@ void decayIntensityDrawQuad(void) {
   renderSliverSteppedLags(
       point + 0x18, point + 0x34, point[3]);
   if (--D_1F800044[9] == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

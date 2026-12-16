@@ -23,7 +23,7 @@ extern u8 D_8014933B;
  * immediate targets it from inside this payload apart from this handler.
  * @source 0x80196070
  */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* This overlay's cell-quad draw. Its argument is a per-call displacement that
  * shifts every cell edge and the third quad's slip.
@@ -56,7 +56,7 @@ void advanceWorkShiftDraw(
     void) {
   D_1F800044[9]++;
   if (D_8014933B == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
   renderTexturedQuadsShifted(
       D_1F800044[9]);

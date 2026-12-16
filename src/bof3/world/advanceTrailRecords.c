@@ -1,5 +1,11 @@
 #include "bof3/world/area02713_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @source 0x801F2D5C
  * @behavior Steps each of the three local 0x98-byte world work records at
  *           0x800E4800 through four projections: every step subtracts 0x400
@@ -34,6 +40,6 @@ void advanceTrailRecords(void) {
   } while (record < 3u);
 
   if (--WORLD00_AREA027_SCRATCH_PTR[9] == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

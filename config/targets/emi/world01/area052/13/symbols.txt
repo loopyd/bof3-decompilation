@@ -1,4 +1,5 @@
 readMapCellCode = 0x80166CB0;
+stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2CC4;
 scanHandlerCue = 0x801F2D08;
 stepWorkRecordPhase = 0x801F2DCC;

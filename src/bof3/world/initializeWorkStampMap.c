@@ -14,7 +14,7 @@ extern u32 stampMapBase;
 extern const u8 stampCellCoordinates[][4];
 
 /* @source 0x80196070 */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 /* @source 0x8019A194 */
 extern u8 func_8019A194(void);
 /* @source 0x8014DD3C */
@@ -55,7 +55,7 @@ void initializeWorkStampMap(void) {
   u8 index;
 
   if (stampGateRecordId == 9 || (D_80146871 & 1) != 0) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
 

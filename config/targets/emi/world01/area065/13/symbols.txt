@@ -2,6 +2,7 @@ stateWorkCursor = 0x1F800044;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
 readMapCellCode = 0x80166CB0;
+stateClearWorkHead = 0x80196070;
 stateStatusResetGate = 0x801F2C04;
 stateWorldFlag2000Gate = 0x801F2C38;
 selectPositionRequest = 0x801F2C6C;

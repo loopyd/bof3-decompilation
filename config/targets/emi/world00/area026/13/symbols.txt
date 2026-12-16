@@ -16,6 +16,7 @@ func_8015CB18 = 0x8015CB18;
 game_stop_selection_fx = 0x8015D404;
 func_801650B4 = 0x801650B4;
 func_8017A954 = 0x8017A954;
+stateClearWorkHead = 0x80196070;
 dispatchScratchModeLocal = 0x801F2C04;
 copyWorkareaFieldsMode = 0x801F2C48;
 serviceScratchWorkCursor = 0x801F2C94;

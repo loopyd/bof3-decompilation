@@ -632,7 +632,7 @@ void renderMessageTokenCell(u8 arg0, u8* arg1, u8 arg2, s16 arg3);
 /* Target-local compact AREA030 panel drawer at 0x801E1758: the AREA030 panel
  * steps call it with the computed horizontal origin and the constant 0x56. */
 void renderCompactPanel(s16 x, s16 y);
-void func_80196070(void);
+void stateClearWorkHead(void);
 /* Same-binary entry-table clearer at 0x801960C0 (clearRecord in the game00
  * view): clears the five head bytes of one 0x74-byte record slot. The AREA030
  * reset passes a slot index, which the u8 parameter truncates. */

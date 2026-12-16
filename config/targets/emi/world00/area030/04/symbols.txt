@@ -86,6 +86,7 @@ initSprite16Primitive = 0x8017AA08;
 D_80181AC0 = 0x80181AC0;
 D_80181AC4 = 0x80181AC4;
 findFreeRecord = 0x8019601C;
+stateClearWorkHead = 0x80196070;
 clearRecord = 0x801960C0;
 publishActiveWorkRecord = 0x8019A0E4;
 invokeHelper = 0x8019B0EC;

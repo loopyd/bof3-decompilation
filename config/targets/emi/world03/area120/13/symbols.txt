@@ -2,6 +2,7 @@ scratchpadWorkPointer = 0x1F800044;
 D_80148208 = 0x80148208;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
+stateClearWorkHead = 0x80196070;
 invokeHelper = 0x8019B0EC;
 callWorkStepTable = 0x801F2C18;
 step0ResetEffectRefill = 0x801F2C5C;

@@ -12,7 +12,7 @@ extern void renderSampledTileRing(s32 arg0); /* @source 0x801F33D4 */
 extern void func_8015B580(void* arg0, u8 bit_index); /* @source 0x8015B580 */
 extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
 extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
-extern void func_80196070(void); /* @source 0x80196070 */
+extern void stateClearWorkHead(void); /* @source 0x80196070 */
 
 /* @source 0x801F2DDC
  * @behavior Dispatch-table callback at 0x801F3EB8. When work byte +9 is
@@ -54,6 +54,6 @@ void stateTableCallsReset(void) {
   }
   scratchpadWorkPointer[10]++;
   if (scratchpadWorkPointer[10] >= 49) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

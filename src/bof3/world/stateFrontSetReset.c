@@ -8,7 +8,11 @@ extern u8 D_80146880;  /* @source 0x80146880 @kind unknown */
 extern u8 D_80146881;  /* @source 0x80146881 @kind unknown */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F3BE0
  * @behavior Guards the whole handler on the shared flag tester 0x8015B5D4
@@ -37,6 +41,6 @@ void stateFrontSetReset(void) {
     D_80146880 = 0;
     D_80146881 = 0;
     *state |= 1;
-    func_80196070();
+    stateClearWorkHead();
   }
 }

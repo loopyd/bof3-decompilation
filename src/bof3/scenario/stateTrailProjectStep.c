@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @source 0x801F8AB8
  * @behavior Advances the scratchpad work object published at 0x1F800044 by one
  * trail step: adds 0x20 to the object's depth halfword at offset 0x3E,
@@ -10,7 +16,7 @@
  * is nonzero, fades the three tint bytes at offsets 0x5D/0x5F/0x5E by 4 each,
  * increments the object's transition byte at offset 0x06 once the low three
  * bits of its byte at offset 0x09 are clear and runs the following handler
- * emitObjectTexturedQuad, otherwise resets the shared work flags through func_80196070.
+ * emitObjectTexturedQuad, otherwise resets the shared work flags through stateClearWorkHead.
  * Takes no arguments and returns nothing; the address is entry 25 (word at
  * 0x801FC9E4) of the per-frame handler table at 0x801FC980 indexed by byte 0x01
  * of that work object.
@@ -48,6 +54,6 @@ void stateTrailProjectStep(void) {
     }
     emitObjectTexturedQuad();
   } else {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

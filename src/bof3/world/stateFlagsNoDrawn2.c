@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 u32 tickDrawActiveRecords(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F3048
  * @behavior Entry 1 of the byte-2 handler pointer run based at 0x801F3DF8 - the
@@ -34,6 +38,6 @@ void func_80196070(void);
  */
 void stateFlagsNoDrawn2(void) {
   if ((tickDrawActiveRecords() & 0xFF) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

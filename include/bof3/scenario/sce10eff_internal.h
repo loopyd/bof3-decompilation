@@ -96,7 +96,7 @@ void func_8017AA94(void* arg0);
 s32 func_801782FC(s32 arg0);
 s32 func_801783C8(s32 arg0);
 u8 func_8019601C(void);
-void func_80196070(void);
+void stateClearWorkHead(void);
 void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2);
 void renderRandomRadialBands(void);
 void projectScratchScreenPosition(void);

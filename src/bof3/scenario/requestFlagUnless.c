@@ -36,7 +36,11 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7348
  * @behavior Overlay per-frame work handler and the word at 0x801FD18C, entry 5
@@ -48,7 +52,7 @@ void func_80196070(void);
  * entry 0) and renderCounterFrame
  * (0x801F759C, entry 2). It requests primary scene state 5 with secondary
  * sub-state 0x19, raises bit 8 in the mode halfword D_80146258 and then calls
- * the shared work-area reset func_80196070, but only when three tests all allow
+ * the shared work-area reset stateClearWorkHead, but only when three tests all allow
  * it: the front-end mode byte D_80143BB0 differs from 2, the front-end cue
  * halfword D_80143B90 differs from 4, and the main-executable flag tester
  * func_8015B5D4 reports flag 0x2E clear in the flag word D_8014686C. The three
@@ -68,6 +72,6 @@ void requestFlagUnless(void) {
     D_80146875 = 0x19;
     D_80146874 = 5;
     D_80146258 |= 0x100;
-    func_80196070();
+    stateClearWorkHead();
   }
 }

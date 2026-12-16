@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 u32 func_801F7748(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F717C
  * @behavior Takes no arguments and returns nothing: calls the overlay-local work-table sweeper at
@@ -9,7 +13,7 @@ void func_80196070(void);
  * helper at 0x80196070 only when that low byte is zero. The sweeper walks the 0x80 entries of the
  * 0x14-byte-stride work table at 0x800E4800 and returns a flag word that is cleared at entry and
  * set to 1 as soon as it clears the lead byte of one of those entries, so this handler resets the
- * work object on the frames where no entry was cleared; func_80196070 zeroes work-object bytes
+ * work object on the frames where no entry was cleared; stateClearWorkHead zeroes work-object bytes
  * 0x00-0x04, including dispatch byte 1, returning the overlay to work state 0. It reads no state
  * of its own and writes none beyond what the two callees touch; the 0x18-byte frame only keeps $ra
  * across the calls and the second call is reached only on the zero path. The address is entry 4 of
@@ -26,6 +30,6 @@ void func_80196070(void);
  */
 void stateNoEntryCleared(void) {
   if ((u8)func_801F7748() == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

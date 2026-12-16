@@ -1,5 +1,11 @@
 #include "bof3/world/area01613_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @source 0x801F4528
  * @behavior Reads the scratch pointer at `0x1F800044`; when the scratch byte at
  * offset `0x0B` is non-zero and bit `0x80` of the scratch byte at offset `0x00`
@@ -18,7 +24,7 @@ void advanceWorkSequenceStep(void) {
   scratch = scratchpadWorkPointer;
   if (scratch->unk_0b != 0) {
     if ((scratch->unk_00 & 0x80) != 0) {
-      func_80196070();
+      stateClearWorkHead();
       return;
     }
   } else if ((scratch->unk_00 & 0x80) == 0) {

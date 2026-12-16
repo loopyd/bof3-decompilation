@@ -14,7 +14,11 @@ void renderRadiiOrangeBlack(
 
 /* Resident executable reset helper at 0x80196070, which zeroes work-object
  * bytes 0x00-0x04. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801D2D5C
  * @behavior Entry 9 of the overlay's step-handler code-pointer run at
@@ -75,6 +79,6 @@ void retreatHeadEmitQuad(void) {
   *(s32*)(state + 0x18) -= 0x100;
   *(s32*)(state + 0x1C) -= 0x200;
   if (--state[9] == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

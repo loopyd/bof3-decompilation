@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 void func_801FA38C(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7DDC
  * @behavior Overlay per-frame handler: word 3 of the twelve-word in-image
@@ -45,6 +49,6 @@ void renderSemiTransparentQuads(
   count = *(s32*)(work + 0x0C) - 1;
   *(s32*)(work + 0x0C) = count;
   if (count == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

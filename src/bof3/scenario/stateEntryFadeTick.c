@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @source 0x801F82B4
  * @behavior Runs one frame of the scratchpad work object's entry-effect fade
  * for dispatch byte 0x09 (entry 9, the word at 0x801FC9D0, of the per-frame
@@ -9,7 +15,7 @@
  * is below 0x80, raises its word at offset 0x10 by 2 while that word is below
  * 0xB6 and otherwise pins the word at 0xB6, then decrements the byte at offset
  * 0x09 by one; when the byte at offset 0x09 is already zero the frame is just
- * the shared func_80196070 work-flag reset. Takes no arguments and returns
+ * the shared stateClearWorkHead work-flag reset. Takes no arguments and returns
  * nothing.
  * @status exact
  * @match 100.00
@@ -31,6 +37,6 @@ void stateEntryFadeTick(void) {
 
     scratchpadWorkPointer[0x09] -= 1;
   } else {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

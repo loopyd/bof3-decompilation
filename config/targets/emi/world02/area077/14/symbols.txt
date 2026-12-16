@@ -8,6 +8,7 @@ vertexZSeed = 0x8014695C;
 areaStepCounter = 0x8014932A;
 D_8014933B = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
+stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2C04;
 resetPairTableCue = 0x801F2C48;
 func_801F2D0C = 0x801F2D0C;

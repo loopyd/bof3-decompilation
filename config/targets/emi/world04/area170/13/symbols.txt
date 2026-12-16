@@ -1,5 +1,6 @@
 scratchpadWorkPointer = 0x1F800044;
 appendRenderPrim = 0x8014E5A0;
+stateClearWorkHead = 0x80196070;
 dispatchWorkStep1 = 0x801F2CF8;
 stateGlyphPhasePointer = 0x801F2D3C;
 func_801F2D80 = 0x801F2D80;

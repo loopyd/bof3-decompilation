@@ -47,8 +47,10 @@ segments:
     - asm
     - func_801F2E48
   - - 964
-    - asm
+    - c
     - decreaseWorkCounter
+    - '@source: src/bof3/world/decreaseWorkCounter.c'
+    - '@behavior: decrements byte +9 of the shared scratch work record reached through the scratchpad pointer cell 0x1F800044 by four, calls the shared work-area reset helper at 0x80196070 when that byte reaches zero, then always passes the byte to the overlay draw routine at 0x801F3030.'
   - - 1072
     - asm
     - func_801F3030

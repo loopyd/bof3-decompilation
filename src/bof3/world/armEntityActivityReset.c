@@ -1,7 +1,11 @@
 #include "bof3/world/area00813_internal.h"
 
 extern void func_8014D6B8(u32 flag);
-extern void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F39BC
  * @behavior raises bit 0x40 in the activity flags of the work-area entity
@@ -31,5 +35,5 @@ void armEntityActivityReset(void) {
   g_areaWork = work;
   func_8014D6B8(1);
   g_areaWork = previous;
-  func_80196070();
+  stateClearWorkHead();
 }

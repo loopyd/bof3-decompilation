@@ -1,5 +1,11 @@
 #include "bof3/bof3.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* Scratchpad work-record pointer cell. Naming the cell keeps the original's
  * per-access re-materialization (lui $vN,0x1F80 / lw $vN,68($vN)); the bare
  * constant address makes the compiler CSE 0x1F800044 into one saved register
@@ -17,12 +23,6 @@ void submitIndexedBlockCopy(u32 variant);
  * sibling step handlers run it with pass 1 after advancing the band counter. */
 void func_801F49A0(u32 pass);
 
-/* Shared work-area reset helper of the main executable at 0x80196070 (the
- * overlay header include/bof3/world/area02713_internal.h records it as the
- * reset its work-trail stepper calls), which clears the scratchpad work-area
- * header this sequence restarts through. */
-extern void func_80196070(void);
-
 /* @source 0x801F42E0
  * @behavior Overlay step handler, the word at 0x801F5978 of the handler
  *           pointer run based at 0x801F5948 that the work-byte-1 dispatcher
@@ -31,7 +31,7 @@ extern void func_80196070(void);
  *           0x09 as a five-tick band counter. Once the counter's band index
  *           (byte 0x09 divided by five, truncated to a byte) reaches 4, the
  *           handler hands the sequence to the shared work-area reset helper
- *           func_80196070 and advances nothing. Otherwise, on every tick whose
+ *           stateClearWorkHead and advances nothing. Otherwise, on every tick whose
  *           byte 0x09 is a multiple of five, it hands the block drawer
  *           submitIndexedBlockCopy the descending band variant 7 - band index; it then
  *           re-reads the cell, advances byte 0x09 by one and runs the drawing
@@ -54,7 +54,7 @@ void renderDescendingBandReset(
   ticks = work[9];
   band = (u8)(ticks / 5);
   if (band == 4) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
   if ((u8)(ticks % 5) == 0) {

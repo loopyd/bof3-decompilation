@@ -27,7 +27,7 @@ extern u8 D_80143FD0[];
 extern s32 D_80145EC4[];
 
 /* @source 0x80196070 */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 /* The original masks this answer with 0xFF at the call site, so this target
  * reads a full-word return here; a byte return type compiles the mask away.
  * @source 0x8019601C
@@ -75,7 +75,7 @@ void spawnRandomRows(void) {
   s32 i;
 
   if ((D_80146871 & 1) != 0) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
 

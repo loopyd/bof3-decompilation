@@ -1,6 +1,7 @@
 scratchpadWorkPointer = 0x1F800044;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
+stateClearWorkHead = 0x80196070;
 dispatchStateRun1 = 0x801F2C04;
 stateTableSetClear = 0x801F2C48;
 spawnWorkRecordTicks = 0x801F2CA8;

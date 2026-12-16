@@ -14,7 +14,7 @@ extern u32 D_8014931C;
 extern const u8 D_801F4DE0[][4];
 
 /* @source 0x80196070 */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 /* @source 0x8019A194 */
 extern u8 func_8019A194(void);
 /* @source 0x8014DD3C */
@@ -37,7 +37,7 @@ void stateInitStampMap(void) {
   u8 index;
 
   if (D_8014496D == 9 || (D_80146871 & 1) != 0) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
 

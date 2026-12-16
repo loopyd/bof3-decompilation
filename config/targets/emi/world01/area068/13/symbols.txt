@@ -1,4 +1,5 @@
 func_8015C088 = 0x8015C088;
+stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2C04;
 armCountdownAdvanceState = 0x801F2C48;
 selectSequence111Step = 0x801F2C6C;

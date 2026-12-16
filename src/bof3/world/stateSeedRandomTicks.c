@@ -22,7 +22,7 @@ extern Area06513FrontEndRecord D_80143FC8[];
 /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC4[];
 /* @source 0x80196070 */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 /* @source 0x8019601C */
 extern u8 func_8019601C(void);
 /* @source 0x8015477C */
@@ -52,7 +52,7 @@ void stateSeedRandomTicks(void) {
   s32* source;
 
   if ((D_80146871 & 1) != 0) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
   if ((D_80143E6C & 0x3FF) != 0) {

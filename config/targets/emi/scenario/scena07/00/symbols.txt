@@ -1,6 +1,6 @@
 workPointerCell = 0x1F800044;
 trailSizeInput = 0x800E4C1E;
-func_80196070 = 0x80196070;
+stateClearWorkHead = 0x80196070;
 findPendingWorldRecord = 0x801A7AD8;
 callWorkStage = 0x801F6DCC;
 callWorkSubState = 0x801F6E10;

@@ -2,7 +2,11 @@
 
 /* @source 0x801F2EF0 @kind function */
 extern s32 stateUpdateWorkTable(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F2D08
  * @behavior Calls the local work-table update at 0x801F2EF0 and clears the
@@ -16,6 +20,6 @@ void func_80196070(void);
  */
 void stateFlagsTableIdle(void) {
   if ((stateUpdateWorkTable() & 0xFF) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

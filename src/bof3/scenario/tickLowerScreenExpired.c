@@ -8,7 +8,11 @@
  * 0x00-0x04, including the work byte this overlay dispatches on, so the overlay
  * drops back to work state 0. No shipped header declares it, so the prototype
  * stays local, exactly as in the sibling lift of the same helper. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801D1050
  * @behavior Entry 10 of this overlay's fourteen-word code-pointer run at
@@ -18,7 +22,7 @@ void func_80196070(void);
  * it lowers that object's projected screen-pair halfwords at +0x2E and +0x30 by
  * 7 and 3, ticks its countdown byte at +0x9 down by one, and leaves the +0x30
  * store for the guard branch delay slot. When the decremented byte reaches zero
- * it resets the shared work area through func_80196070, which zeroes
+ * it resets the shared work area through stateClearWorkHead, which zeroes
  * work-object bytes 0x00-0x04 including that dispatch byte, so the overlay
  * drops back to work state 0. It takes no arguments, returns nothing and its
  * 0x18-byte frame only keeps $ra at 0x10 across that call.
@@ -30,7 +34,7 @@ void func_80196070(void);
  * dispatchers reach through word 10. The +0x9 byte is the countdown that
  * entries 1, 2, 7, 8 and 12 of the same run tick and re-arm, the halfwords at
  * +0x2E and +0x30 are the reported x and y that the run's draw calls pass to
- * func_801D17A0, and func_80196070 is the work-area reset the run's entry 6
+ * func_801D17A0, and stateClearWorkHead is the work-area reset the run's entry 6
  * (stepWorkTableValueF0AndResetWorkStateWhenNoRecordActive) also calls, so the
  * zero arm ends this overlay's work state rather than re-arming the countdown.
  *
@@ -62,6 +66,6 @@ void tickLowerScreenExpired(
   *(u16*)(work + 0x2E) = x;
   *(u16*)(work + 0x30) = y;
   if ((count & 0xFFu) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

@@ -8,7 +8,11 @@
  */
 extern u8* scratchpadWorkPointer;
 
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F511C
  * @behavior Overlay step handler, entry 3 of the work-byte-2 handler table at
@@ -17,7 +21,7 @@ void func_80196070(void);
  *           at 0x09 - the drawing step counter the three earlier handlers of
  *           the same table ramp - and, when a fresh cell read shows the byte
  *           has reached 0x1D, calls the shared work-area reset helper
- *           func_80196070, which clears the scratchpad work-area header
+ *           stateClearWorkHead, which clears the scratchpad work-area header
  *           fields. Takes no arguments, returns nothing and uses a 0x18-byte
  *           frame for the saved return address.
  * @status exact
@@ -32,6 +36,6 @@ void stateAdvanceDrawStep(void) {
   incCell[9]++;
   stepCell = scratchpadWorkPointer;
   if (stepCell[9] >= 0x1D) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

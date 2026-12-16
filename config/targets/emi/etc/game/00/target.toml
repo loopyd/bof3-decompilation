@@ -231,6 +231,7 @@ support_sources = [
 psyq_source = "src/bof3/support/game00_psyq.c"
 headers = [
     "include/bof3/ui/game00_internal.h",
+    "include/game/workarea.h",
 ]
 
 [[matching.section_placements]]

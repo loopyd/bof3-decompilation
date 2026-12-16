@@ -9,7 +9,7 @@ extern void func_8015B5A8(void *flag_bank, u8 bit_index);
 /* @source 0x8015507C */
 extern void func_8015507C(s32 arg0, s32 arg1);
 /* @source 0x80196070 */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F476C
  * @behavior Overlay handler: entry 2, the last of the three-entry handler run
@@ -62,5 +62,5 @@ void stateFlagBitSubmit(
   func_8015B5A8(&D_80144F28, ((u8 *)work)[0xB]);
   work = scratchpadWorkRecord;
   func_8015507C((s16)work[0x1B], (s16)work[0x1D]);
-  func_80196070();
+  stateClearWorkHead();
 }

@@ -6,6 +6,7 @@ workRecordTable = 0x80146888;
 yieldCallbackSlotScheduler = 0x8014B87C;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
+stateClearWorkHead = 0x80196070;
 func_801A7AD8 = 0x801A7AD8;
 dispatchFrameHandler = 0x801F6E70;
 claimActivateBothTemplate = 0x801F6EB4;

@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 s32 stateActiveSelectedBank(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F73F0
  * @behavior Entry 1 of the two-word overlay handler table at 0x801FE384
@@ -13,7 +17,7 @@ void func_80196070(void);
  * chosen by that same work object's byte 6, ages each record whose lead byte
  * at offset 0 is non-zero and returns non-zero once it has handled at least
  * one - and, when that result masked to its low byte is zero, resets the work
- * object's state through the shared func_80196070 helper. Takes no arguments
+ * object's state through the shared stateClearWorkHead helper. Takes no arguments
  * and returns nothing; the 0x18-byte frame only keeps $ra across the two calls
  * and the second call is reached only on the zero path. The prototype below is
  * the caller-side width: only the low byte of the result is consumed. The
@@ -26,6 +30,6 @@ void func_80196070(void);
 void stateNoRecordActive(void) {
   if ((stateActiveSelectedBank() &
        0xFF) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

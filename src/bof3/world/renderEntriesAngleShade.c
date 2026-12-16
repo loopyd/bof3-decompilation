@@ -22,7 +22,7 @@ void renderTriangleShadeBlue(
  * clearWorkFlags: it clears work bytes 0x00-0x04, the dispatch byte +0x01
  * included, so calling it ends this overlay's state. Out of the payload, so it
  * keeps the generated undefined_funcs_auto.txt binding and no map row. */
-extern void func_80196070(void); /* @source 0x80196070 @kind function */
+extern void stateClearWorkHead(void); /* @source 0x80196070 @kind function */
 
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
@@ -45,7 +45,7 @@ extern u8* workRecordCursor1F800044;
  *           byte +0x09 is below 4 and lowered by 2 otherwise. After PopMatrix it
  *           reloads the work pointer from scratchpad slot 0x1F800044,
  *           increments the frame counter word at +0x0C and calls the shared
- *           work-area reset func_80196070 once that counter reaches 0xB9 (185),
+ *           work-area reset stateClearWorkHead once that counter reaches 0xB9 (185),
  *           which clears the dispatch byte and ends the state. Takes no
  *           arguments and returns nothing; field roles stay offset-anchored
  *           beyond what the neighbouring handlers and the drawn callee read.
@@ -89,6 +89,6 @@ void renderEntriesAngleShade(
   frame = *(s32*)(work + 0x0c) + 1;
   *(s32*)(work + 0x0c) = frame;
   if (frame >= 0xB9) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

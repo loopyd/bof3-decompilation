@@ -17,5 +17,17 @@ options:
   - config/targets/shared/symbols.txt
   - config/targets/emi/scenario/scena10/00/symbols.txt
 segments:
-- [0x0, bin]
+- - 0x0
+  - bin
+  - data
+- name: main
+  type: code
+  start: 2296
+  vram: 2149545208
+  subsegments:
+  - - 2296
+    - c
+    - callWorkReset
+    - '@source: src/bof3/scenario/callWorkReset13.c'
+    - '@behavior: Calls the shared work-area reset helper as an entry of the overlay-local handler table.'
 - [0x7DE0]

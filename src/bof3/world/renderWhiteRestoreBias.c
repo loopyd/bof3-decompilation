@@ -9,7 +9,7 @@ extern s8 D_80145EED; /* @source 0x80145EED @kind data */
 extern void func_8017A9A4(u32 primitive); /* @source 0x8017A9A4 */
 extern void appendRenderPrim(u32 order, u32 size); /* @source 0x8014E5A0 */
 extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 */
-extern void func_80196070(void); /* @source 0x80196070 */
+extern void stateClearWorkHead(void); /* @source 0x80196070 */
 extern void mathPaletteChannelScale(s32 scale);
 
 /* @source 0x801F52D8
@@ -50,5 +50,5 @@ void renderWhiteRestoreBias(
   D_80145EEF = 0;
   D_80145EEE = 0;
   D_80145EED = 0;
-  func_80196070();
+  stateClearWorkHead();
 }

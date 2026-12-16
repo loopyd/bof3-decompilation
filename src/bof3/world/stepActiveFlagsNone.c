@@ -4,7 +4,7 @@
 extern u32 stateStepWorkRecords(void);
 
 /* @source 0x80196070 */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F2E94
  * @behavior Third handler of this overlay's state-byte-1 dispatch table at
@@ -15,7 +15,7 @@ extern void func_80196070(void);
  *           func_801F2EC8 and answers 1 when any record was occupied, 0 when
  *           none was. Only while that answer reads 0 - no record of the
  *           shared work area is active - does it reach the shared work-flag
- *           reset func_80196070, so the overlay clears the shared flags on a
+ *           reset stateClearWorkHead, so the overlay clears the shared flags on a
  *           step that finds nothing left to animate. It takes no arguments,
  *           returns nothing and keeps no state of its own; the 0x18-byte
  *           frame only holds $ra at 0x10 across the two calls. The callee
@@ -32,6 +32,6 @@ extern void func_80196070(void);
  */
 void stepActiveFlagsNone(void) {
   if ((u8)stateStepWorkRecords() == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

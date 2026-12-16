@@ -1,0 +1,2 @@
+stateClearWorkHead = 0x80196070;
+callWorkReset = 0x801F74F8;

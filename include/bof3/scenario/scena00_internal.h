@@ -414,7 +414,7 @@ void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8016C0C0(s32 arg0, s32 arg1);
 
 u8   func_8019601C(void);
-void func_80196070(void);
+void stateClearWorkHead(void);
 
 /* @source 0x801AFF04 - shared projector: projects the three-word point passed
  * as arg0 into the screen pair at arg1 (declared with the same prototype by

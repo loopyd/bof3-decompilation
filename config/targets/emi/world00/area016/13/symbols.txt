@@ -32,6 +32,7 @@ applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
 func_8014F800 = 0x8014F800;
 readMapCellCode = 0x80166CB0;
+stateClearWorkHead = 0x80196070;
 queryWorldSlotIndex = 0x8019A194;
 stateStatusResetGate = 0x801F2C04;
 loadEquipNameEntries = 0x801F2C38;

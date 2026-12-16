@@ -21,7 +21,11 @@ extern u16 D_801FCF42[];
 extern Scena0300DrawAreaOrigin renderOrigin;
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F73BC
  * @behavior Ticks the countdown held in work-object byte 9 while it is nonzero.
@@ -35,7 +39,7 @@ void func_80196070(void);
  * draw area taken from record 0 of the same run. It then advances work byte 1,
  * clears work byte 0x29, reloads work byte 9 from the advanced byte 1, queues
  * the 0x18-byte packet through appendRenderPrim with the just-cleared byte 0x29,
- * and clears the scratchpad work-area header through func_80196070 once work
+ * and clears the scratchpad work-area header through stateClearWorkHead once work
  * byte 1 reaches 4. The work pointer is re-read from scratchpad cell 0x1F800044
  * after every store through it, so the byte and packet stores stay in the
  * original alias-sensitive order. Takes no arguments and returns no value.
@@ -61,7 +65,7 @@ void tickCountdownIndexedRect(void) {
     scratchpadWorkPointer[9] = scratchpadWorkPointer[1];
     appendRenderPrim(scratchpadWorkPointer[0x29], 0x18);
     if (scratchpadWorkPointer[1] == 4) {
-      func_80196070();
+      stateClearWorkHead();
     }
   } else {
     scratchpadWorkPointer[9]--;

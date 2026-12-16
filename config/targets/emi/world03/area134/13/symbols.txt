@@ -2,6 +2,7 @@ workRecordRow = 0x80146920;
 D_80149328 = 0x80149328;
 areaStepCounter = 0x8014932A;
 dispatchSoundCue = 0x8015DF18;
+stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2C04;
 stateRearmRecordMode1 = 0x801F2C48;
 func_801F2C78 = 0x801F2C78;

@@ -54,7 +54,7 @@ extern s32 func_801558F0(s32 x, s32 y);
 extern void func_80155560(u32 command, void* state, s32 mode);
 /* Shared work-area reset of the main executable. */
 /* @source 0x80196070 */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F2FE4
  * @behavior State-2 handler of the work-record state-byte-2 dispatch run of this
@@ -135,6 +135,6 @@ void stampShapeCellTexture(
   }
 
   if (D_1F800044[9] >= 0x12) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

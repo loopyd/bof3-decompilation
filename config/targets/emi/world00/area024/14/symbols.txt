@@ -6,6 +6,7 @@ battleDispatchStep = 0x801462E2;
 D_80147A58 = 0x80147A58;
 areaStatusCode = 0x801490A8;
 appendRenderPrim = 0x8014E5A0;
+stateClearWorkHead = 0x80196070;
 D_801F2C04 = 0x801F2C04;
 dispatchScratchMode = 0x801F2C14;
 initOverlayTables = 0x801F2C58;

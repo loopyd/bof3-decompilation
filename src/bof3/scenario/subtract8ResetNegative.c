@@ -5,7 +5,11 @@ void setupVerticesCentreAngles(
     u8 *work);
 void renderTranslucentGouraudQuad(
     u8 *work);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7D80
  * @behavior Calls the local helpers 0x801F7FFC and 0x801F8170 with the captured
@@ -13,7 +17,7 @@ void func_80196070(void);
  * 0x58. When the stored halfword reads as a negative signed value the arm
  * reloads the scratchpad work pointer cell 0x1F800044, because the halfword
  * store can republish it, writes 1 to the object's transition byte at 0x06 and
- * resets the work state through the shared func_80196070 helper, which zeroes
+ * resets the work state through the shared stateClearWorkHead helper, which zeroes
  * work-object bytes 0x00-0x04 including the dispatch byte 1. Takes no arguments
  * and returns no value. The halfword's wider role is unknown.
  * @status exact
@@ -41,6 +45,6 @@ void subtract8ResetNegative(void) {
   *(u16 *)(work + 0x58) = halfword;
   if ((s16)halfword < 0) {
     scratchpadWorkPointer[6] = 1;
-    func_80196070();
+    stateClearWorkHead();
   }
 }

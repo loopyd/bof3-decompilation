@@ -2,7 +2,11 @@
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
 void func_801F85F0(s32 arg0, s32 arg1, s16 arg2);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F73D4
  * @behavior Call local helper 0x801F85F0 with signed work halfwords 0x2E,
@@ -35,6 +39,6 @@ void callAdvanceTick(void) {
     *(u16*)(after + 0x32) = value;
   } while (0);
   if (countdown == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

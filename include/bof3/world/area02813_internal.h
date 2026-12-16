@@ -69,7 +69,7 @@ extern World00Area028Work*   workCursor;
 extern World00Area028Record D_80143FC8[];
 
 void func_801AFE18(void* arg0);
-void func_80196070(void);
+void stateClearWorkHead(void);
 void func_801AFF04(const void* arg0, void* arg1);
 u16  func_8017A620(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017A97C(void* arg0);

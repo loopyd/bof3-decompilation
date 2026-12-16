@@ -20,7 +20,11 @@ s32 stepEntriesDecayActive(
  * 0x00-0x04, including the work byte this overlay dispatches on, so the overlay
  * drops back to work state 0. No shipped header declares it, so the prototype
  * stays local, exactly as in the sibling lifts of the same helper. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801D0EC4
  * @behavior Entry 2 of the overlay step handler run at 0x801D1B2C, which is
@@ -34,7 +38,7 @@ void func_80196070(void);
  * entry it claims in this frame) and, when that stepper masked to a byte
  * reports zero - that is, when no entry of the 0x800E4800 work table had a
  * non-zero lead byte - it resets the shared work-area block through
- * func_80196070, which zeroes work-object bytes 0x00-0x04 including that
+ * stateClearWorkHead, which zeroes work-object bytes 0x00-0x04 including that
  * dispatch byte. The call is reached by the run's dispatcher and by no `jal` in
  * this payload, so the overlay loader outside the payload enters it. It takes no
  * arguments, returns nothing, reads and writes no other state, and the
@@ -48,6 +52,6 @@ void func_80196070(void);
 void stepValueNoActive(void) {
   if ((stepEntriesDecayActive(0xF0) &
        0xFF) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

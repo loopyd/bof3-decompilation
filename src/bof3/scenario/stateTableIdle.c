@@ -1,7 +1,11 @@
 #include "bof3/bof3.h"
 
 s32 func_801F9EFC(void);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F75C0
  * @behavior Entry 2 of this overlay's three-entry work-state handler table at
@@ -20,6 +24,6 @@ void func_80196070(void);
  */
 void stateTableIdle(void) {
   if ((func_801F9EFC() & 0xFF) == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

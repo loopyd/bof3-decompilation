@@ -6,6 +6,7 @@ frontSelection = 0x80145029;
 paletteStageSerial = 0x80145988;
 battleDispatchStep = 0x801462E2;
 appendRenderPrim = 0x8014E5A0;
+stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2C04;
 seedWorkAdvanceSlot = 0x801F2C48;
 stateProgress25Gate = 0x801F2C80;

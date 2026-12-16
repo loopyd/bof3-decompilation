@@ -2,7 +2,11 @@
 
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 g_ScenarioProgress;
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7F84
  * @behavior Entry 2 of the overlay's three-word work-object handler table
@@ -15,7 +19,7 @@ void func_80196070(void);
  * handler waits while any claimed record still reads zero there. Once all five
  * records read a non-zero byte 0x06 it increments the shared scenario progress
  * byte g_ScenarioProgress (0x80146864) and resets the work area through the
- * shared func_80196070 helper, which clears work-object bytes 0x00-0x04
+ * shared stateClearWorkHead helper, which clears work-object bytes 0x00-0x04
  * including the dispatch byte 1. Takes no arguments and returns nothing and
  * reads no other state. The 0x18-byte frame only keeps $ra across the call; the
  * five slots are indexed with the same byte-masked index entry 1 uses, and the
@@ -42,5 +46,5 @@ void stateProgressAllNon(
   }
   progress = &g_ScenarioProgress;
   *progress = *progress + 1;
-  func_80196070();
+  stateClearWorkHead();
 }

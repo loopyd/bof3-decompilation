@@ -5,7 +5,7 @@ extern u8* workRecordCursor1F800044;
 /* @source 0x801469EA @kind unknown */
 extern u16 ringTickAccumulator;
 /* @source 0x80196070 @kind function */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F33CC
  * @behavior Overlay step handler: entry 6 of the seven-word handler run based
@@ -24,5 +24,5 @@ void publishSeedClearFlags(
 
   work = workRecordCursor1F800044;
   ringTickAccumulator = *(u16*)(work + 0x32);
-  func_80196070();
+  stateClearWorkHead();
 }

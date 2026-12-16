@@ -10,7 +10,11 @@ extern u8 D_80144F28;
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 void func_801F3244(void);
 
 /* @source 0x801F3130
@@ -54,7 +58,7 @@ void stateClearStepGate(
     void) {
   *(u16*)(workRecordSlot + 0x30) = 0;
   if (func_8015B5D4((u32)&D_80144F28, 0x28) != 0) {
-    func_80196070();
+    stateClearWorkHead();
   } else {
     workRecordSlot[2] = workRecordSlot[2] + 1;
     func_801F3244();

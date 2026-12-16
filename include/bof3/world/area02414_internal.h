@@ -123,7 +123,7 @@ extern s32                              D_80143E6C;
 
 void func_8015B410(void* arg0);
 void func_8015B4B0(void* arg0);
-void func_80196070(void);
+void stateClearWorkHead(void);
 void func_801AFF64(void* arg0);
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);

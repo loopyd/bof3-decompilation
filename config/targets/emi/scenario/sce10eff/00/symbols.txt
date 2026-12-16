@@ -20,6 +20,7 @@ func_801783C8 = 0x801783C8;
 func_8017A97C = 0x8017A97C;
 func_8017AA30 = 0x8017AA30;
 func_8019601C = 0x8019601C;
+stateClearWorkHead = 0x80196070;
 callStageHandlers = 0x801D0C10;
 stateEndRecordsQueue = 0x801D0C70;
 stateWorkFlagsWork = 0x801D0E64;

@@ -1,5 +1,5 @@
 scratchpadWorkPointer = 0x1F800044;
-func_80196070 = 0x80196070;
+stateClearWorkHead = 0x80196070;
 dispatchWorkStateHandler = 0x801F6F38;
 seedAxisPairAdvance = 0x801F6F7C;
 func_801F6FCC = 0x801F6FCC;

@@ -5,7 +5,7 @@
  * scratchpad work-area header bytes 0x00, 0x01, 0x02, 0x03 and 0x04.
  * @source 0x80196070
  */
-extern void func_80196070(void);
+extern void stateClearWorkHead(void);
 
 /* @source 0x801D0D5C
  * @behavior Entry 3 of this overlay handler run at 0x801D1B1C, which the
@@ -15,7 +15,7 @@ extern void func_80196070(void);
  * 0x10 from its word at +0xC and ticks its countdown byte at +0x9 down by one,
  * both through the one loaded pointer, and the word store the original leaves
  * for the guard branch delay slot. When the decremented byte reaches zero it
- * calls the resident reset helper func_80196070 with no arguments, which clears
+ * calls the resident reset helper stateClearWorkHead with no arguments, which clears
  * the work-area header bytes 0x00 through 0x04, including the work byte at
  * +0x1 this run is dispatched on, so the run restarts at entry 0. It takes no
  * arguments, returns nothing and keeps no state across the call beyond its
@@ -57,6 +57,6 @@ void tickCountdownShrinkExtent(
   value = *(s32*)(work + 0xC) - 0x10;
   *(s32*)(work + 0xC) = value;
   if (--work[0x9] == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

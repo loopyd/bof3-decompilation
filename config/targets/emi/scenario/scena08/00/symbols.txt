@@ -3,6 +3,7 @@ trailSizeInput = 0x800E4C1E;
 progressEntryState = 0x80144EC8;
 appendRenderPrim = 0x8014E5A0;
 dispatchSoundCue = 0x8015DF18;
+stateClearWorkHead = 0x80196070;
 applyLevelGrowth = 0x801ADDD4;
 dispatchWorkStateHandler = 0x801F6F48;
 clearTableAdvanceState = 0x801F6F8C;

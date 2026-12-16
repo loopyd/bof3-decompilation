@@ -1,4 +1,5 @@
 appendRenderPrim = 0x8014E5A0;
+stateClearWorkHead = 0x80196070;
 callAngleBandHandler = 0x801D0C04;
 stateOriginTripleAngle = 0x801D0C48;
 raiseAngleBandsPrimitives = 0x801D0CEC;

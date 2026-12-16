@@ -7,7 +7,11 @@ s32 func_8015B5D4(u32 bank, s32 flag);
 
 /* Shared work-area reset clearWorkFlags in emi/etc/game/00: zeroes work-object
  * bytes 0x00-0x04 and so returns the overlay to work state 0. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 void mathKeepGreenUnscaled(
     s32 scale);
@@ -36,7 +40,7 @@ extern u8* scratchpadWorkPointer;
  * through mathKeepGreenUnscaled
  * with the factor 0x40, half the 0x80 unity scale, carrying green unscaled,
  * and then resets the
- * scratchpad work object through the shared func_80196070 (clearWorkFlags in
+ * scratchpad work object through the shared stateClearWorkHead (clearWorkFlags in
  * emi/etc/game/00), which zeroes work-object bytes 0x00-0x04 and so returns the
  * overlay to work state 0. Every frame, taken or not, it then re-reads the
  * pointer cell and increments the record's byte at offset 2, the byte
@@ -55,7 +59,7 @@ void mathRedBlueHalf(
   if (func_8015B5D4((u32)&D_80144ED0, 0x3E) != 0) {
     mathKeepGreenUnscaled(
         0x40);
-    func_80196070();
+    stateClearWorkHead();
   }
 
   scratchpadWorkPointer[2]++;

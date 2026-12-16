@@ -1,7 +1,12 @@
 #include "bof3/world/area00813_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 extern void func_8014D6B8(u32 flag);
-extern void func_80196070(void);
 
 /* @source 0x801F31D0
  * @behavior installs the local area state as both the current state and the
@@ -22,5 +27,5 @@ void clearStateFlagReset(void) {
   func_8014D6B8(1);
   currentState->unk_118 &= 0xBFu;
   g_areaWork = previous;
-  func_80196070();
+  stateClearWorkHead();
 }

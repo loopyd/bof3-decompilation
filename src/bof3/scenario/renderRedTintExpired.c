@@ -20,7 +20,11 @@ void renderFullRedCentered(
  * 0x00-0x04, including the work byte this overlay dispatches on, so the overlay
  * drops back to work state 0. No shipped header declares it, so the prototype
  * stays local, exactly as in the sibling lifts of the same helper. */
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801D11A4
  * @behavior Entry 1 of the overlay code-pointer table based at 0x801D1B48,
@@ -34,7 +38,7 @@ void func_80196070(void);
  * renderFullRedCentered,
  * which writes it into the red component of two full-screen quads, then ticks
  * the same countdown byte down by one and, when the decremented byte reaches
- * zero, resets the shared work area through func_80196070, which zeroes
+ * zero, resets the shared work area through stateClearWorkHead, which zeroes
  * work-object bytes 0x00-0x04 including both the countdown and that dispatch
  * byte, so the overlay drops back to work state 0 instead of re-arming. It
  * takes no arguments, returns nothing and its 0x18-byte frame only keeps $ra
@@ -79,6 +83,6 @@ void renderRedTintExpired(
   renderFullRedCentered(
       shade);
   if (--D_1F800044[9] == 0) {
-    func_80196070();
+    stateClearWorkHead();
   }
 }

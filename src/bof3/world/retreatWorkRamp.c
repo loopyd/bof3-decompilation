@@ -1,5 +1,11 @@
 #include "bof3/world/area01613_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @source 0x801F3360
  * @behavior Seeds the shared scratch defaults, decrements the scratch counter
  * byte at offset `0x09` and retreats the scratch word at offset `0x40` by
@@ -24,7 +30,7 @@ void retreatWorkRamp(void) {
   state = scratchpadWorkPointer;
   if (state->unk_04[5] == 0) {
     if (D_80143BB0 == 5) {
-      func_80196070();
+      stateClearWorkHead();
     } else {
       state->unk_48 = 0;
       scratch = scratchpadWorkPointer;

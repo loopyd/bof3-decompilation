@@ -27,3 +27,4 @@ renderShadedBandQuads = 0x80117E78;
 workStepHandlers = 0x8011818C;
 workRecordCursor = 0x801181DC;
 paletteStageSerial = 0x80145988;
+stateClearWorkHead = 0x80196070;

@@ -1,5 +1,11 @@
 #include "bof3/world/area01613_internal.h"
 
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
+
 /* @source 0x801F4610
  * @behavior When the shared byte at `0x8014496D` is `9`, or bit `0` of the
  * shared byte at `0x80146871` is set, calls the shared `0x80196070` helper and
@@ -19,7 +25,7 @@ void stampMapCellCode(void) {
   u8 index;
 
   if (D_8014496D == 9 || (D_80146871 & 1) != 0) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
 

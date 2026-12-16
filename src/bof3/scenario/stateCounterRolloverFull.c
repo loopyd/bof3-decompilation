@@ -18,7 +18,11 @@ extern u16 D_801FD288;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015DF18(u16 arg0);
-void func_80196070(void);
+/* Shared work-state reset helper of the shared etc/game payload, outside this
+ * payload: it clears the scratchpad work-area flag bytes.
+ * @source 0x80196070
+ */
+extern void stateClearWorkHead(void);
 
 /* @source 0x801F7240
  * @behavior Overlay per-frame work handler and entry 1 of the code-pointer run
@@ -26,7 +30,7 @@ void func_80196070(void);
  * dispatcher callWorkSubState selects with
  * the work object's unsigned byte at offset 0x02, so it runs while that byte
  * reads 1; entry 0 of the same run is 0x801F71FC and entry 2 is 0x801F7348. It
- * first returns after the shared work-area reset func_80196070 when the shared
+ * first returns after the shared work-area reset stateClearWorkHead when the shared
  * scenario progress byte g_ScenarioProgress reads 1. Otherwise it reads the
  * overlay-local halfword D_801FD288, whose low byte is the 0..0xC7 counter that
  * renderFramedDigitCounter formats and whose bit
@@ -56,7 +60,7 @@ void stateCounterRolloverFull(void) {
   u8 *work;
 
   if (g_ScenarioProgress == 1) {
-    func_80196070();
+    stateClearWorkHead();
     return;
   }
   value = D_801FD288;
