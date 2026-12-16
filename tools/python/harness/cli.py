@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import sys
 from .common.dispatch import Argv, Domain
+from .logging import emit_error
 from .registry import DOMAINS
 
 
@@ -71,7 +72,7 @@ def main(argv: Argv | None = None) -> int:
     domain_name = args[0]
     domain = DOMAINS.get(domain_name)
     if domain is None:
-        print(f"bin/harness: unknown domain: {domain_name}", file=sys.stderr)
+        emit_error(f"bin/harness: unknown domain: {domain_name}")
         print(root_help(), file=sys.stderr)
         return 2
     rest = args[1:]
@@ -90,19 +91,13 @@ def main(argv: Argv | None = None) -> int:
     if rest[0] == "--example":
         example = domain_example(domain_name, domain)
         if example is None:
-            print(
-                f"bin/harness {domain_name}: no example for this domain",
-                file=sys.stderr,
-            )
+            emit_error(f"bin/harness {domain_name}: no example for this domain")
             return 2
         print(example)
         return 0
     action = domain.actions.get(rest[0]) or domain.passthrough
     if action is None:
-        print(
-            f"bin/harness {domain_name}: unknown action: {rest[0]}",
-            file=sys.stderr,
-        )
+        emit_error(f"bin/harness {domain_name}: unknown action: {rest[0]}")
         print(domain_help(domain_name, domain), file=sys.stderr)
         return 2
     if action.example and rest[1:] == ["--example"]:
