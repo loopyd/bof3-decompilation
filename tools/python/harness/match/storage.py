@@ -1234,7 +1234,16 @@ def local_alias_claim(
                     ("==", "0", ")", "{"),
                     ("!=", "0", ")", "{"),
                 ):
-                    return direct_call_name((*tokens[2:-4], ";")) == name
+                    inner = tokens[2:-4]
+                    if direct_call_name((*inner, ";")) == name:
+                        return True
+                    # The condition masks or casts the call, e.g.
+                    # (NAME() & 0xFF) == 0 or (u8)NAME() == 0. NAME is
+                    # called exactly once inside the condition expression.
+                    return inner.count(name) == 1 and any(
+                        inner[i] == name and inner[i + 1] == "("
+                        for i in range(len(inner) - 1)
+                    )
                 if len(tokens) > 2 and tokens[0].isidentifier() and tokens[1] == "=":
                     tokens = tokens[2:]
             return direct_call_name(tokens) == name
