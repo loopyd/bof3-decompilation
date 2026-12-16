@@ -11,6 +11,7 @@ from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.common.directory import validate_repo_path
 from harness.common.files import atomic_write
 from harness.common.paths import leaf_stat
+from harness.logging import emit_text
 
 
 def run(args: argparse.Namespace) -> int:
@@ -26,22 +27,22 @@ def run(args: argparse.Namespace) -> int:
     if args.output:
         atomic_write(root, args.output, content.encode(), exclusive=True)
     if args.json:
-        print(content, end="")
+        emit_text(content, end="")
     else:
-        print(
+        emit_text(
             f"boundary evidence: targets={len(report['targets'])} conflicts={report['conflicts']}"
         )
         for row in report["rows"]:
             probe = row["probe"]
-            print(
+            emit_text(
                 f"{row['target']}@{row['address']} {row['symbol']} conflict={row['conflict']} probe={probe['status'] if probe else 'not-run'}"
             )
-            print(f"  {row['resolution']}")
+            emit_text(f"  {row['resolution']}")
             if probe and probe.get("workspace"):
-                print(f"  evidence: {probe['workspace']}")
+                emit_text(f"  evidence: {probe['workspace']}")
         if args.output:
-            print(f"report: {args.output}")
-        print("Research evidence only; no live layout edits or index acceptance.")
+            emit_text(f"report: {args.output}")
+        emit_text("Research evidence only; no live layout edits or index acceptance.")
     return int(
         any(
             row["probe"] and row["probe"]["status"] != "supported"

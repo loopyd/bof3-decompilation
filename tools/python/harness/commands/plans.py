@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, resolved_root, run_main
+from harness.logging import emit_text
 
 from . import _plans
 
@@ -35,7 +36,7 @@ def dispatch(args: argparse.Namespace) -> int:
         }
         if args.command == "list":
             if not plans:
-                print("No plans (not a completion verdict).")
+                emit_text("No plans (not a completion verdict).")
             for name, plan in plans.items():
                 counts = {
                     kind: {
@@ -46,7 +47,7 @@ def dispatch(args: argparse.Namespace) -> int:
                     }
                     for kind, phase in (("phases", True), ("steps", False))
                 }
-                print(name, json.dumps(counts, sort_keys=True))
+                emit_text(f"{name} {json.dumps(counts, sort_keys=True)}")
         else:
             selected = args.plan
             if selected is None:
@@ -58,16 +59,16 @@ def dispatch(args: argparse.Namespace) -> int:
             _plans.plan_name(selected)
             if selected not in plans:
                 raise ValueError(f"plan not found: {selected}")
-            print(selected)
+            emit_text(selected)
             by_id = {item.id: item for item in plans[selected].items}
             for item in plans[selected].items:
-                print(f"{item.id} ({item.state}) {item.title}")
+                emit_text(f"{item.id} ({item.state}) {item.title}")
                 if item.parent:
                     parent = by_id[item.parent]
-                    print(f"  Inherited Depends: {parent.fields['Depends']}")
-                    print(f"  Inherited Blocker: {parent.fields['Blocker']}")
+                    emit_text(f"  Inherited Depends: {parent.fields['Depends']}")
+                    emit_text(f"  Inherited Blocker: {parent.fields['Blocker']}")
                 for key, value in item.fields.items():
-                    print(f"  {key}: {value}")
+                    emit_text(f"  {key}: {value}")
         return 0
     except OSError as exc:
         raise ValueError(str(exc)) from exc

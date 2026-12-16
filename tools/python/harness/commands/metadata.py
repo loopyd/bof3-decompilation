@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 
 from harness.common.cli import add_root_argument, run_main
 from harness.decomp.metadata import report
+from harness.logging import emit_json, emit_text
 
 
 def run(args: argparse.Namespace) -> int:
@@ -18,15 +18,17 @@ def run(args: argparse.Namespace) -> int:
         limit=getattr(args, "limit", None),
     )
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        emit_json(result, indent=2)
     else:
-        print(f"metadata {result['action']}: {result['scope']['target']}")
-        print("scope: " + (", ".join(result["scope"]["selectors"]) or "whole target"))
-        print("consumers: " + (", ".join(result["consumers"]) or "none"))
+        emit_text(f"metadata {result['action']}: {result['scope']['target']}")
+        emit_text(
+            "scope: " + (", ".join(result["scope"]["selectors"]) or "whole target")
+        )
+        emit_text("consumers: " + (", ".join(result["consumers"]) or "none"))
         for row in result["records"]:
             claim = row["claim"] or {}
             measured = row["measurement"]
-            print(
+            emit_text(
                 f"{row['selector'] or '?'} {row['source']}:{row['line'] or '?'} "
                 f"claim={claim.get('status') or 'unrecorded'} "
                 f"match={claim.get('match_percent')} residual={claim.get('residual')} "
@@ -36,10 +38,10 @@ def run(args: argparse.Namespace) -> int:
                 f"current_size={measured.get('current_size')}"
             )
             if claim.get("behavior"):
-                print("  " + claim["behavior"])
+                emit_text("  " + claim["behavior"])
         for finding in result["findings"]:
-            print(f"{finding['status']}: {finding['source']}: {finding['message']}")
-        print(
+            emit_text(f"{finding['status']}: {finding['source']}: {finding['message']}")
+        emit_text(
             f"records={result['total']} truncated={result['truncated']} "
             f"incomplete={result['incomplete']} passed={result['passed']}"
         )
