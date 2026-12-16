@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import json
-import sys
 
 from harness.common.cli import run_main
+from harness.logging import emit_error, emit_json, emit_text
 
 from ..io import repo_layout
 from ..toolchain.gcc_variants import load_variants, lookup_variant, resolve_variant
@@ -17,7 +16,7 @@ def _cmd_list(args: argparse.Namespace) -> int:
     try:
         candidates = load_variants(layout, validate=args.validate)
         if not candidates:
-            print(
+            emit_text(
                 '{"schema":"harness.compiler-variants/v1","candidates":[],"status":"empty"}'
             )
             return 0
@@ -25,9 +24,9 @@ def _cmd_list(args: argparse.Namespace) -> int:
             "schema": "harness.compiler-variants/v1",
             "candidates": [{"id": v.id, "label": v.label} for v in candidates],
         }
-        print(json.dumps(payload, indent=2))
+        emit_json(payload, indent=2, sort_keys=False)
     except ValueError as exc:
-        print(f"compiler-variants: schema validation error: {exc}", file=sys.stderr)
+        emit_error(f"compiler-variants: schema validation error: {exc}")
         return 2
     return 0
 
@@ -37,9 +36,9 @@ def _cmd_install(args: argparse.Namespace) -> int:
     try:
         variant = lookup_variant(layout, args.id)
         status = variant.install(layout, force=args.force)
-        print(status)
+        emit_text(status)
     except (ValueError, FileNotFoundError, RuntimeError, OSError) as exc:
-        print(f"install {args.id}: {exc}", file=sys.stderr)
+        emit_error(f"install {args.id}: {exc}")
         return 2
     return 0
 
@@ -50,10 +49,10 @@ def _cmd_verify(args: argparse.Namespace) -> int:
         variant = lookup_variant(layout, args.id)
         status = variant.verify(layout)
         identity = variant.verify_identity(layout)
-        print(f"{args.id}: {status}")
-        print(f"version: {identity.split(chr(10))[0]}")
+        emit_text(f"{args.id}: {status}")
+        emit_text(f"version: {identity.split(chr(10))[0]}")
     except (ValueError, FileNotFoundError, RuntimeError) as exc:
-        print(f"verify {args.id}: {exc}", file=sys.stderr)
+        emit_error(f"verify {args.id}: {exc}")
         return 2
     return 0
 
@@ -63,9 +62,9 @@ def _cmd_path(args: argparse.Namespace) -> int:
     layout = repo_layout()
     try:
         variant = lookup_variant(layout, args.id)
-        print(resolve_variant(layout, variant))
+        emit_text(resolve_variant(layout, variant))
     except (ValueError, FileNotFoundError, RuntimeError, OSError) as exc:
-        print(f"path {args.id}: {exc}", file=sys.stderr)
+        emit_error(f"path {args.id}: {exc}")
         return 2
     return 0
 

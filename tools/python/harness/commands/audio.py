@@ -14,6 +14,7 @@ import zipfile
 from harness.common.cli import add_example_argument, run_main
 from harness.common.native import exec_tool
 from harness.io import repo_layout
+from harness.logging import emit_error, emit_text
 
 OPERATIONS = ("index", "query", "map", "extract", "render", "pack", "compile", "verify")
 CRATES = ("bof3-audio", "emi-ex")
@@ -24,26 +25,17 @@ def build_binary(root: Path | None = None) -> Path | None:
     """Build the host and owned guest driver with the project toolchains."""
     mise = shutil.which("mise")
     if mise is None:
-        print(
-            "bof3-audio build requires mise and the project Rust toolchain",
-            file=sys.stderr,
-        )
+        emit_error("bof3-audio build requires mise and the project Rust toolchain")
         return None
     root = root.resolve() if root is not None else repo_layout().root
     config = root / "tools/rust/bof3-audio/mise.toml"
     if not config.is_file():
-        print(
-            f"bof3-audio build requires its project toolchain config: {config}",
-            file=sys.stderr,
-        )
+        emit_error(f"bof3-audio build requires its project toolchain config: {config}")
         return None
     make = shutil.which("make")
     driver = root / "tools/rust/bof3-audio/driver"
     if make is None or not (driver / "Makefile").is_file():
-        print(
-            "bof3-audio build requires make and the authored driver Makefile",
-            file=sys.stderr,
-        )
+        emit_error("bof3-audio build requires make and the authored driver Makefile")
         return None
     target = root / "out" / "audio"
     binary = target / "release" / "bof3-audio"
@@ -71,9 +63,8 @@ def build_binary(root: Path | None = None) -> Path | None:
     if result.returncode != 0 or not binary.is_file():
         sys.stdout.write(result.stdout)
         sys.stderr.write(result.stderr)
-        print(
-            "bof3-audio build failed: inspect mise/Cargo diagnostics and the project toolchain",
-            file=sys.stderr,
+        emit_error(
+            "bof3-audio build failed: inspect mise/Cargo diagnostics and the project toolchain"
         )
         return None
     result = subprocess.run(
@@ -89,9 +80,8 @@ def build_binary(root: Path | None = None) -> Path | None:
     ):
         sys.stdout.write(result.stdout)
         sys.stderr.write(result.stderr)
-        print(
-            "bof3-audio driver build failed: inspect make diagnostics and the MIPS binutils toolchain",
-            file=sys.stderr,
+        emit_error(
+            "bof3-audio driver build failed: inspect make diagnostics and the MIPS binutils toolchain"
         )
         return None
     return binary
@@ -110,7 +100,7 @@ def run_build(args: argparse.Namespace) -> int:
         return 2
     if args.arguments:
         return exec_tool(str(binary), args.arguments)
-    print(binary)
+    emit_text(binary)
     return 0
 
 
@@ -215,9 +205,9 @@ def run_package(args: argparse.Namespace) -> int:
     try:
         write_package(root, output)
     except (OSError, ValueError, zipfile.BadZipFile) as error:
-        print(f"bof3-audio package failed: {error}", file=sys.stderr)
+        emit_error(f"bof3-audio package failed: {error}")
         return 2
-    print(f"wrote {output}")
+    emit_text(f"wrote {output}")
     return 0
 
 
