@@ -43,7 +43,6 @@ from harness.naming.evidence import (
     _path,
     _read,
     planned_paths,
-    preview_identity,
 )
 
 from harness.naming.comparison import (
@@ -97,26 +96,20 @@ def _transactions(root: Path, plan: dict, target: str):
     inputs = set()
     names = []
     for entry in plan["transactions"]:
-        preview_path = _path(root, entry["preview"], evidence=True)
-        apply_path = _path(root, entry["apply"], evidence=True)
-        preview, applied = _json(preview_path), _json(apply_path)
-        inputs.update((preview_path, apply_path))
+        receipt_path = _path(root, entry["rename"], evidence=True)
+        receipt = _json(receipt_path)
+        inputs.add(receipt_path)
         if (
-            preview.get("operation") != "naming"
-            or preview.get("action") != "rename"
-            or preview.get("passed") is not True
-            or preview.get("applied") is not False
-            or applied.get("passed") is not True
-            or applied.get("applied") is not True
-            or preview.get("scope", {}).get("target") != target
-            or preview_identity(preview) != preview_identity(applied)
-            or applied.get("preview", {}).get("sha256") != _digest(_read(preview_path))
-            or _path(root, applied["preview"]["path"]) != preview_path
+            receipt.get("operation") != "naming"
+            or receipt.get("action") != "rename"
+            or receipt.get("passed") is not True
+            or receipt.get("applied") is not True
+            or receipt.get("scope", {}).get("target") != target
         ):
             raise ValueError(
-                "preservation transaction is refused, unbound or belongs to another target"
+                "preservation transaction is refused or belongs to another target"
             )
-        scope = preview["scope"]
+        scope = receipt["scope"]
         if not all(
             isinstance(scope.get(key), str)
             and re.fullmatch(r"[A-Za-z_]\w*", scope[key])
@@ -124,7 +117,7 @@ def _transactions(root: Path, plan: dict, target: str):
         ):
             raise ValueError("preservation transaction requires identifier spellings")
         if any(
-            preview.get(key)
+            receipt.get(key)
             for key in (
                 "foreign",
                 "refused_foreign",
@@ -137,10 +130,10 @@ def _transactions(root: Path, plan: dict, target: str):
             raise ValueError(
                 "preservation requires target-local spelling-only transactions"
             )
-        capture = preview["pre_capture"]["files"]
+        capture = receipt["pre_capture"]["files"]
         if len(capture) != len({row["path"] for row in capture}) or {
             row["path"] for row in capture
-        } != planned_paths(preview):
+        } != planned_paths(receipt):
             raise ValueError("preservation PRE does not cover the complete transaction")
         for row in capture:
             name = row["path"]
@@ -165,19 +158,19 @@ def _transactions(root: Path, plan: dict, target: str):
                 )
             initial.setdefault(name, content)
             state[name] = content
-        for row in preview["edits"]:
+        for row in receipt["edits"]:
             name = row["file"]
             if state[name] is None:
                 raise ValueError("preservation edit has no PRE content")
-            state[name] = _rewrite(state[name], preview, name)
-        for move in preview.get("renames", ()):
+            state[name] = _rewrite(state[name], receipt, name)
+        for move in receipt.get("renames", ()):
             if state[move["to"]] is not None:
                 raise ValueError("preservation rename destination was not absent")
             state[move["to"]] = state[move["from"]]
             state[move["from"]] = None
-        closure = applied.get("owned_spelling_check", {})
-        expected = {row["file"] for row in preview["edits"]}
-        for move in preview.get("renames", ()):
+        closure = receipt.get("owned_spelling_check", {})
+        expected = {row["file"] for row in receipt["edits"]}
+        for move in receipt.get("renames", ()):
             expected.discard(move["from"])
             expected.add(move["to"])
         if (
@@ -193,7 +186,7 @@ def _transactions(root: Path, plan: dict, target: str):
             raise ValueError(
                 "preservation transaction has incomplete spelling coverage"
             )
-        names.append((preview["scope"]["old"], preview["scope"]["new"]))
+        names.append((receipt["scope"]["old"], receipt["scope"]["new"]))
     for name, content in state.items():
         path = _path(root, name)
         inputs.add(path)
@@ -3504,13 +3497,13 @@ def check_preservation(
         or not 1 <= len(plan["transactions"]) <= 256
         or any(
             not isinstance(entry, dict)
-            or set(entry) != {"preview", "apply"}
+            or set(entry) != {"rename"}
             or any(not isinstance(value, str) for value in entry.values())
             for entry in plan["transactions"]
         )
     ):
         raise ValueError(
-            "preservation plan requires target, before_check and ordered preview/apply transactions"
+            "preservation plan requires target, before_check and ordered rename transactions"
         )
     entries = plan.get("consumers", [])
     if not isinstance(entries, list):
@@ -3569,8 +3562,8 @@ def check_preservation(
     owners = set()
     inputs.add(plan_file)
     for entry in plan["transactions"]:
-        preview = _json(_path(root, entry["preview"], evidence=True))
-        owners.add(f"{target}@{int(preview['address'], 16):08x}")
+        receipt = _json(_path(root, entry["rename"], evidence=True))
+        owners.add(f"{target}@{int(receipt['address'], 16):08x}")
         transaction_bindings.append(
             {
                 **{
@@ -3580,7 +3573,7 @@ def check_preservation(
                     }
                     for key, value in entry.items()
                 },
-                "captured_files": preview["pre_capture"]["files"],
+                "captured_files": receipt["pre_capture"]["files"],
             }
         )
     spellings = {name for pair in names for name in pair}
@@ -3679,7 +3672,7 @@ def check_preservation(
                     "preservation original baseline changed during pinning"
                 )
         for binding in transaction_bindings:
-            for key in ("preview", "apply"):
+            for key in ("rename",):
                 path = _path(root, binding[key]["path"], evidence=True)
                 if pinned_inputs[str(path)] != {"sha256": binding[key]["sha256"]}:
                     raise ValueError(

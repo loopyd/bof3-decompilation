@@ -160,8 +160,7 @@ def run(args: argparse.Namespace) -> int:
         getattr(args, "all", False) or getattr(args, "targets_file", None)
     ):
         raise SystemExit("--output requires a single-target naming operation")
-    if not args.json:
-        raise SystemExit("--output requires --json")
+    args.json = True  # a receipt implies its JSON form
     root = args.root.resolve()
     path = output if output.is_absolute() else root / output
     if not path.resolve().is_relative_to(root / "out"):
@@ -185,11 +184,11 @@ def run(args: argparse.Namespace) -> int:
 
 
 def run_operation(args: argparse.Namespace) -> int:
-    if getattr(args, "capture_pre", None) and args.apply:
-        raise SystemExit("--capture-pre is only valid for a dry run")
-    if getattr(args, "preview", None) and not getattr(args, "apply", False):
-        raise SystemExit("--preview is only valid with --apply")
     if args.action == "batch":
+        if getattr(args, "capture_pre", None) and args.apply:
+            raise SystemExit("--capture-pre is only valid for a dry run")
+        if getattr(args, "preview", None) and not args.apply:
+            raise SystemExit("--preview is only valid with --apply")
         rows = read_plan(args.plan)
         result = plan_batch(args.root, rows)
         if args.apply:
@@ -241,17 +240,18 @@ def run_operation(args: argparse.Namespace) -> int:
             raise SystemExit("--max-files and --max-targets must be positive")
         if args.with_target:
             result = plan_group(args.root, args.new, selections, **bound)
-            if args.apply:
-                preview, reviewed = require_preview(args, result)
-                result = apply_group(
+
+            def combined(reviewed=result):
+                return apply_group(
                     args.root, args.new, selections, reviewed=reviewed, **bound
                 )
-                result["preview"] = preview
+
+            bundle = args.root / "out" / "naming" / "group" / args.new
         else:
             result = plan_report(args.root, args.target, args.old, args.new, **bound)
-            if args.apply:
-                preview, reviewed = require_preview(args, result)
-                result = apply_report(
+
+            def combined(reviewed=result):
+                return apply_report(
                     args.root,
                     args.target,
                     args.old,
@@ -259,7 +259,44 @@ def run_operation(args: argparse.Namespace) -> int:
                     reviewed=reviewed,
                     **bound,
                 )
-                result["preview"] = preview
+
+            scope = result.get("scope", {})
+            bundle = (
+                args.root
+                / "out"
+                / "naming"
+                / scope.get("target", "unknown")
+                / f"{scope.get('old', '?')}-to-{scope.get('new', '?')}"
+            )
+        if not args.dry_run and result.get("passed") and not result.get("refusals"):
+            # The folded PRE capture is part of the operation: the evidence
+            # bundle lands under out/naming before any write, the apply runs
+            # under the reviewed binding, and the bundle keeps the applied
+            # result for later preservation checks.
+            try:
+                capture = capture_pre(args.root, bundle, result)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                raise SystemExit(
+                    f"naming PRE capture refused: {error}; nothing applied"
+                ) from error
+            reviewed = {**result, "pre_capture": capture}
+            result = combined()
+            result["pre_capture"] = capture
+            (bundle / "result.json").write_text(
+                json.dumps(result, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+        if "members" in result:
+            emit_text(
+                f"naming rename-group: new={result['new']} applied={result['applied']} passed={result['passed']}"
+            )
+        else:
+            emit_text(
+                f"naming rename: {json.dumps(result['scope'], sort_keys=True)} "
+                f"applied={result['applied']} passed={result['passed']}"
+            )
+        emit_receipt(args, result)
+        return 0 if result["passed"] else 1
     elif args.action == "check" and (args.all or args.targets_file):
         if args.preserve_from is not None:
             raise SystemExit("--preserve-from requires one explicit target")
@@ -303,40 +340,6 @@ def run_operation(args: argparse.Namespace) -> int:
     attach_pre_capture(args, result)
     if args.json:
         emit_receipt(args, result)
-        return 0 if result["passed"] else 1
-    if args.action == "rename" and "members" in result:
-        emit_text(
-            f"naming rename-group: new={result['new']} applied={result['applied']} passed={result['passed']}"
-        )
-        for member in result["members"]:
-            emit_json(
-                {
-                    "target": member["scope"]["target"],
-                    "old": member["scope"]["old"],
-                    "address": member["address"],
-                    "passed": member["passed"],
-                    "edits": [row["file"] for row in member["edits"]],
-                    "renames": member["renames"],
-                    "refusals": member["refusals"],
-                    "proof": member["proof"],
-                }
-            )
-        for row in result["refusals"]:
-            emit_json(row)
-        return 0 if result["passed"] else 1
-    if args.action == "rename":
-        emit_text(
-            f"naming rename: {json.dumps(result['scope'], sort_keys=True)} "
-            f"applied={result['applied']} passed={result['passed']}"
-        )
-        for row in result["edits"]:
-            emit_json(row)
-        for row in result["renames"]:
-            emit_json(row)
-        for row in result["proof"]:
-            emit_json(row)
-        for row in result["refusals"]:
-            emit_json(row)
         return 0 if result["passed"] else 1
     emit_text(
         f"naming {result['action']}: {json.dumps(result['scope'], sort_keys=True)}"
@@ -400,13 +403,14 @@ def build_parser() -> argparse.ArgumentParser:
         action.add_argument(
             "target", metavar="TARGET", nargs="?" if name == "check" else None
         )
-        action.add_argument("--json", action="store_true")
-        action.add_argument(
-            "--output",
-            type=Path,
-            metavar="NEW_FILE",
-            help="save JSON receipt exclusively; requires --json",
-        )
+        if name != "rename":
+            action.add_argument("--json", action="store_true")
+            action.add_argument(
+                "--output",
+                type=Path,
+                metavar="NEW_FILE",
+                help="save JSON receipt exclusively; implies --json",
+            )
         if name == "list":
             action.add_argument("--kind", choices=KINDS, default="debt")
             action.add_argument("--limit", type=int)
@@ -453,18 +457,10 @@ def build_parser() -> argparse.ArgumentParser:
                 metavar="TARGET=OLD",
                 help="another target that must carry the same spelling, with its own old name",
             )
-            action.add_argument("--apply", action="store_true")
             action.add_argument(
-                "--capture-pre",
-                type=Path,
-                metavar="NEW_DIR",
-                help="save full planned PRE bytes in a new out/ directory",
-            )
-            action.add_argument(
-                "--preview",
-                type=Path,
-                metavar="FILE",
-                help="reviewed JSON dry run required by --apply",
+                "--dry-run",
+                action="store_true",
+                help="plan the rename and write nothing",
             )
             action.add_argument(
                 "--max-files",

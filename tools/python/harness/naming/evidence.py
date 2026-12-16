@@ -154,6 +154,12 @@ def _rewrite(content: bytes, preview: dict, path: str) -> bytes:
                     Path(move["to"]).relative_to("src").as_posix()
                 )
                 text = text.replace(before, after)
+    # The writer records a weak-origin append as an edit row carrying its
+    # exact appended text; the line lands at the end and is never rewritten,
+    # so the reconstruction appends it after the substitutions.
+    for row in preview.get("edits", ()):
+        if row.get("file") == path and "append" in row:
+            text += row["append"]
     return text.encode("utf-8")
 
 

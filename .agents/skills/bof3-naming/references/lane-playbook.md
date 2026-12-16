@@ -95,13 +95,14 @@ refresh request.
    named source, declaration, callee or bounded own-byte window only for a concrete
    gap. Request an unlisted sibling selector or unresolved contrast from the parent.
 6. Use caller artifact paths, otherwise a new lane-local directory under `out/`.
-   Use `row-ADDRESS.preview.json`, `row-ADDRESS.apply.json`, `row-ADDRESS-pre`,
-   `check.json`, `gate.stdout.log`, `gate.stderr.log` and `report.json` within it.
-   Reuse a parent-created directory as supplied, without an existence listing.
-   Otherwise create that exact artifact directory before the first receipt command.
-   The CLI opens `--output` exclusively but does not create its parent directory. Keep capture
+   Use `check.json`, `gate.stdout.log`, `gate.stderr.log` and `report.json` within
+   it. A combined rename keeps its receipt and full PRE copies in the
+   harness-managed bundle `out/naming/TARGET/OLD-to-NEW/`. Reuse a parent-created
+   directory as supplied, without an existence listing. Otherwise create that exact
+   artifact directory before the first receipt command. The CLI opens `--output`
+   exclusively but does not create its parent directory. Keep batch capture
    directories absent for `--capture-pre` to create. Exclusive creation resolves
-   output collisions. Hash known paths directly; use preview `renames`/`edits` as
+   output collisions. Hash known paths directly; use bundle `renames`/`edits` as
    the allocated filename authority.
 7. Follow [rename identities](#rename-identities) for each safe row, then run the
    combined [verification](#verify-and-hand-off) once for the lane. Keep the parent
@@ -125,10 +126,11 @@ Reads required by an explicitly authorized continuation still apply.
    stops the row for parent disposition. For a generic direct transaction,
    capture `bin/harness naming list TARGET --kind all --json` and the
    selected/consumer checks. An exact lane reuses its supplied PRE instead.
-2. Save a new dry run with full planned PRE capture:
+2. Inspect a fresh dry run of the row. It prints the complete plan and writes
+   nothing:
 
    ```sh
-   bin/harness naming rename TARGET OLD NEW --capture-pre out/NEW_LANE/row-ADDRESS-pre --json --output out/NEW_LANE/row-ADDRESS.preview.json
+   bin/harness naming rename TARGET OLD NEW --dry-run
    ```
 
 3. Inspect `foreign`, `refused_foreign`, `refusals`, `inserts`, `renames` and the
@@ -138,16 +140,18 @@ Reads required by an explicitly authorized continuation still apply.
    Confirm full PRE bytes and safe identities for every planned path. A known raw
    caller alias missing from edits/PRE stops the row before apply. Ask the parent
    for supported capture and transaction coverage; keep it blocked until supplied.
-4. Apply exactly that reviewed preview and name:
+4. Run the same row as one combined operation. It captures the full planned PRE
+   bytes into `out/naming/TARGET/OLD-to-NEW/` before writing the owned surface:
 
    ```sh
-   bin/harness naming rename TARGET OLD NEW --apply --preview out/NEW_LANE/row-ADDRESS.preview.json --json --output out/NEW_LANE/row-ADDRESS.apply.json
+   bin/harness naming rename TARGET OLD NEW
    ```
 
-5. Inspect the returned preview binding, proof and `owned_spelling_check`, including
-   every planned path's `files` entry. Resolve unreadable, unchecked, residual or
-   missing coverage through the parent. Record unchanged consumer hashes and
-   actual attempted commands. Keep every failed or superseded receipt distinct.
+5. Inspect the operation result, which the bundle keeps as `result.json`: proof,
+   `owned_spelling_check` and every planned path's `files` entry under
+   `pre_capture`. Resolve unreadable, unchecked, residual or missing coverage
+   through the parent. Record unchanged consumer hashes and actual attempted
+   commands. Keep every failed or superseded receipt distinct.
 
 For an explicitly approved shared spelling, add `--with TARGET=OLD ...`; a member
 already carrying the spelling is an anchor with no write. Inspect every member's
@@ -162,10 +166,11 @@ Inspect it, then apply with `--apply --preview FILE`. The batch resolves all row
 against one PRE and rolls back together. Inspect each refusal. A changed plan
 needs a new preview under the owning continuation decision.
 
-For foreign edits, capture PRE with `--capture-pre`. Check the reviewed direct
-calls and their `all-loads` evidence. The writer verifies the combined POST,
-including shared headers, forced inputs, assembler reads and support storage.
-Inspect `foreign_transaction` for preservation results and delivery blockers.
+For foreign edits, the combined rename captures PRE automatically; an authorized
+batch captures with `--capture-pre`. Check the reviewed direct calls and their
+`all-loads` evidence. The writer verifies the combined POST, including shared
+headers, forced inputs, assembler reads and support storage. Inspect
+`foreign_transaction` for preservation results and delivery blockers.
 
 ## Verify and hand off
 
@@ -230,14 +235,14 @@ partial consumer discovery before applying an exact-lane rename. Do not narrow
 coverage, reconstruct partial bodies or promote their progress metadata.
 
 Save a plan under `out/` naming the original complete naming check and every
-successful preview/apply pair in execution order:
+successful combined-rename receipt in execution order:
 
 ```json
 {
   "target": "emi/world03/area121/14",
   "before_check": "out/lane/pre-check.json",
   "transactions": [
-    {"preview": "out/lane/row.preview.json", "apply": "out/lane/row.apply.json"}
+    {"rename": "out/naming/TARGET/OLD-to-NEW/result.json"}
   ]
 }
 ```

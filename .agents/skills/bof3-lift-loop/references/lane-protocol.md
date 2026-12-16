@@ -83,10 +83,10 @@ lowest rung and no model rung is spent. Select those rows with
 length and violations; the name must satisfy the schema in
 [naming style](../../bof3-naming/references/rules.md#name-schema). A naming lane reports
 `naming-applied`, `naming-no-change`, `naming-deferred` or `naming-blocked`; it prefers
-`bin/harness naming rename TARGET OLD NEW --json`, saving and reading the dry run
-before `--apply --preview FILE`. Apply must consume that exact preview; changed names
-or edit plans require a new one. An applied rename keeps the owning measurement or
-is restored.
+`bin/harness naming rename TARGET OLD NEW --dry-run`, reading the printed plan
+before the combined operation captures the full planned PRE bytes into its
+`out/naming` evidence bundle and writes the owned surface. An applied rename keeps
+the owning measurement or is restored.
 
 Scope a naming lane to functions authored in its own target. A function whose body lives in
 another target is also named in a shared prototype or macro, so a single-target rename forks

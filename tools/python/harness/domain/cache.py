@@ -138,7 +138,14 @@ def read_manifest_inputs(
         except OSError:
             status = None
         stamp = None if status is None else _manifest_stamp(status)
-        memoizable = stamp is not None and not stat.S_ISLNK(status.st_mode)
+        # The memo records one exact disk byte generation per path; an
+        # explicit reader supplies a different generation under the same
+        # stat, so it must never short-circuit through the memo.
+        memoizable = (
+            read_manifest is None
+            and stamp is not None
+            and not stat.S_ISLNK(status.st_mode)
+        )
         if memoizable:
             entry = _MANIFEST_MEMO.get(name)
             if entry is not None and entry[0] == stamp:

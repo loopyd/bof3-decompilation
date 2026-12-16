@@ -7,9 +7,9 @@ stream. Routing all operational output through one emission path keeps the
 harness uniform and machine-readable. Static help and usage text is not
 operational logging and stays with argparse/direct output.
 
-The receipt convention is preserved here: an operation run with
-``--json --output`` writes the exact result JSON to an exclusively reserved
-receipt stream in addition to stdout (see :meth:`HarnessLog.receipt`).
+The receipt convention is preserved here: an operation run with ``--output``
+(which implies ``--json``) writes the exact result JSON to an exclusively
+reserved receipt stream in addition to stdout (see :meth:`HarnessLog.receipt`).
 """
 
 from __future__ import annotations
