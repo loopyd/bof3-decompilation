@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from dataclasses import asdict
 from typing import Any
 
@@ -37,6 +36,7 @@ from harness.domain.ids import (
 from harness.domain.manifests import load_target_manifests
 from harness.familiars.calls import call_graph
 from harness.familiars.symbols import symbol_tree
+from harness.logging import emit_json, emit_text
 from harness.macros.cli import add_query_commands as add_macro_queries
 from harness.output import add_detail_argument, resolve_detail
 from harness.types.cli import add_query_commands as add_type_queries
@@ -55,13 +55,13 @@ def _print(
     payload: list[dict[str, object]], as_json: bool, *, labeled: bool = False
 ) -> None:
     if as_json:
-        print(json.dumps(payload, indent=2, sort_keys=True))
+        emit_json(payload, indent=2)
         return
     for row in payload:
         if labeled:
-            print(" ".join(f"{key}={value}" for key, value in row.items()))
+            emit_text(" ".join(f"{key}={value}" for key, value in row.items()))
         else:
-            print("\t".join(str(value) for value in row.values()))
+            emit_text("\t".join(str(value) for value in row.values()))
 
 
 def run_query(args: argparse.Namespace) -> int:
@@ -92,14 +92,14 @@ def run_query(args: argparse.Namespace) -> int:
             ],
         }
         if args.json:
-            print(json.dumps(result, indent=2, sort_keys=True))
+            emit_json(result, indent=2)
         else:
-            print(
+            emit_text(
                 f"{result['selector']}: {len(edges)} relationships, {result['omitted']} omitted"
             )
             for edge in selected:
                 destination = edge.destination.name if edge.destination else edge.reason
-                print(
+                emit_text(
                     f"{edge.group} {edge.kind} {edge.status}: {edge.source.name} -> {destination}"
                 )
         return 0
@@ -211,42 +211,42 @@ def run_query(args: argparse.Namespace) -> int:
 def _print_mission(brief: dict[str, Any]) -> None:
     metrics = brief["metrics"]
     risk = brief["risk"]
-    print(f"mission {brief['function']} (space={brief['psyq_space']})")
-    print(
+    emit_text(f"mission {brief['function']} (space={brief['psyq_space']})")
+    emit_text(
         f"  source: {brief['source']} "
         f"(exists={brief['source_exists']}, lifted={brief['lifted']})"
     )
-    print(f"  splat asm: {brief['splat_asm']} (exists={brief['splat_asm_exists']})")
-    print(
+    emit_text(f"  splat asm: {brief['splat_asm']} (exists={brief['splat_asm_exists']})")
+    emit_text(
         f"  insn={metrics['instruction_count']} cc={metrics['cyclomatic_complexity']} "
         f"loops={metrics['loops']} bb={metrics['basic_blocks']} "
         f"callers={metrics['unique_callers']} callees={metrics['unique_callees']} "
         f"leaf={metrics['leaf_status']} dup_leverage={metrics['duplicate_leverage']}"
     )
-    print(
+    emit_text(
         f"  risk: unresolved_calls={risk['unresolved_calls']} "
         f"metric_missing={risk['metric_missing']} confidence={risk['confidence_band']}"
     )
     if brief["sdk_callees"]:
         names = ", ".join(f"{c['name']}@{c['address']}" for c in brief["sdk_callees"])
-        print(f"  SDK callees: {names}")
+        emit_text(f"  SDK callees: {names}")
     if brief["sdk_unresolved"]:
         names = ", ".join(
             f"{c['name']}@{c['address']}" for c in brief["sdk_unresolved"]
         )
-        print(f"  SDK unresolved: {names}")
+        emit_text(f"  SDK unresolved: {names}")
     if brief["callers"]:
-        print(
+        emit_text(
             f"  callers ({len(brief['callers'])}): "
             + ", ".join(str(c["caller"]) for c in brief["callers"][:12])
         )
     if brief["callees"]:
-        print(
+        emit_text(
             f"  callees ({len(brief['callees'])}): "
             + ", ".join(str(c["callee"]) for c in brief["callees"][:12])
         )
     if brief["duplicate_group"]:
-        print(
+        emit_text(
             f"  duplicate group ({len(brief['duplicate_group'])}): "
             + ", ".join(brief["duplicate_group"])
         )
@@ -256,7 +256,7 @@ def run_mission(args: argparse.Namespace) -> int:
     """Compose and print one function's mission brief."""
     brief = mission_brief(resolved_root(args), args.function)
     if args.json:
-        print(json.dumps(brief, indent=2, sort_keys=True))
+        emit_json(brief, indent=2)
     else:
         _print_mission(brief)
     return 0
