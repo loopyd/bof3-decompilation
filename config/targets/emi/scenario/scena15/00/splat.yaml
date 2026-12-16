@@ -38,7 +38,7 @@ segments:
     - seedAxisPairAdvance
   - - 972
     - asm
-    - func_801F6FCC
+    - increaseChannelUntilFull
   - - 1144
     - asm
     - startChannelOnProgress
@@ -52,7 +52,7 @@ segments:
     - '@behavior: Last handler of the per-frame work-state chain: calls the overlay-local work-table sweeper at 0x801F7748 (it walks the 0x80 0x14-byte-stride entries of the work table at 0x800E4800 and returns 1 once it has cleared an entry''s lead byte), masks the result to the low byte and calls the shared work-state reset helper at 0x80196070 only when that low byte is zero; takes no arguments, returns nothing and reads no state of its own, and the 0x18-byte frame only keeps $ra across the calls. It is entry 4 of the per-frame handler table at 0x801FE57C, and its 0x34 bytes are the same instruction shape as the exact siblings resetWorkStateWhenNoEntryClearedScenarioScena0100_801F7644 (0x801F7644), resetWorkStateWhenNoRecordActiveScenarioScena0900_801F73F0 (0x801F73F0) and resetWorkFlagsOnZeroRefreshScenarioScena0800_801F7A9C (0x801F7A9C).'
   - - 1456
     - asm
-    - func_801F71B0
+    - renderShadedRingBand
   - - 2348
     - asm
     - submitBinaryShadeTile
@@ -63,7 +63,7 @@ segments:
     - '@behavior: Overlay init helper: clears the lead byte of each of the 0x80 entries of the 0x14-byte-stride work table at 0x800E4800, walking the table with an unsigned byte counter in a bottom-tested loop; it takes no arguments, returns nothing and reads no other state. Its 44 bytes are byte-identical to clearWorkTableAt800E4800ScenarioScena0100_801F7AB8 (0x801F7AB8 in emi/scenario/scena01/00).'
   - - 2520
     - asm
-    - func_801F75D8
+    - seedWorkTableEntries
   - - 2888
     - asm
     - func_801F7748
@@ -74,13 +74,13 @@ segments:
     - '@behavior: Dispatches the SCENA15 per-frame handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044, takes its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler table continuation at 0x801FE590 (entries 0..3 = 0x801F783C, 0x801F7900, 0x801F7920, 0x801F79BC). It reads no other state and writes none; the 0x18-byte frame only keeps $ra across the indirect call. The 0x801F6F38 dispatcher reads the same work byte through this table''s first five entries at 0x801FE57C.'
   - - 3132
     - asm
-    - func_801F783C
+    - initializeRecordTint
   - - 3328
     - c
     - renderScreenTint
   - - 3360
     - asm
-    - func_801F7920
+    - fadeScreenTintOut
   - - 3516
     - c
     - noopHandler
@@ -94,19 +94,19 @@ segments:
     - '@behavior: Dispatches the SCENA15 per-frame handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044 before the frame is created, takes its unsigned state byte at offset 1, scales it by four and calls that entry of the overlay-local handler table continuation at 0x801FE5A0 (entry 9 of the 27-entry handler run at 0x801FE57C; the 18 in-image entries run from 0x801F7AEC to 0x801F9000). It reads no other state and writes none; the 0x18-byte frame only keeps $ra across the indirect call and the callee''s $v0 is discarded. The 0x801F6F38 and 0x801F77F8 dispatchers read the same work byte through the run''s earlier entries at 0x801FE57C and 0x801FE590. No word inside this overlay stores this address; the in-image reference is the shared handler-pointer word 0x801C7EE4 inside the data blob D_801C7C70 of the concurrently loaded etc/game overlay.'
   - - 3820
     - asm
-    - func_801F7AEC
+    - setupRecordTintEffect
   - - 4380
     - asm
-    - func_801F7D1C
+    - animateRecordTint
   - - 4652
     - asm
-    - func_801F7E2C
+    - rampRecordTint
   - - 4956
     - asm
     - decayCounterPair
   - - 5116
     - asm
-    - func_801F7FFC
+    - renderRecordTintQuad
   - - 5592
     - asm
     - func_801F81D8
