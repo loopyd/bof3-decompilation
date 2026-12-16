@@ -25,6 +25,7 @@ from harness.common.directory import validate_repo_path
 from harness.common.files import atomic_write
 from harness.common.paths import leaf_stat
 from harness.domain.manifests import load_target_manifests
+from harness.logging import emit_text
 
 from .boundary import BoundaryInputs
 from .probe import probe_carve
@@ -65,14 +66,14 @@ def run(args: argparse.Namespace) -> int:
             raise ValueError(f"carve output already exists: {path}")
         atomic_write(root, args.output, content.encode(), exclusive=True)
     if args.json:
-        print(content, end="")
+        emit_text(content, end="")
     else:
-        print(f"carve {target} [{start:#x},{end:#x}) name={name}")
-        print(f"status: {report['status']}")
+        emit_text(f"carve {target} [{start:#x},{end:#x}) name={name}")
+        emit_text(f"status: {report['status']}")
         for run_row in report["runs"]:
-            print(f"  {run_row['phase']}: rc={run_row.get('returncode')}")
-        print(f"  workspace: {report['workspace']}")
-        print(report["limits"])
+            emit_text(f"  {run_row['phase']}: rc={run_row.get('returncode')}")
+        emit_text(f"  workspace: {report['workspace']}")
+        emit_text(report["limits"])
     return 0 if report["status"] == "supported" else 1
 
 

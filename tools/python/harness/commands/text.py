@@ -6,13 +6,13 @@ import argparse
 import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 from harness.common.cli import add_example_argument
 from harness.common.native import exec_tool
 from harness.commands.textures import build_binary as build_texture_binary
 from harness.io import repo_layout
+from harness.logging import emit_error
 
 
 def tool_binary() -> str | None:
@@ -28,7 +28,7 @@ def tool_binary() -> str | None:
         try:
             os.environ["PSX_BOF3_TEXTURES"] = str(build_texture_binary(layout))
         except RuntimeError as error:
-            print(error, file=sys.stderr)
+            emit_error(error)
             return None
     return executable
 
@@ -65,9 +65,8 @@ def _binary(layout) -> str | None:
     if binary.is_file() and not _sources_newer(layout, binary):
         return str(binary)
     if shutil.which("cargo") is None:
-        print(
-            "cargo: command not found; install a Rust toolchain, or run `just setup`",
-            file=sys.stderr,
+        emit_error(
+            "cargo: command not found; install a Rust toolchain, or run `just setup`"
         )
         return None
     result = subprocess.run(
@@ -86,14 +85,13 @@ def _binary(layout) -> str | None:
         text=True,
     )
     if result.returncode or not binary.is_file():
-        print(
+        emit_error(
             "bof3-text build failed: run `just setup`, or "
             "`cargo build --release --manifest-path tools/rust/bof3-text/Cargo.toml`, "
-            "then retry",
-            file=sys.stderr,
+            "then retry"
         )
         if result.stderr.strip():
-            print(result.stderr.strip()[-800:], file=sys.stderr)
+            emit_error(result.stderr.strip()[-800:])
         return None
     return str(binary)
 
