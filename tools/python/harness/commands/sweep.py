@@ -34,6 +34,7 @@ from pathlib import Path
 from harness.common.cli import add_example_argument, run_main
 from harness.common.process import ProcessCleanupError, run_bounded
 from harness.io import repo_layout
+from harness.logging import emit_error, emit_text
 
 USAGE = (
     "usage: bin/harness lift sweep SELECTOR SOURCE_PATH "
@@ -257,12 +258,12 @@ def _run(args: argparse.Namespace) -> int:
     variants = list(args.variants)
     keep_best = args.keep_best
     if not source.is_file():
-        print(f"shape-sweep: source path does not exist: {source}", file=sys.stderr)
+        emit_error(f"shape-sweep: source path does not exist: {source}")
         return 2
 
     context = None if args.subprocess else _prepare_fast(source)
     route = "in-process" if context is not None else "subprocess"
-    print(f"shape-sweep: {len(variants)} variant(s) via {route} route")
+    emit_text(f"shape-sweep: {len(variants)} variant(s) via {route} route")
 
     best_file: Path | None = None
     best_insn = -1
@@ -273,11 +274,11 @@ def _run(args: argparse.Namespace) -> int:
         os.close(descriptor)
         backup = Path(name)
         shutil.copyfile(source, backup)
-        print(f"{'VARIANT':<28} {'INSNS':>8} {'BYTES':>8} FIRST")
+        emit_text(f"{'VARIANT':<28} {'INSNS':>8} {'BYTES':>8} FIRST")
         for variant_name in variants:
             variant = Path(variant_name)
             if not variant.is_file():
-                print(f"{variant.name:<28} {'-':>8} {'-':>8} missing")
+                emit_text(f"{variant.name:<28} {'-':>8} {'-':>8} missing")
                 continue
             shutil.copyfile(variant, source)
             if context is not None:
@@ -286,12 +287,12 @@ def _run(args: argparse.Namespace) -> int:
                 except ProcessCleanupError:
                     raise
                 except Exception as error:
-                    print(f"  fast route declined: {error}")
+                    emit_text(f"  fast route declined: {error}")
                     context = None
                     insns, bytes_text, first = _measure(selector)
             else:
                 insns, bytes_text, first = _measure(selector)
-            print(f"{variant.name:<28} {insns:>8} {bytes_text:>8} {first}")
+            emit_text(f"{variant.name:<28} {insns:>8} {bytes_text:>8} {first}")
             matched = insns.split("/", 1)[0]
             if not matched.isdigit():
                 matched = "0"
@@ -303,13 +304,13 @@ def _run(args: argparse.Namespace) -> int:
         cleanup_unconfirmed = True
         recovery = f"source={source}; PRE={backup}"
         error.add_note(f"sweep recovery retained; {recovery}")
-        print(f"shape-sweep: cleanup unconfirmed; retained {recovery}", file=sys.stderr)
+        emit_error(f"shape-sweep: cleanup unconfirmed; retained {recovery}")
         raise
     finally:
         if not cleanup_unconfirmed:
             if keep_best and best_file is not None:
                 shutil.copyfile(best_file, source)
-                print(f"shape-sweep: kept best variant {best_file.name}")
+                emit_text(f"shape-sweep: kept best variant {best_file.name}")
             elif backup is not None:
                 shutil.copyfile(backup, source)
             if backup is not None:

@@ -24,6 +24,7 @@ from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
 from harness.domain.psx import binary_offset_for, is_psx_exe, validate_psx_header
 from harness.domain.registry import resolve_function
+from harness.logging import emit_json, emit_text
 from harness.match.clone import (
     CloneUnsupported,
     byte_identity,
@@ -204,13 +205,13 @@ def run(args: argparse.Namespace) -> int:
             Path(args.output).write_text(plan.source_text)
             report["source_path"] = args.output
         if args.json:
-            print(json.dumps(report, indent=2, sort_keys=True))
+            emit_json(report, indent=2)
         else:
-            print(f"clone {target}@0x{clone_address:08X} name={plan.clone_name}")
-            print(f"  byte-identical to {representative}: {size} bytes")
+            emit_text(f"clone {target}@0x{clone_address:08X} name={plan.clone_name}")
+            emit_text(f"  byte-identical to {representative}: {size} bytes")
             for old, new in plan.rewrites:
-                print(f"  rewrite {old} -> {new}")
-            print(report["limits"])
+                emit_text(f"  rewrite {old} -> {new}")
+            emit_text(report["limits"])
         return 0
     return _apply(
         root, representative, target, clone_manifest, clone_address, plan, report, args
@@ -258,13 +259,13 @@ def _apply(
             report["status"] = "exact"
             report["source_path"] = relative
             if args.json:
-                print(json.dumps(report, indent=2, sort_keys=True))
+                emit_json(report, indent=2)
             else:
-                print(f"clone {plan.clone_name}: gate PASS (exact) -> {relative}")
+                emit_text(f"clone {plan.clone_name}: gate PASS (exact) -> {relative}")
             return 0
         _restore(previous)
         report["status"] = "reverted"
-        print(
+        emit_text(
             json.dumps(report, indent=2, sort_keys=True)
             if args.json
             else f"clone {plan.clone_name}: gate FAILED, reverted byte-for-byte"
