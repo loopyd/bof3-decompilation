@@ -14,6 +14,7 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, resolve_function_selector
 from harness.common.process import ProcessCleanupError
+from harness.config import ActionInput, ActionResult
 from harness.logging import emit_error, emit_json, emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP, FunctionId
@@ -289,10 +290,18 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"{FUNCTION_ID_HELP} is required")
     if command == "promote" and not args.candidate:
         parser.error("candidate.c is required")
+    action_input = ActionInput.model_validate(
+        {
+            key: value
+            for key, value in vars(args).items()
+            if key not in {"handler", "argument_validator"}
+        }
+    )
     try:
-        return args.handler(args)
+        code = args.handler(action_input)
     except ProcessCleanupError:
         raise
     except (FileNotFoundError, RuntimeError, ValueError) as exc:
         emit_error(f"error: {exc}")
         return 2
+    return ActionResult(exit_code=code, status="ok" if not code else "error").exit_code

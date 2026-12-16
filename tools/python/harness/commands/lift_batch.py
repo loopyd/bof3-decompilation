@@ -15,6 +15,7 @@ import argparse
 from pathlib import Path
 
 from harness.analysis.candidates import select_lanes
+from harness.config import ActionInput, ActionResult
 from harness.logging import emit_json, emit_text
 
 _ROOT = Path(__file__).resolve().parents[4]
@@ -39,14 +40,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    action_input = ActionInput.model_validate(vars(args))
 
     lanes, skipped = select_lanes(
         _ROOT,
-        limit=args.limit,
-        pool=args.pool,
-        exclude=set(args.exclude),
+        limit=action_input.limit,
+        pool=action_input.pool,
+        exclude=set(action_input.exclude),
     )
-    if args.json:
+    if action_input.json:
         emit_json({"lanes": lanes, "skipped": skipped}, indent=2)
     else:
         for lane in lanes:
@@ -54,7 +56,8 @@ def main(argv: list[str] | None = None) -> int:
         for row in skipped:
             emit_text(f"skipped {row['selector']}: {row['reason']}")
         emit_text(f"{len(lanes)} lane(s)")
-    return 0 if lanes else 1
+    code = 0 if lanes else 1
+    return ActionResult(exit_code=code, status="ok" if not code else "error").exit_code
 
 
 if __name__ == "__main__":
