@@ -47,3 +47,12 @@ support_sources = [
     "src/bof3/world/cycleThroughUntilCommand.c",
 ]
 psyq_source = "src/bof3/support/area174_13_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD04/AREA174.EMI#13", payload_sha256 = "d9127467e419aa9d31b95082f2ca05b5761ebaf61f2ca8b1cf4d447e9422806f", load_address = 0x801f2c00, size = 15204 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f2e44
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world04/area174/13/residency/map-probe-801f2e44.json"
+evidence_sha256 = "ed765ca3d29c2e3ee4def7839dd0798eefcacbe459e8fc218a9018998c87a65b"

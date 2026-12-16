@@ -57,3 +57,12 @@ support_sources = [
     "src/bof3/scenario/stateFacingSub13Request.c",
 ]
 psyq_source = "src/bof3/support/scena01_00_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/SCENARIO/SCENA01.EMI#0", payload_sha256 = "289b2b95706371c76f70e49226525ef995b33b57f4a2dd653eb5678801324b48", load_address = 0x801f6c00, size = 30580 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f7660
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/scenario/scena01/00/residency/map-probe-801f7660.json"
+evidence_sha256 = "800dbdd7beab3a0106bba2e098100641c32258a854c37872eea89a553b7b9a95"

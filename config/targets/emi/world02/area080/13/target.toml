@@ -28,3 +28,12 @@ support_sources = [
     "src/bof3/support/area080_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area080_13_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD02/AREA080.EMI#13", payload_sha256 = "95949490eeb122f343278bc61673cf6bbbf3200c9163c20b24fd4d46462413fb", load_address = 0x801f2c00, size = 6316 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f3098
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world02/area080/13/residency/map-probe-801f3098.json"
+evidence_sha256 = "019002773d6424751683e7e45cc1ae6b821a9a239448caf99dc3c7733435ac0b"

@@ -59,3 +59,21 @@ support_sources = [
     "src/bof3/scenario/armEffectGroupTear2.c",
 ]
 psyq_source = "src/bof3/support/scena05_00_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/SCENARIO/SCENA05.EMI#0", payload_sha256 = "655630b7525f9bf0ee4bda58abe507a2da490da276836a8e022dd6933614f868", load_address = 0x801f6c00, size = 27396 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f74d4
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/scenario/scena05/00/residency/map-probe-801f74d4.json"
+evidence_sha256 = "d555861c369d8375cc72cddfa9df710cd1b02ee63da9713b5d97f7b3a94a1a60"
+
+[[game_residency]]
+caller = { disc_id = "BIN/SCENARIO/SCENA05.EMI#0", payload_sha256 = "655630b7525f9bf0ee4bda58abe507a2da490da276836a8e022dd6933614f868", load_address = 0x801f6c00, size = 27396 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f7648
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/scenario/scena05/00/residency/map-probe-801f7648.json"
+evidence_sha256 = "beda9cfd2cc237e2a0b1daca8bda5f2e2d5b60c0caae744b70c2346a222e22d2"

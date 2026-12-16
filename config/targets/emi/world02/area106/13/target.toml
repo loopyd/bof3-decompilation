@@ -17,3 +17,12 @@ support_sources = [
     "src/bof3/world/stateEntry24SetProgress.c",
 ]
 psyq_source = "src/bof3/support/area106_13_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD02/AREA106.EMI#13", payload_sha256 = "f4f78812d5d7384c660dd83deaf5448b3a51d38d8cc7f2216118dc94c0c539ed", load_address = 0x801f2c00, size = 7256 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f2f20
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world02/area106/13/residency/map-probe-801f2f20.json"
+evidence_sha256 = "58ca3711c931ab517c9b17a234b6edf67c806a969412c147086d4df3a29e7d9a"

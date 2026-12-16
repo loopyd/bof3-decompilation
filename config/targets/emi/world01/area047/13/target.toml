@@ -26,3 +26,12 @@ support_sources = [
     "src/bof3/world/renderFadingGouraudRing.c",
 ]
 psyq_source = "src/bof3/support/area047_13_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD01/AREA047.EMI#13", payload_sha256 = "aa39746341df499fd40e7277d0433d666467e73ea39f9afb0ab80479045ee307", load_address = 0x801f2c00, size = 4776 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f2d9c
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world01/area047/13/residency/map-probe-801f2d9c.json"
+evidence_sha256 = "540b8fc6aae6de88f52dd58bf717c35da2385a592cdce1736a73102dc6da984b"

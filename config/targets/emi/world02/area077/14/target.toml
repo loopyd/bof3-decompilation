@@ -66,3 +66,39 @@ support_sources = [
     "src/bof3/world/stateMatchedTriggerFlag.c",
 ]
 psyq_source = "src/bof3/support/area077_14_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD02/AREA077.EMI#14", payload_sha256 = "0987764aeff328845033df60674008b12b1af555fe888c68445459964c292e9e", load_address = 0x801f2c00, size = 16248 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f30d0
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world02/area077/14/residency/map-probe-801f30d0.json"
+evidence_sha256 = "b575f0671f49d4330c20236106f9ec28de127ea7760c040208a20b1459d4efb6"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD02/AREA077.EMI#14", payload_sha256 = "0987764aeff328845033df60674008b12b1af555fe888c68445459964c292e9e", load_address = 0x801f2c00, size = 16248 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f3dec
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world02/area077/14/residency/map-probe-801f3dec.json"
+evidence_sha256 = "18ce4784df354af9ccdaef30773cde9f4442014dff03bab244f8e53e74908616"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD02/AREA077.EMI#14", payload_sha256 = "0987764aeff328845033df60674008b12b1af555fe888c68445459964c292e9e", load_address = 0x801f2c00, size = 16248 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f4010
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world02/area077/14/residency/map-probe-801f4010.json"
+evidence_sha256 = "432f6669484cd788c78d0ba4a46dc9a83efc4bc3258f899d0215352a17ede132"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD02/AREA077.EMI#14", payload_sha256 = "0987764aeff328845033df60674008b12b1af555fe888c68445459964c292e9e", load_address = 0x801f2c00, size = 16248 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f4198
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world02/area077/14/residency/map-probe-801f4198.json"
+evidence_sha256 = "dafdd20a0ddd0f45d9db64479570767f1fb7d230a7983d841f38e36147253aca"

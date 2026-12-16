@@ -21,3 +21,12 @@ support_sources = [
     "src/bof3/world/setupFrontMode9.c",
 ]
 psyq_source = "src/bof3/support/area105_13_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD02/AREA105.EMI#13", payload_sha256 = "909167dcce9f894e7a34a864d4446a877bbf1fb67020bcf8bcb3bf492b1809e3", load_address = 0x801f2c00, size = 2160 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f2d6c
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world02/area105/13/residency/map-probe-801f2d6c.json"
+evidence_sha256 = "ea496d76c638398e5be986f0a7a3e215568085e87b2a85f3f95ab904193e5eba"

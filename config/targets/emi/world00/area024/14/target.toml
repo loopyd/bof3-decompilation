@@ -43,3 +43,12 @@ psyq_source = "src/bof3/support/area02414_psyq.c"
 headers = [
     "include/bof3/world/area02414_internal.h",
 ]
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA024.EMI#14", payload_sha256 = "fc5eaa1e7ea8b1127256ff2c13ff5d3c21c3cf978aaa3144c8521dabc14c4a8e", load_address = 0x801f2c00, size = 12036 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f2de0
+supplier_address = 0x80196070
+context = "all-loads"
+evidence = "config/targets/emi/world00/area024/14/residency/map-probe-801f2de0.json"
+evidence_sha256 = "cd9012ac72a1f108362c5a7d158d1343463b21c9f3ac72483948d526f7b1a834"
