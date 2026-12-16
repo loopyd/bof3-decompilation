@@ -31,19 +31,19 @@ segments:
     - '@source: src/bof3/world/area09813DispatchTables.c'
   - - 72
     - asm
-    - func_801F2C48
+    - initFrontEffectRecord
   - - 664
     - asm
-    - func_801F2E98
+    - emitEffectRect
   - - 824
     - asm
-    - func_801F2F38
+    - buildEffectCells
   - - 1316
     - asm
-    - func_801F3124
+    - seedEffectCellMotion
   - - 1820
     - asm
-    - func_801F331C
+    - advanceRenderEffectCells
   - - 2300
     - c
     - callWorkStepTable2
@@ -126,13 +126,13 @@ segments:
     - stateClearEntryTable
   - - 5328
     - asm
-    - func_801F40D0
+    - spawnTrailRecords
   - - 5664
     - asm
-    - func_801F4220
+    - renderTrailRecord
   - - 5864
     - asm
-    - func_801F42E8
+    - advanceRenderTrailRecords
   - - 6288
     - asm
     - renderRadiiOrangeBlack
@@ -144,7 +144,7 @@ segments:
     - renderBeamBetweenPoints
   - - 8128
     - asm
-    - func_801F4BC0
+    - renderRecordSectorFan
   - - 8516
     - c
     - stateClearWorkLatches
@@ -157,7 +157,7 @@ segments:
     - '@behavior: Work-record claim scan over the shared 0x1C-byte-stride work table at 0x800E4800, the same 0x10-entry table the neighbouring 0x801F4D44 clears: it walks the sixteen records, returns the address of the first one whose lead byte reads zero, and returns null once every record is taken. It writes nothing and makes no call; its 0x3C bytes carry no frame.'
   - - 8636
     - asm
-    - func_801F4DBC
+    - spawnSectorRecord
   - - 8828
     - asm
     - func_801F4E7C

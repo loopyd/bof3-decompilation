@@ -12,13 +12,13 @@ extern u8* scratchWorkPointerAt1; /* @source 0x1F800044 @kind data */
  * the shared table at 0x800E4800, takes the first free one and seeds it from
  * rand(). Its body is still an asm boundary in this payload, so it keeps its
  * address anchor. */
-void func_801F40D0(void);
+void spawnTrailRecords(void);
 
 /* Effect-table draw pass at 0x801F42E8: it sets the draw mode and the texture
  * page for the shared 0x800E4800 record table and the 0x800E48C0 entry table.
  * Its body is still an asm boundary in this payload, so it keeps its address
  * anchor. */
-void func_801F42E8(void);
+void advanceRenderTrailRecords(void);
 
 /* Shared main-executable cells the trigger tests. The first is the state byte the
  * exact plchar lifts of this corpus write 2 into as a busy mark and read as a
@@ -119,7 +119,7 @@ void spawnShrinkingIntervalMatch(
   progress = work[0x0A];
   interval = work[0x06];
   if (progress == interval) {
-    func_801F40D0();
+    spawnTrailRecords();
     work = scratchWorkPointerAt1;
     interval = work[0x06];
     if (interval != 0) {
@@ -129,7 +129,7 @@ void spawnShrinkingIntervalMatch(
   } else {
     work[0x0A] = progress + 1;
   }
-  func_801F42E8();
+  advanceRenderTrailRecords();
   if (D_80143BB0 != 2 && D_801490A8 == 0x12 && D_80146875 == 0x0C) {
     base = scratchWorkPointerAt1;
     base[0x09] = 0;

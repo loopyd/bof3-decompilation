@@ -19,7 +19,7 @@ extern u8 D_801F6514;
  *           records of stride 0x1C at 0x800E4800, skips the records whose byte at
  *           +0x00 reads zero, scales each record byte at +0x01 by four onto that
  *           row base, jalrs the selected entry with the record pointer in $a0, and
- *           then calls func_801F4BC0 with the same record. No jal immediate names
+ *           then calls renderRecordSectorFan with the same record. No jal immediate names
  *           this address, so the record pointer role comes from that indirect call
  *           site and stays structural.
  *

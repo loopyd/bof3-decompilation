@@ -18,7 +18,7 @@ u8* stateFindFreeRecord(void);
  * with 0x20, its word at +0x08 with zero and its position words at +0x0C, +0x10
  * and +0x14 from the work record's triple at +0x34 offset by two rand-scaled
  * terms. */
-void func_801F4DBC(u8* record);
+void spawnSectorRecord(u8* record);
 
 /* Per-frame record pass over the same 0x800E4800 table: dispatches each live
  * record's own handler and returns the count of records it ran, which the next
@@ -114,7 +114,7 @@ void statePhaseCountdownSpawn(
   if ((*(u16*)(work + 0x2E) & 3) == 0) {
     record = func_801F4D80();
     if (record != 0) {
-      func_801F4DBC(record);
+      spawnSectorRecord(record);
     }
   }
   func_801F4E7C();

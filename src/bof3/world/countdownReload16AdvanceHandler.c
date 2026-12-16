@@ -20,7 +20,7 @@
  *           stride 0x1C at 0x800E4800, skips the ones whose lead byte is zero,
  *           scales each record's byte +0x01 by four onto that 0x801F5FBC base,
  *           `jalr`s the selected entry with the record pointer in $a0, and then
- *           calls func_801F4BC0 with the same record. No `jal` immediate names
+ *           calls renderRecordSectorFan with the same record. No `jal` immediate names
  *           this address, so the record pointer role comes from that indirect
  *           call site and stays structural.
  *
