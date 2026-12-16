@@ -33,7 +33,7 @@ segments:
     - submitBlackQuad
   - - 1692
     - asm
-    - func_801F729C
+    - renderTopBandGradient
   - - 1976
     - c
     - callWorkStateRun
@@ -54,7 +54,7 @@ segments:
     - stateResetNoEntry
   - - 2680
     - asm
-    - func_801F7678
+    - renderRadialRingEffect
   - - 3620
     - asm
     - renderRecordFlashSprite
@@ -63,7 +63,7 @@ segments:
     - stateClearWorkTable128
   - - 3812
     - asm
-    - func_801F7AE4
+    - spawnFlashRecords
   - - 4180
     - c
     - stateTableReportActive
@@ -72,10 +72,10 @@ segments:
     - stateWorkDraw
   - - 4556
     - asm
-    - func_801F7DCC
+    - renderFullScreenGradient
   - - 4828
     - asm
-    - func_801F7EDC
+    - renderFullScreenTint
   - - 5060
     - c
     - callProgressTableHandler
@@ -84,7 +84,7 @@ segments:
     - bootProgressState
   - - 5200
     - asm
-    - func_801F8050
+    - updateScenarioWorldProgress
   - - 7840
     - c
     - dispatchProgressHandler
@@ -93,10 +93,10 @@ segments:
     - noopHandler
   - - 7908
     - asm
-    - func_801F8AE4
+    - stateScenarioProgressGate
   - - 8204
     - asm
-    - func_801F8C0C
+    - dispatchScenarioPhaseEvents
   - - 9012
     - asm
     - func_801F8F34

@@ -2,13 +2,13 @@
 #include "bof3/core/slus_variables.h"
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
-void func_801F7678(u8 value);
-void func_801F7AE4(void);
+void renderRadialRingEffect(u8 value);
+void spawnFlashRecords(void);
 s32 stateTableReportActive(void);
 
 /* @source 0x801F752C
  * @behavior Entry 2 of the work-byte-1 handler table at 0x801FE26C.
- * Calls func_801F7678 with 255, calls func_801F7AE4 only when bit 0 of
+ * Calls renderRadialRingEffect with 255, calls spawnFlashRecords only when bit 0 of
  * the shared word at 0x80143E6C is clear, then calls stateTableReportActive and
  * discards its result. Decrements work byte 9 modulo 256 and tests the
  * stored value. On zero, reloads byte 9 with 252 and increments byte 1.
@@ -20,9 +20,9 @@ s32 stateTableReportActive(void);
  * @residual none
  */
 void decrementAdvanceState(void) {
-  func_801F7678(255);
+  renderRadialRingEffect(255);
   if ((D_80143E6C & 1) == 0) {
-    func_801F7AE4();
+    spawnFlashRecords();
   }
   stateTableReportActive();
   if (--workObjectPointer[9] == 0) {
