@@ -119,15 +119,39 @@ def compare_view(root, pre, post, records, names, *, prospective=False, moves=No
                 lambda token: mapping.get(token.group(), token.group()),
                 expected_claim["behavior"],
             )
-        if (
-            old_profile != last["profile"]
-            or expected_claim != last["claim"]
-            or first["progress_text"] != last["progress_text"]
-            or (not prospective and last["claim"] != current[selector]["claim"])
-            or any(key not in a or key not in b or a[key] != b[key] for key in fields)
-        ):
+        _field_diff = [
+            key
+            for key in fields
+            if key not in a or key not in b or a[key] != b[key]
+        ]
+        _failed = {
+            "profile": old_profile != last["profile"],
+            "claim": expected_claim != last["claim"],
+            "progress_text": first["progress_text"] != last["progress_text"],
+            "claim_vs_current": not prospective
+            and last["claim"] != current[selector]["claim"],
+            "payload_fields": _field_diff,
+        }
+        if any(_failed.values()):
+            _detail = {
+                key: value
+                for key, value in _failed.items()
+                if value is True or value
+            }
+            if _detail.get("payload_fields"):
+                _detail["payload_field_values"] = {
+                    key: (a.get(key), b.get(key))
+                    for key in _failed["payload_fields"]
+                }
+            if _failed["claim"]:
+                _detail["claim_diff"] = {
+                    key: (expected_claim.get(key), last["claim"].get(key))
+                    for key in sorted(set(expected_claim) | set(last["claim"]))
+                    if expected_claim.get(key) != last["claim"].get(key)
+                }
             raise ValueError(
-                "preservation code, profile, progress metadata or mismatch evidence changed"
+                "preservation code, profile, progress metadata or mismatch evidence "
+                f"changed; selector={selector!r} failed={_detail!r}"
             )
         expected = a["function"]
         for old, new in names:

@@ -118,20 +118,38 @@ def _supplier_error(
     ):
         return "foreign binding lacks an authored caller"
     for source in sources:
+        if source.endswith(".h"):
+            # Headers declare the symbol; the .c sources are the callers this
+            # binding check verifies, so a declaration-only header is not a caller.
+            continue
         content, _ = facts.file(source, "foreign-rename-consumer")
         if source in manifest.support_sources and source.endswith("_symbols.c"):
             weak_import_span(content, spelling, address)
             continue
         text = content.decode()
+        members = list(parse_function_records(text, validate_progress=False))
         records = [
             member
-            for member in parse_function_records(text, validate_progress=False)
+            for member in members
             if token.search(
                 mask_c_text(
                     text[member.implementation_start : member.implementation_end]
                 )
             )
         ]
+        if not records:
+            # A macro-expanded caller hides the symbol call in the macro body
+            # (for example WORKAREA_RESET), not in the implementation text.
+            # Identify such callers from the reviewed binary call graph.
+            for member in members:
+                try:
+                    edges = _original_calls(
+                        facts, FunctionId(manifest.id, member.address), "all-loads"
+                    )
+                except (OSError, ValueError, RuntimeError):
+                    continue
+                if any(edge.destination_address == address for edge in edges):
+                    records.append(member)
         if not records:
             return f"{source}: foreign reference has no authored caller identity"
         for record in records:

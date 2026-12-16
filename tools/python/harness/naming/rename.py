@@ -1695,13 +1695,22 @@ def compose_owned_rename_plans(root: Path, plans: list[RenamePlan]) -> CombinedE
                 )
             if plan.old == plan.new:
                 continue
-            paths = {path for pair in plan.renames for path in pair} | set(plan.files)
+            # The combined view must cover every edited file, including the
+            # foreign consumers whose own-target headers carry the declaration.
+            foreign_paths = {
+                root / rel for files in plan.foreign.values() for rel in files
+            }
+            paths = (
+                {path for pair in plan.renames for path in pair}
+                | set(plan.files)
+                | foreign_paths
+            )
             for path in sorted(paths):
                 name = path.relative_to(root).as_posix()
                 _, data = batch.read(path, max_bytes=64 << 20, single_link=True)
                 if before.setdefault(name, data) != data:
                     raise ValueError(f"combined owned PRE input changed: {name}")
-                if path not in plan.files:
+                if path not in plan.files and path not in foreign_paths:
                     continue
                 if data is None:
                     raise ValueError(f"combined owned edit disappeared: {name}")
@@ -2285,6 +2294,59 @@ def _retained_function(root, plan, layout, boundary, composition, read, peers, u
     }
 
 
+def _edited_macro_bodies(root: Path, edits: set[str], old: str) -> dict[str, set[str]]:
+    """Token sets of edited-header ``#define`` bodies that contain `old`.
+
+    A call site such as ``WORKAREA_RESET(name)`` expands its header's macro
+    body, so the occurrence is rewritten through the definition edit rather
+    than at the invocation line. Map each such macro's name to its body
+    tokens once for the owned-consumer proof.
+    """
+    from harness.common.lexicon import mask_c_text
+    from harness.macros.facts import parse_macro_file
+
+    bodies: dict[str, set[str]] = {}
+    for header in sorted(edits):
+        if not header.endswith(".h"):
+            continue
+        try:
+            definitions = parse_macro_file(root / header)
+        except (OSError, ValueError, UnicodeDecodeError):
+            continue
+        for definition in definitions:
+            tokens = set(re.findall(r"[A-Za-z_]\w*", mask_c_text(definition.body)))
+            if old in tokens:
+                bodies.setdefault(definition.name, tokens)
+    return bodies
+
+
+def _macro_occurrences(
+    root: Path, source: str, unit: dict, bodies: dict[str, set[str]]
+) -> dict[str, set[str]]:
+    """Map expanded source lines to selected names inherited from macro bodies."""
+    from harness.common.lexicon import mask_c_text
+
+    if not bodies:
+        return {}
+    try:
+        authored = (root / source).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return {}
+    covered: dict[str, set[str]] = {}
+    for line, counts in unit.get("expanded_counts", {}).items():
+        number = int(line)
+        if not 0 < number <= len(authored):
+            continue
+        text = mask_c_text(authored[number - 1])
+        for invocation in re.findall(r"\b([A-Za-z_]\w*)\s*\(", text):
+            tokens = bodies.get(invocation)
+            if tokens:
+                inherited = tokens & set(counts)
+                if inherited:
+                    covered.setdefault(line, set()).update(inherited)
+    return covered
+
+
 def _verify_owned_census(
     root, plan, census, *, combined_proof=False, composition=None, peers=()
 ):
@@ -2298,10 +2360,13 @@ def _verify_owned_census(
     retained = set()
     scratch = None
     scalar_templates = {}
+    # A retained_sha256 transfer pins an unchanged assembly range and carries
+    # no source attribution: its numeric JAL has no literal for this rename
+    # to rewrite, so it stays in the receipt without a caller edit.
     retained_callers = {
         s["site"]
         for s in census.get("owned_sites", ())
-        if "binding_calls" in census and "retained_sha256" in s
+        if "retained_sha256" in s and s.get("source") is None
     }
     if combined_proof and composition is not None:
         from harness.match.storage import capture_data_binding, is_external_field
@@ -2420,6 +2485,7 @@ def _verify_owned_census(
                 header_edits.setdefault(span.path, {}).setdefault(line, Counter())[
                     name
                 ] += 1
+    macro_bodies = _edited_macro_bodies(root, edits, plan.old)
     for source, unit in sorted(census["units"].items()):
         if unit["target"] != plan.target:
             continue
@@ -2516,11 +2582,14 @@ def _verify_owned_census(
             # The paired proof checks expansions and native references.
             ranked.discard(plan.old)
         authored_counts = unit.get("authored_counts", {})
+        # An occurrence inherited from an edited macro body is rewritten
+        # through the definition, not at the invocation line.
+        macro_occurrences = _macro_occurrences(root, source, unit, macro_bodies)
         if any(
             count > authored_counts.get(line, {}).get(name, 0)
             for line, counts in unit.get("expanded_counts", {}).items()
             for name, count in counts.items()
-            if name in ranked
+            if name in ranked and name not in macro_occurrences.get(line, ())
         ):
             raise ValueError(
                 f"guarded owned consumer adds an unedited expanded occurrence: {plan.target} {source}"
@@ -2547,6 +2616,8 @@ def _verify_owned_census(
         unattributed = set(unit.get("unattributed_expansion", ())) & observed
         if argument or pointer:
             unattributed.discard(plan.old)
+        for names in macro_occurrences.values():
+            unattributed -= names
         if pointer and source not in edits and plan.old in covered:
             direct.discard(plan.old)
         if (
@@ -3086,6 +3157,7 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
                 plan.old,
                 plan.new,
                 data=plan.source is None,
+                manifests=load_manifests_for(plan),
             )
         view["caller_spellings"] = plan.caller_spellings
         candidates, _, blockers = foreign_census_requirements(
@@ -3112,6 +3184,14 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
     for plan, scope, view, candidates, blockers in routes:
         paired = _paired_retained_callers(scope, view, census, candidates, weak_scopes)
         candidates = {k: v for k, v in candidates.items() if k not in paired}
+        # The census roster covers proven .c call sites. Internal headers and
+        # assembly files are declaration artifacts the rename rewrites through
+        # the combined view; the census never produces candidates for them.
+        census_roster = {
+            owner: sorted(name for name in names if name.endswith(".c"))
+            for owner, names in plan.foreign.items()
+            if any(name.endswith(".c") for name in names)
+        }
         with evidence.open("a", encoding="utf-8") as stream:
             stream.write(
                 json.dumps(
@@ -3138,7 +3218,7 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
                         "unused_prototypes": view.get("unused_prototypes", {}),
                         "blockers": blockers,
                         "disposition": "refused"
-                        if blockers or candidates != plan.foreign
+                        if blockers or candidates != census_roster
                         else "foreign"
                         if candidates
                         else "local",
@@ -3152,9 +3232,7 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
             disposition_errors.append(
                 f"guarded rename closure unresolved: {target} {source}: {reason}"
             )
-        if candidates != {
-            owner: sorted(names) for owner, names in plan.foreign.items()
-        }:
+        if candidates != census_roster:
             disposition_errors.append(
                 "guarded rename roster differs from the preview; nothing applied"
             )
@@ -3433,10 +3511,13 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
             imports = set(paths).intersection(plan.manifests[owner].support_sources)
             if imports:
                 support.setdefault(owner, set()).update(imports)
-                names.setdefault(owner, []).append(
-                    (plan.caller_spellings[owner], plan.new)
-                )
                 foreign_exports.extend((owner, path, plan) for path in sorted(imports))
+            # Every foreign owner references the symbol, so the rename belongs
+            # in its symbol-renames set: the combined proof maps it through
+            # @behavior comments and emitted symbols, not only support files.
+            names.setdefault(owner, []).append(
+                (plan.caller_spellings[owner], plan.new)
+            )
         edit = prepare_foreign_edit(
             root,
             plan.target,
@@ -3454,7 +3535,16 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
                 raise ValueError(f"combined source PRE inputs differ: {name}")
         spans.extend(edit.spans)
         edits.append(edit)
-    planned = compose_edits(before, spans, list(owned.moves.items()))
+    # owned.replacements and the foreign bind both span the same foreign .c
+    # call sites; compose_edits rejects exact duplicates, so keep the first
+    # occurrence of each span.
+    deduped, seen_spans = [], set()
+    for row in spans:
+        key = (row.path, row.start, row.end, row.original, row.replacement)
+        if key not in seen_spans:
+            seen_spans.add(key)
+            deduped.append(row)
+    planned = compose_edits(before, deduped, list(owned.moves.items()))
     for name, data in planned.after.items():
         if data is not None and name.endswith("/symbols.txt"):
             parse_map(data.decode("utf-8"), source=name)

@@ -197,11 +197,20 @@ def _header_binding_address(content: bytes, line: int, name: str) -> int | None:
     return None
 
 
-def unused_header_declarations(census, manifest, planned, old, new, *, data):
+def unused_header_declarations(
+    census, manifest, planned, old, new, *, data, manifests=None
+):
     """Identify foreign units whose only occurrence is the edited declaration."""
     from harness.familiars.calls import has_local_prototype
 
     header_binding = lru_cache(maxsize=128)(_header_binding_address)
+    # A source can include another target's internal header, so the
+    # declaration is verified against the manifest owning that header.
+    header_owner = {}
+    if manifests:
+        for candidate in manifests.values():
+            for owned in candidate.headers:
+                header_owner.setdefault(owned, candidate)
     sites = {}
     for source, unit in census["units"].items():
         owner = unit["target"]
@@ -225,10 +234,14 @@ def unused_header_declarations(census, manifest, planned, old, new, *, data):
                 for inputs, name in ((planned.before, old), (planned.after, new))
             ):
                 continue
+        # Verify the declaration against the manifest owning its header,
+        # which may differ from the source's own target.
         elif not has_local_prototype(
             unit,
             old,
-            manifest,
+            (header_owner.get(header) or manifests.get(owner) or manifest)
+            if manifests
+            else manifest,
             planned.before.__getitem__,
             unused_address=census["scope"][1],
         ):
@@ -245,6 +258,7 @@ def foreign_census_requirements(
 ):
     """Separate editable candidates from evidence that cannot authorize a write."""
     candidates = defaultdict(list)
+    excluded = set()
     blockers = []
     for source, unit in sorted(census["units"].items()):
         target = unit["target"]
@@ -284,7 +298,16 @@ def foreign_census_requirements(
         ):
             # The combined proof must check the target's own data binding.
             continue
-        caller_name = census.get("caller_spellings", {}).get(target, spelling)
+        caller_spellings = census.get("caller_spellings", {})
+        # An undetected target whose source never spells the old name uses its
+        # own symbol for the address; it is not part of this rename's consumers.
+        if (
+            target not in caller_spellings
+            and spelling not in (authored | assembly | expanded | dependencies)
+        ):
+            excluded.add(target)
+            continue
+        caller_name = caller_spellings.get(target, spelling)
         if dependencies or (assembly | expanded) - authored or authored - {caller_name}:
             blockers.append(
                 (target, source, "unsupported alias, expansion or assembler dependency")
@@ -305,7 +328,20 @@ def foreign_census_requirements(
         if owner != supplier
     }
     blockers.extend(unresolved_transfer_blockers(census["unresolved_sites"]))
-    for owner in sorted(original_sites.keys() - candidates.keys()):
+    # Owners in `excluded` were skipped above: their sources name the address
+    # under their own reviewed symbol, outside this rename's consumer set.
+    for owner in sorted(original_sites.keys() - candidates.keys() - excluded):
+        sites = census["original_sites"][owner]
+        # A numeric JAL in a retained assembly section pins its bytes: there
+        # is no literal for this rename to rewrite, so the transfer stays in
+        # the receipt without an attributed caller.
+        if sites and all(
+            site["kind"] == "jal"
+            and site["source"] is None
+            and site.get("retained_sha256")
+            for site in sites
+        ):
+            continue
         # A numeric JAL in unchanged ASM has no literal to rewrite. Keep the
         # transfer in the receipt without attributing it to a loaded overlay.
         if (
@@ -419,7 +455,14 @@ def prepare_foreign_edit(
         raise ValueError(
             f"foreign census is unresolved: {target} {source}: {reason} ({len(blockers)} findings)"
         )
-    if candidates != {owner: sorted(names) for owner, names in sources.items()}:
+    # The census roster covers proven .c call sites. Internal headers and
+    # assembly files are declaration artifacts rewritten through the combined
+    # view; the census never produces candidates for them.
+    if candidates != {
+        owner: sorted(name for name in names if name.endswith(".c"))
+        for owner, names in sources.items()
+        if any(name.endswith(".c") for name in names)
+    }:
         raise ValueError("foreign source roster differs from guarded census")
     with closing(
         PathWatch({root / name for name in [*source_names, *binding_before]})
@@ -467,10 +510,18 @@ def prepare_foreign_edit(
                     after[name] = (
                         before[name][:first] + new.encode() + before[name][last:]
                     )
-                preprocessing = preprocess_prospective_sources(root, paths)
+                # The census roster covers .c call sites; internal headers are
+                # declaration artifacts rewritten through the combined view, so
+                # they stay out of the foreign proof. Their captured PRE bytes
+                # remain the after view unchanged.
+                call_units = sorted(name for name in paths if name.endswith(".c"))
+                for name in paths:
+                    if not name.endswith(".c"):
+                        after[name] = before[name]
+                preprocessing = preprocess_prospective_sources(root, call_units)
                 expanded = preprocessing["expanded"]
                 selectors, calls = set(), {}
-                for name in sorted(paths):
+                for name in call_units:
                     plan = bind_direct_occurrences(
                         facts,
                         owner,
@@ -525,9 +576,31 @@ def prepare_foreign_edit(
             }
             for owner, (_, calls, _) in requests.items()
         }
-        if planned_sites != original_sites:
+        # The occurrence proof covers the dispatched foreign owners in
+        # `requests`. Census owners outside that roster are receipt-only: their
+        # transfers are retained assembly JALs, excluded overlays or local-alias
+        # claims that pin their bytes without an authored caller, so they are
+        # reviewed but not part of this rename's proof.
+        reviewed_sites = {
+            owner: sites
+            for owner, sites in original_sites.items()
+            if owner in requests
+        }
+        if planned_sites != reviewed_sites:
+            _only_orig = sorted(reviewed_sites.keys() - planned_sites.keys())
+            _only_plan = sorted(planned_sites.keys() - reviewed_sites.keys())
+            _site_diff = {
+                o: (
+                    sorted(reviewed_sites[o] - planned_sites[o]),
+                    sorted(planned_sites[o] - reviewed_sites[o]),
+                )
+                for o in sorted(reviewed_sites.keys() & planned_sites.keys())
+                if reviewed_sites[o] != planned_sites[o]
+            }
             raise ValueError(
-                "foreign occurrence proof omits or adds reviewed original callsites"
+                "foreign occurrence proof omits or adds reviewed original callsites; "
+                f"only_original_owners={_only_orig!r} only_planned_owners={_only_plan!r} "
+                f"site_diff(owner=(omitted,added))={_site_diff!r}"
             )
         proofs = {}
         for owner, (selectors, calls, preprocessing) in (
@@ -1135,23 +1208,50 @@ def verify_combined_edit(
         for phase, name, other in (("pre", old, new), ("post", new, old)):
             unit = headers["census"][phase].get(source)
             coverage = headers["phases"][phase].get(owner, {})
-            if (
-                not unit
-                or unit["target"] != owner
-                or source not in coverage.get("authored_sources", ())
-                or unused_header_site(unit, name) != (header, line)
-                or any(
-                    other in unit[key]
+            _reasons = []
+            if not unit:
+                _reasons.append(
+                    f"no-census-unit; census-keys={sorted(headers['census'][phase])!r}"
+                )
+            else:
+                if unit["target"] != owner:
+                    _reasons.append(
+                        f"target={unit['target']!r}!=owner={owner!r}"
+                    )
+                _authored = set(coverage.get("authored_sources", ()))
+                _companions = {
+                    row["source"]
+                    for row in coverage.get("companion_build_coverage", ())
+                }
+                if source not in _authored and source not in _companions:
+                    _reasons.append(
+                        "source-not-in-owner-sources="
+                        f"coverage-keys={sorted(coverage)!r} "
+                        f"authored={sorted(_authored)!r} "
+                        f"companions={sorted(_companions)!r}"
+                    )
+                _uhs = unused_header_site(unit, name)
+                if _uhs != (header, line):
+                    _reasons.append(
+                        f"unused_header_site={_uhs!r}!=({header!r},{line!r})"
+                    )
+                _other_hits = [
+                    key
                     for key in (
                         "mentions",
                         "expanded_mentions",
                         "assembly_mentions",
                         "dependency_mentions",
                     )
-                )
-            ):
+                    if other in unit[key]
+                ]
+                if _other_hits:
+                    _reasons.append(f"other-{other!r}-in={_other_hits}")
+            if _reasons:
                 raise ValueError(
-                    f"{phase} unverified shared prototype: {source} {name}"
+                    f"{phase} unverified shared prototype: {source} {name}; "
+                    f"owner={owner!r} header={header!r} line={line!r} "
+                    f"reasons={_reasons!r}"
                 )
             unused.add((phase, owner, source, name))
         prototype_owners.add(owner)

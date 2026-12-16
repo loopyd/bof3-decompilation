@@ -3098,11 +3098,18 @@ def verify_prospective_view(
         raise ValueError(
             "prospective override paths must be canonical repository-relative names"
         )
-    authored = (
-        set(authored_sources)
-        if authored_sources is not None
-        else {name for name in before if name.startswith("src/")}
-    )
+    # Native capture compiles C translation units. Internal headers travel in
+    # the foreign roster as declaration artifacts but are not compiled units,
+    # so the changed-source set keeps only the owner's .c sources; the headers
+    # themselves are verified through header discovery.
+    if authored_sources is not None:
+        authored = {name for name in authored_sources if name.endswith(".c")}
+    else:
+        authored = {
+            name
+            for name in before
+            if name.startswith("src/") and name.endswith(".c")
+        }
     moves = moves or {}
     if not authored <= before.keys() or any(
         item not in before

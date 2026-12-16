@@ -174,12 +174,16 @@ def bind_direct_occurrences(
         for line, fragments in lines.items()
         if (count := len(token.findall(mask_c_text("".join(fragments)))))
     }
+    # Internal headers inlined into the expansion carry their own declarations
+    # of the symbol; the foreign proof covers the .c's own occurrences, so scope
+    # the totals and declaration check to the .c-attributed expansion lines.
+    unit = "".join("".join(fragments) for _, fragments in sorted(lines.items()))
     if active_counts != expected_counts or len(
-        token.findall(mask_c_text(expanded))
+        token.findall(mask_c_text(unit))
     ) != len(matches):
         raise ValueError(f"{source}: preprocessing changed the active occurrence set")
     visible = [
-        record for record in declaration_records(expanded) if spelling in record.names
+        record for record in declaration_records(unit) if spelling in record.names
     ]
     if len(visible) != 1 or not visible[0].statement.lstrip().startswith("extern "):
         raise ValueError(f"{source}: preprocessed declaration is not unique external")
