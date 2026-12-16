@@ -11,6 +11,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
+from harness.logging import emit_text
 
 from ..decomp.status import build_metadata_report, write_report
 
@@ -24,9 +25,9 @@ def run(args: argparse.Namespace) -> int:
     for target in report["targets"]:
         for function in target["functions"]:
             if function["status"] == "invalid":
-                print(f"{function['source']}: {function['reason']}")
+                emit_text(f"{function['source']}: {function['reason']}")
     lifts = report["lifts"]
-    print(f"lifts: valid={lifts['valid']} invalid={lifts['invalid']}")
+    emit_text(f"lifts: valid={lifts['valid']} invalid={lifts['invalid']}")
     return 2 if lifts["invalid"] else 0
 
 

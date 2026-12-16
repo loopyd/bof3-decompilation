@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import json
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_json
 
 from ..emi.catalog import load_catalog
 from ..emi.catalog_bootstrap import apply_bootstrap, bootstrap_plan
@@ -23,9 +23,9 @@ def run(args: argparse.Namespace) -> int:
             "target": plan["target"],
             "created": [path.relative_to(root).as_posix() for path in created],
         }
-        print(json.dumps(result, indent=2, sort_keys=True))
+        emit_json(result, indent=2)
     else:
-        print(json.dumps(plan, indent=2, sort_keys=True))
+        emit_json(plan, indent=2)
     return 0
 
 

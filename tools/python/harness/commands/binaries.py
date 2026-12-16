@@ -11,6 +11,7 @@ from harness.domain.manifests import load_target_manifests
 from harness.domain.psx import is_psx_exe, payload_for, validate_psx_header
 from harness.emi.catalog import load_catalog
 from harness.emi.catalog_bootstrap import materialize_reviewed_targets
+from harness.logging import emit_text
 
 
 def materialize_executables(root: Path, *, force: bool = False) -> list[Path]:
@@ -49,7 +50,7 @@ def materialize_executables(root: Path, *, force: bool = False) -> list[Path]:
     for name, payload, current in pending:
         quarantine = atomic_write(root, name, payload, expected=current)
         if quarantine is not None:
-            print(f"binaries: retained previous {name} at {quarantine}")
+            emit_text(f"binaries: retained previous {name} at {quarantine}")
     return images
 
 
@@ -57,7 +58,7 @@ def run(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     images = materialize_executables(root, force=args.force)
     images.extend(materialize_reviewed_targets(root=root, catalog=load_catalog(root)))
-    print(f"binaries: {len(images)} images ready")
+    emit_text(f"binaries: {len(images)} images ready")
     return 0
 
 

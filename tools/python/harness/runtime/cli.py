@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from harness.common.cli import (
@@ -12,6 +11,7 @@ from harness.common.cli import (
     resolved_root,
     run_main,
 )
+from harness.logging import emit_json
 from harness.io import repo_layout
 from harness.runtime.session import run_session
 from harness.toolchain.pcsx import PcsxReduxToolchain
@@ -118,7 +118,7 @@ def run_runtime(args: argparse.Namespace) -> int:
             audio_cold_capture=args.audio_cold_capture,
             audio_cooperative_capture=args.audio_cooperative_capture,
         )
-    print(json.dumps(report, indent=2))
+    emit_json(report, indent=2)
     return int(report.get("status") == "failed")
 
 

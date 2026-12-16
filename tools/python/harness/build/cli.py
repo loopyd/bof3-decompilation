@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 from harness.common.cli import add_root_argument, run_main
+from harness.logging import emit_json, emit_text
 from harness.build.driver import run_compiler
 from harness.build.arguments import inspect_arguments, parse_arguments, read_source
 from harness.build.dispatch import plan_compiler
@@ -137,11 +138,10 @@ def _run_report(operation, *, extra_rows=None) -> int:
     try:
         result = operation()
         if result is not None:
-            rendered = json.dumps(result, sort_keys=True)
-            print(rendered)
+            emit_json(result)
             if extra_rows:
                 for row in extra_rows(result):
-                    print(row)
+                    emit_text(row)
             sys.stdout.flush()
         return 0
     except BrokenPipeError:

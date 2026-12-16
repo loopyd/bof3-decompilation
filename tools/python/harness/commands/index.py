@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_root_argument, run_main
+from harness.logging import emit_text
 
 from ..analysis.index import connect, index_path, rebuild
 from ..analysis.project import analyze_project, status
@@ -27,7 +28,7 @@ def run(args: argparse.Namespace) -> int:
             pass
         else:
             connection.close()
-            print(path.relative_to(root))
+            emit_text(path.relative_to(root))
             return 0
     # A stale snapshot is regenerated here rather than handed back to the caller:
     # refusing to index until someone passes a flag turns a self-healing step into
@@ -44,7 +45,7 @@ def run(args: argparse.Namespace) -> int:
             "analysis recovery left stale targets: " + ", ".join(remaining)
         )
     path = rebuild(root)
-    print(path.relative_to(root))
+    emit_text(path.relative_to(root))
     return 0
 
 

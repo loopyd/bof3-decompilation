@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 
 from harness.common.cli import run_main
+from harness.logging import emit_json, emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
 from ..io import repo_layout
@@ -19,7 +19,7 @@ def run_share(args: argparse.Namespace) -> int:
         parse_function_id(args.function), compiler=args.compiler
     )
     url = toolchain.publish(payload)
-    print(url)
+    emit_text(url)
     return 0
 
 
@@ -28,7 +28,7 @@ def run_preview(args: argparse.Namespace) -> int:
     payload = toolchain.payload(
         parse_function_id(args.function), compiler=args.compiler
     )
-    print(json.dumps(payload.as_api_data(), indent=2, sort_keys=True))
+    emit_json(payload.as_api_data(), indent=2)
     return 0
 
 
