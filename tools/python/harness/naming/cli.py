@@ -9,6 +9,7 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.common.resources import cpu_capacity
+from harness.logging import emit_json, emit_text, get_log
 from .inspection import KINDS, check_batch, check_report, list_report
 from .evidence import capture_pre, preview_identity, verify_pre
 from .rename import (
@@ -146,14 +147,9 @@ def all_targets(root) -> list[str]:
     return sorted(load_target_manifests(root))
 
 
-def emit_json(args: argparse.Namespace, result: dict) -> None:
+def emit_receipt(args: argparse.Namespace, result: dict) -> None:
     """Write the exact result to an exclusively reserved receipt and stdout."""
-    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
-    stream = getattr(args, "receipt_stream", None)
-    if stream is not None:
-        stream.write(text)
-        stream.flush()
-    print(text, end="")
+    get_log().bind_receipt(getattr(args, "receipt_stream", None)).receipt(result)
 
 
 def run(args: argparse.Namespace) -> int:
@@ -202,11 +198,11 @@ def run_operation(args: argparse.Namespace) -> int:
             result["preview"] = preview
         attach_pre_capture(args, result)
         if args.json:
-            emit_json(args, result)
+            emit_receipt(args, result)
             return 0 if result["passed"] else 1
         records = result["records"]
         applied = sum(1 for record in records if record["applied"])
-        print(
+        emit_text(
             f"naming batch: rows={len(records)} applied={applied} "
             f"passed={result['passed']} refusals={len(result['refusals'])}"
         )
@@ -219,19 +215,16 @@ def run_operation(args: argparse.Namespace) -> int:
             )
             tally[codes] = tally.get(codes, 0) + 1
             scope = record["scope"]
-            print(
-                json.dumps(
-                    {
-                        "target": scope["target"],
-                        "old": scope["old"],
-                        "new": scope["new"],
-                        "codes": codes.split(",") if codes != "clean" else [],
-                    },
-                    sort_keys=True,
-                )
+            emit_json(
+                {
+                    "target": scope["target"],
+                    "old": scope["old"],
+                    "new": scope["new"],
+                    "codes": codes.split(",") if codes != "clean" else [],
+                }
             )
         if tally:
-            print("refusals by code: " + json.dumps(tally, sort_keys=True))
+            emit_text("refusals by code: " + json.dumps(tally, sort_keys=True))
         return 0 if result["passed"] else 1
     if args.action == "rename":
         selections = [(args.target, args.old)]
@@ -276,7 +269,7 @@ def run_operation(args: argparse.Namespace) -> int:
         jobs = default_jobs() if args.jobs is None else args.jobs
         reports = check_in_parallel(args.root, targets, jobs)
         if args.json:
-            print(json.dumps(reports, indent=2, sort_keys=True))
+            emit_json(reports, indent=2)
             return 0 if all(report["passed"] for report in reports) else 1
         failed = 0
         for report in reports:
@@ -286,18 +279,15 @@ def run_operation(args: argparse.Namespace) -> int:
             if not report["passed"]:
                 failed += 1
             if codes or not args.summary:
-                print(
-                    json.dumps(
-                        {
-                            "target": report["scope"]["target"],
-                            "records": len(report["records"]),
-                            "passed": report["passed"],
-                            "findings": codes,
-                        },
-                        sort_keys=True,
-                    )
+                emit_json(
+                    {
+                        "target": report["scope"]["target"],
+                        "records": len(report["records"]),
+                        "passed": report["passed"],
+                        "findings": codes,
+                    }
                 )
-        print(f"targets={len(reports)} failed={failed}")
+        emit_text(f"targets={len(reports)} failed={failed}")
         return 0 if failed == 0 else 1
     elif args.action == "check":
         if args.preserve_from is not None:
@@ -312,64 +302,63 @@ def run_operation(args: argparse.Namespace) -> int:
         result = list_report(args.root, args.target, kind=args.kind, limit=args.limit)
     attach_pre_capture(args, result)
     if args.json:
-        emit_json(args, result)
+        emit_receipt(args, result)
         return 0 if result["passed"] else 1
     if args.action == "rename" and "members" in result:
-        print(
+        emit_text(
             f"naming rename-group: new={result['new']} applied={result['applied']} passed={result['passed']}"
         )
         for member in result["members"]:
-            print(
-                json.dumps(
-                    {
-                        "target": member["scope"]["target"],
-                        "old": member["scope"]["old"],
-                        "address": member["address"],
-                        "passed": member["passed"],
-                        "edits": [row["file"] for row in member["edits"]],
-                        "renames": member["renames"],
-                        "refusals": member["refusals"],
-                        "proof": member["proof"],
-                    },
-                    sort_keys=True,
-                )
+            emit_json(
+                {
+                    "target": member["scope"]["target"],
+                    "old": member["scope"]["old"],
+                    "address": member["address"],
+                    "passed": member["passed"],
+                    "edits": [row["file"] for row in member["edits"]],
+                    "renames": member["renames"],
+                    "refusals": member["refusals"],
+                    "proof": member["proof"],
+                }
             )
         for row in result["refusals"]:
-            print(json.dumps(row, sort_keys=True))
+            emit_json(row)
         return 0 if result["passed"] else 1
     if args.action == "rename":
-        print(
+        emit_text(
             f"naming rename: {json.dumps(result['scope'], sort_keys=True)} "
             f"applied={result['applied']} passed={result['passed']}"
         )
         for row in result["edits"]:
-            print(json.dumps(row, sort_keys=True))
+            emit_json(row)
         for row in result["renames"]:
-            print(json.dumps(row, sort_keys=True))
+            emit_json(row)
         for row in result["proof"]:
-            print(json.dumps(row, sort_keys=True))
+            emit_json(row)
         for row in result["refusals"]:
-            print(json.dumps(row, sort_keys=True))
+            emit_json(row)
         return 0 if result["passed"] else 1
-    print(f"naming {result['action']}: {json.dumps(result['scope'], sort_keys=True)}")
+    emit_text(
+        f"naming {result['action']}: {json.dumps(result['scope'], sort_keys=True)}"
+    )
     for row in result["records"]:
-        print(json.dumps(row, sort_keys=True))
+        emit_json(row)
     for declaration in result.get("declarations", ()):
-        print(json.dumps(declaration, sort_keys=True))
+        emit_json(declaration)
     if "preservation" in result:
-        print(
+        emit_text(
             f"preservation.passed={result['preservation']['passed']} "
             f"delivery.passed={result['delivery']['passed']}"
         )
         for view in result["preservation"]["views"]:
-            print("preservation view=" + json.dumps(view, sort_keys=True))
+            emit_text("preservation view=" + json.dumps(view, sort_keys=True))
         for blocker in result["delivery"]["blockers"]:
-            print("delivery blocker=" + json.dumps(blocker, sort_keys=True))
+            emit_text("delivery blocker=" + json.dumps(blocker, sort_keys=True))
     if "consumers" in result:
-        print("consumers=" + json.dumps(result["consumers"]))
+        emit_text("consumers=" + json.dumps(result["consumers"]))
     for finding in result["findings"]:
-        print(json.dumps(finding, sort_keys=True))
-    print(
+        emit_json(finding)
+    emit_text(
         f"records={result['total']} truncated={result['truncated']} "
         f"incomplete={result['incomplete']} passed={result['passed']}"
     )

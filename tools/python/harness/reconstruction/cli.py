@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from harness.common.cli import (
@@ -13,6 +12,7 @@ from harness.common.cli import (
     run_main,
 )
 from harness.io import repo_layout
+from harness.logging import emit_json, emit_text
 from harness.reconstruction import (
     contract,
     invocation,
@@ -225,24 +225,24 @@ def build_parser() -> argparse.ArgumentParser:
 def render_text(command: dict) -> None:
     """Print every field of the command document in text form."""
 
-    print(
+    emit_text(
         f"{command['operation']} status={command['status']} exit={command['exit']} "
         f"schema={command['schema']} run_id={command['run_id']}"
     )
     summary = command.get("summary")
     if summary is None:
-        print("  summary=null")
+        emit_text("  summary=null")
     else:
         for key in sorted(summary):
-            print(f"  summary.{key}={summary[key]}")
+            emit_text(f"  summary.{key}={summary[key]}")
     for artifact in command["artifacts"]:
         path = artifact["path"] if artifact["path"] is not None else "null"
-        print(
+        emit_text(
             f"  artifact role={artifact['role']} schema={artifact['schema']} "
             f"path={path} bundle_digest={artifact['bundle_digest']}"
         )
     message = command.get("message")
-    print(f"  message={message if message is not None else 'null'}")
+    emit_text(f"  message={message if message is not None else 'null'}")
 
 
 def run_prepare(args: argparse.Namespace) -> int:
@@ -254,7 +254,7 @@ def run_prepare(args: argparse.Namespace) -> int:
         native_receipt=args.native_receipt,
     )
     if args.json:
-        print(json.dumps(command, indent=2, sort_keys=True))
+        emit_json(command, indent=2)
     else:
         render_text(command)
     return int(command["exit"])
@@ -290,15 +290,15 @@ def run_native(args: argparse.Namespace) -> int:
         expected_ledger_digest=args.expected_ledger_digest,
     )
     if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
+        emit_json(report, indent=2)
     else:
-        print(
+        emit_text(
             f"run status={report['status']} exit={report['exit']} "
             f"denominator={report['denominator']} destination={report['destination']}"
         )
         for row in report["members"]:
             if row["identity"]["key"] in report["selected"]:
-                print(
+                emit_text(
                     f"  {row['identity']['key']} generation={row['generation']} "
                     f"compilation={row['compilation']}"
                 )
@@ -325,14 +325,14 @@ def run_supplied(args: argparse.Namespace) -> int:
         expected_ledger_digest=args.expected_ledger_digest,
     )
     if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
+        emit_json(report, indent=2)
     else:
-        print(
+        emit_text(
             f"capture-supplied status={report['status']} exit={report['exit']} denominator={report['denominator']} destination={report['destination']}"
         )
         for row in report["members"]:
             if row["identity"]["key"] in report["selected"]:
-                print(
+                emit_text(
                     f"  {row['identity']['key']} generation={row['generation']} compilation={row['compilation']}"
                 )
     return int(report["exit"])
@@ -378,9 +378,9 @@ def run_reporting(args: argparse.Namespace) -> int:
             )
         )
     if args.json:
-        print(json.dumps(outcome.document, indent=2, sort_keys=True))
+        emit_json(outcome.document, indent=2)
     else:
-        print(
+        emit_text(
             f"{args.operation} status={outcome.document['status']} "
             f"exit={outcome.exit_code} denominator={outcome.document['denominator']} "
             f"destination={outcome.document['destination']}"
@@ -388,10 +388,10 @@ def run_reporting(args: argparse.Namespace) -> int:
         summary = outcome.document.get("summary") or {}
         for key, value in sorted(summary.items()):
             if value is None or isinstance(value, (str, int, float, bool)):
-                print(f"  summary.{key}={value}")
-        print(f"  failures={len(outcome.failures)}")
+                emit_text(f"  summary.{key}={value}")
+        emit_text(f"  failures={len(outcome.failures)}")
         for artifact in outcome.published_artifacts:
-            print(
+            emit_text(
                 f"  artifact path={artifact.path} bytes={artifact.bytes} "
                 f"sha256={artifact.sha256}"
             )
@@ -429,5 +429,5 @@ def run_ledger(args: argparse.Namespace) -> int:
             args.evidence,
             args.expected_evidence_sha256,
         )
-    print(json.dumps(result, indent=2, sort_keys=True))
+    emit_json(result, indent=2)
     return 0
