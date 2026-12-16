@@ -8,13 +8,13 @@ entry from accidentally becoming the build or match target.
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 import sys
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, resolve_function_selector
 from harness.common.process import ProcessCleanupError
+from harness.logging import emit_error, emit_json, emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP, FunctionId
 from ..domain.manifests import TargetManifest
@@ -84,7 +84,7 @@ def _print_match(
     resolved = resolve_detail(requested=detail, json_output=json_output)
     if json_output:
         if bytes_only:
-            print(json.dumps(payload, indent=2, sort_keys=True))
+            emit_json(payload, indent=2)
         else:
             projected = payload
             if resolved == "minimal":
@@ -119,24 +119,24 @@ def _print_match(
                 if not isinstance(outputs, dict):
                     raise ValueError("invalid asm-diff payload outputs")
                 projected["diff"] = outputs["diff"]
-            print(json.dumps(projected, indent=2, sort_keys=True))
+            emit_json(projected, indent=2)
     elif bytes_only:
         status = "MATCH" if exact else "DIFFER"
-        print(f"{status} {payload['function']}@{payload['address']} bytes")
+        emit_text(f"{status} {payload['function']}@{payload['address']} bytes")
     else:
         root = repo_layout().root
         if resolved == "minimal":
-            print(format_asm_diff_summary(payload, root=root))
+            emit_text(format_asm_diff_summary(payload, root=root))
         elif resolved == "normal":
-            print(format_asm_diff_llm(payload, root=root))
+            emit_text(format_asm_diff_llm(payload, root=root))
         else:
             outputs = payload["outputs"]
             if not isinstance(outputs, dict):
                 raise ValueError("invalid asm-diff payload outputs")
             diff = Path(outputs["diff"])
-            print(format_asm_diff_summary(payload, root=root))
+            emit_text(format_asm_diff_summary(payload, root=root))
             if diff.is_file() and diff.stat().st_size:
-                print(diff.read_text(encoding="utf-8"), end="")
+                emit_text(diff.read_text(encoding="utf-8"), end="")
     return 0 if exact else 1
 
 
@@ -171,7 +171,7 @@ def run_asm_compare(args: argparse.Namespace) -> int:
     function, manifest, source = resolve_function_selector(args.function)
     source = _require_lifted_source(function, source)
     payload = _run_match(function, manifest, source, diagnostics=True)
-    print(
+    emit_text(
         format_asm_side_by_side(payload, root=repo_layout().root, context=args.context)
     )
     return 0 if payload["exact_match"] else 1
@@ -221,7 +221,7 @@ def run_promote(args: argparse.Namespace) -> int:
         payload, json_output=args.json, bytes_only=False, detail=args.detail
     )
     if result == 0 and not args.json:
-        print(
+        emit_text(
             "validated; manually retain the source, Splat boundary, and symbol-map edits"
         )
     return result
@@ -294,5 +294,5 @@ def main(argv: list[str] | None = None) -> int:
     except ProcessCleanupError:
         raise
     except (FileNotFoundError, RuntimeError, ValueError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        emit_error(f"error: {exc}")
         return 2

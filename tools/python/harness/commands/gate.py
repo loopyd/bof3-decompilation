@@ -20,6 +20,7 @@ from harness.common.cli import (
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.io import repo_layout
+from harness.logging import emit_text
 
 USAGE = "usage: bin/harness lift gate TARGET@0xADDRESS [TARGET]\n       bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]"
 EXAMPLE = "bin/harness lift gate exe/logo@0xADDRESS exe/logo"
@@ -273,7 +274,7 @@ def _run(args: argparse.Namespace) -> int:
                 "--naming-check supplies all selectors; do not add positional selectors"
             )
         target, selectors = naming_check_selectors(check, target)
-        print(
+        emit_text(
             f"== naming-check coverage: {len(selectors)} function records from {check} =="
         )
     # Legacy form is `gate SELECTOR TARGET`; argparse assigns both positionals to
@@ -302,27 +303,27 @@ def _run(args: argparse.Namespace) -> int:
     # ---- target-scoped metadata stages, once per target ---------------------
     map_path = root / "config" / "targets" / target / "symbols.txt"
     if _map_is_sorted(map_path):
-        print(f"== symbols normalize {target} == skipped (map already sorted)")
+        emit_text(f"== symbols normalize {target} == skipped (map already sorted)")
     else:
-        print(f"== symbols normalize {target} ==")
+        emit_text(f"== symbols normalize {target} ==")
         stage_rc, output = _run_module(
             "harness.commands.symbols",
             ["normalize", target, "--write"],
             "symbols-normalize",
         )
         if stage_rc:
-            print(output.rstrip())
+            emit_text(output.rstrip())
             rc = 1
-    print(f"== symbols check {target} ==")
+    emit_text(f"== symbols check {target} ==")
     stage_rc, output = _run_module(
         "harness.commands.symbols", ["check", target], "symbols"
     )
-    print(output.rstrip())
+    emit_text(output.rstrip())
     if stage_rc:
         rc = 1
-    print(f"== splat {target} ==")
+    emit_text(f"== splat {target} ==")
     stage_rc, output = _run_module("harness.commands.splat", [target], "splat")
-    print(output.rstrip())
+    emit_text(output.rstrip())
     if stage_rc:
         rc = 1
 
@@ -331,14 +332,14 @@ def _run(args: argparse.Namespace) -> int:
     if current != resolved:
         raise ValueError("selector membership changed during target metadata checks")
     for selector, member in zip(selectors, current, strict=True):
-        print(f"== asm-diff {selector} ==")
+        emit_text(f"== asm-diff {selector} ==")
         native_rc, output, byte_status = _measure_native(selector, member)
-        print(output.rstrip())
-        print(f"== byte-match {selector} ==\n{byte_status} (single measurement)")
+        emit_text(output.rstrip())
+        emit_text(f"== byte-match {selector} ==\n{byte_status} (single measurement)")
         if native_rc:
             rc = 1
 
-    print("== git diff --check (informational) ==")
+    emit_text("== git diff --check (informational) ==")
     diff = subprocess.run(
         [
             "git",
@@ -353,11 +354,15 @@ def _run(args: argparse.Namespace) -> int:
         check=False,
     )
     if diff.returncode == 0:
-        print("diff-check: clean")
+        emit_text("diff-check: clean")
     else:
-        print("diff-check: findings (pre-existing unrelated whitespace may be present)")
+        emit_text(
+            "diff-check: findings (pre-existing unrelated whitespace may be present)"
+        )
 
-    print(f"== lift-gate {', '.join(selectors)}: {'PASS' if rc == 0 else 'FAIL'} ==")
+    emit_text(
+        f"== lift-gate {', '.join(selectors)}: {'PASS' if rc == 0 else 'FAIL'} =="
+    )
     return rc
 
 

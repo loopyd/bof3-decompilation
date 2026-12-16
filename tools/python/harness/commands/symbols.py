@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_text
 
 from ..domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP
 from ..domain.manifests import load_target_manifests
@@ -39,14 +40,14 @@ def run_normalize(args: argparse.Namespace) -> int:
         symbols = load_map(path)
         text = format_map(symbols)
         if path.is_file() and path.read_text(encoding="utf-8") == text:
-            print(f"unchanged {path.relative_to(root)}")
+            emit_text(f"unchanged {path.relative_to(root)}")
             continue
         changed = True
         if args.write:
             write_map(path, symbols)
-            print(f"wrote {path.relative_to(root)}")
+            emit_text(f"wrote {path.relative_to(root)}")
         else:
-            print(f"would write {path.relative_to(root)}")
+            emit_text(f"would write {path.relative_to(root)}")
     return 1 if changed and not args.write else 0
 
 
@@ -62,7 +63,7 @@ def run_check(args: argparse.Namespace) -> int:
     )
     if errors:
         raise ValueError("; ".join(errors))
-    print("symbol maps: OK")
+    emit_text("symbol maps: OK")
     return 0
 
 
@@ -74,9 +75,9 @@ def run_bindings(args: argparse.Namespace) -> int:
         if args.write:
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(content, encoding="utf-8")
-            print(output.relative_to(root))
+            emit_text(output.relative_to(root))
         else:
-            print(content, end="")
+            emit_text(content, end="")
     return 0
 
 
@@ -91,18 +92,18 @@ def run_baseline(args: argparse.Namespace) -> int:
     }
     pending = {category: rows for category, rows in pending.items() if rows}
     if not pending:
-        print("naming baseline: up to date")
+        emit_text("naming baseline: up to date")
         return 0
     if not args.write:
         for category, rows in sorted(pending.items()):
             for row in rows:
-                print(f"would record ({category}): {row}")
+                emit_text(f"would record ({category}): {row}")
         return 1
     added = merge_naming_baseline(root, debt)
     for category, rows in sorted(added.items()):
         for row in rows:
-            print(f"recorded ({category}): {row}")
-    print("wrote config/symbol-naming-baseline.json")
+            emit_text(f"recorded ({category}): {row}")
+    emit_text("wrote config/symbol-naming-baseline.json")
     return 0
 
 
