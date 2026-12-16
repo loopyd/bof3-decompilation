@@ -14,7 +14,6 @@ target and the usual gates.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from pathlib import Path
 
@@ -22,6 +21,7 @@ from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
 from harness.domain.symbols import load_target_symbols
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_json, emit_text
 
 #: Kinds that are decisive on their own: every word is an in-image pointer, or the
 #: range is mostly printable text.
@@ -192,16 +192,16 @@ def collect_label_findings(root: Path, target_ids: list[str]) -> dict:
 def run(args: argparse.Namespace) -> int:
     report = collect_label_findings(args.root.resolve(), args.targets)
     if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
+        emit_json(report, indent=2)
     else:
         for row in report["findings"]:
-            print(
+            emit_text(
                 f"{row['target']} {row['virtual_start']} {row['name']} "
                 f"{row['kind']} size={row['size']} "
                 f"pointers={row['pointers']}/{row['words']} "
                 f"sample={' '.join(row['sample'][:3])}"
             )
-        print(
+        emit_text(
             f"data-labelled-asm: {report['count']} data ranges, "
             f"{report['asm_scanned']} asm ranges and "
             f"{report['windows_scanned']} windows scanned"

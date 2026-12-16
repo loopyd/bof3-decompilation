@@ -13,6 +13,7 @@ from harness.common.process import ProcessCleanupError
 from harness.domain.ids import FunctionId
 from harness.domain.manifests import TargetManifest, load_target_manifests
 from harness.io import repo_layout
+from harness.logging import emit_error, emit_text
 
 ParserBuilder = Callable[[], argparse.ArgumentParser]
 
@@ -89,7 +90,7 @@ def resolved_root(args: argparse.Namespace) -> Path:
 
 def render_task(status: str, label: str, detail: str, tasks: Sequence[Any]) -> None:
     """Render one setup/doctor-style task line with aligned labels."""
-    print(f"[{status}] {label:<{max(len(task.label) for task in tasks)}}  {detail}")
+    emit_text(f"[{status}] {label:<{max(len(task.label) for task in tasks)}}  {detail}")
 
 
 def add_example_argument(parser: argparse.ArgumentParser, text: str) -> None:
@@ -124,5 +125,5 @@ def run_main(
     except ProcessCleanupError:
         raise
     except (FileNotFoundError, RuntimeError, ValueError) as exc:
-        print(f"{getattr(args, 'error_prefix', 'error: ')}{exc}", file=sys.stderr)
+        emit_error(f"{getattr(args, 'error_prefix', 'error: ')}{exc}")
         return 2

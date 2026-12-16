@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_json, emit_text
 
 from ..decomp.status import build_report, project_report, render_text, write_report
 from ..output import add_detail_argument, resolve_detail
@@ -20,11 +20,10 @@ def run(args: argparse.Namespace) -> int:
 
         report = build_coverage(args.root, args.targets)
         detail = resolve_detail(requested=args.detail, json_output=args.json)
-        print(
-            json.dumps(report, indent=2, sort_keys=True)
-            if args.json
-            else render_coverage(report, detail)
-        )
+        if args.json:
+            emit_json(report, indent=2)
+        else:
+            emit_text(render_coverage(report, detail))
         return 2
     root = args.root.resolve()
     report = build_report(root, args.targets, use_cache=not args.no_cache)
@@ -33,9 +32,9 @@ def run(args: argparse.Namespace) -> int:
         write_report(output, report)
     detail = resolve_detail(requested=args.detail, json_output=args.json)
     if args.json:
-        print(json.dumps(project_report(report, detail), indent=2, sort_keys=True))
+        emit_json(project_report(report, detail), indent=2)
     else:
-        print(render_text(report, detail))
+        emit_text(render_text(report, detail))
     return 2 if report["lifts"]["invalid"] else 0
 
 

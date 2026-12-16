@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_root_argument, run_main
+from harness.logging import emit_text
 
 from ..domain.manifests import load_target_manifests
 
@@ -24,11 +25,11 @@ def run(args: argparse.Namespace) -> int:
         if manifest.has_explicit_sources:
             # Explicit-claim target: CMake must not ancestry-group unclaimed
             # files under its legacy source_dir into its build target.
-            print(f"migrated|{owner}|")
+            emit_text(f"migrated|{owner}|")
         for claimed in manifest.sources + manifest.support_sources:
-            print(f"source|{owner}|{claimed}")
+            emit_text(f"source|{owner}|{claimed}")
         for claimed in manifest.headers:
-            print(f"header|{owner}|{claimed}")
+            emit_text(f"header|{owner}|{claimed}")
     return 0
 
 

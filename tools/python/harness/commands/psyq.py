@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_text
 
 from ..psyq.signature_calls import write_calls, write_promotion_proposal
 from ..psyq.signatures import write_index
@@ -21,7 +22,7 @@ def run_scan(args: argparse.Namespace) -> int:
     profiled = [row for row in payload["version_evidence"] if row["best_versions"]]
     historical = [row for row in profiled if row["historical_best_versions"]]
     disagreements = sum(row["disagreement_count"] for row in profiled)
-    print(
+    emit_text(
         f"targets={len(payload['targets'])} matches={len(payload['matches'])} "
         f"profiled={len(profiled)} historical={len(historical)} "
         f"disagreements={disagreements}"
@@ -32,14 +33,14 @@ def run_scan(args: argparse.Namespace) -> int:
 def run_calls(args: argparse.Namespace) -> int:
     _require_all(args)
     payload = write_calls(args.root.resolve())
-    print(f"calls={len(payload['calls'])}")
+    emit_text(f"calls={len(payload['calls'])}")
     return 0
 
 
 def run_proposal(args: argparse.Namespace) -> int:
     _require_all(args)
     payload = write_promotion_proposal(args.root.resolve())
-    print(f"candidates={len(payload['matches'])}")
+    emit_text(f"candidates={len(payload['matches'])}")
     return 0
 
 
