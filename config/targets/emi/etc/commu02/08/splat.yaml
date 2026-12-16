@@ -48,11 +48,15 @@ segments:
     - c
     - renderCardStateLabels
   - - 7876
-    - asm
-    - func_801D2AC4
+    - c
+    - drawCardLabelCell
+    - '@source: src/bof3/ui/drawCardLabelCell.c'
+    - '@behavior: paints the 0x2A by 0x14 card cell backing at (x, y) with shade zero, installs the draw mode at g_PrimCursor, blits the label sprite through renderOpaqueSpriteSheet and submits the HIGH LOW or SET label cell of D_801DAC54[label] through func_8014F800 at y plus 3 with glyph-selected colour and mask'
   - - 8440
-    - asm
-    - func_801D2CF8
+    - c
+    - drawCardFaceTile
+    - '@source: src/bof3/ui/drawCardFaceTile.c'
+    - '@behavior: emits the 0x20 by 0x28 card face sprite at (x, y) through SetSprt and appendRenderPrim, using tile 0xFF as the card back with cell zero and CLUT 0x7BC8 and any other tile as cell u from bits 0 through 2 scaled by 32 and cell v from bits 3 through 7 scaled by 40 with CLUT 0x7BC9'
   - - 8720
     - c
     - queueStartLatchFrontend
@@ -69,20 +73,33 @@ segments:
     - '@source: src/bof3/ui/renderOpaqueSpriteSheet.c'
     - '@behavior: draws one sprite of the overlay sheet through SetSprt at the shared primitive cursor and appends it as 0x14 bytes at ordering-table slot 1 through func_8014E5A0, taking the cell u and v, the width and the height from the four-byte entry the sprite index selects in the sheet table at 0x801DAC60, leaving the three colour bytes at the opaque gray 0x80 and the CLUT word at the panel palette 0x7887'
   - - 9124
-    - asm
-    - func_801D2FA4
+    - c
+    - drawCardPanelBackdrop
+    - '@source: src/bof3/ui/drawCardPanelBackdrop.c'
+    - '@behavior: installs the GetGraphType-selected draw mode at g_PrimCursor and blits the decorative card panel sprite pieces through renderOpaqueSpriteSheet: sprite 0 at (x, y), six of sprite 1 from x plus 0x20, sprites 2 and 3 at x plus 0x50 and x plus 0x68, sprites 4 and 5 on two rows y plus 0x18 and 0x1E, sprites 6 through 8 around y plus 0x23 with twelve of sprite 7 from x plus 8'
   - - 9604
-    - asm
-    - func_801D3184
+    - c
+    - renderCardCashRow
+    - '@source: src/bof3/ui/renderCardCashRow.c'
+    - '@behavior: paints the 0x6A by 0x28 backing at (x plus 1, y plus 1) with shade 0x80 and clut 0x80144952, draws the panel backdrop, submits the Cash caption at (x plus 0x24, y plus 7) with mask 4, formats the signed word at 0x80144F50 with rightAlignedDecimalFormat into 0x80145AD4, draws it at (x plus 0x16, y plus 0x18) and submits the one-byte cell at 0x801DACAC at (x plus 0x4E, y plus 0x18) with mask 1'
   - - 9888
+    - c
+    - renderCardPotRow
+    - '@source: src/bof3/ui/renderCardPotRow.c'
+    - '@behavior: paints the 0x6A by 0x28 backing at (x plus 1, y plus 1) with shade 0x80 and clut 0x80144952, draws the panel backdrop, submits the Pot caption at (x plus 0x2C, y plus 7) with mask 3, formats the signed word at 0x801DB07C into 0x80145AD4 with a kind-selected two three or four digit format and x offset 0x3E 0x36 or 0x2E below 10 100 or 1000 and rightAlignedDecimalFormat at x plus 0x16 otherwise, draws it at y plus 0x18 and submits the one-byte cell at 0x801DACB4 at (x plus 0x4E, y plus 0x18) with mask 1'
+  - - 10600
     - asm
-    - func_801D32A0
+    - func_801D3568
   - - 15632
-    - asm
-    - func_801D4910
+    - c
+    - drawCardBoardFrame
+    - '@source: src/bof3/ui/drawCardBoardFrame.c'
+    - '@behavior: installs the GetGraphType-selected draw mode at g_PrimCursor and edges the 0x50 by 0x78 card board at (x, y) through renderOpaqueSpriteSheet using sprite 0xB for the top left corner, sprite 0xD nine times along the top edge from x plus 8 on y minus 1, sprite 0xC top right, sprites 0xE and 0xF on fourteen side rows starting at y plus 8 in steps of 8, sprite 0x10 bottom left, sprite 0xD nine times along the bottom edge on y plus 0x78 and sprite 0x11 bottom right at x plus 0x50'
   - - 16096
-    - asm
-    - func_801D4AE0
+    - c
+    - renderCardHandTable
+    - '@source: src/bof3/ui/renderCardHandTable.c'
+    - '@behavior: paints the 0x52 by 0x7A card hand table at (x, y) with shade zero and clut 0x80144952, draws the card board frame, walks the eight stride-5 rows of 0x801DB080 from offset three writing three card ids and two numbers through sprintf and func_8014FF0C at x plus 6, 0x2F and 0x43 or placeholder runs at the selected row and hidden rows, and draws the dash run 0x801D0C2C through func_80150098 at (x plus 0x39, y plus 9 plus fourteen per row)'
   - - 17060
     - c
     - renderCardRaisedCard
@@ -101,11 +118,18 @@ segments:
     - '@source: src/bof3/ui/stateFrontLocalStep.c'
     - '@behavior: requests frontend-local mode 0 through the main-exe setter func_8014ECAC and advances the byte-1 step index at 0x801F294D by one'
   - - 17636
+    - c
+    - applySelectionLoadStep
+    - '@source: src/bof3/ui/applySelectionLoadStep.c'
+    - '@behavior: returns while the global gate halfword 0x80143C40 is nonzero, otherwise publishes 0x80145029 into 0x801DB0CC, clears 0x8014832E, applies the shared selection effect through func_8015D404 on 0x80181EBA and 0x80181EBB scaled by four, starts slot 0x67 through func_80161BBC, waits for func_80162D00 with func_8014B87C(1), queues cue 0x67 with level 100 and shape 8 through func_80161C20, clears 0x801F294D and advances 0x801F294C'
+  - - 17812
     - asm
-    - func_801D50E4
+    - func_801D5194
   - - 20176
-    - asm
+    - c
     - reduceMaskedSample
+    - '@source: src/bof3/ui/reduceMaskedSample.c'
+    - '@behavior: draws a random seven-bit value through rand() and while its low byte is at least the masked bound subtracts a rand() nibble masked to 0xF from the word, returning the low byte'
   - - 20268
     - c
     - renderComposedLabelRows
@@ -127,8 +151,13 @@ segments:
     - '@source: src/bof3/ui/dispatchActionSubstep.c'
     - '@behavior: reads the unsigned byte at 0x801F294D, scales it by four and calls the handler the run at 0x801DAE00 selects, discarding any result, without bounding the index and without reading or writing any other state'
   - - 21040
+    - c
+    - startCardPhaseStep
+    - '@source: src/bof3/ui/startCardPhaseStep.c'
+    - '@behavior: returns while the frontend mode byte 0x80143BB0 reads 2, otherwise queues cue 0x102 through func_8015DF18, sets the overlay phase byte 0x801DB0C4 to 4, clears 0x801DB0B4, writes 0xF0 into the halfword at 0x801DB0C8 and advances the byte-1 step index at 0x801F294D by one'
+  - - 21140
     - asm
-    - func_801D5E30
+    - func_801D5E94
   - - 29284
     - c
     - countActiveRecords
@@ -154,14 +183,20 @@ segments:
     - c
     - drawSmallWindowFrame
   - - 30476
-    - asm
-    - func_801D830C
+    - c
+    - renderRecordStatPanel
+    - '@source: src/bof3/ui/renderRecordStatPanel.c'
+    - '@behavior: paints the 0x48 by 0x26 record stat panel at (x, y) with shade 0x80 and clut 0x80144952, draws the small window frame, stamps a 0x3C by 0x10 tile from the slot-selected name row 0x801457E8 or the work run 0x801DB080 with zero colour, submits the name text at (x plus 6, y plus 4) with mask 5 and draws four gradient bars at y plus 0x12, 0x16, 0x1A and 0x1E with widths twelve times the slot stride-9 bytes at 0x801F2705 through 0x801F2708'
   - - 31004
-    - asm
-    - func_801D851C
+    - c
+    - drawGradientBar
+    - '@source: src/bof3/ui/drawGradientBar.c'
+    - '@behavior: copies the four-entry palette at 0x801D0C30, selects the channel entry, stamps the shared primitive cursor through SetPolyG4 and emits two 0x24-byte gouraud quads forming a four-pixel gradient bar from (x, y) to (x plus width, y plus 4) whose top and bottom edges are quarter and full colour and whose middle seam is full colour, appending each at slot 1 with fixed brightness 0x80'
   - - 31580
-    - asm
-    - func_801D875C
+    - c
+    - drawWindowTilePiece
+    - '@source: src/bof3/ui/drawWindowTilePiece2.c'
+    - '@behavior: emits one atlas piece of the overlay tile table D_801DAE88 as a free-size sprite at (x, y) through SetSprt and appendRenderPrim, installing the GetGraphType-selected draw mode at g_PrimCursor, taking cell u and v, width and height from the six-byte entry piece and CLUT from the palette row plus 0x1E0 shifted up six ORed with the palette column shifted down four'
   - - 31908
     - c
     - renderMarkerTriangle2
@@ -173,14 +208,20 @@ segments:
     - '@source: src/bof3/ui/setupRandomPartText.c'
     - '@behavior: clears the six-byte work run at 0x801DB080 and refills it with at most six bytes of text taken from the fixed 0x80010000 main-RAM base plus a halfword offset that the pass picks from its own 64-entry table (0x800103E0 first, 0x80010460 second) with one rand() value masked to six bits, each walk stopping on the zero terminator'
   - - 32320
-    - asm
+    - c
     - renderPanelStrip
+    - '@source: src/bof3/ui/renderPanelStrip4.c'
+    - '@behavior: draws the shared translucent panel strip at masked coordinates (arg0, arg1) sized arg2 by arg3 as four FT4 border quads around a texture window with CLUT column arg4 times 32 plus 0x10 and colour 0xAC, then installs the full-page texture window and fills the inner rectangle through func_801AEBA0'
   - - 33676
-    - asm
-    - func_801D8F8C
+    - c
+    - emitRecordIconSprite
+    - '@source: src/bof3/ui/emitRecordIconSprite.c'
+    - '@behavior: emits one 0x28 by 0x30 icon sprite at (x, y) from the four-byte-stride tile table D_801DAEDC through SetSprt and appendRenderPrim, selecting the colour triple from the mode byte, cell u and v from entry bytes 0 and 1 and CLUT from bytes 2 and 3, with the GetGraphType-selected draw mode enabled and dfe 0 and dtd 1'
   - - 34008
-    - asm
-    - func_801D90D8
+    - c
+    - renderFieldRecordRow
+    - '@source: src/bof3/ui/renderFieldRecordRow.c'
+    - '@behavior: paints the 0x7D by 0x2D field record backing at (x plus 3, y plus 3) with shade zero and clut 0x80144952, emits the icon byte at offset five of the record at 0x8014496D through emitRecordIconSprite at (x plus 6, y plus 2), submits the record text run at 0x80144968 when flag is zero or the work run 0x801DB080 otherwise at (x plus 0x3B, y plus 0x19) with mask 5 and draws the sprite stream at 0x801DAF00 at (x, y)'
   - - 34320
     - c
     - renderFlaggedFieldList
@@ -191,31 +232,45 @@ segments:
     - c
     - queryFlaggedFieldSlot
   - - 34632
-    - asm
-    - func_801D9348
+    - c
+    - renderFieldSelectionFrame
+    - '@source: src/bof3/ui/renderFieldSelectionFrame.c'
+    - '@behavior: selects the animated frame colour from 0x80143E6C when toggle is nonzero or 0xFF when zero, assembles three colour bytes from the low bits of mask in reverse order, draws the F3 corner polyline through (x plus 6, y), (x plus 2, y plus 4) and (x plus 2, y plus 0x34) as a 0x18-byte packet and the F4 quadrangle through (x plus 6, y), (x plus 0x80, y), (x plus 0x80, y plus 0x34) and (x plus 2, y plus 0x34) as a 0x1C-byte packet at slot 1'
   - - 35024
-    - asm
-    - func_801D94D0
+    - c
+    - renderCardGridPanel
+    - '@source: src/bof3/ui/renderCardGridPanel.c'
+    - '@behavior: paints the 0x110 by 0x7B card grid panel at (x, y) with shade zero and clut 0x80144952, copies the four five-byte button labels at 0x801D0C3C, walks the eight rows and twelve columns of the record-selected 96-byte table at 0x801DAAAC submitting one-byte cells and the column-ten Next Back Quit End labels through func_8014F800 with cursor advances of 0x14 or 0x1C after columns four and nine, and submits the cursor marker through func_801647C4 at the column and row derived from the last two arguments'
   - - 35784
-    - asm
-    - func_801D97C8
+    - c
+    - renderCommandMenuPanel
+    - '@source: src/bof3/ui/renderCommandMenuPanel.c'
+    - '@behavior: paints the 0x4D by 0x2F command menu panel at (x, y) with shade zero and clut 0x80144952, submits the five label cells of D_801DB038 at (x plus 0x2A, y plus 6 plus eight per row) and the three-column D_801DB054 marker cell at x plus 0x1A with mask 1, installs the GetGraphType-selected page 0x8F or 0x2F draw mode, emits six panel icons through emitPanelIconPrim at x plus 0xE and x plus 0xA and x plus 0x12 on y plus 6 through 0x26 and draws the sprite stream D_801DAFA4 at (x, y)'
   - - 36552
-    - asm
+    - c
     - emitPanelIconPrim
+    - '@source: src/bof3/ui/emitPanelIconPrim5.c'
+    - '@behavior: emits one 8-byte panel icon sprite packet at g_PrimCursor through SetSprt8 and SetSemiTrans and appends it at ordering-table slot 1 as 0x10 bytes after filling the coordinates, the two shifted middle arguments, the unsigned halfword 0xE and the three colour bytes from the sixth argument'
   - - 36736
-    - asm
-    - func_801D9B80
+    - c
+    - renderTiledPanelFrame
+    - '@source: src/bof3/ui/renderTiledPanelFrame.c'
+    - '@behavior: draws a textured window frame at (x, y) sized by cellW and cellH as five stretched SetSprt primitives each preceded by a GetGraphType-selected page 0x2D or 0x1D draw mode and an 8-by-8 texture window RECT with CLUT GetClut(0xB0, 0x1E1) and gray 0x80 colour, restores the full-page window, and emits the four corners 0x23, 0x26, 0x27 and 0x29 through func_801AF2A0 at x and y plus the inner widths'
   - - 38164
-    - asm
-    - func_801DA114
+    - c
+    - handleCardGridInput
+    - '@source: src/bof3/ui/handleCardGridInput.c'
+    - '@behavior: reads the pad through func_8014E640 on the masked halfword 0x80145AA8, moves the 12 by 8 grid cursor at 0x801DB0D4 and 0x801DB0D8 over nonzero cells of the 96-byte block of 0x801DAAAC selected by byte 0 of 0x801DAAA8 on direction bits 0x1000 0x4000 0x8000 and 0x2000 with cue 0x100, handles pad bit 0x40 cell actions on values one through four with cues 0x103 0x107 and 0x801F294E, and handles pad bits 0x20 0x80 0x10 and 0x800 as chosen-card count changes and sentinel clearing in 0x801DB080'
   - - 39844
     - c
     - commitCardFlaggedAction
     - '@source: src/bof3/ui/commitCardFlaggedAction.c'
     - '@behavior: snapshots the five card bytes of the flagged field record that queryFlaggedFieldSlot answers for the ordinal at 0x801DB0B4 into the shared buffer at 0x801490D8 and clears its terminator, copies the six-byte card run at 0x801DB080 into the shared buffer at 0x801490F8, writes that five-byte run back into the record prefix, starts action 0xF5 through func_80150224, latches the frontend mode byte at 0x80143BB0 to 2 and sets the step group at 0x801F294C to 3 with bytes 1 and 2 cleared'
   - - 40168
-    - asm
-    - func_801DA8E8
+    - c
+    - commitActiveCardAction
+    - '@source: src/bof3/ui/commitActiveCardAction.c'
+    - '@behavior: snapshots the selected active record card run from 0x801457E8 into 0x801490D8 trim-trailing sentinel bytes to zero, clears the terminator at 0x801490DD, copies the six-byte work run 0x801DB080 into 0x801490F8, writes the first five bytes back over the record row replacing zero with 0xFF, starts action 0xF5 through func_80150224, latches 0x80143BB0 to 2 and sets the step group at 0x801F294C to 3 with bytes 1 and 2 cleared'
   - - 40616
     - textbin
     - T_801DAAA8

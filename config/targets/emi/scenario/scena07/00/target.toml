@@ -31,6 +31,54 @@ sources = [
     "src/bof3/scenario/renderSemiTransparentQuads.c",
     "src/bof3/scenario/expandObjectPastMax.c",
     "src/bof3/scenario/claimEntryReturnRow.c",
+    "src/bof3/scenario/advancePeriodicCounter.c",
+    "src/bof3/scenario/stepPositionLoopCue.c",
+    "src/bof3/scenario/advanceTimedPairCue.c",
+    "src/bof3/scenario/seedDistanceCountdownCue.c",
+    "src/bof3/scenario/publishPositionCountdownCue.c",
+    "src/bof3/scenario/raiseCountdownField.c",
+    "src/bof3/scenario/lowerCountdownField.c",
+    "src/bof3/scenario/repeatBatchCue.c",
+    "src/bof3/scenario/advanceGatedCountdownCue.c",
+    "src/bof3/scenario/renderDiscAroundPoint2.c",
+    "src/bof3/scenario/stateClaimedRecordObject2.c",
+    "src/bof3/scenario/seedClaimedRecord.c",
+    "src/bof3/scenario/runWorkTableCallbacks.c",
+    "src/bof3/scenario/latchStepCountdownCue.c",
+    "src/bof3/scenario/latchMotionCountdownCue.c",
+    "src/bof3/scenario/renderFullscreenColorTile.c",
+    "src/bof3/scenario/rebuildTrailHeadings.c",
+    "src/bof3/scenario/renderTrailFan.c",
+    "src/bof3/scenario/renderGivenFadingBlack2.c",
+    "src/bof3/scenario/setupBlockSlotBounds.c",
+    "src/bof3/scenario/renderEffectLayerGradient.c",
+    "src/bof3/scenario/renderEffectRampQuad.c",
+    "src/bof3/scenario/renderEffectEntryQuad.c",
+    "src/bof3/scenario/renderEffectEntryFan.c",
+    "src/bof3/scenario/seedEffectEntry.c",
+    "src/bof3/scenario/updateEffectEntries.c",
+    "src/bof3/scenario/resetSlotAngleState.c",
+    "src/bof3/scenario/renderEffectSlotQuads.c",
+    "src/bof3/scenario/advanceScenarioEvents.c",
+    "src/bof3/scenario/advanceSceneTransition.c",
+    "src/bof3/scenario/runSceneStageSequence.c",
+    "src/bof3/scenario/runSceneStageEvents.c",
+    "src/bof3/scenario/runSceneEventSwitch.c",
+    "src/bof3/scenario/seedMatchedCueRecords.c",
+    "src/bof3/scenario/queueScenePlaybackCues.c",
+    "src/bof3/scenario/runPrimaryStatePhaseSwitch.c",
+    "src/bof3/scenario/seedActiveTableRecords.c",
+    "src/bof3/scenario/runSecondaryStateSequence.c",
+    "src/bof3/scenario/resetFrontendStates.c",
+    "src/bof3/scenario/setFlag10Step.c",
+    "src/bof3/scenario/setFlag11Step.c",
+    "src/bof3/scenario/setFlag12Step.c",
+    "src/bof3/scenario/selectFlag34Mode.c",
+    "src/bof3/scenario/selectFlag35Mode.c",
+    "src/bof3/scenario/dispatchProgressTransition.c",
+    "src/bof3/scenario/requestFlag3Transition.c",
+    "src/bof3/scenario/armEffectGroupCount2.c",
+    "src/bof3/scenario/initializeConsecutiveTrio.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena07_00_symbols.c",
@@ -170,3 +218,33 @@ supplier_address = 0x80196070
 context = "all-loads"
 evidence = "config/targets/emi/scenario/scena07/00/residency/map-probe-801f81bc.json"
 evidence_sha256 = "8e213f87a4c7a5a1054bf62bc5be5bbfa92bf6947026cc0cdffdced672e794b8"
+
+[[matching.section_placements]]
+function = 0x801FABD8
+section = ".rodata"
+address = 0x801F6C04
+size = 0x74
+
+[[matching.section_placements]]
+function = 0x801FB6DC
+section = ".rodata"
+address = 0x801F6C7C
+size = 0x1C
+
+[[matching.section_placements]]
+function = 0x801FB914
+section = ".rodata"
+address = 0x801F6C9C
+size = 0x34
+
+[[matching.section_placements]]
+function = 0x801FC2D0
+section = ".rodata"
+address = 0x801F6CD4
+size = 0xA0
+
+[[matching.section_placements]]
+function = 0x801FD0DC
+section = ".rodata"
+address = 0x801F6D74
+size = 0x58

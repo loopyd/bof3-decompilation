@@ -1,0 +1,29 @@
+#include "bof3/bof3.h"
+
+void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_801C1400(u32 arg0);
+void func_801C187C(s32 arg0);
+
+/* @source 0x801FD49C
+ * @behavior Overlay handler reached only indirectly (no in-image `jal` targets
+ * it): it first re-arms the overlay effect group for the ids 0, 1 and 2 through
+ * func_80166E88(0, 1, 2, 0), then calls the helper at 0x801C1400 with the
+ * constant argument 0, and finally the per-id helper func_801C187C with the
+ * constant argument 1. It takes no arguments, returns nothing and reads no
+ * memory of its own; the 0x18-byte frame only keeps $ra across the three
+ * calls. The 60 bytes are byte-identical to the exact sibling scena06
+ * armEffectGroup12 (0x801FE1D4), to scena06 armEffectGroup1 (0x801FE15C) and to
+ * this target's armEffectGroup1 (0x801FD460); a `cmp` of the payload spans
+ * proved the whole 60-byte equality, and `bin/harness lift clone` reported the
+ * same byte-identity against armEffectGroup12.c. The name is this target's
+ * existing map row for the address; the filename carries the Copy suffix
+ * because armEffectGroup12.c belongs to the scena06 lift.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void armEffectGroup12(void) {
+  func_80166E88(0, 1, 2, 0);
+  func_801C1400(0);
+  func_801C187C(1);
+}

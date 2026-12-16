@@ -1,0 +1,113 @@
+#include "bof3/bof3.h"
+
+extern u16 D_80143C40;
+extern u8 D_80143F1D;
+extern u8 D_80143F1E;
+extern u8 D_80145029;
+extern u16 D_80146258;
+extern u32 D_8014686C;
+extern u8 D_80146871;
+extern u8 D_80146874;
+extern u8 D_80146875;
+extern u8 D_8014832E;
+extern u8 g_ScenarioProgress;
+
+void func_801C16B8(void);
+void func_80161D20(u8 arg0);
+void func_801636A0(s32 arg0, s32 arg1);
+s32 func_80163EA0(void);
+void func_80161D74(u8 arg0);
+void func_8015B580(u32 arg0, s32 arg1);
+void func_8019FA28(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_8015C058(void);
+
+/* @source 0x801FB6DC
+ * @behavior Overlay primary-state handler: it switches the shared sub-state
+ * byte D_80146875 over seven cases. State 0 advances to 1 when
+ * g_ScenarioProgress reads 3; state 1 advances to 2 at progress 0x0D; state 2 at
+ * progress 0x10 calls func_8014ECAC(0) and advances to 3; state 3, while the
+ * shared halfword D_80143C40 reads zero, increments g_ScenarioProgress, calls
+ * func_801C16B8, queues func_80161D20(D_80145029), calls func_801636A0(0, 1),
+ * clears D_8014832E and advances to 4; state 4, when func_80163EA0 returns a
+ * non-zero low byte, calls func_80161D74(D_80145029), clears bit 0 of
+ * D_80146871, clears scenario flag mode 2 through func_8015B580(D_8014686C, 2),
+ * queues func_8019FA28(0xAF, 0x2D8000, 0x5E0000, 0x83), sets D_80143F1D and
+ * D_80143F1E to 0xFF and advances to 5; state 5, while D_80143C40 reads zero,
+ * sets D_8014832E to 0x1F, calls func_8014ECAC(1) and advances to 6; and state
+ * 6, while D_80143C40 reads zero, increments g_ScenarioProgress, calls
+ * func_8015C058, clears bit 0x08 of D_80146258 and clears D_80146874 and
+ * D_80146875. Every other value returns untouched; its 0x18-byte frame keeps
+ * only $ra.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void func_801FB6DC(void) {
+  u8* progress;
+  u8* flags;
+
+  switch (D_80146875) {
+    case 0:
+      if (g_ScenarioProgress == 3) {
+        D_80146875 = 1;
+      }
+      break;
+
+    case 1:
+      if (g_ScenarioProgress == 0xD) {
+        D_80146875 = 2;
+      }
+      break;
+
+    case 2:
+      if (g_ScenarioProgress == 0x10) {
+        func_8014ECAC(0);
+        D_80146875 = 3;
+      }
+      break;
+
+    case 3:
+      if (D_80143C40 == 0) {
+        u8* value = &g_ScenarioProgress;
+        (*value)++;
+        func_801C16B8();
+        func_80161D20(D_80145029);
+        func_801636A0(0, 1);
+        D_8014832E = 0;
+        D_80146875 = 4;
+      }
+      break;
+
+    case 4:
+      if ((func_80163EA0() & 0xFF) != 0) {
+        func_80161D74(D_80145029);
+        flags = &D_80146871;
+        *flags &= 0xFE;
+        func_8015B580(D_8014686C, 2);
+        func_8019FA28(0xAF, 0x2D8000, 0x5E0000, 0x83);
+        D_80143F1D = 0xFF;
+        D_80143F1E = 0xFF;
+        D_80146875 = 5;
+      }
+      break;
+
+    case 5:
+      if (D_80143C40 == 0) {
+        D_8014832E = 0x1F;
+        func_8014ECAC(1);
+        D_80146875 = 6;
+      }
+      break;
+
+    case 6:
+      if (D_80143C40 == 0) {
+        u8* value = &g_ScenarioProgress;
+        (*value)++;
+        func_8015C058();
+        D_80146258 &= 0xFFF7;
+        D_80146874 = 0;
+        D_80146875 = 0;
+      }
+      break;
+  }
+}

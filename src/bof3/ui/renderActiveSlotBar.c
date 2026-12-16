@@ -7,7 +7,7 @@ extern void func_801AE3F0(u16 x, u16 y, u32 width, u32 height, u32 shade,
 
 /* Window-tile emitter of this overlay: draws piece of the six-byte sprite rect
  * table at 0x801DAE88 at (x, y). */
-extern void func_801D875C(s16 x, s16 y, u8 piece);
+extern void drawWindowTilePiece(s16 x, s16 y, u8 piece);
 
 extern void drawWindowFrame(s16 x, s16 y);
 extern u8 countActiveRecords(void);
@@ -39,6 +39,6 @@ void renderActiveSlotBar(s16 x, s16 y) {
   count = countActiveRecords();
   for (i = 0; i < count; i++) {
     offset = i * 8 + 7;
-    func_801D875C((s16)(x + offset), (s16)(y + 9), 1);
+    drawWindowTilePiece((s16)(x + offset), (s16)(y + 9), 1);
   }
 }

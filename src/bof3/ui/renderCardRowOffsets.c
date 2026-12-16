@@ -3,10 +3,10 @@
 extern u8 D_801DB080[]; /* @source 0x801DB080 @kind data */
 extern u8 D_801DB089[]; /* @source 0x801DB089 @kind data */
 
-extern void func_801D2CF8(s16 x, s16 y, u8 tile);
+extern void drawCardFaceTile(s16 x, s16 y, u8 tile);
 
 /* @source 0x801D2794
- * @behavior Draws cardRow slots through func_801D2CF8, the card-tile blitter
+ * @behavior Draws cardRow slots through drawCardFaceTile, the card-tile blitter
  *           the sibling drawCardSlotRow uses, at the left edges 0x10, 0x30,
  *           0x50 and so on, each tile 0x20 by 0x28. Slot i carries byte i of
  *           the card-id run at 0x801DB080 while i is below faceUpCount and the
@@ -34,9 +34,9 @@ void renderCardRowOffsets(s32 slotCount, s32 faceUpCount, s32 offsetCount) {
     }
 
     if (i < (u8)faceUpCount) {
-      func_801D2CF8((s16)(0x10 + i * 0x20), (s16)y, D_801DB080[i]);
+      drawCardFaceTile((s16)(0x10 + i * 0x20), (s16)y, D_801DB080[i]);
     } else {
-      func_801D2CF8((s16)(0x10 + i * 0x20), (s16)y, 0xFF);
+      drawCardFaceTile((s16)(0x10 + i * 0x20), (s16)y, 0xFF);
     }
   }
 }

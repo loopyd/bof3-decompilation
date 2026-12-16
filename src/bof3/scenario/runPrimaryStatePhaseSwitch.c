@@ -1,0 +1,469 @@
+#include "bof3/bof3.h"
+
+extern u8 D_1F800000;
+extern u8 D_80143BB0;
+extern u8 D_80143F1D;
+extern u8 D_80143F1E;
+extern u8 D_80143FC8[];
+extern u8 D_80143FCD[];
+extern u8 D_80143FD1[];
+extern u8 D_8014402C[];
+extern u8 D_80144030[];
+extern u8 D_80144034[];
+extern u8 D_80145029;
+extern s32 D_80145EC4;
+extern s32 D_80145EC8;
+extern u16 D_80146258;
+extern u32 D_8014686C;
+extern u8 D_80146874;
+extern u8 D_80146875;
+extern u16 D_80146876;
+extern u8 D_8014832E;
+extern u16 D_801490A8;
+extern s16 D_801492DA;
+extern s32 D_80149308;
+extern s32 D_8014930C;
+extern u8 g_ScenarioProgress;
+
+u8* claimEntryReturnRow(u8 state);
+void func_8015B580(u32 arg0, s32 arg1);
+void func_8015C058(void);
+void func_80150224(s32 action_id);
+void func_801C1E3C(s32 arg0);
+void func_801BE1B0(s32 arg0);
+extern s32 func_8015477C(s32 x, s32 y);
+void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
+void func_801C7A54(s32 arg0);
+void func_8019FA28(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80161CD0(u8 arg0, s32 arg1, s32 arg2);
+void func_80161D20(u8 arg0);
+void func_80153DE8(void);
+void func_801A78F8(void);
+void func_8015DF18(u32 cue);
+void func_801FD000(void);
+void stateSignedStepAdvance(void);
+
+/* @source 0x801FC2D0
+ * @behavior Overlay primary-state handler switching the shared sub-state byte
+ * D_80146875 over forty cases. State 0 advances to 1 at progress 5 through
+ * func_801C1E3C(0); state 1 clears flag mode 8, releases the overlay and clears
+ * the progress and state bytes at progress 7; state 5 advances to 6 when
+ * D_80143BB0 equals 2 and D_801490A8 equals that byte; state 6 clears bit 0x100
+ * of D_80146258 and the state bytes when D_80143BB0 is not 2; state 10 queues
+ * func_80150224(6), latches D_80143BB0 to 2 and advances to 0x0B; state 11 sets
+ * func_801C1E3C(1) and func_801BE1B0(1) and advances to 0x0C when D_80143BB0
+ * is not 2; state 12 at progress 3 claims row state 0, stores 0x160000 and
+ * 0x3E0000 in its words 0x34 and 0x38, arms D_80146876 with 0xC8 and advances
+ * to 0x0D; state 13 claims row state 1 when D_80146876 reads 0x88, decrements
+ * that countdown while non-zero and otherwise advances g_ScenarioProgress and
+ * sets state 0x0E; state 14 at progress 7 claims row 0 with words 0x34 =
+ * 0x360000 and 0x38 = 0x410000, arms D_80146876 with 0xA8 and advances to
+ * 0x0F; state 15 decrements D_80146876, and on zero claims row state 2, seeds
+ * words 0x0C = 0x270000, 0x10 = 0x410000, 0x34 = 0x390000, 0x38 = 0x410000 and
+ * 0x3C = distance(0x270000, 0x410000) << 16, then arms countdown 8 and state
+ * 0x10; states 16, 17, 24, 25 and 26 decrement D_80146876 and on zero arm the
+ * next state byte (17 also raises progress); state 18 at progress 0x13 raises
+ * bit 0x80 of D_80146258, calls func_801BFE34 with the shared coordinate pair
+ * and 0x1F, and func_801C7A54(0x1F); state 20 clears flag mode 9, plays
+ * func_8019FA28(0x55, 0x258000, 0x410000, 0x82), sets D_80143F1D to 5 and
+ * D_80143F1E to 4 and advances to 0x15; state 21 at progress 0x14 claims a row
+ * at D_1F800000 with occupancy 1 and selector 0x46 and advances to 0x16; state
+ * 22 at progress 0x15 claims row state 9 and seeds its words, clears byte 6
+ * and queues func_8015DF18(0x203) then func_8015DF18(0x206), arming countdown
+ * 0x78 and state 0x17; state 23 claims row 9 with byte 6 = 1 and its word
+ * block, arms countdown 0x0A and state 0x18; states 27 and 29 clear
+ * D_8014832E and advance through func_80150224 and D_80143BB0 = 2; states 28
+ * and 30 check D_80143BB0 and raise progress at 0x1D and 0x1F; state 31 queues
+ * func_8015DF18(0x202) and advances to 0x20; state 32 claims rows 3 and 4 with
+ * words 0x34 = 0x258000 and 0x38 = 0x410000, arms countdown 0x70 and state
+ * 0x21; state 33 claims rows 5 and 8 with those words, arms countdown 0x3C,
+ * raises progress, sets state 0x22 and queues func_80161CD0; state 34 arms
+ * countdown 0x96 and raises progress for state 0x23; state 35 claims rows 6 and
+ * 7 with those words, arms countdown 0x3C and state 0x24; state 36 at progress
+ * 0x25 claims a row at D_1F800000 with selector 0x13, words 0x64 = -0x370,
+ * 0x68 = D_801492DA, 0x6C = 0xB6 and byte 9 = 0xA8; state 37 at progress 0x26
+ * claims a row with words 0x64 = -0x2AA, 0x68 = D_801492DA, 0x6C = 0x200 and
+ * byte 9 = 0x1E; state 38 at progress 0x27 calls func_801FD000 and re-arms
+ * state 0x27; state 39 at progress 0x29 releases the overlay, clears progress
+ * and both state bytes, calls func_801A78F8, plays func_8019FA28(0x20,
+ * 0x900000, 0x550000, 3), sets D_80143F1E to 4, queues func_8015DF18(0x20A)
+ * and clears bit 0x80 of D_80146258. After the switch it calls
+ * stateSignedStepAdvance once when D_80146875 is at least 0x20 and once more
+ * when it is at least 0x27. It takes no arguments, returns nothing, and its
+ * 0x30-byte frame keeps $ra and $s0-$s2.
+ * @status partial
+ * @match 66.63
+ * @residual Reviewed jump-table .rodata placement still mismatches because state-arm code layout changes the table entry addresses; stack frame and many state-arm instruction shapes also differ. Moving the placement cannot fix the table words without disturbing the adjacent 0x801FD0DC table.
+ */
+void func_801FC2D0(void) {
+  u8 index;
+  u8* row;
+
+  switch (D_80146875) {
+    case 0:
+      if (g_ScenarioProgress == 5) {
+        func_801C1E3C(0);
+        D_80146875 = 1;
+      }
+      break;
+
+    case 1:
+      if (g_ScenarioProgress == 7) {
+        func_8015B580(D_8014686C, 8);
+        func_8015C058();
+        g_ScenarioProgress = 0;
+        D_80146874 = 0;
+        D_80146875 = 0;
+      }
+      break;
+
+    case 5:
+      if (D_80143BB0 == 2 && D_801490A8 == D_80143BB0) {
+        D_80146875 = 6;
+      }
+      break;
+
+    case 6:
+      if (D_80143BB0 != 2) {
+        D_80146874 = 0;
+        D_80146875 = 0;
+        D_80146258 &= 0xFEFF;
+      }
+      break;
+
+    case 10:
+      func_80150224(6);
+      D_80143BB0 = 2;
+      D_80146875 = 0xB;
+      break;
+
+    case 11:
+      if (D_80143BB0 != 2) {
+        func_801C1E3C(1);
+        func_801BE1B0(1);
+        D_80146875 = 0xC;
+      }
+      break;
+
+    case 12:
+      if (g_ScenarioProgress == 3) {
+        row = claimEntryReturnRow(0);
+        *(s32*)(row + 0x34) = 0x160000;
+        *(s32*)(row + 0x38) = 0x3E0000;
+        D_80146876 = 0xC8;
+        D_80146875 = 0xD;
+      }
+      break;
+
+    case 13:
+      if (D_80146876 == 0x88) {
+        claimEntryReturnRow(1);
+      }
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      g_ScenarioProgress++;
+      D_80146875 = 0xE;
+      break;
+
+    case 14:
+      if (g_ScenarioProgress == 7) {
+        row = claimEntryReturnRow(0);
+        *(s32*)(row + 0x34) = 0x360000;
+        *(s32*)(row + 0x38) = 0x410000;
+        D_80146876 = 0xA8;
+        D_80146875 = 0xF;
+      }
+      break;
+
+    case 15:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      row = claimEntryReturnRow(2);
+      *(s32*)(row + 0x0C) = 0x270000;
+      *(s32*)(row + 0x34) = 0x390000;
+      *(s32*)(row + 0x38) = 0x410000;
+      *(s32*)(row + 0x10) = 0x410000;
+      *(s32*)(row + 0x3C) = func_8015477C(*(s32*)(row + 0x0C), 0x410000) << 16;
+      D_80146876 = 8;
+      D_80146875 = 0x10;
+      break;
+
+    case 16:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      D_80146876 = 1;
+      D_80146875 = 0x11;
+      break;
+
+    case 17:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      g_ScenarioProgress++;
+      D_80146875 = 0x12;
+      break;
+
+    case 18:
+      if (g_ScenarioProgress == 0x13) {
+        D_80146258 |= 0x80;
+        func_801BFE34(D_80145EC4, D_80145EC8, 0x1F);
+        func_801C7A54(0x1F);
+        D_80146875 = 0x13;
+      }
+      break;
+
+    case 20:
+      func_8015B580(D_8014686C, 9);
+      func_8019FA28(0x55, 0x258000, 0x410000, 0x82);
+      D_80143F1D = 5;
+      D_80143F1E = 4;
+      D_80146875 = 0x15;
+      break;
+
+    case 21:
+      if (g_ScenarioProgress == 0x14) {
+        index = func_8019601C();
+        D_1F800000 = index;
+        if (index != 0xFF) {
+          D_80143FC8[(u32)index * 0x74u] = 1;
+          D_80143FCD[(u32)D_1F800000 * 0x74u] = 0x46;
+          D_80146875 = 0x16;
+        }
+      }
+      break;
+
+    case 22:
+      if (g_ScenarioProgress == 0x15) {
+        row = claimEntryReturnRow(9);
+        *(s32*)(row + 0x34) = 0x170000;
+        *(s32*)(row + 0x38) = 0x3F0000;
+        *(s32*)(row + 0x3C) = 0x5C00000;
+        *(s32*)(row + 0x0C) = 0x10000;
+        *(s32*)(row + 0x14) = 0xFFE00000;
+        *(s32*)(row + 0x18) = 0x2D0000;
+        row[6] = 0;
+        *(s32*)(row + 0x10) = 0;
+        *(s32*)(row + 0x1C) = 0x3F0000;
+        *(s32*)(row + 0x20) = 0x3000000;
+        func_8015DF18(0x203);
+        func_8015DF18(0x206);
+        D_80146876 = 0x78;
+        D_80146875 = 0x17;
+      }
+      break;
+
+    case 23:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      row = claimEntryReturnRow(9);
+      row[6] = 1;
+      *(s32*)(row + 0x34) = 0x2D0000;
+      *(s32*)(row + 0x38) = 0x410000;
+      *(s32*)(row + 0x3C) = 0x3000000;
+      *(s32*)(row + 0x0C) = 0xFFFF0000;
+      *(s32*)(row + 0x10) = 0;
+      *(s32*)(row + 0x14) = 0;
+      *(s32*)(row + 0x18) = 0x270000;
+      *(s32*)(row + 0x1C) = 0x410000;
+      *(s32*)(row + 0x20) = 0x3000000;
+      D_80146876 = 0x0A;
+      D_80146875 = 0x18;
+      break;
+
+    case 24:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      D_80146876 = 0x5A;
+      g_ScenarioProgress++;
+      D_80146875 = 0x19;
+      break;
+
+    case 25:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      D_80146876 = 0x10;
+      D_80146875 = 0x1A;
+      break;
+
+    case 26:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      D_80146875 = 0x1B;
+      break;
+
+    case 27:
+      if (g_ScenarioProgress == 0x1A) {
+        D_8014832E = 0;
+        func_80161D20(D_80145029);
+        func_80150224(0x11);
+        D_80143BB0 = 2;
+        D_80146875 = 0x1C;
+      }
+      break;
+
+    case 28:
+      if (D_80143BB0 != 2) {
+        D_80149308 = 0x258000;
+        D_8014930C = 0x410000;
+        func_80153DE8();
+        D_8014832E = 0x1F;
+        g_ScenarioProgress++;
+        D_80146875 = 0x1D;
+      }
+      break;
+
+    case 29:
+      if (g_ScenarioProgress == 0x1C) {
+        D_8014832E = 0;
+        func_80150224(0x12);
+        D_80143BB0 = 2;
+        D_80146875 = 0x1E;
+      }
+      break;
+
+    case 30:
+      if (D_80143BB0 != 2) {
+        D_8014832E = 0x1F;
+        g_ScenarioProgress++;
+        D_80146875 = 0x1F;
+      }
+      break;
+
+    case 31:
+      if (g_ScenarioProgress == 0x1E) {
+        func_8015DF18(0x202);
+        D_80146875 = 0x20;
+      }
+      break;
+
+    case 32:
+      if (g_ScenarioProgress == 0x1F) {
+        row = claimEntryReturnRow(3);
+        *(s32*)(row + 0x34) = 0x258000;
+        *(s32*)(row + 0x38) = 0x410000;
+        row = claimEntryReturnRow(4);
+        *(s32*)(row + 0x34) = 0x258000;
+        *(s32*)(row + 0x38) = 0x410000;
+        D_80146876 = 0x70;
+        D_80146875 = 0x21;
+      }
+      break;
+
+    case 33:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      row = claimEntryReturnRow(5);
+      *(s32*)(row + 0x34) = 0x258000;
+      *(s32*)(row + 0x38) = 0x410000;
+      row = claimEntryReturnRow(8);
+      *(s32*)(row + 0x34) = 0x258000;
+      *(s32*)(row + 0x38) = 0x410000;
+      D_80146876 = 0x3C;
+      g_ScenarioProgress++;
+      D_80146875 = 0x22;
+      func_80161CD0(D_80145029, 0x64, 8);
+      break;
+
+    case 34:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      D_80146875 = 0x23;
+      D_80146876 = 0x96;
+      g_ScenarioProgress++;
+      break;
+
+    case 35:
+      if (D_80146876 != 0) {
+        D_80146876 = D_80146876 - 1;
+        break;
+      }
+      row = claimEntryReturnRow(6);
+      *(s32*)(row + 0x34) = 0x258000;
+      *(s32*)(row + 0x38) = 0x410000;
+      row = claimEntryReturnRow(7);
+      *(s32*)(row + 0x34) = 0x258000;
+      *(s32*)(row + 0x38) = 0x410000;
+      D_80146876 = 0x3C;
+      D_80146875 = 0x24;
+      break;
+
+    case 36:
+      if (g_ScenarioProgress == 0x25) {
+        index = func_8019601C();
+        D_1F800000 = index;
+        if (index != 0xFF) {
+          D_80143FC8[(u32)index * 0x74u] = 1;
+          D_80143FCD[(u32)D_1F800000 * 0x74u] = 0x13;
+          *(s32*)(D_8014402C + (u32)D_1F800000 * 0x74u) = -0x370;
+          *(s32*)(D_80144030 + (u32)D_1F800000 * 0x74u) = D_801492DA;
+          *(s32*)(D_80144034 + (u32)D_1F800000 * 0x74u) = 0xB6;
+          D_80143FD1[(u32)D_1F800000 * 0x74u] = 0xA8;
+          D_80146875 = 0x25;
+        }
+      }
+      break;
+
+    case 37:
+      if (g_ScenarioProgress == 0x26) {
+        index = func_8019601C();
+        D_1F800000 = index;
+        if (index != 0xFF) {
+          D_80143FC8[(u32)index * 0x74u] = 1;
+          D_80143FCD[(u32)D_1F800000 * 0x74u] = 0x13;
+          *(s32*)(D_8014402C + (u32)D_1F800000 * 0x74u) = -0x2AA;
+          *(s32*)(D_80144030 + (u32)D_1F800000 * 0x74u) = D_801492DA;
+          *(s32*)(D_80144034 + (u32)D_1F800000 * 0x74u) = 0x200;
+          D_80143FD1[(u32)D_1F800000 * 0x74u] = 0x1E;
+          D_80146875 = 0x26;
+        }
+      }
+      break;
+
+    case 38:
+      if (g_ScenarioProgress == 0x27) {
+        func_801FD000();
+        D_80146875 = 0x27;
+      }
+      break;
+
+    case 39:
+      if (g_ScenarioProgress == 0x29) {
+        func_8015C058();
+        g_ScenarioProgress = 0;
+        D_80146874 = 0;
+        D_80146875 = 0;
+        func_801A78F8();
+        func_8019FA28(0x20, 0x900000, 0x550000, 3);
+        D_80143F1E = 4;
+        func_8015DF18(0x20A);
+        D_80146258 &= 0xFF7F;
+      }
+      break;
+  }
+
+  if (D_80146875 >= 0x20) {
+    stateSignedStepAdvance();
+  }
+  if (D_80146875 >= 0x27) {
+    stateSignedStepAdvance();
+  }
+}

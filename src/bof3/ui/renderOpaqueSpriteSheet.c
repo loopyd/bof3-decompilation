@@ -33,8 +33,8 @@ extern u8 spriteSheetEntryTable[]; /* @source 0x801DAC60 @kind table */
  *           sprite is appended at ordering-table slot 1 as 0x14 bytes. Its
  *           0x28-byte frame keeps $s0 through $s3 and $ra across the two calls.
  *           Three callers inside this payload reach the span by jal and fix
- *           all three roles: func_801D2AC4 passes the card-panel cells 9 and
- *           0xA, func_801D2FA4 passes 0 through 8 and func_801D4910 passes the
+ *           all three roles: drawCardLabelCell passes the card-panel cells 9 and
+ *           0xA, drawCardPanelBackdrop passes 0 through 8 and func_801D4910 passes the
  *           8-by-8 pieces 0xB through 0x11, each narrowing the two coordinates
  *           to s16. No caller reads a return value, so the span answers none.
  * @status exact

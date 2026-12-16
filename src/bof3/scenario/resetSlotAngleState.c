@@ -1,0 +1,160 @@
+#include "bof3/bof3.h"
+
+typedef struct ScenarioScena0700AngleSlot {
+  s16 f0;
+  s16 f1;
+  s16 f2;
+  s16 pad;
+} ScenarioScena0700AngleSlot;
+
+typedef struct ScenarioScena0700IndexEntry {
+  u16 w0;
+  u16 w1;
+  u16 w2;
+  u16 w3;
+} ScenarioScena0700IndexEntry;
+
+extern ScenarioScena0700AngleSlot D_800E595C[];
+extern ScenarioScena0700IndexEntry D_800E6FF4[];
+extern u8 D_800E7FF4[];
+extern s32 D_800E81D8;
+extern s32 D_800E81DC;
+extern s32 D_800E81E0;
+
+s32 func_801782FC(s32 arg0);
+s32 func_801783C8(s32 arg0);
+s32 func_801786E8(void);
+void func_80178818(void* arg0, void* arg1);
+
+/* @source 0x801FA01C
+ * @behavior Rebuilds the overlay's slot-angle state. It seeds record 0 of the
+ * 0x800E595C 8-byte-stride table with 0, 0 and 0x1000, then fills 15 rows of 32
+ * entries with (sin(row) * cos(col)) >> 12, (sin(row) * sin(col)) >> 12 and
+ * cos(row) at 0x80-unit row and column angles, and writes 0, 0 and -0x1000 into
+ * the following sentinel record. It then fills the 0xE0 8-byte index entries at
+ * 0x800E6FF4: the first row of 32 maps a column to 0, 0, column+1 and the next
+ * column+1 (wrapping at 32); fourteen following rows map consecutive corners
+ * across two row indices; the closing row maps the last row to 0x1E1. It seeds
+ * the shared orientation triple at 0x800E81D8 through 0x800E81E0 with 0, 0x1000
+ * and 0x1000 and hands that triple to func_80178818 twice. Finally it walks
+ * all 0x1E2 records, dots each record's three signed halfwords with that triple
+ * and stores into the 0x800E7FF4 byte table zero when the dot product is not
+ * positive, otherwise func_801786E8's angle clamped to 0xFFF and shifted right
+ * by 7. It takes no arguments, returns nothing, and its 0x38-byte frame keeps
+ * $ra, $s0-$s7 and $fp.
+ * @status partial
+ * @match 45.91
+ * @residual Literal table addressing is in place, but loop layout and instruction order still differ from the original.
+ */
+void resetSlotAngleState(void) {
+  ScenarioScena0700AngleSlot* slot;
+  ScenarioScena0700IndexEntry* entry;
+  u8* colors;
+  u16 row;
+  u16 col;
+  u16 row_angle;
+  u16 col_angle;
+  u16 next;
+  u16 i;
+  s32 dot;
+  s32 angle;
+
+  (*PSX_PTR(s16, 0x800E595Cu)) = 0;
+  (*PSX_PTR(s16, 0x800E595Eu)) = 0;
+  (*PSX_PTR(s16, 0x800E5960u)) = 0x1000;
+  slot = PSX_PTR(ScenarioScena0700AngleSlot, 0x800E5964u);
+  row_angle = 0;
+  row = 0;
+  do {
+    row_angle += 0x80;
+    col_angle = 0;
+    col = 0;
+    do {
+      slot->f0 =
+          (func_801782FC(row_angle) * func_801783C8(col_angle)) >> 12;
+      slot->f1 =
+          (func_801782FC(row_angle) * func_801782FC(col_angle)) >> 12;
+      slot->f2 = func_801783C8(row_angle);
+      col_angle += 0x80;
+      col++;
+      slot++;
+    } while (col < 0x20);
+    row++;
+  } while (row < 0xF);
+  slot->f0 = 0;
+  slot->f1 = 0;
+  slot->f2 = -0x1000;
+
+  entry = PSX_PTR(ScenarioScena0700IndexEntry, 0x800E6FF4u);
+  i = 0;
+  do {
+    next = (u16)(i + 1);
+    if (next >= 0x20) {
+      next = 0;
+    }
+    entry->w0 = 0;
+    entry->w1 = 0;
+    entry->w2 = (u16)(i + 1);
+    entry->w3 = (u16)(next + 1);
+    i++;
+    entry++;
+  } while (i < 0x20);
+
+  row = 0;
+  do {
+    i = 0;
+    do {
+      next = (u16)(i + 1);
+      if (next >= 0x20) {
+        next = 0;
+      }
+      entry->w0 = (u16)(i + row * 0x20 + 1);
+      entry->w1 = (u16)(next + row * 0x20 + 1);
+      entry->w2 = (u16)(i + (row + 1) * 0x20 + 1);
+      entry->w3 = (u16)(next + (row + 1) * 0x20 + 1);
+      i++;
+      entry++;
+    } while (i < 0x20);
+    row++;
+  } while (row < 0xE);
+
+  i = 0;
+  do {
+    next = (u16)(i + 1);
+    if (next >= 0x20) {
+      next = 0;
+    }
+    entry->w0 = (u16)(i + 0x1C0 + 1);
+    entry->w1 = (u16)(next + 0x1C0 + 1);
+    entry->w2 = 0x1E1;
+    entry->w3 = 0x1E1;
+    i++;
+    entry++;
+  } while (i < 0x20);
+
+  (*PSX_PTR(s32, 0x800E81D8u)) = 0;
+  (*PSX_PTR(s32, 0x800E81DCu)) = 0x1000;
+  (*PSX_PTR(s32, 0x800E81E0u)) = 0x1000;
+  func_80178818(PSX_PTR(s32, 0x800E81D8u), PSX_PTR(s32, 0x800E81D8u));
+
+  colors = PSX_PTR(u8, 0x800E7FF4u);
+  i = 0;
+  slot = PSX_PTR(ScenarioScena0700AngleSlot, 0x800E595Cu);
+  do {
+    dot = (*PSX_PTR(s32, 0x800E81D8u)) * slot->f0 +
+          (*PSX_PTR(s32, 0x800E81DCu)) * slot->f1 +
+          (*PSX_PTR(s32, 0x800E81E0u)) * slot->f2;
+    if (dot > 0) {
+      angle = func_801786E8();
+      if (angle >= 0x1000) {
+        angle = 0xFFF;
+      }
+      *colors = (u8)(angle >> 7);
+    } else {
+      *colors = 0;
+    }
+    slot++;
+    colors++;
+    i++;
+  } while (i < 0x1E2);
+}

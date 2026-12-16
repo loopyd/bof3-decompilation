@@ -25,6 +25,27 @@ sources = [
     "src/bof3/scenario/stateClearProgressRequest12.c",
     "src/bof3/scenario/audioStartAction26Phase.c",
     "src/bof3/scenario/audioStartAction4C.c",
+    "src/bof3/scenario/seedCountdownPositionRecord.c",
+    "src/bof3/scenario/audioStartAction5Phase.c",
+    "src/bof3/scenario/stateRequestContext4E.c",
+    "src/bof3/scenario/audioStartAction23Phase.c",
+    "src/bof3/scenario/stateFlag58Phase.c",
+    "src/bof3/scenario/setFlag2Mode.c",
+    "src/bof3/scenario/requestFlag38Cue.c",
+    "src/bof3/scenario/requestFlag37Cue.c",
+    "src/bof3/scenario/markIndexedRecord.c",
+    "src/bof3/scenario/requestSinglePartyMember.c",
+    "src/bof3/scenario/armEffectGroup1Copy.c",
+    "src/bof3/scenario/armEffectGroup12Copy.c",
+    "src/bof3/scenario/stateFrontMode0D.c",
+    "src/bof3/scenario/stateRequestContext34Phase.c",
+    "src/bof3/scenario/stateRequestContext2D.c",
+    "src/bof3/scenario/stateModeContext4E.c",
+    "src/bof3/scenario/audioStartAction20Phase.c",
+    "src/bof3/scenario/stateZoneLookupRequest.c",
+    "src/bof3/scenario/audioStartAction0D.c",
+    "src/bof3/scenario/stateRequestContext50Phase.c",
+    "src/bof3/scenario/stateRequestContext51Phase.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena05_00_symbols.c",
@@ -59,6 +80,81 @@ support_sources = [
     "src/bof3/scenario/armEffectGroupTear2.c",
 ]
 psyq_source = "src/bof3/support/scena05_00_psyq.c"
+
+# The jump-table switch of audioStartAction23Phase (0x801F96E0) dispatches five
+# values through the five-word table the overlay keeps at 0x801F6DCC in its
+# leading table data; psyq gcc emits a translation unit's switch tables into a
+# single .rodata section, so this row gives the comparator the payload address
+# and size of that section.
+[[matching.section_placements]]
+function = 0x801F96E0
+section = ".rodata"
+address = 0x801F6DCC
+size = 0x14
+
+# The eight-word jump table of stateFrontMode0D (0x801F8CAC) sits at
+# 0x801F6D24 in the same leading table data.
+[[matching.section_placements]]
+function = 0x801F8CAC
+section = ".rodata"
+address = 0x801F6D24
+size = 0x20
+
+# The twenty-two-word jump table of stateRequestContext34Phase (0x801F8564)
+# sits at 0x801F6C3C in the same leading table data.
+[[matching.section_placements]]
+function = 0x801F8564
+section = ".rodata"
+address = 0x801F6C3C
+size = 0x58
+
+# The thirteen-word jump table of stateRequestContext2D (0x801F8EB0)
+# sits at 0x801F6D44 in the same leading table data.
+[[matching.section_placements]]
+function = 0x801F8EB0
+section = ".rodata"
+address = 0x801F6D44
+size = 0x34
+
+# The seven-word jump table of stateModeContext4E (0x801FC380) sits at
+# 0x801F73DC at the end of the same leading table data.
+[[matching.section_placements]]
+function = 0x801FC380
+section = ".rodata"
+address = 0x801F73DC
+size = 0x1C
+
+# The nineteen-word jump table of audioStartAction20Phase (0x801F9384) sits at
+# 0x801F6D7C in the leading table data.
+[[matching.section_placements]]
+function = 0x801F9384
+section = ".rodata"
+address = 0x801F6D7C
+size = 0x4C
+
+# The thirty-six-word jump table of audioStartAction0D (0x801F87C4) sits at
+# 0x801F6C94 in the leading table data.
+[[matching.section_placements]]
+function = 0x801F87C4
+section = ".rodata"
+address = 0x801F6C94
+size = 0x90
+
+# The seventeen-word jump table of stateRequestContext50Phase (0x801FBDBC)
+# sits at 0x801F7394 in the same leading table data.
+[[matching.section_placements]]
+function = 0x801FBDBC
+section = ".rodata"
+address = 0x801F7394
+size = 0x44
+
+# The thirty-one-word jump table of stateRequestContext51Phase (0x801FB66C)
+# sits at 0x801F7314 in the same leading table data.
+[[matching.section_placements]]
+function = 0x801FB66C
+section = ".rodata"
+address = 0x801F7314
+size = 0x7C
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA05.EMI#0", payload_sha256 = "655630b7525f9bf0ee4bda58abe507a2da490da276836a8e022dd6933614f868", load_address = 0x801f6c00, size = 27396 }

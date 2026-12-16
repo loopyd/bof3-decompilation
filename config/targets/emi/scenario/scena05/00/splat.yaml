@@ -53,8 +53,10 @@ segments:
     - c
     - incrementSetCounter
   - - 2388
-    - asm
+    - c
     - seedCountdownPositionRecord
+    - '@source: src/bof3/scenario/seedCountdownPositionRecord.c'
+    - '@behavior: Overlay step handler reached only indirectly: while the low nibble of the work object word at offset 0x0C is zero it claims a 0x74-byte front-end record row from table 0x80143FC8 unless the index reads 0xFF, sets record bytes 0 and 5 to 1 and 0x26, copies the work words at 0x34 and 0x38 and stores the shared distance helper answer shifted left 16 at record word 0x3C; every frame it decrements the object word at 0x0C and increments the object byte at 0x01 when the countdown reaches zero.'
   - - 2624
     - c
     - callWorkReset2
@@ -81,8 +83,10 @@ segments:
     - c
     - noopHandler
   - - 6192
-    - asm
-    - func_801F8430
+    - c
+    - audioStartAction5Phase
+    - '@source: src/bof3/scenario/audioStartAction5Phase.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875: sub-state 0 starts audio action 5 through func_80150224, latches D_80143BB0 to 2 and advances to 1; sub-state 1 sets D_80146866 to 1, advances to 2, sets bit 0 of the shared flag word D_8014686C and requests selector context 0x44; sub-state 2 clears the shared state bytes and releases once g_ScenarioProgress reads 0x2D.'
   - - 6484
     - c
     - noopHandler2
@@ -90,11 +94,15 @@ segments:
     - c
     - noopHandler3
   - - 6500
-    - asm
-    - func_801F8564
+    - c
+    - stateRequestContext34Phase
+    - '@source: src/bof3/scenario/stateRequestContext34Phase.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over twenty-two values through jump table 0x801F6C3C: sub-state 0 requests selector context 0x34 kind 0x84 and stores 0xFF in D_80143F1F; sub-states 1, 2, 3, 7 and 8 wait on g_ScenarioProgress 3, 0xD, 0xF, 0x14 and 0x16 and run func_801C601C, func_801BFE34, func_801C7A54, func_801BE1B0 and the context 0x34 kind 0x85 request plus flag bit 5; sub-state 9 waits for progress 8, sets bit 0x20 of D_80146258, sets flag bit 6, releases and clears to primary state 5; sub-state 20 starts action 0xB and advances to 0x15; sub-state 21 releases on D_80143BB0 other than 2 and clears to primary state 5.'
   - - 7108
-    - asm
-    - func_801F87C4
+    - c
+    - audioStartAction0D
+    - '@source: src/bof3/scenario/audioStartAction0D.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over thirty-six values through jump table 0x801F6C94: sub-states 2 and 0x19 start audio action 0xD; sub-state 4 calls func_801BE1B0(6); sub-state 5 on progress 0x23 requests selector context 0x34 kind 0x87 and stores 0x3B in D_80143F1F; sub-state 6 releases and clears; sub-states 0x1A-0x1D and 0x1F advance on progress 0x23/0x2C/0x32/0x50 through func_801C601C(1), func_801BE1B0(8), func_8015D404(0, 2), func_80161C20(0x39, 0x64, 8) and func_8015D404(0, 1) plus mode 0xD; sub-state 0x20 waits on D_80143C40, runs func_8015D300(0, 3, 0x64, 0x64) and starts action 0x13; sub-state 0x21 sets flag bit 8 and calls func_801C1DF0(0); sub-state 0x22 on D_80143BB0 zero requests context 0x34 kind 0x89 and stores 0x38 in D_80143F1F; sub-state 0x23 sets flag bit 9, toggles bit 5 of D_80146258 and clears the shared state.'
   - - 8084
     - c
     - stateFlagReleasePrimary
@@ -106,14 +114,20 @@ segments:
     - '@source: src/bof3/scenario/audioStartAction26Phase.c'
     - '@behavior: Primary state 7 handler of this overlay, reached through word 7 (0x801FD604) of the thirty-two-word primary handler table at 0x801FD5E8 that callPrimaryRunHandler (0x801F83EC) indexes with the shared primary state byte D_80146874, so no in-image jal targets it and that table word is its only image reference. It drives the shared sub-state byte D_80146875 through two steps and returns without touching anything for any other sub-state value: sub-state 0 starts action 0x26 through the shared action helper func_80150224 (0x80150224), latches the shared phase byte D_80143BB0 (0x80143BB0) to 2 and advances the sub-state byte to 1, while sub-state 1 waits while that phase byte reads 2 and, once it changes, runs the shared front-end release helper func_8015C058 (0x8015C058), clears the sub-state byte and requests primary scene state 0 in the shared primary state byte D_80146874 (0x80146874). It takes no arguments and returns nothing, its 0x18-byte frame keeps $ra across the two calls and $s0 for the sub-state pointer, the sub-state byte is read once into $v1 for the two-case test, the constants 1 and 2 are materialised into $v0 in the delay slots of that test, and the phase byte stores through $at while the sub-state byte stores through $s0.'
   - - 8364
-    - asm
-    - func_801F8CAC
+    - c
+    - stateFrontMode0D
+    - '@source: src/bof3/scenario/stateFrontMode0D.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over eight values through jump table 0x801F6D24: sub-state 0 sets flag bit 0x0B, sets bit 3 of the shared mode halfword D_80146258 and runs func_8014ECAC mode 0xD; sub-state 1 waits on the gate halfword D_80143C40, clears D_8014832E, runs func_801C16B8 and func_8015D554; sub-states 2 and 3 run func_801636A0 and wait on func_80163EA0; sub-state 4 requests selector context 0x31 and runs func_80161C20; sub-state 5 arms D_8014832E with 0x1F; sub-state 6 waits for progress 0x28, sets flag bits 0x0C/0x0E/0x0F, clears bit 0x3F, toggles bit 3 of D_80146258, requests selector context 0x45 and stores 0xFF in D_80143F1F.'
   - - 8880
-    - asm
-    - func_801F8EB0
+    - c
+    - stateRequestContext2D
+    - '@source: src/bof3/scenario/stateRequestContext2D.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over thirteen values through jump table 0x801F6D44: sub-state 0 runs func_80161C20(1, 0x64, 8); sub-states 1 and 2 fall through to advance on progress 5 and 8, the second requesting selector context 0x2D kind 0x83 and storing 1 in D_80143F1F; sub-state 3 runs func_801C601C(3); sub-state 10 on progress 0xC advances to 0xB, stores 0x14 into progress, sets flag bit 0x11, sets bit 3 of D_80146258 and requests context 0x32 kind 0x80; sub-state 11 on progress 0x1C runs func_801C601C(0); sub-state 12 on progress 0x1D toggles bit 3 of D_80146258, sets flag bit 0x12 and dispatches D_80145024 masked with 0x7F to mode 1 (clear D_80146866 and context 0x4E kind 0x80) or modes 2/6 (D_80146866 2/3, func_801C1E3C(3) and context 0x4E kind 3), each storing 0xFF in D_80143F1F.'
   - - 9544
-    - asm
-    - func_801F9148
+    - c
+    - stateRequestContext4E
+    - '@source: src/bof3/scenario/stateRequestContext4E.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875: sub-state 0 advances to 1 once g_ScenarioProgress reads 0x23; sub-state 1 then sets bit 0x18 of the shared flag word D_8014686C, advances to 4 and requests selector context 0x4E with kind 3 while bit 0x17 is clear or kind 0x83 while bit 0x16 is clear, storing 0xFF in D_80143F1F; sub-state 4 sets bits 0x19 and 0x14 and 0x1A and clears the shared state once g_ScenarioProgress reads 3.'
   - - 9964
     - c
     - audioActionLatchRelease
@@ -123,11 +137,15 @@ segments:
     - c
     - noopHandler4
   - - 10116
-    - asm
-    - func_801F9384
+    - c
+    - audioStartAction20Phase
+    - '@source: src/bof3/scenario/audioStartAction20Phase.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over nineteen values through jump table 0x801F6D7C: sub-state 0 dispatches D_80145024 masked with 0x7F to sub-state 0xF or 1 when bit 1 of D_801490A4 is set; sub-states 1 and 15 start audio actions 0x20 and 0x1F and latch D_80143BB0 to 2; sub-state 2 advances to 3 when D_80143BB0 differs from 2; sub-states 3 and 17 branch on progress 0x2B/0x2C to store 0x2D/0x32 into progress and advance to 4 or 5/0x12; sub-states 4 and 6 share the clear-release tail; sub-states 5 and 18 share the flag-bit and context 0x4E kind-3 tail after storing D_80146866 and the sub-state byte to 6.'
   - - 10976
-    - asm
-    - func_801F96E0
+    - c
+    - audioStartAction23Phase
+    - '@source: src/bof3/scenario/audioStartAction23Phase.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over five cases through jump table 0x801F6DCC: sub-state 0 waits for bit 1 of D_801490A4 and starts audio action 0x23 or 0x24 from the masked front-end byte D_80145024; sub-state 1 advances to 2 or 4 on g_ScenarioProgress 2 or 0xA; sub-state 2 starts action 0x25; sub-states 3 and 4 clear the shared state and release on D_80143BB0 or g_ScenarioProgress 0x14, with sub-state 4 setting bit 0x1A first.'
   - - 11420
     - c
     - noopHandler5
@@ -135,22 +153,30 @@ segments:
     - asm
     - func_801F98A4
   - - 19052
-    - asm
-    - func_801FB66C
+    - c
+    - stateRequestContext51Phase
+    - '@source: src/bof3/scenario/stateRequestContext51Phase.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over thirty-one values through jump table 0x801F7314: sub-states cycle through audio actions and mode-branched selector context 0x51 requests (kinds 0x80-0x8C), cue 0x208/0x209 sounds, func_8015DF18, func_80161C20, func_8015D404, func_8015D104/func_8015D228 with the signed D_80149008 check, func_801C7A54, func_801BE1B0 and func_801C601C, plus the shared release-and-clear tails of sub-states 5 and 0x1E.'
   - - 20924
-    - asm
-    - func_801FBDBC
+    - c
+    - stateRequestContext50Phase
+    - '@source: src/bof3/scenario/stateRequestContext50Phase.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over seventeen values through jump table 0x801F7394: sub-state 0 gates on D_801490A4 bit 1 and advances to 1 or releases and clears; sub-states 1-15 advance on progress 3/7/2/1/7/0xB/0xC/0x14/8 and D_80143C40, running audio modes, func_8014ECAC(0xD), func_801C601C(0), cue 0x208/0x209, func_80161C20, func_801BFE34, func_801C7A54, func_801BE1B0 and mode-branched func_801C1E3C or func_801C1DF0 calls, with selector context 0x50 requests at sub-states 3, 6 and 14; sub-state 0x10 runs func_801C16B8, toggles bit 3 of D_80146258, sets flag bit 0x3D and clears the shared state.'
   - - 22256
     - c
     - audioStartAction84Phase
     - '@source: src/bof3/scenario/audioStartAction84Phase.c'
     - '@behavior: Primary state 19 handler of this overlay, reached through word 19 (0x801FD634) of the thirty-two-word primary handler table at 0x801FD5E8 that callPrimaryRunHandler indexes with the shared primary state byte D_80146874, so no in-image jal targets it and that table word is its only image reference. It drives the shared sub-state byte D_80146875 through two steps: sub-state 0 starts action 0x84 through func_80150224, latches the shared phase byte D_80143BB0 to 2 and advances the sub-state byte to 1; sub-state 1 waits while that phase byte reads 2 and then, once it changes, runs the shared front-end release helper func_8015C058, clears the sub-state byte and requests primary scene state 0 in D_80146874. Any other sub-state value returns untouched, and it takes no arguments.'
   - - 22400
-    - asm
-    - func_801FC380
+    - c
+    - stateModeContext4E
+    - '@source: src/bof3/scenario/stateModeContext4E.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875 over seven values through jump table 0x801F73DC: sub-state 0 runs publishWorkBaseFront(0x91) and advances to 1; sub-state 1 advances to 2 and dispatches D_80145024 masked with 0x7F to selector context 0x4E kind 0x8A or 0x89; sub-state 2 on progress 1 sets flag bit 0x30, sets bit 3 of D_80146258 and dispatches context 0x4E kind 0x8C or 0x8B; sub-state 3 on progress 0xA sets flag bit 0x31, toggles bit 3 of D_80146258 and dispatches context 0x4E kind 0x8E or 0x8D; sub-state 4 on progress 4 sets bit 0 of D_80144A13, D_80144CA3 and D_80144D47 and dispatches func_801C1DF0(3) or (2); sub-state 5 waits for D_80143BB0 zero, stores 5 into progress and advances to 6; sub-state 6 on progress 5 sets flag bit 0x32, releases and clears the shared state bytes.'
   - - 23208
-    - asm
-    - func_801FC6A8
+    - c
+    - stateFlag58Phase
+    - '@source: src/bof3/scenario/stateFlag58Phase.c'
+    - '@behavior: Overlay primary-state handler switching on the shared sub-state byte D_80146875: sub-state 0 waits for bit 1 of the shared decision halfword D_801490A4, then stores 1 into g_ScenarioProgress, sets bit 0x3A of the shared flag word D_8014686C, calls func_801BE1B0(3) and func_801C601C(0) and advances to 1; sub-state 1 clears bit 0x3A, releases and clears the sub-state and primary state once g_ScenarioProgress reads 0x1C.'
   - - 23416
     - c
     - audioStartAction4C
@@ -175,8 +201,10 @@ segments:
     - c
     - noopHandler6
   - - 24224
-    - asm
+    - c
     - setFlag2Mode
+    - '@source: src/bof3/scenario/setFlag2Mode.c'
+    - '@behavior: Overlay record-callback reset handler: while the bit-test helper answers zero for bit 2 of the shared flag word D_8014686C it clears that bit, runs the shared front-end startup helper func_8015C088, clears g_ScenarioProgress and the shared state bytes D_80146865 through D_80146867 and D_80146875, and requests primary state 0x15 in D_80146874.'
   - - 24348
     - c
     - stateFlagClearProgress
@@ -216,22 +244,30 @@ segments:
     - c
     - noopStub
   - - 24936
-    - asm
-    - func_801FCD68
+    - c
+    - stateZoneLookupRequest
+    - '@source: src/bof3/scenario/stateZoneLookupRequest.c'
+    - '@behavior: Overlay coordinate-zone handler called with two position words: it reads the shared route word D_80143F00 and tests it against zones 0x31, 0x34, 0x43, 0x44 and 0x4E, gating each arm on the shared flag word D_8014686C through func_8015B5D4 and on coordinate windows, and on a match runs func_8015C088, clears the shared state bytes and requests primary state 7, 4 (twice, the bit-5-set arm also publishing sub-state 0x14), 0xB, 1, 0x13, 0x14 or 0x16 before answering 1; an unmatched zone or coordinate answers 0.'
   - - 25872
     - c
     - dispatchCoordinateLookupHandler
     - '@source: src/bof3/scenario/dispatchCoordinateLookupHandler.c'
     - '@behavior: Overlay coordinate-record selector: it passes its two unsigned halfword coordinates and the two five-byte lookup records at 0x801FD668, with length 2, to the resident helper 0x801A7AD8, reads the answer as a signed byte, returns -1 when it is negative and otherwise calls that entry of the eighteen-word code-pointer run at 0x801FD674 with no arguments, returning the handler signed low byte; only indices 0 and 1 are reachable and hold 0x801FD178 and 0x801FD208. It makes no stores, its 0x18-byte frame only keeps $ra across the two calls, no in-image jal targets it and its only image word is 0x801FD5D8, word 4 of the five-word code-pointer run at 0x801FD5C8.'
   - - 25976
-    - asm
+    - c
     - requestFlag38Cue
+    - '@source: src/bof3/scenario/requestFlag38Cue.c'
+    - '@behavior: Overlay handler that answers -1 while bit 6 of the shared flag word D_8014686C is clear or bit 9 is set, and otherwise sets bit 0x26 of the front-end flag bank D_80144F28, runs the shared front-end startup helper, clears D_80146866 and D_80146867, sounds cue 0x202, advances the shared sub-state byte D_80146875 to 1, clears the shared halfword D_80146876 and answers 1.'
   - - 26120
-    - asm
+    - c
     - requestFlag37Cue
+    - '@source: src/bof3/scenario/requestFlag37Cue.c'
+    - '@behavior: Overlay handler that answers -1 while bit 6 of the shared flag word D_8014686C is clear or bit 9 is set, and otherwise sets bit 0x25 of the front-end flag bank D_80144F28, runs the shared front-end startup helper, clears D_80146866 and D_80146867, sounds cue 0x202, advances the shared sub-state byte D_80146875 to 0x19, clears the shared halfword D_80146876 and answers 1.'
   - - 26264
-    - asm
+    - c
     - markIndexedRecord
+    - '@source: src/bof3/scenario/markIndexedRecord.c'
+    - '@behavior: Overlay handler that scales the shared record index byte D_80181B16 by 0xA4 into the shared record table at 0x8014496F, sets bit 0 of that row byte while keeping the other bits, and calls func_801C1400(0) and func_801C187C with the ids 5, 1 and 6 in that order.'
   - - 26380
     - c
     - tearEffectId
@@ -251,17 +287,23 @@ segments:
     - c
     - armEffectGroupTear2
   - - 26628
-    - asm
+    - c
     - requestSinglePartyMember
+    - '@source: src/bof3/scenario/requestSinglePartyMember.c'
+    - '@behavior: Overlay handler reached only indirectly: it re-arms the overlay effect group for ids 0, 1 and 6 through func_80166E88(0, 1, 6, 0), calls the helper at 0x801C1400 with argument 0, and calls the per-id helper func_801C187C with argument 6.'
   - - 26688
     - c
     - tearEffectId4
   - - 26720
-    - asm
+    - c
     - armEffectGroup1
+    - '@source: src/bof3/scenario/armEffectGroup1Copy.c'
+    - '@behavior: Overlay handler reached only indirectly: it re-arms the overlay effect group for ids 0, 1 and 2 through func_80166E88(0, 1, 2, 0), calls the helper at 0x801C1400 with argument 0, and calls the per-id helper func_801C187C with argument 1; the 60 bytes are byte-identical to the exact scena06 armEffectGroup1 lift.'
   - - 26780
-    - asm
+    - c
     - armEffectGroup12
+    - '@source: src/bof3/scenario/armEffectGroup12Copy.c'
+    - '@behavior: Overlay handler reached only indirectly: it re-arms the overlay effect group for ids 0, 1 and 2 through func_80166E88(0, 1, 2, 0), calls the helper at 0x801C1400 with argument 0, and calls the per-id helper func_801C187C with argument 1; the 60 bytes are byte-identical to the exact scena06 armEffectGroup12 lift.'
   - - 26840
     - c
     - tearEffectPairCommit

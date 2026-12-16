@@ -1,0 +1,349 @@
+#include "bof3/bof3.h"
+
+extern u8 D_1F800000;
+extern u8 D_80143BB0;
+extern u16 D_80143C40;
+extern u8 D_80143F1D;
+extern u8 D_80143F1E;
+extern u8 D_80143FC8[];
+extern u8 D_80143FCD[];
+extern u8 D_80143FD1[];
+extern u8 D_80143FD4[];
+extern u8 D_8014402C[];
+extern u8 D_80144030[];
+extern u8 D_80144034[];
+extern u8 D_80145029;
+extern u16 D_80146258;
+extern u32 D_8014686C;
+extern u8 D_80146871;
+extern u8 D_80146874;
+extern u8 D_80146875;
+extern u16 D_80146876;
+extern u8 D_8014832E;
+extern s16 D_801492D8;
+extern s16 D_801492DA;
+extern s16 D_801492DC;
+extern u16 D_8014932C;
+extern u8 D_80149333;
+extern u8 g_ScenarioProgress;
+
+u8 func_8019601C(void);
+void func_80150224(s32 action_id);
+void func_8015C058(void);
+void func_801C1DF0(s32 arg0);
+void func_8019FA28(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
+void func_801C7A54(s32 arg0);
+void func_8015B580(u32 arg0, s32 arg1);
+void func_8015DF18(u32 cue);
+
+/* @source 0x801FABD8
+ * @behavior Overlay primary-state handler switching the shared sub-state byte
+ * D_80146875 over twenty-nine entries. State 0 queues func_80150224(0x11), sets
+ * D_80143BB0 to 2 and advances to 1. States 2 and 3, while D_80143BB0 is not 2,
+ * release the overlay or run func_8014ECAC(0) and advance to 4 (state 3 also
+ * queues func_80161CD0 at D_80145029 unless that byte reads 0xFF). State 4, at
+ * D_80143C40 zero, arms D_80146876 with 0x1E, clears D_8014832E and advances to
+ * 5; state 5 decrements D_80146876 and on zero raises bit 0 of D_80146871,
+ * calls func_801C1DF0(0), plays func_8019FA28(0xAF, 0x240000, 0x1E0000, 0x81),
+ * sets D_80143F1E and D_80143F1D to 0xFF and advances to 6. States 6 and 7, at
+ * D_80143C40 zero, arm or advance (6 sets D_8014832E=0x1F, calls
+ * func_8014ECAC(1) and advances to 7; 7 arms D_80146876=0x1E and advances to
+ * 8). State 8 decrements D_80146876 and on zero sets g_ScenarioProgress=1 and
+ * advances to 9. States 9, 11, 13, 14, 19, 21 and 28 claim a free row at
+ * D_1F800000 when the progress byte matches their gate (3, 5, 0xB, 0xC, 0x22,
+ * 0x45, 0x46 or unconditional for 28) and fill its occupancy and selector bytes
+ * plus appropriate words from D_801492D8/DA/DC or literals before advancing
+ * (state 8 advances to 0xA; state 9 to 0xA; state 11 to 0xC; state 13 arms
+ * countdown 0x30 and advances to 0xE; state 14 sets selector 0x31, word 0x64 =
+ * D_801492D8, words 0x68/0x6C = D_801492DA/DC, word 0x0C = -0x380, byte 9 =
+ * 0x40 and advances to 0xF; state 19 sets selector 0x38 and advances to 0x14;
+ * state 28 releases the overlay after func_8015DF18(0x201) and clears
+ * progress/state bytes and flag bit 0x08). State 10 at progress 4 with
+ * D_80143BB0 not 2 queues func_80161C20(0x60, 0x64, 8) and advances to 0xB;
+ * state 12 at progress 0xA queues func_80161CD0(0x60, 0x64, 8) and
+ * func_80161C20(0x63, 0x64, 8) and advances to 0xD; state 15 at progress 0xD
+ * calls func_8014ECAC(0) and advances to 0x10; state 16, at D_80143C40 zero,
+ * queues func_80161CD0(0x63, 0x64, 8) and advances to 0x11 with D_8014832E
+ * cleared; state 17 at progress 0x12 calls func_8014ECAC(1), sets D_8014832E to
+ * 0x1F, arms D_801492D8 = -0x2AA, D_801492DC = 0x200, D_801492DA = 0,
+ * D_8014932C = 0 and D_80149333 = 2 and re-arms state 0x12; state 18, at
+ * D_80143C40 zero, raises progress and advances to 0x13; state 20 at progress
+ * 0x45 queues func_8015DF18(0x20C) and func_801BFE34(0x240000, 0x1C8000, 0x1D)
+ * and advances to 0x1A; state 22 at D_80143C40 zero raises progress, calls
+ * func_8014ECAC(1) and advances to 0x19; state 26 at progress 0x46 calls
+ * func_801C7A54(0x1D) and func_8015B580(D_8014686C, 1) and advances to 0x1B.
+ * Empty entries return immediately; its 0x18-byte frame keeps only $ra.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void func_801FABD8(void) {
+  u8 index;
+
+  switch (D_80146875) {
+    case 0:
+      func_80150224(0x11);
+      D_80143BB0 = 2;
+      D_80146875 = 1;
+      break;
+
+    case 2:
+      if (D_80143BB0 == 2) {
+        break;
+      }
+      func_8015C058();
+      D_80146874 = 0;
+      D_80146875 = 0;
+      break;
+
+    case 3:
+      if (D_80143BB0 == 2) {
+        break;
+      }
+      func_8014ECAC(0);
+      if ((u8)D_80145029 != 0xFF) {
+        func_80161CD0((u8)D_80145029, 0x64, 8);
+      }
+      D_80146875 = 4;
+      break;
+
+    case 4:
+      if (D_80143C40 == 0) {
+        D_80146876 = 0x1E;
+        D_8014832E = 0;
+        D_80146875 = 5;
+      }
+      break;
+
+    case 5: {
+      u16* timer;
+      timer = &D_80146876;
+      (*timer)--;
+      if (*timer != 0) {
+        break;
+      }
+      D_80146871 |= 1;
+      func_801C1DF0(0);
+      func_8019FA28(0xAF, 0x240000, 0x1E0000, 0x81);
+      D_80143F1E = 0xFF;
+      D_80143F1D = 0xFF;
+      D_80146875 = 6;
+      break;
+    }
+
+    case 6:
+      if (D_80143C40 == 0) {
+        D_8014832E = 0x1F;
+        func_8014ECAC(1);
+        D_80146875 = 7;
+      }
+      break;
+
+    case 7:
+      if (D_80143C40 == 0) {
+        D_80146876 = 0x1E;
+        D_80146875 = 8;
+      }
+      break;
+
+    case 8: {
+      u16* timer;
+      timer = &D_80146876;
+      (*timer)--;
+      if (*timer != 0) {
+        break;
+      }
+      g_ScenarioProgress = 1;
+      D_80146875 = 9;
+      break;
+    }
+
+    case 9: {
+      u8* scratch_cell;
+      if (g_ScenarioProgress == 3) {
+        index = func_8019601C();
+        scratch_cell = &D_1F800000;
+        *scratch_cell = index;
+        if (index != 0xFF) {
+          D_80143FC8[(u32)index * 0x74u] = 1;
+          D_80143FCD[(u32)(*scratch_cell) * 0x74u] = 0x13;
+          *(s32*)(D_8014402C + (u32)(*scratch_cell) * 0x74u) = D_801492D8;
+          *(s32*)(D_80144030 + (u32)(*scratch_cell) * 0x74u) = D_801492DA;
+          *(s32*)(D_80144034 + (u32)(*scratch_cell) * 0x74u) = 0x31E;
+          D_80143FD1[(u32)(*scratch_cell) * 0x74u] = 0xE0;
+          D_80146875 = 0xA;
+        }
+      }
+      break;
+    }
+
+    case 10:
+      if (g_ScenarioProgress == 4 && D_80143BB0 != 2) {
+        func_80161C20(0x60, 0x64, 8);
+        D_80146875 = 0xB;
+      }
+      break;
+
+    case 11: {
+      u8* scratch_cell;
+      if (g_ScenarioProgress == 5) {
+        index = func_8019601C();
+        scratch_cell = &D_1F800000;
+        *scratch_cell = index;
+        if (index != 0xFF) {
+          D_80143FC8[(u32)index * 0x74u] = 1;
+          D_80143FCD[(u32)(*scratch_cell) * 0x74u] = 0x13;
+          *(s32*)(D_8014402C + (u32)(*scratch_cell) * 0x74u) = D_801492D8;
+          *(s32*)(D_80144030 + (u32)(*scratch_cell) * 0x74u) = D_801492DA;
+          *(s32*)(D_80144034 + (u32)(*scratch_cell) * 0x74u) = 0x200;
+          D_80143FD1[(u32)(*scratch_cell) * 0x74u] = 0x70;
+          D_80146875 = 0xC;
+        }
+      }
+      break;
+    }
+
+    case 12:
+      if (g_ScenarioProgress == 0xA) {
+        func_80161CD0(0x60, 0x64, 8);
+        func_80161C20(0x63, 0x64, 8);
+        D_80146875 = 0xD;
+      }
+      break;
+
+    case 13: {
+      u8* scratch_cell;
+      if (g_ScenarioProgress == 0xB) {
+        index = func_8019601C();
+        scratch_cell = &D_1F800000;
+        *scratch_cell = index;
+        if (index != 0xFF) {
+          D_80143FC8[(u32)index * 0x74u] = 1;
+          D_80143FCD[(u32)(*scratch_cell) * 0x74u] = 0x13;
+          *(s32*)(D_8014402C + (u32)(*scratch_cell) * 0x74u) = -0x35A;
+          *(s32*)(D_80144030 + (u32)(*scratch_cell) * 0x74u) = D_801492DA;
+          *(s32*)(D_80144034 + (u32)(*scratch_cell) * 0x74u) = 0x48;
+          D_80143FD1[(u32)(*scratch_cell) * 0x74u] = 0x30;
+          D_80146876 = 0x30;
+          D_80146875 = 0xE;
+        }
+      }
+      break;
+    }
+
+    case 14: {
+      u8* scratch_cell;
+      if (g_ScenarioProgress == 0xC) {
+        index = func_8019601C();
+        scratch_cell = &D_1F800000;
+        *scratch_cell = index;
+        if (index != 0xFF) {
+          D_80143FC8[(u32)index * 0x74u] = 1;
+          D_80143FCD[(u32)(*scratch_cell) * 0x74u] = 0x31;
+          *(s32*)(D_8014402C + (u32)(*scratch_cell) * 0x74u) = D_801492D8;
+          *(s32*)(D_80144030 + (u32)(*scratch_cell) * 0x74u) = D_801492DA;
+          *(s32*)(D_80144034 + (u32)(*scratch_cell) * 0x74u) = D_801492DC;
+          *(s32*)(D_80143FD4 + (u32)(*scratch_cell) * 0x74u) = -0x380;
+          D_80143FD1[(u32)(*scratch_cell) * 0x74u] = 0x40;
+          D_80146875 = 0xF;
+        }
+      }
+      break;
+    }
+
+    case 15:
+      if (g_ScenarioProgress == 0xD) {
+        func_8014ECAC(0);
+        D_80146875 = 0x10;
+      }
+      break;
+
+    case 16:
+      if (D_80143C40 == 0) {
+        func_80161CD0(0x63, 0x64, 8);
+        D_8014832E = 0;
+        D_80146875 = 0x11;
+      }
+      break;
+
+    case 17:
+      if (g_ScenarioProgress == 0x12) {
+        func_8014ECAC(1);
+        D_8014832E = 0x1F;
+        D_801492D8 = -0x2AA;
+        D_801492DC = 0x200;
+        D_80149333 = 2;
+        D_801492DA = 0;
+        D_8014932C = 0;
+        D_80146875 = 0x12;
+      }
+      break;
+
+    case 18: {
+      u8* progress_cell;
+      if (D_80143C40 == 0) {
+        progress_cell = &g_ScenarioProgress;
+        (*progress_cell)++;
+        D_80146875 = 0x13;
+      }
+      break;
+    }
+
+    case 19: {
+      u8* scratch_cell;
+      if (g_ScenarioProgress == 0x22) {
+        index = func_8019601C();
+        scratch_cell = &D_1F800000;
+        *scratch_cell = index;
+        if (index != 0xFF) {
+          D_80143FC8[(u32)index * 0x74u] = 1;
+          D_80143FCD[(u32)(*scratch_cell) * 0x74u] = 0x38;
+          D_80146875 = 0x14;
+        }
+      }
+      break;
+    }
+
+    case 21:
+      func_8014ECAC(0);
+      D_80146875 = 0x16;
+      break;
+
+    case 22: {
+      u8* progress_cell;
+      if (D_80143C40 == 0) {
+        progress_cell = &g_ScenarioProgress;
+        (*progress_cell)++;
+        func_8014ECAC(1);
+        D_80146875 = 0x19;
+      }
+      break;
+    }
+
+    case 25:
+      if (g_ScenarioProgress == 0x45) {
+        func_8015DF18(0x20C);
+        func_801BFE34(0x240000, 0x1C8000, 0x1D);
+        D_80146875 = 0x1A;
+      }
+      break;
+
+    case 26:
+      if (g_ScenarioProgress == 0x46) {
+        func_801C7A54(0x1D);
+        func_8015B580(D_8014686C, 1);
+        D_80146875 = 0x1B;
+      }
+      break;
+
+    case 28:
+      func_8015DF18(0x201);
+      func_8015C058();
+      D_80146258 &= 0xFFF7;
+      g_ScenarioProgress = 0;
+      D_80146874 = 0;
+      D_80146875 = 0;
+      break;
+  }
+}

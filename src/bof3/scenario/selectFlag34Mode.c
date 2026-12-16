@@ -1,0 +1,37 @@
+#include "bof3/bof3.h"
+
+extern u8 D_80144EB8[];
+extern u8 D_80146865;
+extern u8 D_80146866;
+extern u8 D_80146867;
+extern u8 D_80146874;
+extern u8 D_80146875;
+extern u8 g_ScenarioProgress;
+
+void func_8015C088(void);
+s32 func_8015B5D4(void* arg0, s32 arg1);
+
+/* @source 0x801FD524
+ * @behavior Front-end flag-34 selector: it runs func_8015C088 and clears
+ * g_ScenarioProgress and the shared bytes D_80146865, D_80146866 and D_80146867.
+ * It then asks func_8015B5D4 whether flag 0x22 is set for the shared mode record
+ * at 0x80144EB8, storing 0x14 into D_80146875 when it is set and 0 otherwise,
+ * and stores 7 into D_80146874. It takes no arguments, returns nothing, and its
+ * 0x18-byte frame keeps only $ra.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void selectFlag34Mode(void) {
+  func_8015C088();
+  g_ScenarioProgress = 0;
+  D_80146865 = 0;
+  D_80146866 = 0;
+  D_80146867 = 0;
+  if (func_8015B5D4(D_80144EB8, 0x22) == 0) {
+    D_80146875 = 0;
+  } else {
+    D_80146875 = 0x14;
+  }
+  D_80146874 = 7;
+}

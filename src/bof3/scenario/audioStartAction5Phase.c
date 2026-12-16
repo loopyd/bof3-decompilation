@@ -1,0 +1,82 @@
+#include "bof3/bof3.h"
+
+/* @source 0x80143BB0 @kind data */
+extern u8 D_80143BB0;
+/* @source 0x80146865 @kind data */
+extern u8 D_80146865;
+/* @source 0x80146866 @kind data */
+extern u8 D_80146866;
+/* @source 0x80146867 @kind data */
+extern u8 D_80146867;
+/* @source 0x8014686C @kind data */
+extern u32 D_8014686C;
+/* @source 0x80146874 @kind data */
+extern u8 D_80146874;
+/* @source 0x80146875 @kind data */
+extern u8 D_80146875;
+/* @source 0x80146864 @kind data */
+extern u8 g_ScenarioProgress;
+
+void func_80150224(s32 arg0);
+void func_8015B580(u32 arg0, s32 arg1);
+void func_8015C058(void);
+void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+    u8 context_kind);
+
+/* @source 0x801F8430
+ * @behavior Overlay primary-state handler reached only indirectly (through the
+ * overlay's thirty-two-word primary-state handler table at 0x801FD5E8): it
+ * switches on the shared sub-state byte D_80146875. In sub-state 0 it starts
+ * audio action 5 through func_80150224(5), latches the shared front-end phase
+ * byte D_80143BB0 to 2 and advances the sub-state to 1. In sub-state 1, once
+ * D_80143BB0 reads anything other than 2, it sets the shared main-RAM byte
+ * D_80146866 to 1, advances the sub-state to 2, sets bit 0 of the shared flag
+ * word D_8014686C through func_8015B580 and requests the shared selector
+ * context bundle func_8019FA28(0x44, 0x1D0000, 0x1E0000, 0x80). In sub-state 2,
+ * once g_ScenarioProgress reads 0x2D, it sets bit 1 of the flag word, runs the
+ * shared overlay release helper func_8015C058, clears D_80146865, D_80146866,
+ * D_80146867, the sub-state byte D_80146875 and the shared primary state byte
+ * D_80146874. Every other sub-state value leaves the state untouched. It takes
+ * no arguments and returns nothing; the 0x18-byte frame keeps $ra and $s0, and
+ * $s0 holds the address of D_80146875 across the switch so the load and every
+ * store of that byte use it. Its 292 bytes take the `u8 *state = &D_80146875`
+ * switch spelling of the exact siblings stateSelectorContextBank (0x801F841C)
+ * and audioStartAction84Phase (0x801FC2F0), with this span's own action id 5,
+ * flag bit 0, context 0x44 bundle, progress 0x2D and D_80146866 publication
+ * read from its own bytes. The name records the evidenced action-5 start that
+ * opens the handler, matching the audioStartActionN Phase naming of the exact
+ * siblings that open through func_80150224.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void audioStartAction5Phase(void) {
+  u8* state = &D_80146875;
+
+  switch (*state) {
+  case 0:
+    func_80150224(5);
+    D_80143BB0 = 2;
+    *state = 1;
+    break;
+  case 1:
+    if (D_80143BB0 != 2) {
+      D_80146866 = 1;
+      *state = 2;
+      func_8015B580(D_8014686C, 0);
+      func_8019FA28(0x44, 0x1D0000, 0x1E0000, 0x80);
+    }
+    break;
+  case 2:
+    if (g_ScenarioProgress == 0x2D) {
+      func_8015B580(D_8014686C, 1);
+      func_8015C058();
+      D_80146865 = 0;
+      D_80146866 = 0;
+      D_80146867 = 0;
+      *state = 0;
+      D_80146874 = 0;
+    }
+    break;
+  }
+}
