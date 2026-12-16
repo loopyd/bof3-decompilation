@@ -23,6 +23,7 @@ from harness.build.runtime import qualify_assembler_inspection
 from harness.build.translation import prepare_translation
 from harness.common.files import atomic_write, read_file
 from harness.common.process import ProcessCleanupError, run_bounded
+from harness.logging import emit_error, emit_text
 
 _STAGING_PREFIX = ".bof3-cc-"
 
@@ -79,12 +80,12 @@ def _execute(
     status = 128 - status if status < 0 else status
     try:
         if result["stderr"]:
-            sys.stderr.write(result["stderr"])
+            emit_error(result["stderr"], end="")
         if failed:
             if result["stdout"]:
-                sys.stdout.write(result["stdout"])
+                emit_text(result["stdout"], end="")
             if result["failure"]:
-                sys.stderr.write(f"compiler stage failure: {result['failure']}\n")
+                emit_error(f"compiler stage failure: {result['failure']}")
     except BrokenPipeError as error:
         if failed:
             raise CompilerFailure(status) from error
@@ -182,8 +183,7 @@ def inspect_preprocessor_input(root: Path, arguments: list[str]) -> tuple[bytes,
         content = read_file(temporary, "direct-output", max_bytes=64 * 1024 * 1024)
         execution.check_publication(content, "direct-output")
         if rendered:
-            sys.stdout.write(rendered)
-            sys.stdout.flush()
+            emit_text(rendered, end="", flush=True)
         return content, dispatch.state["programs"]
 
 
@@ -204,9 +204,7 @@ def _inspection(dispatch: Dispatch):
         yield temporary, execution
     except ProcessCleanupError:
         cleanup = False
-        sys.stderr.write(
-            f"compiler cleanup unconfirmed; staging retained: {temporary}\n"
-        )
+        emit_error(f"compiler cleanup unconfirmed; staging retained: {temporary}")
         raise
     finally:
         try:
@@ -298,8 +296,7 @@ def _run(
                     "direct-output",
                 )
             validate_dispatch(dispatch)
-            sys.stdout.write(rendered)
-            sys.stdout.flush()
+            emit_text(rendered, end="", flush=True)
             validate_dispatch(dispatch)
             return execution
         source = invocation.source
@@ -354,21 +351,20 @@ def _run(
         publication_started = True
         _publish_recorded(execution, output, content, original, "translation.o")
         validate_dispatch(dispatch)
-        sys.stdout.write(rendered)
-        sys.stdout.flush()
+        emit_text(rendered, end="", flush=True)
         validate_dispatch(dispatch)
         return execution
     except ProcessCleanupError:
         cleanup = False
-        sys.stderr.write(
-            f"compiler process cleanup unconfirmed; staging retained: {temporary}\n"
+        emit_error(
+            f"compiler process cleanup unconfirmed; staging retained: {temporary}"
         )
         raise
     except BaseException:
         if publication_started:
             cleanup = False
-            sys.stderr.write(
-                f"compiler publication failed; inspect output {output} and diagnostic; staging retained: {temporary}\n"
+            emit_error(
+                f"compiler publication failed; inspect output {output} and diagnostic; staging retained: {temporary}"
             )
         raise
     finally:
@@ -378,8 +374,8 @@ def _run(
                 if dispatch is not None and sys.exc_info()[0] is None:
                     validate_dispatch(dispatch)
         except BaseException:
-            sys.stderr.write(
-                f"compiler cleanup or terminal check failed; inspect output {output}; staging may have been removed: {temporary}\n"
+            emit_error(
+                f"compiler cleanup or terminal check failed; inspect output {output}; staging may have been removed: {temporary}"
             )
             raise
         finally:
