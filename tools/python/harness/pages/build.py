@@ -11,6 +11,7 @@ from harness.analysis.index_snapshot import snapshot_for
 from harness.analysis.project import analyze_project
 from harness.analysis.snapshot import snapshot_path
 from harness.domain.manifests import load_target_manifests
+from harness.logging import emit_text
 from harness.pages.export import write_snapshot
 
 ASSETS = ("index.html", "style.css", "binary-map.js", "app.js", "bof3-logo.webp")
@@ -34,9 +35,9 @@ def prepare_index(root: Path, cache: Path) -> None:
         try:
             snapshot_for(root, target, binary, manifest=manifest)
         except (ValueError, FileNotFoundError):
-            print(f"pages: refreshing snapshot {target}", flush=True)
+            emit_text(f"pages: refreshing snapshot {target}", flush=True)
             analyze_project(root, target)
-    print("pages: rebuilding reverse index for pushed commit", flush=True)
+    emit_text("pages: rebuilding reverse index for pushed commit", flush=True)
     rebuild(root)
 
 

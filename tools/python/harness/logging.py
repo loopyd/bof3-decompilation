@@ -64,9 +64,13 @@ class HarnessLog:
         indent: int | None = None,
         sort_keys: bool = True,
         end: str = "\n",
+        flush: bool = False,
     ) -> None:
         """Emit a JSON object or row (a structured event) on stdout."""
-        self.stdout.write(json.dumps(value, indent=indent, sort_keys=sort_keys) + end)
+        stream = self.stdout
+        stream.write(json.dumps(value, indent=indent, sort_keys=sort_keys) + end)
+        if flush:
+            stream.flush()
 
     def event(self, kind: str, payload: Any = None, **fields: Any) -> None:
         """Emit a named JSON event object on stdout."""
@@ -78,17 +82,28 @@ class HarnessLog:
         record.update(fields)
         self.json(record)
 
-    def text(self, message: object = "", *, end: str = "\n") -> None:
+    def text(
+        self, message: object = "", *, end: str = "\n", flush: bool = False
+    ) -> None:
         """Emit a human-readable status or summary line on stdout."""
-        self.stdout.write(f"{message}{end}")
+        stream = self.stdout
+        stream.write(f"{message}{end}")
+        if flush:
+            stream.flush()
 
-    def error(self, message: object, *, end: str = "\n") -> None:
+    def error(self, message: object, *, end: str = "\n", flush: bool = False) -> None:
         """Emit an error line on the error stream."""
-        self.stderr.write(f"{message}{end}")
+        stream = self.stderr
+        stream.write(f"{message}{end}")
+        if flush:
+            stream.flush()
 
-    def warning(self, message: object, *, end: str = "\n") -> None:
+    def warning(self, message: object, *, end: str = "\n", flush: bool = False) -> None:
         """Emit a warning line on the error stream."""
-        self.stderr.write(f"{message}{end}")
+        stream = self.stderr
+        stream.write(f"{message}{end}")
+        if flush:
+            stream.flush()
 
     def receipt(self, result: dict, *, indent: int = 2) -> None:
         """Write the exact result JSON to the bound receipt stream and stdout."""
@@ -119,24 +134,25 @@ def emit_json(
     indent: int | None = None,
     sort_keys: bool = True,
     end: str = "\n",
+    flush: bool = False,
 ) -> None:
     """Emit a JSON object or row through the default log."""
-    _DEFAULT.json(value, indent=indent, sort_keys=sort_keys, end=end)
+    _DEFAULT.json(value, indent=indent, sort_keys=sort_keys, end=end, flush=flush)
 
 
-def emit_text(message: object = "", *, end: str = "\n") -> None:
+def emit_text(message: object = "", *, end: str = "\n", flush: bool = False) -> None:
     """Emit a human-readable line through the default log."""
-    _DEFAULT.text(message, end=end)
+    _DEFAULT.text(message, end=end, flush=flush)
 
 
-def emit_error(message: object, *, end: str = "\n") -> None:
+def emit_error(message: object, *, end: str = "\n", flush: bool = False) -> None:
     """Emit an error line through the default log."""
-    _DEFAULT.error(message, end=end)
+    _DEFAULT.error(message, end=end, flush=flush)
 
 
-def emit_warning(message: object, *, end: str = "\n") -> None:
+def emit_warning(message: object, *, end: str = "\n", flush: bool = False) -> None:
     """Emit a warning line through the default log."""
-    _DEFAULT.warning(message, end=end)
+    _DEFAULT.warning(message, end=end, flush=flush)
 
 
 def emit_receipt(result: dict, *, indent: int = 2) -> None:

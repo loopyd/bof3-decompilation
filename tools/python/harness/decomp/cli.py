@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 
 from harness.common.cli import resolved_root
 from harness.common.journal import read_record
+from harness.logging import emit_json
 from harness.decomp.diagnosis import run_diagnosis
 from harness.decomp.audit import run_audit
 
@@ -45,7 +45,7 @@ def audit_request(args: argparse.Namespace) -> int:
         output=args.output,
         unmeasured=args.proposal_format == "unmeasured",
     )
-    print(json.dumps(result), flush=True)
+    emit_json(result, sort_keys=False, flush=True)
     return 0
 
 
@@ -57,5 +57,5 @@ def diagnose_request(args: argparse.Namespace) -> int:
         expected_request_digest=args.expected_request_digest,
         output=args.output,
     )
-    print(json.dumps(result), flush=True)
+    emit_json(result, sort_keys=False, flush=True)
     return 0

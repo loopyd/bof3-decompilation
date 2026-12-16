@@ -14,6 +14,7 @@ from harness.commands.text import _binary as build_text
 from harness.commands.textures import build_binary as build_textures
 from harness.domain.psx import binary_offset_for
 from harness.io import repo_layout
+from harness.logging import emit_text
 from harness.pages.binary_map import Span
 
 TEXTURE_KINDS = {
@@ -116,7 +117,7 @@ class AssetCatalogs:
         expected = self.originals.get(disc_path, {})
         if expected.get("sha256") != digest or expected.get("size") != len(data):
             raise ValueError(f"source differs from original US inventory: {disc_path}")
-        print(f"pages: classifying {disc_path}", flush=True)
+        emit_text(f"pages: classifying {disc_path}", flush=True)
         resources, records = [], []
         if expected["emi_entries"] is not None:
             resources, records = self.texture_source(path, disc_path, len(data), digest)
