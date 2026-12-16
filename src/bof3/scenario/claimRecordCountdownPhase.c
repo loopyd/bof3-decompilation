@@ -2,7 +2,7 @@
 
 u8* querySharedWorkSlot2(void);
 void stateClaimedRecordObject(u8* record);
-s32 func_801F85D8(void);
+s32 runWorkTableCallbacks(void);
 
 /* @source 0x801F6E90
  * @behavior Overlay work-state handler for scratch work-object byte 2 = 1, the
@@ -44,7 +44,7 @@ void claimRecordCountdownPhase(
     }
   }
 
-  func_801F85D8();
+  runWorkTableCallbacks();
 
   work = SPAD_PTR_SLOT(u8, 0x44u);
 

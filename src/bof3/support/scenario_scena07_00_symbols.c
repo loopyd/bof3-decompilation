@@ -26,3 +26,5 @@ WEAK_SYMBOL_AT(setFlag11Step, 0x801fd45c);
 WEAK_SYMBOL_AT(setFlag12Step, 0x801fd4c4);
 WEAK_SYMBOL_AT(initializeConsecutiveTrio, 0x801fdb80);
 WEAK_SYMBOL_AT(resetFrontendStates, 0x801fd35c);
+WEAK_SYMBOL_AT(seedClaimedRecord, 0x801f8478);
+WEAK_SYMBOL_AT(runWorkTableCallbacks, 0x801f85d8);

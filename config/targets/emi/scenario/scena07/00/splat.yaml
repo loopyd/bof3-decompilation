@@ -163,7 +163,7 @@ segments:
     - c
     - claimRecordCountdownBound
     - '@source: src/bof3/scenario/claimRecordCountdownBound.c'
-    - '@behavior: Entry 1, the middle entry of the three-entry work-state handler run at 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / stateNoCallbackRan2) that callWorkSubState7 indexes with the scratchpad work object''s byte at offset 0x02: it passes the overlay pointer cell 0x801FDFC0 to the worker at 0x801F9330, then, while the work object''s word at 0x0C still reads at least 9, claims a free record through the scan at 0x801F8394 and, on the frames whose 0x0C word reads zero in its low two bits, seeds that record through func_801F8478; it then calls the work-table stepper at 0x801F85D8, decrements the same 0x0C word in place and, only when the decremented count reads zero, increments byte 0x02 to advance the run. It takes no arguments, returns nothing, and its 0x18-byte frame keeps only $ra.'
+    - '@behavior: Entry 1, the middle entry of the three-entry work-state handler run at 0x801FDDB4 (0x801F7A30 / 0x801F7AB0 / stateNoCallbackRan2) that callWorkSubState7 indexes with the scratchpad work object''s byte at offset 0x02: it passes the overlay pointer cell 0x801FDFC0 to the worker at 0x801F9330, then, while the work object''s word at 0x0C still reads at least 9, claims a free record through the scan at 0x801F8394 and, on the frames whose 0x0C word reads zero in its low two bits, seeds that record through seedClaimedRecord; it then calls the work-table stepper at 0x801F85D8, decrements the same 0x0C word in place and, only when the decremented count reads zero, increments byte 0x02 to advance the run. It takes no arguments, returns nothing, and its 0x18-byte frame keeps only $ra.'
   - - 3944
     - c
     - stateNoCallbackRan2
@@ -248,10 +248,10 @@ segments:
     - stateClaimedRecordObject
   - - 6264
     - asm
-    - func_801F8478
+    - seedClaimedRecord
   - - 6616
     - asm
-    - func_801F85D8
+    - runWorkTableCallbacks
   - - 6844
     - asm
     - latchStepCountdownCue
@@ -259,7 +259,7 @@ segments:
     - c
     - countdownAdvanceHandler
     - '@source: src/bof3/scenario/countdownAdvanceHandler.c'
-    - '@behavior: Frame-countdown handler for one work-table entry: it decrements the entry byte at +0x02, returns while that unsigned count is nonzero, and when it reaches zero reloads the byte with the constant 0x20 and increments the handler-index byte at +0x01 so the entry moves to the next callback of its row. The entry pointer is the only argument and it returns nothing; the entry is one of the eight 0x1C-byte records of the 0x800E4800 work table walked by func_801F85D8, which indexes the overlay row at 0x801FDDF0 with the record byte +0x01, and this function is that row''s entry 1 (0x801F86BC / 0x801F8730 / 0x801F8764 / ...).'
+    - '@behavior: Frame-countdown handler for one work-table entry: it decrements the entry byte at +0x02, returns while that unsigned count is nonzero, and when it reaches zero reloads the byte with the constant 0x20 and increments the handler-index byte at +0x01 so the entry moves to the next callback of its row. The entry pointer is the only argument and it returns nothing; the entry is one of the eight 0x1C-byte records of the 0x800E4800 work table walked by runWorkTableCallbacks, which indexes the overlay row at 0x801FDDF0 with the record byte +0x01, and this function is that row''s entry 1 (0x801F86BC / 0x801F8730 / 0x801F8764 / ...).'
   - - 7012
     - asm
     - latchMotionCountdownCue

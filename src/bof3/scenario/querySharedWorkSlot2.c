@@ -19,7 +19,7 @@
  * followed by stateClaimedRecordObject, and
  * jal 0x801F8394 at 0x801F7AE8 inside
  * claimRecordCountdownBound
- * followed by func_801F8478.
+ * followed by seedClaimedRecord.
  * Its 0x3C bytes are instruction-for-instruction identical (branch
  * displacements included) to findFreeWorkRecordScenarioScena0800_801F8B14 at
  * 0x801F8B14 in emi/scenario/scena08/00, which is the same 0x8-entry/0x1C-stride

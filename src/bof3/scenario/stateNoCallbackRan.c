@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-s32 func_801F85D8(void);
+s32 runWorkTableCallbacks(void);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -20,7 +20,7 @@ extern void stateClearWorkHead(void);
  * @residual none
  */
 void stateNoCallbackRan(void) {
-  if ((func_801F85D8() & 0xFF) == 0) {
+  if ((runWorkTableCallbacks() & 0xFF) == 0) {
     stateClearWorkHead();
   }
 }

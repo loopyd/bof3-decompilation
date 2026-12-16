@@ -9,7 +9,7 @@
  * is the only argument and the function returns nothing; it is a leaf with no
  * frame, and the constant is materialised in the branch delay slot of the
  * countdown test. The entry is one of the eight 0x1C-byte records of the
- * 0x800E4800 work table walked by func_801F85D8, which reads the record byte
+ * 0x800E4800 work table walked by runWorkTableCallbacks, which reads the record byte
  * +0x01 as an index into the overlay row at 0x801FDDF0 and calls the selected
  * entry with the record pointer; this function is that row's entry 1
  * (0x801F86BC / 0x801F8730 / 0x801F8764 / ...). No in-image jal targets the

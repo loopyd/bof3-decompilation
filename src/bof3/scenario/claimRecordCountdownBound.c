@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 u8* querySharedWorkSlot2(void);
-void func_801F8478(u8* record);
-s32 func_801F85D8(void);
+void seedClaimedRecord(u8* record);
+s32 runWorkTableCallbacks(void);
 void func_801F9330(u8* p);
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
@@ -48,11 +48,11 @@ void claimRecordCountdownBound(
   if (*(s32*)(workPointerCell + 0xC) >= 9) {
     record = querySharedWorkSlot2();
     if ((*(s32*)(workPointerCell + 0xC) & 3) == 0 && record != 0) {
-      func_801F8478(record);
+      seedClaimedRecord(record);
     }
   }
 
-  func_801F85D8();
+  runWorkTableCallbacks();
 
   work = workPointerCell;
 
