@@ -5,12 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
 from pathlib import Path
 
 import yaml
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_error, emit_text
 
 from ..domain.layout import parse_splat_layout
 from ..domain.registry import lookup_target_manifest
@@ -293,7 +293,7 @@ def _sdk_slot_report(root: Path, manifest) -> list[dict]:
             if row["object"]
             else "no matching sdk object"
         )
-        print(
+        emit_text(
             f"sdk-slot {row['status']} {row['function']} {row['name']} ({row['bytes']} B) {where}"
         )
     return rows
@@ -341,12 +341,12 @@ def run(args: argparse.Namespace) -> int:
     if not args.verbose:
         if result.returncode:
             if result.stdout:
-                print(result.stdout, end="", file=sys.stderr)
+                emit_error(result.stdout, end="")
             if result.stderr:
-                print(result.stderr, end="", file=sys.stderr)
+                emit_error(result.stderr, end="")
         else:
             _project_regenerated_stubs(root, manifest)
-            print(f"{manifest.id.value}: {_summary(root, manifest)}")
+            emit_text(f"{manifest.id.value}: {_summary(root, manifest)}")
             _sdk_slot_report(root, manifest)
     elif result.returncode == 0:
         _project_regenerated_stubs(root, manifest)

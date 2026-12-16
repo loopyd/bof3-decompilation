@@ -8,12 +8,11 @@ in ``commands._common``. This module only adapts parsed arguments.
 from __future__ import annotations
 
 import argparse
-import json
 import re
-import sys
 from pathlib import Path
 
 from harness.common.cli import resolve_function_selector
+from harness.logging import emit_error, emit_json, emit_text
 
 from ..io import repo_layout
 from ..toolchain.m2c import (
@@ -34,18 +33,15 @@ def run_m2ctx(args: argparse.Namespace) -> int:
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(render_context(function, manifest), encoding="utf-8")
     if args.json:
-        print(
-            json.dumps(
-                {
-                    "target": manifest.id.value,
-                    "address": f"0x{function.address:08X}",
-                    "context": str(destination),
-                },
-                sort_keys=True,
-            )
+        emit_json(
+            {
+                "target": manifest.id.value,
+                "address": f"0x{function.address:08X}",
+                "context": str(destination),
+            }
         )
     else:
-        print(destination)
+        emit_text(destination)
     return 0
 
 
@@ -78,7 +74,9 @@ def run_m2c(args: argparse.Namespace) -> int:
     if args.void:
         arguments.append("--void")
     # A table this function jumps through lives outside it; m2c needs the bytes.
-    arguments.append(str(jump_table_assembly(manifest, function.address, assembly) or assembly))
+    arguments.append(
+        str(jump_table_assembly(manifest, function.address, assembly) or assembly)
+    )
     result = m2c.execute(arguments, capture_output=True, text=True)
     seed = re.sub(
         r"\bfunc_([0-9A-Fa-f]{8})\b",
@@ -92,9 +90,9 @@ def run_m2c(args: argparse.Namespace) -> int:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(seed, encoding="utf-8")
     else:
-        print(seed, end="")
+        emit_text(seed, end="")
     if result.stderr:
-        print(result.stderr, end="", file=sys.stderr)
+        emit_error(result.stderr, end="")
     if result.returncode:
         return result.returncode
     return 0
