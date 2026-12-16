@@ -11,6 +11,7 @@ from pathlib import Path
 from harness.common.cli import add_example_argument, run_main
 from harness.common.native import exec_tool
 from harness.io import RepoLayout, repo_layout
+from harness.logging import emit_text
 
 
 def _read_channel(layout: RepoLayout) -> str:
@@ -93,7 +94,7 @@ def run_tool(args: argparse.Namespace) -> int:
 
 
 def run_build(args: argparse.Namespace) -> int:
-    print(build_binary(repo_layout()))
+    emit_text(build_binary(repo_layout()))
     return 0
 
 

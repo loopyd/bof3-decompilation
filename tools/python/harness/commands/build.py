@@ -7,6 +7,7 @@ import shutil
 import sys
 
 from harness.common.cli import add_example_argument, resolve_function_selector, run_main
+from harness.logging import emit_text
 
 from ..build.operations import (
     build,
@@ -40,7 +41,7 @@ def run(args: argparse.Namespace) -> int:
                 f"unknown target: {normalize_target_id(args.selector).value}"
             )
         if not manifest_source_paths(root, manifest):
-            print(f"{manifest.id.value}: no authored sources")
+            emit_text(f"{manifest.id.value}: no authored sources")
             return 0
         target = cmake_target_for_directory(manifest.source_dir)
 

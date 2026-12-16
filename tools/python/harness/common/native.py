@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import errno
 import os
-import sys
 from collections.abc import Sequence
 from typing import NoReturn
+
+from harness.logging import emit_error
 
 
 def exec_tool(executable: str, argv: Sequence[str]) -> NoReturn:
@@ -22,5 +23,5 @@ def exec_tool(executable: str, argv: Sequence[str]) -> NoReturn:
         os.execvp(executable, [executable, *argv])
     except OSError as error:
         status = 127 if error.errno == errno.ENOENT else 126
-        print(f"{executable}: {error.strerror}", file=sys.stderr)
+        emit_error(f"{executable}: {error.strerror}")
         raise SystemExit(status) from error

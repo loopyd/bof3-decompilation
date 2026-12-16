@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import json
 
 from harness.common.cli import add_root_argument, run_main
+from harness.logging import emit_json
 
 from ..domain.ids import FUNCTION_ID_HELP
 from ..emi.companions import build_companion_report
@@ -13,7 +13,7 @@ from ..emi.companions import build_companion_report
 
 def run(args: argparse.Namespace) -> int:
     report = build_companion_report(args.root.resolve(), args.function)
-    print(json.dumps(report, indent=2, sort_keys=True))
+    emit_json(report, indent=2)
     return 0 if report["ready_to_lift"] else 1
 
 

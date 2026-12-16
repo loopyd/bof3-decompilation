@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.logging import emit_text
 
 from ..io import DEFAULT_PSYQ_VERSION, repo_layout
 from ..toolchain.psyq import import_psyq_sdk
@@ -24,7 +25,7 @@ def run(args: argparse.Namespace) -> int:
         version=args.version,
         force=args.force,
     )
-    print(staged)
+    emit_text(staged)
     return 0
 
 

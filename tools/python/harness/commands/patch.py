@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 
 from ..common.cli import (
     add_example_argument,
@@ -12,6 +11,7 @@ from ..common.cli import (
     run_main,
 )
 from ..io import repo_layout
+from ..logging import emit_json
 from ..patches.dispatch import run_patches
 from ..patches.inventory import list_patches
 
@@ -55,7 +55,7 @@ def run_patch(args: argparse.Namespace) -> int:
         if args.action == "list"
         else run_patches(layout, args.action, args.target, args.patch)
     )
-    print(json.dumps(report, indent=2))
+    emit_json(report, indent=2)
     return 0 if report.get("valid", True) else 2
 
 

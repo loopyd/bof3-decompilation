@@ -19,6 +19,8 @@ from harness.common.cli import (
     run_main,
 )
 
+from harness.logging import emit_text
+
 from ..domain.manifests import load_target_manifests
 from ..emi.catalog import load_catalog
 from ..emi.catalog_bootstrap import materialize_reviewed_targets
@@ -346,7 +348,7 @@ def run(args: argparse.Namespace) -> int:
         ) as exc:
             render_task("FAIL", task.label, str(exc).replace("\n", "; "), tasks)
             raise
-    print(f"setup: {len(tasks)}/{len(tasks)} tasks passed")
+    emit_text(f"setup: {len(tasks)}/{len(tasks)} tasks passed")
     return 0
 
 

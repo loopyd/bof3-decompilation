@@ -6,6 +6,7 @@ import argparse
 import json
 
 from harness.common.cli import add_root_argument, run_main
+from harness.logging import emit_text
 
 from ..build.compiler import (
     build_compiler_arguments,
@@ -60,7 +61,7 @@ def run(args: argparse.Namespace) -> int:
             }
         )
     output.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
-    print(output.relative_to(root))
+    emit_text(output.relative_to(root))
     return 0
 
 

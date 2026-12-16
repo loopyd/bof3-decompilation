@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, resolved_root, run_main
+from harness.logging import emit_json
 
 from ..analysis.index import connect
 from ..analysis.project import status as project_status
@@ -151,7 +151,7 @@ def readiness(
 
 def run(args: argparse.Namespace) -> int:
     payload = readiness(resolved_root(args), args.target, args.detail == "full")
-    print(json.dumps(payload, indent=2, sort_keys=True))
+    emit_json(payload, indent=2)
     return 0 if payload["ready"] else 1
 
 
