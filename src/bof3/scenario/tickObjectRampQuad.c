@@ -39,7 +39,7 @@ extern u8* D_801FDFBC;
  * SetDrawMode / SetPolyG4 / SetSemiTrans, walking the argument's unsigned
  * halfword at +0x10 (clamped to 0xFF) as its loop bound. Its result is a scaled
  * word the caller at 0x801F7638 stores; this caller discards it. */
-s32 func_801F97E0(u8* obj);
+s32 renderEffectRampQuad(u8* obj);
 
 /* @source 0x801F76D0
  * @behavior Per-frame tick of the shared effect object published at 0x801FDFBC
@@ -101,7 +101,7 @@ void tickObjectRampQuad(
   if ((*(s32*)(next + 0x0C) & 0xF) == 0) {
     next[9]++;
   }
-  func_801F97E0(D_801FDFBC);
+  renderEffectRampQuad(D_801FDFBC);
   pending = workPointerCell;
   if (--*(s32*)(pending + 0x0C) == 0) {
     *(s32*)(pending + 0x0C) = 0x10;

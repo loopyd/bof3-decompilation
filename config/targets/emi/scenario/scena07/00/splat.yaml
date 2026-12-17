@@ -295,24 +295,24 @@ segments:
     - '@behavior: Steps the record countdown and motion words and raises the one-shot cue.'
   - - 7172
     - c
-    - func_801F8804
+    - renderFullscreenColorTile
     - '@source: src/bof3/scenario/renderFullscreenColorTile.c'
     - '@behavior: Draws a full-screen semi-transparent color tile at the primitive cursor.'
   - - 7352
     - c
-    - func_801F88B8
+    - rebuildTrailHeadings
     - '@source: src/bof3/scenario/rebuildTrailHeadings.c'
     - '@behavior: Rebuilds the trail records, screen pairs, headings and average headings.'
   - - 8168
     - c
-    - func_801F8BE8
+    - renderTrailFan
     - '@source: src/bof3/scenario/renderTrailFan.c'
     - '@behavior: Draws the trail strip quads and end caps from the projected trail records.'
   - - 9024
     - c
     - average12BitValues2
     - '@source: src/bof3/scenario/average12BitValues2.c'
-    - '@behavior: Two-value average on the engine''s 0x1000-unit rotation scale: masks both arguments to their low twelve bits, orders the two masked values with an unsigned comparison so the smaller stays in the first argument register and the larger in the second (the swap stashes the smaller value in the scratch register in the branch delay slot), then takes the signed difference of the two 16-bit halves; below 0x800 it returns the logical half of their sum, and at or above 0x800 it returns the arithmetic half of their sum plus 0x800 truncated to 16 bits, which is the circular mean through the wrap point. It is a leaf - no call, no memory access, no frame - and its only reference in this overlay was the jal at 0x801F8B90 inside the span func_801F88B8.'
+    - '@behavior: Two-value average on the engine''s 0x1000-unit rotation scale: masks both arguments to their low twelve bits, orders the two masked values with an unsigned comparison so the smaller stays in the first argument register and the larger in the second (the swap stashes the smaller value in the scratch register in the branch delay slot), then takes the signed difference of the two 16-bit halves; below 0x800 it returns the logical half of their sum, and at or above 0x800 it returns the arithmetic half of their sum plus 0x800 truncated to 16 bits, which is the circular mean through the wrap point. It is a leaf - no call, no memory access, no frame - and its only reference in this overlay was the jal at 0x801F8B90 inside the span rebuildTrailHeadings.'
   - - 9104
     - c
     - renderGivenFadingBlack
@@ -330,12 +330,12 @@ segments:
     - '@behavior: Projects the effect rows and emits the shaded quad strips of the shared block.'
   - - 11232
     - c
-    - func_801F97E0
+    - renderEffectRampQuad
     - '@source: src/bof3/scenario/renderEffectRampQuad.c'
     - '@behavior: Emits the thirty-two phase quads of one effect record.'
   - - 11904
     - c
-    - func_801F9A80
+    - renderEffectEntryQuad
     - '@source: src/bof3/scenario/renderEffectEntryQuad.c'
     - '@behavior: Emits one flat semi-transparent strip for an effect record.'
   - - 12252
@@ -351,7 +351,7 @@ segments:
     - queryFreeEffectRecord
   - - 12816
     - c
-    - func_801F9E10
+    - seedEffectEntry
     - '@source: src/bof3/scenario/seedEffectEntry.c'
     - '@behavior: Seeds one 0x20-byte effect record from the work position and random samples.'
   - - 13052
@@ -430,12 +430,12 @@ segments:
     - '@behavior: Leaf step handler of this overlay: it takes the low two bits of the shared per-frame counter D_80143E6C as an index into the four-entry signed step row at 0x801FDE88 (0x801FDE88 through 0x801FDE8B = 0, 1, 0, -1), publishes mode 2 in the shared status byte D_80149333, then adds four times that signed step to the shared halfword counter D_8014932A, wrapping modulo 65536. It reads only D_80143E6C and the step row, writes D_80149333 and D_8014932A, takes no arguments, returns nothing, and keeps no stack frame and no saved register. Two in-image jal sites reach it, 0x801FCF74 and 0x801FCF90 inside runPrimaryStatePhaseSwitch, each taken once the shared sub-state byte D_80146875 has grown to 0x20 and then to 0x27, and no image word anywhere in the payload holds the address. The 0x4C bytes are instruction-for-instruction identical to the exact sibling addSignedTableStepToHalfword8014932AScenarioScena0900_801FC590 at 0x801FC590 except for the counter read, a halfword at 0x80146876 there and the word at 0x80143E6C here, and for the step-row immediate; the scena14/00 sibling at 0x801F8800 walks the same counter and row but scales by a byte argument instead of this body''s literal four, so it supplied only the shape.'
   - - 25600
     - c
-    - func_801FD000
+    - seedActiveTableRecords
     - '@source: src/bof3/scenario/seedActiveTableRecords.c'
     - '@behavior: Seeds the active table records from the shared slot table.'
   - - 25820
     - c
-    - func_801FD0DC
+    - runSecondaryStateSequence
     - '@source: src/bof3/scenario/runSecondaryStateSequence.c'
     - '@behavior: Runs the secondary state sequence over the shared sub-state byte.'
   - - 26460
@@ -480,7 +480,7 @@ segments:
     - '@behavior: Claims one free front-end record for handler selector 0x49 and hands back its row pointer: asks the shared main-executable allocator func_8019601C for a row index, zero-extends that answer to a byte, forms the row address at 0x80143FC8 plus the index scaled by the 0x74-byte row stride before it tests anything, and unless the index is 0xFF writes row byte 0 with 1, row byte 5 with the handler selector 0x49 of the table at 0x801C7C70 and row byte 1 with the caller''s byte state code; the pointer is returned on both paths, so a full table leaves every row untouched and still answers the base plus 0xFF scaled by the stride. Twelve jal call sites inside runPrimaryStatePhaseSwitch of this payload pass 0, 1, 0, 2, 9, 9, 3, 4, 5, 8, 6 and 7 as the only argument and never test the 0xFF answer; no word of this payload holds 0x801FD610.'
   - - 27260
     - c
-    - func_801FD67C
+    - dispatchProgressTransition
     - '@source: src/bof3/scenario/dispatchProgressTransition.c'
     - '@behavior: Handles the progress event transitions over the shared state bytes.'
   - - 28000

@@ -24,7 +24,7 @@ void func_801A4D54(u8* arg0);
  * @match 100.00
  * @residual none
  */
-void func_801FD000(void) {
+void seedActiveTableRecords(void) {
   u8* work;
   s16 slot;
   u8 i;

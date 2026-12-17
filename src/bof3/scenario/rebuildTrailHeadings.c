@@ -58,7 +58,7 @@ typedef struct ScenarioScena0700TrailBuffer {
  * @match 100.00
  * @residual none
  */
-void func_801F88B8(u8* arg0) {
+void rebuildTrailHeadings(u8* arg0) {
   ScenarioScena0700TrailBuffer* buffer;
   u8* work;
   s8 i;

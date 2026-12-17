@@ -15,7 +15,7 @@
  * single in-image reference is the jal at 0x801F74FC inside
  * claimEffectRampRecords,
  * which tests the returned pointer for zero and otherwise passes it in $a0 to
- * the seeding helper func_801F9E10 (that helper stores 1 in the entry's lead
+ * the seeding helper seedEffectEntry (that helper stores 1 in the entry's lead
  * byte, 0 in its byte at +0x01 and 0x10 in its countdown byte at +0x02, which
  * is the 0x20-byte record layout this scan strides over). The sibling clear at
  * 0x801F9DA8 empties the same 0x40x0x20 pool with the identical

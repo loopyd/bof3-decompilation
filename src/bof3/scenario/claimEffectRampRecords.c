@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 u8* queryFreeEffectRecord(void);
-void func_801F9E10(u8* record);
+void seedEffectEntry(u8* record);
 s32 updateEffectEntries(void);
 
 /* Fixed-address state cell named by this target's own map: the scratchpad
@@ -106,7 +106,7 @@ void claimEffectRampRecords(
       do {
         record = queryFreeEffectRecord();
         if (record != 0) {
-          func_801F9E10(record);
+          seedEffectEntry(record);
         }
         i++;
       } while (i < D_801FDD84[SPAD_PTR_SLOT(u8, 0x44u)[9]]);

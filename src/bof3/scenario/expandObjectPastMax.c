@@ -13,7 +13,7 @@ extern u8* D_801FDFBC;
  * pointer the object holds, fetches the texture page and submits a
  * semi-transparent Gouraud quad, walking the object's unsigned halfword at
  * +0x10 (clamped to 0xFF) as its loop bound. This caller discards its result. */
-s32 func_801F97E0(u8* obj);
+s32 renderEffectRampQuad(u8* obj);
 
 /* Shared main-executable work-area reset at 0x80196070, lifted exact as
  * clearWorkFlags under the ui module: it zeroes the work object's bytes
@@ -72,7 +72,7 @@ void expandObjectPastMax(
   u8* obj = D_801FDFBC;
 
   *(s32*)(obj + 0x08) += 0x01000000;
-  func_801F97E0(obj);
+  renderEffectRampQuad(obj);
   if (*(s32*)(D_801FDFBC + 0x08) > 0x0FFFFFFF) {
     stateClearWorkHead();
   }

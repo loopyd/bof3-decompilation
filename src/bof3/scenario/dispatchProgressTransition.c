@@ -39,7 +39,7 @@ void func_80150224(s32 action_id);
  * @match 100.00
  * @residual none
  */
-s32 func_801FD67C(u32 arg0, u32 arg1) {
+s32 dispatchProgressTransition(u32 arg0, u32 arg1) {
 
   if (D_80143F00 == 0x4A) {
     if (func_8015B5D4(D_8014686C, 4) != 0 &&

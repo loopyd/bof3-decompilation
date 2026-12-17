@@ -5,7 +5,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * @source 0x800E4C1E @kind data */
 extern u16 trailSizeInput;
 
-void func_801F88B8(u8* buffer);
+void rebuildTrailHeadings(u8* buffer);
 void func_8015DF18(u32 cue);
 
 /* @source 0x801F7E68
@@ -29,7 +29,7 @@ void repeatBatchCue(void) {
   trailSizeInput = 0xC0;
   i = 0;
   do {
-    func_801F88B8(PSX_PTR(u8, 0x800E48E0u));
+    rebuildTrailHeadings(PSX_PTR(u8, 0x800E48E0u));
     i++;
   } while (i < 0x20);
   if (workPointerCell[6] != 0) {

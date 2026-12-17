@@ -14,14 +14,14 @@ extern u16 trailSizeInput; /* @source 0x800E4C1E @kind unknown */
  * headings. A payload cmp showed its 0x330 bytes equal to the scena08 copy at
  * 0x801F8D98 except for the five intra-body jump words the two placements
  * force. */
-void func_801F88B8(u8* buffer);
+void rebuildTrailHeadings(u8* buffer);
 
 /* Trail draw pass at 0x801F8BE8, still an `asm` row when this lift was written:
  * it consumes those records and submits primitives, reaching GetTPage,
  * SetDrawMode, SetPolyG4 and SetSemiTrans. A payload cmp showed its 0x358
  * bytes equal to the scena08 copy at 0x801F90C8 except for the two
  * average-helper jal words. */
-void func_801F8BE8(u8* buffer);
+void renderTrailFan(u8* buffer);
 
 /* @source 0x801F72E0
  * @behavior Overlay per-frame handler, entry 4 of the eight-word byte-2
@@ -49,8 +49,8 @@ void stateTrailRebuildTick(void) {
   u8* work;
   u8 countdown;
 
-  func_801F88B8(PSX_PTR(u8, 0x800E48E0u));
-  func_801F8BE8(PSX_PTR(u8, 0x800E48E0u));
+  rebuildTrailHeadings(PSX_PTR(u8, 0x800E48E0u));
+  renderTrailFan(PSX_PTR(u8, 0x800E48E0u));
   value = trailSizeInput;
   work = workPointerCell;
   trailSizeInput = (u16)(value - 12);

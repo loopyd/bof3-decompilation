@@ -11,13 +11,13 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * and recomputes their projected points and headings. A payload cmp showed its
  * 0x330 bytes equal to the scena08 copy at 0x801F8D98 except for the five
  * intra-body jump words the two placements force. */
-void func_801F88B8(u8* buffer);
+void rebuildTrailHeadings(u8* buffer);
 
 /* Trail draw pass at 0x801F8BE8, still an `asm` row: it consumes those records
  * and submits primitives, reaching GetTPage, SetDrawMode, SetPolyG4 and
  * SetSemiTrans. A payload cmp showed its 0x358 bytes equal to the scena08 copy
  * at 0x801F90C8 except for the two average-helper jal words. */
-void func_801F8BE8(u8* buffer);
+void renderTrailFan(u8* buffer);
 
 /* Seeded from the already-exact cross-target sibling
  * integratePositionPairUntilTargetThenResetState (0x801E352C, battle/03): that
@@ -60,8 +60,8 @@ void func_801F8BE8(u8* buffer);
 void stateTrailBufferTarget(void) {
   u8* work;
 
-  func_801F88B8(PSX_PTR(u8, 0x800E48E0u));
-  func_801F8BE8(PSX_PTR(u8, 0x800E48E0u));
+  rebuildTrailHeadings(PSX_PTR(u8, 0x800E48E0u));
+  renderTrailFan(PSX_PTR(u8, 0x800E48E0u));
   work = workPointerCell;
   *(u32*)&work[0x34] += *(u32*)&work[0x0C];
   *(u32*)&work[0x38] += *(u32*)&work[0x10];

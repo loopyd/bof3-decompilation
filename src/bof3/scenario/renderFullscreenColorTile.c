@@ -14,7 +14,7 @@
  * @match 100.00
  * @residual none
  */
-void func_801F8804(u8 color) {
+void renderFullscreenColorTile(u8 color) {
   TILE* tile;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 2, 0x3C0, 0), 0);

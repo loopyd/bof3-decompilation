@@ -21,7 +21,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  * @match 100.00
  * @residual none
  */
-s32 func_801F9A80(u8* record) {
+s32 renderEffectEntryQuad(u8* record) {
   POLY_F4* prim;
   s32 point[3];
   u16 screen[4];

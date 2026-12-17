@@ -2,8 +2,8 @@
 
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
-void func_801F88B8(u8* buffer);
-void func_801F8BE8(u8* buffer);
+void rebuildTrailHeadings(u8* buffer);
+void renderTrailFan(u8* buffer);
 void func_80196070(void);
 void func_8015DF18(u32 cue);
 
@@ -27,8 +27,8 @@ void advanceGatedCountdownCue(void) {
   u8* work;
   u8 count;
 
-  func_801F88B8(PSX_PTR(u8, 0x800E48E0u));
-  func_801F8BE8(PSX_PTR(u8, 0x800E48E0u));
+  rebuildTrailHeadings(PSX_PTR(u8, 0x800E48E0u));
+  renderTrailFan(PSX_PTR(u8, 0x800E48E0u));
   work = workPointerCell;
   count = (u8)(work[9] - 1);
   work[9] = count;

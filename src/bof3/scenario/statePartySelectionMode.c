@@ -21,7 +21,7 @@ extern u8 D_80146865;
  *           the stored constant into $a0 and the comparison constant into $a2.
  *           The first scan copies its index mask into its branch delay slot and
  *           the second recomputes it at the top of its body. The only call to
- *           this body is the jump at 0x801F9CCC inside func_801F98A4, which
+ *           this body is the jump at 0x801F9CCC inside statePrimary16Steps, which
  *           passes no argument, so the roles stay structural.
  * @status exact
  * @match 100.00

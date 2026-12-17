@@ -23,7 +23,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  * @match 100.00
  * @residual none
  */
-void func_801F9E10(u8* record) {
+void seedEffectEntry(u8* record) {
   s32 scale;
   s32 angle;
   s32 offset;

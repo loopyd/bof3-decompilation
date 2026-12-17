@@ -28,7 +28,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * @match 100.00
  * @residual none
  */
-s32 func_801F97E0(u8* record) {
+s32 renderEffectRampQuad(u8* record) {
   u16 screenA[4];
   u16 screenB[4];
   s32 point[3];

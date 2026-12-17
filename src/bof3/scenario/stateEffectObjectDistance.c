@@ -34,7 +34,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  * position pair and distance into the shared effect object at 0x800E5148: word
  * 0x800E5148 takes the object's 0x34 word, 0x800E514C its 0x38 word and
  * 0x800E5150 its 0x3C distance, re-read from the object, while the halfword at
- * 0x800E5158 - the ramp counter the quad helper func_801F97E0 walks - is
+ * 0x800E5158 - the ramp counter the quad helper renderEffectRampQuad walks - is
  * zeroed. The address 0x800E5148 is materialised once and both stored into the
  * effect-object cell at 0x801FDFBC and used as the base of the first copy, so
  * that cell becomes the pointer the sibling run member at 0x801F77AC ticks

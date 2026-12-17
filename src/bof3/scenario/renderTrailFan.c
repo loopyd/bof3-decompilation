@@ -26,7 +26,7 @@ void renderGivenFadingBlack(u16* center, s32 scale, s32 phase, u8 tint);
  * @match 100.00
  * @residual none
  */
-void func_801F8BE8(u8* buffer) {
+void renderTrailFan(u8* buffer) {
   POLY_G4* prim;
   POLY_G4* copy;
   u8* cur;

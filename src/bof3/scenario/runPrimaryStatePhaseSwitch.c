@@ -43,7 +43,7 @@ void func_80161D20(u8 arg0);
 void func_80153DE8(void);
 void func_801A78F8(void);
 void func_8015DF18(u32 cue);
-void func_801FD000(void);
+void seedActiveTableRecords(void);
 void stateSignedStepAdvance(void);
 
 /* @source 0x801FC2D0
@@ -86,7 +86,7 @@ void stateSignedStepAdvance(void);
  * 0x25 claims a row at D_1F800000 with selector 0x13, words 0x64 = -0x370,
  * 0x68 = D_801492DA, 0x6C = 0xB6 and byte 9 = 0xA8; state 37 at progress 0x26
  * claims a row with words 0x64 = -0x2AA, 0x68 = D_801492DA, 0x6C = 0x200 and
- * byte 9 = 0x1E; state 38 at progress 0x27 calls func_801FD000 and re-arms
+ * byte 9 = 0x1E; state 38 at progress 0x27 calls seedActiveTableRecords and re-arms
  * state 0x27; state 39 at progress 0x29 releases the overlay, clears progress
  * and both state bytes, calls func_801A78F8, plays resolveFrontSelection(0x20,
  * 0x900000, 0x550000, 3), sets D_80143F1E to 4, queues func_8015DF18(0x20A)
@@ -516,7 +516,7 @@ void runPrimaryStatePhaseSwitch(void) {
 
     case 38:
       if (g_ScenarioProgress == 0x27) {
-        func_801FD000();
+        seedActiveTableRecords();
         D_80146875 = 0x27;
       }
       break;

@@ -83,7 +83,7 @@ void func_8015DF18(u32 cue_id);
  * @match 100.00
  * @residual none
  */
-void func_801FD0DC(void) {
+void runSecondaryStateSequence(void) {
   switch (D_80146875) {
     case 0:
       if (D_80143BB0 == 2u) {

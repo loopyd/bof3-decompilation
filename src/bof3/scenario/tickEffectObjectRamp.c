@@ -16,7 +16,7 @@ extern u8* D_801FDFBC;
  * SetDrawMode / SetPolyG4 / SetSemiTrans, walking the argument's unsigned
  * halfword at +0x10 (clamped to 0xFF) as its loop bound. Its result is a scaled
  * word the caller at 0x801F7638 stores; this caller discards it. */
-s32 func_801F97E0(u8* obj);
+s32 renderEffectRampQuad(u8* obj);
 
 /* @source 0x801F77AC
  * @behavior Per-frame tick of the effect object published at 0x801FDFBC: it
@@ -47,7 +47,7 @@ void tickEffectObjectRamp(void) {
   u8* work;
 
   *(u16*)(obj + 0x10) += 4;
-  func_801F97E0(obj);
+  renderEffectRampQuad(obj);
   work = SPAD_PTR_SLOT(u8, 0x44);
   if (--*(s32*)(work + 0x0C) == 0) {
     work[2]++;

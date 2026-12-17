@@ -15,7 +15,7 @@
  * which is why the two arms differ in signedness. It is a leaf: it makes no
  * call, reads and writes no memory, keeps no callee-saved register and has no
  * frame. Its only reference in this overlay was the jal at 0x801F8B90 inside
- * the span func_801F88B8. The 0x50-byte span was byte-identical to the exact
+ * the span rebuildTrailHeadings. The 0x50-byte span was byte-identical to the exact
  * average12BitValuesScenarioScena0800_801F9420 in emi/scenario/scena08/00
  * except for the internal j word at offset 0x3C, whose encoded target moved by
  * exactly the span delta (0x4E0 address, 0x138 encoded): a cmp of the two

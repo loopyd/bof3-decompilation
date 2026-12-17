@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-s32 func_801F9A80(u8* record);
+s32 renderEffectEntryQuad(u8* record);
 void func_801F9BDC(u8* record);
 void func_801AFE18(void* arg0);
 
@@ -11,7 +11,7 @@ void func_801AFE18(void* arg0);
  * 0), SetDrawMode at g_PrimCursor and the 0x0C-byte mode packet, then fills the
  * 0x20-byte projection scratch through func_801AFE18. It sweeps the table with
  * an unsigned byte counter and, for each entry whose lead byte reads non-zero,
- * calls func_801F9A80 and, when that returns a non-zero low byte, func_801F9BDC.
+ * calls renderEffectEntryQuad and, when that returns a non-zero low byte, func_801F9BDC.
  * It then decrements the entry countdown byte at offset 2, adds 0x2000 to the
  * entry word at 0x14, adds 0x100000 plus the updated word at 0x18 into the entry
  * word at 0x0C, and clears the lead byte when the countdown reaches zero; it
@@ -41,7 +41,7 @@ s32 updateEffectEntries(void) {
   func_801AFE18(scratch);
   do {
     if (*entry != 0) {
-      if ((func_801F9A80(entry) & 0xFF) != 0) {
+      if ((renderEffectEntryQuad(entry) & 0xFF) != 0) {
         func_801F9BDC(entry);
       }
       fields = entry + 2;

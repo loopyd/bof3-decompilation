@@ -48,6 +48,7 @@ sources = [
     "src/bof3/scenario/stateRequestContext51Phase.c",
     "src/bof3/scenario/renderGouraudDomeBand.c",
     "src/bof3/scenario/statePendingWorldSetupCopy.c",
+    "src/bof3/scenario/statePrimary16Steps.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena05_00_symbols.c",
@@ -167,6 +168,23 @@ function = 0x801F7AC8
 section = ".rodata"
 address = 0x801F6C04
 size = 0x34
+
+# statePrimary16Steps (0x801F98A4) carries its twenty-two switch tables in one
+# contiguous .rodata section in the leading table data. The reviewed run starts
+# with the 103-word top-level switch on D_80146875 at 0x801F6DE4 (size 0x19C)
+# and continues through the nested seven-word D_80144F5A tables and sixteen-word
+# D_80146867 tables with their 4-byte alignment padding: 0x801F6F84 (0x18),
+# 0x801F6F9C (0x18), 0x801F6FB4 (0x40), 0x801F6FF4 (0x40), 0x801F7034 (0x1C),
+# 0x801F7054 (0x40), 0x801F7094 (0x1C), 0x801F70B4 (0x1C), 0x801F70D4 (0x1C),
+# 0x801F70F4 (0x1C), 0x801F7114 (0x40), 0x801F7154 (0x40), 0x801F7194 (0x1C),
+# 0x801F71B4 (0x1C), 0x801F71D4 (0x1C), 0x801F71F4 (0x40), 0x801F7234 (0x40),
+# 0x801F7274 (0x40), 0x801F72B4 (0x1C), 0x801F72D4 (0x1C) and 0x801F72F4 (0x1C),
+# ending at 0x801F7310. The single linked .rodata section is 0x52C bytes.
+[[matching.section_placements]]
+function = 0x801F98A4
+section = ".rodata"
+address = 0x801F6DE4
+size = 0x52C
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA05.EMI#0", payload_sha256 = "655630b7525f9bf0ee4bda58abe507a2da490da276836a8e022dd6933614f868", load_address = 0x801f6c00, size = 27396 }

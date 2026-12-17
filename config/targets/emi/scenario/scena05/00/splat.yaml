@@ -154,8 +154,10 @@ segments:
     - c
     - noopHandler5
   - - 11428
-    - asm
-    - func_801F98A4
+    - c
+    - statePrimary16Steps
+    - '@source: src/bof3/scenario/statePrimary16Steps.c'
+    - '@behavior: Overlay primary-state 16 handler reached only indirectly through word 16 of the thirty-two-word primary handler table at 0x801FD5E8 (address 0x801FD628), which callPrimaryRunHandler indexes with the shared primary state byte D_80146874, so no in-image jal targets it. It switches on the shared sub-state byte D_80146875 over one hundred and three values through the overlay-local jump table at 0x801F6DE4 (payload offset 0x1E4), leaving the unhandled values to the shared return. The active sub-states drive the overlay front-end, audio-action, selection-slot and selector-context sequence: they gate on g_ScenarioProgress, the shared flag word D_8014686C through func_8015B5D4, the decision halfword D_801490A4, the gate halfword D_80143C40 and the shared mode and state bytes, and call func_8014ECAC, func_80150224, func_8015B580, func_8015C058, func_8015D404, func_8015DF18, func_8019FA28, func_801BE1B0, func_801BFE34, func_801C1DF0, func_801C1E3C, func_801C601C, func_801C7A54 and statePartySelectionMode; several active sub-states contain nested switches on the shared state byte D_80146867 (sixteen-value tables) or the selection slot byte D_80144F5A (seven-value tables), and the active arms update D_80143BB0, D_80146867, D_80146875, D_80146874, D_80146254, D_80146258 and D_8014832E to arm the next action. It takes no arguments and returns nothing; its 0x18-byte frame keeps $ra and $s0, and the active arms use D_80143BB0 and g_ScenarioProgress pointer locals across the front-end action calls.'
   - - 19052
     - c
     - stateRequestContext51Phase
