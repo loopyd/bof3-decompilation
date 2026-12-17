@@ -340,7 +340,7 @@ segments:
     - '@behavior: Emits one flat semi-transparent strip for an effect record.'
   - - 12252
     - c
-    - func_801F9BDC
+    - renderEffectEntryFan
     - '@source: src/bof3/scenario/renderEffectEntryFan.c'
     - '@behavior: Emits the sixteen-triangle effect entry fan.'
   - - 12712

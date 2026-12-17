@@ -26,7 +26,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  * @match 100.00
  * @residual none
  */
-void func_801F9BDC(u8* record) {
+void renderEffectEntryFan(u8* record) {
   POLY_G3* prim;
   u16 screenA[4];
   u16 screenB[4];
