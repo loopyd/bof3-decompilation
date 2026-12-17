@@ -57,9 +57,11 @@ def compile_jobs(sources: int, limit: int | None = None) -> int:
     """Share the native compiler limit across simultaneous target builds."""
     if sources <= 1:
         return 1
-    # Nested compiler invocations each allocate several inotify instances.
+    # Nested compiler invocations each allocate several inotify instances;
+    # the ceiling stays inside the common 128-instance user limit even with
+    # a busy baseline. select_build_jobs() keeps it idle-CPU adaptive.
     available = select_build_jobs() if limit is None else limit
-    return max(1, min(sources, 8, available))
+    return max(1, min(sources, 24, available))
 
 
 def target_compile_limits(sizes: dict[str, int]) -> tuple[int, dict[str, int]]:
