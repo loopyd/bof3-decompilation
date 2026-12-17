@@ -681,6 +681,18 @@ def local_alias_claim(
                     and span.kind == "bin"
                     and address + external_width <= span.virtual_end
                 )
+                # A reviewed weak-symbol binding tracks a payload address the
+                # target names but has not lifted: the owner's symbol map and
+                # the support-file WEAK_SYMBOL_AT agree and the address lies
+                # inside a layout segment, although no function boundary is
+                # assigned there.
+                or (
+                    function is None
+                    and bindings.get(name) == address
+                    and span
+                    and span.virtual_start <= address
+                    and (span.virtual_end is None or address < span.virtual_end)
+                )
             )
         )
     ):
@@ -701,7 +713,19 @@ def local_alias_claim(
                     "storage": storage,
                     "label": name,
                 }
-        return {"kind": "export", "address": address}
+        claim = {"kind": "export", "address": address}
+        if (
+            function is None
+            and bindings.get(name) == address
+            and span
+            and span.virtual_start <= address
+            and (span.virtual_end is None or address < span.virtual_end)
+        ):
+            # The owner's symbol map and this weak binding agree on a payload
+            # address that carries no established function boundary. Mark it so
+            # the preservation gate keeps the tracked binding.
+            claim["unlifted_binding"] = True
+        return claim
     expanded = {
         line: row[name] for line, row in unit["expanded_counts"].items() if name in row
     }

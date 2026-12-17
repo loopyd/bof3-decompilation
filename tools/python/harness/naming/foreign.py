@@ -972,6 +972,7 @@ def verify_combined_edit(
                     ):
                         raise ValueError(f"peer storage changed: {owner} {name}")
             destinations = {row["new"]: row["address"] for row in data_intents}
+            owner_bindings = {}
             for owner, manifest in facts.manifests.items():
                 bindings = load_target_bindings(
                     root,
@@ -985,6 +986,7 @@ def verify_combined_edit(
                     post_manifests[owner],
                     read_file=lambda path: post(path.relative_to(root).as_posix()),
                 )
+                owner_bindings[owner] = planned_bindings
                 # An existing destination name can label a different local table.
                 # Keep both native phases accountable to that owner's address.
                 for name, supplier_address in destinations.items():
@@ -1415,15 +1417,49 @@ def verify_combined_edit(
                         retained = retained_references.get((owner, original, binding))
                         if retained and "slot_address" in retained[1]:
                             address = retained[1]["address"]
+                    # A peer label that survives only as an expanded header
+                    # prototype in a target that neither defines nor calls it
+                    # is a spelling collision with another image's binding,
+                    # not a consumer of the edited address. Verify the
+                    # declaring header is unchanged, then drop the obligation.
+                    if (
+                        address is None
+                        and site is not None
+                        and binding in peer_labels
+                        and binding in expanded
+                        and binding not in direct
+                        and (owner, binding) not in independent
+                        and site[0] not in planned.before
+                    ):
+                        header, line = site
+                        with InputBatch(root) as batch:
+                            state, content = batch.read(
+                                root / header, max_bytes=64 << 20, single_link=True
+                            )
+                        if not content or state != headers["inputs"].get(header):
+                            raise ValueError(f"unverified peer header: {header}")
+                        continue
                     if address is None:
                         candidates = [
                             a for a, labels in by_address.items() if binding in labels
                         ]
-                        if len(candidates) != 1:
+                        if len(candidates) == 1:
+                            address = candidates[0]
+                        elif not candidates:
+                            own = owner_bindings.get(owner, {}).get(binding)
+                            if own is None:
+                                raise ValueError(
+                                    f"ambiguous data consumer: {owner} {source} {binding}"
+                                )
+                            # The owner's own symbol map binds this peer-label
+                            # spelling to a different address — a tracked weak
+                            # binding or spelling collision, not a consumer of
+                            # the edited address. Hold it to its own binding.
+                            address = own
+                        else:
                             raise ValueError(
                                 f"ambiguous data consumer: {owner} {source} {binding}"
                             )
-                        address = candidates[0]
                     obligations.append((phase, owner, source, binding, address))
     if verified_aliases != {
         (phase, *key) for phase in ("pre", "post") for key in aliases

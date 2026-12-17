@@ -2881,6 +2881,7 @@ def scan_rename_transaction(
                             and not claim.get("unused_header")
                             and not claim.get("unused_table")
                             and "declared_consumer" not in claim
+                            and not claim.get("unlifted_binding")
                             and local_functions[owner].get(name) != claim["address"]
                             and not (
                                 claim["kind"] == "pointer"
