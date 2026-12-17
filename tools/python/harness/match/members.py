@@ -11,7 +11,7 @@ from harness.domain.claims import collect_manifest_source_addresses
 from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import ManifestGeneration, _parse_manifest
 from harness.domain.psx import is_psx_exe, payload_for, validate_psx_header
-from harness.domain.symbols import load_target_bindings, load_target_symbols, parse_map
+from harness.domain.symbols import load_target_bindings, parse_map
 from harness.domain.functions import parse_function_records
 from harness.domain.sources import owning_manifest, compiled_symbol_name
 
@@ -1590,19 +1590,6 @@ def capture_target_members(
         )
         local_name = f"config/targets/{manifest.id.value}/symbols.txt"
         local = parse_map(read(local_name).decode("utf-8"), source=local_name)
-        symbols = load_target_symbols(
-            root,
-            manifest.id.value,
-            psyq_space=manifest.psyq_space,
-            read_file=lambda path: read(
-                path.relative_to(root).as_posix(),
-                required=path
-                not in {
-                    root / "config/targets/shared/symbols.txt",
-                    root / "config/sdk/psyq.txt",
-                },
-            ),
-        )
         bindings = load_target_bindings(
             root,
             manifest,
@@ -1652,7 +1639,7 @@ def capture_target_members(
                     address=address,
                     manifest=manifest,
                     layout=layout,
-                    symbols=symbols,
+                    symbols=local,
                 )
                 if (
                     selector in selectors

@@ -126,10 +126,18 @@ def prove_callsites(
         index = planned - 2
         while index >= 0:
             previous = source_line_text[index].rstrip()
+            stripped = previous.lstrip()
+            # A leading star only ends the walk when it opens a block-comment
+            # continuation; a star bound to an operand (a dereference such as
+            # "*(s32*)...") is part of the statement and must not stop it.
+            comment_star = stripped.startswith("*") and (
+                len(stripped) == 1 or stripped[1] in " \t"
+            )
             if (
                 not previous
                 or previous.endswith((";", "{", "}"))
-                or previous.lstrip().startswith(("#", "/", "*"))
+                or stripped.startswith(("#", "/"))
+                or comment_star
             ):
                 break
             start = index + 1
