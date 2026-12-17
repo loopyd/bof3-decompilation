@@ -245,7 +245,7 @@ segments:
     start: 0xd0a8c
     vram: 0x8016728c
     subsegments:
-      - [0xd0a8c, c, func_8016728C, '@source: src/bof3/io/initFamilyStreamSlot.c']
+      - [0xd0a8c, c, initFamilyStreamSlot, '@source: src/bof3/io/initFamilyStreamSlot.c']
   - [0xd0b44, bin, unclassified_0xd0b44]
   - name: cluster_0
     type: code

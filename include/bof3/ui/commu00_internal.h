@@ -371,7 +371,7 @@ void func_801636A0(u32 arg0, u32 arg1);
 u32  func_80163EA0(void);
 u8   func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 u8*  func_80165D48(s32 arg0, u8 arg1);
-void func_8016728C(u8 index, u8 family);
+void initFamilyStreamSlot(u8 index, u8 family);
 
 s16  func_8015477C(s32 coord_x, s32 coord_y);
 void func_8014DD3C(u16 arg0);

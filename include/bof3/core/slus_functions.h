@@ -69,7 +69,7 @@ int     dequeueIntRpIrq(void);
 void    func_80163010(void);
 
 /* Remaining reviewed SLUS services, kept address-traceable pending promotion. */
-void func_8016728C(u8 index, u8 family);
+void initFamilyStreamSlot(u8 index, u8 family);
 void SpuSetTransferMode(s32 arg);
 void func_8016AD2C(s32 owner);
 void SsUtAllKeyOff(s32 arg);

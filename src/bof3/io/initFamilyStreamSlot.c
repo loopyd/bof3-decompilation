@@ -14,7 +14,7 @@ extern volatile u8 D_80145024;
  * @match 73.91
  * @residual Entry-copy, hint-store scheduling and switch-arm mask registers differ; both bodies are 184 bytes.
  */
-void func_8016728C(u8 index, u8 family) {
+void initFamilyStreamSlot(u8 index, u8 family) {
   volatile u8* hint;
   u32 slot_id;
   u32 captured;

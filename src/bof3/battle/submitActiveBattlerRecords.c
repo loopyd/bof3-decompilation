@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 /* Shared battle hint byte whose low seven bits select the EMI stream slot that
- * func_8016728C starts; it lives outside this overlay, so it keeps its
+ * initFamilyStreamSlot starts; it lives outside this overlay, so it keeps its
  * address-qualified name. */
 extern u8 D_80145024;
 
@@ -12,7 +12,7 @@ extern void func_8014D664(u8 arg0, u32 arg1, u32 arg2, u32 arg3);
 
 /* EMI stream slot starter keyed by the hint byte: family bases 0x1DB and 0x1EE
  * per audioHintVariantStream. */
-extern void func_8016728C(u32 slot_id, u32 mode); /* @source 0x8016728C */
+extern void initFamilyStreamSlot(u32 slot_id, u32 mode); /* @source 0x8016728C */
 
 /* @source 0x801D6F28
  * @behavior Returns while any of the localBattlerCount 0x140-byte local work
@@ -25,7 +25,7 @@ extern void func_8016728C(u32 slot_id, u32 mode); /* @source 0x8016728C */
  * carries bit 0 into the scratchpad work pointer and draws its panel through
  * func_8014D664 with the 0x800F0800 row and the 0x1800 flags, starts the EMI
  * stream slot selected by the low seven bits of D_80145024 through
- * func_8016728C, and then advances the battle state byte
+ * initFamilyStreamSlot, and then advances the battle state byte
  * battleDispatchStep.
  * @status partial
  * @match 98.33
@@ -84,7 +84,7 @@ void submitActiveBattlerRecords(void) {
         func_8014D664(record[0x4B], (u16)(half - 2), 0x800F0800, 0x1800);
       }
     }
-    func_8016728C(D_80145024 & 0x7Fu, 0);
+    initFamilyStreamSlot(D_80145024 & 0x7Fu, 0);
     state = &battleDispatchStep;
     *state += 1;
   }

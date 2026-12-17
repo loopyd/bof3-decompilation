@@ -26,7 +26,7 @@ extern u8 D_80145FB8[]; /* @source 0x80145FB8 @kind data */
  * loader slot opener, and the wrapper that records a hint byte and starts that
  * family's variant slot (family 1 base 0x1DB, family 2 base 0x1EE). */
 extern void func_80161FDC(u32 slot_id); /* @source 0x80161FDC */
-extern void func_8016728C(u8 index, u8 family); /* @source 0x8016728C */
+extern void initFamilyStreamSlot(u8 index, u8 family); /* @source 0x8016728C */
 
 /* @source 0x801EF1C0
  * @behavior Entry index 4 (the word at 0x801EEC14) of the eight-entry code
@@ -119,9 +119,9 @@ void decrementHintHintFamily(void) {
             }
         } else {
             if ((D_801462EC & 2) != 0) {
-                func_8016728C(D_80145024 & 0x7F, 2);
+                initFamilyStreamSlot(D_80145024 & 0x7F, 2);
             } else {
-                func_8016728C(D_80145024 & 0x7F, 1);
+                initFamilyStreamSlot(D_80145024 & 0x7F, 1);
             }
         }
         work = g_battle_work;

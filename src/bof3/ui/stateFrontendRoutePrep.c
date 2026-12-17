@@ -2,7 +2,7 @@
 
 /* Stream slot starter of the shared EMI loader: records the stream index hint
  * byte and starts the content family's variant slot. */
-extern void func_8016728C(u32 slot_id, u32 mode); /* @source 0x8016728C */
+extern void initFamilyStreamSlot(u32 slot_id, u32 mode); /* @source 0x8016728C */
 
 /* @source 0x80197AA4
  * @behavior waits for the selected frontend route, configures its scenario
@@ -60,9 +60,9 @@ void stateFrontendRoutePrep(void) {
     }
     if ((*flags & 0x10) == 0) {
       if ((D_801462EC & 2) != 0) {
-        func_8016728C(D_80145024 & 0x7f, 2);
+        initFamilyStreamSlot(D_80145024 & 0x7f, 2);
       } else {
-        func_8016728C(D_80145024 & 0x7f, 1);
+        initFamilyStreamSlot(D_80145024 & 0x7f, 1);
       }
     }
     do {
