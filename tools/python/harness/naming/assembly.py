@@ -244,7 +244,7 @@ def _assembly_worker(root, request):
         count = len(request["inspect_assembly"])
         workers = min(8, max(1, count), len(os.sched_getaffinity(0)))
         if count > 32:
-            workers = min(16, select_build_jobs())
+            workers = min(24, select_build_jobs())
 
         # Reuse canonical header paths only between the two complete input
         # checks. The watch covers all parent directories throughout the scan.
@@ -284,7 +284,7 @@ def _assembly_worker(root, request):
                 if index == next_sample and count - index >= 128:
                     yield from pending
                     pending.clear()
-                    available = min(16, select_build_jobs())
+                    available = min(24, select_build_jobs())
                     if available != jobs:
                         pools.close()
                         jobs = available
