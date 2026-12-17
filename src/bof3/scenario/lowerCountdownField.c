@@ -3,7 +3,7 @@
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 extern u8* D_801FDFC0;
 
-void func_801F9330(u8* block);
+void renderEffectLayerGradient(u8* block);
 void func_80196070(void);
 
 /* @source 0x801F7C9C
@@ -25,7 +25,7 @@ void lowerCountdownField(void) {
   u8* block;
   u8* work;
 
-  func_801F9330(D_801FDFC0);
+  renderEffectLayerGradient(D_801FDFC0);
   if (*(s32*)(workPointerCell + 0x0C) >= 9) {
     block = D_801FDFC0;
     *(u16*)(block + 0x510) -= 0x40;

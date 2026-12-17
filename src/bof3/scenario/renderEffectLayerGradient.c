@@ -36,7 +36,7 @@ s32 func_801786E8(void);
  * @match 56.38
  * @residual Row-copy loop now uses explicit row pointers, but stack frame/register allocation and the remaining effect/quad loops still differ from the original.
  */
-void func_801F9330(u8* block) {
+void renderEffectLayerGradient(u8* block) {
   s32 prod[3];
   s32 point[3];
   u8 scratch[0x20];

@@ -3,7 +3,7 @@
 u8* querySharedWorkSlot2(void);
 void seedClaimedRecord(u8* record);
 s32 runWorkTableCallbacks(void);
-void func_801F9330(u8* p);
+void renderEffectLayerGradient(u8* p);
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
 /* @source 0x801F7AB0
@@ -43,7 +43,7 @@ void claimRecordCountdownBound(
   u8* record;
   u8* work;
 
-  func_801F9330(*PSX_PTR(u8*, 0x801FDFC0u));
+  renderEffectLayerGradient(*PSX_PTR(u8*, 0x801FDFC0u));
 
   if (*(s32*)(workPointerCell + 0xC) >= 9) {
     record = querySharedWorkSlot2();

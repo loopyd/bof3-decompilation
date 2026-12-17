@@ -325,7 +325,7 @@ segments:
     - '@behavior: Seeds and projects the slot bound rows of the shared block.'
   - - 10032
     - c
-    - func_801F9330
+    - renderEffectLayerGradient
     - '@source: src/bof3/scenario/renderEffectLayerGradient.c'
     - '@behavior: Projects the effect rows and emits the shaded quad strips of the shared block.'
   - - 11232
