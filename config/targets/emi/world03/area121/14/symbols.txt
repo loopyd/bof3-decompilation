@@ -4,6 +4,7 @@ D_80145EC4 = 0x80145EC4;
 D_80145EC8 = 0x80145EC8;
 D_80145ECC = 0x80145ECC;
 D_80146250 = 0x80146250;
+advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
 func_8015A944 = 0x8015A944;

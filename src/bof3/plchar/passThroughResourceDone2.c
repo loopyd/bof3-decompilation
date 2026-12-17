@@ -35,7 +35,7 @@ void func_8014D6B8(u32 flag);
 /* Shared no-argument update helper of the shared EXE image, outside this
  * payload; the sibling lifts of this payload call it the same way.
  */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Row helper of the shared EXE image, outside this payload; only this body of
  * the payload calls it, and it receives the 0x80035600 palette block base plus
@@ -63,7 +63,7 @@ void func_80166C48(u8* row, u32 flag);
  *           0x08 to the shared resource request helper func_8014D6B8 and writes
  *           3 into byte 0x0B; byte 0x0B == 0 only polls the same readiness
  *           helper and reports done as soon as it answers nonzero; every other
- *           value runs the shared no-argument update helper func_8014D978. The
+ *           value runs the shared no-argument update helper advanceFrontWorkSequence. The
  *           local state byte 0x80143BB0 then decides the done flag for the
  *           byte-3 arm: a zero there reports done, a busy value suppresses the
  *           clear, and the byte-0x0B == 0 arm never consults it. When the flag is
@@ -104,7 +104,7 @@ void passThroughResourceDone2(
         D_1F800044[0xB] = 3;
       }
     } else {
-      func_8014D978();
+      advanceFrontWorkSequence();
     }
     if (D_80143BB0 == 0) {
       done = 1;

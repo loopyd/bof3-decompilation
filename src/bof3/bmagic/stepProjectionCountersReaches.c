@@ -23,7 +23,7 @@ extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
 /* Shared per-frame update helper of the main executable, outside this overlay's
  * image; every call site in this overlay sets no argument and discards $v0, so
  * it is declared void with no arguments. */
-extern void func_8014D978(void); /* @source 0x8014D978 @kind function */
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function */
 
 /* Shared phase sampler of the main executable, outside this overlay's image: it
  * takes the angle published in scratchpad word 0x1F800000 and answers a signed
@@ -35,7 +35,7 @@ extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
 
 /* @source 0x801EF3BC
  * @behavior Step handler of this overlay's work-state run. It first runs the
- *           shared per-frame update func_8014D978, discarding the answer, then
+ *           shared per-frame update advanceFrontWorkSequence, discarding the answer, then
  *           adds 4 to the work object's three tint channels at bytes 0x5D, 0x5E
  *           and 0x5F with a byte-width read-modify-write (lbu / addiu 4 / sb),
  *           re-reading the pointer cell for each of the three.
@@ -73,7 +73,7 @@ void stepProjectionCountersReaches(void) {
   s32 *angle;
   s32 sample;
 
-  func_8014D978();
+  advanceFrontWorkSequence();
   D_1F800044[0x5D] += 4;
   D_1F800044[0x5E] += 4;
   D_1F800044[0x5F] += 4;

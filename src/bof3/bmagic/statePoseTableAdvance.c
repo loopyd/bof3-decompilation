@@ -26,7 +26,7 @@ extern u8 D_80145988; /* @source 0x80145988 @kind unknown */
  * this target's exact sibling
  * publishBattleWorkRecordPointerInvokeUpdateHelperThenForwardBattleByteRaiseFlag4AndInvokeHelperWhenWorkByteBZeroBmagicMagic13803_801EEED8
  * declares it the same way. */
-extern void func_8014D978(void); /* @source 0x8014D978 @kind function */
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function */
 
 /* @source 0x801EEC88
  * @behavior Entry stage 0 of the MAGIC138 slot 3 overlay: word 0 of the
@@ -42,7 +42,7 @@ extern void func_8014D978(void); /* @source 0x8014D978 @kind function */
  *           that clear; it then clears work byte 0x9 from a further cell read,
  *           publishes the shared battle work record pointer held at 0x801EB4E0
  *           into the cell while keeping the cell's previous value in $s0,
- *           invokes the shared update helper func_8014D978 for its effect only,
+ *           invokes the shared update helper advanceFrontWorkSequence for its effect only,
  *           restores the cell from $s0 and increments work byte 0x1 through that
  *           same saved pointer, which is the handler index the dispatcher tests.
  *           Takes no arguments and returns nothing; the 0x18-byte frame keeps
@@ -85,7 +85,7 @@ void statePoseTableAdvance(
   clear9[9] = 0;
   saved = g_battle_work;
   g_battle_work = D_801EB4E0;
-  func_8014D978();
+  advanceFrontWorkSequence();
   g_battle_work = saved;
   saved[1]++;
 }

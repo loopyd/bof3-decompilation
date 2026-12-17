@@ -1,3 +1,4 @@
+advanceFrontWorkSequence = 0x8014D978;
 readMapCellCode = 0x80166CB0;
 findProjectedWorkSlot = 0x801BDE14;
 callWorkTablef5 = 0x801CE404;

@@ -39,7 +39,7 @@ void callIndexedHandler33(u8 index);
 
 /* Shared main-program helper the boss archive family calls at the end of its
  * step setup, reached here through one jal at 0x800C1E40. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1DF4
  * @behavior Step setup of this overlay's byte-1 work state machine: publishes
@@ -48,7 +48,7 @@ void func_8014D978(void);
  * callIndexedHandler33 into +0xE4 and the in-row record
  * word 0x800C26C4 into +0xE8 -- then raises bit 0x8 of the record's +0x104 flag
  * word, stores 2 into the state byte at +1 of the work record the main program
- * publishes at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.
+ * publishes at the scratchpad pointer cell 0x1F800044 and calls advanceFrontWorkSequence.
  * No jal names 0x800C1DF4 and the single word 0x800C1DF4 in this payload is the
  * one at 0x800C273C, entry 0 of the handler run the byte-1 dispatcher
  * callStateTable273Boss indexes with that very state
@@ -85,5 +85,5 @@ void publishStepDataFlag(
   state = SPAD_PTR_SLOT(u8, 0x44u);
   work->flags |= 8u;
   state[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

@@ -16,3 +16,4 @@ noopStub = 0x800C1A14;
 incrementFlaggedCounter = 0x800C1A1C;
 stateOwnerRecordHeads = 0x800C1A84;
 resourceStepData = 0x800C1AB4;
+advanceFrontWorkSequence = 0x8014D978;

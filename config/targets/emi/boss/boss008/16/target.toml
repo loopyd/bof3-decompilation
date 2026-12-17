@@ -56,3 +56,48 @@ support_sources = [
     "src/bof3/boss/setupOwner2RecordCopy.c",
 ]
 psyq_source = "src/bof3/support/boss008_16_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS008.EMI#16", payload_sha256 = "7deabcab0fdcf722a4fce98213d8c3ea7eff7bf834c418312a8420fdb7de6f97", load_address = 0x800c1800, size = 3968 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c1888
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss008/16/residency/map-probe-800c1888.json"
+evidence_sha256 = "3859414660bb209056d3ee71c76e92e962df6d9c989f45a579dfcc17daef0e90"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS008.EMI#16", payload_sha256 = "7deabcab0fdcf722a4fce98213d8c3ea7eff7bf834c418312a8420fdb7de6f97", load_address = 0x800c1800, size = 3968 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c1c70
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss008/16/residency/map-probe-800c1c70.json"
+evidence_sha256 = "a1b154268369f2560fda10a1c41b8cdabc9f85974a2d94f494d2706451fea228"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS008.EMI#16", payload_sha256 = "7deabcab0fdcf722a4fce98213d8c3ea7eff7bf834c418312a8420fdb7de6f97", load_address = 0x800c1800, size = 3968 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c1d5c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss008/16/residency/map-probe-800c1d5c.json"
+evidence_sha256 = "c6f22e8843b4cfcf84efea1c6f41f3648305e91b0e3bc4e9a0b23172f56c66ba"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS008.EMI#16", payload_sha256 = "7deabcab0fdcf722a4fce98213d8c3ea7eff7bf834c418312a8420fdb7de6f97", load_address = 0x800c1800, size = 3968 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c1e48
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss008/16/residency/map-probe-800c1e48.json"
+evidence_sha256 = "1b37a5c3aa5d7c60f4da29eb06ec9708433eb3557af7cc40159d69d5435bb164"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS008.EMI#16", payload_sha256 = "7deabcab0fdcf722a4fce98213d8c3ea7eff7bf834c418312a8420fdb7de6f97", load_address = 0x800c1800, size = 3968 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c1f34
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss008/16/residency/map-probe-800c1f34.json"
+evidence_sha256 = "904fe25542d74bba7f20849a8dc71364596731f7485c9cb614864b56c78e80f5"

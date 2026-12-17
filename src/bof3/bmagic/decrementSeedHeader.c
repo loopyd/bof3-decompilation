@@ -27,7 +27,7 @@ extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 @kind function */
 
 /* Resident helper of the main executable this overlay calls with no arguments
  * and with an unfilled branch delay slot, so the call carries no operand. */
-extern void func_8014D978(void); /* @source 0x8014D978 @kind function */
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function */
 
 /* @source 0x801EF1EC
  * @behavior Per-step countdown then seed of this overlay's work object. It is
@@ -56,7 +56,7 @@ extern void func_8014D978(void); /* @source 0x8014D978 @kind function */
  *           0x1D, byte 0x26 = 0, byte 0x27 = 0xA0, byte 0x28 = 0, byte 0x2A =
  *           bit 0 of byte 0x8, byte 0x29 = 3, byte 0x24 = 4, then the halfword
  *           at 0x2C = 0 and byte 0x2B = 0 from one load. It requests resource 0
- *           through func_8014D6B8, calls func_8014D978, clears countdown byte
+ *           through func_8014D6B8, calls advanceFrontWorkSequence, clears countdown byte
  *           0x9 and advances work byte 0x2 with a byte-width read, increment and
  *           store. The frame is 0x18 bytes with the return address at 0x10 and
  *           no saved registers; it takes no arguments and returns nothing.
@@ -164,7 +164,7 @@ void decrementSeedHeader(
   *(u16 *)(pair + 0x2C) = 0;
   pair[0x2B] = 0;
   func_8014D6B8(0);
-  func_8014D978();
+  advanceFrontWorkSequence();
   clear = D_1F800044;
   clear[9] = 0;
   step = D_1F800044;

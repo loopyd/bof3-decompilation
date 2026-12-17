@@ -26,3 +26,12 @@ support_sources = [
     "src/bof3/support/boss050_16_psyq.c",
 ]
 psyq_source = "src/bof3/support/boss050_16_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS050.EMI#16", payload_sha256 = "5bc6cb791189e903befef11fbbc02f15be2e08be3c28e09c2ff1b8d07578e88e", load_address = 0x800c1800, size = 904 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c18a0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss050/16/residency/map-probe-800c18a0.json"
+evidence_sha256 = "30dd0dc91a9af57cbe5eccd9ffa429ed257ec766cc89f521fe0d5c3cb5b463a9"

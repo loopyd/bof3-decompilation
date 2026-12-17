@@ -42,7 +42,7 @@ extern void func_8014D6B8(u32 flag);
  * result.
  * @source 0x8014D978
  */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void);
 
 /* @source 0x801CEC30
  * @behavior Work-byte-2 step of the front-end work object read through the
@@ -62,7 +62,7 @@ extern void func_8014D978(void);
  *           to the shared resource request helper func_8014D6B8 and writes 2 into
  *           byte 0x0B so the next dispatch takes the third arm; this arm never
  *           reports done. For every other nonzero value the body runs the shared
- *           no-argument update helper func_8014D978 and reports done whenever the
+ *           no-argument update helper advanceFrontWorkSequence and reports done whenever the
  *           front-end phase byte 0x80143BB0 reads zero, so a busy value there
  *           suppresses the clear. When byte 0x0B reads zero the body only polls
  *           the readiness helper again and reports done as soon as that helper
@@ -94,4 +94,4 @@ extern void func_8014D978(void);
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, func_8014D978)
+    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)

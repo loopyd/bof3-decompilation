@@ -14,7 +14,7 @@ extern void func_8014D6B8(u32 flag);
 
 /* Shared main-program helpers this boss archive family runs after the resource
  * request; both take no arguments and this payload discards any result. */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 extern void func_8014D4E0(void);
 
 /* @source 0x800C1F44
@@ -61,7 +61,7 @@ void stateClearRequestAdvance(
   slot = D_1F800044;
   slot[0x9] = 0;
   func_8014D6B8(1);
-  func_8014D978();
+  advanceFrontWorkSequence();
   func_8014D4E0();
   step = D_1F800044;
   step[0x2]++;

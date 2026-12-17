@@ -29,7 +29,7 @@ void callIndexedHandler(u8 index);
 
 /* Shared main-program helper the boss archive family calls at the end of its
  * step setup; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1848
  * @behavior Step-0 setup of this overlay's work state machine: publishes three
@@ -38,7 +38,7 @@ void func_8014D978(void);
  * callIndexedHandler into +0xE4 and the data pointer
  * 0x800C2750 (0x800C2744 + 0xC, inside that same row) into +0xE8 -- then stores
  * 2 into the state byte at +1 of the work record the main program publishes at
- * the scratchpad pointer cell 0x1F800044 and calls func_8014D978. That state
+ * the scratchpad pointer cell 0x1F800044 and calls advanceFrontWorkSequence. That state
  * byte is the value callStateTable275Boss indexes
  * its code-pointer run by, and this function is that run's entry 0 (the word at
  * 0x800C275C), so writing 2 selects its third entry, 0x801E35D8, instead of
@@ -65,5 +65,5 @@ void publishStepDataBoss(void) {
       callIndexedHandler;
   FIELD_REF(void *, work, 0xE8u) = &D_800C2750;
   scratchpadWorkPointer[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

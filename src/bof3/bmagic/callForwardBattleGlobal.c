@@ -11,7 +11,7 @@ void clearQueuedSlotState(void);
  * the answer gates the whole body: the original issues the jal with a nop
  * delay slot and then truncates $v0 to eight bits (andi $v0,$v0,0xFF) before a
  * beqz, so the declared return is an unsigned byte. */
-extern u8 func_8014D978(void);
+extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Scratchpad work-object pointer cell, spelled through this address-derived
  * symbol, the same named cell the exact lifts of this target already use. A
@@ -41,7 +41,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  *           and indexes with the work object's unsigned byte 2 (lbu 2 / sll 2 /
  *           addu / lw / jalr), so this body runs with no arguments and returns
  *           no value. It first invokes the shared no-argument update helper
- *           func_8014D978, truncates its answer to eight bits (andi $v0,$v0,0xFF)
+ *           advanceFrontWorkSequence, truncates its answer to eight bits (andi $v0,$v0,0xFF)
  *           and returns at once through its jr $ra when that byte is zero. Only
  *           on the non-zero arm does it materialize the work-object pointer cell
  *           at 0x1F800044 (lui $v0,0x1F80 / lw $v0,0x44($v0)) and read the
@@ -73,7 +73,7 @@ void callForwardBattleGlobal(
     void) {
   u8 *work;
 
-  if (func_8014D978()) {
+  if (advanceFrontWorkSequence()) {
     work = D_1F800044;
     if (work[0xB] == 7) {
       func_800A9820(D_80146384);

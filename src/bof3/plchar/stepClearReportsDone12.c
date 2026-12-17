@@ -37,7 +37,7 @@ extern void func_8014D6B8(u32 flag);
 /* Shared no-argument update helper of the main executable, outside this
  * payload; the sibling lifts of this payload call it the same way.
  */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801CEC30
  * @behavior Work-step handler of the scratch work object read through the
@@ -79,4 +79,4 @@ extern void func_8014D978(void);
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, func_8014D978)
+    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)

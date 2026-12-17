@@ -28,7 +28,7 @@ void callIndexedHandler22(u8 index);
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup, for example 0x800C1E08, 0x800C1D1C and 0x800C1EF4 of
  * BIN/BOSS/BOSS008.EMI; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1DCC
  * @behavior Step setup of this overlay work state machine: publishes three
@@ -38,7 +38,7 @@ void func_8014D978(void);
  * pointer 0x800C3194 into +0xE8 -- then stores 3 into the byte at +8 of the
  * work record the main program publishes at the scratchpad pointer cell
  * 0x1F800044, stores 2 into that record state byte at +1 and calls the shared
- * main-program helper func_8014D978. Both work-record loads are separate, one
+ * main-program helper advanceFrontWorkSequence. Both work-record loads are separate, one
  * per store, and the second store fills the call delay slot. The byte at +8 is
  * the value the sibling overlays read back from the same record as a step
  * counter, so storing 3 seeds that counter; storing 2 into the state byte moves
@@ -63,5 +63,5 @@ void publishStepDataCall(
   FIELD_REF(void *, work, 0xE8u) = &D_800C3194;
   D_1F800044[8] = 3;
   D_1F800044[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

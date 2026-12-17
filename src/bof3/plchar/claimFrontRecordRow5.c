@@ -30,7 +30,7 @@ u8 func_8019601C(void);
 
 /* Shared update helper of the shared EXE image, outside this payload. This
  * body calls it on every entry and discards any result. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Cue dispatcher of the shared EXE image, outside this payload: it takes the
  * cue id in a whole word, the call passing the work halfword 0x2C biased by
@@ -43,7 +43,7 @@ void func_8015DF18(u32 cue_id);
  *           payload: the body address appears once in the payload, as word
  *           0x801CF91C, index 7 of the sixteen-word handler run based at
  *           0x801CF900, so no branch of the payload names the span. The body
- *           runs the shared update helper func_8014D978 and returns while the
+ *           runs the shared update helper advanceFrontWorkSequence and returns while the
  *           work halfword 0x58 does not read 0x0A. When it does, the body
  *           claims a front-end record through the allocator func_8019601C,
  *           stores the answer in work byte 0x0B and, unless that byte reads
@@ -71,7 +71,7 @@ void func_8015DF18(u32 cue_id);
  */
 void claimFrontRecordRow(
     void) {
-  func_8014D978();
+  advanceFrontWorkSequence();
   if (*(u16*)(D_1F800044 + 0x58) == 0x0A) {
     D_1F800044[0x0B] = func_8019601C();
     if (D_1F800044[0x0B] != 0xFFu) {

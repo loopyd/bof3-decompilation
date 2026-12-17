@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DC690
  * @behavior AREA030 work-record dispatch step, handler 1 of the local table at
@@ -8,7 +9,7 @@
  * frontend cue func_80161C20(0x28, 100, 8), dispatches sound cue 0x203 through
  * func_8015DF18, requests state 5 from the target-local state helper
  * stateRequestedSelectedModes and advances that record's dispatch byte 3; the shared helper
- * func_8014D978 runs unconditionally afterwards and no result is used here.
+ * advanceFrontWorkSequence runs unconditionally afterwards and no result is used here.
  * @status exact
  * @match 100.00
  * @residual none
@@ -24,5 +25,5 @@ void requestState5Cue(void) {
     work = scratchpadWorkPointer;
     work[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

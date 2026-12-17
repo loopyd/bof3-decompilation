@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior When countdown byte 9 is zero on entry, select a four-byte motion step using
  * byte 10, redirect a -1 marker, request its low seven bits, reload byte 9 and
@@ -41,7 +42,7 @@ void stepMotionScriptMarker(void) {
   } else {
     work[9] = work[9] - 1;
     if ((D_801E207C[scratchpadWorkPointer[10] - 1].unk_00 & 0x80) == 0) {
-      func_8014D978();
+      advanceFrontWorkSequence();
     }
   }
 

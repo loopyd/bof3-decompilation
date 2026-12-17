@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void func_8014D260(void);
 
 /* @source 0x801F4778
@@ -10,6 +10,6 @@ void func_8014D260(void);
  * @residual none
  */
 void callSharedRoutinePair(void) {
-  func_8014D978();
+  advanceFrontWorkSequence();
   func_8014D260();
 }

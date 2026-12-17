@@ -1,4 +1,5 @@
 #include "bof3/world/area01613_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
@@ -34,6 +35,6 @@ void advanceWorkSequenceStep(void) {
   state = scratchpadWorkPointer;
   state->unk_34 += state->unk_0c;
   state->unk_38 += state->unk_10;
-  func_8014D978();
+  advanceFrontWorkSequence();
   func_8014D290();
 }

@@ -24,7 +24,7 @@ void callIndexedHandler3(u8 index);
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup, for example 0x800C1C68 and 0x800C1D1C of BIN/BOSS/BOSS008.EMI
  * and BIN/BOSS/BOSS034.EMI; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1E08
  * @behavior Step-3 handler of this overlay's work state machine and entry 0 of
@@ -35,7 +35,7 @@ void func_8014D978(void);
  * callIndexedHandler3 into +0xE4 and the in-row data
  * pointer 0x800C2658 into +0xE8 -- then stores 2 into the state byte at +1 of
  * the work record the main program publishes at the scratchpad pointer cell
- * 0x1F800044 and calls func_8014D978. Instruction for instruction identical to
+ * 0x1F800044 and calls advanceFrontWorkSequence. Instruction for instruction identical to
  * the exact sibling publisher at 0x800C1D1C of this same payload apart from the
  * handler address stored into +0xE4, which is the only differing immediate the
  * two bodies carry; both prologue and return path place the boundary.
@@ -51,5 +51,5 @@ void publishNoopStepSetup(void) {
       callIndexedHandler3;
   FIELD_REF(void *, work, 0xE8u) = &D_800C2658;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

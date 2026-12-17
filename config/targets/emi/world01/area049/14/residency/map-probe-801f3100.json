@@ -1,0 +1,27 @@
+{
+  "schema": "bof3.game-residency/v1",
+  "caller": {
+    "disc_id": "BIN/WORLD01/AREA049.EMI#14",
+    "payload_sha256": "44dc07b5e3a690a9c3fcd254531a507108f3cc9a4c7d16dbdee9200003477986",
+    "load_address": 2149526528,
+    "size": 12544
+  },
+  "supplier": {
+    "disc_id": "SLUS_004.22",
+    "payload_sha256": "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff",
+    "load_address": 2148100096,
+    "size": 1443840
+  },
+  "caller_address": 2149527808,
+  "supplier_address": 2148850040,
+  "context": "all-loads",
+  "method": "loader-review",
+  "loader": "exe/slus_004_22",
+  "loader_inputs": {
+    "out/binaries/exe/slus_004_22.bin": "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff",
+    "out/extracted/BIN/WORLD01/AREA049.EMI": "72c9c7e7bb5f8b1589b37ddff619b659fdf6a2d9c7548616445fa5fcb4d5565a"
+  },
+  "observation": "BIN/WORLD01/AREA049.EMI#14 is loaded at 0x801F2C00 through 0x801F5D00. A JAL at 0x801F3100 calls the SLUS_004.22 routine at 0x8014D978.",
+  "review": "SLUS_004.22 is the executable loader and supplier; its reviewed splat load map places this payload within a bin region and the routine at 0x8014D978 as a function inside the supplier range with no overlap between the caller image and the routine. The original SLUS table at 0x80182444 maps disc-directory slots to the extracted archives. The extent digest covers each little-endian u32 tuple of slot, entry, address, low 16 bits of type and payload length in slot order.",
+  "extent_sha256": "7fbc9d09217ebd42384d41f48409b45919eba35407706064ff1cbb4b93945bda"
+}

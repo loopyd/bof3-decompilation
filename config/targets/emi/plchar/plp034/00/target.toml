@@ -143,3 +143,30 @@ supplier_address = 0x801bde14
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp034/00/residency/map-probe-801cf060.json"
 evidence_sha256 = "220a44a6cd7a86d3d95e78b252678d6c145a60527f7228d25b8618be1d1208c0"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP034.EMI#0", payload_sha256 = "2d8453d68af186f53aa372b8c84f924afc0ee6e107afb287c1a6f93774b23087", load_address = 0x801ce400, size = 8036 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ceca0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp034/00/residency/map-probe-801ceca0.json"
+evidence_sha256 = "109e5dde9e46cb0806bbd0d7d13ce4d65f6122e6ec7ff35ffb1d077031f954a7"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP034.EMI#0", payload_sha256 = "2d8453d68af186f53aa372b8c84f924afc0ee6e107afb287c1a6f93774b23087", load_address = 0x801ce400, size = 8036 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cf7d0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp034/00/residency/map-probe-801cf7d0.json"
+evidence_sha256 = "241385ec6af1150471be8603f870280747b3e50158fa8e904fe1ce8f39d04046"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP034.EMI#0", payload_sha256 = "2d8453d68af186f53aa372b8c84f924afc0ee6e107afb287c1a6f93774b23087", load_address = 0x801ce400, size = 8036 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cfe94
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp034/00/residency/map-probe-801cfe94.json"
+evidence_sha256 = "5394fe611eca6e9153d8a8ae881704a639b0c09a580c95d3294fac482fd875e1"

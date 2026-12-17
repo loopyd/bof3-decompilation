@@ -14,7 +14,7 @@ extern u8 D_80143FC8[];
  * reference it too. The original sets nothing up in the argument registers and
  * reads no result from $v0.
  */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801CFBC0
  * @behavior Overlay step reached from outside this payload. It reads the
@@ -26,7 +26,7 @@ void func_8014D978(void);
  *           byte at 0x12B of the record published at 0x80146250. That byte
  *           role in this overlay is not established, so it stays
  *           address-anchored. Both paths then run the shared no-argument update
- *           helper func_8014D978. It takes no arguments, returns nothing and
+ *           helper advanceFrontWorkSequence. It takes no arguments, returns nothing and
  *           writes no other state. The pointer-cell load precedes frame
  *           creation, the 0x18-byte frame only keeps $ra at 0x10 across the
  *           call, and the slots after the index byte, after the row byte and
@@ -48,5 +48,5 @@ void clearFreeRowState(
   if (D_80143FC8[(u32)work[0x0B] * 0x74u] == 0) {
     ((u8*)*(u32*)0x80146250)[0x12B] = 0;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

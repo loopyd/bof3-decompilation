@@ -28,6 +28,7 @@ stateClearRequestAdvance = 0x800C1F44;
 callAdvanceSet = 0x800C1FA4;
 callSharedRoutine = 0x800C2000;
 D_800C2020 = 0x800C2020;
+advanceFrontWorkSequence = 0x8014D978;
 initModeTuple510 = 0x801DDED8;
 initModeTuple520 = 0x801DDF00;
 clearQueuedSlotState = 0x801E5988;

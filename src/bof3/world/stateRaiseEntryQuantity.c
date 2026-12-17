@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DB554
  * @behavior When the shared count is 4, compare the indexed byte with the selected
@@ -27,5 +28,5 @@ void stateRaiseEntryQuantity(void) {
     dispatchWork = scratchpadWorkPointer;
     dispatchWork[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

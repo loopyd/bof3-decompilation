@@ -32,7 +32,7 @@ void callIndexedHandler29(u8 index);
 
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C187C
  * @behavior Step setup of this overlay's work state machine: publishes three
@@ -42,7 +42,7 @@ void func_8014D978(void);
  * 0x800C2084 (0x800C2078 + 0xC) into +0xE8 -- then
  * raises bit 0x8 of the record +0x104 flag word, stores 2 into the state byte
  * at +1 of the work record the main program publishes at the scratchpad pointer
- * cell 0x1F800044 and calls func_8014D978. No jal names 0x800C187C: its only
+ * cell 0x1F800044 and calls advanceFrontWorkSequence. No jal names 0x800C187C: its only
  * in-image reference is the word 0x800C2090, entry 0 of the twelve-word pointer
  * run 0x800C2090 through 0x800C20BC inside the 0x800C2078 data row that this
  * payload's state dispatcher callStateTable2090Boss
@@ -69,5 +69,5 @@ void publishStepStateSetup(
   state = SPAD_PTR_SLOT(u8, 0x44u);
   work->flags |= 8u;
   state[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

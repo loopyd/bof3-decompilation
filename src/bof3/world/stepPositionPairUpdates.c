@@ -16,7 +16,7 @@ typedef struct Area08713WorkRecord {
  * @source 0x80196070
  */
 extern void stateClearWorkHead(void);
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void func_8014D290(void);
 
 /* @source 0x801F4558
@@ -65,6 +65,6 @@ void stepPositionPairUpdates(void) {
   state = SPAD_PTR_SLOT(Area08713WorkRecord, 0x44);
   state->unk_34 += state->unk_0c;
   state->unk_38 += state->unk_10;
-  func_8014D978();
+  advanceFrontWorkSequence();
   func_8014D290();
 }

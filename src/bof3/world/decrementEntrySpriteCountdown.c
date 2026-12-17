@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DB738
  * @behavior Decrement work byte 9 modulo 256 and draw the panel pair at y 78. Configure
@@ -23,6 +24,6 @@ void decrementEntrySpriteCountdown(void) {
     countdownWork = scratchpadWorkPointer;
     countdownWork[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

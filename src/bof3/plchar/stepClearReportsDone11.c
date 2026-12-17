@@ -46,7 +46,7 @@ extern void func_8014D6B8(u32 id);
  * the lifted siblings of this overlay call it the same way.
  * @source 0x8014D978
  */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void);
 
 /* @source 0x801CEC30
  * @behavior Work-step handler of the scratch work object read through the
@@ -64,7 +64,7 @@ extern void func_8014D978(void);
  *           to the shared resource request helper func_8014D6B8 and writes 2 into
  *           byte 0x0B so the next dispatch takes the third arm; this arm never
  *           reports done. For every other value of byte 0x0B the body runs the
- *           shared no-argument update helper func_8014D978 and reports done
+ *           shared no-argument update helper advanceFrontWorkSequence and reports done
  *           whenever the state byte 0x80143BB0 reads zero, so a nonzero state
  *           suppresses the clear. Both polling arms and the third arm leave their
  *           answer in the one flag, which is tested once. When the flag is set
@@ -91,4 +91,4 @@ extern void func_8014D978(void);
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, func_8014D978)
+    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)

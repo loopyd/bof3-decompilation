@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801E0044
  * @behavior Add work motion words 0x0C and 0x10 to position words 0x34 and 0x38, then
@@ -46,5 +47,5 @@ void stateIntegrateMotionExpiry(void) {
     *(u16*)(completionWork + 0x38) = *(u16*)(completionWork + 0x38) & 0x8000;
     *(u8*)(dispatchWork + 2) = 0;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

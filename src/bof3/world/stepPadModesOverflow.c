@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DB140
  * @behavior AREA030 work-record dispatch step, handler 2 of the local table
@@ -7,7 +8,7 @@
  * reads at most 0x3E7FFF it walks the two pad halfwords: pad bits 0xC000 of
  * D_80145AA4 select record value 2 with the fresh countdown 8 in scratch byte 9
  * and the byte at 0x801E320C + 5 published into D_8014421C, otherwise the
- * existing countdown is decremented and serviced by func_8014D978 or, once it
+ * existing countdown is decremented and serviced by advanceFrontWorkSequence or, once it
  * reads zero, record value 0 with the 0 request 7 is restored; pad bits 0x3000
  * clear record value and the signed record cell at 0x801468A4 while sliding
  * 0x801E320C + 6 in with request 0; pad bit 0x40 selects record value 1 with
@@ -60,7 +61,7 @@ void stepPadModesOverflow(void) {
       work = scratchpadWorkPointer;
       if (work[9] != 0) {
         work[9] = work[9] - 1;
-        func_8014D978();
+        advanceFrontWorkSequence();
         selectionProgress++;
       } else {
         D_8014421C = 0;
@@ -77,7 +78,7 @@ void stepPadModesOverflow(void) {
     } else if (D_80145AA4 & 0x40) {
       stateValueFrameMask();
       selectRecordValueSlot();
-      func_8014D978();
+      advanceFrontWorkSequence();
       recordSelectionProgressState[0]++;
     }
   } else if (D_80145AA4 & 0x3000) {
@@ -102,7 +103,7 @@ void stepPadModesOverflow(void) {
     D_801E31F8 = 1;
     D_8014421C = D_801E320C[4];
     func_8014D8D4(7);
-    func_8014D978();
+    advanceFrontWorkSequence();
     selectionProgress++;
   } else {
     D_801E31F8 = 0;

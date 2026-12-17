@@ -39,7 +39,7 @@ extern void func_8014D6B8(u32 flag);
  * payload; this body runs it on the third arm and discards any result.
  * @source 0x8014D978
  */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void);
 
 /* @source 0x801CF160
  * @behavior Work-step handler of the front-end work object read through the
@@ -62,7 +62,7 @@ extern void func_8014D978(void);
  *           func_8014D6B8 and writes 2 into byte 0x0B so the next dispatch takes
  *           the third arm; this arm never reports done. For every other nonzero
  *           value the body runs the shared no-argument update helper
- *           func_8014D978 and reports done whenever the state byte 0x80143BB0
+ *           advanceFrontWorkSequence and reports done whenever the state byte 0x80143BB0
  *           reads zero, so a busy state of that byte suppresses the clear. All
  *           three arms leave their answer in the one flag, which is tested once:
  *           when it is set the body clears work byte 0x2B and then the state byte
@@ -86,4 +86,4 @@ extern void func_8014D978(void);
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone6,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, func_8014D978)
+    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)

@@ -91,3 +91,21 @@ supplier_address = 0x801bde14
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp27a/00/residency/map-probe-801cf78c.json"
 evidence_sha256 = "f05ecc780d3f476577f2a983835e5470cb10b70e4c38f53b3c05dabda0f040d7"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP27A.EMI#0", payload_sha256 = "b0202058d0aea8bad6f694e7c0776b4de8709ff885e9061adcf8adb6159830e0", load_address = 0x801ce400, size = 5444 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ce894
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp27a/00/residency/map-probe-801ce894.json"
+evidence_sha256 = "b063819134fe326c28165f72c76d8af04161157545990dd323c4f11efbae949e"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP27A.EMI#0", payload_sha256 = "b0202058d0aea8bad6f694e7c0776b4de8709ff885e9061adcf8adb6159830e0", load_address = 0x801ce400, size = 5444 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cf3cc
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp27a/00/residency/map-probe-801cf3cc.json"
+evidence_sha256 = "bb5c8512503cff663dcc451df0c6929ab1648c205c31333cf5608d5221fadb69"

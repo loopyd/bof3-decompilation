@@ -90,3 +90,30 @@ supplier_address = 0x801bde14
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp278/00/residency/map-probe-801cf254.json"
 evidence_sha256 = "3281354614f8198e28acc70534bc4f852eaa0bfd178820a90999f61cecd8f078"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP278.EMI#0", payload_sha256 = "722fa97ca6a4aeaed1024507e59ae46d76aa4aa2166c2c11058fdd311739cf57", load_address = 0x801ce400, size = 6412 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ce894
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp278/00/residency/map-probe-801ce894.json"
+evidence_sha256 = "50016b5864faf7e7d2a8559122698fcc5d92f8945f029960e24607fa0c3a0d61"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP278.EMI#0", payload_sha256 = "722fa97ca6a4aeaed1024507e59ae46d76aa4aa2166c2c11058fdd311739cf57", load_address = 0x801ce400, size = 6412 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cf3cc
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp278/00/residency/map-probe-801cf3cc.json"
+evidence_sha256 = "e84db95e8e030611f3ca9ef87a46ed5e30fe7c48191c246f267e433b1d9fcd38"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP278.EMI#0", payload_sha256 = "722fa97ca6a4aeaed1024507e59ae46d76aa4aa2166c2c11058fdd311739cf57", load_address = 0x801ce400, size = 6412 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cfc14
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp278/00/residency/map-probe-801cfc14.json"
+evidence_sha256 = "0c4c665fef27cbcdfeb4b9e86f32bf4f5e2f1d526bcdb88bfbb8a7ad9ba90e95"

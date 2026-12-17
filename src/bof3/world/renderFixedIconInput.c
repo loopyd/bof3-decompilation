@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DBFC8
  * @behavior Draw the fixed icon row at y 156, configured sprite 2 at 128, 91, and sprite
@@ -16,6 +17,6 @@ void renderFixedIconInput(void) {
     scratchpadWorkPointer[6] = 0;
     scratchpadWorkPointer[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

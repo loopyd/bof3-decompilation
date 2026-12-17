@@ -252,7 +252,7 @@ extern void (*motionScriptMarkerHandlers[])(void); /* @source 0x801E2074 @kind t
  * request and subtraction sites read these bytes unsigned, so they reach the
  * table through an address-derived byte view of this same symbol. */
 typedef struct Area030StepRecord {
-  s8 unk_00;   /* +0x00: 0xFF end marker; bit 7 gates the func_8014D978 call */
+  s8 unk_00;   /* +0x00: 0xFF end marker; bit 7 gates the advanceFrontWorkSequence call */
   u8 count_01; /* +0x01: step countdown published into work byte 9 */
   s8 unk_02;   /* +0x02: delta added to work word 0x0C and work byte 6 */
   s8 unk_03;   /* +0x03: delta added to work word 0x10 */
@@ -273,7 +273,7 @@ extern Area030StepRecord D_801E207C[]; /* @source 0x801E207C @kind table */
 extern void (*menuEntryCountHandlers[])(void); /* @source 0x801E20C4 @kind table */
 /* Second four-byte step chain, walked by 0x801D6F34: 17 records occupy
  * [0x801E20CC, 0x801E2110), followed by FF 00 00 00 at 0x801E2110.
- * Byte 0 carries the func_8014D978 gate and request id; byte 1 reloads work
+ * Byte 0 carries the advanceFrontWorkSequence gate and request id; byte 1 reloads work
  * byte 9. Bytes 2 and 3 supply deltas for work words 0x0C and 0x10. The latter's
  * sign selects the marker mode and counter step. Request reads use unsigned
  * bytes; end-marker, delta and marker-sense reads cast individual bytes to s8. */
@@ -545,7 +545,7 @@ extern u8* volatile scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 /* Scoped companion-call ABI for func_801E0C20; not a callback contract. */
 void callCompanionHandler(void); /* @source 0x800F500C */
 void projectQueueActiveWork(void);
-u8   func_8014D978(void);
+s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 /* Executable matching-entry amount consumer at 0x801665A0. AREA030 sites
  * pass (group 3, entry ID, 1, 0) and discard the result or test its low byte.
  * Preserve this scoped four-argument byte-result view; live group ownership

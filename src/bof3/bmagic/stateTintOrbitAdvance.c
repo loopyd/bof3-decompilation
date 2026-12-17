@@ -27,7 +27,7 @@ extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
  * argument register and this body overwrites the answer immediately, so the
  * return type moves no instruction here; the declared width follows the return
  * type other targets record for the same address. */
-extern u8 func_8014D978(void);
+extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Overlay-local angular sampler pair. Both take a 12-bit angle and return one
  * axis sample in the fixed-point scale this body multiplies by 0xC000 and shifts
@@ -48,7 +48,7 @@ extern s32 func_801783C8(s32 angle);
  *           tint bytes 0x5D, 0x5E and 0x5F down by four in place (lbu / addiu -4
  *           / sb), re-materialising the cell before each store because a store
  *           through the loaded pointer may alias it. It then runs the shared
- *           no-argument update helper func_8014D978, whose returned byte it
+ *           no-argument update helper advanceFrontWorkSequence, whose returned byte it
  *           discards. It advances work byte 9 by one and publishes
  *           (byte 9 & 0x3F) << 6, the phase the angular pair consumes, into the
  *           scratchpad word 0x1F800000. It then steps the work position pair:
@@ -103,7 +103,7 @@ void stateTintOrbitAdvance(
   g_battle_work[0x5D] -= 4;
   g_battle_work[0x5E] -= 4;
   g_battle_work[0x5F] -= 4;
-  func_8014D978();
+  advanceFrontWorkSequence();
   phase = ++g_battle_work[9];
   cell = &D_1F800000;
   angle = (phase & 0x3F) << 6;

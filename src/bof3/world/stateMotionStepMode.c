@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 extern u8 entryTableHeadFlags; /* @source 0x80143FC8 @kind bss */
 
@@ -153,7 +154,7 @@ void stateMotionStepMode(void) {
   }
 
   if (work[4] == 3) {
-    if (func_8014D978() != 0) {
+    if (advanceFrontWorkSequence() != 0) {
       soundWork = scratchpadWorkPointer;
       applyMainLookupRecord(D_801E2AB8[soundWork[6]].entry_10);
 
@@ -601,5 +602,5 @@ void stateMotionStepMode(void) {
 
   requestSelectionWork = scratchpadWorkPointer;
   func_8014D8D4(D_801E2330[requestSelectionWork[8]].request_00);
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

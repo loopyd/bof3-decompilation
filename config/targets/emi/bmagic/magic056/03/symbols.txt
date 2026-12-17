@@ -1,5 +1,6 @@
 g_battle_work = 0x1F800044;
 copyBattleBuffer = 0x800AFC54;
+advanceFrontWorkSequence = 0x8014D978;
 statePublishEnemyWork = 0x801E257C;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;

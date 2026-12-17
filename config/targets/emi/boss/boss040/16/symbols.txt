@@ -19,5 +19,6 @@ noopStub2 = 0x800C1AC0;
 initModeFlagBit = 0x800C1AC8;
 noopHandler8 = 0x800C1B14;
 stateHandlerPointerTable = 0x800C1B1C;
+advanceFrontWorkSequence = 0x8014D978;
 initModeTuple510 = 0x801DDED8;
 initModeTuple520 = 0x801DDF00;

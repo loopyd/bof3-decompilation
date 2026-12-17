@@ -2,6 +2,7 @@ workRecordCursor1F800044 = 0x1F800044;
 stampRowStride = 0x80104000;
 stampGateRecordId = 0x8014496D;
 stampMapBase = 0x8014931C;
+advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
 readMapCellCode = 0x80166CB0;

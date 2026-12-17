@@ -17,4 +17,5 @@ setupBitEffectBank = 0x800C1CB4;
 stateClearOwnerFlag = 0x800C1D50;
 D_800C1D78 = 0x800C1D78;
 battleModeState = 0x80146255;
+advanceFrontWorkSequence = 0x8014D978;
 initModeTuple530 = 0x801DDF28;

@@ -23,7 +23,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
  * sibling copyQueuedSlotPositionPairAndDistanceThenAdvanceWorkByte2WhenSlotByte2
  * IsTwoBmagicMagic04500_801EF608 calls it and discards the result.
  * Bound by this target's generated undefined_funcs_auto.txt. */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
 extern s32 func_801782FC(s32 arg0);
@@ -35,7 +35,7 @@ extern s32 func_801783C8(s32 arg0);
  * @behavior Work-step handler, entry 2 of the eight-entry handler table at
  *           0x801EF8E0, so work-object byte 0x2 holds 2 while this body runs.
  *           It first tests the low bit of the shared frame counter 0x80143E6C
- *           and runs the main-executable per-frame update func_8014D978 only
+ *           and runs the main-executable per-frame update advanceFrontWorkSequence only
  *           when that bit is set. It then fades the scratchpad work object
  *           published at the pointer cell 0x1F800044: tint channels 0x5D, 0x5E
  *           and 0x5F each take a byte-width read-modify-write minus six, and
@@ -71,7 +71,7 @@ void workAngleAccumulateInto(void) {
   u8 count;
 
   if (D_80143E6C & 1) {
-    func_8014D978();
+    advanceFrontWorkSequence();
   }
 
   D_1F800044[0x5D] -= 6;

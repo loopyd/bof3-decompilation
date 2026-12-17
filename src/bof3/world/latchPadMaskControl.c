@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior AREA030 front-end state step: when the shared mode byte
  * D_80143FC9 holds 3 it stores 3 in byte 2 of the scratch inputWork record published
@@ -11,7 +12,7 @@
  * 0x07 (when record byte 0x07 is clear), or, once that latched latchedMask no longer
  * intersects D_80145AA4 or the word at 0x80143FFC falls past 0xEFFFE after a
  * -0x60001 adjustment, clears the step word and arms record byte 0x0B; the
- * shared helper func_8014D978 runs last.
+ * shared helper advanceFrontWorkSequence runs last.
  * @source 0x801DA78C
  * @status exact
  * @match 100.00
@@ -46,5 +47,5 @@ void latchPadMaskControl(void) {
       }
     }
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

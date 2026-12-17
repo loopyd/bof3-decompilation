@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Three-byte AREA030 panel-step records at 0x801E2024, the two-byte record
  * layout of the step table 0x801E1FE8 widened by a mode byte: `resource` supplies the active-work sequence selector passed to selectActiveWorkSequence, `countdown` is reloaded
@@ -26,7 +27,7 @@ extern Area030PanelStepModeRecord panelStepModeTable[]; /* @source 0x801E2024 @k
  * @behavior AREA030 panel-step sequence handler, index 1 of the work-byte-3 dispatch
  * table 0x801E2014: while work byte 9 of the record published at the
  * scratchpad cursor 0x1F800044 is nonzero it decrements that byte and runs the
- * shared func_8014D978 helper; otherwise it reads work byte 0xA as an index
+ * shared advanceFrontWorkSequence helper; otherwise it reads work byte 0xA as an index
  * into the three-byte record table 0x801E2024, restarts the index from that
  * record's countdown byte and clears work byte 6 when the record's resource
  * byte is zero, selects the sequence identified by the record through
@@ -86,7 +87,7 @@ void stateSequenceBouncingMarker(void) {
     next[0xA] = next[0xA] + 1;
   } else {
     work[9] = work[9] - 1;
-    func_8014D978();
+    advanceFrontWorkSequence();
   }
 
   queueUnprojectedActiveWork();

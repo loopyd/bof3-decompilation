@@ -16,3 +16,4 @@ publishOwnerRequestResource = 0x800C1A6C;
 D_800C1AB8 = 0x800C1AB8;
 D_80146884 = 0x80146884;
 func_8014D6B8 = 0x8014D6B8;
+advanceFrontWorkSequence = 0x8014D978;

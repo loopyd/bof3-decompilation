@@ -183,7 +183,7 @@ void func_8014D260(void);
 void func_8014D290(void);
 void func_8014D4E0(void);
 void func_8014D6B8(u32 flag);
-u8   func_8014D978(void);
+s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void applyMainLookupRecord(s32 arg0);
 void appendRenderPrim(u8 arg0, u8 arg1);
 void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);

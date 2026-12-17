@@ -31,3 +31,12 @@ support_sources = [
     "src/bof3/bmagic/stateUpdatePairCountdown.c",
 ]
 psyq_source = "src/bof3/support/magic120_03_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC120.EMI#3", payload_sha256 = "e44fa385fc6b33c9b56bfb046c9ab1ee67e258c1b0daad201c8e93a725d9769b", load_address = 0x801eec00, size = 8468 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f004c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic120/03/residency/map-probe-801f004c.json"
+evidence_sha256 = "aa339af90797b364bb099cdbf385a6181aeae0a9824fb4a8145781302c0b53a4"

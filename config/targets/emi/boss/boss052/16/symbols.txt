@@ -17,4 +17,5 @@ stateClassRowRequest = 0x800C1DF8;
 advanceFlaggedCue = 0x800C1E7C;
 callSharedRoutine = 0x800C1F1C;
 D_800C1F3C = 0x800C1F3C;
+advanceFrontWorkSequence = 0x8014D978;
 clearQueuedSlotState = 0x801E5988;

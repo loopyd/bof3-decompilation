@@ -14,7 +14,7 @@ extern u8 D_80143FC8[];
  * reference it too. The original sets nothing up in the argument registers and
  * reads no result from $v0.
  */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801CF5E4
  * @behavior Overlay step reached from outside this payload. It reads the
@@ -27,7 +27,7 @@ void func_8014D978(void);
  *           this target's own accessor queryClearRow
  *           clears. That byte's role in this overlay is not established, so it
  *           stays address-anchored. Both paths then run the shared no-argument
- *           update helper func_8014D978. It takes no arguments, returns nothing
+ *           update helper advanceFrontWorkSequence. It takes no arguments, returns nothing
  *           and writes no other state. Its only in-image reference is the word
  *           0x801CF5E4 at 0x801CF70C, entry 13 of the twenty-word code-pointer
  *           run based at 0x801CF6D8 and entry 1 of D_801CF708, so the overlay
@@ -38,7 +38,7 @@ void func_8014D978(void);
  *           after the branch stay nops.
  *
  * Evidence: the span is a complete 108-byte function -- addiu $sp,-0x18 with
- * sw $ra,0x10($sp), one jal to func_8014D978, and the epilogue
+ * sw $ra,0x10($sp), one jal to advanceFrontWorkSequence, and the epilogue
  * lw $ra,0x10($sp); addiu $sp,$sp,0x18; jr $ra; nop. The row lookup is the
  * recorded chain sll 3 / subu / sll 2 / addu / sll 2, which scales the index
  * byte by 0x74. Name evidence: all 108 bytes are byte-identical to the exact
@@ -59,5 +59,5 @@ void clearFreeRowState(
   if (D_80143FC8[(u32)work[0x0B] * 0x74u] == 0) {
     ((u8*)*(u32*)0x80146250)[0x12B] = 0;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

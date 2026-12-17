@@ -88,3 +88,30 @@ supplier_address = 0x801bde14
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp578/00/residency/map-probe-801cf590.json"
 evidence_sha256 = "431a09bcd7eaebf6218ef7d11607905144208cc216f61f9458be630609c1485a"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP578.EMI#0", payload_sha256 = "c2e641a523f5485447a3e18811842745f731375ef0024908f3c30a5b98cee116", load_address = 0x801ce400, size = 5908 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ce828
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp578/00/residency/map-probe-801ce828.json"
+evidence_sha256 = "a81d77b81400bfc7c91058e47562a30458f181a220d7902bacbf7bb57ae2a2f8"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP578.EMI#0", payload_sha256 = "c2e641a523f5485447a3e18811842745f731375ef0024908f3c30a5b98cee116", load_address = 0x801ce400, size = 5908 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cf1d0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp578/00/residency/map-probe-801cf1d0.json"
+evidence_sha256 = "d747d77f0fc99d5650f2e60a8f1860a52961f3818c1d87ce36e07b7957874488"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP578.EMI#0", payload_sha256 = "c2e641a523f5485447a3e18811842745f731375ef0024908f3c30a5b98cee116", load_address = 0x801ce400, size = 5908 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cfa18
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp578/00/residency/map-probe-801cfa18.json"
+evidence_sha256 = "2e6ab9345bf2a86def5f6c6abf925dfcf1e29322ba295a2f7c5f541d608db9e7"

@@ -1132,7 +1132,7 @@ s16 func_80154F28(s32 x, s32 y);
  * UNKNOWN: its owning subsystem and return-value meaning.
  * @source 0x8014D978
  */
-u8 func_8014D978(void);
+s32 advanceFrontWorkSequence(void);
 
 /* @behavior shared region upload helper: called with a work-record byte, a zero
  * argument, the fixed 0x800F0800 source base and a 0xA00 size.

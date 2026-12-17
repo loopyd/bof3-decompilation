@@ -33,7 +33,7 @@ extern u8* D_80146250;
  * reference it too. The original sets nothing up in the argument registers and
  * reads no result from $v0.
  */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Seeded from the lift of the same body at plp034 0x801CFE14, which measured
  * exact before this seed was written. The clone dry-run compared this 152-byte
@@ -50,7 +50,7 @@ void func_8014D978(void);
  *           free) or its row byte 1 reads 1, provided the shared gate byte
  *           D_80149332 reads zero; the body then clears the state byte at 0x12B
  *           of the record published at 0x80146250. Both paths run the shared
- *           no-argument update helper func_8014D978. The roles of row byte 1,
+ *           no-argument update helper advanceFrontWorkSequence. The roles of row byte 1,
  *           of the gate byte and of the 0x12B state byte in this overlay are
  *           not established, so they stay address-anchored. It takes no
  *           arguments, returns nothing and writes no dispatch byte. Its address
@@ -76,5 +76,5 @@ void clearUnseededRow(
   if ((D_80143FC8[index] == 0 || D_80143FC9[index] == 1) && D_80149332 == 0) {
     D_80146250[0x12B] = 0;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

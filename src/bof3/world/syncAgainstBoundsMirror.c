@@ -62,7 +62,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * the handler published as its kind and its result is unused here. */
 u32 func_8014D8D4(u8 arg0);
 /* Shared work-hold release of the main executable. */
-u8 func_8014D978(void);
+extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 /* Shared record step and per-index record refresh of the main executable. */
 void func_801C2538(void);
 void scaleEntityView(void);
@@ -91,7 +91,7 @@ u8 findWorkPositionBounds(u8 index);
  *   otherwise it refreshes byte 8 the same way and, when the kind changed,
  *   mirrors the motion words +0x0C, +0x10 and +0x14 and reflects the countdown
  *   as 8 minus itself. Every active path then runs func_801B0DFC, steps the
- *   countdown down by one, releases the shared hold through func_8014D978 and
+ *   countdown down by one, releases the shared hold through advanceFrontWorkSequence and
  *   raises bit 0x2000 of D_80146258. The saved cursor is restored last, and the
  *   trailing guard clears bit 0x2000 again when D_80143BB0 holds 5.
  *
@@ -176,7 +176,7 @@ void syncAgainstBoundsMirror(
       }
       func_801B0DFC();
       scratchpadWorkPointer[9]--;
-      func_8014D978();
+      advanceFrontWorkSequence();
       D_80146258 |= 0x2000;
     next_record:
       i++;

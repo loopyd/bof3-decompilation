@@ -9,7 +9,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Shared main-program helper of the boss overlays; the caller below masks the
  * returned word down to one byte, so the declared result is the wider word the
  * original masks. Its role is not established here. */
-s32 func_8014D978(void); /* @source 0x8014D978 */
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1940
  * @behavior Entry 0 of the byte-3 handler run this overlay bases at 0x800C2714,
@@ -18,7 +18,7 @@ s32 func_8014D978(void); /* @source 0x8014D978 */
  * unsigned byte 3 by four and calls that entry with no arguments, and the run's
  * own void-returning type is what this body returns. No jal in the payload
  * reaches 0x800C1940, so the run is its only caller and the argument roles stay
- * structural. It calls the shared main-program helper func_8014D978 with no
+ * structural. It calls the shared main-program helper advanceFrontWorkSequence with no
  * arguments and keeps the low byte of the returned word; while that byte is
  * nonzero it writes 0x40 into work byte 9, 0x20 into work byte 0xA and 1 into
  * work byte 3 - the state index the byte-3 dispatcher reads, so this store moves
@@ -46,7 +46,7 @@ s32 func_8014D978(void); /* @source 0x8014D978 */
  */
 void stateHelperReturnsNonzero(
     void) {
-  if (func_8014D978() & 0xFF) {
+  if (advanceFrontWorkSequence() & 0xFF) {
     scratchpadWorkPointer[9] = 0x40u;
     scratchpadWorkPointer[10] = 0x20u;
     scratchpadWorkPointer[3] = 1u;

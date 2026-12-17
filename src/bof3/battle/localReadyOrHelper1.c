@@ -1,4 +1,5 @@
 #include "bof3/battle/battle03_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior returns ready immediately when the local work flags allow it; otherwise
  * delegates to the first EXE-side readiness helper.
@@ -20,5 +21,5 @@ u8 localReadyOrHelper1(void) {
     return 1u;
   }
 
-  return func_8014D978();
+  return advanceFrontWorkSequence();
 }

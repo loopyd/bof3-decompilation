@@ -4,7 +4,7 @@
  * object is touched. The game00 lifts record the same address as a byte-returning
  * no-argument routine whose subsystem is still unknown, and this handler discards
  * the result, so the value is not consumed here. */
-extern u8 func_8014D978(void);
+extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Distance helper of the main executable. The scenario, world, battle and
  * bmagic lifts declare the same two-argument signed-halfword prototype and use
@@ -37,7 +37,7 @@ extern u8 D_801EC36E[]; /* @source 0x801EC36E @kind data */
 /* @source 0x801EF608
  * @behavior Work-step handler, entry 5 of the eight-entry handler table at
  *           0x801EF8E0. It first calls the no-argument main-executable update
- *           func_8014D978 and discards its result. It then selects the 0x78-byte
+ *           advanceFrontWorkSequence and discards its result. It then selects the 0x78-byte
  *           action-slot store record with the scratchpad work-object byte at
  *           offset 0xB, copies that record word +0x34 into work word +0x34 and
  *           record word +0x38 into work word +0x38 through one value local,
@@ -68,7 +68,7 @@ void copyQueuedDistanceIs(
   s32 target;
   s16 distance;
 
-  func_8014D978();
+  advanceFrontWorkSequence();
   work = D_1F800044;
   *(u32 *)(work + 0x34) = *(u32 *)(D_801EC364 + work[0xB] * 0x78);
   target = (s32) * (u32 *)(D_801EC368 + work[0xB] * 0x78);

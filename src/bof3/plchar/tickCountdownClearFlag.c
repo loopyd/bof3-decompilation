@@ -32,7 +32,7 @@ void func_801B0DFC(void);
 /* Shared no-argument update helper of the main executable, outside this
  * payload. The original sets nothing up in the argument registers and reads no
  * result from $v0. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801CE83C
  * @behavior Overlay step reached from outside this payload. It reads the
@@ -44,7 +44,7 @@ void func_8014D978(void);
  *           record published at 0x80146250 and clears bit 0x1000 of the
  *           world-flag halfword 0x80146258, leaving that byte and that flag
  *           address-anchored. Both paths then run the shared no-argument update
- *           helper func_8014D978. The body takes no arguments, returns nothing
+ *           helper advanceFrontWorkSequence. The body takes no arguments, returns nothing
  *           and answers no value. Its first load precedes frame creation, the
  *           0x18-byte frame only keeps $ra at 0x10 across the calls, the
  *           decrement is computed in the delay slot of the branch that skips
@@ -73,5 +73,5 @@ void tickCountdownClearFlag(
     work[9] = remaining - 1;
     func_801B0DFC();
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

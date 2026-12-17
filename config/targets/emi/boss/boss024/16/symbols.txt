@@ -19,3 +19,4 @@ noopStub2 = 0x800C1AE8;
 initModeFlagBit = 0x800C1AF0;
 noopHandler7 = 0x800C1B3C;
 D_800C1B44 = 0x800C1B44;
+advanceFrontWorkSequence = 0x8014D978;

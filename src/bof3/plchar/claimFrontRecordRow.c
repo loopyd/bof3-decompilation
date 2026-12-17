@@ -26,7 +26,7 @@ extern u8 D_80143FCD[];
  * unknown; this body discards that answer.
  * @source 0x8014D978
  */
-extern u8 func_8014D978(void);
+extern u8 advanceFrontWorkSequence(void);
 
 /* Front-end record allocator of the shared main-executable data segment: it
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
@@ -50,7 +50,7 @@ extern void func_8015DF18(u32 cue);
 /* @source 0x801CF91C
  * @behavior Overlay step of the front-end work object read through the
  *           scratchpad pointer cell 0x1F800044. It runs the shared external
- *           update func_8014D978 first and only then tests the work halfword
+ *           update advanceFrontWorkSequence first and only then tests the work halfword
  *           0x58; when that halfword reads 10 (0x0A) it claims a front-end
  *           record by asking the shared allocator func_8019601C for a free
  *           0x74-byte row index, storing that answer in work byte 0x0B and, if
@@ -90,7 +90,7 @@ void claimFrontRecordRow(
   u32 row;
   u8 index;
 
-  func_8014D978();
+  advanceFrontWorkSequence();
   if (*(u16*)(D_1F800044 + 0x58) != 10) {
     return;
   }

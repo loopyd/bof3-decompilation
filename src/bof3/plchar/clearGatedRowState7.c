@@ -34,7 +34,7 @@ extern u8* D_80146250;
  * and the remaining asm rows of this payload reference it too. The original
  * sets nothing up in the argument registers and reads no result from $v0.
  */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Clone dry-run: this 156-byte span compared byte-identical, all 156 bytes
  * equal word for word over the original payload bytes, against the lifts that
@@ -59,7 +59,7 @@ void func_8014D978(void);
  *           still free) or its byte 1 reads 1, provided the shared gate byte
  *           0x80149332 reads zero. The body then clears work byte 0x2B and the
  *           state byte at 0x12B of the record published at 0x80146250, and both
- *           paths run the shared no-argument update helper func_8014D978. The
+ *           paths run the shared no-argument update helper advanceFrontWorkSequence. The
  *           roles of work byte 0x2B, of row byte 1, of the gate byte and of the
  *           0x12B state byte in this overlay are not established, so they stay
  *           address-anchored. The pointer-cell load precedes frame creation and
@@ -85,5 +85,5 @@ void clearGatedRowState(
     record[0x2B] = 0;
     D_80146250[0x12B] = 0;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

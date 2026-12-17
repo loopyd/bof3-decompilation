@@ -9,5 +9,6 @@ noopStub = 0x800C1928;
 initModeProgress4B = 0x800C1930;
 invokeHelperArg = 0x800C197C;
 D_800C199C = 0x800C199C;
+advanceFrontWorkSequence = 0x8014D978;
 initModeTuple510 = 0x801DDED8;
 initModeTuple520 = 0x801DDF00;

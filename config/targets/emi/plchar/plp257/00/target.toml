@@ -88,3 +88,30 @@ supplier_address = 0x801bde14
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp257/00/residency/map-probe-801cfd88.json"
 evidence_sha256 = "e0625d08c1a817d5c159084bd5489dd958cc20640bc713441f18792b19399102"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP257.EMI#0", payload_sha256 = "117e73d20cfe3e58b51954c9771cac4a452ae05c5f155eac9116b8fdbf425515", load_address = 0x801ce400, size = 6968 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ce894
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp257/00/residency/map-probe-801ce894.json"
+evidence_sha256 = "f7861141ae190b2c8a1a125dc2b9c58ac82d4ceb2367a968fa7e3113c11de23f"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP257.EMI#0", payload_sha256 = "117e73d20cfe3e58b51954c9771cac4a452ae05c5f155eac9116b8fdbf425515", load_address = 0x801ce400, size = 6968 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cf020
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp257/00/residency/map-probe-801cf020.json"
+evidence_sha256 = "7d16861081466c10922caf24537a745f6bfc071b4d5ff0ecd1d58a18f4b21f1e"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP257.EMI#0", payload_sha256 = "117e73d20cfe3e58b51954c9771cac4a452ae05c5f155eac9116b8fdbf425515", load_address = 0x801ce400, size = 6968 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cf9c8
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp257/00/residency/map-probe-801cf9c8.json"
+evidence_sha256 = "83ea16e1229623da4aa23cee524b43b05ccad60bc1e66c0d2ab161b6018b2e19"

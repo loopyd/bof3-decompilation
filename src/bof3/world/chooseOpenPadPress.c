@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DBBAC
  * @behavior AREA030 panel step, entry 9 of the local work-record step table 0x801E2268:
@@ -15,7 +16,7 @@
  * result from addGroupedEntryQuantity(0, byte 6 + 0x38, 1, 0) arms byte 9 with
  * 4 and stores 2 in byte 0xB, and a nonzero result advances dispatch byte 3 to
  * 0x0E; it then plays cue 0x102 and increments that dispatch byte. Finally it
- * runs func_8014D978 and appends the dim tile.
+ * runs advanceFrontWorkSequence and appends the dim tile.
  * @status exact
  * @match 100.00
  * @residual none
@@ -58,6 +59,6 @@ void chooseOpenPadPress(void) {
     work = scratchpadWorkPointer;
     work[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

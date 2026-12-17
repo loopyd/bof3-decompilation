@@ -65,6 +65,7 @@ sources = [
     "src/bof3/callback/yieldCallbackSlotScheduler.c",
     "src/bof3/world/applyMainLookupRecord.c",
     "src/bof3/world/readMapCellCode.c",
+    "src/bof3/world/advanceFrontWorkSequence.c",
 ]
 support_sources = [
     "src/bof3/support/slus_004_22_symbols.c",

@@ -31,3 +31,12 @@ support_sources = [
     "src/bof3/boss/pollBattleReadyRequest.c",
 ]
 psyq_source = "src/bof3/support/boss051_16_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS051.EMI#16", payload_sha256 = "0f7d75876b2e7cf03254574f30501a0bd6554195a5ec91e4a55fd0f44bc0561c", load_address = 0x800c1800, size = 1544 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c18a4
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss051/16/residency/map-probe-800c18a4.json"
+evidence_sha256 = "232896303bcae37d22d2ebd90b62389f7c0b5b64e8fc752fdbada98cd16a6a04"

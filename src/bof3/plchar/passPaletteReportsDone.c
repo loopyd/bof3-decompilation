@@ -44,7 +44,7 @@ extern void func_8014D6B8(u32 flag);
  * payload; the third arm of this body calls it and reads no result. This target
  * generated undefined_funcs_auto.txt binds the address.
  */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Shared main-executable palette helper, outside this payload. The bmagic
  * overlays pass mode 0 and mode 1 at their call sites, and this step passes the
@@ -93,7 +93,7 @@ extern void func_80166C48(u8* row, s32 mode);
  *           reads zero. Byte 2 polls the same helper and, once it answers
  *           nonzero, passes work byte 8 to the shared resource request helper
  *           func_8014D6B8 and writes 3 into byte 0x0B; every other value runs
- *           the shared no-argument update helper func_8014D978. When the done
+ *           the shared no-argument update helper advanceFrontWorkSequence. When the done
  *           flag is set the body clears work byte 0x2B and then byte 0x12B of
  *           the record published at 0x80146250, re-reading both pointer cells
  *           for the two stores. It returns nothing, the 0x18-byte frame only
@@ -125,7 +125,7 @@ void passPaletteReportsDone(
         D_1F800044[0xB] = 3;
       }
     } else {
-      func_8014D978();
+      advanceFrontWorkSequence();
     }
     if (D_80143BB0 == 0) {
       done = 1;

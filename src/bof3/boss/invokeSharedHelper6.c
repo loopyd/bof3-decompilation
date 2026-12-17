@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1D40
  * @behavior Thin overlay wrapper: calls the helper at 0x8014D978 and returns.
@@ -9,5 +9,5 @@ void func_8014D978(void);
  * @residual none
  */
 void invokeSharedHelper(void) {
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

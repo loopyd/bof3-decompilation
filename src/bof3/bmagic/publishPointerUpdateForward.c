@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_800A9820(u8 arg0);
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
@@ -70,7 +70,7 @@ void publishPointerUpdateForward(
 
   saved = g_battle_work;
   g_battle_work = D_801EB4E0;
-  func_8014D978();
+  advanceFrontWorkSequence();
   g_battle_work = saved;
   if (saved[0xB] == 0) {
     func_800A9820(D_80146384);

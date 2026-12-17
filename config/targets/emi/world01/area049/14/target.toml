@@ -39,3 +39,12 @@ support_sources = [
     "src/bof3/world/publishModeStatusFlag.c",
 ]
 psyq_source = "src/bof3/support/area049_14_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD01/AREA049.EMI#14", payload_sha256 = "44dc07b5e3a690a9c3fcd254531a507108f3cc9a4c7d16dbdee9200003477986", load_address = 0x801f2c00, size = 12544 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f3100
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world01/area049/14/residency/map-probe-801f3100.json"
+evidence_sha256 = "01d0542f8a293050e7b0b2a6af1b2f2006f3f31d85165abf347d1eebfe6c243f"

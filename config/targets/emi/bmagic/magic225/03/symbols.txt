@@ -1,4 +1,5 @@
 g_battle_work = 0x1F800044;
+advanceFrontWorkSequence = 0x8014D978;
 checkBattlerInactiveFlag4000 = 0x801DB524;
 dispatchWorkState = 0x801EEC14;
 func_801EED28 = 0x801EED28;

@@ -12,7 +12,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * payload. The original sets nothing up in the argument registers and reads no
  * result from $v0, so the prototype is spelled without an address tag, as the
  * plchar lifts that call it spell it. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Representation note from the two measured spellings of this body: holding the
  * tail stores in the same pointer variable as the countdown group measured
@@ -48,7 +48,7 @@ void runUpdateAccelerationPair(
   u8 *velocity;
   u8 remaining;
 
-  func_8014D978();
+  advanceFrontWorkSequence();
   work = D_1F800044;
   remaining = work[9] - 1;
   work[9] = remaining;

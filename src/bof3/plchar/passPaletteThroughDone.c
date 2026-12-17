@@ -49,7 +49,7 @@ extern void func_8014D6B8(u32 flag);
  * this overlay call it the same way.
  * @source 0x8014D978
  */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void);
 
 /* Shared main-executable palette row helper, outside this payload. Its call
  * sites pass mode 0 and mode 1, and this step passes the 0x40-byte palette row
@@ -88,7 +88,7 @@ extern void func_80166C48(u8* row, s32 mode);
  *           Byte 2 polls the same helper and, once it answers nonzero, passes
  *           work byte 8 to the shared resource request helper func_8014D6B8 and
  *           writes 3 into work byte 0x0B, and every other value runs the shared
- *           no-argument update helper func_8014D978. When the done flag is set
+ *           no-argument update helper advanceFrontWorkSequence. When the done flag is set
  *           the body clears work byte 0x2B and then byte 0x12B of the record
  *           published at 0x80146250, re-reading the pointer cell before the first
  *           store. It takes no arguments and returns nothing; the 0x18-byte frame
@@ -123,7 +123,7 @@ void passPaletteThroughDone(
         D_1F800044[0xB] = 3;
       }
     } else {
-      func_8014D978();
+      advanceFrontWorkSequence();
     }
     if (D_80143BB0 == 0) {
       done = 1;

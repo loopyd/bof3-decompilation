@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801D28DC
  * @behavior Call func_8014D8D4 with 2 when D_8014421C is negative and with 3 otherwise.
@@ -38,6 +39,6 @@ void copySelectedCounterScroll(void) {
   *(s32*)(work + 0x34) = D_80146888[recordIndex].x_34;
   *(s32*)(work + 0x38) = D_80146888[recordIndex].y_38;
   *(u16*)(work + 0x3E) = *(u16*)((u8*)&D_80146888[recordIndex] + 0x3E);
-  func_8014D978();
+  advanceFrontWorkSequence();
   stateComputeScrollStep();
 }

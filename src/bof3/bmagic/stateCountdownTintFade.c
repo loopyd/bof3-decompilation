@@ -15,11 +15,11 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared no-argument update helper of the main executable. The bmagic and plchar
  * lifts declare the same prototype, and this caller keeps none of its answer:
  * the original runs jal then nop and overwrites $v0 with the countdown load. */
-extern void func_8014D978(void); /* @source 0x8014D978 */
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801F042C
  * @behavior Countdown step of the overlay work object. It first runs the shared
- *           no-argument update helper func_8014D978 and discards that helper's
+ *           no-argument update helper advanceFrontWorkSequence and discards that helper's
  *           answer, then reads the scratchpad work-object pointer cell at
  *           0x1F800044 and decrements its unsigned byte 9 in place (lbu / addiu
  *           -1 / sb / andi 0xFF / bnez), so the rest of the body runs only when
@@ -58,7 +58,7 @@ extern void func_8014D978(void); /* @source 0x8014D978 */
  * @residual none
  */
 void stateCountdownTintFade(void) {
-  func_8014D978();
+  advanceFrontWorkSequence();
   if (--g_battle_work[9] == 0) {
     g_battle_work[0] |= 0x20;
     g_battle_work[0x5C] = 1;

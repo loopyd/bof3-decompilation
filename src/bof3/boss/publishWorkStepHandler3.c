@@ -23,7 +23,7 @@ void callIndexedHandler10(u8 index);
 
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1848
  * @behavior Step-0 setup of this overlay's work state machine: publishes three
@@ -32,7 +32,7 @@ void func_8014D978(void);
  * callIndexedHandler10 into +0xE4 and the in-row data
  * pointer 0x800C1A94 (0x800C1A70 + 0x24) into +0xE8 -- then stores 2 into the
  * state byte at +1 of the work record the main program publishes at the
- * scratchpad pointer cell 0x1F800044 and calls func_8014D978, the store sitting
+ * scratchpad pointer cell 0x1F800044 and calls advanceFrontWorkSequence, the store sitting
  * in that call's delay slot. The state byte is the value the payload's own
  * callWorkStepTable indexes its handler run at
  * 0x800C1AAC by, and word 0 of that run is this function's address, so writing
@@ -57,5 +57,5 @@ void publishWorkStepHandler3(void) {
       callIndexedHandler10;
   FIELD_REF(void *, work, 0xE8u) = &D_800C1A94;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

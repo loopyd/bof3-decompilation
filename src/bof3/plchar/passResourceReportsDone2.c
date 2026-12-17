@@ -35,7 +35,7 @@ extern void func_8014D6B8(u32 flag);
 /* Shared no-argument update helper of the main executable, outside this payload;
  * the sibling lifts of this payload call it the same way.
  */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Shared main-executable palette helper, outside this payload. Its two call sites
  * in the bmagic overlay pass mode 0 and mode 1, and this step passes the 0x40-byte
@@ -76,7 +76,7 @@ extern void func_80166C48(u8* row, s32 mode);
  *           the same helper and, once it answers nonzero, passes work byte 8 to
  *           the shared resource request helper func_8014D6B8 and writes 3 into
  *           byte 0x0B, and every other value runs the shared no-argument update
- *           helper func_8014D978. When the done flag is set it clears work byte
+ *           helper advanceFrontWorkSequence. When the done flag is set it clears work byte
  *           0x2B and then byte 0x12B of the record published at 0x80146250,
  *           re-reading both pointer cells for the stores. The 0x18-byte frame
  *           only keeps $ra at 0x14 and the done flag at 0x10 across the calls, and
@@ -107,7 +107,7 @@ void passResourceReportsDone2(
         D_1F800044[0xB] = 3;
       }
     } else {
-      func_8014D978();
+      advanceFrontWorkSequence();
     }
     if (D_80143BB0 == 0) {
       done = 1;

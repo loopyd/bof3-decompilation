@@ -18,7 +18,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * so its body stays outside this lift; this caller passes no arguments, as the
  * exact sibling callSharedRoutine declares for its own
  * callee. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C20C8
  * @behavior Entry 1 of this overlay's three-word step run based at 0x800C21BC,
@@ -37,7 +37,7 @@ void func_8014D978(void);
  *           byte width through the scratchpad pointer cell 0x1F800044, which
  *           moves the dispatcher to entry 2 (0x800C2120); while the bit is set
  *           it leaves the step where it is. Either way it then runs the shared
- *           main-executable per-frame update func_8014D978 with no arguments.
+ *           main-executable per-frame update advanceFrontWorkSequence with no arguments.
  *           The roles behind battle record byte 0 bit 0 and work byte 2 stay
  *           offset-anchored: this lift establishes the test and the counter
  *           bump, not what the flag selects.
@@ -53,5 +53,5 @@ void stateRunSharedUpdate(
   if ((D_801EB4E0[0] & 1) == 0) {
     boss028CurrentRecordState[2]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

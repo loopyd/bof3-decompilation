@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DBA94
  * @behavior Decrement work byte 9 and draw the panel row with its icon row at y = 30 *
@@ -25,6 +26,6 @@ void decrementIconRowSlide(void) {
   if (slideWork[9] == 0) {
     slideWork[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

@@ -23,6 +23,7 @@ func_800C1E0C = 0x800C1E0C;
 workPreviousWhileBelow = 0x800C1FA8;
 tickHandlerCountdown = 0x800C2030;
 stepDataRow = 0x800C2078;
+advanceFrontWorkSequence = 0x8014D978;
 initModeTuple510 = 0x801DDED8;
 initModeTuple520 = 0x801DDF00;
 clearQueuedSlotState = 0x801E5988;

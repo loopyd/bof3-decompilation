@@ -1,4 +1,5 @@
 g_battle_work = 0x1F800044;
+advanceFrontWorkSequence = 0x8014D978;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC14;
 submitRecordPublishSlot = 0x801EEC80;

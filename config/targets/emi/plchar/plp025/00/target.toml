@@ -81,3 +81,30 @@ supplier_address = 0x801bde14
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp025/00/residency/map-probe-801ceb28.json"
 evidence_sha256 = "64101624c80562fcecb71a81afe15a8282f8e6997da561afe98d26b70e711017"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP025.EMI#0", payload_sha256 = "e972e717928814ef71394751478fc67385feeb4cdd824638b64c2077a2210786", load_address = 0x801ce400, size = 7172 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ceca0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp025/00/residency/map-probe-801ceca0.json"
+evidence_sha256 = "b63c8252fd0ef78252c728d9bc0f71982369440a362e3cbbb5477eebed92ceff"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP025.EMI#0", payload_sha256 = "e972e717928814ef71394751478fc67385feeb4cdd824638b64c2077a2210786", load_address = 0x801ce400, size = 7172 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cf5bc
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp025/00/residency/map-probe-801cf5bc.json"
+evidence_sha256 = "e57175e793bfc57ae8ad80fd052121c3ac5855ef50716203deb58d8f04c12091"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP025.EMI#0", payload_sha256 = "e972e717928814ef71394751478fc67385feeb4cdd824638b64c2077a2210786", load_address = 0x801ce400, size = 7172 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801cfd48
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp025/00/residency/map-probe-801cfd48.json"
+evidence_sha256 = "43b87f77a7d9ebba786ef68d5da159d679686559d60ca7939774bc3009aa6126"

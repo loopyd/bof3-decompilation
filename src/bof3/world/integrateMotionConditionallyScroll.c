@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801D2648
  * @behavior AREA030 work-record step handler, entry 4 of the local work-record step
@@ -19,7 +20,7 @@
  * (clearing byte 0x5D on the live counter), mirrors byte 0x5D into 0x5E and
  * 0x5F, requests the frontend state selected by the sign of verticalStep 0x10
  * (2 when positive, 3 at zero, 0 when negative) through func_8014D8D4, runs
- * func_8014D978, stores 2 in record byte 0x48 and finishes with the per-record
+ * advanceFrontWorkSequence, stores 2 in record byte 0x48 and finishes with the per-record
  * scroll updater stateComputeScrollStep.
  * @status exact
  * @match 100.00
@@ -110,7 +111,7 @@ void integrateMotionConditionallyScroll(void) {
   } else {
     func_8014D8D4(3);
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   tail = (u8*)scratchpadWorkPointer;
   tail[0x48u] = 2u;
   stateComputeScrollStep();

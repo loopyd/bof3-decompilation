@@ -19,7 +19,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * results, and Splat binds the two addresses through this target generated
  * undefined_funcs_auto.txt rows. Nothing in this payload establishes a
  * narrower role, so the names stay address-anchored. */
-extern void func_8014D978(void); /* @source 0x8014D978 @kind function */
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function */
 extern void func_8014D4E0(void); /* @source 0x8014D4E0 @kind function */
 
 /* @source 0x801F007C
@@ -55,7 +55,7 @@ extern void func_8014D4E0(void); /* @source 0x8014D4E0 @kind function */
  */
 void callAdvanceSet(
     void) {
-  func_8014D978();
+  advanceFrontWorkSequence();
   func_8014D4E0();
   if (D_801462E8 & 4) {
     g_battle_work[2]++;

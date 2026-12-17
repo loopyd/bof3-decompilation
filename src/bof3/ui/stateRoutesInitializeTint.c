@@ -1,4 +1,5 @@
 #include "bof3/ui/game00_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /**
  * @source 0x801BEE5C
@@ -6,11 +7,11 @@
  * at 0x0B, bounded by D_80146254. If one exists, walks all records and
  * publishes each at D_80146250 and the scratch work pointer. Input flag
  * 0x4000 selects func_8014D664 with byte 0x4B, clears work byte 0x0B and
- * skips func_8014D978. Otherwise, a route byte 0x08 matching
+ * skips advanceFrontWorkSequence. Otherwise, a route byte 0x08 matching
  * D_801CD478[D_801462EC] selects func_8014D664 only when byte 0x0B is nonzero
  * and then clears work byte 0x0B. A differing route advances byte 0x08 by
  * byte 0x0B modulo 8 and selects func_8014D664 with the reloaded route byte.
- * Both non-0x4000 paths call func_8014D978. This first walk returns 0 without
+ * Both non-0x4000 paths call advanceFrontWorkSequence. This first walk returns 0 without
  * entering the tint path. When the scan finds no nonzero 0x0B byte,
  * D_80146325 bit 2 skips tint work and returns 1. Otherwise, each record
  * copies its selected 32-halfword palette row at 0x80035600 to the row 0xC0
@@ -74,11 +75,11 @@ s32 stateRoutesInitializeTint(void) {
           func_8014D664(rec[0x08], 0, 0x800F0800, 0xA00);
           g_game_work->field_0B = 0;
         }
-        func_8014D978();
+        advanceFrontWorkSequence();
       } else {
         rec[0x08] = (rec[0x08] + rec[0x0B]) & 7;
         func_8014D664(g_game_work->route_index_08, 0, 0x800F0800, 0xA00);
-        func_8014D978();
+        advanceFrontWorkSequence();
       }
       offset += 0x140;
       i++;

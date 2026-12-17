@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior Publish a copy of work word 0x10 clamped to 0x150000..0x3C0000 at
  * D_8014930C. While words 0x38 and 0x10 differ, update the original motion
@@ -74,7 +75,7 @@ void publishClampedScrollIntegrate(void) {
     if (*(s32*)(step + 0x38u) == 0x3C0000) {
       D_8014932E = 0x40;
     }
-    func_8014D978();
+    advanceFrontWorkSequence();
   }
   projectQueueActiveWork();
 }

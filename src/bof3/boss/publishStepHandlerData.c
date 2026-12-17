@@ -25,7 +25,7 @@ void callIndexedTable26fc(u8 index);
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup, for example 0x800C1C68 and 0x800C1D40 of BIN/BOSS/BOSS008.EMI
  * and BIN/BOSS/BOSS034.EMI; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1D1C
  * @behavior Step-0 setup of this overlay's work state machine: publishes three
@@ -34,7 +34,7 @@ void func_8014D978(void);
  * callIndexedTable26fc into +0xE4 and the in-row data
  * pointer 0x800C2658 into +0xE8 -- then stores 2 into the state byte at +1 of
  * the work record the main program publishes at the scratchpad pointer cell
- * 0x1F800044 and calls func_8014D978. That state byte is the value the overlay
+ * 0x1F800044 and calls advanceFrontWorkSequence. That state byte is the value the overlay
  * dispatchers at 0x800C1CD8, 0x800C1DC4 and 0x800C1EB0 index their 0x800C26CC,
  * 0x800C2708 and 0x800C2744 run bases by, and the word 0x800C1D1C is entry 0 of
  * the 0x800C26CC one, its only in-image reference, so no jal names it and the
@@ -52,5 +52,5 @@ void publishStepHandlerData(
       callIndexedTable26fc;
   FIELD_REF(void *, work, 0xE8u) = &D_800C2658;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

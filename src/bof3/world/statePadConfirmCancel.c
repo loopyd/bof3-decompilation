@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior AREA030 work-record pad decision step, the index-1 handler of the
  * record step table at 0x801E2248: when the shared pad state D_80145AA8 shares
@@ -11,7 +12,7 @@
  * shares a bit with the second mask D_80145AC4 and the shared mode byte
  * selectionMode is clear, it clears the shared counter D_801440B1, stores 1 in the
  * record state byte 2 and returns the record to step 0. The shared helper
- * func_8014D978 runs last on every path.
+ * advanceFrontWorkSequence runs last on every path.
  * @source 0x801DA638
  * @status exact
  * @match 100.00
@@ -42,5 +43,5 @@ void statePadConfirmCancel(void) {
     stateWork[2] = padMask;
     scratchpadWorkPointer[3] = 0;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

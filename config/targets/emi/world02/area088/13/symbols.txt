@@ -1,4 +1,5 @@
 scratchpadWorkRecord = 0x1F800044;
+advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
 readMapCellCode = 0x80166CB0;

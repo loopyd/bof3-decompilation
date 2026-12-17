@@ -52,6 +52,7 @@ D_801462E8 = 0x801462E8;
 D_801462ED = 0x801462ED;
 D_80146375 = 0x80146375;
 battleTargetCode = 0x80146384;
+advanceFrontWorkSequence = 0x8014D978;
 clearBattlerActionFlags = 0x801DD14C;
 initModeTuple530 = 0x801DDF28;
 claimFreeActionSlot = 0x801E590C;

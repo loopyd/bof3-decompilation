@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DC0CC
  * @behavior AREA030 panel step: submits the panel pair at y 78, configures the
@@ -11,7 +12,7 @@
  * plays cue 0x103, and while its 0x10 bit is set it stores 1 in that byte and
  * plays cue 0x106; either of those arms then plays cue 0x102 and advances that
  * cursor dispatch byte 3. It then submits the row marker at (0x20, 0xB6 + 12 *
- * byte 6) through func_801647C4, runs func_8014D978 and appends the dim tile.
+ * byte 6) through func_801647C4, runs advanceFrontWorkSequence and appends the dim tile.
  * @status exact
  * @match 100.00
  * @residual none
@@ -33,6 +34,6 @@ void togglePadPressRow(void) {
     scratchpadWorkPointer[3]++;
   }
   func_801647C4(0x20, scratchpadWorkPointer[6] * 12 + 0xB6, 0);
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

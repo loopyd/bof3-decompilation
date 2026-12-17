@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior AREA030 front-end entry-record motion step, handler index 1 of the
  * 0x801E2258 table dispatched through work-record byte 3. It first retires the
@@ -30,7 +31,7 @@
  * audioCueChangedValue, publishes record word 0x38
  * into D_8014930C, derives D_8014932E from record word 0x10 (>> 8, or 0x10
  * when clear), clamps D_8014930C into 0x150000..0x3C0000, stops record word
- * 0x0C at the 0x80000/0x11FFFF x walls and runs func_8014D978 while record
+ * 0x0C at the 0x80000/0x11FFFF x walls and runs advanceFrontWorkSequence while record
  * word 0x10 stays positive.
  * @source 0x801DA9DC
  * @status exact
@@ -161,6 +162,6 @@ void stepPadClampChannels(void) {
     *(s32*)(row + 0x0C) = 0;
   }
   if (*(s32*)(row + 0x10) > 0) {
-    func_8014D978();
+    advanceFrontWorkSequence();
   }
 }

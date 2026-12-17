@@ -36,7 +36,7 @@ extern void func_8014D6B8(u32 flag);
 /* Shared no-argument update helper of the main executable, outside this payload;
  * the sibling lifts of this body call it the same way.
  */
-extern void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Shared main-executable palette row helper, outside this payload. Its call
  * sites pass mode 0 and mode 1, and this step passes the 0x40-byte palette row
@@ -69,7 +69,7 @@ extern void func_80166C48(u8* row, s32 mode);
  *           0x80143BB0 reads zero. Byte 2 polls the same helper and, once it
  *           answers nonzero, passes work byte 8 to the shared resource request
  *           helper func_8014D6B8 and writes 3 into work byte 0x0B, and every
- *           other value runs the shared no-argument update helper func_8014D978.
+ *           other value runs the shared no-argument update helper advanceFrontWorkSequence.
  *           When the done flag is set the body clears work byte 0x2B and then
  *           byte 0x12B of the record published at 0x80146250, re-reading the
  *           pointer cell before the first store. It takes no arguments, returns
@@ -102,7 +102,7 @@ void passThroughResourceDone(
         D_1F800044[0xB] = 3;
       }
     } else {
-      func_8014D978();
+      advanceFrontWorkSequence();
     }
     if (D_80143BB0 == 0) {
       done = 1;

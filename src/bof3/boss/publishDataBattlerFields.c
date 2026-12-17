@@ -33,7 +33,7 @@ void callIndexedHandler20(u8 index);
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup, for example 0x800C1E08, 0x800C1D1C and 0x800C1EF4 of
  * BIN/BOSS/BOSS008.EMI; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Shared main-program battle helpers: queryFindIdentityIndex returns the index of the
  * first of eight class records whose leading byte matches the id it is given
@@ -52,7 +52,7 @@ void setupClassPanelRecord(u8 index, u8 class_id); /* @source 0x800AC218 @kind d
  *           into +0xE4 and the in-row pointer 0x800C318C (0x800C3174 + 0x18)
  *           into +0xE8 -- then stores 2 into the state byte at +1 of the work
  *           record the main program publishes at the scratchpad pointer cell
- *           0x1F800044 and calls the shared main-program helper func_8014D978.
+ *           0x1F800044 and calls the shared main-program helper advanceFrontWorkSequence.
  *           Writing 2 leaves entry 0 of that state run for the handler the new
  *           record word selects. When the battle mode byte 0x801462EA holds
  *           0x1A it also gives battler 0 the class template of the class record
@@ -84,7 +84,7 @@ void publishDataBattlerFields(
       callIndexedHandler20;
   FIELD_REF(void *, work, 0xE8u) = &D_800C318C;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
   if (D_801462EA == 0x1Au) {
     setupClassPanelRecord(0, queryFindIdentityIndex(0x59u));
     D_801EB4E8[0x7F] = 1;

@@ -1,3 +1,4 @@
+advanceFrontWorkSequence = 0x8014D978;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC10;
 setupActionSlotsBands = 0x801EEC70;

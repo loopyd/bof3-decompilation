@@ -691,7 +691,7 @@ void func_8017C2D8(u32 arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4);
 void func_80158DB8(u8 arg0, u8 arg1);
 void func_80158E20(void);
 void func_80158E50(void);
-u8   func_8014D978(void);
+s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 u8   func_8014DAEC(void);
 void appendRenderPrim(u8 arg0, u8 arg1);
 void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);

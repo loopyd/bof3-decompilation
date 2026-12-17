@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DB8F0
  * @behavior AREA030 selection-panel step handler, entry 7 of the local
@@ -13,7 +14,7 @@
  *           and once the countdown equals the record halfword at +0x90 it
  *           plays cue 0x20D while the D_801E3214 flag byte is set, plays cue
  *           0x102, restarts the countdown at 4 and advances scratch byte 3;
- *           finally it runs func_8014D978 and appends the dim tile.
+ *           finally it runs advanceFrontWorkSequence and appends the dim tile.
  * @status exact
  * @match 100.00
  * @residual none
@@ -47,6 +48,6 @@ void restartPadHoldPlay(void) {
     work = scratchpadWorkPointer;
     work[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

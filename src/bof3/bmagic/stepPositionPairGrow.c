@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern u8 func_8014D978(void); /* @source 0x8014D978 */
+extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
 extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
 extern void stateClearWorkHead(void); /* @source 0x801F0338 */
@@ -25,7 +25,7 @@ void stepPositionPairGrow(void) {
     u8 *work3;
     s32 sample;
 
-    func_8014D978();
+    advanceFrontWorkSequence();
     work = g_battle_work;
     *(s32 *)(work + 0x40) += 0x800;
     *(s32 *)(work + 0x44) += 0x800;

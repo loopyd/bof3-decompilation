@@ -43,7 +43,7 @@ extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
 
 /* Shared no-argument update helper of the main executable; the bmagic and plchar
  * lifts declare the same prototype and this caller keeps none of its answer. */
-extern void func_8014D978(void); /* @source 0x8014D978 */
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Shared resource-request helper of the main executable. The plchar lifts pass
  * the published work object's byte 8; this span passes that byte widened by
@@ -62,7 +62,7 @@ extern void statePublishEnemyWork(u8 index, u8 scriptByte); /* @source 0x801E257
  * @behavior Step 6 of the nine-word code pointer run based at 0x801EEC10, which
  *           the per-frame dispatcher copies into its frame and selects from with
  *           work byte 2, so no jal in this payload names this address. The body
- *           first runs the shared no-argument update helper func_8014D978 and
+ *           first runs the shared no-argument update helper advanceFrontWorkSequence and
  *           discards its answer, then fades the scratchpad work object: it
  *           re-reads the work-object pointer cell at 0x1F800044 before each of
  *           the three colour channels and subtracts 0x10 from the bytes at 0x5D,
@@ -106,7 +106,7 @@ void runColorScriptChannel(void) {
   volatile s32 *target;
   u8 index;
 
-  func_8014D978();
+  advanceFrontWorkSequence();
   g_battle_work[0x5D] -= 0x10;
   g_battle_work[0x5E] -= 0x10;
   g_battle_work[0x5F] -= 0x10;

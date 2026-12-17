@@ -34,7 +34,7 @@ void func_8014D6B8(u32 flag);
 /* Shared no-argument update helper of the shared main executable, outside this
  * payload; the sibling lifts of this payload call it the same way.
  */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801CF35C
  * @behavior Work-step handler of the scratch work object read through the
@@ -52,7 +52,7 @@ void func_8014D978(void);
  *           helper func_8014D6B8 and writes 2 into byte 0x0B so the next
  *           dispatch takes the third arm; this arm never reports done. For
  *           every other value of byte 0x0B the body runs the shared
- *           no-argument update helper func_8014D978 and reports done whenever
+ *           no-argument update helper advanceFrontWorkSequence and reports done whenever
  *           the local state byte 0x80143BB0 reads zero, so a busy state of that
  *           byte suppresses the clear. Both the polling arms and the third arm
  *           leave their answer in the one flag, which is tested once. When the
@@ -72,4 +72,4 @@ void func_8014D978(void);
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone3,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, func_8014D978)
+    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)

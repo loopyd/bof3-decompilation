@@ -1,11 +1,12 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior AREA030 panel-step handler, index 1 of the work-byte-3 dispatch table
  * 0x801E20C4, walking the second step-record chain at
  * panelStepRecordTable. While work byte 9 of the
  * record published at the scratchpad cursor 0x1F800044 is nonzero it
  * decrements that byte and, unless bit 7 of the stepped-from record's first
- * byte is set, runs the shared func_8014D978 helper. Once the countdown
+ * byte is set, runs the shared advanceFrontWorkSequence helper. Once the countdown
  * expires it looks the step record up through work byte 0xA; when the record
  * carries the 0xFF end marker it re-seeds work byte 0xA from the record count
  * byte and seeds the display record (work byte 0xB takes 0x37 and work words
@@ -85,7 +86,7 @@ void stateEntryCountValue(
     if (((s8)panelStepRecordTable[scratchpadWorkPointer[0xA] - 1]
              .unk_00 &
          0x80) == 0) {
-      func_8014D978();
+      advanceFrontWorkSequence();
     }
   }
 

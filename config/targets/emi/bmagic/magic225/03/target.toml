@@ -21,3 +21,21 @@ support_sources = [
     "src/bof3/bmagic/stateArmStepAdvance.c",
 ]
 psyq_source = "src/bof3/support/magic225_03_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC225.EMI#3", payload_sha256 = "8672c00c3ce7abb7428dba390778b941da50f0ca656c484451ad869a8e76dec5", load_address = 0x801eec00, size = 9916 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f0148
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic225/03/residency/map-probe-801f0148.json"
+evidence_sha256 = "a6313a8b190d8afc82f0b53c12b9d1915962216e2dce104978a538e99300fa11"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC225.EMI#3", payload_sha256 = "8672c00c3ce7abb7428dba390778b941da50f0ca656c484451ad869a8e76dec5", load_address = 0x801eec00, size = 9916 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f0224
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic225/03/residency/map-probe-801f0224.json"
+evidence_sha256 = "aa785f4d129918b51777999492a98c3756c48408ebf889e611fc186b48f53ad0"

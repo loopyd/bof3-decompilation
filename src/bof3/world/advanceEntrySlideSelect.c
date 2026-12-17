@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DC248
  * @behavior AREA030 panel step: increments slide byte 9 of the work record
@@ -14,7 +15,7 @@
  * both paths clear the dispatch byte, where the second also advances the
  * front-end step counter D_8014403D. Both paths then start the front-end
  * selection effect and queue sound cue 0x203. The step ends with
- * func_8014D978.
+ * advanceFrontWorkSequence.
  * @status exact
  * @match 100.00
  * @residual none
@@ -55,5 +56,5 @@ void advanceEntrySlideSelect(void) {
     func_80161C20(0x28, 0x64, 8);
     func_8015DF18(0x203);
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

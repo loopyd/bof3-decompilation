@@ -1,4 +1,5 @@
 #include "bof3/battle/battle03_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801EB494 @kind table */
 extern u8 D_801EB494[];
@@ -15,7 +16,7 @@ void func_8014D6B8(u8 request);
  * byte of that index, publishing the index at scratch byte +0x0B when it
  * changed. It then clears scratch byte +1 when the selected record's 0x58 group
  * bits are clear, derives the queued work position with deriveQueuedDrawPosition, runs
- * func_8014D978 and func_8014D4E0, and clears scratch byte +1 again when the
+ * advanceFrontWorkSequence and func_8014D4E0, and clears scratch byte +1 again when the
  * selected battler is unavailable while work byte +0 has bit 0 clear.
  * @status exact
  * @match 100.00
@@ -63,7 +64,7 @@ void countdownGroupSelectionRefresh(void) {
   }
 
   deriveQueuedDrawPosition();
-  func_8014D978();
+  advanceFrontWorkSequence();
   func_8014D4E0();
 
   if (checkBattlerInactiveFlag4000(D_801EB4E0->unk_05) != 0u

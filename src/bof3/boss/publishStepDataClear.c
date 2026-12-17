@@ -33,7 +33,7 @@ void callIndexedRecordClear(u8 index);
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup, for example 0x800C1C68 and 0x800C1D40 of BIN/BOSS/BOSS008.EMI
  * and BIN/BOSS/BOSS034.EMI; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1950
  * @behavior Step setup of this overlay's work state machine, entry 0 of the
@@ -44,7 +44,7 @@ void func_8014D978(void);
  * +0xE4 and the in-row pointer 0x800C1D98 (row +0x20) into +0xE8 -- then
  * clears byte +0x8 of the work record the main program publishes at the
  * scratchpad pointer cell 0x1F800044, stores 2 into that record's byte +1 and
- * calls func_8014D978. The original loads that pointer cell twice, once into
+ * calls advanceFrontWorkSequence. The original loads that pointer cell twice, once into
  * $a0 for the byte-+0x8 clear and once into $v1 for the state byte across the
  * three record stores, so each access keeps its own load; the first one is
  * held in a pointer local because a store through the named cell cannot be
@@ -76,5 +76,5 @@ void publishStepDataClear(
   FIELD_REF(void *, work, 0xE8u) = &D_800C1D98;
   record[8] = 0;
   D_1F800044[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

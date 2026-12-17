@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801D6684
  * @behavior AREA030 grid handler, index 1 of the work-byte-3 dispatch table 0x801E2048:
@@ -10,7 +11,7 @@
  * advances the phase by one and, once the cell of the four-by-eight row table
  * 0x801E2050 at that row and column is the 0xFF end marker, arms the countdown
  * with 0x32. With the countdown still zero and that cell holding 1 it runs the
- * shared func_8014D978 helper on the highlight frames. It then draws every
+ * shared advanceFrontWorkSequence helper on the highlight frames. It then draws every
  * cell of the table: the highlighted cell through the shaded text request
  * drawEncodedTextAt three pixels above its row at the shade equal to the cell
  * value, and every other cell through the text drawer func_8014FC90 at the
@@ -63,7 +64,7 @@ phase_ready:
   if (state[0xA] == 0) {
     if (D_801E2050[state[0xB]][col] == 1) {
       if ((u8)(state[9] % 12) < 10) {
-        func_8014D978();
+        advanceFrontWorkSequence();
       }
     }
   }

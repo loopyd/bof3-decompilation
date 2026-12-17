@@ -21,3 +21,12 @@ support_sources = [
     "src/bof3/bmagic/stateClearWorkHead16.c",
 ]
 psyq_source = "src/bof3/support/magic219_03_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC219.EMI#3", payload_sha256 = "f57ac2222c6e6dc0639bfcebe45c12aa95e81674504ef0f2b5ad528271723ff3", load_address = 0x801eec00, size = 7444 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef3f4
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic219/03/residency/map-probe-801ef3f4.json"
+evidence_sha256 = "bcf39e41fded0b37118e7cb451e7245e3ae7242e4e76e2b547a97e9b2218be65"

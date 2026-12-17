@@ -99,6 +99,13 @@ segments:
     subsegments:
       - [0xb6ce0, asm, func_8014D4E0]
   - [0xb6d4c, bin, post_main_work_pointer_publication]
+  - name: advance_front_work_sequence
+    type: code
+    start: 0xb7178
+    vram: 0x8014D978
+    subsegments:
+      - [0xb7178, c, advanceFrontWorkSequence, '@source: src/bof3/world/advanceFrontWorkSequence.c']
+  - [0xb7224, bin, post_advance_front_work_sequence]
   - name: main_lookup_record
     type: code
     start: 0xb753c

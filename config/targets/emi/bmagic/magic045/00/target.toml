@@ -23,3 +23,39 @@ support_sources = [
     "src/bof3/bmagic/magic04500DispatchTables.c",
 ]
 psyq_source = "src/bof3/support/magic045_00_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC045.EMI#0", payload_sha256 = "882ef1225d2f79fb0d5d7a2ff5a49b3bbb796b0a81bfb658a3f1e695d1060cf6", load_address = 0x801eec00, size = 3328 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef120
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic045/00/residency/map-probe-801ef120.json"
+evidence_sha256 = "3ad578854667d211df6740ea880ac4f0922402f18d4f27be1e1335249d1f466f"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC045.EMI#0", payload_sha256 = "882ef1225d2f79fb0d5d7a2ff5a49b3bbb796b0a81bfb658a3f1e695d1060cf6", load_address = 0x801eec00, size = 3328 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef2c8
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic045/00/residency/map-probe-801ef2c8.json"
+evidence_sha256 = "ae270fc3153e86a7c76cb4ac9b0baed585e915e9497c3c0ca99078995eefa275"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC045.EMI#0", payload_sha256 = "882ef1225d2f79fb0d5d7a2ff5a49b3bbb796b0a81bfb658a3f1e695d1060cf6", load_address = 0x801eec00, size = 3328 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef610
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic045/00/residency/map-probe-801ef610.json"
+evidence_sha256 = "0bf019c8b0ef1457aa16782a5e6ff63e3b850c5b6a65ce302038d4ff9c70f6ed"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC045.EMI#0", payload_sha256 = "882ef1225d2f79fb0d5d7a2ff5a49b3bbb796b0a81bfb658a3f1e695d1060cf6", load_address = 0x801eec00, size = 3328 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef73c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic045/00/residency/map-probe-801ef73c.json"
+evidence_sha256 = "0a403fb3396f692ab370a60a82d166d5b248903290d045f77803628c1f04acd3"

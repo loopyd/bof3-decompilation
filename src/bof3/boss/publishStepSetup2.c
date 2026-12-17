@@ -25,7 +25,7 @@ void dispatchIndexedHandler3(u8 index);
  * its step setup -- this payload calls it at 0x800C19CC, and 0x800C1C68 and
  * 0x800C1D40 of BIN/BOSS/BOSS008.EMI and BIN/BOSS/BOSS034.EMI do the same; it
  * takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1980
  * @behavior Step setup of this overlay's work state machine, entry 0 of the
@@ -35,7 +35,7 @@ void func_8014D978(void);
  * into +0xE4 and the in-row pointer
  * 0x800C1C1C into +0xE8 -- then raises bit 0x8 of the record's +0x104 flag
  * word, stores 2 into the state byte at +1 of the work record the main program
- * publishes at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.
+ * publishes at the scratchpad pointer cell 0x1F800044 and calls advanceFrontWorkSequence.
  * No jal in the payload names 0x800C1980: its only in-image reference is the
  * word 0x800C1C60 of that same data row, and func_800C193C dispatches on that
  * very state byte, so writing 2 hands the next step to the run's entry 2. The
@@ -73,5 +73,5 @@ void publishStepSetup2(
   FIELD_REF(void *, work, 0xE8u) = &D_800C1C1C;
   FIELD_REF(u32, work, 0x104u) |= 8u;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

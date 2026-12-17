@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Three-byte AREA030 bounce-step records at 0x801E2008, the same record layout
  * as the sibling panel-step table 0x801E2024: `resource` supplies the active-work sequence selector passed to selectActiveWorkSequence and carries the 0xFF end marker of the run,
@@ -34,7 +35,7 @@ typedef struct Area030BounceStepState {
  * @behavior AREA030 panel-step handler, index 1 of the work-byte-3 dispatch table
  * 0x801E2000: while work byte 9 of the record published at the scratchpad
  * cursor 0x1F800044 is nonzero it decrements that byte and runs the shared
- * func_8014D978 helper; otherwise it reads work byte 0xA as an index into the
+ * advanceFrontWorkSequence helper; otherwise it reads work byte 0xA as an index into the
  * three-byte record table 0x801E2008 and, when the record carries the 0xFF end
  * marker, re-seeds work byte 0xA from the record countdown byte and restarts
  * the bar animation the sibling initializer
@@ -106,7 +107,7 @@ void stateBouncingGradientBar(void) {
     next[0xA] = next[0xA] + 1;
   } else {
     work[9] = work[9] - 1;
-    func_8014D978();
+    advanceFrontWorkSequence();
   }
 
   queueUnprojectedActiveWork();

@@ -24,7 +24,7 @@ void dispatchIndexTable(u8 index);
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup, for example 0x800C1C68 and 0x800C1D40 of BIN/BOSS/BOSS008.EMI
  * and BIN/BOSS/BOSS034.EMI; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1848
  * @behavior Step-0 setup of this overlay's work state machine: publishes three
@@ -33,7 +33,7 @@ void func_8014D978(void);
  * dispatchIndexTable into +0xE4 and the data pointer
  * 0x800C1ACC (0x800C1AB4 + 0x18, inside that same row) into +0xE8 -- then
  * stores 2 into the state byte at +1 of the work record the main program
- * publishes at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.
+ * publishes at the scratchpad pointer cell 0x1F800044 and calls advanceFrontWorkSequence.
  * The state byte is the value callWorkStepTable
  * and callWorkStepTable2 index their 0x800C1ADC
  * and 0x800C1B18 tables by, so writing 2
@@ -56,5 +56,5 @@ void publishWorkStepData(void) {
       dispatchIndexTable;
   FIELD_REF(void *, work, 0xE8u) = &D_800C1ACC;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

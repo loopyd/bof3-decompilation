@@ -1,4 +1,5 @@
 #include "bof3/battle/battle03_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior reports whether the current enemy work is immediately ready, otherwise
  * delegating to the first EXE-side readiness helper.
@@ -19,5 +20,5 @@ u8 enemyReadyOrHelper1(void) {
       (FIELD_REF(u32, ew, 0x104u) & 0x10u) == 0u) {
     return 1u;
   }
-  return func_8014D978();
+  return advanceFrontWorkSequence();
 }

@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DB808
  * @behavior Decrement work byte 9 modulo 256 and draw the panel pair and configured
@@ -21,6 +22,6 @@ void decrementEntrySlideStep(void) {
   if (work[9] == 0) {
     work[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

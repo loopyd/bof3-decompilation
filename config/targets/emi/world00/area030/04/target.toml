@@ -330,3 +330,381 @@ supplier_address = 0x80196070
 context = "all-loads"
 evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d6524.json"
 evidence_sha256 = "c200ac34c2db7b111a00e8aa81ce87a26badfab72d1aade2bb446004a37e5e46"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d25d0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d25d0.json"
+evidence_sha256 = "e48efefebd25ea8bdb93a91cfc538a770ebeeb7850c4321fbb8b6984b3ea97c1"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d28b0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d28b0.json"
+evidence_sha256 = "62690af4766e4fdabb9ce39e06ac6c4ff2c7dc5a093d096eca1d75a7603b060d"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d2958
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d2958.json"
+evidence_sha256 = "1e8f528b33390947dd44934cc7b56c4e75598df571bb60cf603c629fb4858154"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d5a28
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d5a28.json"
+evidence_sha256 = "99d6299418ad04333a26e2a0b513b86448783154373e33c7b6880927d297bc13"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d5b50
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d5b50.json"
+evidence_sha256 = "49c0135c73b5a7eb890a7f839ab8e34a0a072cf3f54f7bf13377774ca09e6aeb"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d5e80
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d5e80.json"
+evidence_sha256 = "c97558c3876f242b95be6a62ee23576b26c7fc3f32a8656b4ffeb355c331d633"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d62d4
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d62d4.json"
+evidence_sha256 = "33bc8064ce4152058625a76d4e936bdfd375978017da2e177954f60fb2b50d65"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d67ec
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d67ec.json"
+evidence_sha256 = "a8e3faff6ee90a6a1b08e10504712be76875064a5b156dee0358996d1fbbd009"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d6dbc
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d6dbc.json"
+evidence_sha256 = "c9d10f46c2899be122b5abadf0091d38009ec4df1c9a570e8e7daae80fc3ff43"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d7130
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801d7130.json"
+evidence_sha256 = "29504bf2be661e499048c5813c95ae5b5baf31c73dc73ca9dbc7b7287c9ea95f"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801da6fc
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801da6fc.json"
+evidence_sha256 = "d7cd52e1fc0cafa073d7e1ff65f2473ee75513a27c6cf6fe0305e355e52c0eb4"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801da71c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801da71c.json"
+evidence_sha256 = "201d01cb90b963e4fdad10c3724aa5c6259dae8c61cfc1ea89ab100c45a0307d"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801da8d0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801da8d0.json"
+evidence_sha256 = "645b72ac7b0cd24a5c04fb36bf70a9669e14780d91d2a1dcc270e1fe899a588c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dae1c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dae1c.json"
+evidence_sha256 = "7b352477dcded5b84f6bdb5198b36a6e3f0901e61c4a01e74fcd8401c57f7e5a"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801db034
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801db034.json"
+evidence_sha256 = "8cb0f4522ee0df8f14d5b4d6ee2c53f395a1ac223420700a8812e595a85a33bf"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801db2a4
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801db2a4.json"
+evidence_sha256 = "54bed495d062f69d2b6630c0ba007becaacd8a73c596eeb7da1b06d826959bcb"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801db390
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801db390.json"
+evidence_sha256 = "25c0657bd16fcd82937110a290fdcb004f5571fe7a133cd35b73d02fa0c92b36"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801db4d4
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801db4d4.json"
+evidence_sha256 = "0a0993e3423ba3269fd76d145578df1916d712b16680884b524d7881c6a6795a"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801db608
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801db608.json"
+evidence_sha256 = "4036d7ecdc35ed3766c08bd9f8b4264a28a34382ac2eb0668892e500bfc8ea16"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801db718
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801db718.json"
+evidence_sha256 = "3dfc3d8f09d3c6f4784a718d3208b9ac4ceb3ed559bed19e9de2ad09c0ec84e8"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801db7e8
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801db7e8.json"
+evidence_sha256 = "da904ea0e35d4d774c3e3182056765127ae1dbb377b0859a71df737d4b94347e"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801db8d0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801db8d0.json"
+evidence_sha256 = "4009257f0bfe91d1cc0f54cbfaa9781b03ce618638d5f3f242210bb3ba57a4c0"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dba74
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dba74.json"
+evidence_sha256 = "b94d3f6f66c60732239fac0bcfc0aeb491a7fde368c4c6f30ef9b07a6d3d1c02"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dbb8c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dbb8c.json"
+evidence_sha256 = "de08c562d1ae03ec583f12be755e68c352c0d2f5df893236596a3d9e835e6569"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dbd4c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dbd4c.json"
+evidence_sha256 = "115a5703a066e5a568a1dbfbd93e28d9adc6bc116a5dfff57ccc1ac9a4084eb1"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dbebc
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dbebc.json"
+evidence_sha256 = "01fdbdb979373c6cd489f6842f56ad8940d5c201cad39e3aa7349428e36656e7"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dbfa8
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dbfa8.json"
+evidence_sha256 = "afc64ef9ca0532e7ba4c9590654205502dc1aab5ae25dc4e731cdf1e784c0e81"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dc0ac
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dc0ac.json"
+evidence_sha256 = "251563664aa586aa8b3577be0cf28329a5ee2275f7ab4aef7ec92ffb506fd81a"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dc228
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dc228.json"
+evidence_sha256 = "629dab5a31828453963cd70ab1270f3d6d21484d680ec49b4739d5126ea2b201"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dc45c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dc45c.json"
+evidence_sha256 = "6b0ecaf38914f873e767b3035f1bd5b44d5d35dc939942a5b2694a02d54e9626"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dc550
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dc550.json"
+evidence_sha256 = "91470fcf8bf2ef649a40829dcd9456d2b001ce6c06cc15a8d0ed12fd12fd5b98"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dc578
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dc578.json"
+evidence_sha256 = "a1f4cce79a820cd104caa6e24ab4a407b59fe40fa4731434ab1e7d93ce9cbe49"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dc634
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dc634.json"
+evidence_sha256 = "c307a0aaa1669425ae24b61f5bc22dae52da6097c617edb33a9468ce0b6928a6"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dc6f0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dc6f0.json"
+evidence_sha256 = "0ef21ba7f0fc75158c02c858165512155163f349260736053b944c000f23a72b"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dde14
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dde14.json"
+evidence_sha256 = "c43cb42e11cc87e5fe329b285b99162f38acdb6d2cd5e06201c37422bd59bc08"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801deba8
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801deba8.json"
+evidence_sha256 = "95a9dfa62009d0169bcac4195d55da98e8b3573e31c9ce11a9fed51d515fa89b"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801debcc
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801debcc.json"
+evidence_sha256 = "43a6f480ff878115cbd16d96f4ca2ca0dd2557e20ae11a6fee8321b2a6359d9f"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801df314
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801df314.json"
+evidence_sha256 = "4ef45bf87f7de2652a97b76690ced86b73dde801270bb323af631d6ae2fc19df"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801df3f8
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801df3f8.json"
+evidence_sha256 = "58c19c3bde9eacbd9e4a456a6a9211269cf7fda5c3eacb7cf72cbe34f34e2883"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801dff88
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801dff88.json"
+evidence_sha256 = "398646438ee0594fd196915f2a1e9a26f19108296824a761d3fe61634f63d327"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801e00c8
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801e00c8.json"
+evidence_sha256 = "1bceeaa972cf9f1a127515ba9450d94d799fcce7ed374916a98f5fbcb0e91c35"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD00/AREA030.EMI#4", payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2", load_address = 0x801d0c00, size = 75285 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801e0224
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/world00/area030/04/residency/map-probe-801e0224.json"
+evidence_sha256 = "1d03174d520c45a8953991b6c88a9d93046740576cabf70d0bb7f5419ff26faa"

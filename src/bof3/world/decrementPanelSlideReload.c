@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DB620
  * @behavior Decrement work byte 9 and draw the panel pair at horizontal offset -40 *
@@ -29,6 +30,6 @@ void decrementPanelSlideReload(void) {
     slideWork = scratchpadWorkPointer;
     slideWork[3]++;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

@@ -74,3 +74,30 @@ payload_sha256 = "483d284a6fc1b74884df93d8d44573ae17370154ee1abe1f9056ea9b46296d
 load_address = 0x800C1800
 size = 6844
 evidence = "byte-identical to BIN/BOSS/BOSS025.EMI#13: same payload sha256 and load address"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS025.EMI#13", payload_sha256 = "483d284a6fc1b74884df93d8d44573ae17370154ee1abe1f9056ea9b46296da3", load_address = 0x800c1800, size = 6844 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c18d4
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss025/13/residency/map-probe-800c18d4.json"
+evidence_sha256 = "a75879cf1a36da2e4ab2c3ed5a282ae0de6459717d70d7a97eaece5ee67f4132"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS025.EMI#13", payload_sha256 = "483d284a6fc1b74884df93d8d44573ae17370154ee1abe1f9056ea9b46296da3", load_address = 0x800c1800, size = 6844 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c1bf0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss025/13/residency/map-probe-800c1bf0.json"
+evidence_sha256 = "50b34e819b9b3389ab7840019613b7cce42abf7d3bc7fa40de6e92504568eb23"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BOSS/BOSS025.EMI#13", payload_sha256 = "483d284a6fc1b74884df93d8d44573ae17370154ee1abe1f9056ea9b46296da3", load_address = 0x800c1800, size = 6844 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x800c1e1c
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/boss/boss025/13/residency/map-probe-800c1e1c.json"
+evidence_sha256 = "c516ae1c35a04f2b7d87fb22b897916b2a24bce5361ff92a61b1fd3b1115be27"

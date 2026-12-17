@@ -1,4 +1,5 @@
 lookupParticipantCountdown = 0x800AFF98;
+advanceFrontWorkSequence = 0x8014D978;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
 callWorkHandlerTable801 = 0x801EEC14;

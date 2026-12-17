@@ -1,4 +1,5 @@
 #include "bof3/ui/game00_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior ticks an animation-position counter, computes offset-adjusted
  *        coordinates, and sets a completion flag when the counter crosses a
@@ -33,5 +34,5 @@ void advanceAnimationPosition(void) {
   if (FIELD_REF(s16, work, 0x3E) >= result - threshold) {
     work->flags_02 = 3;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

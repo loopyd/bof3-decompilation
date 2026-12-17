@@ -20,5 +20,6 @@ noopStub2 = 0x800C1BB4;
 initModeFlagBit = 0x800C1BBC;
 noopHandler8 = 0x800C1C08;
 tableStepDataRow = 0x800C1C10;
+advanceFrontWorkSequence = 0x8014D978;
 initModeTuple510 = 0x801DDED8;
 initModeTuple520 = 0x801DDF00;

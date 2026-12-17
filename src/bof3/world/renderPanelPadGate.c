@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DBEDC
  * @behavior Draw the entry panel row, configured sprite 2 at 128, 91, and sprite 0x0C
@@ -17,6 +18,6 @@ void renderPanelPadGate(void) {
      * store schedule (li v0,14 before the cursor load). */
     WORLD00_AREA030_SCRATCH_PTR[3] = 0x0E;
   }
-  func_8014D978();
+  advanceFrontWorkSequence();
   appendDimTile();
 }

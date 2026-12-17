@@ -25,7 +25,7 @@ void callIndexedHandler37(u8 index);
 
 /* Shared main-program helper the boss archive family calls at the end of its
  * step setup, reached here through one jal at 0x800C18A0. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1860
  * @behavior Step-0 setup of this overlay's work state machine. Loads the current
@@ -34,7 +34,7 @@ void func_8014D978(void);
  * 0x800C1D60 into +0xE4 and the in-row data word 0x800C26C4 into +0xE8. It then
  * loads the work record the main program publishes at the scratchpad pointer
  * cell 0x1F800044, stores 2 into that record's state byte at offset 1 and calls
- * func_8014D978. That state byte is the value this overlay's byte-1 dispatcher
+ * advanceFrontWorkSequence. That state byte is the value this overlay's byte-1 dispatcher
  * callWorkStepTable scales by four against the
  * handler run at the 0x800C26CC interior word of the same row, and that run's
  * entry 0 is this function's own address, so writing 2 moves the next dispatch
@@ -63,5 +63,5 @@ void publishWorkStepPair(void) {
       callIndexedHandler37;
   FIELD_REF(void *, work, 0xE8u) = &D_800C26C4;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

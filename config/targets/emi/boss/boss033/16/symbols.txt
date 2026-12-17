@@ -34,6 +34,7 @@ stateRaiseTripletCountdown = 0x800C25D4;
 stateXReadinessTick = 0x800C26A4;
 resourceStepData = 0x800C2744;
 D_80146375 = 0x80146375;
+advanceFrontWorkSequence = 0x8014D978;
 func_8015C264 = 0x8015C264;
 clearPendingBit = 0x801DE1B0;
 claimFreeActionSlot = 0x801E590C;

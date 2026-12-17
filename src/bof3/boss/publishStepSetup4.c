@@ -38,7 +38,7 @@ void dispatchIndexedHandler5(u8 index);
 /* Shared main-program helper the whole boss archive family calls at the end of
  * its step setup, for example 0x800C1C68 and 0x800C1D40 of BIN/BOSS/BOSS008.EMI
  * and BIN/BOSS/BOSS034.EMI; it takes no arguments and returns none here. */
-void func_8014D978(void);
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C1940
  * @behavior Step setup of this overlay's work state machine, the second of its
@@ -48,7 +48,7 @@ void func_8014D978(void);
  * +0xE4 and the in-row pointer 0x800C1B28 (0x800C1B1C + 0xC) into +0xE8 -- then
  * raises bit 0x8 of the record +0x104 flag word, stores 2 into the state byte at
  * +1 of the work record the main program publishes at the scratchpad pointer
- * cell 0x1F800044 and calls func_8014D978. No jal names 0x800C1940: the only
+ * cell 0x1F800044 and calls advanceFrontWorkSequence. No jal names 0x800C1940: the only
  * in-image word that does is 0x800C1B6C, entry 0 of the twelve-pointer run based
  * there that this payload's 0x800C18FC dispatcher indexes with that same state
  * byte, so writing 2 moves the next such dispatch to entry 2, the shared
@@ -81,5 +81,5 @@ void publishStepSetup4(
   state = SPAD_PTR_SLOT(u8, 0x44u);
   work->flags |= 8u;
   state[1] = 2;
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

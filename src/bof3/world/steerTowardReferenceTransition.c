@@ -1,4 +1,5 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DECDC
  * @behavior AREA030 handler 3 of the work-record table at 0x801E2314. While countdown
@@ -26,10 +27,10 @@
  * phase bytes D_80145E92/D_80145E93/D_80143FC9 as 4/0/5, clears shared motion
  * words D_80143FD4/D_80143FD8/D_80143FDC and work byte 9, words 0x0C/0x10/0x14
  * and bytes 0x0A/0x0B, increments work byte 1, selects route 1, requests that
- * route and returns through func_8014D978. Other active paths set countdown
+ * route and returns through advanceFrontWorkSequence. Other active paths set countdown
  * byte 9 to 0x10; signed class 3 doubles the motion words and sets countdown 8
  * when a fresh rand() & 3 is zero. All paths except the accepted entry run
- * stateTripleWhileActive and func_8014D978.
+ * stateTripleWhileActive and advanceFrontWorkSequence.
  * @status exact
  * @match 100.00
  * @residual none
@@ -252,7 +253,7 @@ void steerTowardReferenceTransition(
             armed[0x2A] = D_801E2330[armed[8]].byte_01;
             doubled = scratchpadWorkPointer;
             func_8014D8D4(D_801E2330[doubled[8]].request_00);
-            func_8014D978();
+            advanceFrontWorkSequence();
             return;
           }
         }
@@ -270,5 +271,5 @@ void steerTowardReferenceTransition(
     }
   }
   stateTripleWhileActive();
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

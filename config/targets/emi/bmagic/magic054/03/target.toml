@@ -22,3 +22,30 @@ support_sources = [
 ]
 headers = ["include/bof3/bmagic/magic05403_internal.h"]
 psyq_source = "src/bof3/support/magic054_03_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC054.EMI#3", payload_sha256 = "ef5dfe4823f1bc7a6976c1846da7bd5f440a1ed4bf73ef32195792f225af5542", load_address = 0x801eec00, size = 2652 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef3ac
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic054/03/residency/map-probe-801ef3ac.json"
+evidence_sha256 = "7c7d83248437edce79e2a40a4c55251eeb83c6a616e3b79f7cd8fb3b6441321f"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC054.EMI#3", payload_sha256 = "ef5dfe4823f1bc7a6976c1846da7bd5f440a1ed4bf73ef32195792f225af5542", load_address = 0x801eec00, size = 2652 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef444
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic054/03/residency/map-probe-801ef444.json"
+evidence_sha256 = "4b3ed62b6a31471bf8450456420a3eaaae4edf2db68b19b27800b04b3a0cc8c8"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC054.EMI#3", payload_sha256 = "ef5dfe4823f1bc7a6976c1846da7bd5f440a1ed4bf73ef32195792f225af5542", load_address = 0x801eec00, size = 2652 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef4b0
+supplier_address = 0x8014d978
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic054/03/residency/map-probe-801ef4b0.json"
+evidence_sha256 = "27086f1d56472f402f94284c304aa0a1725e9a0cecdf0a9f715325dc8803dc5d"

@@ -1,10 +1,11 @@
 #include "bof3/world/area03004_internal.h"
+extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DE82C
  * @behavior AREA030 work-record handler 1 of the 0x801E2314 table. While the record step
  * countdown byte 0x09 is non-zero it only integrates that step through
  * stateTripleWhileActive and runs
- * func_8014D978, and the same pair closes every other path except the entry
+ * advanceFrontWorkSequence, and the same pair closes every other path except the entry
  * request below. Otherwise it first consults the shared entry gate
  * checkEntrySelect and, when that reports
  * a match, sets the work-record handler byte 0x01 to 3 and leaves through that
@@ -141,5 +142,5 @@ void runRouteIndexRandomly(
     }
   }
   stateTripleWhileActive();
-  func_8014D978();
+  advanceFrontWorkSequence();
 }

@@ -1,4 +1,5 @@
 scratchpadWorkPointer = 0x1F800044;
+advanceFrontWorkSequence = 0x8014D978;
 dispatchSoundCue = 0x8015DF18;
 scaleEntityView = 0x801C2710;
 callStateTable5124World = 0x801F2C04;

@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * payload. Its exact lifts in the plchar overlays call it with no arguments and
  * discard its answer; this target's generated undefined_funcs_auto.txt already
  * binds the address. */
-extern void func_8014D978(void); /* @source 0x8014D978 */
+extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Shared atan2-style heading helper of the main executable: it takes the
  * position pair in the order (x, y) and answers the direction word. The exact
@@ -128,7 +128,7 @@ void checkShiftHitBand(
 
   if (g_battle_work[9] != 0) {
     g_battle_work[9]--;
-    func_8014D978();
+    advanceFrontWorkSequence();
   }
 
   work = g_battle_work;
