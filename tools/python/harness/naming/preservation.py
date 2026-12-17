@@ -57,6 +57,7 @@ from harness.naming.comparison import (
 _CHECKER_INPUTS = (
     "tools/python/harness/naming/preservation.py",
     "tools/python/harness/naming/assembly.py",
+    "tools/python/harness/naming/worker.py",
     "tools/python/harness/naming/mounts.py",
     "tools/python/harness/match/members.py",
     "tools/python/harness/naming/comparison.py",
@@ -198,16 +199,10 @@ def _transactions(root: Path, plan: dict, target: str):
     return initial, inputs, names
 
 
-def _reviewed_boundary_addresses(root, target):
-    """Return target-layout addresses that carry a reviewed splat boundary.
-
-    Proposed-identity members (suggested lifts in padding regions) have no
-    concrete boundary, so native capture cannot compare their original bytes.
-    """
+def _boundary_addresses(root, manifest):
+    """Return the target-layout addresses carrying reviewed splat boundaries."""
     from harness.domain.layout import parse_splat_text
-    from harness.domain.manifests import load_manifest_generation
 
-    manifest = load_manifest_generation(root).manifests[target]
     splat = root / manifest.splat
     layout = parse_splat_text(
         _read(splat).decode("utf-8"), manifest.load_address, origin=splat
@@ -217,6 +212,17 @@ def _reviewed_boundary_addresses(root, target):
         for boundary in layout.boundaries
         if boundary.virtual_start is not None
     }
+
+
+def _reviewed_boundary_addresses(root, target):
+    """Return target-layout addresses that carry a reviewed splat boundary.
+
+    Proposed-identity members (suggested lifts in padding regions) have no
+    concrete boundary, so native capture cannot compare their original bytes.
+    """
+    from harness.domain.manifests import load_manifest_generation
+
+    return _boundary_addresses(root, load_manifest_generation(root).manifests[target])
 
 
 def _coverage(
@@ -401,6 +407,11 @@ def _affected_targets(
     prepared=None,
 ):
     affected = {}
+    from harness.domain.manifests import load_manifest_generation
+
+    # One generation load serves every target; reloading it per target
+    # re-samples all manifests and claimed files for a single splat parse.
+    generation = load_manifest_generation(root)
     for target, manifest in sorted(manifests.items()):
         authored = {}
         observed, required, companions = _coverage(
@@ -416,6 +427,7 @@ def _affected_targets(
             prepare=prepare,
             prepared=prepared,
             authored_sources=authored,
+            bounded=_boundary_addresses(root, generation.manifests[target]),
         )
         _merge_inputs(inputs, observed)
         if required or companions:
@@ -775,517 +787,6 @@ def _inspect_phase(
     )
 
 
-def _preprocess_worker(root, request):
-    """Hold each batch's include snapshots through ordered parallel expansion."""
-    from harness.domain.tags import count_function_metadata
-    from harness.match.status_programs import StatusPrograms
-    from harness.build.compiler import load_compiler_configuration
-    from harness.build.dependencies import IncludeSnapshot, collect_forced_paths
-    from harness.build.expansion import preprocess_source
-
-    inputs, profiles, expanded = {}, {}, {}
-    with (
-        acquire_writer(root),
-        closing(StatusPrograms(root)) as programs,
-        closing(PathWatch({root / CONFIGURATION_PATH})) as watch,
-    ):
-        for name in (CONFIGURATION_PATH, "config/compiler/variants.json"):
-            _observe(root, name, watch, inputs)
-        configuration = load_compiler_configuration(root)
-        sources = request["preprocess_sources"]
-        jobs = compile_jobs(len(sources))
-        with ThreadPoolExecutor(max_workers=jobs) as pool:
-            for batch in batched(sources, 2 * jobs):
-                with ExitStack() as captures:
-                    grouped, snapshots = {}, {}
-                    for name in batch:
-                        path = _path(root, name)
-                        source_bytes = _observe(root, name, watch, inputs)
-                        settings, arguments = _compiler_profile(
-                            root, name, source_bytes, configuration
-                        )
-                        forced = collect_forced_paths(root, arguments, root)
-                        snapshot = IncludeSnapshot(
-                            root,
-                            path,
-                            watch=watch,
-                            forced=tuple(root / item for item in sorted(forced)),
-                        )
-                        snapshots[name] = captures.enter_context(closing(snapshot))
-                        _merge_inputs(
-                            inputs,
-                            {
-                                item: None
-                                if state is None
-                                else {"sha256": state["sha256"]}
-                                for item, state in snapshot.describe_inputs().items()
-                            },
-                        )
-                        profiles[name] = _resolved_profile(root, settings, arguments)
-                        grouped[path] = (
-                            count_function_metadata(source_bytes.decode("utf-8")) > 1
-                        )
-                    programs.observe_sources(grouped, jobs)
-                    results = pool.map(partial(preprocess_source, root), grouped)
-                    for name, text in zip(batch, results, strict=True):
-                        expanded[name] = text
-                        snapshots[name].validate()
-        programs.validate()
-        watch.validate()
-        tools = {
-            name: {"sha256": value["sha256"]}
-            for name, value in programs.helpers.items()
-        }
-        tool_programs = [
-            description for _, _, description in programs.snapshots.values()
-        ]
-    Path(request["result"]).write_text(
-        json.dumps(
-            {
-                "expanded": expanded,
-                "inputs": inputs,
-                "profiles": profiles,
-                "programs": tool_programs,
-                "tools": tools,
-            }
-        )
-        + "\n"
-    )
-
-
-def _worker(request_path: Path) -> None:
-    from harness.decomp.metadata import _claims
-    from harness.domain.manifests import load_manifest_generation
-    from harness.domain.registry import resolve_target_functions
-    from harness.match.asm_diff import match_target_source
-    from harness.match.status_programs import StatusPrograms
-    from harness.domain.functions import parse_function_records
-    from harness.domain.tags import MATCH_TAG_RE, RESIDUAL_TAG_RE, STATUS_TAG_RE
-
-    request = _json(request_path)
-    environment = dict(os.environ)
-    environment.pop("_", None)
-    root = Path(request["root"])
-    if "inspect_assembly" in request:
-        _assembly_worker(root, request)
-        return
-    if "preprocess_sources" in request:
-        _preprocess_worker(root, request)
-        return
-    results = []
-    callsites = {}
-    data_consumers = {}
-    retained_references = {}
-    support_images = {}
-    data_bindings = {}
-    support_programs = []
-    inspection_unavailable = []
-    inspected_sources = {}
-    members = []
-    with (
-        acquire_writer(root),
-        ExitStack() as stack,
-        closing(StatusPrograms(root)) as programs,
-    ):
-        watch = stack.enter_context(closing(PathWatch({root / CONFIGURATION_PATH})))
-        # The sandbox mounts a single read-only source view. Revalidate the
-        # full claim sample once at the end instead of once per member.
-        generation = load_manifest_generation(root)
-        manifests = generation.manifests
-        manifest = manifests[request["target"]]
-        authored_sources = {}
-        captured_inputs, required, companions = _coverage(
-            root,
-            manifest,
-            set(request["selectors"]),
-            {root / name for name in request["headers"]},
-            set(request["changed_sources"]) | set(request.get("changed_support", ())),
-            watch,
-            assembly=request.get("assembly"),
-            authored_sources=authored_sources,
-            generation=generation,
-            bounded=(
-                set(request["bounded_addresses"])
-                if request.get("bounded_addresses")
-                else None
-            ),
-        )
-        watch.add_paths({root / name for name in captured_inputs})
-        # Recheck the union once under the full watch before reusing coverage.
-        for name in {
-            key for unit in authored_sources.values() for key in unit["inputs"]
-        }:
-            _observe(root, name, watch, captured_inputs)
-        if request.get("prospective"):
-            for name in request["changed_sources"]:
-                path = _path(root, name)
-                if name not in authored_sources or path.suffix != ".c":
-                    raise ValueError(
-                        f"prospective change lacks an authored C claim: {name}"
-                    )
-                images, _, _ = _inspect_assembly_unit(root, name)
-                _merge_inputs(
-                    captured_inputs, _assembler_dependencies(root, images, name, watch)
-                )
-        if request.get("data_rows"):
-            from harness.match.storage import (
-                capture_data_binding,
-                interior_dispatches,
-                retained_dispatch,
-            )
-
-            def read_storage(name):
-                return _observe(root, name, watch, captured_inputs)
-
-            for row in request["data_rows"]:
-                key = f"0x{row['address']:08X}"
-                if key in data_bindings:
-                    raise ValueError("prospective data proof repeats a storage address")
-                data_bindings[key] = capture_data_binding(
-                    root,
-                    manifest,
-                    row["address"],
-                    row["spelling"],
-                    read_storage,
-                )
-                storage = data_bindings[key]
-                if storage.get("kind") == "textbin":
-                    from harness.match.members import retained_string_sites
-
-                    if sites := retained_string_sites(
-                        manifest, storage, row["spelling"], read_storage
-                    ):
-                        storage["retained_string_sites"] = sites
-                if row["address"] in request.get("retained_tables", ()):
-                    storage = data_bindings[key]
-                    sites = interior_dispatches(root, manifest, storage, read_storage)
-                    if sites:
-                        storage["interior_dispatches"] = sites
-                    else:
-                        storage["retained_dispatch"] = retained_dispatch(
-                            root, manifest, row["address"], read_storage
-                        )
-        if request.get("prospective") and companions:
-            from harness.build.support import compile_support
-            from harness.io import repo_layout
-            from harness.match.support import capture_support_image
-
-            for row in companions:
-                name = row["source"]
-                if name not in manifest.sources + manifest.support_sources:
-                    raise ValueError(
-                        f"prospective companion has no reviewed claim: {name}"
-                    )
-                source = _path(root, name)
-                images, inspection_programs, _ = _inspect_assembly_unit(root, name)
-                stack.enter_context(
-                    guard_prospective_programs(root, inspection_programs)
-                )
-                _merge_inputs(
-                    captured_inputs, _assembler_dependencies(root, images, name, watch)
-                )
-                output = root / "out/prospective-support" / Path(name).with_suffix(".o")
-                program, arguments = compile_support(root, source, output)
-                stack.enter_context(guard_prospective_programs(root, [program]))
-                for description in (*inspection_programs, program):
-                    if description not in support_programs:
-                        support_programs.append(description)
-                image = capture_support_image(
-                    repo_layout(root),
-                    manifest,
-                    output,
-                    lambda path: _observe(root, path, watch, captured_inputs),
-                    unreviewed_storage=row.get("storage") == "proposed-identity",
-                )
-                support_images[name] = {"arguments": arguments, "image": image}
-                data_consumers[name] = {
-                    **image["bindings"],
-                    **{key: item["address"] for key, item in image["exports"].items()},
-                }
-        functions = tuple(
-            parse_function_id(selector) for selector in request["selectors"]
-        )
-        companion_sources = {row["source"] for row in companions}
-        bounded_addresses = (
-            set(request["bounded_addresses"])
-            if request.get("bounded_addresses")
-            else None
-        )
-        for resolved in resolve_target_functions(root, functions, manifests=manifests):
-            function = resolved.id
-            selector = str(function)
-            if (
-                bounded_addresses is not None
-                and function.address not in bounded_addresses
-            ):
-                # A proposed identity without a reviewed boundary carries no
-                # original bytes; its translation unit is proven above as a
-                # companion instead of through native member capture.
-                continue
-            if resolved.source is None:
-                raise ValueError(
-                    f"preservation member has no authored source: {selector}"
-                )
-            source = resolved.source.relative_to(root).as_posix()
-            member_inputs = authored_sources.get(source)
-            if member_inputs is None:
-                if source in companion_sources:
-                    continue
-                raise ValueError(
-                    f"preservation member missing from coverage: {selector}"
-                )
-            if any(
-                str(parse_function_id(member["selector"])) not in request["selectors"]
-                for member in member_inputs["functions"]
-            ):
-                raise ValueError(
-                    "preservation check omits a compiled translation-unit member"
-                )
-            if len(member_inputs["functions"]) == 1 or request.get("prospective"):
-                inspected_sources[resolved.source] = len(member_inputs["functions"]) > 1
-            else:
-                inspection_unavailable.append(
-                    {
-                        "selector": str(function),
-                        "source": str(resolved.source),
-                        "reason": "ordinary compiler inspection does not accept grouped sources",
-                    }
-                )
-            claims = _claims(
-                root,
-                [
-                    {
-                        "target": request["target"],
-                        "address": f"0x{function.address:08X}",
-                        "source": source,
-                        "status": "valid",
-                    }
-                ],
-            )
-            if (
-                claims[0]["claim"] is None
-                or claims[0]["findings"]
-                or any(
-                    claims[0]["claim"].get(key) is None
-                    for key in ("status", "match_percent", "residual")
-                )
-            ):
-                raise ValueError(
-                    "preservation requires complete authored progress metadata"
-                )
-            authored = next(
-                record
-                for record in parse_function_records(
-                    _read(resolved.source).decode("utf-8"), validate_progress=False
-                )
-                if record.address == function.address
-            )
-            members.append(
-                (function, resolved, source, member_inputs, claims, authored)
-            )
-
-        # This namespace has a fresh build tree and read-only authored inputs.
-        # Watch all producers before compiling, then compare in selector order.
-        from harness.build.compilation import compile_objects_parallel
-
-        ordinary = [path for path, grouped in inspected_sources.items() if not grouped]
-        jobs = compile_jobs(len(ordinary), request.get("compiler_limit"))
-        programs.observe_sources(inspected_sources, jobs)
-        logs = {}
-        if jobs > 1:
-            failures = compile_objects_parallel(root, ordinary, jobs=jobs, logs=logs)
-            if failures:
-                path, reason = next(iter(failures.items()))
-                raise ValueError(
-                    f"preservation compilation failed for {path}: {reason}"
-                )
-        for function, resolved, source, member_inputs, claims, authored in members:
-            payload = match_target_source(
-                root,
-                manifest,
-                function.address,
-                resolved.source,
-                image_evidence=True,
-                preserve_partial_table=bool(
-                    request.get("data_census")
-                    and authored.status == "partial"
-                    and source not in request.get("changed_sources", ())
-                    and len(member_inputs["functions"]) == 1
-                ),
-            )
-            if resolved.source in logs:
-                log = Path(payload["outputs"]["build_log"])
-                if not log.exists():
-                    log.write_text(logs.pop(resolved.source), encoding="utf-8")
-            if "function_image" not in payload:
-                raise ValueError("native comparison omitted complete function image")
-            checks = request.get("callsites", {}).get(str(function))
-            if checks or request.get("data_census"):
-                from harness.match._asm_link import verified_link_input
-
-                obj = _path(root, payload["current_object"])
-                if len(member_inputs["functions"]) > 1:
-                    linked = obj.with_name(obj.name + ".elf")
-                else:
-                    linked = obj.with_suffix(".linked.o")
-                    placements = manifest.section_placements.get(function.address, ())
-                    obj = verified_link_input(
-                        obj, {item.section: item.address for item in placements}, _read
-                    )
-            if request.get("data_census"):
-                from harness.match.support import capture_authored_imports
-
-                imports, compiled = capture_authored_imports(
-                    root,
-                    obj,
-                    linked,
-                    member_inputs["bindings"],
-                    function=payload["function"],
-                    address=function.address,
-                    current_sha256=payload["function_image"]["current_sha256"],
-                    partial_table=payload["function_image"].get("partial_jump_table"),
-                    data_sections={
-                        name: row
-                        for name, row in member_inputs["data_sections"].items()
-                        if len(member_inputs["functions"]) > 1
-                        or any(
-                            parse_function_id(owner).address == function.address
-                            for owner in row["owners"]
-                        )
-                    },
-                )
-                if imports and not payload["exact_match"]:
-                    from harness.match.storage import retained_import_references
-
-                    original = next(
-                        row["original"]
-                        for row in member_inputs["functions"]
-                        if row["address"] == function.address
-                    )
-                    if refs := retained_import_references(original, compiled, imports):
-                        retained_references[str(function)] = refs
-                if peer := request.get("peer_imports", {}).get(str(function)):
-                    name, expected = peer
-                    if imports.get(name) != expected or not payload["exact_match"]:
-                        raise ValueError(
-                            f"unverified peer table import: {function} {name}"
-                        )
-                bindings = data_consumers.setdefault(source, {})
-                for name, address in imports.items():
-                    if bindings.setdefault(name, address) != address:
-                        raise ValueError(
-                            "authored data consumer bindings disagree across compared members"
-                        )
-            if checks:
-                from dataclasses import asdict
-                from harness.io import repo_layout
-                from harness.match.callsites import prove_callsites
-
-                original = next(
-                    row["original"]
-                    for row in member_inputs["functions"]
-                    if row["address"] == function.address
-                )
-                proven = []
-                for claim in checks:
-                    try:
-                        proven.extend(
-                            asdict(site)
-                            for site in prove_callsites(
-                                repo_layout(root),
-                                resolved.source,
-                                obj,
-                                linked,
-                                function=payload["function"],
-                                address=function.address,
-                                original=original,
-                                spelling=claim["spelling"],
-                                destination=claim["destination"],
-                                source_lines=tuple(claim["lines"]),
-                                shifted_call=claim.get("shifted_call", False),
-                                exact_match=payload["exact_match"],
-                                reviewed_rodata_size=next(
-                                    (
-                                        item.size
-                                        for item in manifest.section_placements.get(
-                                            function.address, ()
-                                        )
-                                        if item.section == ".rodata"
-                                    ),
-                                    0,
-                                ),
-                                expanded_sites=tuple(claim["sites"])
-                                if claim.get("expanded_argument")
-                                else (),
-                            )
-                        )
-                    except ValueError as error:
-                        raise ValueError(f"{function}: {error}") from error
-                callsites[str(function)] = proven
-            progress_text = []
-            for pattern in (STATUS_TAG_RE, MATCH_TAG_RE, RESIDUAL_TAG_RE):
-                matches = list(pattern.finditer(authored.metadata))
-                if len(matches) != 1:
-                    raise ValueError(
-                        "preservation requires unique attached progress tags"
-                    )
-                progress_text.append(matches[0].group(0))
-            results.append(
-                {
-                    "selector": str(function),
-                    "profile": _profile(root, source),
-                    "claim": claims[0]["claim"],
-                    "progress_text": progress_text,
-                    "payload": payload,
-                }
-            )
-        if load_manifest_generation(root) != generation:
-            raise ValueError("preservation manifest or source claims changed")
-        watch.validate()
-        programs.validate()
-        tool_inputs = {
-            name: {"sha256": value["sha256"]}
-            for name, value in programs.helpers.items()
-        }
-        tool_programs = [
-            programs.common,
-            *support_programs,
-            *sorted(
-                (description for _, _, description in programs.snapshots.values()),
-                key=lambda value: json.dumps(value, sort_keys=True),
-            ),
-        ]
-    Path(request["result"]).write_text(
-        json.dumps(
-            {
-                "records": results,
-                **({"callsites": callsites} if request.get("callsites") else {}),
-                "inputs": captured_inputs,
-                "required_selectors": required,
-                "companion_build_coverage": companions,
-                **(
-                    {
-                        "support_images": support_images,
-                        "data_bindings": data_bindings,
-                        "data_consumers": data_consumers,
-                        "retained_references": retained_references,
-                    }
-                    if request.get("prospective")
-                    else {}
-                ),
-                "tools": tool_inputs,
-                "programs": tool_programs,
-                "inspection_unavailable": inspection_unavailable,
-                "environment_sha256": _digest(
-                    json.dumps(environment, sort_keys=True).encode()
-                ),
-            },
-            indent=2,
-        )
-        + "\n"
-    )
-
-
 def _sandbox(root, stack):
     executable = shutil.which("bwrap")
     if executable is None:
@@ -1380,7 +881,7 @@ def _namespace(root, directory, overrides, view_scope, label, launcher):
                 "--",
                 sys.executable,
                 "-m",
-                __name__,
+                "harness.naming.worker",
                 "/tmp/preservation-request.json",
             ],
             pass_fds=(arguments.fileno(),),
@@ -4030,7 +3531,3 @@ def check_preservation(
         "gate": "ordinary exact-only lift gate unchanged; preservation is not partial exactness",
     }
     return result
-
-
-if __name__ == "__main__":
-    _worker(Path(sys.argv[1]))
