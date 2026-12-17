@@ -50,7 +50,7 @@ extern u8 func_801E3160(void); /* @source 0x801E3160 */
 
 /* Shared main-executable battle update, called without arguments. Its role
  * beyond that is not established, so it keeps its address-anchored spelling. */
-extern void func_8014D4E0(void); /* @source 0x8014D4E0 */
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* This overlay's own work-refresh step, defined in its own source file. */
 extern void refreshPositionModeScale(void); /* @source 0x800C3284 */
@@ -101,5 +101,5 @@ void stateMainLookupTemplate(
     void) {
   Boss05516StepTemplate stepTemplate;
 
-  BOSS055_APPLY_TEMPLATE_STEP(stepTemplate, D_800C1834, 0x318, func_801E3160);
+  BOSS055_APPLY_TEMPLATE_STEP(stepTemplate, D_800C1834, 0x318, func_801E3160, queueUnprojectedActiveWork);
 }

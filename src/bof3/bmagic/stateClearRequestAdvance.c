@@ -19,7 +19,7 @@ extern void func_8014D6B8(u32 id); /* @source 0x8014D6B8 @kind function */
  * this overlay image. This body calls both with no arguments and discards their
  * results, so their roles stay address-anchored. */
 extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function */
-extern void func_8014D4E0(void); /* @source 0x8014D4E0 @kind function */
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 @kind function */
 
 /* @source 0x801F001C
  * @behavior Entry index 0 of the three-word work-byte-2 handler table based at
@@ -63,7 +63,7 @@ void stateClearRequestAdvance(
   slot[0x9] = 0;
   func_8014D6B8(3);
   advanceFrontWorkSequence();
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
   step = g_battle_work;
   step[0x2]++;
 }

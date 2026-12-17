@@ -90,6 +90,7 @@ D_8014833A = 0x8014833A;
 D_801483C3 = 0x801483C3;
 battlePanelRoot = 0x80148648;
 D_801490D8 = 0x801490D8;
+queueUnprojectedActiveWork = 0x8014D4E0;
 func_8014D6B8 = 0x8014D6B8;
 advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;

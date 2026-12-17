@@ -1,4 +1,5 @@
 #include "bof3/world/area01613_internal.h"
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x801F32A0
  * @behavior Seeds the shared scratch defaults and then, unless the shared state
@@ -27,5 +28,5 @@ void rearmWorkRamp(void) {
     }
   }
 
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
 }

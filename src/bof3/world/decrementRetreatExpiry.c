@@ -46,7 +46,7 @@ extern void stateClearWorkHead(void);
  * binds the address through this target's generated undefined_funcs_auto.txt.
  * @source 0x8014D4E0
  */
-extern void func_8014D4E0(void);
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x801F32D0
  * @behavior Seeds the work halfwords through the local 0x801F3370 helper, then
@@ -94,6 +94,6 @@ void decrementRetreatExpiry(
       work->mode = 1;
     }
   } else {
-    func_8014D4E0();
+    queueUnprojectedActiveWork();
   }
 }

@@ -1,4 +1,5 @@
 scratchpadWorkPointer = 0x1F800044;
+queueUnprojectedActiveWork = 0x8014D4E0;
 advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;

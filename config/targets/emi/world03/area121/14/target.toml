@@ -234,3 +234,30 @@ supplier_address = 0x8014d978
 context = "all-loads"
 evidence = "config/targets/emi/world03/area121/14/residency/map-probe-801f475c.json"
 evidence_sha256 = "5004e44893fae23fee4a9a5bcdf52d10267937a7aca8fe83e6c518a0c6b54601"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD03/AREA121.EMI#14", payload_sha256 = "42da9ce8b9e2225fc93ed1bcb0296fd7a42a341f5a81187fcb0025ac5365a275", load_address = 0x801f2c00, size = 15547 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f32a0
+supplier_address = 0x8014d4e0
+context = "all-loads"
+evidence = "config/targets/emi/world03/area121/14/residency/map-probe-801f32a0.json"
+evidence_sha256 = "9b3f8114d2d2234fe0cf0d1f4912f932579bdadca1103e9a7fdd72292a94e3a7"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD03/AREA121.EMI#14", payload_sha256 = "42da9ce8b9e2225fc93ed1bcb0296fd7a42a341f5a81187fcb0025ac5365a275", load_address = 0x801f2c00, size = 15547 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f3360
+supplier_address = 0x8014d4e0
+context = "all-loads"
+evidence = "config/targets/emi/world03/area121/14/residency/map-probe-801f3360.json"
+evidence_sha256 = "ab45c1ce5f1f82602b8502a089d26a7e298d3324a26e957c1931e8fd42dbe269"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD03/AREA121.EMI#14", payload_sha256 = "42da9ce8b9e2225fc93ed1bcb0296fd7a42a341f5a81187fcb0025ac5365a275", load_address = 0x801f2c00, size = 15547 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f3400
+supplier_address = 0x8014d4e0
+context = "all-loads"
+evidence = "config/targets/emi/world03/area121/14/residency/map-probe-801f3400.json"
+evidence_sha256 = "a030d8fc55247246057e0098ff7d9b798cf8a14a4b2e266dbabb3fbc6ef9d8c1"

@@ -10,7 +10,7 @@ void stateSeedWorkDefaults(void);
 
 /* Shared per-frame helper at 0x8014D4E0: the call site passes nothing and
  * consumes no result. */
-void func_8014D4E0(void);
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x801F31D4
  * @behavior Seeds the work halfwords at record offsets 0x2E and 0x30 through
@@ -47,5 +47,5 @@ void stateSeedEntryReset(
       D_1F800044[0x01] = 4;
     }
   }
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
 }

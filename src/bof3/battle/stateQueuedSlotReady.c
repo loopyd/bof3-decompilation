@@ -1,5 +1,6 @@
 #include "bof3/battle/battle03_internal.h"
 extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @behavior clears the current queued-slot bytes once the shared battle
  * readiness predicate reports ready, otherwise leaves the frame's remaining work
@@ -14,6 +15,6 @@ void stateQueuedSlotReady(void) {
   if (advanceFrontWorkSequence() != 0u) {
     clearQueuedSlotState();
   } else {
-    func_8014D4E0();
+    queueUnprojectedActiveWork();
   }
 }

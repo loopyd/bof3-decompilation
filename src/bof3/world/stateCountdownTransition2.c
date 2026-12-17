@@ -15,7 +15,7 @@ typedef struct Area12114WorkRecord {
 extern Area12114WorkRecord* scratchpadWorkRecord;
 
 void stateSeedWorkDefaults(void);
-void func_8014D4E0(void);
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x801F323C
  * @behavior Seeds the work halfwords through the local 0x801F3418 helper, which
@@ -45,5 +45,5 @@ void stateCountdownTransition(
     scratchpadWorkRecord->mode = 3;
   }
 
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
 }

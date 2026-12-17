@@ -181,7 +181,7 @@ extern u8 D_801F51E0[];
 
 void func_8014D260(void);
 void func_8014D290(void);
-void func_8014D4E0(void);
+void queueUnprojectedActiveWork(void);
 void func_8014D6B8(u32 flag);
 s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void applyMainLookupRecord(s32 arg0);

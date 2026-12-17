@@ -24,7 +24,7 @@ extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle update; its call site here passes no arguments. */
-extern void func_8014D4E0(void); /* @source 0x8014D4E0 @kind function */
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 @kind function */
 
 /* @source 0x801EEFA4
  * @behavior Copies the three code-pointer words at 0x801EEC10, entries 3, 4 and
@@ -52,7 +52,7 @@ void callDispatchBattleUpdate(void) {
   handlers.handlers[g_battle_work[2]]();
   work = g_battle_work;
   if ((work[0] & 1) != 0) {
-    func_8014D4E0();
+    queueUnprojectedActiveWork();
   }
   D_801459F0 = 0x800D3800;
 }

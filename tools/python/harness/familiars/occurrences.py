@@ -165,11 +165,13 @@ def bind_direct_occurrences(
             and re.match(re.escape(spelling) + r"[ \t]*\(", statement)
         )
         # A macro-generated body may receive the symbol as a pointer argument
-        # in argument position; the attributed expansion and the original
-        # callsite roster confirm the call the macro makes through it.
+        # in argument position, whether the enclosing unit is a standalone
+        # template or an ordinary function that invokes the macro; the
+        # attributed expansion and the original callsite roster confirm the
+        # call the macro makes through it.
         argument_form = bool(
             record is not None
-            and record.kind == "template"
+            and record.kind in ("template", "function")
             and re.match(re.escape(spelling) + r"[ \t]*[),]", statement)
             and _argument_position(masked, match.start())
         )

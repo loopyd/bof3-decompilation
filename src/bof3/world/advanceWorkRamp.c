@@ -1,4 +1,5 @@
 #include "bof3/world/area01613_internal.h"
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x801F3224
  * @behavior Seeds the shared scratch defaults, decrements the scratch counter
@@ -25,5 +26,5 @@ void advanceWorkRamp(void) {
     scratchpadWorkPointer->mode = 3;
   }
 
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
 }

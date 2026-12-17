@@ -47,6 +47,7 @@ modeScalePairTable = 0x800C34D4;
 T_800C3534 = 0x800C3534;
 D_800C35B4 = 0x800C35B4;
 workStepHandlerTable = 0x800C35D4;
+queueUnprojectedActiveWork = 0x8014D4E0;
 applyMainLookupRecord = 0x8014DD3C;
 clearBattlerActionFlags = 0x801DD14C;
 initModeTuple520 = 0x801DDF00;

@@ -97,7 +97,7 @@ segments:
     start: 0xb6ce0
     vram: 0x8014d4e0
     subsegments:
-      - [0xb6ce0, asm, func_8014D4E0]
+      - [0xb6ce0, asm, queueUnprojectedActiveWork]
   - [0xb6d4c, bin, post_main_work_pointer_publication]
   - name: advance_front_work_sequence
     type: code

@@ -19,7 +19,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * undefined_funcs_auto.txt binds all three. */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 extern u8 func_801E30F8(void); /* @source 0x801E30F8 */
-extern void func_8014D4E0(void); /* @source 0x8014D4E0 */
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* This overlay's own work-refresh step, defined in its own source file. */
 extern void refreshPositionModeScale(void); /* @source 0x800C3284 */
@@ -51,7 +51,7 @@ void callHelperElseUpdate(void) {
     clearQueuedSlotState();
   } else {
     func_801E30F8();
-    func_8014D4E0();
+    queueUnprojectedActiveWork();
     refreshPositionModeScale();
   }
 }

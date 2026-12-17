@@ -18,7 +18,7 @@ extern Area03313WorkRecord* D_1F800044;
  * takes no arguments. */
 void stateSeedWorkDefaults(void);
 
-void func_8014D4E0(void);
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x801F3158
  * @behavior Seeds the work halfwords through the local 0x801F3334 helper, which
@@ -50,5 +50,5 @@ void stateAdvanceRampExpiry(
     D_1F800044->mode = 3;
   }
 
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
 }

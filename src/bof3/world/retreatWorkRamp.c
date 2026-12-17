@@ -1,4 +1,5 @@
 #include "bof3/world/area01613_internal.h"
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
@@ -37,6 +38,6 @@ void retreatWorkRamp(void) {
       scratch->mode = 1;
     }
   } else {
-    func_8014D4E0();
+    queueUnprojectedActiveWork();
   }
 }

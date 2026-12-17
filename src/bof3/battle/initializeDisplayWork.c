@@ -1,4 +1,5 @@
 #include "bof3/battle/battle03_internal.h"
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* Class-keyed byte tables read by the scratch work initializer at 0x801E679C.
  * D_801EB4A4 holds one page byte per class and feeds scratch byte +0x27 through
@@ -54,5 +55,5 @@ void initializeDisplayWork(void)
   D_1F800044->unk_01++;
   func_8014D6B8(D_801EB4B0[((u8*)D_1F800044)[0x07]]
                           [((u8*)D_1F800044)[0x08] >> 1]);
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
 }

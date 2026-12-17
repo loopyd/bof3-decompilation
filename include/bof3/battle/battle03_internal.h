@@ -672,7 +672,7 @@ extern volatile u8  BATTLE_RANDOM_TABLE_AC78_DATA[]; /* @source 0x801EAC78 @kind
 extern u8           func_8017E3D4(void);
 
 void func_8014D290(void);
-void func_8014D4E0(void);
+void queueUnprojectedActiveWork(void);
 void dispatchQueuedScratch(void);
 void callModePhaseHandler(void);
 void copyQueuedScratchRun(void);

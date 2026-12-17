@@ -2379,8 +2379,13 @@ def _verify_owned_census(
     if combined_proof and composition is not None:
         from harness.match.storage import capture_data_binding, is_external_field
 
-        if not plan.foreign or any(
-            "bin_start" in site for site in census.get("owned_sites", ())
+        # Foreign consumers do not drop the supplier's retained-assembly
+        # treatment: a weak-origin function still proves its retained caller
+        # boundaries and weak declaration through the retained-function path.
+        if (
+            not plan.foreign
+            or plan.weak_origin
+            or any("bin_start" in site for site in census.get("owned_sites", ()))
         ):
             from harness.domain.layout import parse_splat_text
 
@@ -3161,6 +3166,11 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
                     + "\n"
                 )
             continue
+        # A retained-assembly function carries a weak_origin support unit but no
+        # owned C source. It is still a function: its foreign headers hold
+        # prototypes, not data bindings, so only a genuine data rename (no owned
+        # source and no weak origin) may take the header-binding data branch.
+        is_data = plan.source is None and plan.weak_origin is None
         if combined_proof and not coordinated:
             view["unused_prototypes"] = unused_header_declarations(
                 view,
@@ -3168,7 +3178,7 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
                 owned_pre,
                 plan.old,
                 plan.new,
-                data=plan.source is None,
+                data=is_data,
                 manifests=load_manifests_for(plan),
             )
         view["caller_spellings"] = plan.caller_spellings
@@ -3176,7 +3186,7 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
             view,
             plan.target,
             plan.old,
-            data=plan.source is None,
+            data=is_data,
             edited_data=edited_data,
             prove_local_aliases=combined_proof and not plan.foreign,
         )
@@ -3417,7 +3427,10 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
                 continue
             if plan.address is None:
                 raise ValueError("combined foreign rename has no reviewed address")
-            if plan.foreign and plan.source is None:
+            retained = census[plan.target, plan.address, plan.old].get(
+                "retained_function"
+            )
+            if plan.foreign and plan.source is None and not retained:
                 raise ValueError(
                     "combined foreign call has no authored supplier function"
                 )
@@ -3446,9 +3459,6 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
                 selectors = {f"{plan.target}@{row.address:08x}" for row in rows}
                 selected_members.update(selectors)
                 members.setdefault(plan.target, set()).update(selectors)
-            retained = census[plan.target, plan.address, plan.old].get(
-                "retained_function"
-            )
             if retained:
                 for source, claim in retained["references"].items():
                     retained_references[plan.target, source, plan.old] = (

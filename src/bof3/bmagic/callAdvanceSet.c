@@ -20,7 +20,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * undefined-functions table. Nothing in this payload establishes a narrower
  * role, so the names stay address-anchored. */
 extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function */
-extern void func_8014D4E0(void); /* @source 0x8014D4E0 @kind function */
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 @kind function */
 
 /* @source 0x801F043C
  * @behavior Invokes the shared main-executable helpers at 0x8014D978 and
@@ -53,7 +53,7 @@ extern void func_8014D4E0(void); /* @source 0x8014D4E0 @kind function */
 void callAdvanceSet(
     void) {
   advanceFrontWorkSequence();
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
   if (D_801462E8 & 4) {
     g_battle_work[2]++;
   }

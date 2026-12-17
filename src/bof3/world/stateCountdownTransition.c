@@ -15,7 +15,7 @@ typedef struct Area06513WorkRecord {
 extern Area06513WorkRecord* stateWorkCursor;
 
 void stateSeedWorkDefaults(void);
-void func_8014D4E0(void);
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x801F325C
  * @behavior Seeds the work halfwords through the local 0x801F3438 helper, which
@@ -45,5 +45,5 @@ void stateCountdownTransition(
     stateWorkCursor->mode = 3;
   }
 
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
 }

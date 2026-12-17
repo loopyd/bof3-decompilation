@@ -15,7 +15,7 @@ extern void func_8014D6B8(u32 flag);
 /* Shared main-program helpers this boss archive family runs after the resource
  * request; both take no arguments and this payload discards any result. */
 extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
-extern void func_8014D4E0(void);
+extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x800C1F44
  * @behavior Entry 0 of this payload's three-word in-image code pointer run at
@@ -62,7 +62,7 @@ void stateClearRequestAdvance(
   slot[0x9] = 0;
   func_8014D6B8(1);
   advanceFrontWorkSequence();
-  func_8014D4E0();
+  queueUnprojectedActiveWork();
   step = D_1F800044;
   step[0x2]++;
 }
