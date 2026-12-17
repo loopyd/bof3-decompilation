@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -14,6 +15,7 @@ from pathlib import Path
 from harness.common.inputs import InputBatch, relative
 from harness.common.lease import require_writer
 from harness.common.lexicon import mask_c_text
+from harness.common.stages import stage as _stage
 from harness.common.observation import PathWatch
 from harness.common.resources import target_compile_limits
 from harness.domain.cache import collect_manifest_inventory
@@ -476,6 +478,7 @@ def prepare_foreign_edit(
                     before[name], _ = facts.file(name, "foreign-rename-source")
             authored = {}
             retained = {}
+            work = []
             for owner, paths in sorted(sources.items()):
                 retained[owner] = retained_callsites(
                     facts,
@@ -518,9 +521,15 @@ def prepare_foreign_edit(
                 for name in paths:
                     if not name.endswith(".c"):
                         after[name] = before[name]
+                work.append((owner, spelling, call_units))
+
+            def prepare_owner(item):
+                """Preprocess, bind and rewrite one owner's call units."""
+                owner, spelling, call_units = item
                 preprocessing = preprocess_prospective_sources(root, call_units)
                 expanded = preprocessing["expanded"]
                 selectors, calls = set(), {}
+                owner_spans, owner_after = [], {}
                 for name in call_units:
                     plan = bind_direct_occurrences(
                         facts,
@@ -549,9 +558,11 @@ def prepare_foreign_edit(
                             for selector, lines, sites in plan.callsites
                         }
                     )
-                    after[name] = rewrite_occurrences(before[name], plan, spelling, new)
+                    owner_after[name] = rewrite_occurrences(
+                        before[name], plan, spelling, new
+                    )
                     text = before[name].decode("utf-8")
-                    spans.extend(
+                    owner_spans.extend(
                         Replacement(
                             name,
                             len(text[:first].encode()),
@@ -561,7 +572,22 @@ def prepare_foreign_edit(
                         )
                         for first, last in plan.spans
                     )
-                requests[owner] = sorted(selectors), calls, preprocessing
+                return (
+                    owner,
+                    (sorted(selectors), calls, preprocessing),
+                    owner_spans,
+                    owner_after,
+                )
+
+            # Owner preparation is independent: each owner preprocesses its own
+            # call units and binds them without touching another owner's state.
+            with ThreadPoolExecutor(max_workers=min(8, max(1, len(work)))) as pool:
+                for owner, entry, owner_spans, owner_after in pool.map(
+                    prepare_owner, work
+                ):
+                    after.update(owner_after)
+                    spans.extend(owner_spans)
+                    requests[owner] = entry
             relationship_inputs = facts.digests()
             inventory = facts.manifest_inventory
         if census["inventory"] != inventory:
@@ -733,6 +759,7 @@ def verify_combined_edit(
 ) -> ProspectiveForeignEdit:
     """Verify every affected target with the same composed PRE/POST inputs."""
     require_writer(root)
+    stage_start = time.monotonic()
     inventory = census["inventory"]
     if any(edit.manifest_inventory != inventory for edit in edits):
         raise ValueError("combined proof requires one manifest inventory")
@@ -1115,6 +1142,7 @@ def verify_combined_edit(
     prototype_names = {
         name for _, _, _, _, old, new in prototypes for name in (old, new)
     }
+    _stage("verify_setup", stage_start)
     if isolated_fields:
         spellings = {row[key] for row in data_intents for key in ("old", "new")}
     if (
@@ -1125,6 +1153,7 @@ def verify_combined_edit(
             for name, data in planned.after.items()
         )
     ):
+        stage_start = time.monotonic()
         headers = discover_prospective_headers(
             root,
             planned.before,
@@ -1132,6 +1161,7 @@ def verify_combined_edit(
             data_spellings=spellings | prototype_names,
             inspection=census["inspection"],
         )
+        _stage("header_discovery", stage_start)
         if headers["inventory"] != inventory:
             raise ValueError("header discovery and foreign census inventories differ")
         if scratch or isolated_fields:
@@ -1587,9 +1617,12 @@ def verify_combined_edit(
         ),
     )
     with shared_mounts(root, planned.after):
+        stage_start = time.monotonic()
         verified = _verify_views(
             {key: len(selectors[key]) for key in priority}, verify_owner
         )
+        _stage("verify_views", stage_start)
+    stage_start = time.monotonic()
     proofs = {owner: verified[owner] for owner in sorted(verified)}
     for source, owner, _, _, old, new in prototypes:
         for phase, imports in proofs[owner]["data_consumers"].items():
@@ -1706,6 +1739,7 @@ def verify_combined_edit(
             raise ValueError(
                 f"{phase} data consumer has no verified runtime or export binding: {owner} {source} {spelling} at 0x{address:08X}"
             )
+    _stage("verify_post", stage_start)
     proof = ProspectiveForeignEdit(
         planned.before,
         planned.after,

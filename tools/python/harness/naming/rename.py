@@ -25,6 +25,7 @@ from harness.common.inputs import InputBatch, observed_text
 from harness.common.lease import acquire_writer
 from harness.common.lexicon import c_identifiers, mask_c_text
 from harness.common.paths import format_relative_path
+from harness.common.stages import stage as _stage, stage_timings
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.familiars.consumers import identifier_consumers
 from harness.familiars.propagation import caller_spellings, foreign_supplier_errors
@@ -1083,18 +1084,6 @@ def plan_report(
         root, target, old, new, max_files=max_files, max_targets=max_targets
     )
     return _payload(root, plan, attempted=False)
-
-
-_stage_timings: dict[str, float] = {}
-
-
-def stage_timings() -> dict[str, float]:
-    """Cumulative internal phase durations recorded during this process."""
-    return dict(_stage_timings)
-
-
-def _stage(name: str, started: float) -> None:
-    _stage_timings[name] = _stage_timings.get(name, 0.0) + time.monotonic() - started
 
 
 def apply_report(
@@ -3056,8 +3045,11 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
             )
         ):
             raise ValueError("static labels require one complete reviewed group")
+        stage_start = time.monotonic()
         census = _coordinated_census(root, plans, owned_pre)
+        _stage("census_scan", stage_start)
     else:
+        stage_start = time.monotonic()
         census = scan_rename_transaction(
             root,
             scopes,
@@ -3076,6 +3068,7 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
                 if plan.old == plan.new
             },
         )
+        _stage("census_scan", stage_start)
     if census.keys() != set(scopes):
         raise ValueError("guarded census did not establish every rename row")
     shared = next(iter(census.values()))
