@@ -1186,37 +1186,42 @@ def _worker(request_path: Path) -> None:
                     for row in member_inputs["functions"]
                     if row["address"] == function.address
                 )
-                callsites[str(function)] = [
-                    asdict(site)
-                    for claim in checks
-                    for site in prove_callsites(
-                        repo_layout(root),
-                        resolved.source,
-                        obj,
-                        linked,
-                        function=payload["function"],
-                        address=function.address,
-                        original=original,
-                        spelling=claim["spelling"],
-                        destination=claim["destination"],
-                        source_lines=tuple(claim["lines"]),
-                        shifted_call=claim.get("shifted_call", False),
-                        exact_match=payload["exact_match"],
-                        reviewed_rodata_size=next(
-                            (
-                                item.size
-                                for item in manifest.section_placements.get(
-                                    function.address, ()
-                                )
-                                if item.section == ".rodata"
-                            ),
-                            0,
-                        ),
-                        expanded_sites=tuple(claim["sites"])
-                        if claim.get("expanded_argument")
-                        else (),
-                    )
-                ]
+                proven = []
+                for claim in checks:
+                    try:
+                        proven.extend(
+                            asdict(site)
+                            for site in prove_callsites(
+                                repo_layout(root),
+                                resolved.source,
+                                obj,
+                                linked,
+                                function=payload["function"],
+                                address=function.address,
+                                original=original,
+                                spelling=claim["spelling"],
+                                destination=claim["destination"],
+                                source_lines=tuple(claim["lines"]),
+                                shifted_call=claim.get("shifted_call", False),
+                                exact_match=payload["exact_match"],
+                                reviewed_rodata_size=next(
+                                    (
+                                        item.size
+                                        for item in manifest.section_placements.get(
+                                            function.address, ()
+                                        )
+                                        if item.section == ".rodata"
+                                    ),
+                                    0,
+                                ),
+                                expanded_sites=tuple(claim["sites"])
+                                if claim.get("expanded_argument")
+                                else (),
+                            )
+                        )
+                    except ValueError as error:
+                        raise ValueError(f"{function}: {error}") from error
+                callsites[str(function)] = proven
             progress_text = []
             for pattern in (STATUS_TAG_RE, MATCH_TAG_RE, RESIDUAL_TAG_RE):
                 matches = list(pattern.finditer(authored.metadata))

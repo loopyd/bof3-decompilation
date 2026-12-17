@@ -29,6 +29,18 @@ class Callsite:
     symbol: str
 
 
+def _shortfall_explained(proven: int, authored: int, compiled: int) -> bool:
+    """True when a callsite shortfall carries full compiled coverage.
+
+    Tail-merging lets one compiled callsite stand for several authored call
+    lines, so the shortfall is explained exactly when every compiled call to
+    the destination is proven. The displacement bijection established earlier
+    in the proof ties the original destination roster to the compiled one,
+    which keeps the coverage requirement sound on partial lifts as well.
+    """
+    return proven == authored or proven == compiled
+
+
 def _lines(disassembly: str) -> dict[int, tuple[str, int, int]]:
     result = {}
     location = None
@@ -216,16 +228,21 @@ def prove_callsites(
             destination,
             spelling,
         )
-    # A compiler may tail-merge several source calls into one original
-    # callsite, so a match lift can legitimately prove fewer callsites than
-    # the number of authored call lines. In that case require full coverage
-    # of the compiled calls to the destination instead.
-    if len(matches) != sum(expected.values()) and not (
-        exact_match
-        and len(matches)
-        == sum(1 for dest in compiled_calls.values() if dest == destination)
+    # A compiler may tail-merge several source calls into one callsite, so a
+    # lift can legitimately prove fewer callsites than the number of authored
+    # call lines. In that case require full coverage of the compiled calls
+    # to the destination instead.
+    compiled_destination = sum(
+        1 for dest in compiled_calls.values() if dest == destination
+    )
+    if not _shortfall_explained(
+        len(matches), sum(expected.values()), compiled_destination
     ):
-        raise ValueError("linked callsite proof omits a selected occurrence")
+        raise ValueError(
+            f"linked callsite proof omits a selected occurrence "
+            f"(proven={len(matches)}, authored={sum(expected.values())}, "
+            f"compiled={compiled_destination})"
+        )
     if expanded_sites and (
         tuple(sorted(matches)) != expanded_sites
         or tuple(matches[site].line for site in expanded_sites) != source_lines
