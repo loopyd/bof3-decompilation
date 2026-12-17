@@ -581,10 +581,15 @@ def prepare_foreign_edit(
 
             # Owner preparation is independent: each owner preprocesses its own
             # call units and binds them without touching another owner's state.
+            # Each worker rechecks the caller's writer lease through a copied
+            # context, the same pattern _verify_views uses.
             with ThreadPoolExecutor(max_workers=min(8, max(1, len(work)))) as pool:
-                for owner, entry, owner_spans, owner_after in pool.map(
-                    prepare_owner, work
-                ):
+                pending = [
+                    pool.submit(copy_context().run, prepare_owner, item)
+                    for item in work
+                ]
+                for future in pending:
+                    owner, entry, owner_spans, owner_after = future.result()
                     after.update(owner_after)
                     spans.extend(owner_spans)
                     requests[owner] = entry
