@@ -67,7 +67,7 @@ s8 func_801BDF08(void);
 void stateResolvedAnimMatches(
     void);
 void stateModeMaskOverlap(void);
-void func_801C24D0(void);
+extern void gateEntityViewScale(void); /* @source 0x801C24D0 */
 void func_801C4C48(void);
 void func_801B0DFC(void);
 
@@ -220,7 +220,7 @@ void turnTowardSavedOutcome(
         scratchpadWorkRecord[2] = 0;
         return;
       }
-      func_801C24D0();
+      gateEntityViewScale();
       func_801C4C48();
       scratchpadWorkRecord[9] -= 1;
       func_801B0DFC();

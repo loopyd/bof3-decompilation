@@ -1,5 +1,7 @@
 readMapCellCode = 0x80166CB0;
 matchesProjectedWorkBounds = 0x801BDD58;
+findProjectedWorkSlot = 0x801BDE14;
+gateEntityViewScale = 0x801C24D0;
 callWorkTablefd80 = 0x801CE404;
 chooseScanSignChosen = 0x801CE448;
 requestRouteResource = 0x801CE628;

@@ -1,0 +1,28 @@
+{
+  "schema": "bof3.game-residency/v1",
+  "caller": {
+    "disc_id": "BIN/PLCHAR/PLP056.EMI#0",
+    "payload_sha256": "98b83aa1d6951af3844ea34058e34fbcc18acb5d5e8f69eb4aa289107564bfa8",
+    "load_address": 2149377024,
+    "size": 9428
+  },
+  "supplier": {
+    "disc_id": "BIN/ETC/GAME.EMI#0",
+    "payload_sha256": "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff",
+    "load_address": 2149144576,
+    "size": 229720
+  },
+  "caller_address": 2149385508,
+  "supplier_address": 2149309972,
+  "context": "all-loads",
+  "method": "loader-review",
+  "loader": "exe/slus_004_22",
+  "loader_inputs": {
+    "out/binaries/exe/slus_004_22.bin": "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff",
+    "out/extracted/BIN/ETC/GAME.EMI": "09805bfeb443bfac704395c0c0ae308b45ad294687ed8d8dc3bd7a793145a244",
+    "out/extracted/BIN/PLCHAR/PLP056.EMI": "d307724361be544a876bf84a728adc1d58a61bb5231e03bc247ca699150529fc"
+  },
+  "observation": "BIN/PLCHAR/PLP056.EMI#0 is loaded at 0x801CE400 through 0x801D08D4. A JAL at 0x801D0524 calls the BIN/ETC/GAME.EMI#0 routine at 0x801BDE14.",
+  "review": "BIN/ETC/GAME.EMI#0 is the supplier and SLUS_004.22 (exe/slus_004_22) is the executable loader; the reviewed splat load map places the etc/game payload within a bin region and the routine at 0x801BDE14 as a function inside the supplier range with no overlap between the caller image and the routine. The original SLUS table at 0x80182444 maps disc-directory slots to the extracted archives. The extent digest covers each little-endian u32 tuple of slot, entry, address, low 16 bits of type and payload length in slot order.",
+  "extent_sha256": "7fbc9d09217ebd42384d41f48409b45919eba35407706064ff1cbb4b93945bda"
+}

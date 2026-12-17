@@ -56,8 +56,8 @@ extern Area12114SlotView D_80146890[];
 
 s32 slotRotatingUntilHolds(
     s32 x, s32 y, u8 slot);
-s8 func_801BDE14(s32 x, s32 y, s32 range);
-void func_801C24D0(void);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
+extern void gateEntityViewScale(void); /* @source 0x801C24D0 */
 void func_801B0DFC(void);
 
 /* @source 0x801F50F4
@@ -93,7 +93,7 @@ void stateResolvedAnimMatches(
   route = work[8];
   x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
   y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
-  slot = func_801BDE14(x, y, 1);
+  slot = findProjectedWorkSlot(x, y, 1);
   if ((D_80145AA4 & D_80145AB6) != 0 &&
       scratchpadWorkRecord[8] == (D_80146890[(u8)slot].route_00 & 7)) {
     D_80146890[(u8)slot].anim_6C |= 1;
@@ -104,7 +104,7 @@ void stateResolvedAnimMatches(
        0xFF) == 0) {
     return;
   }
-  func_801C24D0();
+  gateEntityViewScale();
   scratchpadWorkRecord[9] -= 1;
   func_801B0DFC();
   D_80146250[0x12B] = 1;

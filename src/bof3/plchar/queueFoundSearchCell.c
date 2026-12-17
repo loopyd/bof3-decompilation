@@ -67,7 +67,7 @@ s8 func_801B5AE4(void);
  * point at the supplied range, or -1 when no row does. This body passes the
  * projected point at range 0 and raises the animation bit of the answered row.
  */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Map cell claim of this payload at 0x801CF224, carried by the exact lift of its
  * own row, measured after this body: it sign-extends its two signed halves,
@@ -102,7 +102,7 @@ u8 claimCodesItemName4(
  *           step instead projects the work position by adding the doubled
  *           movement offsets of 0x80181B94 and 0x80181B98 selected by the route
  *           byte 0x08 to the work words 0x34 and 0x38, hands that pair to the
- *           range-0 slot search func_801BDE14 and, unless that search answers -1
+ *           range-0 slot search findProjectedWorkSlot and, unless that search answers -1
  *           as well, raises bit 0 of the animation byte 0x74 of the found work
  *           record through the column base 0x801468FC and the slot stride 0x98
  *           and queues the literal cue 0x10B. It then claims a front-end record
@@ -156,7 +156,7 @@ void queueFoundSearchCell(
         route = D_1F800044[0x08];
         x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2] * 2;
         y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2] * 2;
-        answer = func_801BDE14(x, y, 0);
+        answer = findProjectedWorkSlot(x, y, 0);
         slot = (s8)answer;
         if (slot != signed_answer) {
           off = slot * 0x98;

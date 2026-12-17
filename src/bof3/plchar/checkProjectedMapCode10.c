@@ -25,7 +25,7 @@ extern s32 D_80181B98[];
  * the supplied range, or -1 when no record does. This body passes range 0 and
  * turns the answer into a flag, so the original sign-extends the returned byte
  * and tests it against -1. */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Map code probe of the shared EXE image, outside this payload: it answers the
  * one-byte code of the map cell at the supplied signed column and row. This body
@@ -40,7 +40,7 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
  *           payload: it projects the work position by adding the doubled
  *           movement offsets of 0x80181B94 and 0x80181B98 selected by the work
  *           route byte 0x08 to the work words 0x34 and 0x38. It hands that pair
- *           to the slot search func_801BDE14 at range 0 and starts its answer at
+ *           to the slot search findProjectedWorkSlot at range 0 and starts its answer at
  *           one when the search reports any slot rather than -1. It then probes
  *           the map code of the projected cell through readMapCellCode: the cell
  *           itself always, the cell one column further whenever the low half of
@@ -80,7 +80,7 @@ u8 checkProjectedMapCode(
   route = work[0x08];
   x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
   y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
-  hit = (func_801BDE14(x, y, 0) != -1);
+  hit = (findProjectedWorkSlot(x, y, 0) != -1);
   if ((readMapCellCode(x >> 16, y >> 16) & 0xFF) == 0xF2) {
     hit = 1;
   }

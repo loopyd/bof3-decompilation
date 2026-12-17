@@ -77,7 +77,7 @@ s8 func_801B5AE4(void);
  * queueCue2CPlus100ThenSeedFrontEndRowFoundBySlotSearchElseClaimProjectedCellAndAdvanceWorkByte3PlcharPlp26700_801CEFB0
  * declares the same prototype.
  */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Map-code claim handler of this same payload, the row at 0x801CEE44: it
  * sign-extends its two signed halves, probes the map cell code through the
@@ -116,7 +116,7 @@ u8 claimCodesItemName3(
  *           by adding the doubled movement offsets of 0x80181B94 and 0x80181B98
  *           selected by the route byte 0x08 to the work words 0x34 and 0x38,
  *           hands that pair with range 0 to the shared slot search
- *           func_801BDE14 and, unless that search answers -1, raises bit 0 of
+ *           findProjectedWorkSlot and, unless that search answers -1, raises bit 0 of
  *           the animation byte 0x74 of the found work record through the column
  *           base 0x801468FC and the stride 0x98 and queues the literal cue
  *           0x10B, then claims a front-end row at the projected point through
@@ -188,7 +188,7 @@ void queueFoundSearchCell3(
         route = D_1F800044[0x08];
         x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2] * 2;
         y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2] * 2;
-        answer = func_801BDE14(x, y, 0);
+        answer = findProjectedWorkSlot(x, y, 0);
         slot = (s8)answer;
         if (slot != signed_answer) {
           off = slot * 0x98;

@@ -72,7 +72,7 @@ s8 func_801B5AE4(void);
  * passes the projected point at range 0 and raises the animation bit of the
  * answered row.
  */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Map cell claim of this payload, still an `asm` row at 0x801D0148: it
  * sign-extends its two signed halves, probes the map cell code through the shared
@@ -105,7 +105,7 @@ u8 claimCodesStageName(
  *           advances work byte 3. Otherwise the step projects the work position
  *           by adding the doubled movement offsets of 0x80181B94 and 0x80181B98
  *           selected by the route byte 0x08 to the work words 0x34 and 0x38,
- *           hands that pair to the range-0 slot search func_801BDE14 and, unless
+ *           hands that pair to the range-0 slot search findProjectedWorkSlot and, unless
  *           that search answers -1, raises bit 0 of the animation byte 0x74 of
  *           the found work record through the column base 0x801468FC and queues
  *           the literal cue 0x10B. It then claims a front-end row at the
@@ -187,7 +187,7 @@ void queueCueSeedRow(
         route = work[0x08];
         x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
         y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
-        found = func_801BDE14(x, y, 0);
+        found = findProjectedWorkSlot(x, y, 0);
         if (found != -1) {
           aoff = found * 0x98;
           D_801468FC[aoff] = D_801468FC[aoff] | 1;

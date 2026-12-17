@@ -163,3 +163,12 @@ payload_sha256 = "27e06df900c8809cc941f2086f0126cff1c951039ad6e63d6e3c21c6fd708f
 load_address = 0x801EEC00
 size = 15696
 evidence = "byte-identical to BIN/ETC/COMMU00.EMI#0: same payload sha256 and load address"
+
+[[game_residency]]
+caller = { disc_id = "BIN/ETC/COMMU00.EMI#0", payload_sha256 = "27e06df900c8809cc941f2086f0126cff1c951039ad6e63d6e3c21c6fd708f7a", load_address = 0x801eec00, size = 15696 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801f1844
+supplier_address = 0x8016728c
+context = "all-loads"
+evidence = "config/targets/emi/etc/commu00/00/residency/map-probe-801f1844.json"
+evidence_sha256 = "d7b74cbd8b340ba27fb00f9a13b09d3d408c272ddadecf1a08785870a3f8a5eb"

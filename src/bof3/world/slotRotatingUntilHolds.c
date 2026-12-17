@@ -2,7 +2,7 @@
 
 s32 classifyPointDirection(s32 x, s32 y, u8 slot);
 s32 func_801B0E44(void);
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* @source 0x801F5028
  * @behavior Faces the work slot named by the byte index against the point,
@@ -29,7 +29,7 @@ s32 slotRotatingUntilHolds(
         classifyPointDirection(x, y, slot);
     for (i = 0; i < 8; i++) {
       if ((func_801B0E44() & 0xFF) == 0) {
-        if (func_801BDE14(x, y, 0) == -1) {
+        if (findProjectedWorkSlot(x, y, 0) == -1) {
           break;
         }
       }

@@ -50,3 +50,12 @@ support_sources = [
     "src/bof3/support/magic131_03_psyq.c",
 ]
 psyq_source = "src/bof3/support/magic131_03_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BMAGIC/MAGIC131.EMI#3", payload_sha256 = "c42833816d38a5747d41550f2750653aca9b30258505f80ec06dd8c0917b18e1", load_address = 0x801eec00, size = 14564 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801ef39c
+supplier_address = 0x8016728c
+context = "all-loads"
+evidence = "config/targets/emi/bmagic/magic131/03/residency/map-probe-801ef39c.json"
+evidence_sha256 = "6ac641912b5f610f3f46a965bfbbcaef1d12b57105f6ff7821eb71355bc63c10"

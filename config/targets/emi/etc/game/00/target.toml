@@ -917,3 +917,12 @@ supplier_address = 0x80166cb0
 context = "all-loads"
 evidence = "config/targets/emi/etc/game/00/residency/map-probe-801c4be8.json"
 evidence_sha256 = "bd2b459a26c4029e01d7f6a54d1a4f27af03811d75b80cc9f0685d62ffba3338"
+
+[[game_residency]]
+caller = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x80197bc0
+supplier_address = 0x8016728c
+context = "all-loads"
+evidence = "config/targets/emi/etc/game/00/residency/map-probe-80197bc0.json"
+evidence_sha256 = "ce0d990f7748147ba6a224b5fc0123cd3b82f19f86ab1c52a1128bdba2380820"

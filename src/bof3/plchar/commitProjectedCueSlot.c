@@ -73,7 +73,7 @@ u8 checkProjectedWorkRecords(
  * signed slot of the first eligible 0x98-byte work record that holds the
  * supplied point at the supplied range, or -1 when no record does.
  */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Cue queue of the shared main executable, outside this payload: it takes the
  * cue identifier the original materialises from the work halfword 0x2C plus
@@ -88,7 +88,7 @@ u32 func_8014D8D4(u8 arg0);
 /* Shared no-argument update helper of the main executable, outside this
  * payload. The original sets nothing up in the argument registers and reads no
  * result from $v0. */
-void func_801C24D0(void);
+extern void gateEntityViewScale(void); /* @source 0x801C24D0 */
 
 /* Work advance step of the shared main executable, outside this payload: it
  * moves the work record by its current delta. The original sets nothing up in
@@ -111,7 +111,7 @@ void func_801B0DFC(void);
  *           0x80181B94 and 0x80181B98 selected by the route byte 0x08 and
  *           doubled, and unless bit 0 of byte 0x12C of the front-end record
  *           published at 0x80146250 is set, it hands that pair to the slot
- *           search func_801BDE14 with range 1 and, when that answers a slot
+ *           search findProjectedWorkSlot with range 1 and, when that answers a slot
  *           other than the 0xFF it was given, raises bit 0 of the animation byte
  *           0x74 of the found work record through the column base 0x801468FC and
  *           the slot stride 0x98. When the lookup did find a record, the body
@@ -123,7 +123,7 @@ void func_801B0DFC(void);
  *           selects the sequence built from the work route byte 0x08 plus 8
  *           through func_8014D8D4, sets the shared work mode byte 0x11C of the
  *           record published at 0x80146250 to 2 and raises bit 0x1000 of the
- *           world-flag halfword 0x80146258, runs the shared update func_801C24D0,
+ *           world-flag halfword 0x80146258, runs the shared update gateEntityViewScale,
  *           decrements work byte 0x09 and then runs the work advance step
  *           func_801B0DFC, writes 1 into state byte 0x12B of that record and
  *           finally increments the work step counter byte 0x02. Every other path
@@ -160,7 +160,7 @@ void commitProjectedCueSlot(
       func_8014D8D4(D_1F800044[0x08] + 8);
       D_80146250[0x11C] = 2;
       D_80146258 |= 0x1000;
-      func_801C24D0();
+      gateEntityViewScale();
       D_1F800044[0x09] -= 1;
       func_801B0DFC();
       D_80146250[0x12B] = 1;
@@ -172,7 +172,7 @@ void commitProjectedCueSlot(
     x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2] * 2;
     y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2] * 2;
     if ((D_80146250[0x12C] & 1) == 0) {
-      slot = func_801BDE14(x, y, 1);
+      slot = findProjectedWorkSlot(x, y, 1);
       if (slot != 0xFF) {
         off = slot * 0x98;
         D_801468FC[off] |= 1;

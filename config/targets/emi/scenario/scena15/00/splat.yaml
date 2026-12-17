@@ -108,11 +108,15 @@ segments:
     - asm
     - renderRecordTintQuad
   - - 5592
-    - asm
-    - func_801F81D8
+    - c
+    - renderTintGradientQuad
+    - '@source: src/bof3/scenario/renderTintGradientQuad.c'
+    - '@behavior: Draws one semi-transparent textured Gouraud quad at the screen pair passed in $a0/$a1, 0x18 by 0x30 pixels. It seeds g_PrimCursor through func_8017A9E0, writes the four corner pairs from the arguments, and reads the scratchpad work object at 0x1F800044 for the four texture coordinate pairs around work bytes 0x2E and 0x30. Vertices 0 and 1 take work byte 0x5D as grey and vertices 2 and 3 take work byte 0x5E, the texture page comes from GetTPage(2, 1, 0x340, 0x100), the quad is marked semi-transparent with SetSemiTrans and it is linked through func_80155A08 with the work words at 0x34 and 0x38, slot 1 and the 0x34-byte POLY_GT4 size. It takes two arguments, returns nothing and its 0x28-byte frame keeps $ra and $s0-$s4.'
   - - 6060
-    - asm
-    - func_801F83AC
+    - c
+    - projectTintAnchor
+    - '@source: src/bof3/scenario/projectTintAnchor.c'
+    - '@behavior: Projects the scratchpad work object tint anchor into the screen pair passed in $a0. It builds a source SVECTOR from work words 0x34 and 0x38 shifted right nine and biased by -0x4000 and from the negated signed halfword at 0x3E divided by two, projects it through RotTransPers into the caller pair, stores the returned value into work word 0x60, copies work halfwords 0x2E and 0x30 into the halfword arrays D_801468B6 and D_801468B8 at byte stride 0x98 selected by work byte 0xB, then subtracts 0xC from the projected x halfword and 0x25 from the projected y halfword. It takes the output pointer, returns nothing and its 0x28-byte frame keeps $ra and the output pointer in $s0.'
   - - 6280
     - c
     - dispatchWorkStateHandler4
@@ -122,14 +126,18 @@ segments:
     - asm
     - stateMarkRecordsAdvance
   - - 6472
-    - asm
-    - func_801F8548
+    - c
+    - rampScreenTintAndParty
+    - '@source: src/bof3/scenario/rampScreenTintAndParty.c'
+    - '@behavior: Per-frame work-state handler 14 of the overlay 27-entry handler table at 0x801FE57C: while the signed work byte at offset 0x5D is below 0x7C it advances the three tint bytes at offsets 0x5D, 0x5E and 0x5F by four each; once that signed byte reaches 0x7C it increments the shared scenario progress byte g_ScenarioProgress at 0x80146864 and writes 2 into the work state byte at offset 1. It then draws the screen tint tile through renderScreenTintTile and applies the inverted party tint through applyInvertedPartyTint. It takes no arguments, returns nothing and its 0x20-byte frame only keeps $ra across the two helper calls.'
   - - 6640
     - c
     - tintScreenAndParty
   - - 6680
-    - asm
-    - func_801F8618
+    - c
+    - fadeScreenTintOrPropagateMode
+    - '@source: src/bof3/scenario/fadeScreenTintOrPropagateMode.c'
+    - '@behavior: Per-frame work-state handler 16 of the overlay 27-entry handler table at 0x801FE57C: when the signed work byte at offset 0x5D is nonzero it decrements the three tint bytes at offsets 0x5D, 0x5E and 0x5F by two and then draws the screen tint tile through renderScreenTintTile and applies the inverted party tint through applyInvertedPartyTint. When that byte is zero it copies the shared mode byte D_8014933E at 0x8014933E into byte zero of each of D_80146254 (0x80146254) stride-0x140 records at D_80145EB9 (0x80145EB9) and then calls the shared work-state reset helper stateClearWorkHead at 0x80196070. It takes no arguments, returns nothing and its 0x20-byte frame only keeps $ra across the calls.'
   - - 6916
     - asm
     - applyInvertedPartyTint
@@ -140,8 +148,10 @@ segments:
     - asm
     - stateMarkRecordsAdvance2
   - - 7284
-    - asm
-    - func_801F8874
+    - c
+    - rampScreenTintMarkRecords
+    - '@source: src/bof3/scenario/rampScreenTintMarkRecords.c'
+    - '@behavior: Per-frame work-state handler 18 of the overlay 27-entry handler table at 0x801FE57C: while the unsigned work byte at offset 0x5D is below 0xF8 it advances the three tint bytes at offsets 0x5D, 0x5E and 0x5F by eight each; once that byte reaches 0xF8 it saturates the three bytes to 0xFF, increments the shared sub-state byte D_80146875 at 0x80146875 and writes 2 into the work state byte at offset 1. It then draws the screen tint tile through renderScreenTintTile and marks the selected work records through markSelectedWorkRecords. It takes no arguments, returns nothing and its 0x18-byte frame only keeps $ra across the two helper calls.'
   - - 7472
     - c
     - tintScreenMarkRecords
@@ -155,38 +165,56 @@ segments:
     - asm
     - seedAxisMotionCue
   - - 8132
-    - asm
-    - func_801F8BC4
+    - c
+    - advanceWorkTripleRender
+    - '@source: src/bof3/scenario/advanceWorkTripleRender.c'
+    - '@behavior: Per-frame work-state handler 21 of the overlay 27-entry handler table at 0x801FE57C: it adds the work object words at 0x18, 0x1C and 0x20 into its words at 0x0C, 0x10 and 0x14, calls the shared projection scratch initializer func_801AFE18 on a 0x20-byte stack buffer, and passes the work pointers at 0x34 and 0x0C to func_801F9020. It then decrements the unsigned work countdown byte at offset 9 and, when that byte reaches zero, increments the unsigned work state byte at offset 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra across the calls plus the 0x20-byte projection scratch.'
   - - 8312
-    - asm
-    - func_801F8C78
+    - c
+    - renderTripleStoreNegatedStep
+    - '@source: src/bof3/scenario/renderTripleStoreNegatedStep.c'
+    - '@behavior: Per-frame work-state handler 22 of the overlay 27-entry handler table at 0x801FE57C: it fills a 0x20-byte projection scratch through func_801AFE18, calls func_801F9020 and then func_801F92F0 with the work pointers at 0x34 and 0x0C, stores the negated work words at 0x0C, 0x10 and 0x14 into the payload data words D_801FE738, D_801FE73C and D_801FE740, arms the work countdown byte at offset 9 with 0x80 and increments the work state byte at offset 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra across the calls plus the 0x20-byte scratch.'
   - - 8496
-    - asm
-    - func_801F8D30
+    - c
+    - advanceReflectedValueRender
+    - '@source: src/bof3/scenario/advanceReflectedValueRender.c'
+    - '@behavior: Per-frame work-state handler 23 of the overlay 27-entry handler table at 0x801FE57C: it advances the payload data word D_801FE740 by the arithmetic half of work word 0x20 and, when the result equals work word 0x14, replaces it by its negation. It then fills a 0x20-byte projection scratch through func_801AFE18 and branches on bit 0 of the shared main-RAM word D_80143E6C at 0x80143E6C: when set it calls func_801F9A20 with the work pointers 0x34 and 0x0C, adds 0x4000 to work word 0x34 or 0x38 depending on bit 0 of work byte 6, calls func_801F9500 with the same two pointers and subtracts 0x4000 from work word 0x34 or 0x38 on the same bit; when clear it calls func_801F97CC with the work pointer at 0x34 and the payload data word D_801FE738. Finally, when the shared progress byte g_ScenarioProgress at 0x80146864 equals work byte 7 it increments the work state byte at offset 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra and the D_801FE740 address in $s0 across the calls plus the scratch.'
   - - 8872
     - asm
     - advanceVectorCue
   - - 9036
-    - asm
-    - func_801F8F4C
+    - c
+    - subtractWorkTripleRender
+    - '@source: src/bof3/scenario/subtractWorkTripleRender.c'
+    - '@behavior: Per-frame work-state handler 25 of the overlay 27-entry handler table at 0x801FE57C: it subtracts the work object words at 0x18, 0x1C and 0x20 from its words at 0x0C, 0x10 and 0x14, calls the shared projection scratch initializer func_801AFE18 on a 0x20-byte stack buffer, and passes the work pointers at 0x34 and 0x0C to func_801F9020. It then decrements the unsigned work countdown byte at offset 9 and, when that byte reaches zero, increments the unsigned work state byte at offset 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra across the calls plus the 0x20-byte projection scratch.'
   - - 9216
     - c
     - callWorkReset
   - - 9248
-    - asm
-    - func_801F9020
+    - c
+    - renderCrossedProjectedLines
+    - '@source: src/bof3/scenario/renderCrossedProjectedLines.c'
+    - '@behavior: Draws a four-point flat line and a two-point flat line from the two three-word vectors passed in $a0 and $a1. It projects the sum of the two vectors into the first screen pair, then uses bit 0 of work byte 6 to choose between mixed sign combinations of the two vectors for the second and third projected pairs, and projects the difference into the fourth pair. It seeds the primitive at g_PrimCursor through SetLineF4, marks it non semi-transparent, fills its four screen pairs from the projected pairs in the order first, second, fourth and third, sets its colour bytes to 0xFF and links it through func_80155A08 with the first vector words and size 0x1C. It then seeds the second primitive at g_PrimCursor through func_8017AA80, marks it non semi-transparent, fills its two screen pairs from the first and third projected pairs, sets its colour bytes to 0xFF and links it through func_80155A08 with the first vector words and size 0x10. It takes the two input vectors, returns nothing and its 0x60-byte frame keeps $ra and $s0-$s2 across the calls plus the 0x20-byte projection scratch region.'
   - - 9968
-    - asm
-    - func_801F92F0
+    - c
+    - renderCrossedProjectedQuad
+    - '@source: src/bof3/scenario/renderCrossedProjectedQuad.c'
+    - '@behavior: Draws one flat quad from the two three-word vectors passed in $a0 and $a1. It seeds the primitive at g_PrimCursor through func_8017A9A4 and clears its semi-transparency, projects the sum of the two vectors into the first vertex pair, then uses bit 0 of work byte 6 to choose between mixed sign combinations of the two vectors for the second and third vertices and projects the difference into the fourth vertex pair. It sets the primitive red, green and blue bytes to 0xFF and links it through func_80155A08 with the first vector words, kind 0 and the 0x18-byte POLY_F4 size. It takes the two input vectors, returns nothing and its 0x40-byte frame keeps $ra and $s0-$s2 across the calls plus a 0x10-byte unused local region.'
   - - 10496
-    - asm
-    - func_801F9500
+    - c
+    - renderCrossedTexturedQuad
+    - '@source: src/bof3/scenario/renderCrossedTexturedQuad.c'
+    - '@behavior: Draws one semi-transparent textured quad from the two three-word vectors passed in $a0 and $a1. It selects the UV table at D_801FE5E8 (or that table plus six when bit 2 of work byte 6 is set), seeds the primitive at g_PrimCursor through SetPolyFT4, marks it semi-transparent, then projects the first vertex pair from a mixed sign combination of the two vectors chosen by bit 0 of work byte 6, the second from their sum, the third from their difference and the fourth from the opposite mixed combination. It writes the four texture coordinate pairs from the table bytes at offset 4 and 5 adding 0x18 to the horizontal and 0x10 to the vertical members on the later vertices, takes its texture page from GetTPage(1, 1, table halfword 0, table halfword 2), its CLUT from GetClut(0xA0, 0x1F0), sets the colour bytes to 0x20 and links the primitive through func_80155A08 with the first vector words, kind 0 and the 0x28-byte POLY_FT4 size. It takes the two input vectors, returns nothing and its 0x48-byte frame keeps $ra and $s0-$s3 across the calls plus a 0x10-byte unused local region.'
   - - 11212
-    - asm
-    - func_801F97CC
+    - c
+    - renderCrossedTintedQuad
+    - '@source: src/bof3/scenario/renderCrossedTintedQuad.c'
+    - '@behavior: Draws one flat quad from the two three-word vectors passed in $a0 and $a1. It seeds the primitive at g_PrimCursor through func_8017A9A4 and clears its semi-transparency, projects the sum of the two vectors into the first vertex pair, then uses bit 0 of work byte 6 to choose between mixed sign combinations for the second vertex, projects the sum with 0x100000 added to z into the third vertex and the fourth vertex from the opposite mixed combination with the same z bias. It sets the red byte to 0x80 when bit 1 of work byte 6 is set and the green byte to 0x80 otherwise, zeroes the blue byte and links the primitive through func_80155A08 with the first vector words, kind 0 and the 0x18-byte POLY_F4 size. It takes the two input vectors, returns nothing and its 0x48-byte frame keeps $ra and $s0-$s3 across the calls plus a 0x10-byte unused local region.'
   - - 11808
-    - asm
-    - func_801F9A20
+    - c
+    - renderCrossedTintedQuadWithMode
+    - '@source: src/bof3/scenario/renderCrossedTintedQuadWithMode.c'
+    - '@behavior: Arms a draw mode through GetTPage(0, 0, 0x3C0, 0) and links a 0xC-byte draw-mode packet at the two vector addresses passed in $a0 and $a1, then draws one semi-transparent flat quad. It seeds the primitive at g_PrimCursor through func_8017A9A4, marks it semi-transparent, projects the sum of the two vectors into the first vertex pair, uses bit 0 of work byte 6 to choose the mixed sign combination of the second vertex, the opposite combination of the third vertex and finally projects the difference into the fourth vertex. It sets the red byte to 0x80 when bit 1 of work byte 6 is set and the green byte to 0x80 otherwise, zeroes the blue byte and links the 0x18-byte POLY_F4 through func_80155A08 with the first vector words, kind 0. It takes the two input vectors, returns nothing and its 0x58-byte frame keeps $ra and $s0-$s2 across the calls, the fifth SetDrawMode argument at sp+0x10, the point at sp+0x18 and a 0x20-byte unused local region.'
   - - 12460
     - c
     - callProgressHandler4
@@ -199,8 +227,10 @@ segments:
     - asm
     - func_801F9CFC
   - - 15036
-    - asm
-    - func_801FA6BC
+    - c
+    - selectStageRecordAndInitState
+    - '@source: src/bof3/scenario/seedTableRecordAndInitState.c'
+    - '@behavior: Selects one record of the shared stage table from the selector passed in $a0, marks the 0x74-byte row at D_80143FC8 as active and seeds its flag byte at D_80143FCD with 0x89 and its selector byte at D_80143FD3 with the argument, unless the index read through func_8019601C equals 0xFF. It also sets g_ScenarioProgress to 1 after func_8015C088. In every path it takes the tenth-byte-stride record at D_801FE608 selected by the argument low byte and copies its signed halfwords at offsets 0, 2, 4 and 6 shifted left eight into D_80149308, D_8014930C and the two arguments of func_801BFE34, clearing bit 4 of D_8014625A and passing the record byte at offset 9 as the third argument. It calls func_80153DE8, zeroes D_80146260, calls func_801BE1B0(0), sets D_8014933E to 4, D_80146874 to 2 and clears D_80146875. It takes one selector argument, returns nothing and its 0x20-byte frame keeps $ra and $s0-$s1 across the calls.'
   - - 15444
     - asm
     - claimSignedVectorRecord

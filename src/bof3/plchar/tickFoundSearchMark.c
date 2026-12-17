@@ -69,7 +69,7 @@ s8 func_801B5AE4(void);
  * passes the projected point at range 0, and the original sign-extends the
  * answered byte.
  */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Map cell claim of this same payload, still an asm row at 0x801CF940 in this
  * target: it sign-extends both arguments through sll plus sra in its own
@@ -102,7 +102,7 @@ u8 claimMapCodesCue(s16 col, s16 row);
  *           advances work byte 3. A -1 answer makes the step project the work
  *           position by adding the doubled movement offsets of 0x80181B94 and
  *           0x80181B98 selected by the route byte 0x08 to work words 0x34 and
- *           0x38, hand that pair to the range-0 slot search func_801BDE14 and,
+ *           0x38, hand that pair to the range-0 slot search findProjectedWorkSlot and,
  *           unless the search answers -1, raise bit 0 of the animation byte at
  *           0x801468FC plus the found slot scaled by the 0x98-byte work record
  *           stride and queue the same literal cue 0x10B. It then claims a
@@ -188,7 +188,7 @@ void tickFoundSearchMark(
         route = work[0x08];
         x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
         y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
-        found = func_801BDE14(x, y, 0);
+        found = findProjectedWorkSlot(x, y, 0);
         if (found != -1) {
           aoff = found * 0x98;
           D_801468FC[aoff] = D_801468FC[aoff] | 1;

@@ -12,7 +12,7 @@ extern void func_8014D664(u8 arg0, u32 arg1, u32 arg2, u32 arg3);
 
 /* EMI stream slot starter keyed by the hint byte: family bases 0x1DB and 0x1EE
  * per audioHintVariantStream. */
-extern void func_8016728C(u32 slot_id, u32 mode);
+extern void func_8016728C(u32 slot_id, u32 mode); /* @source 0x8016728C */
 
 /* @source 0x801D6F28
  * @behavior Returns while any of the localBattlerCount 0x140-byte local work

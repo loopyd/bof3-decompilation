@@ -1,4 +1,5 @@
 readMapCellCode = 0x80166CB0;
+findProjectedWorkSlot = 0x801BDE14;
 callWorkTable02 = 0x801CE404;
 chooseScanSignChosen = 0x801CE448;
 requestRouteResource = 0x801CE628;

@@ -1,6 +1,7 @@
 func_8015477C = 0x8015477C;
 readMapCellCode = 0x80166CB0;
 matchesProjectedWorkBounds = 0x801BDD58;
+findProjectedWorkSlot = 0x801BDE14;
 callWorkTablef900 = 0x801CE404;
 pickNearerRouteSign = 0x801CE448;
 selectArrivalRouteReached = 0x801CE514;

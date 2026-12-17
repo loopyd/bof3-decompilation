@@ -26,7 +26,7 @@ extern s32 D_80181B98[];
  * and tests it against -1. This overlay's dispatch entry at 0x801CF940 declares
  * the same prototype.
  */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Test of the shared EXE image, outside this payload, that takes no arguments
  * and answers a signed byte the body tests against -1 the same way the slot
@@ -53,7 +53,7 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
  *           two forward. It projects the work position by adding the doubled
  *           movement offsets of 0x80181B94 and 0x80181B98 selected by the work
  *           route byte 0x08 to the work words 0x34 and 0x38, and hands that pair
- *           to the slot search func_801BDE14 at range 0, so the answer starts at
+ *           to the slot search findProjectedWorkSlot at range 0, so the answer starts at
  *           one when the search reports any slot rather than -1. The no-argument
  *           test func_801B5AE4 raises that answer to one again when it reports
  *           anything other than -1. The body then probes the map code of the
@@ -90,7 +90,7 @@ u8 checkProjectedMapCodes(
   route = work[0x08];
   x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
   y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
-  hit = (func_801BDE14(x, y, 0) != -1);
+  hit = (findProjectedWorkSlot(x, y, 0) != -1);
   if (func_801B5AE4() != -1) {
     hit = 1;
   }

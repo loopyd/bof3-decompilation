@@ -115,3 +115,30 @@ supplier_address = 0x80166cb0
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp016/00/residency/map-probe-801d03e4.json"
 evidence_sha256 = "67018d0b276823f2f18ac9a644957a458cb9fe2abe5566d5ffd5cba3f64465f7"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP016.EMI#0", payload_sha256 = "657b1b921d883b8dd19d779f733cb2cabe9563437634ce45f9ebe8a3d9ce6ea7", load_address = 0x801ce400, size = 8872 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801ceb28
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp016/00/residency/map-probe-801ceb28.json"
+evidence_sha256 = "bb907fb84ce3b19bca72f68b7303dbbc8204416e46f1c6c022e5a453855766e5"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP016.EMI#0", payload_sha256 = "657b1b921d883b8dd19d779f733cb2cabe9563437634ce45f9ebe8a3d9ce6ea7", load_address = 0x801ce400, size = 8872 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801cf9f8
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp016/00/residency/map-probe-801cf9f8.json"
+evidence_sha256 = "a759c441e66f1f27b32146fca1f054d781692c83a6e4fc5b19833ec09a383769"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP016.EMI#0", payload_sha256 = "657b1b921d883b8dd19d779f733cb2cabe9563437634ce45f9ebe8a3d9ce6ea7", load_address = 0x801ce400, size = 8872 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801d02fc
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp016/00/residency/map-probe-801d02fc.json"
+evidence_sha256 = "afa26ae3bbef4920388cb51f9b482b824f53593c8cfad54614509ff3488b283b"

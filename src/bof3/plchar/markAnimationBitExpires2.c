@@ -50,7 +50,7 @@ u8 claimSizeItemRecord(
  * target's generated undefined_funcs_auto.txt binds the address, and the
  * original passes the range constant 0 as the third argument.
  */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it on both paths and discards the returned byte. */
@@ -71,7 +71,7 @@ u8 func_8014DAEC(void);
  *           position: it reads route byte 0x08, scales it by eight and adds the
  *           doubled movement offsets of 0x80181B94 and 0x80181B98 to work words
  *           0x34 and 0x38. It hands that pair with range 0 to the shared slot
- *           search func_801BDE14 and, unless the search answers -1, raises bit 0
+ *           search findProjectedWorkSlot and, unless the search answers -1, raises bit 0
  *           of the animation byte at 0x801468FC plus the found slot scaled by
  *           the 0x98-byte work record stride. It then claims a front-end record
  *           at the projected point through this payload's own claim handler at
@@ -111,6 +111,6 @@ u8 func_8014DAEC(void);
 PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     markAnimationBitExpires2,
     D_1F800044, D_80181B94, D_80181B98, D_801468FC,
-    func_801BDE14,
+    findProjectedWorkSlot,
     claimSizeItemRecord,
     func_8014DAEC)

@@ -8857,6 +8857,7 @@
     "emi/plchar/plp025/00:func_801CFFA8",
     "emi/plchar/plp025/00:func_801CFFE8",
     "emi/plchar/plp026/00:func_8014D978",
+    "emi/plchar/plp026/00:func_801BDE14",
     "emi/plchar/plp026/00:func_801CE404",
     "emi/plchar/plp026/00:func_801CE448",
     "emi/plchar/plp026/00:func_801CE628",
@@ -8898,6 +8899,7 @@
     "emi/plchar/plp026/00:func_801D09CC",
     "emi/plchar/plp026/00:func_801D0A10",
     "emi/plchar/plp026/00:func_801D0A54",
+    "emi/plchar/plp034/00:func_801BDE14",
     "emi/plchar/plp034/00:func_801CE404",
     "emi/plchar/plp034/00:func_801CE448",
     "emi/plchar/plp034/00:func_801CE628",
@@ -9072,6 +9074,7 @@
     "emi/plchar/plp267/00:func_801D0900",
     "emi/plchar/plp267/00:func_801D0944",
     "emi/plchar/plp267/00:func_801D0988",
+    "emi/plchar/plp278/00:func_801BDE14",
     "emi/plchar/plp278/00:func_801CE404",
     "emi/plchar/plp278/00:func_801CE448",
     "emi/plchar/plp278/00:func_801CE514",
@@ -13855,5 +13858,6 @@
     "exe/slus_004_22:func_80163010",
     "exe/slus_004_22:func_80166CB0",
     "exe/slus_004_22:func_8016728C"
-  ]
+  ],
+  "size_word_symbols": []
 }

@@ -114,3 +114,30 @@ supplier_address = 0x80166cb0
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp267/00/residency/map-probe-801d08b8.json"
 evidence_sha256 = "80063e236a9a6389e3814c0914d513a3e93c60e4de43ead1628c79a2142b701d"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP267.EMI#0", payload_sha256 = "37b4d9d9227b42a719a11bfe8358abc0d8eade14c423a0ceb503352f69dd2a94", load_address = 0x801ce400, size = 9728 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801cf0f4
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp267/00/residency/map-probe-801cf0f4.json"
+evidence_sha256 = "2285ea3a77a8eaaf90fa0dcbfc4757642a7835f5cfb0e532a27cb617c85b51eb"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP267.EMI#0", payload_sha256 = "37b4d9d9227b42a719a11bfe8358abc0d8eade14c423a0ceb503352f69dd2a94", load_address = 0x801ce400, size = 9728 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801cf9f8
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp267/00/residency/map-probe-801cf9f8.json"
+evidence_sha256 = "4e1e78a2fce74431e2e78a6361ecaa7d4b8dd838db8870cb64c09137c8c1d037"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP267.EMI#0", payload_sha256 = "37b4d9d9227b42a719a11bfe8358abc0d8eade14c423a0ceb503352f69dd2a94", load_address = 0x801ce400, size = 9728 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801d02fc
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp267/00/residency/map-probe-801d02fc.json"
+evidence_sha256 = "eb7c4e15287ee87aa8869185f4d274d2dec26324c074c992cbe71f8be5afdaf5"

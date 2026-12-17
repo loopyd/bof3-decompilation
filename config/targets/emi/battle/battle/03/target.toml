@@ -684,3 +684,12 @@ payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383
 load_address = 0x801D0C00
 size = 118224
 evidence = "byte-identical to BIN/BATTLE/BATTLE.EMI#3: same payload sha256 and load address"
+
+[[game_residency]]
+caller = { disc_id = "BIN/BATTLE/BATTLE.EMI#3", payload_sha256 = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1", load_address = 0x801d0c00, size = 118224 }
+supplier = { disc_id = "SLUS_004.22", payload_sha256 = "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff", load_address = 0x80096800, size = 1443840 }
+caller_address = 0x801d70cc
+supplier_address = 0x8016728c
+context = "all-loads"
+evidence = "config/targets/emi/battle/battle/03/residency/map-probe-801d70cc.json"
+evidence_sha256 = "2ba0d9f2d48073eb94d1bdd1460fce4d5268889e28c3280e32e338b428283132"

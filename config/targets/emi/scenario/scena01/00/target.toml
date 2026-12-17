@@ -12,6 +12,15 @@ sources = [
     "src/bof3/scenario/stateFacingSub16Request.c",
     "src/bof3/scenario/audioLatchPhaseRelease.c",
     "src/bof3/scenario/audioStartAction34.c",
+    "src/bof3/scenario/audioStartAction18Phase.c",
+    "src/bof3/scenario/queueCue1ARequestPrimaryState.c",
+    "src/bof3/scenario/runPhaseGateModeSequence.c",
+    "src/bof3/scenario/runCue11SelectorContext.c",
+    "src/bof3/scenario/runCue103SelectorContext.c",
+    "src/bof3/scenario/runCompletionModeSeeding.c",
+    "src/bof3/scenario/runCompletionStateSeeding.c",
+    "src/bof3/scenario/runCue205SelectorSequence.c",
+    "src/bof3/scenario/runRecordSeedSelectorSequence.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena01_00_symbols.c",
@@ -57,6 +66,58 @@ support_sources = [
     "src/bof3/scenario/stateFacingSub13Request.c",
 ]
 psyq_source = "src/bof3/support/scena01_00_psyq.c"
+
+# runPhaseGateModeSequence (0x801FC6B4) carries its six-word switch table on
+# D_80146875 in the leading table data at 0x801F70DC (payload offset 0x4DC).
+[[matching.section_placements]]
+function = 0x801FC6B4
+section = ".rodata"
+address = 0x801F70DC
+size = 0x18
+
+# runCue11SelectorContext (0x801FC488) carries its ten-word switch table on
+# D_80146875 in the leading table data at 0x801F70B4 (payload offset 0x4B4).
+[[matching.section_placements]]
+function = 0x801FC488
+section = ".rodata"
+address = 0x801F70B4
+size = 0x28
+
+# runCue103SelectorContext (0x801F9874) carries its thirteen-word switch table
+# on D_80146875 in the leading table data at 0x801F6D0C (payload offset 0x10C);
+# the following four padding bytes at 0x801F6D40 are not part of the section.
+[[matching.section_placements]]
+function = 0x801F9874
+section = ".rodata"
+address = 0x801F6D0C
+size = 0x34
+
+# runCompletionModeSeeding (0x801FC898) carries its twenty-five-word switch
+# table on D_80146875 in the leading table data at 0x801F70F4 (payload offset
+# 0x4F4); the following four padding bytes at 0x801F7158 are not part of it.
+[[matching.section_placements]]
+function = 0x801FC898
+section = ".rodata"
+address = 0x801F70F4
+size = 0x64
+
+# runCue205SelectorSequence (0x801FB218) carries its thirty-two-word switch
+# table on D_80146875 in the leading table data at 0x801F6F64 (payload offset
+# 0x364).
+[[matching.section_placements]]
+function = 0x801FB218
+section = ".rodata"
+address = 0x801F6F64
+size = 0x80
+
+# runRecordSeedSelectorSequence (0x801FBB1C) carries its eleven-word switch
+# table on D_80146875 in the leading table data at 0x801F7034 (payload offset
+# 0x434); the following four padding bytes at 0x801F7060 are not part of it.
+[[matching.section_placements]]
+function = 0x801FBB1C
+section = ".rodata"
+address = 0x801F7034
+size = 0x2C
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA01.EMI#0", payload_sha256 = "289b2b95706371c76f70e49226525ef995b33b57f4a2dd653eb5678801324b48", load_address = 0x801f6c00, size = 30580 }

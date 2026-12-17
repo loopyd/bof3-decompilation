@@ -1,5 +1,9 @@
 #include "bof3/ui/game00_internal.h"
 
+/* Stream slot starter of the shared EMI loader: records the stream index hint
+ * byte and starts the content family's variant slot. */
+extern void func_8016728C(u32 slot_id, u32 mode); /* @source 0x8016728C */
+
 /* @source 0x80197AA4
  * @behavior waits for the selected frontend route, configures its scenario
  * coordinates and stream mode, then advances the New Game/load preparation

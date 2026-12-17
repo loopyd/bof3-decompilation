@@ -7,7 +7,7 @@
  * @match 100.00
  * @residual none
  */
-void func_801C24D0(void) {
+void gateEntityViewScale(void) {
   func_801C2538();
 
   if (g_game_work->field_05 == 0 &&

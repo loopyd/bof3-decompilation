@@ -113,3 +113,30 @@ supplier_address = 0x80166cb0
 context = "all-loads"
 evidence = "config/targets/emi/plchar/plp467/00/residency/map-probe-801d02dc.json"
 evidence_sha256 = "cba8b34b5d53b75495f2aa011130ea2833dbbb1af53c8cf300148ac8a1b986af"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP467.EMI#0", payload_sha256 = "4789e70d21bef9f40d57e8a649db812317321bc901be1b11ccbf29a6e32c993c", load_address = 0x801ce400, size = 8220 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801ceb18
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp467/00/residency/map-probe-801ceb18.json"
+evidence_sha256 = "2d6089fe64f1750e30d644e36b16a3fab0ba610eaffd4711d9c6cbbbed93cc10"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP467.EMI#0", payload_sha256 = "4789e70d21bef9f40d57e8a649db812317321bc901be1b11ccbf29a6e32c993c", load_address = 0x801ce400, size = 8220 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801cfd20
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp467/00/residency/map-probe-801cfd20.json"
+evidence_sha256 = "257b4b49fd7ecb33dd3b105a17db58a64d3c576d5ecf134b441c5da782f1d6fb"
+
+[[game_residency]]
+caller = { disc_id = "BIN/PLCHAR/PLP467.EMI#0", payload_sha256 = "4789e70d21bef9f40d57e8a649db812317321bc901be1b11ccbf29a6e32c993c", load_address = 0x801ce400, size = 8220 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801d0258
+supplier_address = 0x801bde14
+context = "all-loads"
+evidence = "config/targets/emi/plchar/plp467/00/residency/map-probe-801d0258.json"
+evidence_sha256 = "179093d9b23b521e6b1fc71d9ba416fbda59a861ea401a9abd16333f2d1a3ef2"

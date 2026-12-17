@@ -69,7 +69,7 @@ s8 func_801B5AE4(void);
  * supplied point at the supplied range, or -1 when no record does. This body
  * passes the projected point at range 0.
  */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Map cell claim of this same payload, carried by the exact lift at 0x801CEC18
  * of this target: it sign-extends both arguments through sll plus sra in its
@@ -103,7 +103,7 @@ u8 claimCodesItemName2(
  *           byte 0x06 and advances work byte 3. A -1 answer projects the work
  *           position by adding the doubled movement offsets of 0x80181B94 and
  *           0x80181B98 selected by the route byte 0x08 to work words 0x34 and
- *           0x38, hands that pair to the range-0 slot search func_801BDE14 and,
+ *           0x38, hands that pair to the range-0 slot search findProjectedWorkSlot and,
  *           unless the search answers the same -1, raises bit 0 of the animation
  *           byte at 0x801468FC plus the found slot scaled by the 0x98-byte work
  *           record stride and queues the same cue 0x10B. It then claims a
@@ -172,7 +172,7 @@ void tickCountdownSeedRow(
         route = D_1F800044[0x08];
         x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2] * 2;
         y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2] * 2;
-        answer = func_801BDE14(x, y, 0);
+        answer = findProjectedWorkSlot(x, y, 0);
         slot = (s8)answer;
         if (slot != signed_answer) {
           off = slot * 0x98;

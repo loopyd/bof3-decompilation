@@ -38,7 +38,7 @@ extern u8 D_801468FC[];
  * sibling lift
  * src/bof3/plchar/markWorkAreaAnimationBitAndClaimRecordAtProjectedPositionThenAdvanceStepWhenWorkCountdownByteAExpiresPlcharPlp27a00_801CF1C0.c
  * declares the same prototype against the same address. */
-s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
 
 /* Record claim of this same payload, still `asm` in this target: it takes a
  * signed sixteen-bit cell pair, sign-extends both through `sll` plus `sra` in its
@@ -62,7 +62,7 @@ u8 func_8014DAEC(void);
  *           stays nonzero. When it reaches zero the step projects the work
  *           position: the work words 0x34 and 0x38 are offset by the movement
  *           offsets of 0x80181B94 and 0x80181B98 selected by the route byte 0x08
- *           and doubled. It hands that pair to the slot search func_801BDE14
+ *           and doubled. It hands that pair to the slot search findProjectedWorkSlot
  *           with range 0 and, unless the search answers -1, raises bit 0 of the
  *           animation byte 0x74 of the found work record through the column base
  *           0x801468FC and the slot stride 0x98. It then claims a front-end
@@ -96,6 +96,6 @@ u8 func_8014DAEC(void);
 PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     markAnimationBitExpires,
     D_1F800044, D_80181B94, D_80181B98, D_801468FC,
-    func_801BDE14,
+    findProjectedWorkSlot,
     claimMapCellRecord,
     func_8014DAEC)

@@ -1,7 +1,7 @@
 #include "bof3/ui/game00_internal.h"
 
 extern s32 projectRoutePosition(struct GameWorkArea* arg);
-extern s8 func_801BDE14(s32 x, s32 y, s32 range);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range);
 extern s32 func_801BE0C0(s32 arg0, s32 arg1, u8 arg2);
 
 /* @behavior checks movement to a position determined by the route index,
@@ -31,7 +31,7 @@ s32 checkRouteMovement(struct GameWorkArea* arg) {
     goto success;
   }
   work = g_game_work;
-  s0 = func_801BDE14(s0, s1, work->speed_70);
+  s0 = findProjectedWorkSlot(s0, s1, work->speed_70);
   if ((s8)s0 == -1) {
     goto final_move;
   }

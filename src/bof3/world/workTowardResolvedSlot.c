@@ -9,8 +9,8 @@ extern u8* D_80146250;
 
 s32 slotRotatingUntilHolds(
     s32 x, s32 y, u8 slot);
-s8 func_801BDE14(s32 x, s32 y, s32 range);
-void func_801C24D0(void);
+extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 */
+extern void gateEntityViewScale(void); /* @source 0x801C24D0 */
 void func_801B0DFC(void);
 
 /* @source 0x801F5268
@@ -30,11 +30,11 @@ s32 workTowardResolvedSlot(void) {
       (slotRotatingUntilHolds(
            *(s32*)(scratchpadWorkRecord + 0x34),
            *(s32*)(scratchpadWorkRecord + 0x38),
-           func_801BDE14(*(s32*)(scratchpadWorkRecord + 0x34),
+           findProjectedWorkSlot(*(s32*)(scratchpadWorkRecord + 0x34),
                          *(s32*)(scratchpadWorkRecord + 0x38), 1)) & 0xFF) == 0) {
     return 0;
   }
-  func_801C24D0();
+  gateEntityViewScale();
   scratchpadWorkRecord[9] -= 1;
   func_801B0DFC();
   D_80146250[0x12B] = 1;
