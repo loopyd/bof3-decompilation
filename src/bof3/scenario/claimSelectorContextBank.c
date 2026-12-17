@@ -44,7 +44,10 @@ extern u8 D_801FBFEC;
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 u8 func_8019601C(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801F84B8
@@ -71,7 +74,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * with 6 and advances to 3. Sub-state 3 waits for that phase byte to clear,
  * clears the progress byte, sets bit 0 of the flag word D_8014686C through
  * func_8015B580, seeds the front selector context (0x7E, 0x4E0000, 0x2C8000, 1)
- * through func_8019FA28, arms D_80143F1D and D_80143F1E with 0xFF and advances
+ * through resolveFrontSelection, arms D_80143F1D and D_80143F1E with 0xFF and advances
  * to 4. Sub-state 4 waits for the phase byte to clear, arms the effect bank
  * with 0x1F, sets the local mode 1 through func_8014ECAC and advances to 5.
  * Sub-state 5 waits for the gate word to clear, clears bit 3 of the mode-flag
@@ -85,8 +88,8 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * emi/scenario/scena00/00) and
  * claimFrontEndRecordPublishWorkPointerAndResetStateScenarioScena1100_801F82D8
  * (0x801F82D8, emi/scenario/scena11/00) both claim through func_8019601C and
- * seed with the same fields; func_8019FA28 is the shared front-selector context
- * seeder of the exact lift func_8019FA28 (0x8019FA28, ui) that also owns the
+ * seed with the same fields; resolveFrontSelection is the shared front-selector context
+ * seeder of the exact lift resolveFrontSelection (0x8019FA28, ui) that also owns the
  * D_80143BB0 phase-byte role; D_8014832E is the front-end effect bank the exact
  * lift bootSceneState (0x801F7D50, this target)
  * arms with 0x1F; and func_8015C058 is the shared front-end release helper the
@@ -167,7 +170,7 @@ void claimSelectorContextBank(void) {
 
     *(u8 *)&g_ScenarioProgress = 0;
     func_8015B580(D_8014686C, 0);
-    func_8019FA28(0x7eu, 0x4e0000u, 0x2c8000u, 1u);
+    resolveFrontSelection(0x7eu, 0x4e0000u, 0x2c8000u, 1u);
     D_80143F1D = 0xffu;
     D_80143F1E = 0xffu;
     D_80146875 = 4u;

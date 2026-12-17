@@ -21,7 +21,10 @@ extern volatile u8  D_80146881;
 extern volatile u8  D_8014832E;
 extern volatile u8  D_8014933E;
 
-void        func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void        resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 extern void func_801C1400(u32 arg0);
 
@@ -58,7 +61,7 @@ void resetSelectionState(void) {
   D_80146880 = 0u;
   D_80146881 = 0u;
   D_8014625A = world_flags | 0x4040u;
-  func_8019FA28(selection_seed, context_a, context_b, context_kind);
+  resolveFrontSelection(selection_seed, context_a, context_b, context_kind);
 
   if (D_80144FC0 != 0u) {
     D_80143F1F = frontSelection;

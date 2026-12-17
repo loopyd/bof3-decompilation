@@ -208,7 +208,15 @@ def prove_callsites(
             destination,
             spelling,
         )
-    if len(matches) != sum(expected.values()):
+    # A compiler may tail-merge several source calls into one original
+    # callsite, so a match lift can legitimately prove fewer callsites than
+    # the number of authored call lines. In that case require full coverage
+    # of the compiled calls to the destination instead.
+    if len(matches) != sum(expected.values()) and not (
+        exact_match
+        and len(matches)
+        == sum(1 for dest in compiled_calls.values() if dest == destination)
+    ):
         raise ValueError("linked callsite proof omits a selected occurrence")
     if expanded_sites and (
         tuple(sorted(matches)) != expanded_sites

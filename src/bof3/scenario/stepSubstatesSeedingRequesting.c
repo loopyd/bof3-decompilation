@@ -184,7 +184,7 @@ extern void func_801A78F8(void);
 /* Shared front-end request setter at 0x8019FA28: sub-state 0x2F passes it the
  * 16-bit selection seed 0x7E, the two 16.16 context words and the request kind.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* @source 0x801FB864
@@ -240,7 +240,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * sub-state 0x2F waits for that byte to read 0, clears the window byte, the
  * sub-state and the state byte, sets scenario bit 0x3F through func_8015B580,
  * runs func_801A78F8 (0x801A78F8) and requests the front-end context 0x7E
- * through func_8019FA28 (0x8019FA28) with the words 0x500000 and 0x1E0000 and
+ * through resolveFrontSelection (0x8019FA28) with the words 0x500000 and 0x1E0000 and
  * the request kind 4. Its 0xD10 bytes have no copy in the tree: a full-span
  * probe over every payload under out/binaries matched no second file, so the
  * body was written from this span's own bytes with the statement order, operand
@@ -542,7 +542,7 @@ void stepSubstatesSeedingRequesting(void) {
     D_80146874 = 0;
     func_8015B580(D_8014686C, 0x3F);
     func_801A78F8();
-    func_8019FA28(0x7E, 0x500000, 0x1E0000, 4);
+    resolveFrontSelection(0x7E, 0x500000, 0x1E0000, 4);
     break;
   }
 }

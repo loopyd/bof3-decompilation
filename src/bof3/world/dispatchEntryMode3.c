@@ -40,7 +40,10 @@ u32 func_80163EA0(void);
 void func_8015B580(void* flag_bank, u8 bit_index);
 void func_8015B5A8(void* flag_bank, u8 bit_index);
 void func_8015C058(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void stateFieldFillRecords(void);
 
@@ -137,7 +140,7 @@ void dispatchEntryMode(void) {
       }
       func_8015C058();
       selector = &D_80145048;
-      func_8019FA28(*selector, D_80145040, D_80145044, 4);
+      resolveFrontSelection(*selector, D_80145040, D_80145044, 4);
       D_8014504A = 0;
       D_8014625A |= 0x40;
       func_8015B5A8((u8*)selector - 0x120, 0x77);
@@ -162,7 +165,7 @@ void dispatchEntryMode(void) {
         break;
       }
       func_8015C058();
-      func_8019FA28(0x96, 0x180000, 0x300000, 1);
+      resolveFrontSelection(0x96, 0x180000, 0x300000, 1);
       flag = &D_8014504A;
       D_8014625A |= 0x40;
       *flag = 0;

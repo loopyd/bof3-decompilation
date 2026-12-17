@@ -174,7 +174,10 @@ void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
 void dispatchSceneHandler(s32 arg0);
 void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind function */
-void func_8019FA28(s32 arg0, u32 arg1, u32 arg2, s32 arg3);
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(s32 arg0, u32 arg1, u32 arg2, s32 arg3);
 void func_801A78F8(void);
 
 /* @source 0x801FA9C8
@@ -202,7 +205,7 @@ void func_801A78F8(void);
  *           progress 0x19 and on the front-end phase byte still reading 2.
  *           Sub-state 0x0D stages position 0x2C8000/0x278000 through
  *           func_801BFE34 and queues action 0x33; 0x0F stages 0xAC/0x208000/
- *           0x268000 with code 0x89 through func_8019FA28 and seeds the
+ *           0x268000 with code 0x89 through resolveFrontSelection and seeds the
  *           object-row byte 0x80143F1F; 0x10, at progress 1, drives the overlay
  *           move helper claimSignedVectorRecord with action 0x31 over the shared position
  *           halfwords and hands 0x9F to func_80161BBC; 0x11, at progress 9,
@@ -356,7 +359,7 @@ void statePrimary7Steps(void) {
     D_80146875 = 0x0E;
     return;
   case 0x0F:
-    func_8019FA28(0xAC, 0x208000, 0x268000, 0x89);
+    resolveFrontSelection(0xAC, 0x208000, 0x268000, 0x89);
     D_80143F1F = 0xFF;
     D_80146875 = 0x10;
     return;
@@ -503,7 +506,7 @@ void statePrimary7Steps(void) {
 
     *progress = *progress + 1;
     func_8015B580(D_8014686C, 0x1F);
-    func_8019FA28(0xAC, 0x208000, 0x268000, 3);
+    resolveFrontSelection(0xAC, 0x208000, 0x268000, 3);
     D_80146874 = 0;
     D_80146875 = 0;
     return;

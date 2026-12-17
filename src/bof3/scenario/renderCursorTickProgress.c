@@ -2,7 +2,7 @@
 
 extern u8* D_1F800044;
 
-void func_801F7660(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void renderGouraudDomeBand(s32 x, s32 y, s32 z, u16 timer);
 
 /* @source 0x801F745C
  * @behavior Work-byte-1 handler reached only through the overlay's handler
@@ -10,7 +10,7 @@ void func_801F7660(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * reads the work-object pointer cell at scratchpad 0x1F800044 before the frame
  * is created and hands the object's cursor triple at offsets 0x34, 0x38 and
  * 0x3C plus its unsigned 16-bit word at offset 0x0C to the overlay-local
- * drawing helper at 0x801F7660, which is raw here and whose own body emits the
+ * drawing helper renderGouraudDomeBand (0x801F7660), whose own body emits the
  * primitives. It then re-reads the same pointer cell, advances the 32-bit
  * counter at offset 0x0C of that object by 0x10 and, once the new value reaches
  * 0x501, increments the object's unsigned byte at offset 0x01, which is the
@@ -32,7 +32,7 @@ void renderCursorTickProgress(
   s32 progress;
 
   work = D_1F800044;
-  func_801F7660(*(s32*)(work + 0x34), *(s32*)(work + 0x38),
+  renderGouraudDomeBand(*(s32*)(work + 0x34), *(s32*)(work + 0x38),
       *(s32*)(work + 0x3c), *(u16*)(work + 0x0c));
   next = D_1F800044;
   progress = *(s32*)(next + 0x0c) + 0x10;

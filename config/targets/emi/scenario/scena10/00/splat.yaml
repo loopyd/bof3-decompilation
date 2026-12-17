@@ -30,4 +30,6 @@ segments:
     - callWorkReset
     - '@source: src/bof3/scenario/callWorkReset13.c'
     - '@behavior: Calls the shared work-area reset helper as an entry of the overlay-local handler table.'
-- [0x7DE0]
+  - - 2328
+    - textbin
+- - 32224

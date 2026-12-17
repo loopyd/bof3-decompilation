@@ -1,6 +1,7 @@
 paletteStageSerial = 0x80145988;
 yieldCallbackSlotScheduler = 0x8014B87C;
 readMapCellCode = 0x80166CB0;
+resolveFrontSelection = 0x8019FA28;
 dispatchSceneHandler = 0x801C1DF0;
 callStateHandler4 = 0x801F6FD8;
 stateSeedState1 = 0x801F7014;

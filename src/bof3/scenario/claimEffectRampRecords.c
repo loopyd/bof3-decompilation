@@ -2,7 +2,7 @@
 
 u8* queryFreeEffectRecord(void);
 void func_801F9E10(u8* record);
-s32 func_801F9EFC(void);
+s32 updateEffectEntries(void);
 
 /* Fixed-address state cell named by this target's own map: the scratchpad
  * work-object pointer cell at 0x1F800044. The head read and the claim loop's
@@ -117,7 +117,7 @@ void claimEffectRampRecords(
     workPointerCell[9]++;
   }
 
-  func_801F9EFC();
+  updateEffectEntries();
 
   again = workPointerCell;
 

@@ -11,7 +11,10 @@ void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
 void func_8015C058(void);
 /* Shared front-end request setter at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801F841C
@@ -26,7 +29,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * bit 0 of the shared flag word D_8014686C (0x8014686C, read with lw) through
  * func_8015B580 and then requests front-selector context seed 0x45 with the two
  * 16.16 context words 0x1F8000 and 0x4C0000 and kind 0x86 through
- * func_8019FA28, whose phase byte D_80143BB0 is what makes the request visible;
+ * resolveFrontSelection, whose phase byte D_80143BB0 is what makes the request visible;
  * sub-state 1 arms the effect bank D_8014832E = 0x1F and advances the sub-state
  * byte to 2; sub-state 2, once the shared scenario progress byte
  * g_ScenarioProgress (0x80146864) reads 0x11, sets scenario flag bit 1 of the
@@ -53,7 +56,7 @@ void stateSelectorContextBank(void) {
   case 0:
     *state = 1u;
     func_8015B580(D_8014686C, 0);
-    func_8019FA28(0x45, 0x1F8000, 0x4C0000, 0x86);
+    resolveFrontSelection(0x45, 0x1F8000, 0x4C0000, 0x86);
     break;
   case 1:
     D_8014832E = 0x1F;

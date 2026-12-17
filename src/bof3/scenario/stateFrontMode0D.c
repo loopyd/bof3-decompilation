@@ -22,7 +22,10 @@ void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_801636A0(u32 arg0, u32 arg1);
 s32 func_80163EA0(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 
 /* @source 0x801F8CAC
@@ -42,13 +45,13 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * func_801636A0(0, 1) and advances to 3. Sub-state 3 advances to 4 while the
  * low byte func_80163EA0 answers is non-zero. Sub-state 4 advances to 5,
  * requests the shared selector context bundle
- * func_8019FA28(0x31, 0x440000, 0x210000, 0x80) and runs
+ * resolveFrontSelection(0x31, 0x440000, 0x210000, 0x80) and runs
  * func_80161C20(0x10, 0x64, 8). Sub-state 5 advances to 6 and arms the shared
  * effect-bank byte D_8014832E with 0x1F. Sub-state 6, once g_ScenarioProgress
  * reads 0x28, advances to 7, sets bits 0x0C, 0x0E and 0x0F and clears bit 0x3F
  * of the shared flag word D_8014686C, toggles bit 3 of the shared mode halfword
  * D_80146258, requests the shared selector context bundle
- * func_8019FA28(0x45, 0x1E0000, 0x190000, 0x80) and stores 0xFF in the shared
+ * resolveFrontSelection(0x45, 0x1E0000, 0x190000, 0x80) and stores 0xFF in the shared
  * cue byte D_80143F1F. It takes no arguments and returns nothing; the 0x18-byte
  * frame only keeps $ra across the calls, and every case ends with a jump to the
  * shared epilogue except the final one. Its 516 bytes were written from the
@@ -91,7 +94,7 @@ void stateFrontMode0D(void) {
     break;
   case 4:
     D_80146875 = 5;
-    func_8019FA28(0x31, 0x440000, 0x210000, 0x80);
+    resolveFrontSelection(0x31, 0x440000, 0x210000, 0x80);
     func_80161C20(0x10, 0x64, 8);
     break;
   case 5:
@@ -106,7 +109,7 @@ void stateFrontMode0D(void) {
       func_8015B580(D_8014686C, 0xF);
       func_8015B5A8(D_8014686C, 0x3F);
       D_80146258 ^= 8;
-      func_8019FA28(0x45, 0x1E0000, 0x190000, 0x80);
+      resolveFrontSelection(0x45, 0x1E0000, 0x190000, 0x80);
       D_80143F1F = 0xFF;
     }
     break;

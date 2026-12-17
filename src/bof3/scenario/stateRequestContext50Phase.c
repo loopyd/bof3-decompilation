@@ -36,7 +36,10 @@ void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_8015DF18(u16 arg0);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -58,20 +61,20 @@ void func_801C7A54(s32 arg0);
  * D_80146874. Sub-state 1 stores 2 into both g_ScenarioProgress and the
  * sub-state byte. Sub-state 2, once g_ScenarioProgress reads 3, clears
  * g_ScenarioProgress, advances to 3, sets bit 0x2D of the shared flag word
- * D_8014686C, requests func_8019FA28(0x50, 0x200000, 0xA0000, 0x8E) and stores
+ * D_8014686C, requests resolveFrontSelection(0x50, 0x200000, 0xA0000, 0x8E) and stores
  * 0x4F in the shared cue byte D_80143F1F. Sub-state 3, once g_ScenarioProgress
  * reads 7, advances to 4, sets bit 0x2E of the flag word, sets bit 3 of the
  * shared mode halfword D_80146258, sounds cue 0x208 through func_8015DF18 and
  * dispatches D_80145024 & 0x7F: mode 1 requests
- * func_8019FA28(0x50, 0x810000, 0x70000, 0x85) and mode 2 requests
- * func_8019FA28(0x50, 0x810000, 0x70000, 0x84), each storing 0xFF in
+ * resolveFrontSelection(0x50, 0x810000, 0x70000, 0x85) and mode 2 requests
+ * resolveFrontSelection(0x50, 0x810000, 0x70000, 0x84), each storing 0xFF in
  * D_80143F1F. Sub-state 4, once g_ScenarioProgress reads 2, sets front-end mode
  * 0xD through func_8014ECAC and advances to 5. Sub-state 5, once the shared gate
  * halfword D_80143C40 reads zero, clears the shared effect-bank byte D_8014832E
  * and advances to 6. Sub-state 6 dispatches D_80145024 & 0x7F: mode 1 calls
  * func_801C1E3C(0) and mode 2 calls func_801C1E3C(1) then func_801C1E3C(3);
  * every mode then stores 1 into D_80146866, advances to 7, requests
- * func_8019FA28(0x50, 0xC60000, 0xF8000, 0x82) and stores 0xFF in D_80143F1F.
+ * resolveFrontSelection(0x50, 0xC60000, 0xF8000, 0x82) and stores 0xFF in D_80143F1F.
  * Sub-state 7 arms D_8014832E with 0x1F and advances to 8. Sub-state 8, once
  * g_ScenarioProgress reads 1, calls func_801C601C(0) and advances to 9.
  * Sub-state 9, once g_ScenarioProgress reads 7, sounds cue 0x209, calls
@@ -85,8 +88,8 @@ void func_801C7A54(s32 arg0);
  * D_80143C40 reads zero, clears D_8014832E and advances to 0xE. Sub-state 14
  * dispatches D_80145024 & 0x7F: both modes advance to 0xF and call
  * func_801C1DF0(1); mode 1 then calls func_801C1DF0(2) and requests
- * func_8019FA28(0x50, 0x810000, 0xB0000, 0x81) while mode 2 calls
- * func_801C1DF0(3) and requests func_8019FA28(0x50, 0x810000, 0xB0000, 0x80).
+ * resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x81) while mode 2 calls
+ * func_801C1DF0(3) and requests resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x80).
  * Sub-state 15 arms D_8014832E with 0x1F and advances to 0x10. Sub-state 0x10,
  * once g_ScenarioProgress reads 8, runs func_801C16B8, toggles bit 3 of the
  * shared mode halfword, sets bit 0x3D of the flag word, runs the release helper
@@ -138,7 +141,7 @@ void stateRequestContext50Phase(void) {
       *progress = 0;
       D_80146875 = 3;
       func_8015B580(D_8014686C, 0x2D);
-      func_8019FA28(0x50, 0x200000, 0xA0000, 0x8E);
+      resolveFrontSelection(0x50, 0x200000, 0xA0000, 0x8E);
       D_80143F1F = 0x4F;
     }
     break;
@@ -151,11 +154,11 @@ void stateRequestContext50Phase(void) {
       func_8015DF18(0x208);
       switch (D_80145024 & 0x7F) {
       case 1:
-        func_8019FA28(0x50, 0x810000, 0x70000, 0x85);
+        resolveFrontSelection(0x50, 0x810000, 0x70000, 0x85);
         D_80143F1F = 0xFF;
         break;
       case 2:
-        func_8019FA28(0x50, 0x810000, 0x70000, 0x84);
+        resolveFrontSelection(0x50, 0x810000, 0x70000, 0x84);
         D_80143F1F = 0xFF;
         break;
       }
@@ -185,7 +188,7 @@ void stateRequestContext50Phase(void) {
     }
     D_80146866 = 1;
     D_80146875 = 7;
-    func_8019FA28(0x50, 0xC60000, 0xF8000, 0x82);
+    resolveFrontSelection(0x50, 0xC60000, 0xF8000, 0x82);
     D_80143F1F = 0xFF;
     break;
   case 7:
@@ -238,13 +241,13 @@ void stateRequestContext50Phase(void) {
       D_80146875 = 0xF;
       func_801C1DF0(1);
       func_801C1DF0(2);
-      func_8019FA28(0x50, 0x810000, 0xB0000, 0x81);
+      resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x81);
       break;
     case 2:
       D_80146875 = 0xF;
       func_801C1DF0(1);
       func_801C1DF0(3);
-      func_8019FA28(0x50, 0x810000, 0xB0000, 0x80);
+      resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x80);
       break;
     }
     break;

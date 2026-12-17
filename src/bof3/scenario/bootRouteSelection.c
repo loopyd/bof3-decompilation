@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena16_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 extern u16 D_801448FC;
 extern u8  D_801448FF;
 extern u32 D_80144900;
@@ -16,7 +22,7 @@ extern u8  D_8014832E;
 void bootRouteSelection(void) {
   dispatchSceneHandler(0u);
   D_8014832E = 0x1fu;
-  func_8019FA28(4u, 0x1a0000u, 0x88000u, 5u);
+  resolveFrontSelection(4u, 0x1a0000u, 0x88000u, 5u);
   D_801448FC = 4u;
   D_80144900 = 0x1a0000u;
   D_80146258 |= 0x240u;

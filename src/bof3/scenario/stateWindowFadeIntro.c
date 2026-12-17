@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena16_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /* The 0x74-byte row at D_80143FC8 is seeded through one extern base per field
  * (D_80143FCD/D_80143FD1 and the word bases D_8014402C/D_80144030/D_80144034)
  * because the original re-materialises `lui at,0x8014` for every statement: a
@@ -28,7 +34,7 @@
  * re-draws that window and clamps the palette channels with the fresh count,
  * otherwise copies the palette block, reloads 0x1E and advances; state 8 counts
  * D_80146876 down and advances at zero; state 9 runs func_80161C20(2, 100,
- * 0x20), seeds the front selector context func_8019FA28(2, 0x340000, 0x430000,
+ * 0x20), seeds the front selector context resolveFrontSelection(2, 0x340000, 0x430000,
  * 3), requests secondary state 4 in D_80146874 and returns the state byte to 0.
  * The advancing states either increment D_80146875 through its address or
  * through one %hi/%lo store, and the 0x74-byte row writes re-read the index
@@ -177,7 +183,7 @@ void stateWindowFadeIntro(void) {
 
     case 9:
       func_80161C20(2u, 100, 0x20);
-      func_8019FA28(2u, 0x340000u, 0x430000u, 3u);
+      resolveFrontSelection(2u, 0x340000u, 0x430000u, 3u);
       D_80146874 = 4;
       D_80146875 = 0u;
       break;

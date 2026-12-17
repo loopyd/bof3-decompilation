@@ -17,7 +17,10 @@ void func_80161D20(s32 arg0);
 void func_80161D74(s32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C16B8(void);
@@ -37,7 +40,7 @@ void func_801C16B8(void);
  * returns the overlay to handler 0 by clearing D_80146874 and the sub-state
  * byte. Sub-state 0xA requests front selector context seed 0 with the two
  * 16.16 context words 0x5C0000 and 0x498000 and kind 0x86 through
- * func_8019FA28 and advances to 0xB. Sub-state 0xB, at progress byte 0xC, runs
+ * resolveFrontSelection and advances to 0xB. Sub-state 0xB, at progress byte 0xC, runs
  * the shared front-end mode setter func_8014ECAC(0) and advances to 0xC.
  * Sub-state 0xC, while the shared gate halfword D_80143C40 reads 0, clears the
  * effect bank byte D_8014832E, runs the shared field-record reinitializer
@@ -114,7 +117,7 @@ void waitSelectorContextStage(
   case 9:
     break;
   case 0xA:
-    func_8019FA28(0, 0x5C0000, 0x498000, 0x86);
+    resolveFrontSelection(0, 0x5C0000, 0x498000, 0x86);
     D_80146875 = 0xBu;
     break;
   case 0xB:

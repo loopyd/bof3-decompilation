@@ -26,13 +26,16 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 
 void func_8015C088(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801F8850
  * @behavior Overlay front-end exit handler: it clears bit 0 of the two
  * front-end record flag bytes D_80145FF4 and D_80146134, seeds the front
- * selector context through func_8019FA28(0xC4, 0x298000, 0x168000, 0x80) -
+ * selector context through resolveFrontSelection(0xC4, 0x298000, 0x168000, 0x80) -
  * selection seed 0xC4, the two 16.16 context words 0x298000 and 0x168000 and
  * context kind 0x80 - then runs the shared front-end startup helper
  * func_8015C088 and requests primary scene state 2 with secondary sub-state 0
@@ -42,7 +45,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * nothing; its 0x18-byte frame only keeps $ra across the two calls. The first
  * record flag is read and written through a pointer local that the original
  * keeps in $a0 across both accesses, and that register then receives the first
- * argument 0xC4 in the func_8019FA28 jal delay slot while the other three
+ * argument 0xC4 in the resolveFrontSelection jal delay slot while the other three
  * arguments are materialised above the $ra store; the second flag and the
  * three D_8014687x accesses keep the named-symbol form, and the D_80146871 load
  * is hoisted above the two state stores. Binding the first flag by its symbol
@@ -62,7 +65,7 @@ void stateBitsSelectorContext(
   flags = &D_80145FF4;
   *flags &= 0xFE;
   D_80146134 &= 0xFE;
-  func_8019FA28(0xC4, 0x298000, 0x168000, 0x80);
+  resolveFrontSelection(0xC4, 0x298000, 0x168000, 0x80);
   func_8015C088();
   D_80146874 = 2;
   D_80146875 = 0;

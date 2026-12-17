@@ -83,7 +83,7 @@ extern u8 D_80143F1F;
 /* Shared front-end request setter at 0x8019FA28: every request arm passes it a
  * 16-bit selection seed, the two context words and the request kind.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* Shared front-end action queue at 0x80150224: sub-state 0xA queues action 0xB
@@ -146,7 +146,7 @@ extern void func_801C16B8(void);
  *
  * Sub-state 0 stores 1 in the sub-state byte, clears the shared progress byte
  * g_ScenarioProgress (0x80146864) and the byte D_80146866 and requests the
- * front-end context 0x85, 0x50000, 0x5D0000 with kind 0x80 through func_8019FA28
+ * front-end context 0x85, 0x50000, 0x5D0000 with kind 0x80 through resolveFrontSelection
  * (0x8019FA28). Sub-state 1 runs the window reset helper func_801C601C
  * (0x801C601C) with 0 and advances to sub-state 2. Sub-state 2 takes the
  * progress byte address once: while it reads 5 and the gate halfword D_80143C40
@@ -243,7 +243,7 @@ stepRequestingGreyingArming(
     g_ScenarioProgress = 0;
     D_80146866 = 0;
     D_80146875 = 1;
-    func_8019FA28(0x85, 0x50000, 0x5D0000, 0x80);
+    resolveFrontSelection(0x85, 0x50000, 0x5D0000, 0x80);
     return;
   case 1:
     func_801C601C(0);
@@ -292,7 +292,7 @@ stepRequestingGreyingArming(
     *progress = 0;
     D_80146875 = 0x16;
     func_8015B580(D_8014686C, 0x17);
-    func_8019FA28(0x65, 0x440000, 0x88000, 0x82);
+    resolveFrontSelection(0x65, 0x440000, 0x88000, 0x82);
     D_80143F1F = 0xFF;
     return;
   }
@@ -356,7 +356,7 @@ stepRequestingGreyingArming(
     *progress = 0;
     D_80146875 = 0x19;
     func_8015B580(D_8014686C, 0x18);
-    func_8019FA28(0x85, 0x1E0000, 0x5D0000, 0x82);
+    resolveFrontSelection(0x85, 0x1E0000, 0x5D0000, 0x82);
     func_80161C20(0x8F, 0x64, 8);
     return;
   }
@@ -426,7 +426,7 @@ stepRequestingGreyingArming(
       func_8015B580(D_8014686C, 0x23);
       break;
     }
-    func_8019FA28(0x85, 0x3D0000, 0x2B8000, 0x83);
+    resolveFrontSelection(0x85, 0x3D0000, 0x2B8000, 0x83);
     return;
   case 30:
     if (D_80143BB0 != 0) {
@@ -558,7 +558,7 @@ stepRequestingGreyingArming(
       func_8015B5A8(D_8014686C, 0x22);
       break;
     }
-    func_8019FA28(0x85, 0x3D0000, 0x2B8000, 0x83);
+    resolveFrontSelection(0x85, 0x3D0000, 0x2B8000, 0x83);
     return;
   case 29:
   case 39:

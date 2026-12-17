@@ -62,7 +62,10 @@ void func_8015C058(void);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
 void func_8015B580(u32 flags, s32 bit);
 /* Shared front-selector context seeder at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared front-end cue helper at 0x8015CC00; it answers the record selector it
  * claimed as one byte. */
@@ -103,17 +106,17 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  * bit 0x0D of D_8014686C and clears both state bytes.
  *
  * Sub-state 0x14 clears the progress byte and seeds the front selector context
- * func_8019FA28(0x56, 0xC0000, 0x98000, 3), stores 0xFF in D_80143F1F and
+ * resolveFrontSelection(0x56, 0xC0000, 0x98000, 3), stores 0xFF in D_80143F1F and
  * advances to 0x15. Sub-state 0x15, while the gate halfword D_80143C40 reads
  * zero, requests func_8015507C(0xC, 9), queues action 2, stores 2 in the mode
  * byte and advances to 0x16. Sub-state 0x16, once the progress byte reads 7,
  * clears bit 0 and 0x400 of the shared halfword D_80149338 and advances to
  * 0x17. Sub-state 0x17, once the progress byte reads 8, sets bit 0x0E of
- * D_8014686C, seeds func_8019FA28(0x58, 0x240000, 0x200000, 0x81), stores 0xFF
+ * D_8014686C, seeds resolveFrontSelection(0x58, 0x240000, 0x200000, 0x81), stores 0xFF
  * in D_80143F1F, 1 in D_80143F1D and advances to 0x18. Sub-state 0x18, while
  * D_80143C40 reads zero, queues action 0x0A, stores 2 in the mode byte and
  * advances to 0x19. Sub-state 0x19, once the progress byte reads 1, clears that
- * byte, seeds func_8019FA28(0x56, 0x100000, 0x98000, 0x81), stores 0x5C in
+ * byte, seeds resolveFrontSelection(0x56, 0x100000, 0x98000, 0x81), stores 0x5C in
  * D_80143F1F, 0 in D_80143F1E and advances to 0x1A.
  *
  * Sub-state 0x1A, once the progress byte reads 0x18, releases a front-end
@@ -124,7 +127,7 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  * waits for the mode byte to leave 2, then arms it with 6 through
  * yieldCallbackSlotScheduler(1) and advances to 0x1D. Sub-state 0x1D, while the mode byte is
  * still nonzero, clears the progress byte, sets bit 0x0F of D_8014686C, seeds
- * func_8019FA28(0x56, 0x100000, 0x98000, 3), stores 0xFF in both D_80143F1D and
+ * resolveFrontSelection(0x56, 0x100000, 0x98000, 3), stores 0xFF in both D_80143F1D and
  * D_80143F1E and advances to 0x1E. Sub-state 0x1E, while the mode byte is still
  * nonzero, arms the effect bank with 0x1F, releases through func_8014ECAC(1)
  * and advances to 0x1F. Sub-state 0x1F, while D_80143C40 reads zero, releases
@@ -175,7 +178,7 @@ void statePrimary4Substeps(void) {
     break;
   case 20:
     g_ScenarioProgress = 0;
-    func_8019FA28(0x56, 0xC0000, 0x98000, 3);
+    resolveFrontSelection(0x56, 0xC0000, 0x98000, 3);
     D_80143F1F = 0xFF;
     D_80146875 = 0x15;
     break;
@@ -204,7 +207,7 @@ void statePrimary4Substeps(void) {
       break;
     }
     func_8015B580(D_8014686C, 0xE);
-    func_8019FA28(0x58, 0x240000, 0x200000, 0x81);
+    resolveFrontSelection(0x58, 0x240000, 0x200000, 0x81);
     D_80143F1F = 0xFF;
     D_80143F1D = 1;
     D_80146875 = 0x18;
@@ -224,7 +227,7 @@ void statePrimary4Substeps(void) {
       break;
     }
     *progress = 0;
-    func_8019FA28(0x56, 0x100000, 0x98000, 0x81);
+    resolveFrontSelection(0x56, 0x100000, 0x98000, 0x81);
     D_80143F1F = 0x5C;
     D_80143F1E = 0;
     D_80146875 = 0x1A;
@@ -265,7 +268,7 @@ void statePrimary4Substeps(void) {
     }
     g_ScenarioProgress = 0;
     func_8015B580(D_8014686C, 0xF);
-    func_8019FA28(0x56, 0x100000, 0x98000, 3);
+    resolveFrontSelection(0x56, 0x100000, 0x98000, 3);
     D_80143F1D = 0xFF;
     D_80143F1E = 0xFF;
     D_80146875 = 0x1E;

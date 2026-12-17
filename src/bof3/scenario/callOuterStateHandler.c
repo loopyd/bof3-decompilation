@@ -5,7 +5,7 @@ extern s8 D_80146872;
 /* Overlay-local state-dispatch table of this code span's scenario handlers,
  * indexed by the signed shared main-RAM state byte D_80146872: its three code
  * words are stateSeedState1 (0x801F7AB4, the state-0 handler that
- * advances the state byte to 1), func_801F7AC8 (0x801F7AC8) and
+ * advances the state byte to 1), statePendingWorldSetup (0x801F7AC8) and
  * callPrimaryRunHandler (0x801F83EC, this
  * overlay's own primary state dispatcher). The two words immediately before it
  * (0x801FD5C0 and 0x801FD5C4) are not code pointers.

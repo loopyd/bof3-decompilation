@@ -90,7 +90,10 @@ extern u8 D_801FC4C0;
 
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015B5A8(u32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_80150224(s32 action_id);
 void func_8015C058(void);
@@ -111,7 +114,7 @@ void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u3
  *           progress byte and queues helper action 1 through func_801BE1B0
  *           before advancing to 1. Sub-state 1, once progress reads 1, sets
  *           flag bit 1 of the bank D_8014686C through func_8015B580, requests
- *           the selector context func_8019FA28(0xBD, 0x10000000, 0x14000000,
+ *           the selector context resolveFrontSelection(0xBD, 0x10000000, 0x14000000,
  *           2), publishes 2 in D_8014504B, clears the paired halfword
  *           D_80144F54, copies D_80145029 into D_80143F1F and sets bit 0 of the
  *           shared front state byte D_80146871, then advances to 2. Sub-state 2
@@ -127,7 +130,7 @@ void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u3
  *           D_80143FC8 has its busy bit 0 set, then advance to 5 and 7.
  *           Sub-state 7 runs the shared front-end step func_8015C058, sets flag
  *           bit 1 of D_8014686C through func_8015B5A8, requests the selector
- *           context func_8019FA28(0xC1, 0x1A8000, 0x1C0000, 0x82) and clears
+ *           context resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x82) and clears
  *           the state tuple and bit 0 of the front state byte, or hands 0x98
  *           and 0x10 to func_801647C4 while the phase reads 2. Sub-states 20 and
  *           25 share one arm: while the phase is not 2 they either run
@@ -205,7 +208,7 @@ void statePrimary1Steps(void) {
       return;
     }
     func_8015B580(D_8014686C, 1);
-    func_8019FA28(0xBD, 0x10000000, 0x14000000, 2);
+    resolveFrontSelection(0xBD, 0x10000000, 0x14000000, 2);
     front = &D_80146871;
     copied = D_80145029;
     flag = *front;
@@ -259,7 +262,7 @@ void statePrimary1Steps(void) {
     if (D_80143BB0 != 2) {
       func_8015C058();
       func_8015B5A8(D_8014686C, 1);
-      func_8019FA28(0xC1, 0x1A8000, 0x1C0000, 0x82);
+      resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x82);
       state = &D_80146871;
       bits = *state;
       D_80146874 = 0;
@@ -277,11 +280,11 @@ void statePrimary1Steps(void) {
     if (D_80146875 == 20) {
       func_8015B5A8((u32)&D_80144F28, 0x77);
       D_8014504A = 0;
-      func_8019FA28(0xC1, 0x1A8000, 0x1C0000, 0x83);
+      resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x83);
     } else {
       func_8015B580(D_8014686C, 2);
       func_8015B580(D_8014686C, 3);
-      func_8019FA28(0xC1, 0x1A8000, 0x1C0000, 0x84);
+      resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x84);
       D_80143F1E = 0xFF;
     }
     func_8015B580((u32)&D_80144F28, 0x8A);

@@ -21,3 +21,12 @@ support_sources = [
     "src/bof3/world/stateClearWorkSubmit2.c",
 ]
 psyq_source = "src/bof3/support/area146_13_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD03/AREA146.EMI#13", payload_sha256 = "5cbc3e527b9c44c8202394bb3021f055adc2e2b3e84e6e70adf329024abf401c", load_address = 0x801f2c00, size = 3848 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f2c1c
+supplier_address = 0x8019fa28
+context = "all-loads"
+evidence = "config/targets/emi/world03/area146/13/residency/map-probe-801f2c1c.json"
+evidence_sha256 = "441276caa66b9c0b9fbbf1151d0bf33a48f4159285b4e88cd6ac81725091a9d9"

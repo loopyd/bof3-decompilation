@@ -1,12 +1,18 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /* @source 0x801F9178
  * @behavior Boots state 0 of the overlay's own state machine (the entry that
  * the code-span dispatcher dispatchStageState selects from the main-RAM state byte
  * D_80146872): it runs the front-end scene init func_801C1DF0(0), seeds the
  * front selector/context bundle - selection seed 0x18, the channel pair
  * 0x630000/0xC0000 and kind 3, both published in the bundle words D_801448FC/
- * D_801448FF/D_80144900/D_80144904 and handed to func_8019FA28 - clears the
+ * D_801448FF/D_80144900/D_80144904 and handed to resolveFrontSelection - clears the
  * two route work-area slot tables (6 four-byte slots at 0x80145500 and 12 at
  * 0x80145518) to 0xFF, raises flag 0x40 in the mode word D_80146258, requests
  * primary scene state 5 in D_80146874 with secondary state 0 in D_80146875,
@@ -25,7 +31,7 @@ void bootState(void) {
   u8 j;
 
   func_801C1DF0(0u);
-  func_8019FA28(0x18u, 0x630000u, 0xc0000u, 3u);
+  resolveFrontSelection(0x18u, 0x630000u, 0xc0000u, 3u);
 
   /* The slot-scan counter starts before the bundle stores so the original's
    * schedule keeps its counter move ahead of the work-area address

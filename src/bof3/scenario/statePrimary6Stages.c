@@ -55,7 +55,10 @@ u32 func_80163EA0(void);
 /* Shared scenario flag setter at 0x8016813C. */
 void func_8016813C(s32 arg0, u8 arg1);
 /* Shared front-selector context seeder at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801F8B84
@@ -82,7 +85,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           in the sub-state byte, clears the progress byte, sets flag bit 0xA
  *           of the shared flag word D_8014686C (0x8014686C) through
  *           func_8015B580 (0x8015B580) and seeds the front selection context
- *           (0x82, 0x290000, 0x540000, 0x82) through func_8019FA28 (0x8019FA28).
+ *           (0x82, 0x290000, 0x540000, 0x82) through resolveFrontSelection (0x8019FA28).
  *           Sub-state 6 arms the effect-bank byte with 0x1F and advances to 7.
  *
  *           Sub-states 7 and 14 are the same guard over two different waits:
@@ -198,7 +201,7 @@ void statePrimary6Stages(void) {
     D_80146875 = 6u;
     g_ScenarioProgress = 0u;
     func_8015B580(D_8014686C, 0xA);
-    func_8019FA28(0x82u, 0x290000u, 0x540000u, 0x82u);
+    resolveFrontSelection(0x82u, 0x290000u, 0x540000u, 0x82u);
     break;
   case 6:
     D_8014832E = 0x1Fu;
@@ -234,7 +237,7 @@ void statePrimary6Stages(void) {
     }
     D_80146875 = 0xDu;
     g_ScenarioProgress = 0u;
-    func_8019FA28(0x82u, 0x290000u, 0x540000u, 0x82u);
+    resolveFrontSelection(0x82u, 0x290000u, 0x540000u, 0x82u);
     break;
   case 13:
     D_8014832E = 0x1Fu;
@@ -255,11 +258,11 @@ void statePrimary6Stages(void) {
     func_8015B580(D_8014686C, 0xA);
     if (D_80146867 == 1u) {
       D_80146875 = 0x1Eu;
-      func_8019FA28(0x82u, 0x290000u, 0x540000u, 0x83u);
+      resolveFrontSelection(0x82u, 0x290000u, 0x540000u, 0x83u);
       D_80143F1F = 0xFFu;
     } else {
       D_80146875 = 0x28u;
-      func_8019FA28(0x82u, 0x290000u, 0x540000u, 0x84u);
+      resolveFrontSelection(0x82u, 0x290000u, 0x540000u, 0x84u);
     }
     break;
   case 30:
@@ -343,7 +346,7 @@ void statePrimary6Stages(void) {
     D_80146875 = 0x2Eu;
     D_80146866 = 1u;
     func_8015B580(D_8014686C, 0xBu);
-    func_8019FA28(0x82u, 0x290000u, 0x530000u, 0x85u);
+    resolveFrontSelection(0x82u, 0x290000u, 0x530000u, 0x85u);
     func_80161C20(0x83u, 0x64u, 8u);
     break;
   case 46:

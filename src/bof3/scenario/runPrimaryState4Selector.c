@@ -33,7 +33,10 @@ void func_80150224(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_8015C088(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b, u32 kind);
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b, u32 kind);
 void func_801BE1B0(u32 arg0);
 
 /* @source 0x801FA0A4
@@ -56,7 +59,7 @@ void func_801BE1B0(u32 arg0);
  * through func_80150224, parks the front-end mode byte at 2, clears the effect
  * bank byte and advances to 3. Sub-state 3 refuses to act while the mode byte
  * still reads 2; otherwise it requests front selector context seed 0x25 with
- * the context words 0x2D0000 and 0x280000 and kind 0x81 through func_8019FA28,
+ * the context words 0x2D0000 and 0x280000 and kind 0x81 through resolveFrontSelection,
  * saturates the tint channel byte D_80143F1E and advances to 4. Sub-state 4,
  * once the gate halfword reads zero, adds one to the progress byte and releases
  * through func_8015C058 before advancing to 5. Sub-state 5 waits for mode 2 and
@@ -65,7 +68,7 @@ void func_801BE1B0(u32 arg0);
  * zero it runs func_8015C088, sets scenario flag bit 0x15 of the shared flag
  * word D_8014686C through func_8015B580, stores 1 in the progress byte,
  * requests selector context seed 0x25 with the context words 0x2D0000 and
- * 0x280000 and kind 0x82 through func_8019FA28 and advances to 7. Sub-state 7,
+ * 0x280000 and kind 0x82 through resolveFrontSelection and advances to 7. Sub-state 7,
  * once the gate halfword reads zero, advances to 8 and adds one to the progress
  * byte. Sub-state 8 waits for progress 0x0F and then clears the progress byte,
  * releases through func_8015C058, and resets the primary state byte and the
@@ -118,7 +121,7 @@ void runPrimaryState4Selector(void) {
     if (D_80143BB0 == 2u) {
       break;
     }
-    func_8019FA28(0x25, 0x2D0000, 0x280000, 0x81);
+    resolveFrontSelection(0x25, 0x2D0000, 0x280000, 0x81);
     D_80143F1E = 0xFF;
     D_80146875 = 4;
     break;
@@ -153,7 +156,7 @@ void runPrimaryState4Selector(void) {
     func_8015C088();
     func_8015B580(D_8014686C, 0x15);
     g_ScenarioProgress = 1;
-    func_8019FA28(0x25, 0x2D0000, 0x280000, 0x82);
+    resolveFrontSelection(0x25, 0x2D0000, 0x280000, 0x82);
     D_80146875 = 7;
     break;
   case 7:

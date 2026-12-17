@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /**
  * @source 0x801FB924
  * @behavior Runs the SCENA00 turn/state controller selected by the state byte
@@ -219,7 +225,7 @@ void stateTurnInputChain(void)
             D_8014832E = 0;
             D_80146258 &= 0xFFB7;
             *pad_flag &= 0xDF;
-            func_8019FA28(9, 0x570000, 0x40000, 7);
+            resolveFrontSelection(9, 0x570000, 0x40000, 7);
             func_801A78F8();
         }
         break;

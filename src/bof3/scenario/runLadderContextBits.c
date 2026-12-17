@@ -12,7 +12,10 @@ extern u8 D_80146875;
 void func_8015C058(void);
 void func_8015C088(void);
 void func_8015B580(u32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
@@ -34,7 +37,7 @@ void func_801C7A54(s32 arg0);
  *   1, once the shared progress byte g_ScenarioProgress (0x80146864) reads 1,
  *   stores 4 in the effect-bank byte D_80146866, advances to 3, raises mode bit
  *   8 of the shared halfword D_80146258 (0x80146258) with lhu/ori/sh and seeds
- *   the front selector context func_8019FA28(0x1B, 0x400000, 0x1B0000, 0x94).
+ *   the front selector context resolveFrontSelection(0x1B, 0x400000, 0x1B0000, 0x94).
  *   Sub-state 3, once that byte reads 9, sets flag bits 0xF of the shared flag
  *   word D_8014686C (0x8014686C) through func_8015B580, flips mode bit 8 of
  *   D_80146258 with lhu/xori/sh, releases the overlay through func_8015C058,
@@ -66,7 +69,7 @@ void func_801C7A54(s32 arg0);
  * of the exact slot-14 sibling
  * runCompletionSubstatesSeeding
  * (0x801F936C), which seeds the same front selector context through
- * func_8019FA28 and carries the same effect-bank byte D_80146866. The helper
+ * resolveFrontSelection and carries the same effect-bank byte D_80146866. The helper
  * modes, the progress gates, the flag bits 0xF and 0x10, the selector-context
  * bundle and the cleared bytes are this span's own.
  *
@@ -95,7 +98,7 @@ void runLadderContextBits(void) {
       D_80146866 = 4;
       D_80146875 = 3;
       D_80146258 |= 8;
-      func_8019FA28(0x1B, 0x400000, 0x1B0000, 0x94);
+      resolveFrontSelection(0x1B, 0x400000, 0x1B0000, 0x94);
     }
     break;
   case 3:

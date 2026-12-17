@@ -32,7 +32,10 @@ void func_8015C058(void);
 void func_8015D300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C1DF0(s32 arg0);
@@ -50,7 +53,7 @@ void func_801C601C(u32 arg0);
  * Sub-state 4 advances to 5 and calls func_801BE1B0(6). Sub-state 5, once
  * g_ScenarioProgress reads 0x23, stores 4 into D_80146866, 1 into D_80146865
  * and 6 into the sub-state byte, requests the shared selector context bundle
- * func_8019FA28(0x34, 0x850000, 0x100000, 0x87) and stores 0x3B in the shared
+ * resolveFrontSelection(0x34, 0x850000, 0x100000, 0x87) and stores 0x3B in the shared
  * cue byte D_80143F1F. Sub-state 6 runs the shared overlay release helper
  * func_8015C058, clears g_ScenarioProgress, D_80146866 and D_80146875 and sets
  * the shared primary state byte D_80146874 to 5. Sub-state 0x19 starts audio
@@ -71,7 +74,7 @@ void func_801C601C(u32 arg0);
  * func_801C1DF0(0), advances to 0x22 and stores 0x51 into g_ScenarioProgress.
  * Sub-state 0x22, once D_80143BB0 reads zero, stores 5 into D_80146866,
  * advances to 0x23, requests the shared selector context bundle
- * func_8019FA28(0x34, 0x850000, 0x150000, 0x89) and stores 0x38 in D_80143F1F.
+ * resolveFrontSelection(0x34, 0x850000, 0x150000, 0x89) and stores 0x38 in D_80143F1F.
  * Sub-state 0x23 sets bit 9 of the shared flag word, toggles bit 5 of the shared
  * mode halfword D_80146258, runs the release helper and clears g_ScenarioProgress,
  * D_80146865, D_80146866, D_80146867, D_80146875 and D_80146874. It takes no
@@ -119,7 +122,7 @@ void audioStartAction0D(void) {
       D_80146866 = 4;
       D_80146865 = 1;
       D_80146875 = 6;
-      func_8019FA28(0x34, 0x850000, 0x100000, 0x87);
+      resolveFrontSelection(0x34, 0x850000, 0x100000, 0x87);
       D_80143F1F = 0x3B;
     }
     break;
@@ -189,7 +192,7 @@ void audioStartAction0D(void) {
     if (D_80143BB0 == 0) {
       D_80146866 = 5;
       D_80146875 = 0x23;
-      func_8019FA28(0x34, 0x850000, 0x150000, 0x89);
+      resolveFrontSelection(0x34, 0x850000, 0x150000, 0x89);
       D_80143F1F = 0x38;
     }
     break;

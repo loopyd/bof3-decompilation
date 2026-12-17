@@ -426,7 +426,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * local runtime state.
  * @source 0x8019FA28
  */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x8017B2B4 - PsyQ LIBGPU graphics-type query; absent from the

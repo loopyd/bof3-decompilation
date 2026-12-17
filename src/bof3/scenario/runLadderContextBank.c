@@ -22,7 +22,10 @@ s32 func_8015B5D4(u32 flags, s32 bit);
 /* Shared overlay release helper at 0x8015C058. */
 void func_8015C058(void);
 /* Shared front selector context seed at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared GAME.EMI mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
@@ -49,7 +52,7 @@ void func_801BE1B0(u32 arg0);
  *   D_80143BB0 (0x80143BB0) and advances to sub-state 3. Sub-state 3 waits for
  *   that mode byte to stop reading 2, then clears D_80146866 and the progress
  *   byte, advances to sub-state 4, seeds the front selector context
- *   func_8019FA28(0xF, 0x260000, 0x190000, 0x86), stores 0x11 in the front
+ *   resolveFrontSelection(0xF, 0x260000, 0x190000, 0x86), stores 0x11 in the front
  *   selector request-kind byte D_80143F1F (0x80143F1F) and raises mode flag
  *   0x80 of the shared halfword D_80146258 (0x80146258, read with lhu and
  *   written with sh). Sub-state 4 releases the overlay through the shared
@@ -125,7 +128,7 @@ void runLadderContextBank(void) {
     D_80146866 = 0;
     g_ScenarioProgress = 0;
     D_80146875 = 4;
-    func_8019FA28(0xF, 0x260000, 0x190000, 0x86);
+    resolveFrontSelection(0xF, 0x260000, 0x190000, 0x86);
     D_80143F1F = 0x11;
     D_80146258 |= 0x80;
     break;

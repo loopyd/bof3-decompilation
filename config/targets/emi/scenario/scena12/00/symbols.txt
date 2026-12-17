@@ -1,5 +1,6 @@
 yieldCallbackSlotScheduler = 0x8014B87C;
 stateClearWorkHead = 0x80196070;
+resolveFrontSelection = 0x8019FA28;
 findPendingWorldRecord = 0x801A7AD8;
 dispatchSceneHandler = 0x801C1DF0;
 runSceneHandler = 0x801C1E3C;

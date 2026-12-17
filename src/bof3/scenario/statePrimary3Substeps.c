@@ -80,7 +80,10 @@ void func_8015C088(void);
 /* Shared main-executable helper at 0x801661C4; role not established. */
 void func_801661C4(s32 arg0);
 /* Shared front-selector context seeder at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared free front-end record selector at 0x8019601C; 0xFF means none. */
 s32 func_8019601C(void);
@@ -133,18 +136,18 @@ void func_801C601C(s32 arg0);
  * when allocation succeeds. Sub-state
  * 0x0D, while the claimed record flag byte D_80143FC8 still carries no bit 0
  * and the mode byte leaves 2, sets bit 9 of D_8014686C, seeds the front
- * selector context func_8019FA28(0x91, 0x3F8000, 0x5E0000, 0x88), stores 0x5C
+ * selector context resolveFrontSelection(0x91, 0x3F8000, 0x5E0000, 0x88), stores 0x5C
  * in D_80145029 and clears both state bytes.
  *
  * Sub-state 0x14, once the progress byte reads 1, runs the shared front-end
- * startup helper func_8015C088, seeds func_8019FA28(0x58, 0x130000, 0x250000,
+ * startup helper func_8015C088, seeds resolveFrontSelection(0x58, 0x130000, 0x250000,
  * 0x80), stores 1 in D_80143F1D and advances to 0x15. Sub-state 0x15, while the
  * shared gate halfword D_80143C40 reads zero, seeds the countdown with 0x3C and
  * advances to 0x16. Sub-state 0x16 walks that countdown and, at zero, claims one
  * front-end record and keeps the returned id local. When it is not 0xFF, it sets its
  * flag byte and its byte D_80143FCD to 1 and 0x80 before re-seeding the
  * countdown with 0x46 and advancing to 0x17. Sub-state 0x17 walks the countdown
- * and, at zero, seeds func_8019FA28(0x70, 0xC8000, 0x580000, 0x81), clears
+ * and, at zero, seeds resolveFrontSelection(0x70, 0xC8000, 0x580000, 0x81), clears
  * D_80143F1E and advances to 0x18. Sub-state 0x18, while D_80143C40 still reads
  * zero, runs func_8015C058, sets bit 0x0B of D_8014686C and clears both state
  * bytes.
@@ -306,7 +309,7 @@ void statePrimary3Substeps(void) {
       break;
     }
     func_8015B580(D_8014686C, 9);
-    func_8019FA28(0x91, 0x3F8000, 0x5E0000, 0x88);
+    resolveFrontSelection(0x91, 0x3F8000, 0x5E0000, 0x88);
     D_80145029 = 0x5C;
     D_80146874 = 0;
     D_80146875 = 0;
@@ -316,7 +319,7 @@ void statePrimary3Substeps(void) {
       break;
     }
     func_8015C088();
-    func_8019FA28(0x58, 0x130000, 0x250000, 0x80);
+    resolveFrontSelection(0x58, 0x130000, 0x250000, 0x80);
     D_80143F1D = 1;
     D_80146875 = 0x15;
     break;
@@ -351,7 +354,7 @@ void statePrimary3Substeps(void) {
       *countdown = *countdown - 1;
       break;
     }
-    func_8019FA28(0x70, 0xC8000, 0x580000, 0x81);
+    resolveFrontSelection(0x70, 0xC8000, 0x580000, 0x81);
     D_80143F1E = 0;
     D_80146875 = 0x18;
     break;

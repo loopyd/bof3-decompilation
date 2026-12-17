@@ -65,7 +65,10 @@ void func_801667A4(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void runSceneHandler(u8 index);
 void dispatchSceneHandler(u8 index);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_8015C058(void);
 
@@ -103,10 +106,10 @@ void func_8015C058(void);
  *           the gate halfword before clearing the effect bank and arming state
  *           0x11, and state 0x11 sets flag 1 of D_8014686C, arms state 0x12 and
  *           dispatches on the low seven bits of D_80145024:
- *           selector 0 patches no record and calls func_8019FA28 alone,
+ *           selector 0 patches no record and calls resolveFrontSelection alone,
  *           selector 3 clears D_80146866 and releases record 6 first, and
  *           selector 4 does the same through record 4, after which both release
- *           record 6 and call func_8019FA28. State 0x12 arms the effect bank
+ *           record 6 and call resolveFrontSelection. State 0x12 arms the effect bank
  *           with 0x1F and advances to state 0x13, which at progress 0x14 queues
  *           action 0x44, clears the shared bytes 0x80146865 to 0x80146867,
  *           releases the overlay through func_8015C058 and clears both the
@@ -250,21 +253,21 @@ void runPrimaryState12Phases(
       switch (D_80145024 & 0x7F) {
         case 0:
           D_80146866 = 0u;
-          func_8019FA28(0x43, 0x1D0000, 0x1C0000, 0x82);
+          resolveFrontSelection(0x43, 0x1D0000, 0x1C0000, 0x82);
           break;
 
         case 3:
           D_80146866 = 0u;
           runSceneHandler(6);
           dispatchSceneHandler(6);
-          func_8019FA28(0x43, 0x1D0000, 0x1C0000, 0x82);
+          resolveFrontSelection(0x43, 0x1D0000, 0x1C0000, 0x82);
           break;
 
         case 4:
           D_80146866 = 0u;
           runSceneHandler(4);
           dispatchSceneHandler(6);
-          func_8019FA28(0x43, 0x1D0000, 0x1C0000, 0x82);
+          resolveFrontSelection(0x43, 0x1D0000, 0x1C0000, 0x82);
           break;
       }
       break;

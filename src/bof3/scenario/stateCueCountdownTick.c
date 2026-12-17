@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /**
  * @source 0x801FB67C
  * @behavior Ticks the scenario sub-state byte D_80146875: while it is zero,
@@ -35,7 +41,7 @@ void stateCueCountdownTick(void)
         if (D_80146876 != 0u) {
             D_80146876 = (u16)(D_80146876 - 1u);
         } else {
-            func_8019FA28(1u, 0xF0000u, 0x210000u, 1u);
+            resolveFrontSelection(1u, 0xF0000u, 0x210000u, 1u);
             game_queue_frontend_cue(0x206u);
             g_ScenarioProgress = 0u;
             *state = 0u;

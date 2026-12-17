@@ -2240,9 +2240,12 @@ def scan_rename_transaction(
                                 }
                             )
                             continue
+                    # A direct JAL in a fully retained bin region names no
+                    # caller and carries no spelling. Pin the region digest so
+                    # the transfer is accounted for without authoring it; the
+                    # claims guard keeps partially authored ranges out.
                     if (
-                        coordinated
-                        and kind == "jal"
+                        kind == "jal"
                         and region
                         and region.kind in {"bin", "textbin"}
                         and not region.source
@@ -3223,9 +3226,17 @@ def verify_prospective_view(
                         ]
                         proven_lines = sorted(row["line"] for row in rows)
                         proven_sites = sorted(row["address"] for row in rows)
-                        if proven_lines != claim["lines"]:
+                        # Tail-merged source calls share one original
+                        # callsite, so the proven lines may cover fewer
+                        # claimed lines than there are. Require the proven
+                        # lines to stay inside the reviewed claim and to
+                        # cover either every claimed line or every callsite.
+                        if set(proven_lines) - set(claim["lines"]) or (
+                            len(set(proven_lines)) != len(claim["lines"])
+                            and len(set(proven_lines)) != len(claim["sites"])
+                        ):
                             differences.append(
-                                f"lines {proven_lines} != {claim['lines']}"
+                                f"lines {proven_lines} do not cover {claim['lines']}"
                             )
                         if proven_sites != claim["sites"]:
                             differences.append(

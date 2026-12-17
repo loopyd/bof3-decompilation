@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /* @behavior Runs the secondary SCENA00 state controller selected by the state
  * byte D_80146875: state 0, when the shared mode byte D_80146866 reads 0x30,
  * arms effect bank 0x1F in D_8014832E, requests frontend local mode 1 through
@@ -91,7 +97,7 @@ void stateSecondaryStageChain(void) {
       }
 
       func_80161C20(2u, 0x64, 0x20);
-      func_8019FA28(2u, 0x340000u, 0x430000u, 3u);
+      resolveFrontSelection(2u, 0x340000u, 0x430000u, 3u);
       D_80146874 = 4;
       *state = 0u;
       break;

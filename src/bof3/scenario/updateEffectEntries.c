@@ -22,7 +22,7 @@ void func_801AFE18(void* arg0);
  * @match 100.00
  * @residual none
  */
-s32 func_801F9EFC(void) {
+s32 updateEffectEntries(void) {
   u8 scratch[0x20];
   u8* entry;
   u8* fields;

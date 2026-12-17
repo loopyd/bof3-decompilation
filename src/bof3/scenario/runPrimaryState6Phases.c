@@ -63,7 +63,10 @@ void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_8016666C(s32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u32 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
@@ -80,7 +83,7 @@ u8 func_8019601C(void);
  *           State 0 runs func_801BE1B0 with mode 3 and advances to state 1.
  *           State 1, at progress 9, arms secondary state 2, raises D_80146866
  *           to 2, hands the flag word D_8014686C and mode 0x12 to
- *           func_8015B580 and runs func_8019FA28 with 0x5E, 0x2E0000, 0x2E0000
+ *           func_8015B580 and runs resolveFrontSelection with 0x5E, 0x2E0000, 0x2E0000
  *           and 0x84. State 2 queues front-end action 0x38 through
  *           func_80150224, latches D_80143BB0 to 2 and advances to state 3.
  *           State 3, unless D_80143BB0 already reads 2, runs func_8014ECAC with
@@ -103,7 +106,7 @@ u8 func_8019601C(void);
  *           into D_80146867. State 8, once the flag byte of the record selected
  *           by D_80146867 reads zero, raises progress to 0x14 and advances to
  *           state 9. State 9, at progress 0x16, arms secondary state 0x0A, hands
- *           the flag word and mode 0x13 to func_8015B580, runs func_8019FA28
+ *           the flag word and mode 0x13 to func_8015B580, runs resolveFrontSelection
  *           with 0x5E, 0x2C0000, 0x290000 and 0x85 and stores 0x42 in
  *           D_80143F1F. State 0x0A, at progress 0x22, hands the flag word and
  *           mode 0x10 to func_8015B580, runs the shared overlay release helper
@@ -119,7 +122,7 @@ u8 func_8019601C(void);
  *           progress 9, hands the flag word and mode 0x14 to func_8015B580,
  *           runs func_8015C058, clears D_80146865 to D_80146867 and enters the
  *           clearing tail. State 0x1E arms secondary state 0x1F and runs
- *           func_8019FA28 with 0x5E, 0x520000, 0x330000 and 0x8E. State 0x1F
+ *           resolveFrontSelection with 0x5E, 0x520000, 0x330000 and 0x8E. State 0x1F
  *           stores 0x1F in D_8014832E and arms secondary state 0x20. State 0x20,
  *           at progress 0x36, runs func_8015C058 and enters that same clearing
  *           tail, which stores zero in D_80146875 and D_80146874. Those three
@@ -147,7 +150,7 @@ void runPrimaryState6Phases(void) {
       D_80146875 = 2u;
       D_80146866 = 2u;
       func_8015B580(D_8014686C, 0x12);
-      func_8019FA28(0x5Eu, 0x2E0000u, 0x2E0000u, 0x84u);
+      resolveFrontSelection(0x5Eu, 0x2E0000u, 0x2E0000u, 0x84u);
       return;
 
     case 2:
@@ -257,7 +260,7 @@ void runPrimaryState6Phases(void) {
 
       D_80146875 = 0xAu;
       func_8015B580(D_8014686C, 0x13);
-      func_8019FA28(0x5Eu, 0x2C0000u, 0x290000u, 0x85u);
+      resolveFrontSelection(0x5Eu, 0x2C0000u, 0x290000u, 0x85u);
       D_80143F1F = 0x42u;
       return;
 
@@ -330,7 +333,7 @@ void runPrimaryState6Phases(void) {
 
     case 30:
       D_80146875 = 0x1Fu;
-      func_8019FA28(0x5Eu, 0x520000u, 0x330000u, 0x8Eu);
+      resolveFrontSelection(0x5Eu, 0x520000u, 0x330000u, 0x8Eu);
       return;
 
     case 31:

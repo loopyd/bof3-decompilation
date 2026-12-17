@@ -70,7 +70,7 @@ extern u8 D_80145024;
 /* Shared front-end request setter at 0x8019FA28: every request arm passes it a
  * 16-bit selection seed, the two 16.16 context words and the request kind.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* Shared scenario flag helper at 0x8015B580: the arms that leave the walker
@@ -143,7 +143,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * to reach one value and clear it, then arm the shared effect-bank byte
  * D_80143F1F, store the next-window byte D_80146866, flip or set one bit of the
  * shared mode halfword D_80146258 and request a front-end context through the
- * shared setter func_8019FA28 (0x8019FA28) with the 16-bit seed 0xBC and the
+ * shared setter resolveFrontSelection (0x8019FA28) with the 16-bit seed 0xBC and the
  * request kinds 0x8F, 0x91, 0x92, 0x93 and 0x94. Sub-states 5 and 0x12 run the
  * shared action trigger func_80150224 (0x80150224) with the action ids 0xB and
  * 0x17 and arm the shared byte D_80143BB0 with 2; sub-states 6 and 0x13 poll
@@ -189,7 +189,7 @@ void stepFrontEndSubstates(void) {
   switch (D_80146875) {
   case 0:
     D_80146875 = 1;
-    func_8019FA28(0xBC, 0x158000, 0xB0000, 0x8F);
+    resolveFrontSelection(0xBC, 0x158000, 0xB0000, 0x8F);
     D_80143F1F = 0xFF;
     return;
   case 1:
@@ -228,7 +228,7 @@ void stepFrontEndSubstates(void) {
     D_80146866 = 8;
     D_80146875 = 0xC;
     D_80143F1F = 0xFF;
-    func_8019FA28(0xBC, 0xA0000, 0x570000, 0x91);
+    resolveFrontSelection(0xBC, 0xA0000, 0x570000, 0x91);
     return;
   }
   case 12: {
@@ -252,7 +252,7 @@ void stepFrontEndSubstates(void) {
     D_80146875 = 0xE;
     func_8015B580(D_8014686C, 0x2B);
     D_80143F1F = 0xFF;
-    func_8019FA28(0xBC, 0x120000, 0x70000, 0x92);
+    resolveFrontSelection(0xBC, 0x120000, 0x70000, 0x92);
     D_80143F1F = 0x8F;
     return;
   }
@@ -269,7 +269,7 @@ void stepFrontEndSubstates(void) {
     D_80146875 = 0x10;
     D_80146866 = 0;
     D_80143F1F = 0xFF;
-    func_8019FA28(0xBC, 0xC0000, 0x590000, 0x93);
+    resolveFrontSelection(0xBC, 0xC0000, 0x590000, 0x93);
     D_80143F1F = 0x8F;
     return;
   }
@@ -344,7 +344,7 @@ void stepFrontEndSubstates(void) {
       break;
     }
     D_80146866 = 9;
-    func_8019FA28(0xBC, 0x370000, 0x3F8000, 0x94);
+    resolveFrontSelection(0xBC, 0x370000, 0x3F8000, 0x94);
     D_80143F1F = 0x8B;
     return;
   case 29:

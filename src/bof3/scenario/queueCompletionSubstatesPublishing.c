@@ -33,7 +33,10 @@ void func_801636A0(u32 arg0, u32 arg1);
 /* Shared front-end predicate of the main executable */
 u32 func_80163EA0(void);
 /* Shared front selector context seed of the main executable */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801FBC6C
@@ -63,7 +66,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *   advances to 0x16; 0x16 waits for the shared predicate func_80163EA0, then
  *   finishes cue 0x21 through func_80161D74 and advances to 0x17; 0x17 arms
  *   D_80146866 with 2 and the sub-state byte with 0x18 before seeding the front
- *   selector context func_8019FA28(0x1B, 0x490000, 0xA0000, 0x99); 0x18, once
+ *   selector context resolveFrontSelection(0x1B, 0x490000, 0xA0000, 0x99); 0x18, once
  *   the mode byte leaves 2 and the decision bit is set, either publishes the
  *   front-end record (D_8014865C = -2, D_80148698 = 1, D_80143B90 = 7,
  *   D_80148650 = 0, D_80148699 = 0) and advances to 0x19 at progress 0x5C, or
@@ -161,7 +164,7 @@ void queueCompletionSubstatesPublishing(void) {
   case 0x17:
     D_80146866 = 2;
     D_80146875 = 0x18;
-    func_8019FA28(0x1B, 0x490000, 0xA0000, 0x99);
+    resolveFrontSelection(0x1B, 0x490000, 0xA0000, 0x99);
     break;
   case 0x18:
     if (!(D_801490A4 & 2)) {

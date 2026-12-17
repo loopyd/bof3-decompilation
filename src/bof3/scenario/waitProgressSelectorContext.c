@@ -13,7 +13,10 @@ void func_80150224(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_8016666C(s32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 
@@ -36,7 +39,7 @@ void func_801BE1B0(u32 arg0);
  * clears the progress byte, sets scenario flag bit 6 through
  * func_8015B580(D_8014686C, 6), runs func_8016666C(0xBB8, 0), returns the
  * overlay to handler 0, releases the shared selector through func_8015C058,
- * seeds the front selector context through func_8019FA28(1, 0x2C0000, 0xE8000,
+ * seeds the front selector context through resolveFrontSelection(1, 0x2C0000, 0xE8000,
  * 3) and clears flag bit 3 of the shared mode halfword D_80146258. Any other
  * sub-state value does nothing. It takes no arguments, returns nothing, and its
  * 0x18-byte frame only keeps $ra across the calls.
@@ -100,7 +103,7 @@ void waitProgressSelectorContext(void) {
     D_80146874 = 0;
     D_80146875 = 0;
     func_8015C058();
-    func_8019FA28(1, 0x2c0000, 0xe8000, 3);
+    resolveFrontSelection(1, 0x2c0000, 0xe8000, 3);
     D_80146258 = (u16)(D_80146258 & 0xfff7);
     break;
   }

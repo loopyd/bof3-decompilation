@@ -18,7 +18,10 @@ void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
 void func_8015C058(void);
 /* Shared front-end request setter at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared field-record reinitializer at 0x801C16B8, a no-argument overlay entry
  * that the field controllers run to rebuild every record from the work block. */
@@ -43,7 +46,7 @@ u32 func_80163EA0(void);
  * per cell and no local pointer, and its 0x18-byte frame keeps only $ra.
  * Sub-state 0 advances the sub-state byte to 1 and requests front selector
  * context seed 0x35 with the two 16.16 context words 0x3D8000 and 0xB0000 and
- * kind 0x85 through func_8019FA28. Sub-state 1, once the shared scenario
+ * kind 0x85 through resolveFrontSelection. Sub-state 1, once the shared scenario
  * progress byte g_ScenarioProgress (0x80146864) reads 0xF, runs the shared
  * front-end mode setter func_8014ECAC(0xD), the shared field-record
  * reinitializer func_801C16B8 and the shared step helper func_801636A0(0, 1),
@@ -52,7 +55,7 @@ u32 func_80163EA0(void);
  * bank byte D_8014832E (0x8014832E) and, unless the record-state query
  * func_80163EA0 returns a zero low byte, advances to 3. Sub-state 3 advances to
  * 4 and requests front selector context seed 0x41 with the context words
- * 0x290000 and 0x320000 and kind 4 through func_8019FA28. Sub-state 4 sets
+ * 0x290000 and 0x320000 and kind 4 through resolveFrontSelection. Sub-state 4 sets
  * scenario flag bit 0x2E of the shared flag word D_8014686C (0x8014686C, read
  * with lw) through func_8015B580, arms the effect bank byte to 0x1F, toggles
  * bit 0x0E of the shared mode halfword D_80146258 (0x80146258, read with lhu),
@@ -74,7 +77,7 @@ void waitSelectorContextsReset(void) {
   switch (D_80146875) {
   case 0:
     D_80146875 = 1u;
-    func_8019FA28(0x35, 0x3D8000, 0xB0000, 0x85);
+    resolveFrontSelection(0x35, 0x3D8000, 0xB0000, 0x85);
     break;
   case 1:
     if (g_ScenarioProgress != 0xFu) {
@@ -97,7 +100,7 @@ void waitSelectorContextsReset(void) {
     break;
   case 3:
     D_80146875 = 4u;
-    func_8019FA28(0x41, 0x290000, 0x320000, 4);
+    resolveFrontSelection(0x41, 0x290000, 0x320000, 4);
     break;
   case 4:
     func_8015B580(D_8014686C, 0x2E);

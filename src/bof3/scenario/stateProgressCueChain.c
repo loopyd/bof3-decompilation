@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /* @behavior Runs the SCENA00 progress controller selected by the state byte
  * D_80146875, whose eleven states chain the front-end cues, effect-bank setup
  * and fixed-point ramps this scenario needs: state 0, while the gate word
@@ -172,7 +178,7 @@ void stateProgressCueChain(void) {
         if (D_80143BB0 == 2u) {
             break;
         }
-        func_8019FA28(0x18u, 0x630000u, 0xc0000u, 3u);
+        resolveFrontSelection(0x18u, 0x630000u, 0xc0000u, 3u);
         D_80146874 = 5u;
         D_80146875 = 0u;
         break;

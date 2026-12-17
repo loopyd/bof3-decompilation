@@ -122,7 +122,7 @@ void func_8015B5A8(void* arg0, u8 bit_index);
 void func_801BE1B0(u32 arg0);
 /* @source 0x8019FA28 — shared front selector context request
  * (seed, context_a, context_b, kind). */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801A4BC0 — shared world-marker queue: the sibling world targets

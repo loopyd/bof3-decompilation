@@ -797,7 +797,7 @@ segments:
     - '@behavior: Copies the route state into the active state and clears transition fields.'
   - - 41512
     - c
-    - func_8019FA28
+    - resolveFrontSelection
     - '@source: src/bof3/ui/resolveFrontSelection.c'
     - '@behavior: copies the active front selection/context into the shared cells D_80143F10 (seed), D_80143F14/D_80143F18 (the two 16.16 context words) and D_80143F1C (kind), refreshes the pending request kind for that seed through refreshPendingRequestKind, resolves the request through selectFlaggedRowValue with the context words taken as whole units and the stored seed, then sets the front-end phase byte D_80143BB0 to 5.'
   - - 41632

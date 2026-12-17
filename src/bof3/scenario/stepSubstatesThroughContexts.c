@@ -114,7 +114,7 @@ extern void func_8015B580(u32 arg0, s32 arg1);
 /* Shared front-end request setter at 0x8019FA28: every request arm passes it a
  * 16-bit selection seed, the two 16.16 context words and the request kind.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* Shared front-end cue queue at 0x8015DF18: the field-slot arm at sub-state 0x0C
@@ -153,7 +153,7 @@ extern void func_8015C058(void);
  * then arms the shared effect-bank byte D_80143F1F, stores the next-window
  * bytes D_80146865 and D_80146866, flips or sets one bit of the shared mode
  * halfword D_80146258, and requests a front-end context through the shared
- * setter func_8019FA28 (0x8019FA28) with the 16-bit seeds 0xBC and 0x79, two
+ * setter resolveFrontSelection (0x8019FA28) with the 16-bit seeds 0xBC and 0x79, two
  * context words and a request kind from 0x80 through 0x8E, the arm at sub-state
  * 2 passing the bare kind 6. Sub-states 1, 7, 9 and 0x0D run the
  * shared overlay reset helper func_801C601C with selectors 0 through 3 and
@@ -189,7 +189,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146865 = 0;
     D_80146875 = 1;
     D_80146258 ^= 0x20;
-    func_8019FA28(0xBC, 0x68000, 0x598000, 0x80);
+    resolveFrontSelection(0xBC, 0x68000, 0x598000, 0x80);
     D_80143F1F = 0xFF;
     break;
   case 1:
@@ -207,7 +207,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146866 = 1;
     D_80146875 = 3;
     func_8015B580(D_8014686C, 0x15);
-    func_8019FA28(0x79, 0x238000, 0x310000, 6);
+    resolveFrontSelection(0x79, 0x238000, 0x310000, 6);
     D_80143F1F = 0xFF;
     break;
   }
@@ -245,7 +245,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146866 = 2;
     D_80146865 = 1;
     D_80146875 = 6;
-    func_8019FA28(0xBC, 0x68000, 0x598000, 0x81);
+    resolveFrontSelection(0xBC, 0x68000, 0x598000, 0x81);
     D_80143F1F = 0x8F;
     break;
   }
@@ -259,7 +259,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146865 = 2;
     D_80146875 = 7;
     D_80143F1F = 0xFF;
-    func_8019FA28(0xBC, 0x100000, 0x490000, 0x82);
+    resolveFrontSelection(0xBC, 0x100000, 0x490000, 0x82);
     D_80143F1F = 0x90;
     break;
   }
@@ -277,7 +277,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146865 = 3;
     D_80146875 = 9;
     D_80143F1F = 0xFF;
-    func_8019FA28(0xBC, 0x3C0000, 0x2F0000, 0x83);
+    resolveFrontSelection(0xBC, 0x3C0000, 0x2F0000, 0x83);
     D_80143F1F = 0x90;
     break;
   }
@@ -296,7 +296,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146875 = 0xB;
     D_80143F1F = 0xFF;
     D_80146258 ^= 8;
-    func_8019FA28(0xBC, 0x68000, 0x88000, 0x84);
+    resolveFrontSelection(0xBC, 0x68000, 0x88000, 0x84);
     D_80143F1F = 0x90;
     break;
   }
@@ -311,7 +311,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146866 = 0;
     D_80143F1F = 0xFF;
     D_80146258 ^= 8;
-    func_8019FA28(0xBC, 0x78000, 0x1F0000, 0x85);
+    resolveFrontSelection(0xBC, 0x78000, 0x1F0000, 0x85);
     D_80143F1F = 0x90;
     break;
   }
@@ -327,7 +327,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146875 = 0xD;
     D_80143F1F = 0xFF;
     D_80146258 |= 8;
-    func_8019FA28(0xBC, 0x120000, 0x340000, 0x89);
+    resolveFrontSelection(0xBC, 0x120000, 0x340000, 0x89);
     D_80143F1F = 0x90;
     break;
   }
@@ -346,7 +346,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146866 = 0;
     D_80143F1F = 0xFF;
     D_80146258 ^= 8;
-    func_8019FA28(0xBC, 0x1D8000, 0x98000, 0x8A);
+    resolveFrontSelection(0xBC, 0x1D8000, 0x98000, 0x8A);
     D_80143F1F = 0x90;
     break;
   }
@@ -360,7 +360,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146875 = 0x10;
     D_80146866 = 0;
     D_80143F1F = 0xFF;
-    func_8019FA28(0xBC, 0x40000, 0x3E0000, 0x8B);
+    resolveFrontSelection(0xBC, 0x40000, 0x3E0000, 0x8B);
     D_80143F1F = 0x90;
     break;
   }
@@ -374,7 +374,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146866 = 0;
     D_80146865 = 0;
     D_80143F1F = 0xFF;
-    func_8019FA28(0xBC, 0xA0000, 0x5A0000, 0x8C);
+    resolveFrontSelection(0xBC, 0xA0000, 0x5A0000, 0x8C);
     D_80143F1F = 0x90;
     break;
   }
@@ -388,7 +388,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146865 = 9;
     D_80146875 = 0x12;
     D_80143F1F = 0xFF;
-    func_8019FA28(0xBC, 0x120000, 0x400000, 0x8D);
+    resolveFrontSelection(0xBC, 0x120000, 0x400000, 0x8D);
     D_80143F1F = 0x90;
     break;
   }
@@ -428,7 +428,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146865 = 0;
     D_80146875 = 0x16;
     func_8015B580(D_8014686C, 0x29);
-    func_8019FA28(0xBC, 0x120000, 0x400000, 0x8E);
+    resolveFrontSelection(0xBC, 0x120000, 0x400000, 0x8E);
     D_80143F1F = 0xFF;
     break;
   case 22:

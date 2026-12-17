@@ -13,7 +13,10 @@ extern u8 g_ScenarioProgress;
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_8015DF18(u32 arg0);
-void func_8019FA28(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C601C(u32 arg0);
@@ -41,12 +44,12 @@ void func_801C7A54(s32 arg0);
  *   func_801BE1B0 with 0x18 when D_80144F5A is non-zero and with 0x17
  *   otherwise, then advances to 6. Slot 6, once that byte reads 0x46, writes 1
  *   to the shared byte D_80146866 (0x80146866), advances to 7, seeds the front
- *   selector context func_8019FA28 with 0x1B, 0x3B0000 and 0x1A0000 and cue
+ *   selector context resolveFrontSelection with 0x1B, 0x3B0000 and 0x1A0000 and cue
  *   0x8B when D_80144F5A is non-zero and cue 0x8A otherwise, then writes 0x22
  *   to D_80143F1F (0x80143F1F). Slot 7 runs func_801C601C with 4 and advances
  *   to 8. Slot 8, once that byte reads 0x4B, sets scenario flag bit 0x14
  *   through func_8015B580, writes 1 to D_80146866, advances to 10 and seeds
- *   func_8019FA28 with 0x1B, 0x3C0000, 0x480000 and the same party-dependent
+ *   resolveFrontSelection with 0x1B, 0x3C0000, 0x480000 and the same party-dependent
  *   cue pair. Slot 10 releases the overlay through the shared release helper
  *   func_8015C058 and clears the shared bytes 0x80146865 through 0x80146867,
  *   the sub-state byte and D_80146874 (0x80146874), in that order. It takes no
@@ -65,7 +68,7 @@ void func_801C7A54(s32 arg0);
  * runLadderToggleRelease
  * (0x801F9678, slot 15). The remaining name words follow this overlay own lifts:
  * func_8015DF18 queues a front-end cue, func_8015B580 sets scenario flag bits,
- * func_8019FA28 seeds the front selector context and func_8015C058 releases the
+ * resolveFrontSelection seeds the front selector context and func_8015C058 releases the
  * overlay.
  *
  * Boundary and lever evidence: the payload span 0x801F9BD0-0x801F9EA3 is one
@@ -138,9 +141,9 @@ void runLadderCuesBits(void) {
       D_80146866 = 1;
       D_80146875 = 7;
       if (D_80144F5A == 0) {
-        func_8019FA28(0x1B, 0x3B0000, 0x1A0000, 0x8A);
+        resolveFrontSelection(0x1B, 0x3B0000, 0x1A0000, 0x8A);
       } else {
-        func_8019FA28(0x1B, 0x3B0000, 0x1A0000, 0x8B);
+        resolveFrontSelection(0x1B, 0x3B0000, 0x1A0000, 0x8B);
       }
       D_80143F1F = 0x22;
     }
@@ -155,9 +158,9 @@ void runLadderCuesBits(void) {
       D_80146866 = 1;
       D_80146875 = 0xA;
       if (D_80144F5A == 0) {
-        func_8019FA28(0x1B, 0x3C0000, 0x480000, 0x8A);
+        resolveFrontSelection(0x1B, 0x3C0000, 0x480000, 0x8A);
       } else {
-        func_8019FA28(0x1B, 0x3C0000, 0x480000, 0x8B);
+        resolveFrontSelection(0x1B, 0x3C0000, 0x480000, 0x8B);
       }
     }
     break;

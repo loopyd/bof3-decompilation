@@ -58,7 +58,7 @@ void func_801BE1B0(s32 arg0);
  * @match 100.00
  * @residual none
  */
-void func_801FA6B4(void) {
+void advanceScenarioEvents(void) {
   u8* mode;
 
   if (D_80143F00 == 0x35) {

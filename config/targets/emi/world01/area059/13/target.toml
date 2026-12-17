@@ -24,3 +24,12 @@ support_sources = [
     "src/bof3/world/setHandlerIndex3Gate8.c",
 ]
 psyq_source = "src/bof3/support/area059_13_psyq.c"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD01/AREA059.EMI#13", payload_sha256 = "a9cb7c818241e8dbf3fb2788e292bf820510c66c5fd0f1443f21a5b9e8484be0", load_address = 0x801f2c00, size = 3116 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f2d44
+supplier_address = 0x8019fa28
+context = "all-loads"
+evidence = "config/targets/emi/world01/area059/13/residency/map-probe-801f2d44.json"
+evidence_sha256 = "f4107deae794b10c60222d214cc3fe7a38ea3935796d9bbd8f97facc85068ca9"

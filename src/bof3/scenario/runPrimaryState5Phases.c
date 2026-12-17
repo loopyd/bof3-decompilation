@@ -24,7 +24,10 @@ void func_8015C058(void);
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801C16B8(void);
 
@@ -44,7 +47,7 @@ void func_801C16B8(void);
  *           advances to state 1. State 1, while the shared halfword D_80143C40
  *           reads zero, clears D_8014832E, advances to state 2 and seeds the
  *           front-selector context (0x35, 0x120000, 0x180000, 0x81) through
- *           func_8019FA28. State 2, at progress 0x0C, requests the same mode,
+ *           resolveFrontSelection. State 2, at progress 0x0C, requests the same mode,
  *           runs func_801C16B8, advances to state 3, hands the scenario flag
  *           word D_8014686C and mode 0x11 to func_8015B580 and starts the
  *           scripted motion func_8015D554 with (0, 0, 4, 0x1E). State 3, while
@@ -73,7 +76,7 @@ void runPrimaryState5Phases(void) {
 
       D_8014832E = 0u;
       D_80146875 = 2u;
-      func_8019FA28(0x35u, 0x120000u, 0x180000u, 0x81u);
+      resolveFrontSelection(0x35u, 0x120000u, 0x180000u, 0x81u);
       break;
 
     case 2:
@@ -104,7 +107,7 @@ void runPrimaryState5Phases(void) {
       }
 
       D_80146875 = 5u;
-      func_8019FA28(0x57u, 0x310000u, 0x2E0000u, 3u);
+      resolveFrontSelection(0x57u, 0x310000u, 0x2E0000u, 3u);
       break;
 
     case 5:

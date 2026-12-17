@@ -79,3 +79,12 @@ supplier_address = 0x80196070
 context = "all-loads"
 evidence = "config/targets/emi/world04/area172/13/residency/map-probe-801f36a8.json"
 evidence_sha256 = "8b8c6c27598b9bfad98cdddbbd30235c1711e04c1043afe424463f4fefd763ed"
+
+[[game_residency]]
+caller = { disc_id = "BIN/WORLD04/AREA172.EMI#13", payload_sha256 = "468df494b216f8d2fbba0d8a043e7d596d859d9156181e17f7b49e7d3704d9ab", load_address = 0x801f2c00, size = 15260 }
+supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }
+caller_address = 0x801f4c9c
+supplier_address = 0x8019fa28
+context = "all-loads"
+evidence = "config/targets/emi/world04/area172/13/residency/map-probe-801f4c9c.json"
+evidence_sha256 = "cac821cd357b108a1fb7213dc28b11f3a38fd0191bc9d549f2517b5f203a481f"

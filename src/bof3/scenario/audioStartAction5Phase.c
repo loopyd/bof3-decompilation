@@ -20,7 +20,10 @@ extern u8 g_ScenarioProgress;
 void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 
 /* @source 0x801F8430
@@ -32,7 +35,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * D_80143BB0 reads anything other than 2, it sets the shared main-RAM byte
  * D_80146866 to 1, advances the sub-state to 2, sets bit 0 of the shared flag
  * word D_8014686C through func_8015B580 and requests the shared selector
- * context bundle func_8019FA28(0x44, 0x1D0000, 0x1E0000, 0x80). In sub-state 2,
+ * context bundle resolveFrontSelection(0x44, 0x1D0000, 0x1E0000, 0x80). In sub-state 2,
  * once g_ScenarioProgress reads 0x2D, it sets bit 1 of the flag word, runs the
  * shared overlay release helper func_8015C058, clears D_80146865, D_80146866,
  * D_80146867, the sub-state byte D_80146875 and the shared primary state byte
@@ -64,7 +67,7 @@ void audioStartAction5Phase(void) {
       D_80146866 = 1;
       *state = 2;
       func_8015B580(D_8014686C, 0);
-      func_8019FA28(0x44, 0x1D0000, 0x1E0000, 0x80);
+      resolveFrontSelection(0x44, 0x1D0000, 0x1E0000, 0x80);
     }
     break;
   case 2:

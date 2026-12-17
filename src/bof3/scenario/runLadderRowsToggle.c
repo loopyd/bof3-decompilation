@@ -21,7 +21,10 @@ void func_8015C058(void);
 void func_8015B580(u32 arg0, s32 arg1);
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015D404(u32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void runSceneHandler(u8 index);
@@ -56,7 +59,7 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  *   runs func_801C601C(1) and advances to 6. Sub-state 6, on progress 0x7E,
  *   clears the effect-bank byte D_80146866, flips mode bit 8, runs
  *   runSceneHandler(0), advances to 7, flips mode bit 0x80 and seeds the front
- *   selector context func_8019FA28(0x1B, 0x220000, 0x260000, 0x80). Sub-state
+ *   selector context resolveFrontSelection(0x1B, 0x220000, 0x260000, 0x80). Sub-state
  *   7 sets flag bits 0x3F of D_8014686C through func_8015B580, releases the
  *   overlay through func_8015C058, stores 1 in D_80146866 and returns the
  *   sub-state and primary-state bytes D_80146875 and D_80146874 (0x80146874)
@@ -183,7 +186,7 @@ void runLadderRowsToggle(void) {
       runSceneHandler(0);
       D_80146875 = 7u;
       D_80146258 ^= 0x80;
-      func_8019FA28(0x1B, 0x220000, 0x260000, 0x80);
+      resolveFrontSelection(0x1B, 0x220000, 0x260000, 0x80);
     }
     break;
   case 7:

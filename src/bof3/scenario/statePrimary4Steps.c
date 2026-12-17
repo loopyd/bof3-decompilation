@@ -99,7 +99,10 @@ extern u8 D_80143FCD[];
 extern u8 D_801FC4C0;
 
 void func_8015B580(u32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 void func_801BE1B0(u32 arg0);
@@ -123,7 +126,7 @@ void stepViewReferenceDistances(
  *           against 0x19 and the state byte and its bound test are hoisted
  *           above the frame setup. Sub-state 0 clears the progress byte, raises
  *           flag 0x10 of the bank D_8014686C through func_8015B580, seeds the
- *           selector context func_8019FA28(0x94, 0x180000, 0x268000, 0x82) and
+ *           selector context resolveFrontSelection(0x94, 0x180000, 0x268000, 0x82) and
  *           advances to 1. Sub-state 1 hands action 0x13 to the overlay move
  *           helper claimSignedVectorRecord with the shared position halfword D_801492DA,
  *           x -0x344, step 0x284, 0x98 and 0 while the progress byte reads 1,
@@ -138,7 +141,7 @@ void stepViewReferenceDistances(
  *           func_80150224, publishes phase 2 in D_80143BB0 and advances to 0x0D,
  *           which advances to 0x0E once the phase leaves 2. The 0x0E arm raises
  *           bit 0x46 of D_80144F28 through func_8015B580, seeds the selector
- *           context func_8019FA28(0x95, 0x1C0000, 0xC0000, 0x80), publishes 0xFF
+ *           context resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80), publishes 0xFF
  *           in D_80143F1E and D_80143F1D and 0x27 in D_80143F1F, and advances to
  *           0x0F, which waits on the gate, stores the object byte func_8019601C
  *           answers in D_801FC4C0 and, unless that byte is 0xFF, marks its
@@ -159,7 +162,7 @@ void stepViewReferenceDistances(
  *           The 0x14 arm waits on the gate, publishes 0 in D_8014832E, starts
  *           action 2, publishes phase 2 and advances to 0x15, which advances to
  *           0x16 once the phase leaves 2. The 0x16 arm seeds D_80146867 with
- *           0x20, seeds the selector context func_8019FA28(0xA7, 0x280000,
+ *           0x20, seeds the selector context resolveFrontSelection(0xA7, 0x280000,
  *           0x630000, 0x8A), publishes 0xFF in all three selector bytes
  *           D_80143F1E, D_80143F1D and D_80143F1F and advances to 0x17, which
  *           waits on the gate, sets front-end mode 1, publishes 0x1F in
@@ -221,7 +224,7 @@ void statePrimary4Steps(void) {
   case 0:
     g_ScenarioProgress = 0;
     func_8015B580(D_8014686C, 0x10);
-    func_8019FA28(0x94, 0x180000, 0x268000, 0x82);
+    resolveFrontSelection(0x94, 0x180000, 0x268000, 0x82);
     D_80146875 = 1;
     return;
   case 1:
@@ -271,7 +274,7 @@ void statePrimary4Steps(void) {
     return;
   case 0x0E:
     func_8015B580((u32)&D_80144F28, 0x46);
-    func_8019FA28(0x95, 0x1C0000, 0xC0000, 0x80);
+    resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0x27;
@@ -341,7 +344,7 @@ void statePrimary4Steps(void) {
     return;
   case 0x16:
     D_80146867 = 0x20;
-    func_8019FA28(0xA7, 0x280000, 0x630000, 0x8A);
+    resolveFrontSelection(0xA7, 0x280000, 0x630000, 0x8A);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;

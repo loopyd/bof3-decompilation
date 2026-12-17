@@ -11,7 +11,10 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 void func_801BE1B0(u32 arg0);
 void func_8015B580(void* flag_bank, u8 bit_index);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801F4164
@@ -23,7 +26,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           once it reads 0x24 the arm raises flag 0x55 of the shared main-RAM
  *           flag bank 0x80144F28, which the body reaches as 0x63C bytes past
  *           the mode byte, requests the shared front selector context seed
- *           0xAA at 0x60000 and 0x3F0000 with kind 0x82 through func_8019FA28
+ *           0xAA at 0x60000 and 0x3F0000 with kind 0x82 through resolveFrontSelection
  *           and moves the mode byte to 0x1E. Both arms converge on one byte
  *           store through the mode-byte pointer, which the original keeps in
  *           its saved register across the calls, so the advance value is
@@ -51,7 +54,7 @@ void stepSharedStartSelector(
       return;
     }
     func_8015B580(mode + 0x63C, 0x55);
-    func_8019FA28(0xAA, 0x60000, 0x3F0000, 0x82);
+    resolveFrontSelection(0xAA, 0x60000, 0x3F0000, 0x82);
     next = 0x1E;
     break;
   default:

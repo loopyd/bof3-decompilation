@@ -31,7 +31,10 @@ u8 func_8019601C(void);
 void func_80150224(s32 action_id);
 void func_8015C058(void);
 void func_801C1DF0(s32 arg0);
-void func_8019FA28(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -45,7 +48,7 @@ void func_8015DF18(u32 cue);
  * queues func_80161CD0 at D_80145029 unless that byte reads 0xFF). State 4, at
  * D_80143C40 zero, arms D_80146876 with 0x1E, clears D_8014832E and advances to
  * 5; state 5 decrements D_80146876 and on zero raises bit 0 of D_80146871,
- * calls func_801C1DF0(0), plays func_8019FA28(0xAF, 0x240000, 0x1E0000, 0x81),
+ * calls func_801C1DF0(0), plays resolveFrontSelection(0xAF, 0x240000, 0x1E0000, 0x81),
  * sets D_80143F1E and D_80143F1D to 0xFF and advances to 6. States 6 and 7, at
  * D_80143C40 zero, arm or advance (6 sets D_8014832E=0x1F, calls
  * func_8014ECAC(1) and advances to 7; 7 arms D_80146876=0x1E and advances to
@@ -78,7 +81,7 @@ void func_8015DF18(u32 cue);
  * @match 100.00
  * @residual none
  */
-void func_801FABD8(void) {
+void runSceneStageSequence(void) {
   u8 index;
 
   switch (D_80146875) {
@@ -125,7 +128,7 @@ void func_801FABD8(void) {
       }
       D_80146871 |= 1;
       func_801C1DF0(0);
-      func_8019FA28(0xAF, 0x240000, 0x1E0000, 0x81);
+      resolveFrontSelection(0xAF, 0x240000, 0x1E0000, 0x81);
       D_80143F1E = 0xFF;
       D_80143F1D = 0xFF;
       D_80146875 = 6;

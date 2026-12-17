@@ -34,25 +34,25 @@ segments:
     - resetPairTableCue
   - - 268
     - asm
-    - func_801F2D0C
+    - stepTrailRampDraw
   - - 704
     - asm
-    - func_801F2EC0
+    - stepTrailConfirmDraw
   - - 1148
     - asm
     - selectFlagPairCue
   - - 1256
     - asm
-    - func_801F30E8
+    - renderTintLine
   - - 1432
     - asm
     - forwardMaskedIndex
   - - 1516
     - asm
-    - func_801F31EC
+    - renderTrailFrame
   - - 2528
     - asm
-    - func_801F35E0
+    - appendTrailPair
   - - 2792
     - asm
     - renderTrailWindow
@@ -63,13 +63,13 @@ segments:
     - '@behavior: walks consecutive 4-byte screen pairs and keeps the pairs whose x lies in the window rect x extent [rect->x, rect->x + rect->w), drawing each kept pair as one shaded point primitive when the previous pair x is not below it and otherwise drawing the shaded line between the two packed pairs; the byte shade starts at 0x40 and drops by 2 per iteration until zero.'
   - - 3224
     - asm
-    - func_801F3898
+    - renderGrayTileLine
   - - 3912
     - asm
     - submitGrayTile
   - - 4036
     - asm
-    - func_801F3BC4
+    - renderTintTile
   - - 4212
     - c
     - callWorkStepTable2
@@ -81,7 +81,7 @@ segments:
     - '@behavior: copies three shared seed words into the scratch work record, sets word +0x0C to 180, seeds 64 table records and advances dispatch byte +1.'
   - - 4388
     - asm
-    - func_801F3D24
+    - stepVertexTwistDraw
   - - 4612
     - c
     - callWorkStepTable3
@@ -89,7 +89,7 @@ segments:
     - '@behavior: reads the non-volatile scratchpad work pointer cell 0x1F800044 and calls the handler at the record byte +0x01 index of the local handler table based at 0x801F6268.'
   - - 4680
     - asm
-    - func_801F3E48
+    - seedEffectEntryTable
   - - 4872
     - c
     - renderEntriesAngleShade
@@ -122,7 +122,7 @@ segments:
     - '@behavior: ages the 64-entry work table at 0x800E4800 by one entry by copying entries 0..62 into entries 1..63, seeds entry 0 position words and twist halfword from the scratch work record and the shared frame counter, advances the twist halfword by 0x40 while its gate byte is set, then rewrites both vertex triples of all 64 entries from each entry position and twist angle.'
   - - 6088
     - asm
-    - func_801F43C8
+    - renderVertexRibbon
   - - 6480
     - c
     - renderStaggeredArcFans

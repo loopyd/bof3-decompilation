@@ -39,7 +39,10 @@ def _confirmed_sites(facts, identity, supplier, address, source, expected):
             for edge in _original_calls(facts, identity, context)
             if edge.destination_address == address
         ]
-        if len(edges) != expected or any(
+        # A compiler may tail-merge several source calls into one original
+        # callsite, so the confirmed original roster may be smaller than the
+        # authored call count; only an excess of original calls is a mismatch.
+        if len(edges) > expected or any(
             edge.status != "confirmed"
             or edge.destination is None
             or edge.destination.target != supplier
@@ -50,7 +53,7 @@ def _confirmed_sites(facts, identity, supplier, address, source, expected):
             )
         observed = {edge.evidence[1].address for edge in edges}
         if (
-            len(observed) != expected
+            len(observed) > expected
             or None in observed
             or (sites is not None and sites != observed)
         ):

@@ -112,7 +112,7 @@ extern void func_8015C058(void);
 /* Shared front-end context setter at 0x8019FA28: sub-state 0x14 requests the
  * kind 0x95 with the seed 0xBC and the two context words.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* Shared scenario flag setter at 0x8015B580: sub-state 0x14 arms one flag of
@@ -168,7 +168,7 @@ extern void func_8015B5A8(u32 arg0, s32 arg1);
  * (0x8015B5A8), masked values 0x0B and 0x0C and every value outside 7 through
  * 0x12 leave the run untouched, and every path then requests the front-end
  * context kind 0x95 with the seed 0xBC and the context words 0xC8000 and 0xA8000
- * through func_8019FA28 (0x8019FA28). Sub-state 0x15 arms D_8014832E with 0x1F,
+ * through resolveFrontSelection (0x8019FA28). Sub-state 0x15 arms D_8014832E with 0x1F,
  * releases the front-end, clears the progress byte and the window bytes
  * D_80146865, D_80146866 and D_80146867. Sub-states 0x1E, 0x1F and 0x20 drive
  * one front-end excursion through the armed byte D_80143BB0 and the progress
@@ -420,7 +420,7 @@ void stepSubstatesArmingRelease(void) {
       func_8015B5A8(D_8014686C, 0x3A);
       break;
     }
-    func_8019FA28(0xBC, 0xC8000, 0xA8000, 0x95);
+    resolveFrontSelection(0xBC, 0xC8000, 0xA8000, 0x95);
     return;
   case 21:
     D_8014832E = 0x1F;

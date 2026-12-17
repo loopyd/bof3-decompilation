@@ -125,7 +125,10 @@ extern u8 D_80143FCD[];
  * trailing data word at 0x801FC4C0. */
 extern u8 D_801FC4C0;
 
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
@@ -177,7 +180,7 @@ void signedTableStepScaled(
  *           publishes mode 2. Sub-state 8 queues cue 0x201 through
  *           func_8015DF18, hands 0x188000, 0x168000 and 0x31 to func_801BFE34,
  *           hands 0x31 to func_801C7A54 and advances to 9. Sub-state 0x0A
- *           requests the selector context func_8019FA28(0xBF, 0x1E8000,
+ *           requests the selector context resolveFrontSelection(0xBF, 0x1E8000,
  *           0x228000, 1), sets flag 4 and flag 5 of the bank D_8014686C through
  *           func_8015B580 and advances to 0x0B, which advances to 0x0C once the
  *           gate halfword D_80143C40 is clear. Sub-state 0x0C advances to 0x0D
@@ -185,7 +188,7 @@ void signedTableStepScaled(
  *           0x0D publishes 0 in D_8014832E, starts action 0x70 through
  *           func_80150224, publishes phase 2 in D_80143BB0 and advances to
  *           0x0E, which advances to 0x0F once the phase leaves 2. Sub-state 0x0F
- *           requests the selector context func_8019FA28(0xBF, 0x490000,
+ *           requests the selector context resolveFrontSelection(0xBF, 0x490000,
  *           0xD0000, 0x81), publishes 0xFF in D_80143F1E and D_80143F1D and
  *           advances to 0x10, which waits on the gate halfword, publishes 0x1F
  *           in D_8014832E, sets front-end mode 1 through func_8014ECAC and
@@ -204,7 +207,7 @@ void signedTableStepScaled(
  *           progress 5, stores the object byte func_8019601C answers in
  *           D_801FC4C0 and, unless that byte is 0xFF, marks its 0x74-byte row at
  *           D_80143FC8 (+0 = 1, +5 = 0x91), then advances to 0x1F. Sub-state
- *           0x20 requests the selector context func_8019FA28(0xBD, 0x18000000,
+ *           0x20 requests the selector context resolveFrontSelection(0xBD, 0x18000000,
  *           0xC000000, 2), publishes 2 in D_8014504B, clears D_80144F54, sets
  *           bit 0 of D_80146871 and advances to 0x21, which advances to 0x22
  *           once the gate halfword is clear. Sub-state 0x22 ticks the tick
@@ -212,7 +215,7 @@ void signedTableStepScaled(
  *           func_80150224, publishes phase 2 and advances to 0x23; it then
  *           increments D_80145E99, as does sub-state 0x23, which advances to
  *           0x24 once the phase leaves 2. Sub-state 0x24 requests the selector
- *           context func_8019FA28(0x96, 0x1C8000, 0x148000, 5), clears
+ *           context resolveFrontSelection(0x96, 0x1C8000, 0x148000, 5), clears
  *           D_80143F1E, requests primary state 3 by storing 3 in D_80146874,
  *           clears the secondary sub-state and clears bit 0 of D_80146871. The
  *           remaining slots of the table return untouched. The body takes no
@@ -373,7 +376,7 @@ void statePrimary2Steps(void) {
     D_80146875 = 9;
     return;
   case 0x0A:
-    func_8019FA28(0xBF, 0x1E8000, 0x228000, 1);
+    resolveFrontSelection(0xBF, 0x1E8000, 0x228000, 1);
     func_8015B580(D_8014686C, 4);
     func_8015B580(D_8014686C, 5);
     D_80146875 = 0x0B;
@@ -407,7 +410,7 @@ void statePrimary2Steps(void) {
     D_80146875 = 0x0F;
     return;
   case 0x0F:
-    func_8019FA28(0xBF, 0x490000, 0xD0000, 0x81);
+    resolveFrontSelection(0xBF, 0x490000, 0xD0000, 0x81);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80146875 = 0x10;
@@ -480,7 +483,7 @@ void statePrimary2Steps(void) {
   case 0x20: {
     u8* front;
 
-    func_8019FA28(0xBD, 0x18000000, 0xC000000, 2);
+    resolveFrontSelection(0xBD, 0x18000000, 0xC000000, 2);
     front = &D_80146871;
     D_8014504B = 2;
     D_80144F54 = 0;
@@ -521,7 +524,7 @@ void statePrimary2Steps(void) {
   case 0x24: {
     u8* front;
 
-    func_8019FA28(0x96, 0x1C8000, 0x148000, 5);
+    resolveFrontSelection(0x96, 0x1C8000, 0x148000, 5);
     front = &D_80146871;
     D_80143F1E = 0;
     D_80146874 = 3;

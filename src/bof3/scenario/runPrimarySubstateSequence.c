@@ -151,7 +151,10 @@ void func_8015DF18(u16 arg0);
 void func_801636A0(s32 arg0, s32 arg1);
 u32  func_80163EA0(void);
 s32  func_8019601C(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C16B8(void);
@@ -179,7 +182,7 @@ void func_801C16B8(void);
  *           12 request func_80150224(0xD) and func_80150224(0xE) and set the
  *           area-mode byte D_80143BB0 to 2; substate 18 clears the progress
  *           byte, requests front context (0x2A, 0x1E0000, 0x240000, 3) through
- *           func_8019FA28 and arms D_80143F1F to 0x54 and D_80143F1E to 0xFF;
+ *           resolveFrontSelection and arms D_80143F1F to 0x54 and D_80143F1E to 0xFF;
  *           substate 20 clears D_80146865 and the progress byte, commits stage 4
  *           through func_8015B580(D_8014686C, 4), requests context (0x28,
  *           0xAC0000, 0x210000, 0x82) and arms D_80143F1E to 0xFF. Substate 6
@@ -527,7 +530,7 @@ void runPrimarySubstateSequence(void) {
       }
 
       g_ScenarioProgress = 0;
-      func_8019FA28(0x2au, 0x1e0000u, 0x240000u, 3u);
+      resolveFrontSelection(0x2au, 0x1e0000u, 0x240000u, 3u);
       D_80143F1F = 0x54u;
       D_80143F1E = 0xffu;
       D_80146875 = 0x13u;
@@ -556,7 +559,7 @@ void runPrimarySubstateSequence(void) {
       D_80146865 = 0;
       g_ScenarioProgress = 0;
       func_8015B580(D_8014686C, 4);
-      func_8019FA28(0x28u, 0xac0000u, 0x210000u, 0x82u);
+      resolveFrontSelection(0x28u, 0xac0000u, 0x210000u, 0x82u);
       D_80143F1E = 0xffu;
       D_80146875 = 0x15u;
       break;
@@ -571,7 +574,7 @@ void runPrimarySubstateSequence(void) {
 
       *progress = 0;
       D_80146865 = 1u;
-      func_8019FA28(0x28u, 0x6c0000u, 0x70000u, 0u);
+      resolveFrontSelection(0x28u, 0x6c0000u, 0x70000u, 0u);
       D_80146875 = 0x16u;
       break;
     }
@@ -585,7 +588,7 @@ void runPrimarySubstateSequence(void) {
 
       *progress = 0;
       D_80146865 = 2u;
-      func_8019FA28(0x28u, 0x420000u, 0x60000u, 0u);
+      resolveFrontSelection(0x28u, 0x420000u, 0x60000u, 0u);
       D_80146875 = 0x17u;
       break;
     }
@@ -599,7 +602,7 @@ void runPrimarySubstateSequence(void) {
 
       D_80146865 = 0;
       *progress = 0;
-      func_8019FA28(0x28u, 0xac0000u, 0x210000u, 0x83u);
+      resolveFrontSelection(0x28u, 0xac0000u, 0x210000u, 0x83u);
       D_80146875 = 0x18u;
       break;
     }

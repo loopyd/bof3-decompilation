@@ -22,7 +22,10 @@ void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801C16B8(void);
 
@@ -57,7 +60,7 @@ void func_801C16B8(void);
  *   effect group 1 through func_801636A0(0, 1) and advances to 0x16. Sub-state
  *   0x16 advances to 0x17 once func_80163EA0 reports a nonzero low byte.
  *   Sub-state 0x17 stores 5 in D_80146866, advances to 0x18 and seeds the front
- *   selector context through func_8019FA28 with selection seed 5, taking
+ *   selector context through resolveFrontSelection with selection seed 5, taking
  *   0x510000, 0x80000 and kind 0x85 while the mode byte D_80146254
  *   (0x80146254) reads 3 and 0x500000, 0x50000 and kind 0x86 otherwise, then
  *   queues the front-end cue func_80161C20(7, 0x64, 8). It takes no arguments
@@ -83,7 +86,7 @@ void func_801C16B8(void);
  * 0x801F6E08, which is neither a case address nor inside this span.
  *
  * Representation notes, measured: the first seed wrote the literal 5 as the
- * seed argument of func_8019FA28 and set the progress pointer of sub-states 2
+ * seed argument of resolveFrontSelection and set the progress pointer of sub-states 2
  * and 7 before their area-mode gates; that measured 162 of 195 instructions at
  * 776 bytes, one instruction short because the seed constant then sat after the
  * mode-byte branch instead of in its delay slot, and because both pointer
@@ -152,7 +155,7 @@ void runCompletionSubstatesSeeding(void) {
     }
     D_80146866 = 5;
     D_80146875 = 0x18;
-    func_8019FA28(selection_seed, context_a, context_b, context_kind);
+    resolveFrontSelection(selection_seed, context_a, context_b, context_kind);
     func_80161C20(7, 0x64, 8);
     break;
   }

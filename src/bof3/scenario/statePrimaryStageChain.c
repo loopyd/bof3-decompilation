@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /* @behavior Runs the primary SCENA00 state controller selected by the state byte
  * D_80146875: state 0 clears the tick word D_80146876 and raises flag 0x80 in the
  * mode word D_80146258 when the gate word frontModeGate is clear; state 1 ticks
@@ -80,7 +86,7 @@ void statePrimaryStageChain(void) {
         break;
       }
 
-      func_8019FA28(4u, 0x440000u, 0x80000u, 5u);
+      resolveFrontSelection(4u, 0x440000u, 0x80000u, 5u);
       D_80146875 = 5u;
       break;
 
@@ -119,7 +125,7 @@ void statePrimaryStageChain(void) {
 
     case 7:
       if (D_80146867 == 0x60u) {
-        func_8019FA28(0x1fu, 0x70000u, 0x140000u, 0u);
+        resolveFrontSelection(0x1fu, 0x70000u, 0x140000u, 0u);
         D_80143F1D = 0xffu;
         func_80161CD0(6u, 0x5a, 0x40);
         D_80146874 = 3u;

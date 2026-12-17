@@ -22,7 +22,10 @@ extern u8 D_80146875;
 void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -36,7 +39,7 @@ void func_801C7A54(s32 arg0);
  * at 0x801F6C3C (payload offset 0x3C), where values 4-6 and 10-19 fall to the
  * shared epilogue untouched. Sub-state 0 sets D_80146866 to 2, advances to 1,
  * requests the shared selector context bundle
- * func_8019FA28(0x34, 0x3E0000, 0x270000, 0x84) and stores 0xFF in the shared
+ * resolveFrontSelection(0x34, 0x3E0000, 0x270000, 0x84) and stores 0xFF in the shared
  * cue byte D_80143F1F. Sub-state 1, once g_ScenarioProgress reads 3, calls
  * func_801C601C(0) and advances to 2. Sub-state 2, once g_ScenarioProgress
  * reads 0xD, calls func_801BFE34(0x3E0000, 0x200000, 0x11) and advances to 3.
@@ -45,7 +48,7 @@ void func_801C7A54(s32 arg0);
  * func_801BE1B0(0) and advances to 8. Sub-state 8, once g_ScenarioProgress
  * reads 0x16, sets D_80146866 to 3, advances to 9, sets bit 5 of the shared
  * flag word D_8014686C, requests the shared selector context bundle
- * func_8019FA28(0x34, 0x850000, 0xF0000, 0x85) and stores 0x3B in D_80143F1F.
+ * resolveFrontSelection(0x34, 0x850000, 0xF0000, 0x85) and stores 0x3B in D_80143F1F.
  * Sub-state 9, once g_ScenarioProgress reads 8, sets bit 0x20 of the shared mode
  * halfword D_80146258, sets bit 6 of the flag word, runs the shared overlay
  * release helper func_8015C058 and clears D_80146865, D_80146866, D_80146875
@@ -72,7 +75,7 @@ void stateRequestContext34Phase(void) {
   case 0:
     D_80146866 = 2;
     D_80146875 = 1;
-    func_8019FA28(0x34, 0x3E0000, 0x270000, 0x84);
+    resolveFrontSelection(0x34, 0x3E0000, 0x270000, 0x84);
     D_80143F1F = 0xFF;
     break;
   case 1:
@@ -104,7 +107,7 @@ void stateRequestContext34Phase(void) {
       D_80146866 = 3;
       D_80146875 = 9;
       func_8015B580(D_8014686C, 5);
-      func_8019FA28(0x34, 0x850000, 0xF0000, 0x85);
+      resolveFrontSelection(0x34, 0x850000, 0xF0000, 0x85);
       D_80143F1F = 0x3B;
     }
     break;

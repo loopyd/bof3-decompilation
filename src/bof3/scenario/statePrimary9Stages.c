@@ -16,7 +16,10 @@ void func_8015C058(void);
 /* Shared front-end action starter at 0x80150224. */
 void func_80150224(u32 arg0);
 /* Shared front selection/context request at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared scenario state bit setter at 0x801A78F8. */
 void func_801A78F8(void);
@@ -54,7 +57,7 @@ void func_801A78F8(void);
  * 2 in the shared byte 0x80146866, toggles bits 0x16 of the shared mode halfword
  * D_80146258 (0x80146258, read with lhu) and requests the front selection
  * context (0x79, 0x290000, 0x330000, 7) through the shared front
- * selection/context request func_8019FA28 (0x8019FA28). It takes no arguments
+ * selection/context request resolveFrontSelection (0x8019FA28). It takes no arguments
  * and returns nothing. Its 0x18-byte frame keeps $ra and $s0: sub-state 0 stores
  * the constant 1 before the func_801BE1B0 call and again after it, so the
  * materialisation lives in $s0 across the call, and sub-state 1 takes the
@@ -135,7 +138,7 @@ void statePrimary9Stages(void) {
     func_801A78F8();
     D_80146866 = 2u;
     D_80146258 = D_80146258 ^ 0x16u;
-    func_8019FA28(0x79u, 0x290000u, 0x330000u, 7u);
+    resolveFrontSelection(0x79u, 0x290000u, 0x330000u, 7u);
     break;
   }
 }

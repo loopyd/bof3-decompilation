@@ -34,7 +34,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * @match 100.00
  * @residual none
  */
-void func_801FAA70(void) {
+void advanceSceneTransition(void) {
   u8* state;
   u8* progress;
 

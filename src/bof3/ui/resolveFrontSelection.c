@@ -11,7 +11,7 @@
  * @match 100.00
  * @residual none
  */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind) {
   D_80143F10 = selection_seed;
   D_80143F14 = context_a;

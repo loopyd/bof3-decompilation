@@ -23,7 +23,10 @@ void func_8015DF18(u16 arg0);
  * context words into the shared front-selection cells, resolves the pending
  * request and sets the front-end phase byte; declaration taken from its lifted
  * body in src/bof3/ui/resolveFrontSelection.c. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801F3F2C
@@ -34,13 +37,13 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *   stores 1 into the latch byte 0x801455C7 and returns 0. Inside the zone the
  *   body only acts while that latch still reads nonzero: it clears the latch,
  *   queues front-end cue 0x20C through func_8015DF18 and then requests the
- *   pending front selector context through func_8019FA28, passing the shared
+ *   pending front selector context through resolveFrontSelection, passing the shared
  *   seed halfword 0x80145048, the shared context words 0x80145040 and
  *   0x80145044 and kind 4. The function returns 0 on every path.
  *
  * Name evidence: the trigger sequence is the reviewed one from the lifted
  *   area191 dispatcher (mode 10 requests the front selector context from
- *   0x80145048 with 0x80145040/0x80145044 as kind 4 through func_8019FA28),
+ *   0x80145048 with 0x80145040/0x80145044 as kind 4 through resolveFrontSelection),
  *   and the cue id 0x20C is the front-end cue the world04 area-module entries
  *   of this family queue. The zone itself carries no name in the payload, so
  *   the name records only the one-shot zone-entry request and keeps the tile
@@ -78,7 +81,7 @@ s32 requestContextOnceZone(
     if (*latch != 0) {
       *latch = 0;
       func_8015DF18(0x20C);
-      func_8019FA28(D_80145048, D_80145040, D_80145044, 4);
+      resolveFrontSelection(D_80145048, D_80145040, D_80145044, 4);
     }
   } else {
     D_801455C7 = 1;

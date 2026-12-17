@@ -1048,7 +1048,7 @@ void func_801C1400(u32 mode);
  * runtime state.
  * @source 0x8019FA28
  */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @behavior copies the shared CPU-side palette bank before the corresponding VRAM

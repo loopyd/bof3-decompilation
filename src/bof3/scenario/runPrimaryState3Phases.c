@@ -57,7 +57,10 @@ void func_8015D404(u32 arg0, s32 arg1);
 void func_8015DF18(u16 arg0);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_80166180(s32 arg0);
-void func_8019FA28(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_801C16B8(void);
 void func_801C601C(u32 arg0);
 u8 func_8019601C(void);
@@ -69,7 +72,7 @@ u8 func_8019601C(void);
  *           steps the shared secondary scene state byte D_80146875 through a
  *           sixteen-entry case table in which only states 2 and 6 have no body;
  *           those two, and every value above 0x0F, fall to the epilogue.
- *           State 0 arms secondary state 1, runs func_8019FA28 with 0x2F,
+ *           State 0 arms secondary state 1, runs resolveFrontSelection with 0x2F,
  *           0x718000, 0x90000 and 0x80 and then stores 0xFF in D_80143F1F.
  *           State 1, while the shared halfword D_80143C40 reads zero, raises the
  *           progress byte to 1, runs func_801C601C with mode 0 and advances to
@@ -96,12 +99,12 @@ u8 func_8019601C(void);
  *           D_80146258 and advances to state 9. State 10, at progress 0x0E,
  *           arms state 0x0B, sets that same flag bit, hands the scenario flag
  *           word D_8014686C and mode 0x0A to func_8015B580 and runs
- *           func_8019FA28 with 0x35, 0x230000, 0x290000 and 0x80. State 13, at
+ *           resolveFrontSelection with 0x35, 0x230000, 0x290000 and 0x80. State 13, at
  *           progress 2, arms state 0x0E, hands D_8014686C to func_8015B580 twice
  *           with modes 0x0B and 9 and runs func_80166180 with 4. State 14, at
  *           progress 0x32, arms state 0x0F, toggles bit 8 of D_80146258, raises
  *           bit 0 of the 0xA4-byte field record that D_80181B16 selects at
- *           D_8014496F and of the one D_80181B12 selects, and runs func_8019FA28
+ *           D_8014496F and of the one D_80181B12 selects, and runs resolveFrontSelection
  *           with 0x2D, 0x220000, 0x2A0000 and 3. State 15 runs func_801C16B8
  *           and the shared release helper func_8015C058, then clears
  *           g_ScenarioProgress, D_80146865 to D_80146867, the secondary and the
@@ -117,7 +120,7 @@ void runPrimaryState3Phases(
   switch (D_80146875) {
     case 0:
       D_80146875 = 1u;
-      func_8019FA28(0x2Fu, 0x718000u, 0x90000u, 0x80u);
+      resolveFrontSelection(0x2Fu, 0x718000u, 0x90000u, 0x80u);
       D_80143F1F = 0xFFu;
       return;
 
@@ -239,7 +242,7 @@ void runPrimaryState3Phases(
       D_80146875 = 0x0Bu;
       D_80146258 |= 8u;
       func_8015B580(D_8014686C, 0x0A);
-      func_8019FA28(0x35u, 0x230000u, 0x290000u, 0x80u);
+      resolveFrontSelection(0x35u, 0x230000u, 0x290000u, 0x80u);
       return;
 
     case 11: {
@@ -312,7 +315,7 @@ void runPrimaryState3Phases(
       D_8014496F[setOffset] = D_8014496F[setOffset] | 1;
       secondOffset = (u32)D_80181B12 * 0xA4u;
       D_8014496F[secondOffset] = D_8014496F[secondOffset] | 1;
-      func_8019FA28(0x2Du, 0x220000u, 0x2A0000u, 3u);
+      resolveFrontSelection(0x2Du, 0x220000u, 0x2A0000u, 3u);
       return;
     }
 

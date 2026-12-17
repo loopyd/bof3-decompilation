@@ -22,7 +22,10 @@ extern u8 D_80149332;
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015B5A8(u32 arg0, s32 arg1);
 void func_8015C058(void);
-void func_8019FA28(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
 
@@ -38,13 +41,13 @@ void func_801C601C(u32 arg0);
  *           g_ScenarioProgress to 1, runs the GAME.EMI helper func_801BE1B0
  *           with mode 0 and arms secondary state 1; state 1, at progress 8,
  *           arms secondary state 2, hands the scenario flag word D_8014686C and
- *           mode 0x3E to func_8015B580 and runs func_8019FA28 with
+ *           mode 0x3E to func_8015B580 and runs resolveFrontSelection with
  *           0x27, 0x1E0000, 0x270000 and 0x82; state 2 runs func_801C601C with
  *           mode 1, hands the same flag word and mode 3 to func_8015B580 and
  *           arms secondary state 3; state 3, at progress 0x11, raises the
  *           progress byte to 0, arms secondary state 4, seeds the shared
  *           countdown halfword D_80146876 with 0xB4, clears D_8014832E and runs
- *           func_8019FA28 with 0x27, 0x598000, 0x100000 and 0x82; state 4
+ *           resolveFrontSelection with 0x27, 0x598000, 0x100000 and 0x82; state 4
  *           decrements that countdown on every call and, once the value it read
  *           was already 0, runs func_8014ECAC with mode 5, writes 0x1F into
  *           D_8014832E and arms secondary state 7; state 7, while the shared
@@ -89,7 +92,7 @@ void runSecondarySequencePrimary(
 
       D_80146875 = 2u;
       func_8015B580(D_8014686C, 0x3E);
-      func_8019FA28(0x27u, 0x1E0000, 0x270000, 0x81u);
+      resolveFrontSelection(0x27u, 0x1E0000, 0x270000, 0x81u);
       break;
 
     case 2:
@@ -109,7 +112,7 @@ void runSecondarySequencePrimary(
       D_80146875 = 4u;
       D_80146876 = 0xB4;
       D_8014832E = 0u;
-      func_8019FA28(0x27u, 0x598000, 0x100000, 0x82u);
+      resolveFrontSelection(0x27u, 0x598000, 0x100000, 0x82u);
       break;
     }
 

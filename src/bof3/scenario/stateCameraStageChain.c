@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /* @behavior Runs the third SCENA00 controller selected by the state byte
  * D_80146875, whose eighteen states drive the mid-scenario camera/effect
  * sequence. While the state byte sits in 4..6 and the shared frame word
@@ -28,7 +34,7 @@
  * state 9, on progress byte 0x14, runs func_80164020(0, 1) and arms 0x25C
  * frames before requesting state 10; state 10 counts down and, at zero, runs
  * func_8015B580(D_8014686C, 4), seeds the front selector context
- * (0x18, 0x630000, 0x110000, 3) through func_8019FA28, stores 9/0xFF in
+ * (0x18, 0x630000, 0x110000, 3) through resolveFrontSelection, stores 9/0xFF in
  * D_80143F1D/D_80143F1E and advances to state 11; state 11, while the gate word
  * frontModeGate is clear, stores progress byte 1 and advances to state 12; state
  * 12, on progress byte 4 once func_80162D00 reports ready, queues the frontend
@@ -227,7 +233,7 @@ void stateCameraStageChain(void) {
         }
 
         func_8015B580(D_8014686C, 4);
-        func_8019FA28(0x18u, 0x630000u, 0x110000u, 3u);
+        resolveFrontSelection(0x18u, 0x630000u, 0x110000u, 3u);
         D_80143F1D = 9u;
         D_80143F1E = 0xffu;
         D_80146875 = 0xbu;

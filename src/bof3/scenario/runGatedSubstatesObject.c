@@ -13,7 +13,10 @@ extern void dispatchSoundCue(u32 cue_id);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 s32 func_8019601C(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(s32 arg0);
@@ -31,7 +34,7 @@ void func_801C601C(s32 arg0);
  * unsigned halfword reaches zero, advances to sub-state 3. Sub-state 3 waits
  * for g_ScenarioProgress to read 0 and then runs the shared front-end startup
  * helper func_8015C058, dispatches the front selector context
- * func_8019FA28(0xD, 0x190000, 0x100000, 0x84), sets scenario flag 0xF through
+ * resolveFrontSelection(0xD, 0x190000, 0x100000, 0x84), sets scenario flag 0xF through
  * func_8015B580(D_8014686C, 0xF) and returns the overlay to handler 0 and
  * sub-state 0. Sub-state 4 does nothing. Sub-state 5 runs func_801BE1B0(5) and
  * advances to sub-state 6. Sub-state 6 waits for g_ScenarioProgress to read 5,
@@ -41,7 +44,7 @@ void func_801C601C(s32 arg0);
  * and advances to sub-state 7. Sub-state 7 decrements D_80146876 and, at zero,
  * clears g_ScenarioProgress, runs func_8015C058, dispatches sound cue 0x203,
  * sets scenario flag 0x10 through func_8015B580(D_8014686C, 0x10), dispatches
- * front selector context func_8019FA28(0xF, 0x198000, 0x510000, 1) and falls
+ * front selector context resolveFrontSelection(0xF, 0x198000, 0x510000, 1) and falls
  * into the same two stores that return the overlay to handler 0 and sub-state 0
  * that sub-state 3 branches to. It takes no arguments and returns nothing; the
  * 0x18-byte frame keeps $ra alone and every store to D_80146874, D_80146875 and
@@ -107,7 +110,7 @@ void runGatedSubstatesObject(void) {
       }
 
       func_8015C058();
-      func_8019FA28(0xd, 0x190000, 0x100000, 0x84);
+      resolveFrontSelection(0xd, 0x190000, 0x100000, 0x84);
       func_8015B580(D_8014686C, 0xf);
       D_80146874 = 0;
       D_80146875 = 0;
@@ -151,7 +154,7 @@ void runGatedSubstatesObject(void) {
       func_8015C058();
       dispatchSoundCue(0x203);
       func_8015B580(D_8014686C, 0x10);
-      func_8019FA28(0xf, 0x198000, 0x510000, 1);
+      resolveFrontSelection(0xf, 0x198000, 0x510000, 1);
       D_80146874 = 0;
       D_80146875 = 0;
       break;

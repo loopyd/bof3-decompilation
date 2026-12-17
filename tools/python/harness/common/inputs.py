@@ -179,6 +179,7 @@ class InputBatch:
         self._active = False
         self._closed = False
         self._failed = False
+        self._first_failure: str | None = None
 
     def __enter__(self) -> InputBatch:
         if self._active or self._closed:
@@ -203,7 +204,16 @@ class InputBatch:
 
     def _require_active(self) -> None:
         if not self._active or self._closed or self._failed:
-            raise ValueError("input batch is inactive or failed")
+            detail = (
+                "" if self._first_failure is None else f": {self._first_failure}"
+            )
+            raise ValueError(f"input batch is inactive or failed{detail}")
+
+    def _note_failure(self, path: Path, error: BaseException) -> None:
+        """Mark the batch failed and keep the first cause for later readers."""
+        self._failed = True
+        if self._first_failure is None:
+            self._first_failure = f"{path}: {type(error).__name__}: {error}"
 
     def _release_directory(self, protected: Path) -> None:
         if len(self._directories) < _DIRECTORY_CACHE_SIZE:
@@ -335,8 +345,8 @@ class InputBatch:
                     return
                 if stat.S_ISLNK(status.st_mode):
                     raise ValueError(f"symlink input: {path}")
-        except BaseException:
-            self._failed = True
+        except BaseException as error:
+            self._note_failure(path, error)
             raise
 
     def _read(
@@ -419,8 +429,8 @@ class InputBatch:
                 include_metadata=include_metadata,
                 single_link=single_link,
             )
-        except BaseException:
-            self._failed = True
+        except BaseException as error:
+            self._note_failure(path, error)
             raise
 
     def _verify(self) -> None:

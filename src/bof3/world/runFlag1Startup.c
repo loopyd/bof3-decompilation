@@ -1,5 +1,11 @@
 #include "bof3/world/area02713_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /* @source 0x801F37E4
  * @behavior Drives the shared front-end mode byte at 0x801448EC through this
  *           area's five-step startup. Mode 0 waits until the shared phase byte
@@ -11,7 +17,7 @@
  *           halfword at 0x801448EE with 0x10 and advances to 3. Mode 3 counts
  *           that halfword down and, once it reaches zero, requests the shared
  *           front selector context (0x1B, 0x4B0000, 0x380000, 0x8F) through
- *           func_8019FA28, advances to 4 and increments the counter byte. Mode
+ *           resolveFrontSelection, advances to 4 and increments the counter byte. Mode
  *           4, when the counter byte reaches 0x31, clears it, releases the area
  *           through the shared func_8015C058 helper, clears bit 1 of the shared
  *           0x80144F28 block through func_8015B5A8 and resets the shared flag
@@ -50,7 +56,7 @@ void runFlag1Startup(void) {
         break;
       }
     }
-    func_8019FA28(0x1B, 0x4B0000, 0x380000, 0x8F);
+    resolveFrontSelection(0x1B, 0x4B0000, 0x380000, 0x8F);
     D_801448EC = 4;
     {
       u8* counter = &D_80146867;

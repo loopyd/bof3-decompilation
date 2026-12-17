@@ -1,5 +1,6 @@
 scratchpadWorkPointer = 0x1F800044;
 stateClearWorkHead = 0x80196070;
+resolveFrontSelection = 0x8019FA28;
 dispatchStateRun1 = 0x801F2C04;
 stateScratchLevelTriple = 0x801F2C48;
 func_801F2C84 = 0x801F2C84;

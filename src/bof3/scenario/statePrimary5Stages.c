@@ -94,7 +94,10 @@ extern u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
  * selected by the two arguments. */
 extern u8 *func_80165D48(s32 arg0, u8 arg1);
 /* Shared front-selector context seeder at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared sound-cue dispatcher of the main executable, bound by this target's
  * own map. Sub-states 8 and 0x13 dispatch cues 0x201 and 0x106. */
@@ -121,7 +124,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * then starts the scripted motion func_8015D554 (0x8015D554) with
  * (0, 0, 4, 0x1E), sets flag bit 7 of the shared flag word D_8014686C
  * (0x8014686C) through func_8015B580 (0x8015B580), advances to 2 and seeds the
- * context (0x44, 0x300000, 0x198000, 0x82) through func_8019FA28
+ * context (0x44, 0x300000, 0x198000, 0x82) through resolveFrontSelection
  * (0x8019FA28) before storing 0x7D in the shared flag byte D_80143F1F
  * (0x80143F1F); sub-state 0x29, once it reads 1, does the same with the context
  * (0x44, 0x300000, 0x198000, 0x88) and advances to 0x2A. Sub-state 0x13, once
@@ -208,7 +211,7 @@ void statePrimary5Stages(void) {
     func_8015D554(0, 0, 4, 0x1E);
     func_8015B580(D_8014686C, 7);
     D_80146875 = 2u;
-    func_8019FA28(0x44u, 0x300000u, 0x198000u, 0x82u);
+    resolveFrontSelection(0x44u, 0x300000u, 0x198000u, 0x82u);
     D_80143F1F = 0x7Du;
     break;
   }
@@ -305,7 +308,7 @@ void statePrimary5Stages(void) {
       break;
     }
     D_80146875 = 0xDu;
-    func_8019FA28(0x44u, 0x2E8000u, 0x178000u, 0x84u);
+    resolveFrontSelection(0x44u, 0x2E8000u, 0x178000u, 0x84u);
     D_80143F1F = 0x7Cu;
     break;
   }
@@ -345,7 +348,7 @@ void statePrimary5Stages(void) {
     *progress = 0u;
     D_80146875 = 0x13u;
     func_8015B580(D_8014686C, 8);
-    func_8019FA28(0x44u, 0x2E8000u, 0x178000u, 0x86u);
+    resolveFrontSelection(0x44u, 0x2E8000u, 0x178000u, 0x86u);
     D_80143F1F = 0x7Cu;
     break;
   }
@@ -409,7 +412,7 @@ void statePrimary5Stages(void) {
     *progress = 0u;
     D_80146875 = 0x2Au;
     func_8015D554(0, 0, 4, 0x1E);
-    func_8019FA28(0x44u, 0x300000u, 0x198000u, 0x88u);
+    resolveFrontSelection(0x44u, 0x300000u, 0x198000u, 0x88u);
     D_80143F1F = 0x7Du;
     break;
   }

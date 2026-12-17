@@ -1,4 +1,5 @@
 stateClearWorkHead = 0x80196070;
+resolveFrontSelection = 0x8019FA28;
 callWorkStepHandler1 = 0x801F2C18;
 stateEffectEntriesPosition = 0x801F2C5C;
 stepTimedRecordRows = 0x801F2CD8;

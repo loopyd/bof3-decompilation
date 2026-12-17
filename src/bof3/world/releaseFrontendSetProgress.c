@@ -7,7 +7,7 @@ extern void func_801BE1B0(u32 step);
 /* @source 0x8015B580 @kind function */
 extern void func_8015B580(void* block, u8 bit_index);
 /* @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                          u8 context_kind);
 /* @source 0x80143BB0 @kind data */
 extern u8 D_80143BB0;
@@ -55,7 +55,7 @@ void releaseFrontendSetProgress(void) {
       }
       func_8015C058();
       func_8015B580(progress + 0x63C, 0x89);
-      func_8019FA28(0x79, 0x2A0000, 0x1A0000, 7);
+      resolveFrontSelection(0x79, 0x2A0000, 0x1A0000, 7);
       break;
     default:
       return;

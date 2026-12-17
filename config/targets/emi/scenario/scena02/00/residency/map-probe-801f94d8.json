@@ -1,0 +1,28 @@
+{
+  "schema": "bof3.game-residency/v1",
+  "caller": {
+    "disc_id": "BIN/SCENARIO/SCENA02.EMI#0",
+    "payload_sha256": "e58e751dc92ba3cc9bbc788bb7d93ae1f4b036968c4bc95e4bf29945dd97a8aa",
+    "load_address": 2149542912,
+    "size": 30588
+  },
+  "supplier": {
+    "disc_id": "BIN/ETC/GAME.EMI#0",
+    "payload_sha256": "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff",
+    "load_address": 2149144576,
+    "size": 229720
+  },
+  "caller_address": 2149553368,
+  "supplier_address": 2149186088,
+  "context": "all-loads",
+  "method": "loader-review",
+  "loader": "exe/slus_004_22",
+  "loader_inputs": {
+    "out/binaries/exe/slus_004_22.bin": "677754d0d22c88151a5022cd98b8e89af1b0882177d9850faf62676eb7089eff",
+    "out/extracted/BIN/ETC/GAME.EMI": "09805bfeb443bfac704395c0c0ae308b45ad294687ed8d8dc3bd7a793145a244",
+    "out/extracted/BIN/SCENARIO/SCENA02.EMI": "d6a56c974499aaa5c459e8b7d35801bd06d352a645272129d34b0f865180e747"
+  },
+  "observation": "BIN/SCENARIO/SCENA02.EMI#0 is loaded at 0x801F6C00 through 0x801FE37C. A JAL at 0x801F94D8 calls the BIN/ETC/GAME.EMI#0 routine at 0x8019FA28.",
+  "review": "BIN/ETC/GAME.EMI#0 is the supplier and SLUS_004.22 (exe/slus_004_22) is the executable loader; the reviewed splat load map places the etc/game payload within a bin region and the routine at 0x8019FA28 as a function inside the supplier range with no overlap between the caller image and the routine. The original SLUS table at 0x80182444 maps disc-directory slots to the extracted archives. The extent digest covers each little-endian u32 tuple of slot, entry, address, low 16 bits of type and payload length in slot order.",
+  "extent_sha256": "7fbc9d09217ebd42384d41f48409b45919eba35407706064ff1cbb4b93945bda"
+}

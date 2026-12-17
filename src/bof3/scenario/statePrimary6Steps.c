@@ -159,7 +159,10 @@ u8 func_8019601C(void);
 void func_8015C088(void);
 void func_801BE1B0(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_8014ECAC(u16 arg0);
 void func_80150224(s32 action_id);
@@ -183,7 +186,7 @@ void averagePaletteChannels(void);
  *           hoisting both above the frame setup; slots 8 and 9 and every value
  *           outside the table return untouched. Sub-state 0 releases the shared
  *           front end through func_8015C088 and queues cue 0, sub-state 1 stages
- *           the opening effect through func_8015B580 and func_8019FA28 once the
+ *           the opening effect through func_8015B580 and resolveFrontSelection once the
  *           shared scenario byte reads 0x14, sub-states 2 and 5 run the overlay
  *           party-scan action starter over their own candidate rows while the
  *           shared object row bit 0 is clear, and sub-states 3, 6 and 0x14 hold
@@ -226,7 +229,7 @@ void statePrimary6Steps(void) {
       return;
     }
     func_8015B580((u32)D_80144F28, 0x4E);
-    func_8019FA28(0xAC, 0x260000, 0x360000, 0x84);
+    resolveFrontSelection(0xAC, 0x260000, 0x360000, 0x84);
     D_80146875 = 2;
     return;
   case 2:
@@ -353,7 +356,7 @@ void statePrimary6Steps(void) {
       return;
     }
     func_8015B580(D_8014686C, 0x13);
-    func_8019FA28(0xB, 0x1E0000, 0xB0000, 0);
+    resolveFrontSelection(0xB, 0x1E0000, 0xB0000, 0);
     D_80143F1D = 0xFF;
     D_80146875 = 0x0F;
     return;
@@ -407,7 +410,7 @@ void statePrimary6Steps(void) {
     }
     return;
   case 0x15:
-    func_8019FA28(0x33, 0x30000, 0x70000, 0x82);
+    resolveFrontSelection(0x33, 0x30000, 0x70000, 0x82);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
@@ -485,7 +488,7 @@ void statePrimary6Steps(void) {
     return;
   }
   case 0x1B:
-    func_8019FA28(0x43, 0x1E0000, 0x360000, 0x86);
+    resolveFrontSelection(0x43, 0x1E0000, 0x360000, 0x86);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
@@ -501,7 +504,7 @@ void statePrimary6Steps(void) {
     D_80146875 = 0x20;
     return;
   case 0x21:
-    func_8019FA28(0x55, 0x268000, 0x438000, 0x83);
+    resolveFrontSelection(0x55, 0x268000, 0x438000, 0x83);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
@@ -517,7 +520,7 @@ void statePrimary6Steps(void) {
     D_80146875 = 0x26;
     return;
   case 0x27:
-    func_8019FA28(0x2B, 0x110000, 0x190000, 0);
+    resolveFrontSelection(0x2B, 0x110000, 0x190000, 0);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
@@ -533,7 +536,7 @@ void statePrimary6Steps(void) {
     D_80146875 = 0x2C;
     return;
   case 0x2D:
-    func_8019FA28(0x67, 0x4C0000, 0x1F0000, 0);
+    resolveFrontSelection(0x67, 0x4C0000, 0x1F0000, 0);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
@@ -556,7 +559,7 @@ void statePrimary6Steps(void) {
     D_80146875 = 0x32;
     return;
   case 0x33:
-    func_8019FA28(0x78, 0x1F8000, 0x748000, 0);
+    resolveFrontSelection(0x78, 0x1F8000, 0x748000, 0);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
@@ -579,7 +582,7 @@ void statePrimary6Steps(void) {
     D_80146875 = 0x38;
     return;
   case 0x39:
-    func_8019FA28(0x90, 0x230000, 0x1D8000, 0);
+    resolveFrontSelection(0x90, 0x230000, 0x1D8000, 0);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
@@ -602,7 +605,7 @@ void statePrimary6Steps(void) {
     D_80146875 = 0x3E;
     return;
   case 0x3F:
-    func_8019FA28(0xAC, 0x68000, 0x2C8000, 0);
+    resolveFrontSelection(0xAC, 0x68000, 0x2C8000, 0);
     D_80143F1E = 0xFF;
     D_80143F1F = 8;
     D_80146875 = 0x40;
@@ -669,7 +672,7 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 0) {
       return;
     }
-    func_8019FA28(0x8D, 0x5F8000, 0xA8000, 0);
+    resolveFrontSelection(0x8D, 0x5F8000, 0xA8000, 0);
     D_80143F1D = 0xE;
     D_80143F1F = 0xFF;
     D_80146875 = 0x44;

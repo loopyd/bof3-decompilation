@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801FA38C(void);
+void renderEffectSlotQuads(void);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -44,7 +44,7 @@ void renderSemiTransparentQuads(
   u8* work;
   s32 count;
 
-  func_801FA38C();
+  renderEffectSlotQuads();
   work = SPAD_PTR_SLOT(u8, 0x44u);
   count = *(s32*)(work + 0x0C) - 1;
   *(s32*)(work + 0x0C) = count;

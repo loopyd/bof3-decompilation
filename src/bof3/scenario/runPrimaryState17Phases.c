@@ -41,7 +41,10 @@ void func_8014ECAC(u16 local_mode);
 void func_8015C058(void);
 void func_8015B580(u32 arg0, s32 arg1);
 s32 func_8019601C(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801FC718
@@ -84,7 +87,7 @@ void runPrimaryState17Phases(
   switch (D_80146875) {
     case 0:
       D_80146875 = 1u;
-      func_8019FA28(0x2Eu, 0xF8000u, 0x2B0000u, 0x80u);
+      resolveFrontSelection(0x2Eu, 0xF8000u, 0x2B0000u, 0x80u);
       break;
 
     case 1:
@@ -154,7 +157,7 @@ void runPrimaryState17Phases(
     case 6:
       if (g_ScenarioProgress == 0x1Bu) {
         D_80146875 = 7u;
-        func_8019FA28(0x3Cu, 0x2F0000u, 0x530000u, 0x80u);
+        resolveFrontSelection(0x3Cu, 0x2F0000u, 0x530000u, 0x80u);
       }
       break;
 
@@ -167,7 +170,7 @@ void runPrimaryState17Phases(
       if (g_ScenarioProgress == 9u) {
         D_80146875 = 0xAu;
         func_8015B580(D_8014686C, 0x3D);
-        func_8019FA28(0x57u, 0x220000u, 0x390000u, 1u);
+        resolveFrontSelection(0x57u, 0x220000u, 0x390000u, 1u);
       }
       break;
 

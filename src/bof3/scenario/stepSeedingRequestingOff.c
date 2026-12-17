@@ -116,7 +116,7 @@ extern void func_8015B5A8(u32 flag_bank, u32 bit_index);
 /* Shared front-end request setter at 0x8019FA28: every request arm passes it a
  * 16-bit selection seed, the two 16.16 context words and the request kind.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* Shared effect-bank stepper at 0x801BE1B0: the arms at sub-states 5, 0x14 and
@@ -182,7 +182,7 @@ extern void func_8015C058(void);
  * effect-bank stepper func_801BE1B0 (0x801BE1B0) with 3 and advances to
  * sub-state 6. Sub-state 6 waits for the progress byte to read 4, advances to
  * sub-state 7, stores 2 in the byte 0x80146866 and requests the front-end
- * context 0x88, 0x40000, 0x10000 with kind 0x84 through func_8019FA28
+ * context 0x88, 0x40000, 0x10000 with kind 0x84 through resolveFrontSelection
  * (0x8019FA28). Sub-state 7 runs func_801C601C (0x801C601C) with 0 and
  * advances to sub-state 8. Sub-state 8 waits for the progress byte to read 10,
  * sets flag 0x24, clears the progress byte, stores 1 in the byte 0x80146866,
@@ -326,7 +326,7 @@ stepSeedingRequestingOff(
     }
     D_80146875 = 7;
     D_80146866 = 2;
-    func_8019FA28(0x88, 0x40000, 0x10000, 0x84);
+    resolveFrontSelection(0x88, 0x40000, 0x10000, 0x84);
     break;
   case 7:
     func_801C601C(0);
@@ -342,7 +342,7 @@ stepSeedingRequestingOff(
     D_80146866 = 1;
     D_80146875 = 9;
     func_8015B580(D_8014686C, 0x24);
-    func_8019FA28(0x88, 0xC0000, 0x590000, 0x85);
+    resolveFrontSelection(0x88, 0xC0000, 0x590000, 0x85);
     break;
   }
   case 9: {
@@ -395,7 +395,7 @@ stepSeedingRequestingOff(
     *progress = 0;
     D_80146865 = 1;
     D_80146875 = 0x16;
-    func_8019FA28(0x88, 0xC0000, 0x590000, 0x87);
+    resolveFrontSelection(0x88, 0xC0000, 0x590000, 0x87);
     break;
   }
   case 0x16: {
@@ -446,7 +446,7 @@ stepSeedingRequestingOff(
     D_80146865 = 1;
     D_80146866 = 0;
     D_80146875 = 0x16;
-    func_8019FA28(0x88, 0xC0000, 0x590000, 0x87);
+    resolveFrontSelection(0x88, 0xC0000, 0x590000, 0x87);
     break;
   }
   case 0x1B:
@@ -475,19 +475,19 @@ stepSeedingRequestingOff(
     switch (D_80145024 & 0x7F) {
     case 0x11:
       D_80146865 = 0;
-      func_8019FA28(0x85, 0x60000, 0x5C0000, 0x85);
+      resolveFrontSelection(0x85, 0x60000, 0x5C0000, 0x85);
       break;
     case 8:
       D_80146865 = 0;
-      func_8019FA28(0x85, 0x60000, 0x5C0000, 0x86);
+      resolveFrontSelection(0x85, 0x60000, 0x5C0000, 0x86);
       break;
     case 0xD:
       D_80146865 = 1;
-      func_8019FA28(0x85, 0x60000, 0x5C0000, 0x86);
+      resolveFrontSelection(0x85, 0x60000, 0x5C0000, 0x86);
       break;
     case 0x10:
       D_80146865 = 2;
-      func_8019FA28(0x85, 0x60000, 0x5C0000, 0x86);
+      resolveFrontSelection(0x85, 0x60000, 0x5C0000, 0x86);
       break;
     }
     break;
@@ -504,10 +504,10 @@ stepSeedingRequestingOff(
     func_8015B580(D_8014686C, 0x27);
     switch (D_80145024 & 0x7F) {
     case 8:
-      func_8019FA28(0x85, 0x318000, 0x268000, 0x87);
+      resolveFrontSelection(0x85, 0x318000, 0x268000, 0x87);
       break;
     case 0x11:
-      func_8019FA28(0x85, 0x318000, 0x268000, 0x88);
+      resolveFrontSelection(0x85, 0x318000, 0x268000, 0x88);
       break;
     }
     break;

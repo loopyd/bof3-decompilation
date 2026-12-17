@@ -4,6 +4,7 @@ effectGridYCoordinates = 0x80144000;
 effectRowGridSamples = 0x80144004;
 areaStepCounter = 0x8014932A;
 stateClearWorkHead = 0x80196070;
+resolveFrontSelection = 0x8019FA28;
 func_801A7AD8 = 0x801A7AD8;
 dispatchSceneHandler = 0x801C1DF0;
 runSceneHandler = 0x801C1E3C;

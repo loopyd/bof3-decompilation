@@ -16,7 +16,10 @@ extern u32 D_8014686C;
 extern u8 D_80146875;
 
 void func_8015B580(u32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 void func_801C1E3C(s32 arg0);
 void func_801C601C(u32 arg0);
@@ -33,20 +36,20 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  * sub-state 2. Sub-state 2, once g_ScenarioProgress reads 8, advances the
  * sub-state to 3, sets bit 0x10 of the shared flag word D_8014686C, requests
  * the shared selector context bundle
- * func_8019FA28(0x2D, 0x3C0000, 0x2E0000, 0x83) and stores 1 in the shared cue
+ * resolveFrontSelection(0x2D, 0x3C0000, 0x2E0000, 0x83) and stores 1 in the shared cue
  * byte D_80143F1F. Sub-state 3 runs func_801C601C(3) and advances to 0xA.
  * Sub-state 10, once g_ScenarioProgress reads 0xC, advances the sub-state to
  * 0xB, stores 0x14 into g_ScenarioProgress, sets bit 0x11 of the shared flag
  * word, sets bit 3 of the shared mode halfword D_80146258 and requests the
- * shared selector context bundle func_8019FA28(0x32, 0x80000, 0x260000, 0x80).
+ * shared selector context bundle resolveFrontSelection(0x32, 0x80000, 0x260000, 0x80).
  * Sub-state 11, once g_ScenarioProgress reads 0x1C, runs func_801C601C(0) and
  * advances to 0xC. Sub-state 12, once g_ScenarioProgress reads 0x1D, toggles
  * bit 3 of the shared mode halfword D_80146258, sets bit 0x12 of the shared
  * flag word and then switches on D_80145024 & 0x7F: mode 1 clears D_80146866,
  * sets bit 0x13 of the flag word and requests
- * func_8019FA28(0x4E, 0x240000, 0xAD0000, 0x80); mode 2 stores 2 into
+ * resolveFrontSelection(0x4E, 0x240000, 0xAD0000, 0x80); mode 2 stores 2 into
  * D_80146866, sets bit 0x13, runs func_801C1E3C(3) and requests
- * func_8019FA28(0x4E, 0x240000, 0xAD0000, 3); mode 6 stores 3 into D_80146866,
+ * resolveFrontSelection(0x4E, 0x240000, 0xAD0000, 3); mode 6 stores 3 into D_80146866,
  * sets bit 0x13, runs func_801C1E3C(3) and requests the same kind-3 bundle; each
  * recognised mode ends by storing 0xFF in the shared cue byte D_80143F1F and
  * every other mode leaves the state untouched. It takes no arguments and
@@ -81,7 +84,7 @@ void stateRequestContext2D(void) {
     if (g_ScenarioProgress == 8) {
       D_80146875 = 3;
       func_8015B580(D_8014686C, 0x10);
-      func_8019FA28(0x2D, 0x3C0000, 0x2E0000, 0x83);
+      resolveFrontSelection(0x2D, 0x3C0000, 0x2E0000, 0x83);
       D_80143F1F = 1;
     }
     break;
@@ -96,7 +99,7 @@ void stateRequestContext2D(void) {
       *progress = 0x14;
       func_8015B580(D_8014686C, 0x11);
       D_80146258 |= 8;
-      func_8019FA28(0x32, 0x80000, 0x260000, 0x80);
+      resolveFrontSelection(0x32, 0x80000, 0x260000, 0x80);
     }
     break;
   }
@@ -114,21 +117,21 @@ void stateRequestContext2D(void) {
       case 1:
         D_80146866 = 0;
         func_8015B580(D_8014686C, 0x13);
-        func_8019FA28(0x4E, 0x240000, 0xAD0000, 0x80);
+        resolveFrontSelection(0x4E, 0x240000, 0xAD0000, 0x80);
         D_80143F1F = 0xFF;
         break;
       case 2:
         D_80146866 = 2;
         func_8015B580(D_8014686C, 0x13);
         func_801C1E3C(3);
-        func_8019FA28(0x4E, 0x240000, 0xAD0000, 3);
+        resolveFrontSelection(0x4E, 0x240000, 0xAD0000, 3);
         D_80143F1F = 0xFF;
         break;
       case 6:
         D_80146866 = 3;
         func_8015B580(D_8014686C, 0x13);
         func_801C1E3C(3);
-        func_8019FA28(0x4E, 0x240000, 0xAD0000, 3);
+        resolveFrontSelection(0x4E, 0x240000, 0xAD0000, 3);
         D_80143F1F = 0xFF;
         break;
       }

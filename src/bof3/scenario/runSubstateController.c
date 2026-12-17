@@ -125,7 +125,10 @@ void func_80161B24(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_80161BBC(u32 slot_id);
 void func_801A78F8(void);
 void func_801BE1B0(u32 arg0);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void addSignedTableStep(void);
 
@@ -178,7 +181,7 @@ void addSignedTableStep(void);
  *           0x41 to func_80161BBC before handing over to substate 30, which
  *           waits for the loader poll func_80162D00 and arms the countdown to 4.
  *           Substates 16 and 21 bracket the front-selector request
- *           func_8019FA28 with bit 7 of D_80146258: substate 16 raises it,
+ *           resolveFrontSelection with bit 7 of D_80146258: substate 16 raises it,
  *           requests context (0x41, 0x2E0000, 0x210000, 1), sets D_80143F1D to
  *           0xFF and calls func_8015B580(D_8014686C, 7); substate 21 clears it,
  *           requests context (0x36, 0xE0000, 0x100000, 0x80) and clears
@@ -525,7 +528,7 @@ void runSubstateController(void) {
       }
 
       D_80146258 = D_80146258 | 0x80u;
-      func_8019FA28(0x41u, 0x2e0000u, 0x210000u, 1u);
+      resolveFrontSelection(0x41u, 0x2e0000u, 0x210000u, 1u);
       D_80143F1D = 0xffu;
       func_8015B580(D_8014686C, 7);
       D_80146875 = 0x11u;
@@ -627,7 +630,7 @@ void runSubstateController(void) {
       }
 
       D_80146258 = D_80146258 & 0xff7fu;
-      func_8019FA28(0x36u, 0xe0000u, 0x100000u, 0x80u);
+      resolveFrontSelection(0x36u, 0xe0000u, 0x100000u, 0x80u);
       D_80143F1E = 0u;
       D_80146875 = 0x16u;
       break;

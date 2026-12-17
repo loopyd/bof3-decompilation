@@ -22,7 +22,10 @@ extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
 /* Shared scenario progress byte the mode-11 and mode-12 arms gate on. */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801C601C(u32 arg0);
 void func_8015DF18(u16 arg0);
@@ -82,7 +85,7 @@ void dispatchSharedMode(void) {
     D_801448EC = 1;
     return;
   case 1:
-    func_8019FA28(0xA7, 0xB0000, 0x698000, 0x89);
+    resolveFrontSelection(0xA7, 0xB0000, 0x698000, 0x89);
     goto reset;
   case 10:
     func_801C601C(0);

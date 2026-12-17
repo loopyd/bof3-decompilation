@@ -16,7 +16,10 @@ void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
 void func_8015C058(void);
 /* Shared front selector context seed at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801F8070
@@ -30,7 +33,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *   against 9, so sub-states 0 through 8 select a case and any larger value
  *   returns through the single epilogue. Sub-states 2, 3 and 4 have no body.
  *   Sub-state 0 stores 1 in the sub-state byte and seeds the front selector
- *   context func_8019FA28(0xF, 0x2C0000, 0x430000, 0x80). Sub-state 1, once
+ *   context resolveFrontSelection(0xF, 0x2C0000, 0x430000, 0x80). Sub-state 1, once
  *   the shared progress byte g_ScenarioProgress (0x80146864) reads 8, raises
  *   mode flag bits 0x6 of the shared halfword D_80146258 (0x80146258, read
  *   with lhu and written with sh), releases the overlay through the shared
@@ -43,7 +46,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *   progress byte reads 0x22, release the overlay, clear the same four bytes
  *   and then share one tail that sets flag bits 5 and 6 of D_8014686C, toggles
  *   mode flag 0x80 of D_80146258, seeds the front selector context
- *   func_8019FA28(0x1A, 0x310000, 0x4B0000, 0x85) and stores 1 in the front
+ *   resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85) and stores 1 in the front
  *   selector request-kind byte D_80143F1D (0x80143F1D). It takes no arguments
  *   and returns nothing; its 0x18-byte frame keeps only $ra, and every absolute
  *   access materialises the 0x8014 page in $at on its own because the body
@@ -82,7 +85,7 @@ void runSelectorContextsRelease(void) {
   switch (D_80146875) {
   case 0:
     D_80146875 = 1;
-    func_8019FA28(0xF, 0x2C0000, 0x430000, 0x80);
+    resolveFrontSelection(0xF, 0x2C0000, 0x430000, 0x80);
     break;
   case 1:
     if (g_ScenarioProgress != 8) {
@@ -112,7 +115,7 @@ void runSelectorContextsRelease(void) {
     func_8015B580(D_8014686C, 5);
     func_8015B580(D_8014686C, 6);
     D_80146258 ^= 0x80;
-    func_8019FA28(0x1A, 0x310000, 0x4B0000, 0x85);
+    resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85);
     D_80143F1D = 1;
     break;
   case 7:
@@ -131,7 +134,7 @@ void runSelectorContextsRelease(void) {
     func_8015B580(D_8014686C, 5);
     func_8015B580(D_8014686C, 6);
     D_80146258 ^= 0x80;
-    func_8019FA28(0x1A, 0x310000, 0x4B0000, 0x85);
+    resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85);
     D_80143F1D = 1;
     break;
   case 2:

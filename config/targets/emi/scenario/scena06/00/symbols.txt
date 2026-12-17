@@ -11,6 +11,7 @@ sharedBasePower = 0x80144E24;
 sharedBaseDefense = 0x80144E26;
 sharedBaseAgility = 0x80144E28;
 sharedBaseIntelligence = 0x80144E2A;
+resolveFrontSelection = 0x8019FA28;
 findPendingWorldRecord = 0x801A7AD8;
 dispatchSceneHandler = 0x801C1DF0;
 runSceneHandler = 0x801C1E3C;

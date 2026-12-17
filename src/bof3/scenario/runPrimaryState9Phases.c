@@ -26,7 +26,10 @@ void func_801C7A54(s32 arg0);
 void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015B5A8(u32 arg0, s32 arg1);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u32 context_kind);
 
 /* @source 0x801FA3D0
@@ -44,17 +47,17 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           States 1 and 3 share one body: at progress 0x0A it arms secondary
  *           state 5, sets flag bit 0x1D of the shared scenario flag word
  *           D_8014686C through func_8015B580, raises D_80146866 to 4, sets bit
- *           0 of the shared front state byte D_80146871, runs func_8019FA28
+ *           0 of the shared front state byte D_80146871, runs resolveFrontSelection
  *           with selector seed 0x5C, context words 0x180000 and 0x3D0000 and
  *           kind 0x89, and then stores 0x3C in the shared front selection byte
  *           D_80143F1F. State 5, at progress 0x0F, runs func_801C7A54 with mode
  *           0x1B and advances to secondary state 6. State 7 runs func_801BE1B0
  *           with mode 0x0E, arms secondary state 0x0A, sets flag bit 0x1F of
- *           D_8014686C through func_8015B580, runs func_8019FA28 with seed 0x5C,
+ *           D_8014686C through func_8015B580, runs resolveFrontSelection with seed 0x5C,
  *           context words 0x180000 and 0x3C0000 and kind 0x8A, and stores 0xFF
  *           in D_80143F1F. State 10, at progress 0x14, runs func_801C16B8,
  *           raises D_80146866 to 2, arms secondary state 6, toggles bit 0 of
- *           D_80146871 and runs func_8019FA28 with seed 0x57, context words
+ *           D_80146871 and runs resolveFrontSelection with seed 0x57, context words
  *           0x310000 and 0x2D0000 and kind 4. State 15 runs func_801BE1B0 with
  *           mode 0x0B and arms secondary state 0x10. State 16, at progress 0x14,
  *           runs func_8014ECAC with mode 0x0D, sets flag bit 0x20 of D_8014686C
@@ -72,7 +75,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           D_80143BB0 already reads 2 it runs func_801C16B8, raises D_80146866
  *           to 1, arms secondary state 6, passes D_8014686C and bit 0x1D to
  *           func_8015B5A8, toggles bit 0 of D_80146871 and runs the same
- *           func_8019FA28 request as state 10. The 0x18-byte frame keeps $ra
+ *           resolveFrontSelection request as state 10. The 0x18-byte frame keeps $ra
  *           across the calls and the state-byte load and its bound test are
  *           hoisted above the frame setup; the twenty-four-word case table sits
  *           at 0x801F6FC4.
@@ -108,7 +111,7 @@ void runPrimaryState9Phases(
         func_8015B580(D_8014686C, 0x1D);
         D_80146866 = 4u;
         D_80146871 |= 1;
-        func_8019FA28(0x5Cu, 0x180000u, 0x3D0000u, 0x89u);
+        resolveFrontSelection(0x5Cu, 0x180000u, 0x3D0000u, 0x89u);
         D_80143F1F = 0x3Cu;
       }
       break;
@@ -124,7 +127,7 @@ void runPrimaryState9Phases(
       func_801BE1B0(0xEu);
       D_80146875 = 0xAu;
       func_8015B580(D_8014686C, 0x1F);
-      func_8019FA28(0x5Cu, 0x180000u, 0x3C0000u, 0x8Au);
+      resolveFrontSelection(0x5Cu, 0x180000u, 0x3C0000u, 0x8Au);
       D_80143F1F = 0xFFu;
       break;
 
@@ -134,7 +137,7 @@ void runPrimaryState9Phases(
         D_80146866 = 2u;
         D_80146875 = 6u;
         D_80146871 ^= 1;
-        func_8019FA28(0x57u, 0x310000u, 0x2D0000u, 4u);
+        resolveFrontSelection(0x57u, 0x310000u, 0x2D0000u, 4u);
       }
       break;
 
@@ -193,7 +196,7 @@ void runPrimaryState9Phases(
       D_80146875 = 6u;
       func_8015B5A8(D_8014686C, 0x1D);
       D_80146871 ^= 1;
-      func_8019FA28(0x57u, 0x310000u, 0x2D0000u, 4u);
+      resolveFrontSelection(0x57u, 0x310000u, 0x2D0000u, 4u);
       break;
   }
 }

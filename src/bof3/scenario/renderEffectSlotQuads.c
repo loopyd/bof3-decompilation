@@ -29,7 +29,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * @match 100.00
  * @residual none
  */
-void func_801FA38C(void) {
+void renderEffectSlotQuads(void) {
   s32 point[3];
   u8 scratch[0x20];
   POLY_G4* prim;

@@ -16,7 +16,10 @@ void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
 void func_8015C058(void);
 /* Shared front-end request setter at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
 /* @source 0x801FA08C
@@ -38,7 +41,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * (0x80145AA8 and 0x80145AB8, both read with lhu) has no bit in common and the
  * front-end phase byte reads 0, clears the shared scenario progress byte
  * g_ScenarioProgress (0x80146864), advances the sub-state byte to 6, and only
- * then seeds the front selector context func_8019FA28(0x76, 0x490000, 0x188000,
+ * then seeds the front selector context resolveFrontSelection(0x76, 0x490000, 0x188000,
  * 0x81), whose own tail arms that phase byte to 5. Sub-state 6, once the
  * progress byte reads 1 and the phase byte leaves 2 again, clears the progress
  * byte and falls into that same clearing tail, which runs the shared release
@@ -84,7 +87,7 @@ void armUnlessFlagSelector(void) {
     }
     g_ScenarioProgress = 0u;
     *state = 6u;
-    func_8019FA28(0x76, 0x490000, 0x188000, 0x81);
+    resolveFrontSelection(0x76, 0x490000, 0x188000, 0x81);
     return;
   case 6: {
     u8 *progress = &g_ScenarioProgress;

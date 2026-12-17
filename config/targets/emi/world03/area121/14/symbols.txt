@@ -11,6 +11,7 @@ func_8015AC8C = 0x8015AC8C;
 func_80166140 = 0x80166140;
 readMapCellCode = 0x80166CB0;
 D_8017F974 = 0x8017F974;
+resolveFrontSelection = 0x8019FA28;
 stepHoldDelay = 0x801C3598;
 D_801F2C04 = 0x801F2C04;
 dispatchState04 = 0x801F2C3C;

@@ -32,7 +32,10 @@ extern u16 D_8014625A;
 extern u16 D_8014625C;
 
 extern u8 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801A0048(s16 arg0, s16 arg1);
 s32 func_801A79A4(s32 arg0, s32 arg1);
@@ -72,7 +75,7 @@ void probeReseedBumpTurn(
   if (D_80143F02 & 1u) {
     if ((u8)readMapCellCode(*(s16*)(scratchpadWorkRecord + 0x36),
                           *(s16*)(scratchpadWorkRecord + 0x3A)) == 0xAF) {
-      func_8019FA28(D_80143F10, D_80143F14, D_80143F18, D_80143F1C);
+      resolveFrontSelection(D_80143F10, D_80143F14, D_80143F18, D_80143F1C);
       D_80143F1E = 0;
       D_80143F1D = 0xC;
       return;

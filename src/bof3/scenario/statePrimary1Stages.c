@@ -26,7 +26,10 @@ void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
 void func_8015C058(void);
 /* Shared front-selector context seeder at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared front-end record helper at 0x801C601C. */
 void func_801C601C(s32 arg0);
@@ -57,7 +60,7 @@ void func_801C601C(s32 arg0);
  *           reads 2 through its address taken into a local pointer, clears the
  *           progress byte, stores 2 in the shared byte 0x80146866, advances to
  *           4, seeds front selection context (0x83, 0x50000, 0x5D0000, 0x83)
- *           through func_8019FA28 and stores 0xFF in 0x80143F1E. Sub-state 4,
+ *           through resolveFrontSelection and stores 0xFF in 0x80143F1E. Sub-state 4,
  *           once the progress byte reads 1 through that same address-taken
  *           pointer, clears it, stores 2 in D_80149333, clears 0x80146866 and
  *           the halfword D_8014932A, advances to 5, seeds context (0x9C,
@@ -136,7 +139,7 @@ void statePrimary1Stages(void) {
     *progress = 0u;
     D_80146866 = 2u;
     D_80146875 = 4u;
-    func_8019FA28(0x83u, 0x50000u, 0x5D0000u, 0x83u);
+    resolveFrontSelection(0x83u, 0x50000u, 0x5D0000u, 0x83u);
     D_80143F1E = 0xFFu;
     break;
   }
@@ -151,7 +154,7 @@ void statePrimary1Stages(void) {
     D_80146866 = 0u;
     D_8014932A = 0u;
     D_80146875 = 5u;
-    func_8019FA28(0x9Cu, 0x190000u, 0x190000u, 0x80u);
+    resolveFrontSelection(0x9Cu, 0x190000u, 0x190000u, 0x80u);
     D_80143F1F = 0x92u;
     break;
   }
@@ -173,7 +176,7 @@ void statePrimary1Stages(void) {
     *progress = 0u;
     D_80146875 = 9u;
     func_8015B580(D_8014686C, 1);
-    func_8019FA28(0x83u, 0x50000u, 0x5D0000u, 0x84u);
+    resolveFrontSelection(0x83u, 0x50000u, 0x5D0000u, 0x84u);
     break;
   }
   case 9: {
@@ -185,7 +188,7 @@ void statePrimary1Stages(void) {
     *progress = 0u;
     D_80146866 = 1u;
     D_80146875 = 0xAu;
-    func_8019FA28(0x83u, 0x200000u, 0x2F0000u, 0x85u);
+    resolveFrontSelection(0x83u, 0x200000u, 0x2F0000u, 0x85u);
     break;
   }
   case 10:
@@ -224,7 +227,7 @@ void statePrimary1Stages(void) {
     *progress = 0u;
     D_80146875 = 0xFu;
     func_8015B580(D_8014686C, 2);
-    func_8019FA28(0x83u, 0x70000u, 0x5C0000u, 0x86u);
+    resolveFrontSelection(0x83u, 0x70000u, 0x5C0000u, 0x86u);
     break;
   }
   case 15: {

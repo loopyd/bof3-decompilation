@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /**
  * @source 0x801FAF6C
  * @behavior Drives the SCENA00 route/exit state byte D_80146875. State 0
@@ -12,7 +18,7 @@
  * func_801BFE34 and run func_801C7A54(4/5/6), advancing to state 0xC/0x16/0x20.
  * States 13, 23 and 33 run func_8015C058, clear D_80146875 and D_80146874 and
  * advance the scenario progress byte. State 50 seeds the front selector
- * context through func_8019FA28(0x1F, 0x40000, 0x240000, 1), stores 4 in
+ * context through resolveFrontSelection(0x1F, 0x40000, 0x240000, 1), stores 4 in
  * D_80143F1F and clears D_80146874 and D_80146875. Every other state value
  * below the table bound 0x33 is empty.
  * @status exact
@@ -105,7 +111,7 @@ void stateRouteExitChain(void)
     break;
 
   case 50:
-    func_8019FA28(0x1fu, 0x40000u, 0x240000u, 1u);
+    resolveFrontSelection(0x1fu, 0x40000u, 0x240000u, 1u);
     D_80143F1F = 4u;
     D_80146874 = 0;
     D_80146875 = 0;

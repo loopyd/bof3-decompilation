@@ -25,7 +25,10 @@ void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015B5A8(u32 arg0, s32 arg1);
 void func_8015C058(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 
 /* @source 0x801F9384
@@ -49,7 +52,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * and the shared primary state byte D_80146874. Sub-state 5, when
  * g_ScenarioProgress reads 0x33 and D_80143BB0 differs from 2, sets D_80146866
  * and the sub-state byte to 6, sets bits 0x17 and clears bit 0x16 of the shared
- * flag word D_8014686C, and requests func_8019FA28(0x4E, 0x270000, 0xAD0000, 3).
+ * flag word D_8014686C, and requests resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 3).
  * Sub-state 6, when g_ScenarioProgress reads 2, runs the same clear-release tail
  * as sub-state 4 without clearing g_ScenarioProgress. Sub-state 15, once
  * D_801490A4 bit 1 is set, starts audio action 0x1F through func_80150224,
@@ -60,7 +63,7 @@ void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * differs from 2. Sub-state 18, when g_ScenarioProgress reads 0x33 and
  * D_80143BB0 differs from 2, stores 5 into D_80146866 and 6 into the sub-state
  * byte, sets bit 0x16 and clears bit 0x17 of the shared flag word, and requests
- * the same func_8019FA28(0x4E, 0x270000, 0xAD0000, 3) bundle. It takes no
+ * the same resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 3) bundle. It takes no
  * arguments and returns nothing; the 0x18-byte frame only keeps $ra across the
  * calls, the release tail is shared by sub-states 4 and 6, the 0x2B arm is
  * shared by sub-states 3 and 17, and the flag-clear and context-request tail is
@@ -136,7 +139,7 @@ void audioStartAction20Phase(void) {
       D_80146875 = 6;
       func_8015B580(D_8014686C, 0x17);
       func_8015B5A8(D_8014686C, 0x16);
-      func_8019FA28(0x4E, 0x270000, 0xAD0000, 3);
+      resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 3);
     }
     break;
   case 6:
@@ -177,7 +180,7 @@ void audioStartAction20Phase(void) {
       D_80146875 = 6;
       func_8015B580(D_8014686C, 0x16);
       func_8015B5A8(D_8014686C, 0x17);
-      func_8019FA28(0x4E, 0x270000, 0xAD0000, 3);
+      resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 3);
     }
     break;
   }

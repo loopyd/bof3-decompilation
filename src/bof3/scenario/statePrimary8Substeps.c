@@ -17,7 +17,10 @@ void func_8015B580(u32 flags, s32 bit);
 /* Shared overlay release helper at 0x8015C058. */
 void func_8015C058(void);
 /* Shared front-selector context seeder at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared main-executable helper at 0x801A78F8; role not established. */
 void func_801A78F8(void);
@@ -49,7 +52,7 @@ void func_801A78F8(void);
  * 0 ends on. Sub-state 8, once the shared progress byte g_ScenarioProgress
  * (0x80146864) reads 0x28, clears it and advances the sub-state byte to 0x0A.
  * Sub-state 0x0A, while the phase byte leaves 2, seeds the front-selector
- * context func_8019FA28(0x97, 0x360000, 0x1D0000, 3) and advances the sub-state
+ * context resolveFrontSelection(0x97, 0x360000, 0x1D0000, 3) and advances the sub-state
  * byte to 0x0B. Sub-state 0x0B, while the phase byte reads 0, sets bit 0x1E of
  * D_8014686C through func_8015B580, runs the release helper func_8015C058,
  * clears D_80146874 and D_80146875 and ends on func_801A78F8.
@@ -109,7 +112,7 @@ void statePrimary8Substeps(void) {
   }
   case 10:
     if (D_80143BB0 != 2) {
-      func_8019FA28(0x97, 0x360000, 0x1D0000, 3);
+      resolveFrontSelection(0x97, 0x360000, 0x1D0000, 3);
       D_80146875 = 0xB;
     }
     break;

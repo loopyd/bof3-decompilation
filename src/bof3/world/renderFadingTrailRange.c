@@ -9,7 +9,7 @@ typedef struct ScreenTrailPair {
 
 /* Same-target draw helpers. 0x801F3898 walks the pixels between two by-value
  * pairs and 0x801F3B48 emits one shaded primitive from a pair's halfwords. */
-void func_801F3898(ScreenTrailPair first, ScreenTrailPair second, u8 shade);
+void renderGrayTileLine(ScreenTrailPair first, ScreenTrailPair second, u8 shade);
 void submitGrayTile(s16* point, u8 shade);
 
 /* @source 0x801F3778
@@ -36,7 +36,7 @@ void renderFadingTrailRange(
   for (i = 0; i < count - 1; i++) {
     if (current[1].x >= rect->x && current[1].x < rect->x + rect->w) {
       if (current[0].x >= current[1].x) {
-        func_801F3898(current[0], current[1], shade);
+        renderGrayTileLine(current[0], current[1], shade);
       } else {
         submitGrayTile(&current[1].x, shade);
       }

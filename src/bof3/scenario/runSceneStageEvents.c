@@ -18,7 +18,10 @@ void func_801636A0(s32 arg0, s32 arg1);
 s32 func_80163EA0(void);
 void func_80161D74(u8 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
-void func_8019FA28(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8015C058(void);
 
 /* @source 0x801FB6DC
@@ -31,7 +34,7 @@ void func_8015C058(void);
  * clears D_8014832E and advances to 4; state 4, when func_80163EA0 returns a
  * non-zero low byte, calls func_80161D74(D_80145029), clears bit 0 of
  * D_80146871, clears scenario flag mode 2 through func_8015B580(D_8014686C, 2),
- * queues func_8019FA28(0xAF, 0x2D8000, 0x5E0000, 0x83), sets D_80143F1D and
+ * queues resolveFrontSelection(0xAF, 0x2D8000, 0x5E0000, 0x83), sets D_80143F1D and
  * D_80143F1E to 0xFF and advances to 5; state 5, while D_80143C40 reads zero,
  * sets D_8014832E to 0x1F, calls func_8014ECAC(1) and advances to 6; and state
  * 6, while D_80143C40 reads zero, increments g_ScenarioProgress, calls
@@ -42,7 +45,7 @@ void func_8015C058(void);
  * @match 100.00
  * @residual none
  */
-void func_801FB6DC(void) {
+void runSceneStageEvents(void) {
   u8* progress;
   u8* flags;
 
@@ -84,7 +87,7 @@ void func_801FB6DC(void) {
         flags = &D_80146871;
         *flags &= 0xFE;
         func_8015B580(D_8014686C, 2);
-        func_8019FA28(0xAF, 0x2D8000, 0x5E0000, 0x83);
+        resolveFrontSelection(0xAF, 0x2D8000, 0x5E0000, 0x83);
         D_80143F1D = 0xFF;
         D_80143F1E = 0xFF;
         D_80146875 = 5;

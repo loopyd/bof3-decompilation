@@ -241,7 +241,7 @@ def run_operation(args: argparse.Namespace) -> int:
         if args.with_target:
             result = plan_group(args.root, args.new, selections, **bound)
 
-            def combined(reviewed=result):
+            def combined(reviewed):
                 return apply_group(
                     args.root, args.new, selections, reviewed=reviewed, **bound
                 )
@@ -250,7 +250,7 @@ def run_operation(args: argparse.Namespace) -> int:
         else:
             result = plan_report(args.root, args.target, args.old, args.new, **bound)
 
-            def combined(reviewed=result):
+            def combined(reviewed):
                 return apply_report(
                     args.root,
                     args.target,
@@ -280,7 +280,7 @@ def run_operation(args: argparse.Namespace) -> int:
                     f"naming PRE capture refused: {error}; nothing applied"
                 ) from error
             reviewed = {**result, "pre_capture": capture}
-            result = combined()
+            result = combined(reviewed)
             result["pre_capture"] = capture
             (bundle / "result.json").write_text(
                 json.dumps(result, indent=2, sort_keys=True) + "\n",

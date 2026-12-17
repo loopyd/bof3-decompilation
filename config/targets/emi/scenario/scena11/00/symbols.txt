@@ -1,6 +1,7 @@
 D_80146865 = 0x80146865;
 applyMainLookupRecord = 0x8014DD3C;
 dispatchSoundCue = 0x8015DF18;
+resolveFrontSelection = 0x8019FA28;
 dispatchSceneHandler = 0x801C1DF0;
 runSceneHandler = 0x801C1E3C;
 callHandlerPublish = 0x801F70B4;

@@ -36,7 +36,10 @@ extern u8 D_80143F1F;
 void func_8015B580(u32 arg0, s32 bit);
 void func_8015C058(void);
 u8 func_8019601C(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void dispatchSceneHandler(u32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
@@ -55,7 +58,7 @@ void func_801C16B8(void);
  * 0x18-byte frame is created and bounded with sltiu against 0xC, through the
  * overlay-local twelve-word jump table at 0x801F6C1C in the payload leading
  * table data. Sub-state 0 requests front selector context seed 0xC2 with the
- * context words 0x130000 and 0x190000 and kind 1 through func_8019FA28 and
+ * context words 0x130000 and 0x190000 and kind 1 through resolveFrontSelection and
  * advances to 1. Sub-states 1, 3 and 5 wait for the progress byte to read 3, 2
  * and 5, claim a front-end record through func_8019601C, publish the returned
  * index in D_801FBFEC and, unless that index is 0xFF, seed the 0x74-byte row it
@@ -124,7 +127,7 @@ void statePrimary2Substeps(void) {
 
   switch (D_80146875) {
   case 0:
-    func_8019FA28(0xc2u, 0x130000u, 0x190000u, 1u);
+    resolveFrontSelection(0xc2u, 0x130000u, 0x190000u, 1u);
     D_80146875 = 1u;
     break;
 
@@ -151,7 +154,7 @@ void statePrimary2Substeps(void) {
     }
 
     func_8015B580(D_8014686C, 2);
-    func_8019FA28(0xc2u, 0x3c8000u, 0xb0000u, 0x81u);
+    resolveFrontSelection(0xc2u, 0x3c8000u, 0xb0000u, 0x81u);
     D_80143F1E = 0xffu;
     D_80143F1F = 0xffu;
     D_80146875 = 3u;
@@ -179,7 +182,7 @@ void statePrimary2Substeps(void) {
     }
 
     func_8015B580(D_8014686C, 3);
-    func_8019FA28(0xc2u, 0x130000u, 0x130000u, 3u);
+    resolveFrontSelection(0xc2u, 0x130000u, 0x130000u, 3u);
     D_80146875 = 5u;
     break;
 
@@ -206,7 +209,7 @@ void statePrimary2Substeps(void) {
     }
 
     func_8015B580(D_8014686C, 4);
-    func_8019FA28(0xc2u, 0x3c8000u, 0xb0000u, 0x83u);
+    resolveFrontSelection(0xc2u, 0x3c8000u, 0xb0000u, 0x83u);
     D_80143F1F = 0xffu;
     D_80146875 = 7u;
     break;
@@ -254,7 +257,7 @@ void statePrimary2Substeps(void) {
     }
 
     func_801C16B8();
-    func_8019FA28(0x97u, 0x330000u, 0x370000u, 1u);
+    resolveFrontSelection(0x97u, 0x330000u, 0x370000u, 1u);
     D_80143F1D = 0xffu;
     D_80143F1E = 0xffu;
     D_80146875 = 0xbu;

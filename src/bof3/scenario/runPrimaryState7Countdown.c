@@ -83,7 +83,10 @@ extern u8 D_80144034[];
  * generated undefined_funcs_auto.txt. */
 u8 func_8019601C(void);
 /* Shared front selector request setter at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared cue-and-mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
@@ -112,11 +115,11 @@ void func_8015C058(void);
  * advances the sub-state byte to 1. Sub-state 1 waits until that progress byte
  * reads 2, then clears the shared effect bank byte D_8014832E and advances to
  * 2. Sub-state 2 requests front selector context seed 0x63 with the context
- * words 0x68000 and 0x230000 and kind 1 through func_8019FA28, stores 0xFF in
+ * words 0x68000 and 0x230000 and kind 1 through resolveFrontSelection, stores 0xFF in
  * the two tint channel bytes D_80143F1D and D_80143F1E and advances to 3.
  * Sub-state 3 arms the effect bank byte to 0x1F and advances to 4. Sub-state 4
  * waits for progress 7 and then requests seed 0x63 with the context words
- * 0x230000 and 0x510000 and kind 0x85 through func_8019FA28, advancing to 5.
+ * 0x230000 and 0x510000 and kind 0x85 through resolveFrontSelection, advancing to 5.
  * Sub-state 5, once progress reads 0x12, asks the shared allocator
  * func_8019601C for a front-end record index, publishes that index in
  * scratchpad byte 0 and, unless the byte reads 0xFF, seeds the 0x74-byte record
@@ -202,7 +205,7 @@ void runPrimaryState7Countdown(void) {
     D_80146875 = 2;
     break;
   case 2:
-    func_8019FA28(0x63, 0x68000, 0x230000, 1);
+    resolveFrontSelection(0x63, 0x68000, 0x230000, 1);
     D_80143F1D = 0xFF;
     D_80143F1E = 0xFF;
     D_80146875 = 3;
@@ -215,7 +218,7 @@ void runPrimaryState7Countdown(void) {
     if (g_ScenarioProgress != 7u) {
       break;
     }
-    func_8019FA28(0x63, 0x230000, 0x510000, 0x85);
+    resolveFrontSelection(0x63, 0x230000, 0x510000, 0x85);
     D_80146875 = 5;
     break;
   case 5:

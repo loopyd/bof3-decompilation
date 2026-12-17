@@ -40,7 +40,10 @@ void func_8015C058(void);
  * free. */
 u8 func_8019601C(void);
 /* Shared front selection/context request at 0x8019FA28. */
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared effect-group helper at 0x801C601C. */
 void func_801C601C(s32 arg0);
@@ -59,7 +62,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * Sub-state 0, unconditionally, stores 1 in the sub-state byte, sets flag bit
  * 0xE of the shared flag word D_8014686C through func_8015B580 and requests
  * the front selection context (0x65, 0x240000, 0x250000, 0x80) through
- * func_8019FA28.
+ * resolveFrontSelection.
  * Sub-states 1, 3, 6, 8, 14, 18, 20, 21 each claim a front-end record through
  * the allocator func_8019601C, publish the index in the scratchpad byte
  * D_1F800000 and, unless that index reads 0xFF, seed the 0x74-byte row of
@@ -101,7 +104,7 @@ void statePrimary8Stages(void) {
     case 0:
       D_80146875 = 1u;
       func_8015B580(D_8014686C, 0xE);
-      func_8019FA28(0x65, 0x240000, 0x250000, 0x80);
+      resolveFrontSelection(0x65, 0x240000, 0x250000, 0x80);
       break;
 
     case 1: {
@@ -255,7 +258,7 @@ void statePrimary8Stages(void) {
       D_80146875 = 0x0du;
       g_ScenarioProgress = 0u;
       D_80146866 = 1u;
-      func_8019FA28(0x65, 0x490000, 0x90000, 0x81);
+      resolveFrontSelection(0x65, 0x490000, 0x90000, 0x81);
       break;
 
     case 13: {
@@ -268,7 +271,7 @@ void statePrimary8Stages(void) {
       *progress = 0u;
       D_80146866 = 1u;
       D_80146875 = 0x0eu;
-      func_8019FA28(0x84, 0x530000, 0x1b0000, 0x83);
+      resolveFrontSelection(0x84, 0x530000, 0x1b0000, 0x83);
       break;
     }
 
@@ -465,7 +468,7 @@ void statePrimary8Stages(void) {
       D_80146875 = 0x1du;
       func_8015B580(D_8014686C, 0xF);
       dispatchSoundCue(0x201);
-      func_8019FA28(0x84, 0x50000, 0x460000, 0x84);
+      resolveFrontSelection(0x84, 0x50000, 0x460000, 0x84);
       break;
     }
 
@@ -503,7 +506,7 @@ void statePrimary8Stages(void) {
       *progress = 0u;
       D_80146875 = 0x22u;
       func_8015B580(D_8014686C, 0x10);
-      func_8019FA28(0x83, 0x200000, 0x2f0000, 0x87);
+      resolveFrontSelection(0x83, 0x200000, 0x2f0000, 0x87);
       break;
     }
 
@@ -536,7 +539,7 @@ void statePrimary8Stages(void) {
       }
       D_80146875 = 0x26u;
       func_8015B580(D_8014686C, 0x11);
-      func_8019FA28(0x83, 0x50000, 0x5d0000, 0x88);
+      resolveFrontSelection(0x83, 0x50000, 0x5d0000, 0x88);
       break;
 
     case 38:

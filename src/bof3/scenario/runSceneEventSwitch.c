@@ -76,7 +76,7 @@ void seedMatchedCueRecords(void);
  * @match 100.00
  * @residual none
  */
-void func_801FB914(void) {
+void runSceneEventSwitch(void) {
   u8 index;
   u8* state_cell;
   u8* scratch_cell;

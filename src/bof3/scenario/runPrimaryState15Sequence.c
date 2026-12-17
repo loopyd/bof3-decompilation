@@ -118,7 +118,7 @@ extern void func_8015C058(void);
 /* Shared front-end request setter at 0x8019FA28: the arms pass it a selection
  * seed, two 16.16 context words and the request kind the original encodes.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* Shared front-end cue queue at 0x80150224: eleven arms queue one cue id.
@@ -187,7 +187,7 @@ extern void func_8015D554(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
  * openers require it to read 2, and four arms wait for the shared gate halfword
  * D_80143C40 (0x80143C40) to read zero. The arms that seed a front selector
  * request read g_ScenarioProgress through one address taken into a local
- * pointer and clear it before they call func_8019FA28; the 0x46 arm reaches the
+ * pointer and clear it before they call resolveFrontSelection; the 0x46 arm reaches the
  * second byte flag bank as the word 0x70 below D_80144F28. Its 0xE6C bytes have
  * no copy in the tree: the table spans in the sibling primary-state handlers of
  * this overlay differ in every case body and every stored literal.
@@ -216,7 +216,7 @@ void runPrimaryState15Sequence(void) {
     return;
   case 10:
     D_80146875 = 0xBu;
-    func_8019FA28(0x25u, 0x200000u, 0x340000u, 0x84u);
+    resolveFrontSelection(0x25u, 0x200000u, 0x340000u, 0x84u);
     return;
   case 11:
     D_8014832E = 0x1Fu;
@@ -262,7 +262,7 @@ void runPrimaryState15Sequence(void) {
     }
     *progress = 0u;
     D_80146875 = 0x16u;
-    func_8019FA28(0x27u, 0x150000u, 0x280000u, 0x88u);
+    resolveFrontSelection(0x27u, 0x150000u, 0x280000u, 0x88u);
     return;
   }
   case 22:
@@ -316,7 +316,7 @@ void runPrimaryState15Sequence(void) {
     return;
   case 60:
     D_80146875 = 0x3Du;
-    func_8019FA28(0x29u, 0x400000u, 0x278000u, 0x89u);
+    resolveFrontSelection(0x29u, 0x400000u, 0x278000u, 0x89u);
     return;
   case 61:
     D_8014832E = 0x1Fu;
@@ -373,7 +373,7 @@ void runPrimaryState15Sequence(void) {
   case 75:
     D_80146875 = 0x4Cu;
     func_8015B580(D_8014686C, 0x34);
-    func_8019FA28(0x27u, 0xA0000u, 0x2D8000u, 0x8Bu);
+    resolveFrontSelection(0x27u, 0xA0000u, 0x2D8000u, 0x8Bu);
     return;
   case 76:
     func_801C601C(3u);
@@ -478,7 +478,7 @@ void runPrimaryState15Sequence(void) {
     D_80146875 = 0x5Cu;
     D_80146258 |= 0x88u;
     func_8015B580(D_8014686C, 0x37);
-    func_8019FA28(0x29u, 0x400000u, 0x278000u, 0x8Au);
+    resolveFrontSelection(0x29u, 0x400000u, 0x278000u, 0x8Au);
     D_80143F1F = 0x87u;
     return;
   case 92:
@@ -539,7 +539,7 @@ void runPrimaryState15Sequence(void) {
     return;
   case 112:
     D_80146875 = 0x71u;
-    func_8019FA28(0x29u, 0x40000u, 0x28000u, 0x8Bu);
+    resolveFrontSelection(0x29u, 0x40000u, 0x28000u, 0x8Bu);
     return;
   case 113:
     g_ScenarioProgress = 1u;
@@ -578,7 +578,7 @@ void runPrimaryState15Sequence(void) {
     }
     *progress = 0u;
     D_80146875 = 0x7Bu;
-    func_8019FA28(0x64u, 0x4C0000u, 0x338000u, 0x83u);
+    resolveFrontSelection(0x64u, 0x4C0000u, 0x338000u, 0x83u);
     return;
   }
   case 123:
@@ -594,7 +594,7 @@ void runPrimaryState15Sequence(void) {
     *progress = 0u;
     D_80146875 = 0x7Du;
     func_8015B580(D_8014686C, 0x39);
-    func_8019FA28(0x64u, 0x4A0000u, 0x1E8000u, 0x84u);
+    resolveFrontSelection(0x64u, 0x4A0000u, 0x1E8000u, 0x84u);
     return;
   }
   case 125: {
@@ -605,7 +605,7 @@ void runPrimaryState15Sequence(void) {
     }
     *progress = 0u;
     D_80146875 = 0x7Eu;
-    func_8019FA28(0x64u, 0x480000u, 0x340000u, 0x85u);
+    resolveFrontSelection(0x64u, 0x480000u, 0x340000u, 0x85u);
     return;
   }
   case 126: {
@@ -618,7 +618,7 @@ void runPrimaryState15Sequence(void) {
     D_80146875 = 0x7Fu;
     D_80146258 ^= 0x80u;
     func_8015B580((u32)&D_80144F28, 0x40);
-    func_8019FA28(0x3Bu, 0x480000u, 0x2A0000u, 0x82u);
+    resolveFrontSelection(0x3Bu, 0x480000u, 0x2A0000u, 0x82u);
     return;
   }
   case 127:
@@ -632,7 +632,7 @@ void runPrimaryState15Sequence(void) {
     return;
   case 130:
     D_80146875 = 0x83u;
-    func_8019FA28(0x3Bu, 0x108000u, 0x140000u, 0x83u);
+    resolveFrontSelection(0x3Bu, 0x108000u, 0x140000u, 0x83u);
     return;
   case 131:
     if (g_ScenarioProgress != 7u) {
@@ -647,7 +647,7 @@ void runPrimaryState15Sequence(void) {
     dispatchSceneHandler(0xDu);
     D_80146875 = 0x8Du;
     D_8014832E = 0u;
-    func_8019FA28(0x35u, 0x120000u, 0x180000u, 0x86u);
+    resolveFrontSelection(0x35u, 0x120000u, 0x180000u, 0x86u);
     return;
   case 141:
     if (g_ScenarioProgress != 1u) {
@@ -712,7 +712,7 @@ void runPrimaryState15Sequence(void) {
     }
     D_80146875 = 0x96u;
     func_8015B580(D_8014686C, 0x23);
-    func_8019FA28(0x2Du, 0x230000u, 0x240000u, 4u);
+    resolveFrontSelection(0x2Du, 0x230000u, 0x240000u, 4u);
     return;
   case 150:
     func_8015B580((u32)&D_80144F28, 0x33);

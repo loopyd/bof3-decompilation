@@ -1,5 +1,11 @@
 #include "bof3/scenario/scena00_internal.h"
 
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                          u8 context_kind);
+
 /**
  * @source 0x801FB744
  * @behavior Ticks the SCENA00 route-entry controller selected by the state
@@ -48,7 +54,7 @@ void stateWorldOffsetEntry(void)
             if (D_80146876 != 0u) {
                 D_80146876 = (u16)(D_80146876 - 1u);
             } else {
-                func_8019FA28(1u, 0x1A0000u, 0x160000u, 1u);
+                resolveFrontSelection(1u, 0x1A0000u, 0x160000u, 1u);
                 *state = 2u;
             }
         }
@@ -63,7 +69,7 @@ void stateWorldOffsetEntry(void)
     case 3:
         if (D_80146866 == 9u) {
             D_80146258 &= 0xFF7Fu;
-            func_8019FA28(0x19u, 0xB8000u, 0x5A0000u, 1u);
+            resolveFrontSelection(0x19u, 0xB8000u, 0x5A0000u, 1u);
             D_80146874 = 0xBu;
             D_80146876 = 0x258u;
             *state = 0u;

@@ -9,6 +9,7 @@ D_80149308 = 0x80149308;
 yieldCallbackSlotScheduler = 0x8014B87C;
 game_stop_selection_fx = 0x8015D404;
 game_queue_frontend_cue = 0x8015DF18;
+resolveFrontSelection = 0x8019FA28;
 dispatchSceneHandler = 0x801C1DF0;
 dispatchRouteState = 0x801F6C90;
 bootRouteSelection = 0x801F6CCC;

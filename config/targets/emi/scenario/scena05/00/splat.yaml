@@ -61,8 +61,10 @@ segments:
     - c
     - callWorkReset2
   - - 2656
-    - asm
-    - func_801F7660
+    - c
+    - renderGouraudDomeBand
+    - '@source: src/bof3/scenario/renderGouraudDomeBand.c'
+    - '@behavior: Overlay-local drawing helper reached only from renderCursorTickProgress (0x801F745C): it arms the GPU emitter with GetTPage(0, 1, 0x3C0, 0), SetDrawMode on g_PrimCursor, GpuAppendPrim(1, 0xC) and the scratch initializer func_801AFE18, derives a top and bottom polar angle plus two grey shade bytes from the timer argument, then loops sixteen azimuth steps emitting one semi-transparent 0x24-byte POLY_G4 per step at g_PrimCursor. Each quad projects four three-word points onto the quad corners at cursor offsets 0x08, 0x10, 0x18 and 0x20: for each of two azimuth angles the top and bottom vertices share that azimuth and use the top or bottom polar angle, with projected offsets built from the sine/cosine pair func_801782FC and func_801783C8 times three around the x, y and z arguments, and the first and third vertex colours take the top shade while the second and fourth take the bottom shade; each quad is appended with ordering-table index 1 through GpuAppendPrim and both azimuth halfwords advance by 0x100 per step.'
   - - 3704
     - c
     - callOuterStateHandler
@@ -72,8 +74,10 @@ segments:
     - c
     - stateSeedState1
   - - 3784
-    - asm
-    - func_801F7AC8
+    - c
+    - statePendingWorldSetup
+    - '@source: src/bof3/scenario/statePendingWorldSetupCopy.c'
+    - '@behavior: Outer-state 1 handler of this overlay reached through word 1 of the three-word state table at 0x801FD5DC, so no in-image jal targets it: it reads the shared route halfword D_80143F00 afresh per arm and processes zones 0x2D, 0x31, 0x34, 0x41, 0x44, 0x45, 0x4E, 0x4F, 0x50 and 0x51, gated by the shared flag word D_8014686C through func_8015B5D4 and by the shared state bytes D_80146866 and D_80145024. Zone 0x2D sets flag 0x3E and runs func_801A78F8; zone 0x31 resets the state bytes and switches the masked front-end phase byte over cases 1, 2 and 6; zone 0x34 switches D_80146866 over six cases through jump table 0x801F6C04; zone 0x41 selects primary state 0 or 9 and clears the state bytes; zones 0x44, 0x45 and 0x4E select primary states and substates, wait on the scene loader through func_80161BBC/func_80162D00/func_8014B87C and run func_80161C20, func_8015DF18, func_801C1DF0, func_801C1E3C and func_801BE1B0, with the seven-case D_80146866 switch of zone 0x4E through jump table 0x801F6C1C toggling the front-end bytes D_80144CA3 and D_80144D47; zones 0x4F and 0x50 clear state or wait on the loader; zone 0x51 clears the state bytes for D_80146866 1 or 2 and calls func_801BFE34(0xC90000, 0xE0000, 0x15) on 2. Every exit stores 2 into D_80146872, takes no arguments, returns nothing, and the 0x18-byte frame keeps $ra and $s0.'
   - - 6124
     - c
     - callPrimaryRunHandler

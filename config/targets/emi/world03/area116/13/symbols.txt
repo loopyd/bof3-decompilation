@@ -1,3 +1,4 @@
+resolveFrontSelection = 0x8019FA28;
 stateGateMoneyMoney = 0x801F2C04;
 setHandlerIndex3Gate = 0x801F2C6C;
 setHandlerIndex5Gate = 0x801F2C9C;

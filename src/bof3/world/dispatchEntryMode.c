@@ -61,7 +61,10 @@ void func_8015B580(void* flag_bank, u8 bit_index);
 void func_8015B5F4(void* flag_bank, u8 bit_index);
 u32 func_8015B5D4(void* flag_bank, u8 bit_index);
 void func_8015C058(void);
-void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
@@ -132,7 +135,7 @@ void dispatchEntryMode(void) {
       *state = 0;
       D_801448EC = 0;
       func_8015B580(state + 0x63D, 0x46);
-      func_8019FA28(0x95, 0x1C0000, 0xC0000, 0x80);
+      resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80);
     }
     break;
   case 10:

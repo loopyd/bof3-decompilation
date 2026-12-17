@@ -1,6 +1,7 @@
 paletteStageSerial = 0x80145988;
 yieldCallbackSlotScheduler = 0x8014B87C;
 stateClearWorkHead = 0x80196070;
+resolveFrontSelection = 0x8019FA28;
 dispatchSceneHandler = 0x801C1DF0;
 dispatchWorkStateHandler = 0x801F6EA4;
 stateTintArmCountdown = 0x801F6EE8;

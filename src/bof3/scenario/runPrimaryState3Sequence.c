@@ -113,7 +113,7 @@ extern void func_8015C058(void);
  * seed 0x37 with the context words 0x250000 and 0x130000 and kind 0x81, and the
  * sub-state 12 arm passes seed 0x37 with 0x160000 and 0x130000 and kind 0x82.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* Shared front-end scripted-motion starter at 0x8015D554: the sub-state 9 arm
@@ -178,7 +178,7 @@ extern void func_80150224(s32 action_id);
  * 7, once the progress byte reads 4, advances to 8, sets flag bit 5 of the
  * shared flag word D_8014686C (0x8014686C, read with lw) through func_8015B580
  * and requests front selector context seed 0x37 with the two 16.16 context
- * words 0x250000 and 0x130000 and kind 0x81 through func_8019FA28. Sub-state 8,
+ * words 0x250000 and 0x130000 and kind 0x81 through resolveFrontSelection. Sub-state 8,
  * once the progress byte reads 0x16, runs func_8014ECAC(0xD) and advances to 9.
  * Sub-state 9, while the gate halfword reads 0, clears the effect bank byte,
  * stores 0x17 in the progress byte, requests front-end action 0x14, arms the
@@ -190,7 +190,7 @@ extern void func_80150224(s32 action_id);
  * dispatchSceneHandler(5), advances to 0xC and sets flag bit 6 of D_8014686C through
  * func_8015B580. Sub-state 0xC, once the phase byte reads 0, advances to 0xD,
  * requests front selector context seed 0x37 with the context words 0x160000 and
- * 0x130000 and kind 0x82 through func_8019FA28 and queues the cue
+ * 0x130000 and kind 0x82 through resolveFrontSelection and queues the cue
  * func_80161C20(0x79, 0x64, 8). Sub-state 0xD arms the effect bank byte to 0x1F,
  * runs the shared release helper func_8015C058 and clears the progress byte,
  * the sub-state byte and the primary state byte D_80146874, which ends the
@@ -295,7 +295,7 @@ void runPrimaryState3Sequence(void) {
     }
     D_80146875 = 8u;
     func_8015B580(D_8014686C, 5);
-    func_8019FA28(0x37, 0x250000, 0x130000, 0x81);
+    resolveFrontSelection(0x37, 0x250000, 0x130000, 0x81);
     break;
   case 8:
     if (g_ScenarioProgress != 0x16u) {
@@ -335,7 +335,7 @@ void runPrimaryState3Sequence(void) {
       break;
     }
     D_80146875 = 0xDu;
-    func_8019FA28(0x37, 0x160000, 0x130000, 0x82);
+    resolveFrontSelection(0x37, 0x160000, 0x130000, 0x82);
     func_80161C20(0x79, 0x64, 8);
     break;
   case 13:

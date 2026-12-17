@@ -139,7 +139,7 @@ extern void func_8015C058(void);
  * selection seed 0x77, the two 16.16 context words 0x98000 and 0x348000 and
  * request kind 0x83.
  * @source 0x8019FA28 @kind function */
-extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
 /* Shared front-end cue queue at 0x8015DF18: sub-states 0x14, 0x1F and 0x23
@@ -188,7 +188,7 @@ extern void func_801C7A54(s32 arg0);
  * D_8014933B to 3, runs func_801BE1B0(2) and advances to 0x15, and sub-state
  * 0x15 resets the state once the progress byte reads 1. Sub-state 0x1E advances
  * to 0x1F and requests front selector context seed 0x77 with the context words
- * 0x98000 and 0x348000 and kind 0x83 through func_8019FA28. Sub-state 0x1F
+ * 0x98000 and 0x348000 and kind 0x83 through resolveFrontSelection. Sub-state 0x1F
  * sets bit 3 of the shared mode halfword D_80146258 (0x80146258, read with
  * lhu), runs func_8014ECAC(1), arms the effect bank byte D_8014832E
  * (0x8014832E) to 0x1F, queues cue 0x207, arms D_8014933B to 3 and advances to
@@ -318,7 +318,7 @@ void runPrimaryState8Sequence(void) {
     return;
   case 0x1E:
     D_80146875 = 0x1Fu;
-    func_8019FA28(0x77, 0x98000, 0x348000, 0x83);
+    resolveFrontSelection(0x77, 0x98000, 0x348000, 0x83);
     return;
   case 0x1F:
     D_80146258 |= 8u;

@@ -23,7 +23,10 @@ void func_8015B580(u32 arg0, s32 arg1);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 s32 func_8019601C(void);
-void func_8019FA28(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+/* Shared front selector/context setter at 0x8019FA28: seeds a front
+ * selector context with a selection seed, two context words and a kind.
+ * @source 0x8019FA28 @kind function */
+extern void resolveFrontSelection(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C601C(u32 arg0);
@@ -40,7 +43,7 @@ void func_801C7A54(s32 arg0);
  *   a sub-state the unsigned bound of 11 rejects returns without touching
  *   shared state. Sub-state 0x0A advances to 0x0B, sets scenario flag bit 0x1D
  *   of the shared flag word D_8014686C (0x8014686C) through func_8015B580 and
- *   seeds the front selector context func_8019FA28 with 0x0B, 0x200000,
+ *   seeds the front selector context resolveFrontSelection with 0x0B, 0x200000,
  *   0x110000 and kind 0x80. Sub-state 0x0B sets front-end mode 5 through
  *   func_8014ECAC, stores 0x1F in the shared effect-bank byte D_8014832E
  *   (0x8014832E) and advances to 0x0C.
@@ -60,7 +63,7 @@ void func_801C7A54(s32 arg0);
  *   then advances to 0x0F. Sub-state 0x0F, once the progress byte reads 1
  *   through an address-taken pointer, calls func_8015D404 with two zero
  *   arguments, queues the front-end cue func_80161C20(0x0D, 0x64, 8), advances
- *   to 0x10, stores 0x1E in the progress byte, seeds func_8019FA28 with 0x0B,
+ *   to 0x10, stores 0x1E in the progress byte, seeds resolveFrontSelection with 0x0B,
  *   0x220000, 0x110000 and kind 0x82, and writes 0x0D to the shared prompt byte
  *   D_80143F1F (0x80143F1F).
  *   Sub-state 0x10, once the progress byte reads 0x27, takes the front-end word
@@ -68,7 +71,7 @@ void func_801C7A54(s32 arg0);
  *   with 0x0D and advances to 0x11. Sub-state 0x11, once the progress byte reads
  *   0x3C, clears the sub-state byte, D_80146874 (0x80146874) and D_80146866
  *   (0x80146866), sets scenario flag bit 0x1E through func_8015B580, seeds
- *   func_8019FA28 with 3, 0x4F0000, 0x1A0000 and kind 0x80, and writes 0xFF to
+ *   resolveFrontSelection with 3, 0x4F0000, 0x1A0000 and kind 0x80, and writes 0xFF to
  *   D_80143F1F, which ends the chain.
  *   It takes no arguments and returns nothing; its 0x18-byte frame keeps $ra
  *   and $s0, the sub-state byte is read once before the frame is grown, each
@@ -109,7 +112,7 @@ void runLadderSelectorContexts(void) {
   case 0xA:
     D_80146875 = 0xB;
     func_8015B580(D_8014686C, 0x1D);
-    func_8019FA28(0xB, 0x200000, 0x110000, 0x80);
+    resolveFrontSelection(0xB, 0x200000, 0x110000, 0x80);
     break;
   case 0xB:
     func_8014ECAC(5);
@@ -171,7 +174,7 @@ void runLadderSelectorContexts(void) {
     func_80161C20(0x0D, 0x64, 8);
     D_80146875 = 0x10;
     *progress = 0x1E;
-    func_8019FA28(0xB, 0x220000, 0x110000, 0x82);
+    resolveFrontSelection(0xB, 0x220000, 0x110000, 0x82);
     D_80143F1F = 0x0D;
     break;
   case 0x10:
@@ -190,7 +193,7 @@ void runLadderSelectorContexts(void) {
     D_80146874 = 0;
     D_80146866 = 0;
     func_8015B580(D_8014686C, 0x1E);
-    func_8019FA28(3, 0x4F0000, 0x1A0000, 0x80);
+    resolveFrontSelection(3, 0x4F0000, 0x1A0000, 0x80);
     D_80143F1F = 0xFF;
     break;
   case 0x12:
