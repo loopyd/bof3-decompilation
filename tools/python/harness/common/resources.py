@@ -69,8 +69,11 @@ def target_compile_limits(sizes: dict[str, int]) -> tuple[int, dict[str, int]]:
     if not sizes:
         return 1, {}
     budget = compile_jobs(sum(max(1, n) for n in sizes.values()))
-    workers = min(4, len(sizes), budget)
-    # Each sandbox holds its own file watches beyond those of the compiler.
+    # Small per-target selector sets leave the budget unconstrained, so the
+    # worker count, not the compiler budget, sets view parallelism. Each
+    # sandbox holds its own file watches beyond those of the compiler; the
+    # inotify instance budget stays inside the 128-instance user limit.
+    workers = min(8, len(sizes), budget)
     # Reserve a share for later targets even after the largest one finishes.
     share, extra = divmod(budget, workers)
     limits = {key: max(1, min(size, share)) for key, size in sizes.items()}
