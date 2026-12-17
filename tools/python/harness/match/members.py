@@ -1656,6 +1656,10 @@ def capture_target_members(
                     for boundary in layout.boundaries
                     if boundary.virtual_start == address
                 ]
+                if not boundaries:
+                    # Proposed-identity member without a reviewed boundary:
+                    # there are no original bytes to compare natively.
+                    continue
                 if len(boundaries) != 1:
                     raise ValueError(
                         "comparison member requires one exact reviewed boundary"

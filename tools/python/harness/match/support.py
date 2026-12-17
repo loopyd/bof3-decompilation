@@ -194,9 +194,20 @@ def capture_authored_imports(
 
 
 def capture_support_image(
-    repo: RepoLayout, manifest, object_path: Path, read_input
+    repo: RepoLayout,
+    manifest,
+    object_path: Path,
+    read_input,
+    *,
+    unreviewed_storage: bool = False,
 ) -> dict:
-    """Resolve every allocated section through unique target-owned symbol anchors."""
+    """Resolve every allocated section through unique target-owned symbol anchors.
+
+    A proposed-identity unit in unreviewed storage anchors its sections and
+    imports through reviewed bindings only: it carries no original bytes, so
+    the placed-image link and byte comparison are skipped, and imports that
+    lack a reviewed binding in this target are recorded as unreviewed.
+    """
     root = repo.root
     raw = read_file(root, object_path.relative_to(root).as_posix(), max_bytes=_LIMIT)
     obj = read_relocatable_image(raw, limit=_LIMIT)
@@ -262,9 +273,17 @@ def capture_support_image(
         address = placements[section.name]
         boundary = layout.find_boundary_at(address)
         end = address + section.size
-        if (
-            boundary is None
-            or boundary.virtual_end is None
+        if boundary is None:
+            # An unreviewed placement has no boundary to compare against;
+            # only a proposed-identity unit may anchor a section here.
+            if not unreviewed_storage or (
+                section.alignment and address % section.alignment
+            ):
+                raise ValueError(
+                    f"support section lacks compatible reviewed storage: {section.name}"
+                )
+        elif (
+            boundary.virtual_end is None
             or end > boundary.virtual_end
             or (section.alignment and address % section.alignment)
             or (
@@ -301,9 +320,14 @@ def capture_support_image(
         for symbol in obj.symbols
         if symbol.name and symbol.section == 0 and symbol.info >> 4 in (1, 2)
     }
-    if not unknown <= bindings.keys():
+    unreviewed_imports: set[str] = set()
+    if unreviewed_storage:
+        # A proposed-identity unit may carry LOGO-space calls that have no
+        # reviewed binding in this target; they are recorded, not compared.
+        unreviewed_imports = unknown - set(bindings)
+    elif not unknown <= bindings.keys():
         raise ValueError("support relocation refers to an unreviewed binding")
-    for name in unknown:
+    for name in sorted(unknown - unreviewed_imports):
         encoded = resolve_address_symbol(name)
         if encoded is not None and encoded != bindings[name]:
             raise ValueError(
@@ -311,7 +335,7 @@ def capture_support_image(
             )
     if unknown and not allocated:
         raise ValueError("binding-only support object has unresolved native symbols")
-    if allocated:
+    if allocated and not unreviewed_storage:
         placed = link_object_at_address(
             object_path=object_path,
             address=placements.get(".text", manifest.load_address),
@@ -388,6 +412,9 @@ def capture_support_image(
         "bindings": {
             name: bindings[name]
             for name in sorted(runtime_imports(obj, set(allocated)))
+            if name in bindings
         },
-        "link_inputs": {name: bindings[name] for name in sorted(unknown)},
+        "link_inputs": {
+            name: bindings[name] for name in sorted(unknown) if name in bindings
+        },
     }

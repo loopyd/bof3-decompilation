@@ -198,6 +198,27 @@ def _transactions(root: Path, plan: dict, target: str):
     return initial, inputs, names
 
 
+def _reviewed_boundary_addresses(root, target):
+    """Return target-layout addresses that carry a reviewed splat boundary.
+
+    Proposed-identity members (suggested lifts in padding regions) have no
+    concrete boundary, so native capture cannot compare their original bytes.
+    """
+    from harness.domain.layout import parse_splat_text
+    from harness.domain.manifests import load_manifest_generation
+
+    manifest = load_manifest_generation(root).manifests[target]
+    splat = root / manifest.splat
+    layout = parse_splat_text(
+        _read(splat).decode("utf-8"), manifest.load_address, origin=splat
+    )
+    return {
+        boundary.virtual_start
+        for boundary in layout.boundaries
+        if boundary.virtual_start is not None
+    }
+
+
 def _coverage(
     root,
     manifest,
@@ -213,6 +234,7 @@ def _coverage(
     prepared=None,
     authored_sources=None,
     generation=None,
+    bounded=None,
 ):
     """Find affected members and support units in one guarded input view."""
     from harness.build.compiler import parse_compiler_configuration
@@ -226,6 +248,8 @@ def _coverage(
     overrides = overrides or {}
     inputs, required, companions = {}, set(), []
     selected = {}
+    if bounded is None:
+        bounded = _reviewed_boundary_addresses(root, manifest.id.value)
     current = _observe(root, CONFIGURATION_PATH, watch, inputs)
     flags = overrides.get(root / CONFIGURATION_PATH, current)
     configuration = parse_compiler_configuration((flags or b"").decode("utf-8"))
@@ -300,15 +324,32 @@ def _coverage(
         records = parse_function_records(
             content.decode("utf-8"), validate_progress=False
         )
-        members = {f"{manifest.id.value}@{record.address:08x}" for record in records}
-        if not (members & selectors or header_consumer or source in changed_sources):
+        all_members = {
+            f"{manifest.id.value}@{record.address:08x}" for record in records
+        }
+        # Proposed-identity members without a reviewed boundary carry no
+        # original bytes, so only bounded members join the native roster.
+        members = {
+            f"{manifest.id.value}@{record.address:08x}"
+            for record in records
+            if record.address in bounded
+        }
+        if not (
+            all_members & selectors or header_consumer or source in changed_sources
+        ):
             continue
-        if not records:
+        if not records or not members:
+            # A unit without function records, or whose members are all
+            # proposed identities, is proven through the target build.
             companion = {
                 "target": manifest.id.value,
                 "source": source,
                 "required_check": "target build",
             }
+            if records and not members:
+                # Every member is a proposed identity in unreviewed storage;
+                # prove the unit without a native byte comparison.
+                companion["storage"] = "proposed-identity"
             if not discovery:
                 companion["profile"] = _profile(root, source)
             companions.append(companion)
@@ -669,11 +710,13 @@ def _inspect_phase(
     for description in result["programs"].values():
         # External nodes are declared lookups only; their ancestor chains would
         # pull volatile directories outside the repository into the event watch.
-        watch.add_paths({
-            Path(name)
-            for name, node in description["nodes"].items()
-            if name != "/" and node.get("root") == "repository"
-        })
+        watch.add_paths(
+            {
+                Path(name)
+                for name, node in description["nodes"].items()
+                if name != "/" and node.get("root") == "repository"
+            }
+        )
         requests = [
             {key: value for key, value in row.items() if key != "lookups"}
             for row in description["requests"]
@@ -861,6 +904,11 @@ def _worker(request_path: Path) -> None:
             assembly=request.get("assembly"),
             authored_sources=authored_sources,
             generation=generation,
+            bounded=(
+                set(request["bounded_addresses"])
+                if request.get("bounded_addresses")
+                else None
+            ),
         )
         watch.add_paths({root / name for name in captured_inputs})
         # Recheck the union once under the full watch before reusing coverage.
@@ -947,6 +995,7 @@ def _worker(request_path: Path) -> None:
                     manifest,
                     output,
                     lambda path: _observe(root, path, watch, captured_inputs),
+                    unreviewed_storage=row.get("storage") == "proposed-identity",
                 )
                 support_images[name] = {"arguments": arguments, "image": image}
                 data_consumers[name] = {
@@ -956,9 +1005,23 @@ def _worker(request_path: Path) -> None:
         functions = tuple(
             parse_function_id(selector) for selector in request["selectors"]
         )
+        companion_sources = {row["source"] for row in companions}
+        bounded_addresses = (
+            set(request["bounded_addresses"])
+            if request.get("bounded_addresses")
+            else None
+        )
         for resolved in resolve_target_functions(root, functions, manifests=manifests):
             function = resolved.id
             selector = str(function)
+            if (
+                bounded_addresses is not None
+                and function.address not in bounded_addresses
+            ):
+                # A proposed identity without a reviewed boundary carries no
+                # original bytes; its translation unit is proven above as a
+                # companion instead of through native member capture.
+                continue
             if resolved.source is None:
                 raise ValueError(
                     f"preservation member has no authored source: {selector}"
@@ -966,6 +1029,8 @@ def _worker(request_path: Path) -> None:
             source = resolved.source.relative_to(root).as_posix()
             member_inputs = authored_sources.get(source)
             if member_inputs is None:
+                if source in companion_sources:
+                    continue
                 raise ValueError(
                     f"preservation member missing from coverage: {selector}"
                 )
@@ -3090,6 +3155,11 @@ def verify_prospective_view(
         target,
         allow_empty=bool(support_sources or header_discovery or data_rows),
     )
+    # Proposed-identity members without a reviewed splat boundary carry no
+    # original bytes. They remain on the roster so their translation units
+    # are proven as support companions, while native capture and coverage
+    # exclude them (see _coverage and _worker).
+    bounded = _reviewed_boundary_addresses(root, target)
     files = {name: _path(root, name) for name in before}
     if any(path.relative_to(root).as_posix() != name for name, path in files.items()):
         raise ValueError(
@@ -3103,9 +3173,7 @@ def verify_prospective_view(
         authored = {name for name in authored_sources if name.endswith(".c")}
     else:
         authored = {
-            name
-            for name in before
-            if name.startswith("src/") and name.endswith(".c")
+            name for name in before if name.startswith("src/") and name.endswith(".c")
         }
     moves = moves or {}
     if not authored <= before.keys() or any(
@@ -3143,6 +3211,7 @@ def verify_prospective_view(
             "data_census": data_census,
             "peer_imports": peer_imports or {},
             "retained_tables": sorted(retained_tables),
+            "bounded_addresses": sorted(bounded),
         }
         if peer_imports and (
             not data_census or not peer_imports.keys() <= set(selectors)
@@ -3212,9 +3281,7 @@ def verify_prospective_view(
                 for selector, claims in callsites.items():
                     proven = phase["callsites"][selector]
                     differences = []
-                    if len(proven) != sum(
-                        len(claim["sites"]) for claim in claims
-                    ):
+                    if len(proven) != sum(len(claim["sites"]) for claim in claims):
                         differences.append(
                             f"count {len(proven)} != {sum(len(c['sites']) for c in claims)}"
                         )
@@ -3352,10 +3419,17 @@ def verify_prospective_view(
         retained_only = data and all(
             x.get("retained_string_sites") or x.get("map_only") for x in data.values()
         )
+        # Proposed-identity members carry no original bytes, so the native
+        # coverage obligation covers the bounded roster only.
+        bounded_selectors = {
+            selector
+            for selector in selectors
+            if parse_function_id(selector).address in bounded
+        }
         if (
             (not pre["records"] and not support and not retained_only)
             or pre["required_selectors"] != post["required_selectors"]
-            or {row["selector"] for row in pre["records"]} != set(selectors)
+            or {row["selector"] for row in pre["records"]} != bounded_selectors
         ):
             raise ValueError("prospective view lacks complete authored native coverage")
         expected = dict(pre["inputs"])
