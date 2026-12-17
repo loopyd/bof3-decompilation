@@ -10,6 +10,7 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.common.resources import cpu_capacity
+from harness.common.stages import stage_timings
 from harness.logging import emit_json, emit_text, get_log
 from .inspection import KINDS, check_batch, check_report, list_report
 from .evidence import capture_pre, preview_identity, verify_pre
@@ -20,7 +21,6 @@ from .rename import (
     plan_batch,
     plan_group,
     plan_report,
-    stage_timings,
 )
 
 

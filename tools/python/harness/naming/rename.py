@@ -25,7 +25,7 @@ from harness.common.inputs import InputBatch, observed_text
 from harness.common.lease import acquire_writer
 from harness.common.lexicon import c_identifiers, mask_c_text
 from harness.common.paths import format_relative_path
-from harness.common.stages import stage as _stage, stage_timings
+from harness.common.stages import stage as _stage
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.familiars.consumers import identifier_consumers
 from harness.familiars.propagation import caller_spellings, foreign_supplier_errors

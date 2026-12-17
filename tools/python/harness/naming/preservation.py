@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 from contextlib import ExitStack, closing, contextmanager
-from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache, partial
-from itertools import batched, chain
+from functools import lru_cache
+from itertools import chain
 import json
 import os
 from pathlib import Path
@@ -19,18 +18,11 @@ from harness.common.lease import acquire_writer, require_writer
 from harness.common.lexicon import mask_c_text
 from harness.common.observation import PathWatch
 from harness.common.process import run_bounded
-from harness.common.resources import compile_jobs
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.naming.mounts import override_mounts
-from harness.naming.assembly import (
-    _assembler_dependencies,
-    _assembly_worker,
-    _inspect_assembly_unit,
-)
 from harness.naming.evidence import (
     _compiler_profile,
     _profile,
-    _resolved_profile,
     _DISCOVERY_SAMPLE_LIMIT,
     _LIMIT,
     _baseline,
