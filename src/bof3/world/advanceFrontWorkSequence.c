@@ -20,7 +20,7 @@ typedef struct FrontWorkRecord {
  * callers disagree on the signature and this call site consumes no result,
  * so the declaration stays file-local and argument-free. */
 /* @source 0x8014DB98 @kind function */
-extern u32 func_8014DB98(void);
+extern u32 decodeFrontWorkRecord(void);
 
 /* @behavior Decrements the live tick byte at work offset 0x4A and returns 0
  * while it remains nonzero. Once the tick expires the helper advances the
@@ -54,7 +54,7 @@ u32 advanceFrontWorkSequence(void) {
         ((FrontWorkRecord*)g_game_work)->unk_58 = (u16)(entry[1] << 1);
       }
     }
-    func_8014DB98();
+    decodeFrontWorkRecord();
   }
   return result;
 }

@@ -3,3 +3,4 @@
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
 WEAK_SYMBOL_AT(noopHandler, 0x801ce758);
+WEAK_SYMBOL_AT(decodeFrontWorkRecord, 0x8014db98);
