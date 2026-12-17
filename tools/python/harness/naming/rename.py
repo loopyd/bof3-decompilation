@@ -2183,9 +2183,10 @@ def _retained_function(root, plan, layout, boundary, composition, read, peers, u
         or not labels <= owned <= composition.before.keys()
         or not owned - labels <= claims
         or (claims & composition.before.keys()) - owned - shared_files
-        or not all(
-            name.endswith(".c") for name in manifest.sources + manifest.support_sources
-        )
+        # Only owned claim files receive the C text processing below; an
+        # unowned assembly support unit (for example a startup .s file) is
+        # never edited and must not block the retained rename.
+        or not all(name.endswith(".c") for name in owned & claims)
     ):
         raise ValueError("retained function requires an isolated assembly boundary")
     # Each peer proves its own original span, callers and native export.
