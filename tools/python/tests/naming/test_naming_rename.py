@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import textwrap
 from pathlib import Path
 
@@ -339,3 +340,129 @@ def test_a_group_write_failure_restores_every_member(
     # The first member was renamed before the second failed; the group restores it.
     assert first_map.read_text() == before_first
     assert second_map.read_text() == before_second
+
+
+def _occurrence_facts(tmp_path: Path, content: str):
+    """Minimal Facts surface binding one foreign .c occurrence unit."""
+    from harness.domain.ids import TargetId
+
+    relative = "src/bof3/battle/pointerArg.c"
+    directory = tmp_path / "src" / "bof3" / "battle"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "pointerArg.c").write_text(content, encoding="utf-8")
+    facts_root = tmp_path.resolve()
+    digest = hashlib.sha256(content.encode()).hexdigest()
+
+    class _Proof:
+        sha256 = digest
+
+    class _Manifest:
+        id = TargetId(value="exe/other", shipped="SLUS_004.22")
+        sources = (relative,)
+        support_sources = ()
+
+    class _Facts:
+        root = facts_root
+
+        def manifest(self, owner):
+            return _Manifest(), None
+
+        def file(self, name, tag):
+            return content.encode(), _Proof()
+
+    return _Facts(), relative
+
+
+def _bind_occurrence(tmp_path: Path, monkeypatch, content: str, expanded: str):
+    from harness.familiars import occurrences
+
+    facts, relative = _occurrence_facts(tmp_path, content)
+    monkeypatch.setattr(occurrences, "_confirmed_sites", lambda *args: {0x80100004})
+    return occurrences.bind_direct_occurrences(
+        facts,
+        "exe/other",
+        relative,
+        "exe/game",
+        0x80100000,
+        "sharedHelper",
+        expanded=expanded,
+    )
+
+
+_POINTER_ARG_SOURCE = (
+    "extern void sharedHelper(void); /* @source 0x80100000 */\n"
+    "\n"
+    "/* @source 0x80200100\n"
+    " * @behavior Work-step handler that forwards to the shared helper.\n"
+    " */\n"
+    "WORK_BYTE_STEP(\n"
+    "    stepHandler,\n"
+    "    sharedHelper)\n"
+)
+
+_POINTER_ARG_EXPANSION = (
+    '# 1 "src/bof3/battle/pointerArg.c"\n'
+    "extern void sharedHelper(void);\n"
+    '# 8 "src/bof3/battle/pointerArg.c"\n'
+    "step = 1; } else { ( sharedHelper )(); if (( state ) == 0) { done = 1; } }\n"
+)
+
+
+def test_a_macro_pointer_argument_binds_through_its_expansion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = _bind_occurrence(
+        tmp_path, monkeypatch, _POINTER_ARG_SOURCE, _POINTER_ARG_EXPANSION
+    )
+    assert plan.callsites == (("exe/other@80200100", (8,), (0x80100004,)),)
+    text = (tmp_path / "src" / "bof3" / "battle" / "pointerArg.c").read_text()
+    assert len(plan.spans) == 2
+    assert all(text[first:last] == "sharedHelper" for first, last in plan.spans)
+
+
+def test_a_pointer_argument_whose_expansion_never_calls_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    expansion = _POINTER_ARG_EXPANSION.replace(
+        "step = 1; } else { ( sharedHelper )(); if (( state ) == 0) { done = 1; } }",
+        "saved = sharedHelper;",
+    )
+    with pytest.raises(
+        ValueError, match="configured expansion does not call the pointer argument"
+    ):
+        _bind_occurrence(tmp_path, monkeypatch, _POINTER_ARG_SOURCE, expansion)
+
+
+def test_a_non_argument_occurrence_inside_a_template_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _POINTER_ARG_SOURCE.replace(
+        "    sharedHelper)\n", "    sharedHelper + 0)\n"
+    )
+    with pytest.raises(
+        ValueError, match="foreign occurrence is not a direct call in a function"
+    ):
+        _bind_occurrence(tmp_path, monkeypatch, source, _POINTER_ARG_EXPANSION)
+
+
+def test_a_direct_call_inside_a_function_still_binds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = (
+        "extern void sharedHelper(void); /* @source 0x80100000 */\n"
+        "\n"
+        "/* @source 0x80200200\n"
+        " * @behavior Consumer that calls the shared helper.\n"
+        " */\n"
+        "void consumer(void) {\n"
+        "    sharedHelper();\n"
+        "}\n"
+    )
+    expansion = (
+        '# 1 "src/bof3/battle/pointerArg.c"\n'
+        "extern void sharedHelper(void);\n"
+        '# 7 "src/bof3/battle/pointerArg.c"\n'
+        "    sharedHelper();\n"
+    )
+    plan = _bind_occurrence(tmp_path, monkeypatch, source, expansion)
+    assert plan.callsites == (("exe/other@80200200", (7,), (0x80100004,)),)

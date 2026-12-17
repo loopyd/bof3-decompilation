@@ -1,4 +1,5 @@
-"""Bind the initial supported direct-call spelling form to reviewed occurrences."""
+"""Bind the supported direct-call and macro pointer-argument forms to reviewed
+occurrences."""
 
 from __future__ import annotations
 
@@ -97,6 +98,11 @@ def retained_callsites(facts, owner, supplier, address, sites):
     return result
 
 
+def _argument_position(masked: str, start: int) -> bool:
+    """True when the token at start occupies a macro argument list position."""
+    return masked[:start].rstrip().endswith((",", "("))
+
+
 def bind_direct_occurrences(
     facts: Facts,
     owner: str,
@@ -140,6 +146,7 @@ def bind_direct_occurrences(
         )
     records = parse_function_records(text, validate_progress=False)
     calls = {}
+    pointer_arguments = set()
     for match in matches:
         if match.span() == declared_tokens[0].span():
             continue
@@ -152,15 +159,27 @@ def bind_direct_occurrences(
             None,
         )
         statement = masked[match.start() :].split("\n", 1)[0]
-        if (
-            record is None
-            or record.kind != "function"
-            or not re.match(re.escape(spelling) + r"[ \t]*\(", statement)
-        ):
+        call_form = bool(
+            record is not None
+            and record.kind == "function"
+            and re.match(re.escape(spelling) + r"[ \t]*\(", statement)
+        )
+        # A macro-generated body may receive the symbol as a pointer argument
+        # in argument position; the attributed expansion and the original
+        # callsite roster confirm the call the macro makes through it.
+        argument_form = bool(
+            record is not None
+            and record.kind == "template"
+            and re.match(re.escape(spelling) + r"[ \t]*[),]", statement)
+            and _argument_position(masked, match.start())
+        )
+        if not (call_form or argument_form):
             raise ValueError(
                 f"{source}: foreign occurrence is not a direct call in a function"
             )
         calls.setdefault(record.address, []).append(match)
+        if argument_form:
+            pointer_arguments.add(match.start())
     if not calls or declaration.end() > min(
         match.start() for group in calls.values() for match in group
     ):
@@ -196,6 +215,20 @@ def bind_direct_occurrences(
         for match in group:
             number = text.count("\n", 0, match.start()) + 1
             active = "".join(lines[number])
+            if match.start() in pointer_arguments:
+                # The macro substitutes the pointer argument into its body,
+                # so the rewritten argument-list line cannot be compared
+                # token for token. Require the attributed expansion to invoke
+                # the symbol through the pointer instead.
+                if not re.search(
+                    re.escape(spelling) + r"[ \t]*\)[ \t]*\(",
+                    mask_c_text(active),
+                ):
+                    raise ValueError(
+                        f"{source}: configured expansion does not call the pointer argument"
+                    )
+                active_lines.append(number)
+                continue
             line_start = text.rfind("\n", 0, match.start()) + 1
             original = text[line_start:].split("\n", 1)[0]
             act_tokens = c_preprocessing_tokens(active)
