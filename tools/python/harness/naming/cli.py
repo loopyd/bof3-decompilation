@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import time
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
@@ -19,6 +20,7 @@ from .rename import (
     plan_batch,
     plan_group,
     plan_report,
+    stage_timings,
 )
 
 
@@ -238,8 +240,13 @@ def run_operation(args: argparse.Namespace) -> int:
         }
         if any(value is not None and value <= 0 for value in bound.values()):
             raise SystemExit("--max-files and --max-targets must be positive")
+        # Stage timings ride in the receipt so the combined naming and rename
+        # operation can be profiled before and after an optimization pass.
+        timings: dict[str, float] = {}
         if args.with_target:
+            stage_start = time.monotonic()
             result = plan_group(args.root, args.new, selections, **bound)
+            timings["plan"] = round(time.monotonic() - stage_start, 3)
 
             def combined(reviewed):
                 return apply_group(
@@ -248,7 +255,9 @@ def run_operation(args: argparse.Namespace) -> int:
 
             bundle = args.root / "out" / "naming" / "group" / args.new
         else:
+            stage_start = time.monotonic()
             result = plan_report(args.root, args.target, args.old, args.new, **bound)
+            timings["plan"] = round(time.monotonic() - stage_start, 3)
 
             def combined(reviewed):
                 return apply_report(
@@ -274,18 +283,26 @@ def run_operation(args: argparse.Namespace) -> int:
             # under the reviewed binding, and the bundle keeps the applied
             # result for later preservation checks.
             try:
+                stage_start = time.monotonic()
                 capture = capture_pre(args.root, bundle, result)
+                timings["pre_capture"] = round(time.monotonic() - stage_start, 3)
             except (OSError, ValueError, KeyError, TypeError) as error:
                 raise SystemExit(
                     f"naming PRE capture refused: {error}; nothing applied"
                 ) from error
             reviewed = {**result, "pre_capture": capture}
+            stage_start = time.monotonic()
             result = combined(reviewed)
+            timings["apply"] = round(time.monotonic() - stage_start, 3)
+            timings["stages"] = stage_timings()
             result["pre_capture"] = capture
+            result["timings"] = timings
             (bundle / "result.json").write_text(
                 json.dumps(result, indent=2, sort_keys=True) + "\n",
                 encoding="utf-8",
             )
+        else:
+            result["timings"] = timings
         if "members" in result:
             emit_text(
                 f"naming rename-group: new={result['new']} applied={result['applied']} passed={result['passed']}"

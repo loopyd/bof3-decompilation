@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import time
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from functools import cache
@@ -1082,6 +1083,18 @@ def plan_report(
         root, target, old, new, max_files=max_files, max_targets=max_targets
     )
     return _payload(root, plan, attempted=False)
+
+
+_stage_timings: dict[str, float] = {}
+
+
+def stage_timings() -> dict[str, float]:
+    """Cumulative internal phase durations recorded during this process."""
+    return dict(_stage_timings)
+
+
+def _stage(name: str, started: float) -> None:
+    _stage_timings[name] = _stage_timings.get(name, 0.0) + time.monotonic() - started
 
 
 def apply_report(
@@ -3330,8 +3343,12 @@ def _apply_foreign_transaction(
                     "foreign transaction requires a matching reviewed preview with --capture-pre"
                 )
             verify_pre(root, reviewed["pre_capture"], reviewed)
+            stage_start = time.monotonic()
             census = _guarded_route(root, plans, resolve=resolve, reviewed=reviewed)
+            _stage("guarded_route", stage_start)
+            stage_start = time.monotonic()
             planned, proof = prepare_combined_plans(root, plans, census=census)
+            _stage("combined_plans", stage_start)
 
             def verify_current():
                 verify_pre(root, reviewed["pre_capture"], reviewed)
@@ -3512,6 +3529,7 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
             parse_map((base + suffix).decode("utf-8"), source=name)
     edits = []
     foreign_exports = []
+    stage_start = time.monotonic()
     for plan in requests:
         for owner, paths in plan.foreign.items():
             imports = set(paths).intersection(plan.manifests[owner].support_sources)
@@ -3539,6 +3557,7 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
                 raise ValueError(f"combined source PRE inputs differ: {name}")
         spans.extend(edit.spans)
         edits.append(edit)
+    _stage("foreign_prepare", stage_start)
     # owned.replacements and the foreign bind both span the same foreign .c
     # call sites; compose_edits rejects exact duplicates, so keep the first
     # occurrence of each span.
@@ -3566,6 +3585,7 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
                     )
     shared = next(iter(census.values()))
     bindings = _combined_calls(census.values())
+    stage_start = time.monotonic()
     proof = verify_combined_edit(
         root,
         planned,
@@ -3601,6 +3621,7 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
             for source, site in view.get("unused_prototypes", {}).items()
         ],
     )
+    _stage("foreign_verify", stage_start)
     for owner, path, plan in foreign_exports:
         image = proof.proofs[owner]["support_images"].get(path)
         if image is None:
