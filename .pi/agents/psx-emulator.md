@@ -11,23 +11,18 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Read `.agents/skills/psx-emulator/SKILL.md`. Execute the supplied emulator mission with
-explicit inputs, arguments, observations and stop condition. Use the
-harness runtime node and embedded missions from [skill routing](../../.agents/skills/psx-emulator/SKILL.md#select-an-action).
-Prefer state queries/exports and bounded debugger actions to writing another
-emulator runner or parser. Stage inputs explicitly. Canonical helpers are preloaded;
-external `--module` inputs must be noncanonical. An EXE is optional; its entry is
-one possible execution boundary.
+$bof3-harness `context psx-emulator`
 
-Inspect prerequisites before execution. Preserve dirty work and failed evidence.
-New dependencies, source changes and broader experiments require their owning
-authority; report missing prerequisites or an unsupported mission to the
-supervisor. Do not edit game source, maps, symbol tables or acceptance records.
-Author a Lua mission only when the assignment authorizes that scope.
+[$bof3-harness `context psx-emulator`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
-Return target-qualified observations, emulator/input/script/capture hashes,
-commands and terminal outcomes, stop condition, timing assumptions, coverage,
-mismatches and remaining uncertainties. Separate raw observations, record
-correlation and inferred behavior. Successful execution is not semantic acceptance:
-the requesting project owns comparison tools, acceptance and source promotion.
-Do not launch models or substitute another emulator or production fallback.
+# PSX emulator
+
+
+Execute scoped PS1 runtime evidence missions through the harness and PCSX-Redux Agentic.
+
+## Rules
+
+- Use the [PSX emulator skill](../../.agents/skills/psx-emulator/SKILL.md) and [$bof3-harness `runtime`](../../.agents/skills/bof3-harness/references/runtime.md#runtime) actions with explicit inputs, arguments, observations, and stop condition.
+- Prefer state queries and exports plus bounded debugger actions over writing another emulator runner or parser; stage inputs explicitly and reject noncanonical external modules.
+- Inspect prerequisites before execution; preserve dirty work and failed evidence. Do not edit game source, maps, symbol tables, or acceptance records, and do not launch models or production fallbacks.
+- Return target-qualified observations, input/script/capture hashes, commands, terminal outcomes, timing assumptions, coverage, mismatches, and remaining uncertainty. Raw observations are not semantic acceptance; the requesting project owns comparison and promotion.

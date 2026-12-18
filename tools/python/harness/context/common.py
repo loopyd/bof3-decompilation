@@ -48,7 +48,7 @@ def contract_sections(root: Path, role: str) -> list[ContextSection]:
     """Return complete tracked contract documents in deterministic order."""
 
     paths = [*_CONTRACT_PATHS]
-    if role == "reverse":
+    if role in {"reverse", "bof3-lifter"}:
         paths.append(".agents/skills/bof3-re/references/regional-leads.md")
     sections = []
     for relative in paths:

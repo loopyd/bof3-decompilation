@@ -9,7 +9,7 @@ assemble bounded worker/cleanup/reverse/review context.
 Owner: `harness.commands.agent` entry `main` kind `label`.
 
 Fields:
-- `role` (str, choices=agents,classifier,cleanup,oracle,planner,researcher,reverse,review,reviewer,scout,worker, default='agents')
+- `role` (str, choices=agents,bof3-cleaner,bof3-lifter,bof3-macro,bof3-namer,bof3-reviewer,classifier,cleanup,oracle,planner,psx-emulator,researcher,reverse,review,reviewer,scout,worker, default='agents')
 - `scope` (str)
 - `lead` (str, default=[])
 - `rename_to` (str)

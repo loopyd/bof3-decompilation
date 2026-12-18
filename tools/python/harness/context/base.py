@@ -74,6 +74,12 @@ _MODULES = (
     ("profiles", "reviewer"),
     ("profiles", "scout"),
     ("profiles", "worker"),
+    ("agent_profiles", "bof3-cleaner"),
+    ("agent_profiles", "bof3-lifter"),
+    ("agent_profiles", "bof3-macro"),
+    ("agent_profiles", "bof3-namer"),
+    ("agent_profiles", "bof3-reviewer"),
+    ("agent_profiles", "psx-emulator"),
 )
 _LOADED = False
 

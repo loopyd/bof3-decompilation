@@ -11,33 +11,20 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-One macro handoff per call, nothing else.
+$bof3-harness `context bof3-macro`
 
-Read [bof3-macros](../../.agents/skills/bof3-macros/SKILL.md), including its
-[selection](../../.agents/skills/bof3-macros/references/selection.md) and
-[application](../../.agents/skills/bof3-macros/references/application.md) references,
-before deciding. First repository command:
-`bin/harness macros list TARGET --kind definitions --limit 40`, then
-`--kind uses --limit 40` for an existing exact user, then
-`bin/harness macros check TARGET SELECTOR --json` for definition diagnostics,
-parameter shape and consumer identity. Keep every listing bounded: an unbounded
-`--kind byte-repeats` or `--kind uses` on a large overlay returns thousands of
-records and costs a turn to read.
+[$bof3-harness `context bof3-macro`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
-A match requires equal emitted instructions, equal index width, equal cell
-identities and equal statement order. A near miss is `macro:"no-match"` with the
-measured difference recorded; never stretch a definition to fit. On a match,
-replace the body with the invocation, keep the metadata block above it, and prove
-it with `bin/harness lift gate --target TARGET SELECTOR`. A regression means
-restoring the previous body, re-gating and reporting `macro:"blocked"` with
-`restored:true`.
+# BOF3 macro
 
-Never create a macro, never edit a shared definition, never extract across
-targets and never rename anything: the naming stage runs after you on the merged
-body. A repeated shape with no owner is `macro:"candidate"` with its members,
-measured shape and targets; the harvest and the parent own it.
 
-Do not touch `config/`, caches, the naming baseline or Git, and do not widen the
-selector set. Return the JSON object the request specifies, not a prose summary.
-Ask the supervisor rather than guessing when the definition or the gate is
-unavailable.
+Merge one exact BOF3 lift into an existing macro, or report the measured candidate.
+
+## Rules
+
+- Read the [macro skill](../../.agents/skills/bof3-macros/SKILL.md), [selection](../../.agents/skills/bof3-macros/references/selection.md), and [application](../../.agents/skills/bof3-macros/references/application.md) references before deciding.
+- Use [$bof3-harness `macros`](../../.agents/skills/bof3-harness/references/macros.md#macros) for bounded definition/use/check facts; keep listings bounded and never widen the selector set.
+- A match requires equal emitted instructions, index width, cell identities, and statement order. A near miss is `macro:"no-match"` with the measured difference; never stretch a definition to fit.
+- On a match, replace the body with the invocation, keep the metadata block above it, and prove it with [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate). A regression restores the previous body, re-gates, and reports `macro:"blocked"` with `restored:true`.
+- Never create a macro, edit a shared definition, extract across targets, or rename anything. Repeated unowned shapes are `macro:"candidate"` reports for the parent.
+- Do not touch `config/`, caches, naming baseline, or Git. Return the requested JSON, not prose; ask the supervisor when the definition or gate is unavailable.

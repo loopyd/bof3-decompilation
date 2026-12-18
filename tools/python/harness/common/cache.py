@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from collections import OrderedDict
@@ -61,15 +62,28 @@ class InMemoryCache(Generic[K, V]):
         ttl_seconds: float | None = None,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("cache name must be a non-empty string")
         if type(maxsize) is not int or maxsize < 1:
             raise ValueError("cache maxsize must be a positive integer")
-        if ttl_seconds is not None and ttl_seconds <= 0:
-            raise ValueError("cache ttl_seconds must be positive or None")
+        if ttl_seconds is not None and (
+            isinstance(ttl_seconds, bool)
+            or not isinstance(ttl_seconds, (int, float))
+            or not math.isfinite(ttl_seconds)
+            or ttl_seconds <= 0
+        ):
+            raise ValueError(
+                "cache ttl_seconds must be a positive finite number or None"
+            )
+        if not callable(clock):
+            raise TypeError("cache clock must be callable")
         self.name = name
         self.maxsize = maxsize
         self.ttl_seconds = ttl_seconds
         self._clock = clock
         self._lock = threading.RLock()
+        self._condition = threading.Condition(self._lock)
+        self._inflight: set[K] = set()
         self._entries: OrderedDict[K, _CacheEntry] = OrderedDict()
         self._hits = 0
         self._misses = 0
@@ -124,13 +138,38 @@ class InMemoryCache(Generic[K, V]):
         *,
         fingerprint: Any = None,
     ) -> V:
-        """Return a validated cached value or load and store it once."""
+        """Return a validated cached value or load and store it exactly once."""
         hit, value = self.lookup(key, fingerprint=fingerprint)
         if hit:
             return value
-        loaded = loader()
-        self._loads += 1
-        self.set(key, loaded, fingerprint=fingerprint)
+        with self._condition:
+            while key in self._inflight:
+                self._condition.wait()
+            hit, value = self.lookup(key, fingerprint=fingerprint)
+            if hit:
+                return value
+            self._inflight.add(key)
+        try:
+            loaded = loader()
+        except BaseException:
+            with self._condition:
+                self._inflight.discard(key)
+                self._condition.notify_all()
+            raise
+        with self._condition:
+            expires_at = (
+                None if self.ttl_seconds is None else self._clock() + self.ttl_seconds
+            )
+            self._entries[key] = _CacheEntry(
+                value=loaded, fingerprint=fingerprint, expires_at=expires_at
+            )
+            self._entries.move_to_end(key)
+            while len(self._entries) > self.maxsize:
+                self._entries.popitem(last=False)
+                self._evictions += 1
+            self._loads += 1
+            self._inflight.discard(key)
+            self._condition.notify_all()
         return loaded
 
     def invalidate(self, key: K) -> bool:

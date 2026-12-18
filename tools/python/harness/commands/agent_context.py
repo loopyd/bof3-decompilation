@@ -101,6 +101,12 @@ def _validate_arguments(
         "reverse",
         "review",
         "cleanup",
+        "bof3-lifter",
+        "bof3-reviewer",
+        "bof3-cleaner",
+        "bof3-macro",
+        "bof3-namer",
+        "psx-emulator",
     }:
         if len(args.scope) > 1:
             parser.error(f"unrecognized arguments: {' '.join(args.scope[1:])}")
@@ -117,6 +123,14 @@ def _validate_arguments(
             args.function = _selector(args.scope[0])
         except argparse.ArgumentTypeError as error:
             parser.error(str(error))
+    elif args.role in {"bof3-lifter", "bof3-reviewer"}:
+        if len(args.scope) > 1:
+            parser.error(f"unrecognized arguments: {' '.join(args.scope[1:])}")
+        if args.scope:
+            try:
+                args.function = _selector(args.scope[0])
+            except argparse.ArgumentTypeError as error:
+                parser.error(str(error))
     elif args.scope and args.mode == "stable":
         parser.error(f"{args.role} does not accept a function selector")
 

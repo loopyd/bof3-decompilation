@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -30,6 +31,8 @@ class SqliteRepository:
         owned: bool = True,
         read_only: bool = False,
     ) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("repository connection must be a sqlite3.Connection")
         self.connection = connection
         self.root = root
         self.read_only = read_only
@@ -87,8 +90,21 @@ class SqliteRepository:
     def __enter__(self) -> "SqliteRepository":
         return self
 
-    def __exit__(self, *_exc: object) -> None:
+    def __exit__(self, exc_type: object, *_exc: object) -> None:
+        if exc_type is not None:
+            self.rollback()
         self.close()
+
+    @contextmanager
+    def transaction(self):
+        """Commit on success and roll back on failure or interruption."""
+        try:
+            yield self
+        except BaseException:
+            self.rollback()
+            raise
+        else:
+            self.commit()
 
     def rows(
         self, sql: str, params: Iterable[object] | Mapping[str, object] = ()
@@ -125,9 +141,9 @@ class SqliteRepository:
 
     def execute_many(self, sql: str, rows: Iterable[tuple]) -> None:
         try:
-            connection = self._session.connection()
-            for row in rows:
-                connection.exec_driver_sql(sql, tuple(row))
+            materialized = [tuple(row) for row in rows]
+            if materialized:
+                self._session.connection().exec_driver_sql(sql, materialized)
         except DBAPIError as error:
             self._session.rollback()
             raise _native_error(error) from None
