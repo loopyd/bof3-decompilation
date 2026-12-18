@@ -95,7 +95,7 @@ def test_query_cli_exposes_current_repetitions(
         "int f(void) { int a=17,b=17,c=17; return a+b+c; }\n",
     )
     monkeypatch.setattr(
-        "harness.macros.inspection.connect", lambda _root: _repo(connection)
+        "harness.macros.inspection.connect", lambda _root, **_: _repo(connection)
     )
     monkeypatch.setattr(
         "harness.macros.inspection._target", lambda _root, target: target

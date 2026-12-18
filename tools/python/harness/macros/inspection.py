@@ -79,7 +79,8 @@ def list_report(
         raise ValueError("listing requires a supported kind and a positive limit")
     rows, findings = [], []
     try:
-        with closing(connect(root)) as connection:
+        targets = None if kind in {"byte-repeats", "all"} else (target,)
+        with closing(connect(root, targets=targets)) as connection:
             connection.set_query_only()
             target = _target(connection, target)
             if kind in {"definitions", "all"}:
