@@ -11,7 +11,16 @@ sources = [
     "src/bof3/world/stateScratchEffectBank.c",
     "src/bof3/world/callWorkTable1.c",
     "src/bof3/world/claimFreePositionLevel.c",
-    "src/bof3/world/stateAdvancePartyMatch.c"
+    "src/bof3/world/stateAdvancePartyMatch.c",
+    "src/bof3/world/advanceScratchLevelFade.c",
+    "src/bof3/world/renderScratchLevelTile.c",
+    "src/bof3/world/advanceAngleWedgeFan.c",
+    "src/bof3/world/stepLevelEffectPass.c",
+    "src/bof3/world/stepRadialFadeAdvance.c",
+    "src/bof3/world/stepRadialFadeReset.c",
+    "src/bof3/world/renderScratchWedgeFan.c",
+    "src/bof3/world/renderRecordWedgeFan.c",
+    "src/bof3/world/renderClampedShadeTile.c"
 ]
 support_sources = [
     "src/bof3/support/world04_area172_13_symbols.c",

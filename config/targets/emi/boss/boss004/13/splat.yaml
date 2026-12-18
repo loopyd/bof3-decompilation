@@ -54,8 +54,10 @@ segments:
     - asm
     - seedSubstepTimer
   - - 588
-    - asm
-    - func_800C1A4C
+    - c
+    - countDownSubstepTimer
+    - '@source: src/bof3/boss/countDownSubstepTimer.c'
+    - '@behavior: Overlay state handler for work-record byte 2 value 1, entry 1 of the handler run at 0x800C2788 that callStateTable2788Boss indexes. It decrements the substep countdown byte 9 of the 0x1F800044 work record seeded by seedSubstepTimer and, while the decremented byte is nonzero, only runs the shared front-work update 0x8014D978. At zero it applies main lookup record 0x5F through applyMainLookupRecord, stores 0 or 1 into record byte 0x2A and adds 0x18000 to work word 0x38 or work word 0x34 according to whether shared byte 0x801462EA reads 5, stores the shared helper 0x8015477C result for work words 0x34 and 0x38 into record halfword 0x3E, publishes the address of interior word 0x800C272C into word 0xEC of the record read through 0x801EB4E8 under resource request 1 through 0x8014D6B8, raises bit 0x4 of 0x80146328, raises the bit selected by work byte 5 in 0x801462ED, increments record byte 2 and finally runs the shared front-work update. No jal in this payload names it; the one in-image word naming it is the run entry at 0x800C278C, word 1 of the 0x800C2788 run, so the overlay stepper that walks that run is its caller and its argument roles stay structural.'
   - - 924
     - c
     - invokeSharedHelper
@@ -75,41 +77,59 @@ segments:
     - c
     - publishBattleHooksIndex
   - - 1092
-    - asm
-    - func_800C1C44
+    - c
+    - dispatchHookMode
+    - '@source: src/bof3/boss/dispatchHookMode.c'
+    - '@behavior: Overlay hook-mode dispatcher, the third member of the handler trio the exact installer publishBattleHooksIndex publishes into the shared battle hook slot 0x801463AC. It masks its argument with 0xFF and switches through the seven-entry jump table at 0x800C1804; modes 2, 4 and every mode from 7 upward fall straight to the one return. Mode 0 raises bit 0x1 of 0x801462ED when bit 0x40 of 0x801462E8 is set and 0x80146384 is clear; mode 1 sets the four halfwords 0x801EB6C4, 0x801EB6D0, 0x801EB7DC and 0x801EB7E8 and clears bit 0x2 of 0x80145FB8; mode 6 raises bit 0x2 of that word; mode 5 stores 4, 4, 0x40, 0x40 and 0x78 into 0x80145FA9, 0x80146375, 0x80145FA8, 0x80146384 and 0x80145FAA while bit 0x1 of 0x801462ED is set; mode 3 clears bit 0x2 of 0x80145FB8 while 0x80145F18 reads zero. Every arm returns zero. The switch emits the seven-entry .rodata jump table the original links at 0x800C1804, which target.toml carries as a section placement.'
   - - 1508
-    - asm
-    - func_800C1DE4
+    - c
+    - stateBattleModeSwitch
+    - '@source: src/bof3/boss/stateBattleModeSwitch.c'
+    - '@behavior: Overlay battle-flag state switch, the first member of the handler trio publishBattleHooksIndex publishes into shared battle hook slot 0x801463A4. It tests bit 0x1 of the shared battle flag byte 0x80146328: while the bit is set it stores 7 into 0x80146255, raises bit 0x80 of 0x80146325, runs func_801DDF28 and stores 0x32 into 0x80146875; while the bit is clear it increments 0x80146875 and runs the same service. Takes no arguments and returns nothing.'
   - - 1636
-    - asm
-    - func_800C1E64
+    - c
+    - setupOwner0PairRecord
+    - '@source: src/bof3/boss/setupOwner0PairRecord.c'
+    - '@behavior: Battle setup hook of this overlay, the second member of the handler trio publishBattleHooksIndex publishes into shared battle hook slot 0x801463A8. It tests bit 0x1 of the shared battle flag byte 0x80146328: while the bit is set it only settles owner records 0 and 1 through func_800AC844; while the bit is clear it runs the record setup of owners 0 and 1 in turn, clearing the owner flag with func_800AC844, starting the 0x801EB630 band and its 0x118-byte-strided neighbour with func_800AC870, publishing the func_800AC754 work record into the scratchpad cursor 0x1F800044, applying main lookup record 0x5F, clearing record byte 0x48 and setting record byte 0x2A, requesting resource 1 through func_8014D6B8 and copying the halfword pairs 0x801EB688/0x801EB68A and 0x801EB7A0/0x801EB7A2 into record +0x58 and +0x5A.'
   - - 1968
     - c
     - publishBattleHooks2
     - '@source: src/bof3/boss/publishBattleHooks2.c'
     - '@behavior: Publishes this overlay second handler trio into the shared hook slots 0x801463A4, 0x801463A8 and 0x801463AC: the state switch 0x800C2188, the setup routine 0x800C2208 and the byte-masked step dispatcher 0x800C1FE8, whose zero result the void slot type drops. Same trio shape and slot order as the other installers of this archive family.'
   - - 2024
-    - asm
-    - func_800C1FE8
+    - c
+    - dispatchHookMode2
+    - '@source: src/bof3/boss/dispatchHookMode2.c'
+    - '@behavior: Overlay hook-mode dispatcher, the third member of the handler trio the exact installer publishBattleHooks2 publishes into the shared battle hook slot 0x801463AC. It masks its argument with 0xFF and switches through the seven-entry jump table at 0x800C1824; modes 2, 4 and every mode from 7 upward fall straight to the one return. Mode 0 raises bit 0x1 of 0x801462ED when bit 0x40 of 0x801462E8 is set and 0x80146384 is clear; mode 1 sets the four halfwords 0x801EB6C4, 0x801EB6D0, 0x801EB7DC and 0x801EB7E8 and clears bit 0x2 of 0x80145FB8; mode 6 raises bit 0x2 of that word; mode 5 stores 4, 4, 0x40, 0x40 and 0x78 into 0x80145FA9, 0x80146375, 0x80145FA8, 0x80146384 and 0x80145FAA while bit 0x1 of 0x801462ED is set; mode 3 clears bit 0x2 of 0x80145FB8 while 0x80145F18 reads zero. Every arm returns zero. The switch emits the seven-entry .rodata jump table the original links at 0x800C1824, which target.toml carries as a section placement.'
   - - 2440
-    - asm
-    - func_800C2188
+    - c
+    - stateBattleModeSwitch2
+    - '@source: src/bof3/boss/stateBattleModeSwitch2.c'
+    - '@behavior: Overlay battle-flag state switch, the first member of the handler trio publishBattleHooks2 publishes into shared battle hook slot 0x801463A4. It tests bit 0x1 of the shared battle flag byte 0x80146328: while the bit is set it stores 8 into 0x80146255, raises bit 0x80 of 0x80146325, runs func_801DDF28 and stores 0x32 into 0x80146875; while the bit is clear it increments 0x80146875 and runs the same service. Takes no arguments and returns nothing.'
   - - 2568
-    - asm
-    - func_800C2208
+    - c
+    - setupOwner2PairRecord
+    - '@source: src/bof3/boss/setupOwner2PairRecord.c'
+    - '@behavior: Battle setup hook of this overlay, the second member of the handler trio publishBattleHooks2 publishes into shared battle hook slot 0x801463A8. It tests bit 0x1 of the shared battle flag byte 0x80146328: while the bit is set it only settles owner records 2 and 3 through func_800AC844; while the bit is clear it runs the record setup of owners 2 and 3 in turn, clearing the owner flag with func_800AC844, starting the 0x801EB630 band and its 0x118-byte-strided neighbour with func_800AC870, publishing the func_800AC754 work record into the scratchpad cursor 0x1F800044, applying main lookup record 0x5F, clearing record bytes 0x48 and 0x2A, requesting resource 1 through func_8014D6B8 and copying the halfword pairs 0x801EB688/0x801EB68A and 0x801EB7A0/0x801EB7A2 into record +0x58 and +0x5A.'
   - - 2892
     - c
     - publishBattleHooks12
     - '@source: src/bof3/boss/publishBattleHooks12.c'
   - - 2948
-    - asm
-    - func_800C2384
+    - c
+    - dispatchHookMode3
+    - '@source: src/bof3/boss/dispatchHookMode3.c'
+    - '@behavior: Overlay hook-mode dispatcher, the third member of the handler trio the exact installer publishBattleHooks12 publishes into the shared battle hook slot 0x801463AC. It masks its argument with 0xFF and switches through the seven-entry jump table at 0x800C1844; modes 2, 4 and every mode from 7 upward fall straight to the one return. Mode 0 raises bit 0x1 of 0x801462ED when bit 0x40 of 0x801462E8 is set and 0x80146384 is clear; mode 1 sets the four halfwords 0x801EB6C4, 0x801EB6D0, 0x801EB7DC and 0x801EB7E8 and clears bit 0x2 of 0x80145FB8; mode 6 raises bit 0x2 of that word; mode 5 stores 4, 4, 0x40, 0x40 and 0x78 into 0x80145FA9, 0x80146375, 0x80145FA8, 0x80146384 and 0x80145FAA while bit 0x1 of 0x801462ED is set; mode 3 clears bit 0x2 of 0x80145FB8 while 0x80145F18 reads zero. Every arm returns zero. The switch emits the seven-entry .rodata jump table the original links at 0x800C1844, which target.toml carries as a section placement.'
   - - 3364
-    - asm
-    - func_800C2524
+    - c
+    - stateBattleModeSwitch3
+    - '@source: src/bof3/boss/stateBattleModeSwitch3.c'
+    - '@behavior: Overlay battle-flag state switch, the first member of the handler trio publishBattleHooks12 publishes into shared battle hook slot 0x801463A4. It tests bit 0x1 of the shared battle flag byte 0x80146328: while the bit is set it stores 7 into 0x80146255, raises bit 0x80 of 0x80146325, runs func_801DDF28 and stores 0x32 into 0x80146875; while the bit is clear it increments 0x80146875 and runs the same service. Takes no arguments and returns nothing.'
   - - 3492
-    - asm
-    - func_800C25A4
+    - c
+    - setupOwner4PairRecord
+    - '@source: src/bof3/boss/setupOwner4PairRecord.c'
+    - '@behavior: Battle setup hook of this overlay, the second member of the handler trio publishBattleHooks12 publishes into shared battle hook slot 0x801463A8. It tests bit 0x1 of the shared battle flag byte 0x80146328: while the bit is set it only settles owner records 4 and 5 through func_800AC844; while the bit is clear it runs the record setup of owners 4 and 5 in turn, clearing the owner flag with func_800AC844, starting the 0x801EB630 band and its 0x118-byte-strided neighbour with func_800AC870, publishing the func_800AC754 work record into the scratchpad cursor 0x1F800044, applying main lookup record 0x5F, clearing record byte 0x48 and setting byte 0x2A, requesting resource 1 through func_8014D6B8, copying the halfword pairs 0x801EB688/0x801EB68A and 0x801EB7A0/0x801EB7A2 into record +0x58 and +0x5A and, off the same loaded base of the second owner record, copying the words 0x801EB77C, 0x801EB780 and 0x801EB784 into record +0x34, +0x38 and +0x3C.'
   - - 3872
     - textbin
     - D_800C2720

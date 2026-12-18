@@ -7,7 +7,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
  * @source 0x80196070
  */
 extern void stateClearWorkHead(void);
-void func_801F2DF4(s32 arg0);
+void renderScratchLevelTile(s32 arg0);
 
 /* @source 0x801F2D98
  * @behavior State handler listed as entry 4 of this overlay handler table
@@ -30,5 +30,5 @@ void decrementSemiTransTile(
   if (scratchpadWorkPointer[9] == 0) {
     stateClearWorkHead();
   }
-  func_801F2DF4(1);
+  renderScratchLevelTile(1);
 }

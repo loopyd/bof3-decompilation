@@ -3,7 +3,7 @@
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_8014832E;  /* @source 0x8014832E @kind unknown */
 
-void func_801F4060(s16 arg0);
+void renderClampedShadeTile(s16 arg0);
 
 /* @source 0x801F342C
  * @behavior Overlay step handler for state byte 1: advances word 0x0C of the
@@ -30,7 +30,7 @@ void stateTileUntilSteps(
 
   words = (u32*)scratchpadWorkPointer;
   words[3] += 8;
-  func_801F4060((s16)words[3]);
+  renderClampedShadeTile((s16)words[3]);
   count = scratchpadWorkPointer;
   if (--count[9] == 0) {
     seed = scratchpadWorkPointer;

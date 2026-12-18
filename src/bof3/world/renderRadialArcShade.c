@@ -41,10 +41,10 @@ s32 func_801783C8(s32 arg0);
  * of this target shows on its own lhu halfword, so the first four arguments are
  * signed halfwords and the stacked fifth an unsigned halfword narrowed to a
  * signed one for its clamp. Both call sites agree: 0x801F356C inside
- * func_801F34D8 loads the centre pair with lh from work record 0x1F800044
+ * stepRadialFadeAdvance loads the centre pair with lh from work record 0x1F800044
  * offsets 0x2E and 0x30, the radius and the centre shade from 0x32 and 0x0C,
  * and pushes the low halfword of the word at 0x10 after subtracting 0x10, while
- * 0x801F3678 inside func_801F35D8 does the same with the radius lowered by 0x14
+ * 0x801F3678 inside stepRadialFadeReset does the same with the radius lowered by 0x14
  * and the pushed shade taken from offset 0x10. The two clamps are the bgez / j /
  * slti $v0,0x100 / bnez shape with the argument copied in the delay slot,
  * byte-identical to the clamp of the exact sibling emitSpinTriangle

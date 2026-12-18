@@ -35,8 +35,10 @@ segments:
     - '@source: src/bof3/world/stateScratchLevelTriple.c'
     - '@behavior: Entry 0 of the state byte 1 handler run at 0x801F507C. It clears the signed level bytes 0x5F, 0x5E and 0x5D of the scratch work record published at the scratchpad pointer cell 0x1F800044 through one reload of that cell, then reloads the cell to seed the record countdown byte 0x09 with 0x5A and reloads it once more to write 1 into the work state byte 0x01.'
   - - 132
-    - asm
-    - func_801F2C84
+    - c
+    - advanceScratchLevelFade
+    - '@source: src/bof3/world/advanceScratchLevelFade.c'
+    - '@behavior: Entry 1 of the state byte 1 handler run at 0x801F507C. It decrements the countdown byte 0x09 of the work record published at the scratchpad pointer cell 0x1F800044; while the countdown stays non-zero it derives the fade level as the complement of count * 255 / 90 and writes it into the level bytes 0x5F, 0x5E and 0x5D, while on the frame it reaches zero it stores 2 into the state byte 0x01. Both arms then call the overlay tile renderer 0x801F2DF4 with blend rate 2 and the record publisher 0x801F2ED8.'
   - - 288
     - c
     - invokeHelperArgHelper
@@ -49,8 +51,10 @@ segments:
     - '@source: src/bof3/world/decrementSemiTransTile.c'
     - '@behavior: Decrements the countdown byte at offset 0x09 of the work record published at scratchpad pointer cell 0x1F800044 and, once the reloaded countdown reads zero, resets the shared work area through the exe-resident helper 0x80196070, then emits the overlay semi-transparent full-screen tile through the overlay helper 0x801F2DF4 with blend-rate argument 1.'
   - - 500
-    - asm
-    - func_801F2DF4
+    - c
+    - renderScratchLevelTile
+    - '@source: src/bof3/world/renderScratchLevelTile.c'
+    - '@behavior: Overlay semi-transparent full-screen tile: requests the texture page GetTPage(0, blend_rate & 0xFF, 0x3C0, 0), arms SetDrawMode on g_PrimCursor, queues the 0xC-byte draw-mode primitive at ordering-table index 5, builds the 320x240 TILE at the screen origin whose red, green and blue channels are the work record level bytes 0x5D, 0x5E and 0x5F read through scratchpad pointer cell 0x1F800044, marks it semi-transparent with shading disabled and queues the 0x10-byte primitive at the same index.'
   - - 728
     - c
     - publishRecordsOtRun
@@ -66,16 +70,20 @@ segments:
     - '@source: src/bof3/world/stateScratchClearAdvance.c'
     - '@behavior: Sets work byte +9 to 8, clears original work halfword +0x2E, and advances reloaded work state byte +1.'
   - - 1124
-    - asm
-    - func_801F3064
+    - c
+    - advanceAngleWedgeFan
+    - '@source: src/bof3/world/advanceAngleWedgeFan.c'
+    - '@behavior: Entry 1 of the work state byte 1 handler run at 0x801F5090. It advances the angle halfword at offset 0x2E of the work record published at the scratchpad pointer cell 0x1F800044 by 0x18 and passes it with the work position triple at 0x34 and colour flag mask 7 to the overlay wedge fan renderer 0x801F36C0. It then reloads the pointer cell and decrements the record countdown byte 0x09; on the frame that byte reaches zero it stores 0x40 into the countdown byte and advances the reloaded state byte 0x01.'
   - - 1272
     - c
     - renderQuadReseedEntries
     - '@source: src/bof3/world/renderQuadReseedEntries.c'
     - '@behavior: Overlay progress step handler, entry 7 of the state byte 1 handler run at 0x801F507C and entry 2 of the run at 0x801F5090. It emits the work quad through 0x801F36C0 from the work position words at +0x34 and the angle halfword at +0x2E with flag mask 7, and then, only while the shared scenario progress byte reads 0x0A, clears the lead byte of the eight 0x18-byte records at 0x800E4800, re-seeds and draws all 0x20 entries of the 0x2C-byte-stride effect table at 0x800E48C0 through 0x801F3E90 between a PushMatrix/PopMatrix pair, clears the work frame counter byte at +0x06, sets the level byte at +0x5D to 8 and the countdown byte at +0x09 to 0x78, and advances the reloaded work state byte at +0x01.'
   - - 1488
-    - asm
-    - func_801F31D0
+    - c
+    - stepLevelEffectPass
+    - '@source: src/bof3/world/stepLevelEffectPass.c'
+    - '@behavior: Entry 3 of the work state byte 1 handler run at 0x801F5090. It bumps frame counter byte 0x06 and calls the record claim 0x801F38E8 every fourth frame, emits the work wedge fan through 0x801F36C0 from the work position triple at 0x34 and signed angle halfword at 0x2E with colour flag mask 7, runs the effect draw pass 0x801F3FAC and the active record pass 0x801F3984. It raises the signed level byte 0x5D while it reads below 0x40, writes the signed level half-shifted into the halfword 0x2A of all 0x20 entries of the 0x2C-byte-stride effect table at 0x800E48C0, then decrements countdown byte 0x09; when that byte reaches zero it sets front-end mode 8 through 0x8014ECAC and advances the reloaded state byte 0x01.'
   - - 1768
     - c
     - claimFrameCadenceIdle
@@ -101,14 +109,20 @@ segments:
     - '@source: src/bof3/world/stateTileUntilSteps.c'
     - '@behavior: Advances word 0x0C of the work record at pointer cell 0x1F800044 by 8 and draws it as a signed halfword colour through 0x801F4060, counts the byte at 0x09 down, and when it reaches zero writes 0x140 into the halfword at 0x32, 0x10 into the countdown byte, 0x100 into words 0x0C and 0x10, advances state byte 0x01 and arms the shared effect byte 0x8014832E with 0x1F.'
   - - 2264
-    - asm
-    - func_801F34D8
+    - c
+    - stepRadialFadeAdvance
+    - '@source: src/bof3/world/stepRadialFadeAdvance.c'
+    - '@behavior: Entry 2 of the work state byte 1 handler run at 0x801F50A8. It pushes the matrix stack, fills the 0x20-byte projection scratch through 0x801AFE18, projects work position triple 0x34/0x38/0x3C through 0x801AFF04 and pops the matrix stack. It stores the projected screen pair into work halfwords 0x2E and 0x30, lowers work word 0x10 by 0x10 and draws the radial arc shade 0x801F4138 from the projected pair, radius halfword 0x32, centre shade halfword 0x0C and the sign-extended low halfword of word 0x10. It decrements countdown byte 0x09 and, on the frame it reaches zero, stores 0x10 into the countdown and advances the reloaded state byte 0x01.'
   - - 2520
-    - asm
-    - func_801F35D8
+    - c
+    - stepRadialFadeReset
+    - '@source: src/bof3/world/stepRadialFadeReset.c'
+    - '@behavior: Entry 3 of the work state byte 1 handler run at 0x801F50A8. It pushes the matrix stack, fills the 0x20-byte projection scratch through 0x801AFE18, projects work position triple 0x34/0x38/0x3C through 0x801AFF04 and pops the matrix stack. It stores the projected screen pair into work halfwords 0x2E and 0x30, lowers radius halfword 0x32 by 0x14 and work word 0x0C by 0x10, and draws the radial arc shade 0x801F4138 from the projected pair, lowered radius, lowered centre shade halfword and arc shade halfword 0x10. It decrements countdown byte 0x09 and, on the frame it reaches zero, runs the shared work-flag reset helper 0x80196070.'
   - - 2752
-    - asm
-    - func_801F36C0
+    - c
+    - renderScratchWedgeFan
+    - '@source: src/bof3/world/renderScratchWedgeFan.c'
+    - '@behavior: Overlay semi-transparent Gouraud wedge fan: arms the draw mode for texture page GetTPage(0, 1, 0x2C0, 0x100) on g_PrimCursor, queues the 0xC-byte draw-mode primitive at ordering-table index 2, fills the 0x20-byte projection scratch through 0x801AFE18, projects the position triple at arg0 through 0x801AFF04 and converts the size pair {arg1, arg1} through 0x801AFFD8. It adds the low bit of D_80143E6C to the converted first halfword as the radius, seeds the previous arc point on the horizontal axis, and emits 32 semi-transparent POLY_G3 wedges between that previous point and the next point sampled through 0x801783C8 and 0x801782FC at a phase that advances 0x80 per wedge. The first vertex carries the three colour flag bits of arg2 raised to 0x40 in red, green and blue channels and both arc vertices are black; each 0x1C-byte packet is queued at ordering-table index 2.'
   - - 3260
     - c
     - stateClearTableHead
@@ -125,8 +139,10 @@ segments:
     - '@source: src/bof3/world/stepActiveActiveRecords.c'
     - '@behavior: Overlay per-frame record pass: fills the 0x20-byte projection scratch through 0x801AFE18, then walks the 8 entries of the 0x18-byte-stride work table at 0x800E4800 and, for every entry whose claim byte at +0x00 reads non-zero, marks the frame active, steps the countdown byte at +0x02 down by one and the halfword at +0x14 down by 0x0C, clears the claim byte on the frame the decremented countdown reaches zero, and calls the per-record projection and draw pass 0x801F3A38 with the entry base in $a0. Returns 1 when at least one entry was claimed this frame and 0 when the whole table is free; both in-image call sites discard the result.'
   - - 3640
-    - asm
-    - func_801F3A38
+    - c
+    - renderRecordWedgeFan
+    - '@source: src/bof3/world/renderRecordWedgeFan.c'
+    - '@behavior: Overlay per-record wedge fan draw pass, called with one 0x18-byte work record from the table at 0x800E4800. It arms the draw mode for texture page GetTPage(0, 1, 0x3C0, 0) on g_PrimCursor, queues the 0xC-byte draw-mode primitive at ordering-table index 1, converts the size pair whose first halfword is record halfword 0x14 through 0x801AFFD8 and projects the record position triple at +0x04 through 0x801AFF04. It adds the low bit of D_80143E6C to the converted first halfword as the radius and emits 32 semi-transparent POLY_G3 wedges around that projected centre with wedge angles advancing from 0 by 0x80 through 0x801783C8 and 0x801782FC. The centre vertex takes record byte 0x16 in all three channels and both arc vertices take record byte 0x17; each 0x1C-byte packet is queued at ordering-table index 1.'
   - - 4092
     - c
     - renderTranslucentGouraudTriangle
@@ -143,8 +159,10 @@ segments:
     - '@source: src/bof3/world/renderEffectEntriesAdvance.c'
     - '@behavior: Overlay effect draw pass run by the state byte 1 handler entry 4 at 0x801F32E8 with no arguments and no result. It arms the shared draw mode for the 0x380 by 0x100 texture page on the primitive cursor g_PrimCursor with dithering off and frame-buffer dithering on, appends the 0xC-byte draw-mode primitive through 0x8014E5A0 for ordering-table index 1, fills the 0x20-byte projection scratch on its own frame through 0x801AFE18, and then walks all 0x20 entries of the 0x2C-byte-stride effect table at 0x800E48C0: it draws the entry through 0x801F3BFC, which rotates it by the spin angle halfword the loop then advances, and adds 0x10 to that entry halfword at byte 0x24, read, added and written back as an unsigned halfword while a byte pointer reaches the next entry and a byte counter is compared against 0x20.'
   - - 5216
-    - asm
-    - func_801F4060
+    - c
+    - renderClampedShadeTile
+    - '@source: src/bof3/world/renderClampedShadeTile.c'
+    - '@behavior: Overlay full-screen semi-transparent shade tile: clamps signed shade argument into 0x00..0xFF, negative to zero and anything from 0x100 to 0xFF, requests texture page GetTPage(0, 1, 0x380, 0x100), arms SetDrawMode on g_PrimCursor with dithering off and frame-buffer dithering on, queues the 0xC-byte draw-mode primitive at ordering-table index 1, builds the 320x240 TILE at the screen origin whose red, green and blue channels all take the clamped shade, marks it semi-transparent and queues the 0x10-byte primitive at the same ordering-table index.'
   - - 5432
     - c
     - renderRadialArcShade

@@ -18,7 +18,7 @@ extern u8 g_ScenarioProgress;
  * four-corner shaded quad into the shared primitive cursor and tints its first
  * corner by the three flag bits. It is still an asm boundary in this payload, so
  * it keeps its address anchor. */
-void func_801F36C0(u8* position, s32 angle, s32 flags);
+void renderScratchWedgeFan(u8* position, s16 extent, s32 flags);
 
 /* Effect entry seeder at 0x801F3E90: it copies the work object's 0x34/0x38/0x3C
  * position words into the 0x2C-byte entry handed in $a0, seeds that entry's
@@ -69,7 +69,7 @@ void renderQuadReseedEntries(
   u8 index;
 
   work = scratchpadWorkPointer;
-  func_801F36C0(work + 0x34, *(s16*)(work + 0x2e), 7);
+  renderScratchWedgeFan(work + 0x34, *(s16*)(work + 0x2e), 7);
   if (g_ScenarioProgress == 0xa) {
     stateClearTableHead();
     PushMatrix();

@@ -3,14 +3,14 @@
 /* Shared projection setup that fills the 0x20-byte stack scratch the frame
  * passes of this payload read; the tile draw pass
  * renderEffectEntriesAdvance and
- * func_801F34D8, func_801F35D8 and func_801F36C0 call it from the same
+ * stepRadialFadeAdvance, stepRadialFadeReset and renderScratchWedgeFan call it from the same
  * generated map row of this target. */
 void func_801AFE18(void* arg0);
 
 /* 0x801F3A38 - this overlay's per-record projection and draw pass, fed the
  * entry base in $a0 by the sweep below. It stays an asm boundary in this lane,
  * so it keeps its address anchor. */
-void func_801F3A38(u8* record);
+void renderRecordWedgeFan(u8* record);
 
 /* @source 0x801F3984
  * @behavior Overlay per-frame record pass: it fills the 0x20-byte projection
@@ -27,7 +27,7 @@ void func_801F3A38(u8* record);
  *           and its +0x14 halfword. It returns 1 on every frame in which at
  *           least one entry was claimed and 0 when the whole table is free;
  *           both of its in-image call sites, the jal at 0x801F3220 in
- *           func_801F31D0 and the jal at 0x801F3320 in the exact handler
+ *           stepLevelEffectPass and the jal at 0x801F3320 in the exact handler
  *           0x801F32E8, discard the result, and no word of this payload names
  *           the address, so those two calls are the only references to it.
  *           Takes no arguments; the 0x48-byte frame holds the 0x20-byte scratch
@@ -102,7 +102,7 @@ s32 stepActiveActiveRecords(
       if (countdown == 0) {
         *record = 0;
       }
-      func_801F3A38(record);
+      renderRecordWedgeFan(record);
     }
     record += 0x18u;
     index += 1u;

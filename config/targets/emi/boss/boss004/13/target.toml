@@ -11,6 +11,16 @@ sources = [
     "src/bof3/boss/callStateTable2740Boss.c",
     "src/bof3/boss/callStateTable2770Boss.c",
     "src/bof3/boss/callStateTable2788Boss.c",
+    "src/bof3/boss/countDownSubstepTimer.c",
+    "src/bof3/boss/dispatchHookMode.c",
+    "src/bof3/boss/stateBattleModeSwitch.c",
+    "src/bof3/boss/setupOwner0PairRecord.c",
+    "src/bof3/boss/dispatchHookMode2.c",
+    "src/bof3/boss/stateBattleModeSwitch2.c",
+    "src/bof3/boss/setupOwner2PairRecord.c",
+    "src/bof3/boss/dispatchHookMode3.c",
+    "src/bof3/boss/stateBattleModeSwitch3.c",
+    "src/bof3/boss/setupOwner4PairRecord.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss004_13_symbols.c",
@@ -25,6 +35,31 @@ support_sources = [
     "src/bof3/support/boss004_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/boss004_13_psyq.c"
+
+# The three hook-mode dispatchers of this overlay each lower their seven-case
+# switch into a `.rodata` jump table that the original build linked into the
+# payload's leading table data at 0x800C1804, which the splat map reads as one
+# D_800C1804 textbin row. Each table is 0x1C bytes (seven words), and each is
+# 4-mod-8 while the compiler's `.align 3` asks for 8, so the placement route
+# lowers only that section's alignment. The table's entries are the function's
+# own case labels.
+[[matching.section_placements]]
+function = 0x800C1C44
+section = ".rodata"
+address = 0x800C1804
+size = 0x1C
+
+[[matching.section_placements]]
+function = 0x800C1FE8
+section = ".rodata"
+address = 0x800C1824
+size = 0x1C
+
+[[matching.section_placements]]
+function = 0x800C2384
+section = ".rodata"
+address = 0x800C1844
+size = 0x1C
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS004.EMI#13", payload_sha256 = "0f733353341a1483cd8e34596efaed72b71be0a196448051f5a05f79d5586c9b", load_address = 0x800c1800, size = 4000 }

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F2DF4(s32 arg0);
+void renderScratchLevelTile(s32 arg0);
 void publishRecordsOtRun(
     void);
 
@@ -13,6 +13,6 @@ void publishRecordsOtRun(
  * @residual none
  */
 void invokeHelperArgHelper(void) {
-  func_801F2DF4(2);
+  renderScratchLevelTile(2);
   publishRecordsOtRun();
 }
