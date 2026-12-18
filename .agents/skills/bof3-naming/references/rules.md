@@ -24,7 +24,7 @@ The parent owns HEAD, dirty-state adoption, cross-target reconciliation, recover
 and publication. Workers do not query or mutate Git, install dependencies, spawn
 children, edit the naming baseline, or modify shared maps, headers, indexes or
 caches outside explicit authority. Shared config may be edited when boundary,
-residency, or naming-gap evidence requires it; report every shared-config change.
+residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change.
 Task scope does not expand through a dry run.
 Representation belongs to [types](../../bof3-types/SKILL.md), extraction to
 [macros](../../bof3-macros/SKILL.md), and successful-match metadata to

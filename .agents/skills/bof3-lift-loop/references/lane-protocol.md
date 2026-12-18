@@ -123,7 +123,7 @@ useful lesson: it records which lever closed which residual class.
 
 One disjoint target per lane. Lane writes target-owned `src/bof3/**`, owning header,
 target `splat.yaml`/`symbols.txt`/`target.toml`, and shared config when boundary,
-residency, or naming-gap evidence requires it. Parent owns shared headers, index,
+residency, compiler-flag, or naming-gap evidence requires it. Parent owns shared headers, index,
 caches, naming baseline and Git. Report every shared-config change. No lane,
 reviewer, namer or harvest child runs `git add`,
 `git commit` or `git push`; the parent commits the batch after re-gating every
