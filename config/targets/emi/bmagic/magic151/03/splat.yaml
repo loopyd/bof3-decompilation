@@ -34,8 +34,10 @@ segments:
     - '@source: src/bof3/bmagic/dispatchWorkStep39.c'
     - '@behavior: Dispatches one frame of the overlay work handler from the scratchpad work object: the work-object pointer cell at 0x1F800044 is read, its state byte at offset 1 selects an entry of the three-entry code pointer table at 0x801EEC04 (0x801EECB0, 0x801EEDE0, 0x801EF938), and that entry is invoked with no arguments. The three table words are copied into this function''s own 0x28-byte frame first, so the call target is read back from the copy. It reads no other state and writes none.'
   - - 176
-    - asm
-    - func_801EECB0
+    - c
+    - setupEffectQueueEvent
+    - '@source: src/bof3/bmagic/setupEffectQueueEvent.c'
+    - '@behavior: Entry 0 of the three-entry code pointer table at 0x801EEC04 (0x801EECB0, 0x801EEDE0, 0x801EF938) that dispatchWorkStep copies into its frame and indexes with the work object byte 1. It calls 0x800A68A4, stores 1 into 0x801483C3, resolves the form texture handle through 0x801502D0 from the per-form byte table 0x800B4C90 indexed by 0x801463C9, copies eight bytes into 0x80149298 through 0x801501E4, queues the battle event row 0x801DE560(1, 1, 0, 0x3C, 0x80149298), increments work byte 2 when the form code is 3, 0xB or 0xD, sets work byte 9 to 0x1E or 3 from the class byte 0x80145F09 + 0x80146384 * 0x140, and increments work byte 1.'
   - - 480
     - c
     - callLocalPair
@@ -50,14 +52,20 @@ segments:
     - '@source: src/bof3/bmagic/publishRecordSelectSequence.c'
     - '@behavior: Entry 0 of the work-byte-3 handler table at 0x801EEC24 (0x801EEEA8, 0x801EEF24, 0x801EF388, 0x801EF484, 0x801EF2A0) and also entry 0 of the three-entry table at 0x801EEC10 that dispatchWorkPhase copies (0x801EEEA8, 0x801EEF24, 0x801EF070). It reads the acting battler byte D_80146374, saves the scratchpad work-object pointer cell 0x1F800044 and publishes the 0x140-byte-stride local work record D_80145E90 + battler * 0x140 at that cell. It selects the work sequence through func_8014D8D4 with the new record byte 8 plus 0x3C as the sequence id, restores the previously published work object and advances that object byte 3, the handler index of the work-byte-3 tables, by one.'
   - - 804
-    - asm
-    - func_801EEF24
+    - c
+    - decrementCountdownClaimSlot
+    - '@source: src/bof3/bmagic/decrementCountdownClaimSlot.c'
+    - '@behavior: Entry 1 of the five-entry work-byte-3 handler tables at 0x801EEC10 and 0x801EEC24. It reads the scratchpad work-object pointer cell 0x1F800044 before the 0x18-byte frame, decrements work byte 9 and, when it reaches zero, invokes 0x8015D71C with 0x101 or 0x100 from the class byte 0x80145F09 + 0x80146384 * 0x140. It publishes D_80145E90 + 0x80146374 * 0x140 at the cell, polls 0x8014DAEC, and only on a nonzero answer raises bit 0x40 of record byte 0, restores the saved work object, clears its byte 0xB, claims an action slot with claimFreeActionSlot(1, 0x44), writes 4 into entry byte 0x801EC331 + slot * 0x78 and the work pointer into word 0x801EC3A4 + slot * 0x78, and increments the saved object byte 3.'
   - - 1136
-    - asm
-    - func_801EF070
+    - c
+    - openFormHintSlot
+    - '@source: src/bof3/bmagic/openFormHintSlot.c'
+    - '@behavior: Entry 2 of the five-entry work-byte-3 handler table at 0x801EEC10 (0x801EEEA8, 0x801EEF24, 0x801EF070, 0x801EF138, 0x801EF2A0). It reads the scratchpad work-object pointer cell 0x1F800044 before the 0x18-byte frame and returns unless work byte 0xB equals 1. On that match it selects the per-form pointer table 0x800B499C (or 0x800B49A0 when 0x801EB4E0 byte 8 is two or more) with form code 0x801463C9 at an eight-byte stride, loads the halfword indexed by the stream hint byte 0x80145024, opens it through func_80161FDC, re-reads the cell and increments work byte 3.'
   - - 1336
-    - asm
-    - func_801EF138
+    - c
+    - submitSelectedRecordStep
+    - '@source: src/bof3/bmagic/submitSelectedRecordStep.c'
+    - '@behavior: Entry 3 of the five-entry work-byte-3 handler table at 0x801EEC10 (0x801EEEA8, 0x801EEF24, 0x801EF070, 0x801EF138, 0x801EF2A0), after the readiness gate at 0x80162D00 answers nonzero. It clears bit 0x4000 of 0x801462E8 when 0x801463CA equals 0x80146374, saves the scratchpad work-object pointer cell 0x1F800044 and publishes D_80145E90 + 0x80146374 * 0x140 there, submits that record through func_80196718, copies byte 0x27 at 0x80145EB7 into 0x801EBF47 at the same stride, invokes func_80166C48 with the row 0x80035600 + work byte 5 * 0x40 and mode 0x801463B9, submits the selected record halfword at 0x80145F10 through func_801DDAB4, marks the palette high bits with func_80196B9C, selects the work sequence through func_8014D8D4 with published record byte 8 plus 4, restores the previous work object and increments its byte 3.'
   - - 1696
     - c
     - selectRecordClearClear
@@ -69,11 +77,15 @@ segments:
     - '@source: src/bof3/bmagic/dispatchRecordSelect.c'
     - '@behavior: Dispatches the scratchpad work byte 3 through the five-entry code pointer table at 0x801EEC24 copied into the function frame, without checking the index.'
   - - 1928
-    - asm
-    - func_801EF388
+    - c
+    - markRecordsOpenSlot
+    - '@source: src/bof3/bmagic/markRecordsOpenSlot.c'
+    - '@behavior: Entry 2 of the five-entry work-byte-3 handler table at 0x801EEC24 (0x801EEEA8, 0x801EEF24, 0x801EF388, 0x801EF484, 0x801EF2A0). It reads the scratchpad work-object pointer cell 0x1F800044 before the 0x18-byte frame and returns unless work byte 0xB equals 1. On that match it raises bit 0x40 of byte 0 of the first three 0x140-byte records at 0x80145E90, then selects the per-form pointer table 0x800B499C (or 0x800B49A0 when 0x801EB4E0 byte 8 is two or more) with form code 0x801463C9 at an eight-byte stride, loads that row first halfword, opens it through func_80161FDC, re-reads the cell and increments work byte 3.'
   - - 2180
-    - asm
-    - func_801EF484
+    - c
+    - setupBattleRecordStep
+    - '@source: src/bof3/bmagic/setupBattleRecordStep.c'
+    - '@behavior: Entry 3 of the five-entry work-byte-3 handler table at 0x801EEC24 (0x801EEEA8, 0x801EEF24, 0x801EF388, 0x801EF484, 0x801EF2A0), after the readiness gate at 0x80162D00 answers nonzero. It walks the three 0x140-byte local work records, submitting each active record through func_80196718, copying 0x80145EB7 byte to 0x801EBF47, clearing 0x801EC039 and 0x801EC044, and updating ranking and action flags through func_801DDFEC and func_801DD14C. It clears the acting battler bit through func_801DE1B0, copies the selected record onto record 0, stores the 0x80143F24/0x80143F28 pair and func_8015477C distance answers into record 0 (0x80145EC4/0x80145EC8/0x80145ECE) and 0x801EC364/0x801EC368/0x801EC36C, resets the shared battle state bytes and halfword 0x801462E8, fills the 0x80148332 UI rows for active records, sets 0x80148358 and 0x8014835E, clears bit 0x4000 of 0x801462E8, publishes the selected record at the scratchpad cell, marks its pending bit through func_801DE190 and clears bit 0x40 of its byte 0, runs func_801C1254, func_80166C48, func_801DDAB4 and func_80196B9C, selects the work sequence through func_8014D8D4 with record byte 8 plus 4, restores the saved work object and increments its byte 3.'
   - - 3384
     - c
     - raiseActingBattlerHelper

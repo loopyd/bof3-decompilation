@@ -7,7 +7,14 @@ binary = "out/binaries/emi/world02/area102/13.bin"
 splat = "config/targets/emi/world02/area102/13/splat.yaml"
 load_address = 0x801F2C00
 
-sources = []
+sources = [
+    "src/bof3/world/selectLsbsCountdownRandom.c",
+    "src/bof3/world/renderLevelMarkerClamp.c",
+    "src/bof3/world/checkProjectedInBounds.c",
+    "src/bof3/world/probeRecordAlongOffsets.c",
+    "src/bof3/world/renderLevelBandQuads.c",
+    "src/bof3/world/renderLevelSteppedQuads.c",
+]
 support_sources = [
     "src/bof3/support/world02_area102_13_symbols.c",
     "src/bof3/support/area102_13_psyq.c",

@@ -38,8 +38,25 @@ support_sources = [
     "src/bof3/world/renderCursorQuadRing.c",
     "src/bof3/world/callHandlerStepTable.c",
     "src/bof3/world/renderSpanRowWalk.c",
+    "src/bof3/world/renderBeamSegmentQuads.c",
+    "src/bof3/world/renderBeamEndFan.c",
+    "src/bof3/world/renderBeamBodyQuads.c",
+    "src/bof3/world/stateSeedSlotRate.c",
+    "src/bof3/world/stateMotionReleaseSeed.c",
+    "src/bof3/world/stateMatchedRowScript.c",
 ]
 psyq_source = "src/bof3/support/area145_14_psyq.c"
+
+# The compiler-emitted 35-entry switch jump table of stateMatchedRowScript
+# (0x801F45EC) is this payload's whole leading tabledata header at 0x801F2C04
+# (payload offset 4), running to the first code address 0x801F2C90. Each word
+# is one case arm or the shared epilogue word, so the reviewed size is the 35
+# words the switch bound of 0x23 names.
+[[matching.section_placements]]
+function = 0x801F45EC
+section = ".rodata"
+address = 0x801F2C04
+size = 0x8C
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA145.EMI#14", payload_sha256 = "3d6bce66e87b5a9fcf1d5b4066b9222fa259c51e130bf5a630d926723ca71b23", load_address = 0x801f2c00, size = 12588 }

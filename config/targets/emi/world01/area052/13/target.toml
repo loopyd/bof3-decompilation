@@ -13,6 +13,12 @@ sources = [
     "src/bof3/world/projectCueCellsProgress.c",
     "src/bof3/world/stepWorkRecordPhase.c",
     "src/bof3/world/stepActiveFlagsNone.c",
+    "src/bof3/world/renderWorkRecordQuad.c",
+    "src/bof3/world/probeWorkCellGrid.c",
+    "src/bof3/world/advanceWorkCellRow.c",
+    "src/bof3/world/rebaseWorkCellGrid.c",
+    "src/bof3/world/advanceWorkCellColumn.c",
+    "src/bof3/world/retreatWorkCellColumn.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area052_13_symbols.c",

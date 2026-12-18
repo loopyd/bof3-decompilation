@@ -65,19 +65,25 @@ segments:
     - asm
     - renderDepthJitteredSpan
   - - 1308
-    - asm
-    - func_801F311C
+    - c
+    - renderBeamSegmentQuads
+    - '@source: src/bof3/world/renderBeamSegmentQuads.c'
+    - '@behavior: Overlay beam segment drawer of the depth-jittered span caller: it turns the passed screen pair into the three-word normal vector (y0 - y1, x1 - x0, 0), transforms it in place through the shared resident helper func_80178818, scales both components by five and down by twelve bits as the half-width offset, and draws two translucent 0x24-byte gouraud quads in the shared primitive cursor: the first expands the two passed screen points by that offset and the second retracts them by it, each with grey 0x40 base vertices and black offset vertices, linked through the shared append helper with slot 1.'
   - - 1836
     - c
     - renderBeamRotatedBody
     - '@source: src/bof3/world/renderBeamRotatedBody.c'
     - '@behavior: Overlay drawing helper projecting the work record''s two three-word position vectors, drawing a rotated translucent end quad at each projected point at extents converted from the shared {0x10, 0} size pair and phases 0x400 and 0xC00 apart, then the gouraud body quad between the two projected points.'
   - - 2248
-    - asm
-    - func_801F34C8
+    - c
+    - renderBeamEndFan
+    - '@source: src/bof3/world/renderBeamEndFan.c'
+    - '@behavior: Overlay beam end-cap drawer: eight translucent 0x1C-byte gouraud triangles around the passed screen point, each seeded through func_8017A97C and SetSemiTrans with the grey 0x80/0x80/0 centre vertex and its two arc vertices at the cosine and sine of the current and next 0x100-step 12-bit phase scaled by the passed extent, then linked through the shared append helper with slot 1.'
   - - 2584
-    - asm
-    - func_801F3618
+    - c
+    - renderBeamBodyQuads
+    - '@source: src/bof3/world/renderBeamBodyQuads.c'
+    - '@behavior: Overlay beam body drawer: two translucent 0x24-byte gouraud quads spanning the segment between the two passed projected screen pairs, each end with its own signed halfword extent and unsigned phase; vertices 0 and 1 are the passed pairs with a grey 0x80/0x80/0 triple and vertices 2 and 3 move each pair along the cosine and sine of its phase, offset by 0x800, with a black triple; the second quad is a copy of the first at the next cursor slot with the two phases swapped, and each quad is linked through the shared append helper with slot 1.'
   - - 3228
     - c
     - callCursorStepTable
@@ -101,16 +107,20 @@ segments:
     - '@source: src/bof3/world/stateStatusProgress8Gate.c'
     - '@behavior: Overlay reset handler reading the shared gate byte areaMode, storing 0xFFFF into the shared status halfword areaStatusCode, and then storing 8 into the shared scenario progress byte g_ScenarioProgress when the gate byte is nonzero or 0xA when it is zero, in which case it also requests primary state 3 with sub-state 10 through D_80146874 and D_80146875.'
   - - 4324
-    - asm
-    - func_801F3CE4
+    - c
+    - stateSeedSlotRate
+    - '@source: src/bof3/world/stateSeedSlotRate.c'
+    - '@behavior: Overlay code-pointer run entry 2 at 0x801F5C24: it derives the slot index of the work record published at 0x80146884 against the 0x98-byte table at 0x80147A58 with the modular inverse of 19 and a three-bit shift, publishes that index into scratchpad byte 0x1F800001, seeds the 16-byte entry that index selects in the table at 0x80147CB9 with byte +1 = 0x10, byte +0 = 0 and the word at +0x0B = 0x200 divided by that signed byte, and sets bit 3 of byte 0 of the shared record at 0x80148210.'
   - - 4556
     - c
     - callHandlerStepTable
     - '@source: src/bof3/world/callHandlerStepTable.c'
     - '@behavior: Overlay per-frame work dispatcher reading the work record''s state byte at +4 through the scratchpad pointer cell 0x1F800044 and calling the handler pointer at that index of the overlay handler table based at 0x801F5C94, whose two entries are the routines at 0x801F3E10 and 0x801F3F18. It reads no other record field and writes none; the 0x18-byte frame only keeps $ra across the indirect call, and the pointer-cell load precedes frame creation. No jal in the payload targets it, while the overlay code-pointer run at 0x801F5C20 holds this address at the word 0x801F5C28, so the overlay reaches it from outside its payload.'
   - - 4624
-    - asm
-    - func_801F3E10
+    - c
+    - stateMotionReleaseSeed
+    - '@source: src/bof3/world/stateMotionReleaseSeed.c'
+    - '@behavior: Overlay handler 0 of the two-entry handler table at 0x801F5C94: it clears bit 0x40 of byte 0 of the scratch work record published at 0x1F800044, stores the distance of the 0x34/0x38 pair from func_80154F28 plus 0x7D0 into halfword 0x3E, -8 into word 0x20, zeroes words 0x0C/0x10/0x14, stores 1 into byte 4, requests resource 0x3B, sets bit 0x40 of byte 0 of the shared record at 0x80148210, stores 0x14 times the record index of that table into its byte 1 and consumes two units of its halfword 0x0A.'
   - - 4888
     - c
     - stateMotionReleaseConsume
@@ -165,8 +175,10 @@ segments:
     - '@source: src/bof3/world/requestMatchedRowSubstate.c'
     - '@behavior: Overlay entry gate of the 0x14 state family: it walks the seven four-byte rows of the payload table at 0x801F5CC0 with both byte arguments zero-extended and takes the first row whose first two bytes equal those arguments and whose third byte low nibble equals the leading byte of the main-RAM game-mode record 0x80145E98. When no row matches it answers 0; on a match it waits through the shared flag helper func_8015B5D4(D_80144EF0, 9) and answers 0 while that flag is clear, otherwise it runs the shared front-end startup helper func_8015C088, publishes primary state 0x14 in D_801448EB with the matched row fourth byte as the sub-state in D_801448EC and answers 1.'
   - - 6636
-    - asm
-    - func_801F45EC
+    - c
+    - stateMatchedRowScript
+    - '@source: src/bof3/world/stateMatchedRowScript.c'
+    - '@behavior: Overlay front-end sub-state script of the primary state 0x14 family: it switches on the signed byte (D_801448EC - 2) through the 35-word jump table in the leading table data at 0x801F2C04, carrying the shared scenario byte D_80146867, clearing and setting flags of the bank 0x80144F28, claiming 0x74-byte work-record rows through func_8019601C, stepping the countdown halfword D_801448EE through stepSpanDelegateWalk, requesting sound cues and selector contexts and walking states 2 through 0x24; every other value returns untouched.'
   - - 8432
     - c
     - stepSpanDelegateWalk

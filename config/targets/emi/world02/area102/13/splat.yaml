@@ -30,8 +30,9 @@ segments:
     - callWorkStepTable
     - '@source: src/bof3/world/area10213DispatchTables.c'
   - - 72
-    - asm
-    - func_801F2C48
+    - c
+    - selectLsbsCountdownRandom
+    - '@source: src/bof3/world/selectLsbsCountdownRandom.c'
   - - 260
     - asm
     - stepIdleSelectQueue
@@ -40,17 +41,20 @@ segments:
     - renderLevelMarkerReset
     - '@source: src/bof3/world/renderLevelMarkerReset.c'
   - - 552
-    - asm
-    - func_801F2E28
+    - c
+    - renderLevelMarkerClamp
+    - '@source: src/bof3/world/renderLevelMarkerClamp.c'
   - - 704
     - c
     - renderLevelRearmSaved
   - - 836
-    - asm
-    - func_801F2F44
+    - c
+    - renderLevelBandQuads
+    - '@source: src/bof3/world/renderLevelBandQuads.c'
   - - 1428
-    - asm
-    - func_801F3194
+    - c
+    - checkProjectedInBounds
+    - '@source: src/bof3/world/checkProjectedInBounds.c'
   - - 1636
     - c
     - callWorkStepTable2
@@ -66,14 +70,16 @@ segments:
     - asm
     - stepIndexedSequence
   - - 2192
-    - asm
-    - func_801F3490
+    - c
+    - probeRecordAlongOffsets
+    - '@source: src/bof3/world/probeRecordAlongOffsets.c'
   - - 2608
     - asm
     - restoreChannelBelowThreshold
   - - 2740
-    - asm
-    - func_801F36B4
+    - c
+    - renderLevelSteppedQuads
+    - '@source: src/bof3/world/renderLevelSteppedQuads.c'
   - - 3376
     - textbin
     - workStateHandlers

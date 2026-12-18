@@ -46,8 +46,10 @@ segments:
     - '@source: src/bof3/world/stepActiveFlagsNone.c'
     - '@behavior: Third handler of this overlay''s state-byte-1 dispatch table at 0x801F44B8 (its pointer word is entry 2 at 0x801F44C0): runs the 0x800E4800 work-record step stateStepWorkRecords, which draws each occupied record of the 0x18-byte-stride block and answers whether any record was occupied, and reaches the shared work-flag reset func_80196070 only while that answer reads zero, so the overlay clears the shared flags on a step that finds no active work record.'
   - - 712
-    - asm
-    - func_801F2EC8
+    - c
+    - renderWorkRecordQuad
+    - '@source: src/bof3/world/renderWorkRecordQuad.c'
+    - '@behavior: Draws one translucent textured quad for each occupied record of the 0x10-entry 0x18-byte-stride work table at 0x800E4800 that stateStepWorkRecords passes: it requests texture page GetTPage(0, 1, 0x2C0, 0x100) for SetDrawMode on g_PrimCursor with both dither arguments zero, appends the 0xC-byte draw-mode packet through GpuAppendPrim at slot 1, seeds g_PrimCursor as a POLY_FT4 with SetPolyFT4 and SetSemiTrans(prim, 1), copies the leading four record words into a local VECTOR with its third word shifted left by eight, seeds the first screen entry x halfword from the record word at +0x10 shifted right by six, converts that size pair through func_801AFFD8 and projects the vector through func_801AFF04, writes the four quad vertices as the projected pair offset by minus and plus the one converted size halfword, sets the texel cell to 0xE0/0x30 with size 0x1F through setUVWH, takes the CLUT from GetClut(0xA0, 0x1E3) and a fresh GetTPage(0, 1, 0x2C0, 0x100) for tpage, reloads the record ramp byte at +0x14 for all three colour bytes, and appends the 0x28-byte packet at slot 1.'
   - - 1156
     - c
     - claimRecordPhases
@@ -66,14 +68,20 @@ segments:
     - asm
     - stateStepWorkRecords
   - - 1664
-    - asm
-    - func_801F3280
+    - c
+    - probeWorkCellGrid
+    - '@source: src/bof3/world/probeWorkCellGrid.c'
+    - '@behavior: Steps the shared record halfword at 0x80148210 + 0x0A back by 2 and returns while the shared mode byte 0x80143BB0 reads 5; otherwise it loads the scratchpad work object from cell 0x1F800044, derives the cell column from work word 0x34 and the row from work word 0x38 by subtracting 0x8000 and shifting right by sixteen, clears work words +0x18 and +0x1C, and walks an unsigned byte index while below 2: for each index it runs func_80155038 with size 0x10 at row y and row y + 1, probes both cells with readMapCellCode, ORs the probed bytes masked to eight bits into work word +0x18 for row y and work word +0x1C for row y + 1 at bit offset index times eight, and queues a size-0x11 cue through func_801A4BC0 at each cell.'
   - - 2068
-    - asm
-    - func_801F3414
+    - c
+    - advanceWorkCellRow
+    - '@source: src/bof3/world/advanceWorkCellRow.c'
+    - '@behavior: Runs projectCueCellsProgress and returns while its byte answer is zero; otherwise it reads the high halfwords of the two projected words as cell column and row, runs func_80155038 with size 0 at the cell and at its next column while queueing the shared cues through func_801A4BC0 from work bytes +0x18 and +0x19, copies work word +0x1C into work word +0x18 and clears +0x1C, steps the row up by 2 and runs func_80155038 with size 0x10, ORs the map code from readMapCellCode into work word +0x1C and queues a size-0x11 cue, steps the column up by 1 and repeats with the map code shifted left by eight and the second size-0x11 cue, then writes 5 into work byte 8, arms the shared record at 0x80148210 with level 5 through func_801ABBA8 and stores 2 into record byte 7.'
   - - 2464
-    - asm
-    - func_801F35A0
+    - c
+    - rebaseWorkCellGrid
+    - '@source: src/bof3/world/rebaseWorkCellGrid.c'
+    - '@behavior: Runs only while work words 0x34 and 0x38 equal the fixed pair 0x118000 and 0x298000: it walks an unsigned byte index while below 2 and queues the two old row cues through func_80155038 with size 0 and func_801A4BC0, using the byte extracted from work word +0x18 at bit offset index times eight for row 0x29 and from work word +0x1C for row 0x2A at column 0x11 + index; it then clears work words +0x18 and +0x1C, stores 0x78000 into work word +0x38, walks the index again while below 2 and probes rows 7 and 8 at column 0x11 + index with func_80155038 size 0x10 and readMapCellCode, ORs the probed bytes into work words +0x18 and +0x1C at bit offset index times eight, and queues a size-0x11 cue through func_801A4BC0 at each of the two cells.'
   - - 2984
     - c
     - stateWorkPositionAdvance
@@ -90,11 +98,15 @@ segments:
     - '@source: src/bof3/world/projectCueCellsProgress.c'
     - '@behavior: Projects the work object word pair at +0x34/+0x38 minus 0x8000 through the two output pointers, hands the pair to the cell-cue helper 0x801F3C4C while the shared byte 0x80143BB0 reads 5, and steps the shared record halfword at +0x0A back by 2 while the progress byte 0x80146867 reads zero, answering whether it is nonzero.'
   - - 3604
-    - asm
-    - func_801F3A14
+    - c
+    - advanceWorkCellColumn
+    - '@source: src/bof3/world/advanceWorkCellColumn.c'
+    - '@behavior: Converts its two position word arguments to signed sixteen-bit cell coordinates with an arithmetic shift right by sixteen, runs func_80155038 with size 0 at the cell and at the next row while queueing the shared cues through func_801A4BC0 from work bytes +0x18 and +0x1C, steps the column up by 2, shifts work row-code words +0x18 and +0x1C right by eight, runs func_80155038 with size 0x10 at the new column and row, ORs the map code from readMapCellCode shifted left by eight into work word +0x18 and queues a size-0x11 cue, steps the row up by 1 and repeats with the map code shifted left by eight into work word +0x1C and the second size-0x11 cue, then writes 3 into work byte 8, arms the shared record at 0x80148210 with level 3 through func_801ABBA8 and stores 2 into record byte 7.'
   - - 4000
-    - asm
-    - func_801F3BA0
+    - c
+    - retreatWorkCellColumn
+    - '@source: src/bof3/world/retreatWorkCellColumn.c'
+    - '@behavior: Converts its two position word arguments by arithmetic shift right by sixteen, steps the column up by 1, runs func_80155038 with size 0 at that cell and at the next row while queueing the shared cues through func_801A4BC0 from work bytes +0x19 and +0x1D, then shifts work row-code words +0x18 and +0x1C left by eight, dropping each right column byte and moving each left column byte into the right slot.'
   - - 4172
     - asm
     - statePublishWorkRow
