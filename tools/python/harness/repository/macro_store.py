@@ -22,7 +22,7 @@ _USE_COLUMNS = (
 
 
 class MacroRepositoryMixin:
-    """SQLAlchemy operations for macro definitions, uses and candidates."""
+    """SQLite operations for macro definitions, uses and candidates."""
 
     # Indexing writes ----------------------------------------------------
 
@@ -55,7 +55,7 @@ class MacroRepositoryMixin:
         source_sha256: str,
         diagnostic: str | None,
     ) -> None:
-        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+        from harness.repository.orm import sqlite_insert
 
         from harness.repository.models import MacroDefinition
 
@@ -93,7 +93,7 @@ class MacroRepositoryMixin:
         wrapper_contract: str,
         source_sha256: str,
     ) -> None:
-        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+        from harness.repository.orm import sqlite_insert
 
         from harness.repository.models import MacroTemplate
 
@@ -129,7 +129,7 @@ class MacroRepositoryMixin:
         candidate_status: str,
         restrictions: str,
     ) -> None:
-        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+        from harness.repository.orm import sqlite_insert
 
         from harness.repository.models import MacroUse
 

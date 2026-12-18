@@ -1,4 +1,4 @@
-"""SQLAlchemy repository for the disposable matching receipt cache."""
+"""SQLite repository for the disposable matching receipt cache."""
 
 from __future__ import annotations
 
@@ -7,10 +7,16 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, select
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Integer, Text
+from harness.repository.orm import (
+    DeclarativeBase,
+    Integer,
+    Mapped,
+    Text,
+    delete,
+    mapped_column,
+    select,
+    sqlite_insert,
+)
 
 from harness.repository.core import SqliteRepository
 from harness.repository.paths import status_cache_path
@@ -82,13 +88,13 @@ class StatusCacheRepository(SqliteRepository):
         connection = sqlite3.connect(self.path)
         connection.row_factory = sqlite3.Row
         super().__init__(connection, root=root, owned=True)
-        StatusCacheBase.metadata.create_all(self._engine)
+        StatusCacheBase.metadata.create_all(self.connection)
         value = self._schema_value()
         if value != STATUS_CACHE_SCHEMA:
             self.execute("DROP TABLE IF EXISTS results")
             self.execute("DROP TABLE IF EXISTS inspections")
             self.write(delete(CacheMetadata))
-            StatusCacheBase.metadata.create_all(self._engine)
+            StatusCacheBase.metadata.create_all(self.connection)
         validated_metadata = self.validated(
             CacheMetadata, {"key": "schema", "value": STATUS_CACHE_SCHEMA}
         )

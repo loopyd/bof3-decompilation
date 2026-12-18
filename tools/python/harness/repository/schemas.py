@@ -1,4 +1,4 @@
-"""Pydantic v2 schemas derived directly from SQLAlchemy ORM models."""
+"""Pydantic v2 schemas derived directly from repository models models."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from functools import lru_cache
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, create_model
-from sqlalchemy import Integer, Text
+from harness.repository.orm import Integer, Text
 
 from harness.repository import models as orm
 from harness.repository import rename_models as rename_orm
@@ -22,7 +22,7 @@ def _python_type(column) -> type[Any]:
 
 @lru_cache(maxsize=None)
 def schema_for(model: type) -> type[BaseModel]:
-    """Derive a Pydantic v2 schema from one SQLAlchemy ORM model's columns."""
+    """Derive a Pydantic v2 schema from one repository models model's columns."""
     fields: dict[str, Any] = {}
     for column in model.__table__.columns:
         annotation = _python_type(column)

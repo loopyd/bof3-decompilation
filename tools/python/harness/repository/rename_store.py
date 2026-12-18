@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from sqlalchemy import delete, select
+from harness.repository.orm import delete, select
 
 from harness.repository.core import SqliteRepository
 from harness.repository.paths import rename_receipts_path
@@ -33,7 +33,7 @@ def _identifier() -> str:
 
 
 class RenameReceiptRepository(SqliteRepository):
-    """SQLAlchemy/Pydantic repository for rename evidence storage."""
+    """SQLite/Pydantic repository for rename evidence storage."""
 
     def __init__(self, root: Path, *, read_only: bool = False) -> None:
         self.root = root
@@ -55,7 +55,7 @@ class RenameReceiptRepository(SqliteRepository):
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         super().__init__(connection, root=root, owned=True)
-        RenameBase.metadata.create_all(self._engine)
+        RenameBase.metadata.create_all(self.connection)
         value = self._schema_value()
         if value != RENAME_RECEIPTS_SCHEMA:
             if value is not None:
@@ -63,7 +63,7 @@ class RenameReceiptRepository(SqliteRepository):
                 self.execute("DROP TABLE IF EXISTS rename_receipts")
                 self.execute("DROP TABLE IF EXISTS rename_plans")
                 self.write(delete(RenameMetadataRow))
-                RenameBase.metadata.create_all(self._engine)
+                RenameBase.metadata.create_all(self.connection)
             self.write_model(
                 RenameMetadataRow,
                 {"key": "schema", "value": RENAME_RECEIPTS_SCHEMA},

@@ -1,9 +1,16 @@
-"""SQLAlchemy 2.0 ORM models for repository-managed rename receipts."""
+"""SQLite 2.0 ORM models for repository-managed rename receipts."""
 
 from __future__ import annotations
 
-from sqlalchemy import ForeignKey, Index, Integer, Text
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from harness.repository.orm import (
+    DeclarativeBase,
+    ForeignKey,
+    Index,
+    Integer,
+    Mapped,
+    Text,
+    mapped_column,
+)
 
 
 class RenameBase(DeclarativeBase):
