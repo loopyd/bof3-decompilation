@@ -34,8 +34,10 @@ segments:
     - '@source: src/bof3/bmagic/dispatchWorkStep43.c'
     - '@behavior: Dispatches one frame of the overlay work handler from the scratchpad work object: the work-object pointer cell at 0x1F800044 is read before the frame is created, its state byte at offset 1 selects an entry of the three-entry code pointer table at 0x801EEC04 (0x801EEC70, 0x801EEE20, 0x801EEE80), and that entry is invoked with no arguments. The three table words are copied into its own 0x28-byte frame first, so the call target is read back from the copy; the index is not bounds-checked, it reads no other state and writes none.'
   - - 112
-    - asm
-    - func_801EEC70
+    - c
+    - initWorkSlotTables
+    - '@source: src/bof3/bmagic/initWorkSlotTables.c'
+    - '@behavior: Work-byte-1 handler, entry one of the three-word pointer table at 0x801EEC04, dispatched by the overlays top-level dispatcher. Calls func_800AFD9C and func_800AF764, clears work byte 0xB, seeds work byte 9 with 16 and increments byte 1, claims two action slots with (1, 0x60) writing state bytes 1 and 0, tint byte 16 and the scratchpad work pointer into the 0x78-byte-stride pool, then ORs 0x8000 over 256 halfwords from the span at 0x80036C00 into 0x8003AC00 and 16 halfwords from 0x80033C00 into 0x80037C00, raises the flag byte at 0x80145988 and republishes the head halfword of each span.'
   - - 544
     - asm
     - decrementCallAdvance
@@ -50,27 +52,35 @@ segments:
     - asm
     - dispatchSubstepSwapBase
   - - 968
-    - asm
-    - func_801EEFC8
+    - c
+    - stateSetupWorkTransform
+    - '@source: src/bof3/bmagic/stateSetupWorkTransform.c'
+    - '@behavior: Work-byte-1 handler, entry two of the three-word pointer table at 0x801EEC04. Decrements work byte 9 in place and, when that countdown reaches zero, seeds work words 0x14 and 0x20 with 0x07800000 and 0x600000, copies the shared record position words 0x34 and 0x38, publishes record word 0x3C plus work word 0x14 into work word 0x3C, writes work bytes 0x25 to 0x1D, 0x26 to 0, 0x27 to 0x1A, 0x28 to 1, 0x48 to 2 and both words 0x40 and 0x44 to 0x10000, clears tint bytes 0x5D to 0x5C, writes 0x2A to 0, 0x29 to 4, 0x2B to 1, halfword 0x2C to 0 and byte 0x24 to 0, calls func_8014D6B8(0), then seeds work byte 9 with 0x10 and advances work byte 2.'
   - - 1352
-    - asm
-    - func_801EF148
+    - c
+    - stateSeedEightSlots
+    - '@source: src/bof3/bmagic/stateSeedEightSlots.c'
+    - '@behavior: Work-byte-1 handler, entry three of the three-word pointer table at 0x801EEC04. Subtracts work word 0x20 from work word 0x14 in place, publishes record word 0x3C plus that word into work word 0x3C, and decrements work byte 9 in place; when that countdown reaches zero it calls func_8015D71C(0x101), claims eight action slots with (1, 0x60) writing state byte 2, the loop index at +0x0A and the shared record pointer at +0x74 of each 0x78-byte-stride entry while incrementing record byte 0xB, then adds 0x14 to the shared halfword at 0x801492D8, seeds work byte 9 with 8 and advances work byte 2.'
   - - 1652
     - c
     - stepLowBitSeed
     - '@source: src/bof3/bmagic/stepLowBitSeed.c'
     - '@behavior: Per-frame work-handler step of this overlay. It reads the scratchpad work object through the pointer cell at 0x1F800044, tests bit 0 of work byte 9 and steps the shared unsigned halfword at 0x801492D8 by 20 in the selected direction (up when the bit is set, down when it is clear), storing the new value once at the join. It then re-reads the cell and decrements work byte 9 in place, returning while that countdown is still nonzero. On zero it re-reads the cell, seeds the halfword at 0x801492D8 with -682, sets work byte 9 to 22, re-reads the cell and advances work byte 2 by one, which moves the dispatcher to the next work-byte-2 step. Leaf with no frame; takes no arguments, returns nothing and reads or writes no other state.'
   - - 1828
-    - asm
-    - func_801EF324
+    - c
+    - claimSlotSeedTint
+    - '@source: src/bof3/bmagic/claimSlotSeedTint.c'
+    - '@behavior: Work-byte-1 handler, entry four of the three-word pointer table at 0x801EEC04. Decrements work byte 9 in place and, when that countdown reaches zero, calls func_8015D71C(0x102), claims one action slot with (1, 0x60) writing state byte 3 and the shared record pointer into its 0x78-byte-stride entry while incrementing record byte 0xB, raises bit 0x20 of work byte 0, sets mode byte 0x5C to 1, seeds all three tint bytes 0x5D to 0x5F with 0x40, seeds work byte 9 with 0xC and advances work byte 2.'
   - - 2120
     - c
     - decrementClearTintTriplet
     - '@source: src/bof3/bmagic/decrementClearTintTriplet.c'
     - '@behavior: Per-frame work-handler step, entry 8 of the sixteen-word code pointer run at 0x801F0D54 whose word at 0x801F0D74 holds this function address: it reads the scratchpad work object through the pointer cell at 0x1F800044 and decrements its unsigned byte 9 in place, so the rest of the body runs only when that countdown reaches zero. On zero it re-reads the cell to raise bit 0x20 of work byte 0, re-reads it to set mode byte 0x5C to 1, re-reads it before each of the three tint-channel bytes it clears (0x5D, 0x5E and 0x5F), and re-reads it once more to advance work byte 2 by one, which moves the dispatcher to the next byte-2 step. It takes no arguments, returns nothing and reads or writes no other state.'
   - - 2288
-    - asm
-    - func_801EF4F0
+    - c
+    - fadeTintTripletAdvance
+    - '@source: src/bof3/bmagic/fadeTintTripletAdvance.c'
+    - '@behavior: Per-frame tint fade: subtracts 0x10 from work bytes 0x5D, 0x5E and 0x5F, advances work word 0x40 by 0x1800, and when the signed byte 0x5D has reached -0x80 decrements the shared record byte 0xB and calls clearQueuedSlotState.'
   - - 2468
     - asm
     - dispatchWorkSubstep
@@ -96,11 +106,15 @@ segments:
     - asm
     - renderWorkObjectMatrix
   - - 3196
-    - asm
-    - func_801EF87C
+    - c
+    - renderFanTriangleRing
+    - '@source: src/bof3/bmagic/renderFanTriangleRing.c'
+    - '@behavior: Overlay drawing routine with no pointer word naming it. Selects the draw-mode page 0x125 when GetGraphType is 1 or 2 and 0x55 otherwise, seeds SetDrawMode on g_PrimCursor and reserves a 0xC-byte primitive, seeds the scratchpad radius halfword 0x1F800000 from work word 0x14, the tint halfword 0x1F80000A from work byte 9 shifted left two and the three-vector shape at 0x1F800014 from the angle-zero samples of both rotation samplers, then draws 64 Gouraud triangles with RotTransPers3 at phases i << 6 for i from 1 while below 0x41, colours all nine bytes from the scratchpad halfword at 0x1F80000A and reserves each triangle with GpuAppendPrim(5, 0x1C).'
   - - 3788
-    - asm
-    - func_801EFACC
+    - c
+    - renderFanQuadRing
+    - '@source: src/bof3/bmagic/renderFanQuadRing.c'
+    - '@behavior: Overlay drawing routine with no pointer word naming it. Selects the draw-mode page 0x125 when GetGraphType is 1 or 2 and 0x55 otherwise, seeds SetDrawMode on g_PrimCursor and reserves a 0xC-byte primitive, seeds the scratchpad radius halfwords 0x1F800000 and 0x1F800002 from work word 0x14 and its double, the tint halfword 0x1F80000A from work byte 9 shifted left two and the four-vector shape at 0x1F800014 from the angle-zero samples of both rotation samplers, then draws 64 Gouraud quads with RotTransPers4 at phases i << 6 for i from 1 while below 0x41, colours the first two vertices with 1 and the last two from the scratchpad halfword at 0x1F80000A, and reserves each quad with GpuAppendPrim(5, 0x24).'
   - - 4588
     - c
     - callDrawTransformedPop
@@ -117,8 +131,10 @@ segments:
     - '@source: src/bof3/bmagic/incrementProjectPairAngle.c'
     - '@behavior: Per-frame work-handler step, entry 1 of the eight-entry handler table based at 0x801F0D8C whose word at 0x801F0D90 holds this function address, so the byte-1 dispatcher callDrawTransformedPop selects it by work byte 2 while that work object byte 1 is 2 and no jal in this payload targets this address. It reads the scratchpad work object through the pointer cell at 0x1F800044 before it creates its frame, takes work byte 0xB as the sample angle shifted left nine into the halfword at 0x1F800004, and adds one to work word 0x0C. It samples 0x801782FC at that angle truncated to sixteen bits, re-reads the cell and stores the shared record word 0x34 plus that sample times work word 0x0C into work word 0x34. It then samples 0x801783C8 at the signed scratchpad halfword it published and stores the shared record word 0x38 plus that sample times work word 0x0C into work word 0x38. Finally it pre-decrements work byte 9 at byte width and, when that countdown reaches zero, re-reads the cell and adds one to work byte 2, which moves the dispatcher to the next byte-2 step. The 0x18-byte frame keeps only $ra and $s0; it takes no arguments, returns nothing and reads or writes no other state.'
   - - 5232
-    - asm
-    - func_801F0070
+    - c
+    - projectAngleCountdownRelease
+    - '@source: src/bof3/bmagic/projectAngleCountdownRelease.c'
+    - '@behavior: Per-frame position pair step: advances work word 0xC, writes work byte 0xB shifted left nine into the scratchpad angle halfword at 0x1F800004, publishes the sample product of that angle and work word 0xC on top of the shared record word 0x34 into work word 0x34, and the cosine sample product on top of record word 0x38 into work word 0x38; decrements work byte 0xA and, when it reaches zero, decrements the shared record byte 0xB and calls clearQueuedSlotState.'
   - - 5480
     - asm
     - renderWorkObjectMatrix2

@@ -32,8 +32,10 @@ segments:
     - asm
     - dispatchWorkState
   - - 280
-    - asm
-    - func_801EED18
+    - c
+    - stateResetSlotsTables
+    - '@source: src/bof3/bmagic/stateResetSlotsTables.c'
+    - '@behavior: Work byte 1 state 0 of the three-word table at 0x801EEC04 that dispatchWorkState calls through work object byte 1. Clears the first three bytes of all 64 records of the work-slot pool at 0x801F0710 over the 0x78-byte stride, calls func_800AFD9C, copies shared main-RAM words 0x80149308 and 0x8014930C into work words 0x34 and 0x38, clears work byte 0xB, seeds work byte 9 with 0x38 and advances work byte 1. Invokes func_8015D71C with 0x100, claims one action slot through 0x801E590C with class 1 and mode 0x61, clears slot byte 0x01, publishes the work pointer into slot word 0x74, counts the claim in work byte 0xB, then rewrites 256 halfwords from 0x80036C00 into 0x8003AC00 and 16 halfwords from 0x80033C00 into 0x80037C00 with bit 15 set, republishes the first source halfword at each destination head and raises the shared byte 0x80145988 to 1. Takes no arguments and returns nothing.'
   - - 688
     - asm
     - decrementRaiseTargetZero2
@@ -48,25 +50,35 @@ segments:
     - asm
     - dispatchSubstepSwapBase
   - - 1144
-    - asm
-    - func_801EF078
+    - c
+    - stateSeedHeaderRecord
+    - '@source: src/bof3/bmagic/stateSeedHeaderRecord.c'
+    - '@behavior: Work byte 2 handler, entry 1 of the thirteen-word run at 0x801F06DC. Copies shared battle record word 0x34 into work word 0x34, record word 0x38 into work word 0x38 and record word 0x3C plus 0x1600000 into work word 0x3C, then seeds work byte 0x25 = 0x1D, byte 0x26 = 0, byte 0x27 = 0x1A, byte 0x28 = 1, word 0x48 = 0, words 0x40 and 0x44 = 0x10000, tint bytes 0x5D to 0x5F = 0, byte 0x5C = 0, byte 0x2A = 0, byte 0x29 = 4, halfword 0x2C = 0 and byte 0x2B = 0. Requests resource 0 through func_8014D6B8 with work byte 0x24 cleared in the call delay slot, then sets work byte 0x5D to 0x10, clears work byte 0xB, seeds work byte 9 with 0xA, clears work byte 0xA and advances work byte 2. Takes no arguments and returns nothing.'
   - - 1524
-    - asm
-    - func_801EF1F4
+    - c
+    - stateGrowCountdownRearm
+    - '@source: src/bof3/bmagic/stateGrowCountdownRearm.c'
+    - '@behavior: Work byte 2 handler, entry 2 of the thirteen-word run at 0x801F06DC. Calls the shared readiness helper func_8014DAEC with no arguments and discards the answer, adds 0xC to work byte 0xB, decrements work byte 9 at byte width and returns when the truncated count is non-zero. On zero it stores 0x1E back into work byte 9, stores 3 into work byte 0xA and increments work byte 2, each over a fresh read of the pointer cell. Takes no arguments and returns nothing.'
   - - 1684
-    - asm
-    - func_801EF294
+    - c
+    - decrementCountdownStampSlots
+    - '@source: src/bof3/bmagic/decrementCountdownStampSlots.c'
+    - '@behavior: Work byte 2 handler, entry 3 of the thirteen-word run at 0x801F06DC. Decrements work byte 9 and returns while the truncated count is non-zero; on zero it decrements work byte 0xA and, when that second count reaches zero, sets the shared byte 0x80149333 to 0x5D, work byte 9 to 0x3C and work byte 2 to 4. Otherwise it runs 16 iterations of resourceReserveFreeRecord, skipping the 0xFF answer, and stamps each claimed 0x78-byte pool record: byte 0x01 = 0, byte 0x0B = loop ordinal, word 0x74 = the shared record pointer, and record byte 0xB incremented. It then invokes func_8015D71C with 0x101 when work byte 0xA holds 2, invokes it with 0x102, stores 4 into work byte 9 and 0x800 into work word 0xC and increments work byte 2. Takes no arguments and returns nothing.'
   - - 2060
     - c
     - copyFrameParityDelta
     - '@source: src/bof3/bmagic/copyFrameParityDelta.c'
     - '@behavior: Handler 4 of the work-object byte 0x1 table at 0x801F06DC: reads bit 0 of the shared frame counter at 0x80143E6C to pick the sign and sets the scratchpad work object words 0x34 and 0x38 to the shared battle record words 0x34 and 0x38 plus and minus the work object word 0xC, then decrements work byte 0x9 and, when it reaches zero, stores 0x8 back into it and decrements work byte 0x2.'
   - - 2284
-    - asm
-    - func_801EF4EC
+    - c
+    - projectFrameParitySlots
+    - '@source: src/bof3/bmagic/projectFrameParitySlots.c'
+    - '@behavior: Work byte 2 handler, entry 5 of the thirteen-word run at 0x801F06DC. Bit 0 of the shared frame counter 0x80143E6C picks the sign of the work offset word 0xC, which is added and subtracted into the shared record cursor words 0x34 and 0x38 to rebuild work words 0x34 and 0x38. When the low three bits of that counter are clear it invokes func_8015D71C with 0x102 and runs 16 iterations of resourceReserveFreeRecord, skipping the 0xFF answer and stamping each claimed 0x78-byte pool record with byte 0x01 = 0, byte 0x0B = loop ordinal, word 0x74 = the shared record pointer and a record byte 0xB increment. It publishes 0x10 into the shared halfword 0x80149328 when work byte 9 is odd and 0 otherwise, then decrements work byte 9 and, on zero, rearms it to 0x20 and increments work byte 2. Takes no arguments and returns nothing.'
   - - 2744
-    - asm
-    - func_801EF6B8
+    - c
+    - projectFrameParityHalved
+    - '@source: src/bof3/bmagic/projectFrameParityHalved.c'
+    - '@behavior: Work byte 2 handler, entry 6 of the thirteen-word run at 0x801F06DC. Bit 0 of the shared frame counter 0x80143E6C picks the sign of the work offset word 0xC, added and subtracted into the shared record cursor words 0x34 and 0x38 to rebuild work words 0x34 and 0x38. When the low three bits of that counter are clear it invokes func_8015D71C with 0x102 and runs 16 iterations of resourceReserveFreeRecord, skipping the 0xFF answer and stamping each claimed 0x78-byte pool record with byte 0x01 = 0, byte 0x0B = loop ordinal, word 0x74 = the shared record pointer and a record byte 0xB increment. It publishes half of work byte 9 into the shared halfword 0x80149328 when that byte is odd and 0 otherwise, then decrements work byte 9 and, on zero, clears that shared halfword, rearms work byte 9 to 8 and increments work byte 2. Takes no arguments and returns nothing.'
   - - 3208
     - c
     - stateIncrementStepIndex
@@ -79,8 +91,10 @@ segments:
     - asm
     - renderProjectRecord
   - - 3568
-    - asm
-    - func_801EF9F0
+    - c
+    - renderUniformDiscFan
+    - '@source: src/bof3/bmagic/renderUniformDiscFan.c'
+    - '@behavior: Draw helper of the work-byte-2 handler group, invoked by the jal at 0x801EF040 beside renderTintingInnerEdge. Picks the draw-mode texture page 0x125 when GetGraphType returns 1 or 2 and 0x55 otherwise, arms SetDrawMode on g_PrimCursor with dfe 0 and dtd 1, links a 0xC-byte packet at slot 5, seeds the scratchpad radius halfword 0x1F800000 from work byte 0xB and the tint halfword 0x1F80000A from signed work byte 0x5D times four, primes the fan corners from the rotator pair at turn zero and clears the three corner depths. Each of 64 passes takes a fresh cursor primitive, seeds it through func_8017A97C, turns semi-transparency on, shifts the phase one sixty-fourth of a turn, clears the origin corner, carries the far corner into the middle corner, rebuilds the far corner from the rotator samples of that radius, projects the three corners through RotTransPers3 into the primitive vertex pairs at 0x08, 0x10 and 0x18, writes the tint halfword into all nine colour fields of the 0x1C-byte POLY_G3 so every vertex carries the same colour, and links the packet at slot 5. Takes no arguments and returns nothing.'
   - - 4160
     - c
     - renderTintingInnerEdge
@@ -96,8 +110,10 @@ segments:
     - '@source: src/bof3/bmagic/dispatchDrawPop3.c'
     - '@behavior: Dispatches work-byte-2 handler from 0x801F0704, reloads the work pointer, and when bytes 0 and 2 are set invokes 0x801F0284, 0x801F0334, then PopMatrix.'
   - - 5164
-    - asm
-    - func_801F002C
+    - c
+    - mathAngleRecordAccumulate
+    - '@source: src/bof3/bmagic/mathAngleRecordAccumulate.c'
+    - '@behavior: Work byte 2 handler, entry 10 of the thirteen-word run at 0x801F06DC. Seeds the scratchpad halfword 0x1F800004 from work byte 0xB shifted left eight, hands the signed halfword angle to func_801782FC and stores shared record word 0x34 plus twenty-four times that sample into work word 0x34. Reads the scratchpad angle for func_801783C8 and stores record word 0x38 plus twenty-four times that sample into work word 0x38 over fresh reads of both pointer cells. Copies shared record word 0x3C into work word 0x3C with the work byte 9 store of 8 written between the load and the store, then sets work byte 0xA to 0x10 and increments work byte 2. Takes no arguments and returns nothing.'
   - - 5388
     - c
     - mathAngleAccumulateAdvance

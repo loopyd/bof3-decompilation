@@ -9,6 +9,14 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/renderTintingInnerEdge.c",
+    "src/bof3/bmagic/stateResetSlotsTables.c",
+    "src/bof3/bmagic/stateSeedHeaderRecord.c",
+    "src/bof3/bmagic/stateGrowCountdownRearm.c",
+    "src/bof3/bmagic/decrementCountdownStampSlots.c",
+    "src/bof3/bmagic/projectFrameParitySlots.c",
+    "src/bof3/bmagic/projectFrameParityHalved.c",
+    "src/bof3/bmagic/renderUniformDiscFan.c",
+    "src/bof3/bmagic/mathAngleRecordAccumulate.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic220_03_symbols.c",

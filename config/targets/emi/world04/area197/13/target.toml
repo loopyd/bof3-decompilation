@@ -16,6 +16,10 @@ sources = [
     "src/bof3/world/stateBy3WorkIs72.c",
     "src/bof3/world/stepVelocityBounceCountdowns.c",
     "src/bof3/world/waitDrawingFullWidth.c",
+    "src/bof3/world/stateStepWorkBanks.c",
+    "src/bof3/world/emitFlatTriangleRecord.c",
+    "src/bof3/world/stepWorkTableCountdowns.c",
+    "src/bof3/world/stateSelectRegionMode.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area197_13_symbols.c",

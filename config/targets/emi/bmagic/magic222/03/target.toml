@@ -15,6 +15,14 @@ sources = [
     "src/bof3/bmagic/stateSeedRandomScale2.c",
     "src/bof3/bmagic/stateCountdownAdvance7.c",
     "src/bof3/bmagic/stateCountdownRearmAdvance2.c",
+    "src/bof3/bmagic/initWorkSlotTables.c",
+    "src/bof3/bmagic/stateSetupWorkTransform.c",
+    "src/bof3/bmagic/stateSeedEightSlots.c",
+    "src/bof3/bmagic/claimSlotSeedTint.c",
+    "src/bof3/bmagic/fadeTintTripletAdvance.c",
+    "src/bof3/bmagic/renderFanTriangleRing.c",
+    "src/bof3/bmagic/renderFanQuadRing.c",
+    "src/bof3/bmagic/projectAngleCountdownRelease.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic222_03_symbols.c",
