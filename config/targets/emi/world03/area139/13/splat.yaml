@@ -33,11 +33,15 @@ segments:
     - asm
     - selectFlagPairStep
   - - 224
-    - asm
-    - func_801F2CE0
+    - c
+    - renderVerticalPairStep
+    - '@source: src/bof3/world/renderVerticalPairStep.c'
+    - '@behavior: Step handler 1 of the local four-entry step table based at 0x801F4430, the table the dispatcher at 0x801F2C04 indexes by the work record byte at +0x01: clears the record shade index at +0x06, fixes both three-word points on the shared x word 0x5C0000, seeds point 0 y word at +0x10 with 0x98000, stores the 16.16 distance of the point 0 x word and the midpoint of point 1 y word and 0x98000 into the record halfword +0x3E, seeds the octant probe with mode 0 and, in each of two passes, advances point 1 y word by 0x20000, sets the draw pair words +0x34 and +0x38, sets both z words +0x14 and +0x20 from the record halfword +0x3E plus 0x100 then plus 0x200, and hands both point addresses to the connector at 0x801F3288 twice and to the empty routine 0x801F3A7C; after the loop it queues sound cue 0x206 and selects step handler 3 when flag 0x5C of the main-RAM flag bank 0x80144F28 is set.'
   - - 616
-    - asm
-    - func_801F2E68
+    - c
+    - renderHorizontalPairStep
+    - '@source: src/bof3/world/renderHorizontalPairStep.c'
+    - '@behavior: Step handler 2 of the local four-entry step table based at 0x801F4430, the table the dispatcher at 0x801F2C04 indexes by the work record byte at +0x01: clears the record shade index at +0x06, fixes both three-word points on the shared y word 0x440000, seeds point 0 x word at +0x0C with 0x3D8000, stores the 16.16 distance of the midpoint of both x words and 0x440000 into the record halfword +0x3E, seeds the octant probe with mode 1 and, in each of two passes, advances point 1 x word at +0x18 by 0x20000, sets the draw pair words +0x34 and +0x38, sets both z words +0x14 and +0x20 from the record halfword +0x3E plus 0x100 then plus 0x200, and hands both point addresses to the connector at 0x801F3288 twice and to the empty routine 0x801F3A7C; after the loop it queues sound cue 0x206 and selects step handler 3 when flag 0x5D of the main-RAM flag bank 0x80144F28 is clear.'
   - - 1008
     - asm
     - checkModeFlagsCue
@@ -47,14 +51,20 @@ segments:
     - '@source: src/bof3/world/probeAxisFoundOctant.c'
     - '@behavior: Probe-run seeding of this overlay, called with the axis to scan: argument 0 runs the four points that fix x at 0x5C0000 and take y from the byte run at 0x801F4440, argument 1 runs the four points that fix y at 0x440000 and take x from the byte run at 0x801F4444, and any other argument returns at once. Each iteration stores the 16.16 point pair into the work record published at the scratchpad pointer cell 0x1F800044, re-reads the word at offset 0x34 and passes the pair with a zero third argument to the shared position probe at 0x801BE0C0, which answers the number of the record occupying that point or 0xFF when the point is free; a probe is skipped when the answer is 0xFF, when the shared flag halfword 0x8014625A holds the 0x1400 mask, or when the front-end phase byte 0x80143BB0 is non-zero. Otherwise the answer selects the answered record of the 0x140-byte-stride array whose first byte is 0x80145E98, and that record octant byte is set from the order of the probed axis word against the record own position word: mode 0 compares the 0x5C0000 just stored against the record word at 0x80145EC4 and writes 3 on the greater answer, 7 otherwise, and mode 1 compares the 0x440000 just stored against the record word at 0x80145EC8 and writes 5 on the greater answer, 1 otherwise; action 2 is then requested for the answered record through 0x8015C214. Takes the axis byte and returns nothing, keeping a 0x20-byte frame with ra at 0x18 and s1 and s0 at 0x14 and 0x10.'
   - - 1672
-    - asm
-    - func_801F3288
+    - c
+    - renderLineQuadsBetween
+    - '@source: src/bof3/world/renderLineQuadsBetween2.c'
+    - '@behavior: Tinted pair connector of this overlay, called with the two three-word record points at +0x0C and +0x18: seeds the draw mode with GetTPage(0, 1, 0x3C0, 0), links a 0xC-byte draw-mode packet through func_80155A08 with the record draw pair +0x34 and +0x38 as the position words and size class 1, seeds the projection scratch through 0x801AFE18, stamps the shared cursor through 0x8017AA80 as a flat line packet with semi-transparency cleared, projects both points through 0x801AFF04, tints the line from the three bytes work byte 6 times three selects in the 0x801F442C shade run, appends the line with size 0x10, takes the heading of the packet vertex delta through 0x8017A138, converts the fixed size pair 0x40 and 0 at each point through 0x801AFFD8 to get that end screen radius plus the frame-parity bit of 0x80143E6C, hands both centres, both radii and the shared heading phased a quarter turn and three quarter turns to the beam emitter at 0x801F36DC, and finally restores the draw mode and links a 0xC-byte draw-mode packet.'
   - - 2308
-    - asm
-    - func_801F3504
+    - c
+    - renderTriangleAroundTinted
+    - '@source: src/bof3/world/renderTriangleAroundTinted2.c'
+    - '@behavior: Overlay gouraud triangle wheel of the payload, called with a centre screen pair, a signed half width and an unsigned starting phase: it seeds the shared cursor eight times, each triangle taking the centre pair as its vertex 0, laying vertex 1 on the sine and cosine of the current phase times the half width shifted right 12 around that centre, stepping the phase by 0x100, laying vertex 2 the same way on the stepped phase, tinting the centre vertex from the three bytes work byte 6 times three selects in the 0x801F442C shade run, leaving both far vertex shades black and appending the 0x1C-byte POLY_G3 object through func_80155A08 with size class 1 and size 0x1C; no jal and no pointer word of this payload names the address, so its caller and argument roles stay structural.'
   - - 2780
-    - asm
-    - func_801F36DC
+    - c
+    - renderBeamBetweenWidths
+    - '@source: src/bof3/world/renderBeamBetweenWidths2.c'
+    - '@behavior: Overlay gouraud quad emitter of the payload, reached only from the connector at 0x801F3288, which passes its line packet two screen pairs as the near screen pairs, the two converted extents as the half widths and the shared heading phased a quarter turn and three quarter turns: it seeds two 0x24-byte POLY_G4 objects in the shared cursor through SetPolyG4 and marks each semi-transparent, the first taking the near vertex pairs as passed and laying its far vertices a half width along the sine and cosine of the passed phases shifted right 12, the second a copy of the first whose far vertices are exchanged between the two phases stepped by 0x800; every near vertex pair is tinted from the three bytes work byte 6 times three selects in the 0x801F442C shade run, the far vertex pairs stay black, and each quad is appended through func_80155A08 with size class 1 and size 0x24.'
   - - 3708
     - c
     - noopHandler
@@ -79,8 +89,10 @@ segments:
     - '@source: src/bof3/world/decrementMinusFfDraw3.c'
     - '@behavior: Byte-2 state handler entry 2 of the five-entry handler table based at 0x801F4448, the table the overlay dispatcher at 0x801F3A8C indexes by the state byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044: subtracts 0x20 from that record unsigned halfword at offset 0x30, stores the truncated halfword, and, once the stored value read as a signed halfword falls below -0xFF, increments the record state byte at offset 0x02 so the next dispatch takes entry 3 at 0x801F3E04; it then calls the payload record draw routine at 0x801F3F84, which imports SetDrawMode, SetPolyFT4, SetShadeTex and RotTransPers4.'
   - - 4612
-    - asm
-    - func_801F3E04
+    - c
+    - advanceRecordCoordinateWindow
+    - '@source: src/bof3/world/advanceRecordCoordinateWindow9.c'
+    - '@behavior: Byte-2 state handler entry 3 of the local handler table based at 0x801F4448, the word that table stores at 0x801F4454, followed by the overlay routine at 0x801F3F84: it reads the work record route byte at +8 once, compares the shared camera word 0x80145EC8 with the record halfword +0x3A on the non-zero route or 0x80145EC4 with the halfword +0x36 on the zero route against the cell centre built from that halfword, and advances the record step byte at +2 when the absolute difference exceeds 0x20000 or when the other axis absolute difference from both cell starts exceeds 0x20000; the routine at 0x801F3F84 runs either way.'
   - - 4884
     - asm
     - advancePairCue

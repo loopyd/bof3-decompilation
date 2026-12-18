@@ -15,8 +15,8 @@ extern u32 D_800C2DC8[]; /* @source 0x800C2DC8 @kind table */
  * the record's first byte is the block column and its second byte the block
  * row. The original reloads the stride byte, both origin bytes and the fill
  * dword on every inner iteration, so both loops stay as written. Its callers
- * are func_800C1F28, which selects block 0 or 1 from a battle state byte and
- * fill 2, and func_800C2AA4, which passes block 1 with fill 0 or 1.
+ * are stateMapStampDistances, which selects block 0 or 1 from a battle state byte
+ * and fill 2, and func_800C2AA4, which passes block 1 with fill 0 or 1.
  * @status exact
  * @match 100.00
  * @residual none

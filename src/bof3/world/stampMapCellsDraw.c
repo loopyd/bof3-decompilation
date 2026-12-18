@@ -17,7 +17,7 @@ extern s32 func_8015B5D4(u32 bank, s32 index);
 
 /* The overlay record draw routine this step finishes with. A later code span of
  * this same overlay. */
-void func_801F314C(void);
+void renderDistanceSizedQuad(void);
 
 /* @source 0x801F30AC
  * @behavior Byte-2 state handler entry 5, the last of the six-entry handler table
@@ -63,5 +63,5 @@ void stampMapCellsDraw(
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[2] = 1;
   }
-  func_801F314C();
+  renderDistanceSizedQuad();
 }

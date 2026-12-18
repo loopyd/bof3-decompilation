@@ -33,8 +33,10 @@ segments:
     - callWorkStepTable
     - '@source: src/bof3/world/area11713DispatchTables.c'
   - - 96
-    - asm
-    - func_801F2C60
+    - c
+    - stateRouteCameraDraw
+    - '@source: src/bof3/world/stateRouteCameraDraw2.c'
+    - '@behavior: Byte-2 state handler entry 0 of the six-entry handler table based at 0x801F4624: clears the work record halfword at offset 0x30 and probes flag 0x0C of the shared flag bank at 0x80144ED0 through the resident tester 0x8015B5D4. When that flag is clear it stamps 0x50 into the byte at offset 0x01 of the two map cells at 21 and 22 times the shared stride byte at 0x80104000 above the resident map base pointer word 0x8014931C and stores 5 into the record state byte at offset 0x02; when the flag is set it stamps 0xA1 into those same two cells, increments the record state byte, and, when D_80145EC4 lies within 0x8000 of 0x28000 and D_80145EC8 lies within 0x10000 of 0x150000 or 0x160000, writes -0x100 into the record halfword at offset 0x30 and 3 into the state byte. Every path finishes by calling the overlay record draw routine at 0x801F314C. Takes no arguments and returns nothing.'
   - - 520
     - asm
     - gatePositionStateCue
@@ -44,8 +46,10 @@ segments:
     - '@source: src/bof3/world/decrementBelowMinusDraw.c'
     - '@behavior: Byte-2 state handler entry 2 of the six-entry handler table based at 0x801F4624, the table the overlay dispatcher at 0x801F2C1C indexes by the state byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044: subtracts 0x20 from that record unsigned halfword at offset 0x30, stores the truncated halfword, and, once the stored value read as a signed halfword falls below -0xFF, increments the record state byte at offset 0x02 so the next dispatch takes entry 3 at 0x801F2F5C; it then calls the payload record draw routine at 0x801F314C, which reads the same halfword as a sprite screen offset. Takes no arguments and returns nothing.'
   - - 860
-    - asm
-    - func_801F2F5C
+    - c
+    - stateCameraOutsideFixed
+    - '@source: src/bof3/world/stateCameraOutsideFixed2.c'
+    - '@behavior: Byte-2 state handler entry 3 of the six-entry handler table based at 0x801F4624: when the shared camera coordinate word D_80145EC4 lies more than 0x18000 from 0x28000, or D_80145EC8 lies more than 0x18000 from both 0x150000 and 0x160000, stores 4 into the work record state byte at offset 0x02 of the record published at the scratchpad pointer cell 0x1F800044; when the shared overlay state byte at 0x8014933B reads nonzero it stores 3 into that same state byte; every path finishes by calling the overlay record draw routine at 0x801F314C. Takes no arguments and returns nothing.'
   - - 1060
     - c
     - incrementNonNegativeDraw
@@ -57,8 +61,10 @@ segments:
     - '@source: src/bof3/world/stampMapCellsDraw.c'
     - '@behavior: Byte-2 state handler entry 5, the last of the six-entry handler table based at 0x801F4624 that the overlay dispatcher at 0x801F2C1C indexes by the state byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044: probes flag 0x0C of the shared flag bank at 0x80144ED0 through the resident tester 0x8015B5D4 and, when that flag is set, stores 0xA1 into the byte at offset 0x01 of each of the two map cells that the resident map base pointer word 0x8014931C reaches at 21 and at 22 times the byte at 0x80104000, then stores 1 into the record state byte at offset 0x02 so the next dispatch takes entry 1 at 0x801F2E08. Every path finishes by calling the overlay record draw routine at 0x801F314C. Takes no arguments and returns nothing.'
   - - 1356
-    - asm
-    - func_801F314C
+    - c
+    - renderDistanceSizedQuad
+    - '@source: src/bof3/world/renderDistanceSizedQuad.c'
+    - '@behavior: Overlay record draw routine called by the six byte-2 handlers of the first handler table. It returns without drawing unless bit 0x04 of the shared overlay state byte at 0x8014832E is set. It chooses the draw-mode texture page from GetGraphType (0x225 for types 1 and 2, 0x95 otherwise), arms SetDrawMode on the shared primitive cursor g_PrimCursor with both dither arguments zero, and appends a 0xC-byte draw-mode packet through func_8014E5A0. It then seeds the cursor as a POLY_FT4 through SetPolyFT4 and SetShadeTex and fills the four scratchpad vectors at 0x1F800014 from the work record halfword at 0x30: all four x values take -0x3F40, corners 0 and 2 take that halfword minus 0x34C0 as y while corners 1 and 3 take it minus 0x35C0, and each corner depth takes -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 plus 0x40 for corners 0 and 1 and plus 0x180 for corners 2 and 3. RotTransPers4 projects the deck into the four primitive vertex pairs, func_80155560 fills the texture state from the fixed word 0x25500123, and a 0x28-byte packet is appended through func_8014E5A0. Takes no arguments and returns nothing.'
   - - 1972
     - c
     - callWorkStepTable2
@@ -76,14 +82,20 @@ segments:
     - asm
     - selectFlaggedStepTimer
   - - 2764
-    - asm
-    - func_801F36CC
+    - c
+    - decrementSemiTransFlat
+    - '@source: src/bof3/world/decrementSemiTransFlat2.c'
+    - '@behavior: Byte-2 state handler entry 4 of the five-entry handler table based at 0x801F4644: decrements the work record countdown byte at offset 0x09 and, once it reads zero, stores 1 into the record state byte at offset 0x02. It takes the draw-mode texture page from GetGraphType (0x2A5 for types 1 and 2, 0xB5 otherwise), arms SetDrawMode on the shared primitive cursor g_PrimCursor with both dither arguments zero, links a 0xC-byte draw-mode packet at the record position pair 0x34/0x38 through func_80155A08 with kind 1, and draws the record through the overlay textured-quad routine at 0x801F3884 with frame index record byte 0x0B plus four times the probe of the flag number that byte indexes in table 0x801F4640, taken through the shared flag tester 0x8015B5D4 against the flag bank at 0x80144ED0, at size 0x40. It then re-seeds the cursor as a flat 0x18-byte quad through func_8017A9A4, sets its semi-transparency bit, writes record byte 0x09 times 30 into its red, green and blue bytes, projects the four scratchpad vectors at 0x1F800014 with RotTransPers4, links that packet at the same position pair with kind 1, and finishes with the overlay flat-line emitter at 0x801F3AF8. Takes no arguments and returns nothing.'
   - - 3204
-    - asm
-    - func_801F3884
+    - c
+    - renderCellTexturedQuad
+    - '@source: src/bof3/world/renderCellTexturedQuad2.c'
+    - '@behavior: Overlay record draw helper called with an animation frame index and a size by the second-table handler at 0x801F36CC. It reads the work record published at the scratchpad pointer cell 0x1F800044 and turns its column halfword at 0x36 into the common x of the four quad corners, ((column - 0x80) << 7) + 0x40, and its row halfword at 0x3A into the two y values ((row - 0x80) << 7) + size - 8 and ((row - 0x80) << 7) - size + 8, the first and third corners taking the first and the second and fourth the second. Each corner depth is -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2: the first pair subtracts size - 0x40 and adds 8, the second pair adds size + 0x40, and the last two distance calls reuse the first corner x with the second corner y read back from the deck. The corners go into the scratchpad vector deck at 0x1F800014; g_PrimCursor is seeded as a POLY_FT4 with SetPolyFT4 and its shade texture cleared, RotTransPers4 projects the four corners into the primitive vertex pairs, func_80155560 fills the texture state from the frame index added to 0x275000F3, and func_80155A08 links the 0x28-byte packet at the record position pair 0x34/0x38 with kind 1. Takes the frame index and the size, returns nothing.'
   - - 3832
-    - asm
-    - func_801F3AF8
+    - c
+    - renderPhasedFlatLine
+    - '@source: src/bof3/world/renderPhasedFlatLine.c'
+    - '@behavior: Overlay flat-line emitter called by the second-table handler at 0x801F36CC after its quad draw. It chooses the draw-mode texture page from GetGraphType (0x225 for types 1 and 2, 0x95 otherwise), arms SetDrawMode on the shared primitive cursor g_PrimCursor with dither arguments zero and one, and links a 0xC-byte draw-mode packet at the record position pair 0x34/0x38 through func_80155A08 with kind 1. It then seeds the cursor as a LINE_F2 through func_8017AA80, marks the packet semi-transparent, and writes (D_80143E6C & 1) << 7 into its red, green and blue bytes. It writes the depth of the first two scratchpad vectors at 0x1F800014 from -func_8015477C((vx + 0x4000) << 9, (vy + 0x4000) << 9) / 2 + 4 + (D_80143E6C % 48) * 2, projects the three vectors into the line screen pair and the scratchpad pair at 0x1F800034 with RotTransPers3, and links the 0x10-byte line packet at the same position pair with kind 1. Finally it re-arms SetDrawMode on the shared cursor with both dither arguments zero and links a further 0xC-byte draw-mode packet at the same position pair with kind 1. Takes no arguments and returns nothing.'
   - - 4464
     - c
     - seedSlot2Kind3Record

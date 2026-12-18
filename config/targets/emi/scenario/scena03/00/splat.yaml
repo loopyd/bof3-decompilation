@@ -200,8 +200,10 @@ segments:
     - c
     - callWorkReset3
   - - 7420
-    - asm
-    - func_801F88FC
+    - c
+    - renderRotatedGouraudLines
+    - '@source: src/bof3/scenario/renderRotatedGouraudLines.c'
+    - '@behavior: Emits four semi-transparent Gouraud lines as one rotated cross around the shared player position triple D_80145EC4. The prologue arms the emitter with GetTPage(0, 1, 0x3C0, 0), SetDrawMode and an appended 0xC-byte DR_MODE, derives the running direction from record halfwords 0x2 and 0x4 through func_801782FC/func_801783C8 and fills the 0x20-byte projection scratch through func_801AFE18. Four passes then stamp and mark semi-transparent the LINE_G2 at g_PrimCursor, project the record-scaled first and second endpoints through func_801AFF04, write the two colour triplets from record bytes 0xA/0xB/0xC scaled by halfwords 0x6 and 0x8, queue the 0x14-byte line under OT slot 1 and rotate the direction a quarter turn.'
   - - 8196
     - c
     - renderGouraudFanTriangles
@@ -214,8 +216,10 @@ segments:
     - c
     - stateAdvanceClear
   - - 8704
-    - asm
-    - func_801F8E00
+    - c
+    - advanceScenarioEventChain
+    - '@source: src/bof3/scenario/advanceScenarioEventChain.c'
+    - '@behavior: Entry 1 of the three-pointer overlay state chain at 0x801FCFD4 that the overlay state dispatcher indexes with D_80146872. It runs one pass of the shared event chain keyed on the event halfword D_80143F00, gating each arm on the mode bytes D_80143F03 and D_80143F06 and the flag-bit helper func_8015B5D4 on D_8014686C to queue cues, clear the progress word g_ScenarioProgress, arm the countdown D_80146876 and the shared coordinate and effect stores, set flag bits, request front selector contexts and set the primary state and sub-state bytes, then always advances D_80146872 to 2.'
   - - 9972
     - c
     - dispatchPrimaryStateHandler
@@ -223,27 +227,35 @@ segments:
     - c
     - noopHandler
   - - 10040
-    - asm
-    - func_801F9338
+    - c
+    - runPrimaryState1Selector
+    - '@source: src/bof3/scenario/runPrimaryState1Selector.c'
+    - '@behavior: Word 1 of the nine-word primary state handler table at 0x801FCFE0. It switches on the sub-state byte D_80146875 through the eight-entry jump table jtbl_801F6C04_main, claiming and seeding 0x74-byte front-end rows through func_8019601C for sub-states 1, 2, 3 and 5, requesting selector contexts through resolveFrontSelection, arming the countdown D_80146876 and the tint channel bytes, ticking the countdown, and setting the primary state byte D_80146874 to 3 at the closing sub-state.'
   - - 11256
     - c
     - armWaitRequestPrimary
     - '@source: src/bof3/scenario/armWaitRequestPrimary.c'
     - '@behavior: Slot 2 of the overlay primary-state handler table at 0x801FCFE0 (word 25 of the 32-word code-pointer run at 0x801FCF84): switches on the shared sub-state byte D_80146875; sub-state 0 runs the main-exe helper func_801BE1B0(1), stores 10 in g_ScenarioProgress and advances the sub-state to 1; sub-state 1 waits for that progress byte to read 0x28 and then requests primary state 1 by storing 1 in D_80146874, holding the sub-state at 1; any other value returns without a store. Reads nothing else and writes no other state; the 0x18-byte frame only keeps $ra and the one sub-state base register.'
   - - 11392
-    - asm
-    - func_801F9880
+    - c
+    - runPrimaryState3Selector
+    - '@source: src/bof3/scenario/runPrimaryState3Selector.c'
+    - '@behavior: Word 3 of the nine-word primary state handler table at 0x801FCFE0. It switches on the sub-state byte D_80146875 through the fifty-one-entry jump table jtbl_801F6C24_main, running the overlay stage sequence that gates each arm on the progress byte g_ScenarioProgress, the gate halfword D_80143C40 and the mode byte D_80143BB0, claiming and seeding 0x74-byte front-end rows through func_8019601C, requesting selector contexts through resolveFrontSelection and arming the shared effect pair and countdown.'
   - - 13476
     - c
     - runPrimaryState4Selector
     - '@source: src/bof3/scenario/runPrimaryState4Selector.c'
     - '@behavior: Word 4 (0x801FCFB0) of the nine-word primary-state handler table at 0x801FCFE0 that dispatchPrimaryStateHandler indexes with the signed shared primary state byte D_80146874, so no in-image jal targets it: switches on the shared sub-state byte D_80146875 through the eleven-entry absolute jump table jtbl_801F6CF4_main at 0x801F6CF4 in the payload leading table data, bounded by sltiu against 0xB. Sub-state 0 runs func_801BE1B0(0) and advances to 1; sub-state 1 waits for g_ScenarioProgress 4, runs func_8014ECAC(0), arms the countdown D_80146876 with 0x3C and advances to 2; sub-state 2 waits for the gate halfword D_80143C40 to clear, runs func_80150224(0x20), parks the mode byte D_80143BB0 at 2, clears the effect bank byte D_8014832E and advances to 3; sub-state 3 keeps off mode 2 and otherwise requests selector context seed 0x25 with 0x2D0000 and 0x280000 and kind 0x81, saturates D_80143F1E and advances to 4; sub-state 4, once the gate halfword clears, adds one to the progress byte and runs func_8015C058 before advancing to 5; sub-state 5 waits for mode 2 and D_801490A8 0x33 and jumps to sub-state 10; sub-state 6 ticks the countdown and, at zero, runs func_8015C088, sets flag bit 0x15 of D_8014686C through func_8015B580, stores 1 in the progress byte, requests seed 0x25 with kind 0x82 and advances to 7; sub-state 7, once the gate halfword clears, advances to 8 and adds one to the progress byte; sub-state 8 waits for progress 0x0F, clears it, runs func_8015C058 and resets the primary state and sub-state bytes; sub-state 9 does nothing; sub-state 10 returns to sub-state 5 and clears bit 0x100 of D_80146258 while the mode byte reads anything but 2. Any other value returns without a store; the 0x18-byte frame only keeps $ra.'
   - - 14156
-    - asm
-    - func_801FA34C
+    - c
+    - runPrimaryState5Selector
+    - '@source: src/bof3/scenario/runPrimaryState5Selector.c'
+    - '@behavior: Word 5 of the nine-word primary state handler table at 0x801FCFE0. It switches on the sub-state byte D_80146875 through the eighteen-entry jump table jtbl_801F6D24_main, gating each arm on the gate halfword D_80143C40, the mode byte D_80143BB0 and the selector halfword D_801490A8, claiming and seeding 0x74-byte front-end rows through func_8019601C, requesting selector contexts through resolveFrontSelection, ticking the countdown D_80146876 and seeding the two tint channel bytes.'
   - - 16296
-    - asm
-    - func_801FABA8
+    - c
+    - runPrimaryState6Selector
+    - '@source: src/bof3/scenario/runPrimaryState6Selector.c'
+    - '@behavior: Word 6 of the nine-word primary state handler table at 0x801FCFE0. It switches on the sub-state byte D_80146875 through the twenty-nine-entry jump table jtbl_801F6D6C_main, gating each arm on the mode byte D_80143BB0, the gate halfword D_80143C40 and the selector halfword D_801490A8, ticking the countdown D_80146876, arming the effect bank byte and the shared effect pair through func_80153DE8, requesting selector contexts through resolveFrontSelection and closing by parking the shared event halfword D_80143F03 at 3.'
   - - 18024
     - c
     - runPrimaryState7Countdown

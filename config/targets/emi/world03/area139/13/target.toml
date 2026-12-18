@@ -18,5 +18,11 @@ support_sources = [
     "src/bof3/world/probeAxisFoundOctant.c",
     "src/bof3/world/statePairsTablesInside.c",
     "src/bof3/world/setTriggerRecordFlag.c",
+    "src/bof3/world/renderVerticalPairStep.c",
+    "src/bof3/world/renderHorizontalPairStep.c",
+    "src/bof3/world/renderLineQuadsBetween2.c",
+    "src/bof3/world/renderTriangleAroundTinted2.c",
+    "src/bof3/world/renderBeamBetweenWidths2.c",
+    "src/bof3/world/advanceRecordCoordinateWindow9.c",
 ]
 psyq_source = "src/bof3/support/area139_13_psyq.c"

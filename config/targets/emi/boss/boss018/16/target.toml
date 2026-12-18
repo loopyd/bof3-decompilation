@@ -12,6 +12,12 @@ sources = [
     "src/bof3/boss/callWorkStepTable6.c",
     "src/bof3/boss/stateBossAdvance.c",
     "src/bof3/boss/stateBossAdvance2.c",
+    "src/bof3/boss/stateMapStampDistances.c",
+    "src/bof3/boss/raiseModeFlags.c",
+    "src/bof3/boss/setupOwner0Bands.c",
+    "src/bof3/boss/raiseModeFlags2.c",
+    "src/bof3/boss/setupOwner1Bands.c",
+    "src/bof3/boss/raiseModeFlags3.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss018_16_symbols.c",
@@ -42,6 +48,30 @@ support_sources = [
     "src/bof3/support/boss018_16_psyq.c",
 ]
 psyq_source = "src/bof3/support/boss018_16_psyq.c"
+
+# raiseModeFlags, raiseModeFlags2 and raiseModeFlags3 each emit a six-entry
+# `.rodata` jump table that the original overlay links inside its leading table
+# data at 0x800C1804, 0x800C181C and 0x800C1834, which the splat map reads as the
+# selectorCaseTargets textbin row: those addresses are 4-mod-8 while the
+# compiler's `.align 3` asks for 8, so the placement route lowers only these
+# sections' alignment. Each table's entries are the function's own case labels.
+[[matching.section_placements]]
+function = 0x800C214C
+section = ".rodata"
+address = 0x800C1804
+size = 0x18
+
+[[matching.section_placements]]
+function = 0x800C2430
+section = ".rodata"
+address = 0x800C181C
+size = 0x18
+
+[[matching.section_placements]]
+function = 0x800C2714
+section = ".rodata"
+address = 0x800C1834
+size = 0x18
 
 [[replicas]]
 disc_id = "BIN/BOSS/BOSS019.EMI#16"

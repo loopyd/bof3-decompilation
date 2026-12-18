@@ -12,6 +12,12 @@ sources = [
     "src/bof3/scenario/stateLatchActionPhase.c",
     "src/bof3/scenario/armEffectGroupReset.c",
     "src/bof3/scenario/requestPrimaryPackedState.c",
+    "src/bof3/scenario/renderRotatedGouraudLines.c",
+    "src/bof3/scenario/advanceScenarioEventChain.c",
+    "src/bof3/scenario/runPrimaryState1Selector.c",
+    "src/bof3/scenario/runPrimaryState3Selector.c",
+    "src/bof3/scenario/runPrimaryState5Selector.c",
+    "src/bof3/scenario/runPrimaryState6Selector.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena03_00_symbols.c",
@@ -106,6 +112,42 @@ function = 0x801FA0A4
 section = ".rodata"
 address = 0x801F6CF4
 size = 0x2C
+
+# The sub-state switch of the primary-state 1 handler at 0x801F9338 dispatches
+# through the eight-word absolute jump table at 0x801F6C04 in this target's
+# leading table data.
+[[matching.section_placements]]
+function = 0x801F9338
+section = ".rodata"
+address = 0x801F6C04
+size = 0x20
+
+# The sub-state switch of the primary-state 3 handler at 0x801F9880 dispatches
+# through the fifty-one-word absolute jump table at 0x801F6C24 in this target's
+# leading table data.
+[[matching.section_placements]]
+function = 0x801F9880
+section = ".rodata"
+address = 0x801F6C24
+size = 0xCC
+
+# The sub-state switch of the primary-state 5 handler at 0x801FA34C dispatches
+# through the eighteen-word absolute jump table at 0x801F6D24 in this target's
+# leading table data.
+[[matching.section_placements]]
+function = 0x801FA34C
+section = ".rodata"
+address = 0x801F6D24
+size = 0x48
+
+# The sub-state switch of the primary-state 6 handler at 0x801FABA8 dispatches
+# through the twenty-nine-word absolute jump table at 0x801F6D6C in this
+# target's leading table data.
+[[matching.section_placements]]
+function = 0x801FABA8
+section = ".rodata"
+address = 0x801F6D6C
+size = 0x74
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA03.EMI#0", payload_sha256 = "3570700503e37f2a43a3ad9877521773532fd8b2278ceb70ca1f7cb4e37ef7e8", load_address = 0x801f6c00, size = 25672 }

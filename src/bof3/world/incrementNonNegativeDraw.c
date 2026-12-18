@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void gatePositionStateCue(void);
-void func_801F314C(void);
+void renderDistanceSizedQuad(void);
 extern u8* D_1F800044;
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 @kind function */
@@ -69,5 +69,5 @@ void incrementNonNegativeDraw(
       func_8015DF18(0x201);
     }
   }
-  func_801F314C();
+  renderDistanceSizedQuad();
 }

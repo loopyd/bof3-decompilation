@@ -9,6 +9,12 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/incrementNonNegativeDraw.c",
+    "src/bof3/world/stateRouteCameraDraw2.c",
+    "src/bof3/world/stateCameraOutsideFixed2.c",
+    "src/bof3/world/renderDistanceSizedQuad.c",
+    "src/bof3/world/decrementSemiTransFlat2.c",
+    "src/bof3/world/renderCellTexturedQuad2.c",
+    "src/bof3/world/renderPhasedFlatLine.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area117_13_symbols.c",

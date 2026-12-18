@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-void func_801F88FC(u8 *work);
+void renderRotatedGouraudLines(u8 *work);
 
 /* @source 0x801F853C
  * @behavior Calls drawing helper 0x801F88FC with work plus 0x0C, subtracts
@@ -19,7 +19,7 @@ void renderShrinkRectAdvance(void) {
   u8 *next_work;
 
   work = scratchpadWorkPointer;
-  func_801F88FC(work + 0x0C);
+  renderRotatedGouraudLines(work + 0x0C);
   FIELD_REF(s16, work, 0x12) -= 16;
   if (FIELD_REF(s16, work, 0x12) < 0) {
     FIELD_REF(s16, work, 0x12) = 0;

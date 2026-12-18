@@ -27,7 +27,7 @@ extern void (*D_801FCFE0[])(void);
  * indirect call, with the state-byte read hoisted above the frame setup. No
  * in-image jal targets the address: its only image word is 0x801FCFDC, entry 2
  * of the three-word pointer run at 0x801FCFD4
- * (stateAdvanceClear / func_801F8E00 /
+ * (stateAdvanceClear / advanceScenarioEventChain /
  * 0x801F92F4) that the exact overlay state dispatcher
  * dispatchSharedStateHandler (0x801F8DA8) indexes
  * with D_80146872, so the overlay reaches this function only indirectly. Its
