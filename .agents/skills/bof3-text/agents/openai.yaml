@@ -1,0 +1,6 @@
+interface:
+  display_name: "BOF3 text"
+  short_description: "Extract and analyze BOF3 text corpus and tooling"
+  default_prompt: "Use $bof3-text to work with the BOF3 text corpus."
+policy:
+  allow_implicit_invocation: true

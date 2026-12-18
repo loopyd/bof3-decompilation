@@ -101,12 +101,12 @@ bin/harness text build-index --root out/extracted  # includes executable text
 bin/harness text verify               # require every selected entry to round-trip
 bin/harness text search --root out/extracted --verify-entries  # verify all selected rows
 
-# the whole gate, including the docs drift check
+# the whole gate
 just check
 ```
 
-`just check` includes the documentation drift check. Corpus commands report
-their own coverage and failures; successful unit checks do not replace them.
+`just check` includes the corpus gates. Corpus commands report their own coverage
+and failures; successful unit checks do not replace them.
 The [dialogue specification](../../../../docs/specs/formats/dialogue-text.md)
 records the verified format and remaining limits.
 

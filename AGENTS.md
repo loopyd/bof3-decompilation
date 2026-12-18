@@ -35,9 +35,10 @@ inputs, not standing dependencies.
 | Naming, identity, source identifiers | `.agents/skills/bof3-naming/SKILL.md` |
 | Type representation / macro work | `.agents/skills/bof3-types/SKILL.md` / `.agents/skills/bof3-macros/SKILL.md` |
 | Source combining and cleanup | `.agents/skills/bof3-combiner/SKILL.md` |
-| Toolchain, Python harness, CLI, skill scripts | `.agents/skills/bof3-re/references/tooling-contract.md` |
+| Harness CLI/JSON control and registry nodes | `.agents/skills/bof3-harness/SKILL.md` |
+| Toolchain, Python harness architecture, skill scripts | `.agents/skills/bof3-re/references/tooling-contract.md` |
 | Target work / contract | `.agents/skills/bof3-re/references/target-contract.md` |
-| Tests / Markdown | `.agents/skills/bof3-test/SKILL.md` / `.agents/skills/bof3-docs/SKILL.md` |
+| Tests | `.agents/skills/bof3-test/SKILL.md` |
 | Change planning / implementation | Shared `openspec-propose` / `openspec-apply-change` skills in `~/.agents/skills/` |
 | Static PSX evidence / Behavioral & runtime PSX evidence | `.agents/skills/psx-rizin/SKILL.md` / `.agents/skills/psx-emulator/SKILL.md` |
 

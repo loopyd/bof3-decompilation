@@ -265,9 +265,11 @@ with backoff within their original bounds; auto-review denials are not retryable
 ## Codex skills
 
 Project skills live in `.agents/skills/`. Codex discovers them there; Pi discovers
-the same bodies through relative symlinks in `.pi/skills/`. The emulator entry
-links directly to its owner in the fork. Keep one authored body per skill; see the
-[official skill documentation](https://developers.openai.com/codex/skills/).
+the same bodies through relative symlinks in `.pi/skills/`. Every authored BOF3 skill
+carries `agents/openai.yaml` with `allow_implicit_invocation: true`; `bof3-harness`
+owns the per-node ActionInput/ActionOutput references that other skills cite. The
+emulator entry links directly to its owner in the fork. Keep one authored body per
+skill; see the [official skill documentation](https://developers.openai.com/codex/skills/).
 OpenSpec skills and Pi `/opsx-*` commands come from the home-level installation.
 Restart the session to refresh skill discovery after changes. `.pi/agents/` retains
 the lifter, namer, cleaner and reviewer definitions for bounded harness prefills,
@@ -276,8 +278,7 @@ The old Pi chain remains retired; agent definitions neither schedule Codex nor
 install extensions.
 
 
-Macro, type, naming and documentation skills dispatch invocation scripts to `bin/`;
-policy, parsing and editing remain in the harness owners. Naming, documentation
-and Rizin skills allow automatic invocation for relevant work without renewed user
-approval. The parent supplies bounded modes and inputs; discovery never expands
+Macro, type, and naming skills dispatch invocation scripts to `bin/`; policy,
+parsing and editing remain in the harness owners. Naming and Rizin skills allow
+automatic invocation for relevant work without renewed user approval. The parent supplies bounded modes and inputs; discovery never expands
 mutation authority or bypasses sandbox, evidence, review or rollback gates.

@@ -1,6 +1,6 @@
 """PsyQ-backed symbol command handlers (import, bindings, report, dedupe).
 
-Algorithms live in ``psyq.bindings`` and ``domain.symbols``; this module
+Algorithms live in ``analysis.psyq.bindings`` and ``domain.symbols``; this module
 only adapts parsed arguments, prints, and maps exit codes.
 """
 
@@ -14,13 +14,7 @@ from harness.logging import emit_text
 
 from ..domain.ids import normalize_target_id, parse_function_id
 from ..domain.manifests import load_target_manifests
-from ..psyq.bindings import (
-    apply_psyq_provenance,
-    parse_psyq_find,
-    sdk_references,
-    sdk_weak_bindings,
-    select_import_rows,
-)
+from ..analysis.psyq.bindings import PsyqBindings
 
 _root = resolved_root
 
@@ -41,15 +35,13 @@ def run_import_psyq(args: argparse.Namespace) -> int:
     """Apply reviewed exact PsyQ provenance to the shared SDK map."""
     root = _root(args)
     manifests = load_target_manifests(root)
-    rows = parse_psyq_find(args.proposal)
+    bindings = PsyqBindings(root, manifests)
     selectors = {
         f"{function.target.value}@0x{function.address:08X}"
         for function in (parse_function_id(value) for value in args.selectors)
     }
-    selected = select_import_rows(rows, selectors, args.all_qualified)
-    changed, messages = apply_psyq_provenance(
-        root, manifests, selected, write=args.write
-    )
+    selected = bindings.prepare_import(args.proposal, selectors, args.all_qualified)
+    changed, messages = bindings.apply_provenance(selected, write=args.write)
     for message in messages:
         emit_text(message)
     return 1 if changed and not args.write else 0
@@ -59,9 +51,10 @@ def run_psyq_bindings(args: argparse.Namespace) -> int:
     """Generate each target's claimed PsyQ weak-binding source from the SDK map."""
     root = _root(args)
     manifests = load_target_manifests(root)
+    bindings = PsyqBindings(root, manifests)
     for target in _targets(root, args.target):
         manifest = manifests[target]
-        content = sdk_weak_bindings(root, manifest)
+        content = bindings.weak_bindings(manifest)
         output = root / manifest.psyq_source
         if args.write:
             output.parent.mkdir(parents=True, exist_ok=True)
@@ -76,8 +69,9 @@ def run_psyq_report(args: argparse.Namespace) -> int:
     """Report which SDK symbols each target's game code actually references."""
     root = _root(args)
     manifests = load_target_manifests(root)
+    bindings = PsyqBindings(root, manifests)
     for target in _targets(root, args.target):
-        space, referenced, total = sdk_references(root, manifests, target)
+        space, referenced, total = bindings.references(target)
         emit_text(
             f"{target} ({space}): {len(referenced)}/{total} SDK symbols referenced"
         )

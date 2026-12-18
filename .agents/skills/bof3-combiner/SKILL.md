@@ -1,6 +1,12 @@
 ---
 name: bof3-combiner
 description: Combine or clean up BOF3 source files with meaningful grouping, direct claim and layout edits, complete native member checks, and owned recovery.
+metadata:
+  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
+  author: BOF3
+  version: "1.0.0"
+  invocation: "$bof3-combiner"
+  platform: BOF3
 ---
 
 # BOF3 combiner
@@ -8,7 +14,7 @@ description: Combine or clean up BOF3 source files with meaningful grouping, dir
 1. Bind caller target, selected functions, paths, and mission limits. Read
    [target contract](../bof3-re/references/target-contract.md) and
    [editing and recovery](../bof3-re/references/editing-recovery.md).
-2. Inspect `bin/harness combiner list TARGET --json`, complete source bodies, and
+2. Inspect [bof3-harness `combiner`](../bof3-harness/references/combiner.md), complete source bodies, and
    current effective compiler settings. Treat calls, shared types and macros, storage relationships as
    leads. Group a coherent operation or subsystem when it improves navigation and
    removes repeated declarations or unnecessary files; explain a no-op when grouping
@@ -35,7 +41,7 @@ description: Combine or clean up BOF3 source files with meaningful grouping, dir
    declarations. Check declaration visibility, static-name collisions, include order,
    initialization, aliasing, and volatile behavior across the resulting translation
    unit.
-6. Run `bin/harness combiner check TARGET SELECTOR...` and required live asm-diff and
+6. Run [bof3-harness `combiner`](../bof3-harness/references/combiner.md) and required live asm-diff and
    byte-match gates. Name members: a selector-scoped check compiles the grouped source
    once and compares every member and reviewed initialized-data section. A target-wide
    check reports mechanical facts only because the alternative compares every record

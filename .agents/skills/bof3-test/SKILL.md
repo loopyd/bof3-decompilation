@@ -1,6 +1,12 @@
 ---
 name: bof3-test
 description: Resolve BOF3 pytest ownership, run scoped/unit/full gates, or apply reviewed test-suite optimizations. Owns tests, recipes, pytest config; no production changes.
+metadata:
+  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
+  author: BOF3
+  version: "1.0.0"
+  invocation: "$bof3-test"
+  platform: BOF3
 ---
 
 # BOF3 test units

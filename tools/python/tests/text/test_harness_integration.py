@@ -118,11 +118,3 @@ def test_a_successful_action_returns_the_tools_bytes() -> None:
             f"{args}: the harness did not return the tool's output"
         )
         assert forwarded.stdout.strip(), f"{args}: the action printed nothing"
-
-
-def test_the_documentation_drift_wiring_runs() -> None:
-    drift = subprocess.run(
-        [str(HARNESS), "source", "docs"], cwd=ROOT, capture_output=True, text=True
-    )
-    assert drift.returncode == 0, drift.stderr
-    assert "docs drift" in drift.stdout

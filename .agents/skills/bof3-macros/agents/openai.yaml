@@ -1,0 +1,6 @@
+interface:
+  display_name: "BOF3 macros"
+  short_description: "Find, extract, and review BOF3 macro abstractions"
+  default_prompt: "Use $bof3-macros to find or review a BOF3 macro abstraction."
+policy:
+  allow_implicit_invocation: true

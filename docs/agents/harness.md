@@ -18,11 +18,10 @@ All paths below are relative to `tools/python/harness/`.
 | `combiner/` | current source members, relationships, effective profiles and checks | `bin/harness combiner list/check` |
 | `decomp/` | metadata reports, lift inventories, pinned missions, diagnosis and audit | `bin/harness source metadata list/check`, `bin/harness decomp` |
 | `match/` | individual/grouped native comparisons, result validation and disposable status cache | `bin/harness lift asm-diff`, `byte-match`, `status` |
-| `build/` | compiler settings, native production, receipts and hybrid payload delivery | `bin/harness build`, `build payload`, compiler adapters |
-| `analysis/` | shared reverse index and cross-domain factual queries | `bin/harness analysis index/query` |
+| `build/` | compiler settings, native production, receipts, object inspection, prelude input, and hybrid payload delivery | `bin/harness build`, `build payload`, compiler adapters |
+| `analysis/` | shared reverse index, cross-domain factual queries, and PsyQ signature/header/binding analysis | `bin/harness analysis index/query`, `bin/harness psyq` |
 | `domain/` | manifests, target identity, binary/layout, source claims and declarations | imported by their consumers |
 | `runtime/` | emulator staging, launch, completion and receipts | `bin/harness runtime` |
-| `reconstruction/` | original-only inputs, native generation and independent comparison | `bin/harness reconstruction` |
 | `toolchain/` | pinned setup, native builds and installation verification | `bin/harness setup/doctor` |
 | `common/` | shared CLI, digests, confined files, paths, processes and native safety | direct imports from the actual owner |
 
@@ -130,8 +129,7 @@ It neither queries opportunities nor grants edit authority. The skill must check
 candidate existence, membership, freshness and the caller's scope. Canonical
 re-derivation rejects inconsistent request fields or a different skill selection.
 Identity forms such as `type TARGET OLD -> NEW` select naming; representation
-refinement belongs to the type skill. Use `docs PATH...` for documentation and
-`audit-target TARGET` for naming inspection. Cleanup context remains importable
+refinement belongs to the type skill. Use `audit-target TARGET` for naming inspection. Cleanup context remains importable
 under the entrypoint's stdlib-only `-S` bootstrap.
 
 The harness never launches Codex or model processes. The

@@ -1,6 +1,6 @@
 # Macro selection
 
-Use `bin/harness macros list TARGET --kind KIND` to inspect definitions, lexical
+Use [bof3-harness `macros`](../../bof3-harness/references/macros.md) to inspect definitions, lexical
 uses, repeated C tokens/statements or normalized original-byte intervals. Help
 lists current kinds. Byte-repeat listings order candidates by descending
 instruction count, descending disjoint member count, then candidate ID before
@@ -11,8 +11,7 @@ Prefer coherent operations with meaningful parameters, clear calls, reduced
 repetition and maintainable definitions. Inspect C89, original instructions and
 existing macros before selecting. Incidental similarity is insufficient. Preserve
 useful abstractions and generated bindings. Macro similarity uses Familiars
-indexed call facts. Check candidate bindings with `bin/harness analysis query
-call-graph SELECTOR` when the scope permits it. An unresolved edge or lexical
+indexed call facts. Check candidate bindings with [bof3-harness `analysis query`](../../bof3-harness/references/analysis-query.md) when the scope permits it. An unresolved edge or lexical
 use is a lead, not proof of expansion or authority to edit.
 
 Bind N before a bounded review. Reconcile the full pool total, the limit and

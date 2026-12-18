@@ -1,0 +1,6 @@
+interface:
+  display_name: "BOF3 lift loop"
+  short_description: "Run or resume BOF3 lift and cleanup campaigns"
+  default_prompt: "Use $bof3-lift-loop to run or resume a BOF3 lift campaign."
+policy:
+  allow_implicit_invocation: true

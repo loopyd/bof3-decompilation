@@ -1,1 +1,0 @@
-"""Documentation command adapters."""

@@ -1,2 +1,6 @@
+interface:
+  display_name: "PSX Rizin"
+  short_description: "Evidence-driven PS1 reverse engineering with Rizin"
+  default_prompt: "Use $psx-rizin to answer a PS1 reverse-engineering question."
 policy:
   allow_implicit_invocation: true

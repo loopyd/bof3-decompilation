@@ -7,8 +7,8 @@ import argparse
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.logging import emit_text
 
-from ..psyq.signature_calls import write_calls, write_promotion_proposal
-from ..psyq.signatures import write_index
+from ..analysis.psyq.signature_calls import PsyqSignatureCalls
+from ..analysis.psyq.signatures import PsyqSignatures
 
 
 def _require_all(args: argparse.Namespace) -> None:
@@ -18,7 +18,7 @@ def _require_all(args: argparse.Namespace) -> None:
 
 def run_scan(args: argparse.Namespace) -> int:
     _require_all(args)
-    payload = write_index(args.root.resolve())
+    payload = PsyqSignatures(args.root.resolve()).write_index()
     profiled = [row for row in payload["version_evidence"] if row["best_versions"]]
     historical = [row for row in profiled if row["historical_best_versions"]]
     disagreements = sum(row["disagreement_count"] for row in profiled)
@@ -32,14 +32,14 @@ def run_scan(args: argparse.Namespace) -> int:
 
 def run_calls(args: argparse.Namespace) -> int:
     _require_all(args)
-    payload = write_calls(args.root.resolve())
+    payload = PsyqSignatureCalls(args.root.resolve()).write_calls()
     emit_text(f"calls={len(payload['calls'])}")
     return 0
 
 
 def run_proposal(args: argparse.Namespace) -> int:
     _require_all(args)
-    payload = write_promotion_proposal(args.root.resolve())
+    payload = PsyqSignatureCalls(args.root.resolve()).write_promotion_proposal()
     emit_text(f"candidates={len(payload['matches'])}")
     return 0
 

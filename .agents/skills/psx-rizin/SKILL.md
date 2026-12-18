@@ -25,7 +25,7 @@ Use Rizin for static analysis. Findings must be reproducible from authorized mac
 7. Validate functions, args, types, and names across callers, instructions, and runtime evidence where practical.
 8. Keep independently loaded overlays in separate namespaces.
 9. Record symbol/signature provenance and confidence; preserve source names.
-10. Workspace: snapshots `out/reverse/snapshots/<encoded-target>.json` (`bin/harness analysis rz-project`), index `out/index/` (`bin/harness analysis query`), matching `out/matching/`, `out/permuter/`, `out/asm-diff/`. Prefer wired `bin/` entrypoints covering the task.
+10. Workspace: snapshots `out/reverse/snapshots/<encoded-target>.json` ([bof3-harness `analysis rz-project`](../bof3-harness/references/analysis-rz-project.md)), index `out/index/` ([bof3-harness `analysis query`](../bof3-harness/references/analysis-query.md)), matching `out/matching/`, `out/permuter/`, `out/asm-diff/`. Prefer wired `bin/` entrypoints covering the task.
 
 ## Snapshot readiness
 
@@ -35,7 +35,7 @@ Read-only summary before analysis/index work (one target or all):
 python3 .agents/skills/psx-rizin/scripts/snapshot-status.py [TARGET]
 ```
 
-Emits manifest identity, binary hash, snapshot freshness, index readiness as one JSON; never runs analysis or changes files. If stale: `bin/harness analysis rz-project analyze TARGET`, then `bin/harness analysis index`.
+Emits manifest identity, binary hash, snapshot freshness, index readiness as one JSON; never runs analysis or changes files. If stale: [bof3-harness `analysis rz-project`](../bof3-harness/references/analysis-rz-project.md), then [bof3-harness `analysis index`](../bof3-harness/references/analysis-index.md).
 
 ## Route the task
 
@@ -78,7 +78,7 @@ Broad-case completion verifies inventory, address mapping, overlay identity, fun
 
 ## Utilities
 
-Repo-wired: `bin/harness analysis rz-project`: target-qualified analyze/status/open (writes `out/reverse/snapshots/<encoded-target>.json`); `bin/harness analysis query`: cross-target index (`out/index/`). Lift-side (`asm-diff`/`byte-match`/`permute`/`lift status`/`source symbols`/`source splat`) follow bof3-re evidence table.
+Repo-wired: [bof3-harness `analysis rz-project`](../bof3-harness/references/analysis-rz-project.md): target-qualified analyze/status/open (writes `out/reverse/snapshots/<encoded-target>.json`); [bof3-harness `analysis query`](../bof3-harness/references/analysis-query.md): cross-target index (`out/index/`). Lift-side (`asm-diff`/`byte-match`/`permute`/`lift status`/`source symbols`/`source splat`) follow bof3-re evidence table.
 
 > Note: legacy `bin/psx-rizin`, `bin/lift`, `bin/build-diff`, generic `scripts/*.py` helpers not wired here. `scripts/snapshot-status.py` is the supported read-only readiness check above; use `bin/` entrypoints for analysis, symbol import, replay coverage.
 

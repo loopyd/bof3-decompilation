@@ -1,6 +1,12 @@
 ---
 name: bof3-lift-loop
 description: Run or resume BOF3 lift, naming, type, macro and cleanup campaigns through active-session missions, target-local lanes and serialized shared writes.
+metadata:
+  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
+  author: BOF3
+  version: "1.0.0"
+  invocation: "$bof3-lift-loop"
+  platform: BOF3
 ---
 
 # BOF3 lift loop
@@ -25,7 +31,7 @@ Finite missions bound work without shrinking that goal. Act in the current sessi
   caches, naming baseline and Git.
 - Parent refreshes/reviews and feature commits have standing authority. Preserve
   frozen proofs; do not push, install, weaken permissions or retry after denial.
-- Select `bof3-naming`, `bof3-docs`, `psx-rizin` when relevant without repeated skill
+- Select `bof3-naming` or `psx-rizin` when relevant without repeated skill
   approval. Parent supplies bounded mode, paths and inputs. Domain, sandbox,
   evidence, independent-review and rollback gates remain binding.
 
@@ -57,15 +63,15 @@ disposition before successor starts.
    boundaries and existing partials that still carry a named residual. Exclude
    duplicates, accepted/owned work and unresolved shared effects; read independent
    inputs in parallel. Bulk template/carve/clean-C-requeue levers are measured
-   exhausted. Fresh work comes from `bin/harness lift batch --limit 10 --json`,
+   exhausted. Fresh work comes from [bof3-harness `lift batch`](../bof3-harness/references/lift-batch.md),
    which returns disjoint lanes ordered by surviving boundary size and already
    applies the screens `lift next` applies per target: claimed addresses, `div`/`break`
    traps, in-payload pointer-run heads and SDK-mapped addresses. Its `skipped` reasons
    are follow-ups, not lanes: `data_head` needs a boundary split, `sdk_address` is
-   already owned. Validate every returned ref with `bin/harness lift m2c` before the
+   already owned. Validate every returned ref with [bof3-harness `lift m2c`](../bof3-harness/references/lift-m2c.md) before the
    lane runs, and pass `--exclude SELECTOR` for refs that only ever measured partial so
    they stop consuming rounds. A single lane with a supplied selector still starts from
-   `bin/harness lift next TARGET`. A partial is selected from its measured `@status partial`
+   [bof3-harness `lift next`](../bof3-harness/references/lift-next.md). A partial is selected from its measured `@status partial`
    source. Mark each partial lane `kind: "partial"` so it enters the workflow on the
    strong rung instead of relearning its own residual on the cheap one; its carried
    ledger closes the shapes already measured, and the strong rung gets its own attempts
@@ -97,7 +103,7 @@ disposition before successor starts.
    extracted/rejected/deferred outcomes; never manufacture abstractions.
 8. **Finalize.** Independent combined-source review, native/domain gates and current
    envelopes. Evidence-backed naming/type/macro no-ops only. Route docs repair to
-   `$bof3-docs`. Capture reusable residual class, decisive clean-C shape and measured
+   the active owning skill. Capture reusable residual class, decisive clean-C shape and measured
    before/after in lifting references, not per-function source annotations.
 9. **Account/continue.** Accept only verified/reviewed scope. Account every member,
    preserve pins, refresh affected snapshots/index at safe checkpoints, requery

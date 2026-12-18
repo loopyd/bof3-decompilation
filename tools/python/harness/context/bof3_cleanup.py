@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+from harness.common.paths import BOF3_SOURCE_ROOT
+
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 import json
 from pathlib import Path
 import re
 
 from ..domain.ids import FunctionId, normalize_target_id, parse_function_id
 from ..domain.manifests import load_target_manifests
-from ..docs.paths import validate_cleanup_paths
 from .base import ContextRequest, ContextSection, _context_profile
 from .common import BOF3_PATHS, selector_sections, target_audit_sections
 
@@ -34,9 +35,6 @@ _SKILL_REFERENCES = {
         "retained": ("references/lane-playbook.md", "references/rules.md"),
         "relocation": ("references/lane-playbook.md", "references/rules.md"),
     },
-    "bof3-docs": {
-        "docs": ("references/documentation-repair.md",),
-    },
     "bof3-macros": {"opportunity": ()},
     "bof3-types": {"opportunity": ()},
     "bof3-combiner": {"opportunity": ()},
@@ -47,7 +45,6 @@ _ROUTE = {
     "repair": ("bof3-naming", "identity"),
     "retained-lift": ("bof3-naming", "retained"),
     "relocate-batch": ("bof3-naming", "relocation"),
-    "docs": ("bof3-docs", "docs"),
     "audit-target": ("bof3-naming", "audit"),
     "naming-lane": ("bof3-naming", "lane"),
     "macro-opportunity": ("bof3-macros", "opportunity"),
@@ -58,7 +55,7 @@ _ROUTE = {
 
 
 @dataclass(frozen=True)
-class SelectedSkill:
+class SelectedSkill(HarnessRecord):
     """One fail-closed skill route and its direct route references."""
 
     name: str
@@ -67,7 +64,7 @@ class SelectedSkill:
 
 
 @dataclass(frozen=True)
-class CleanupRequest:
+class CleanupRequest(HarnessRecord):
     """One normalized cleanup request produced only by this parser."""
 
     mode: str
@@ -159,8 +156,10 @@ def _identifier(value: str, label: str) -> str:
 
 
 def _repository_class(root: Path, value: str) -> str:
-    if not _CLASS.fullmatch(value) or not (root / "src/bof3" / value).is_dir():
-        raise ValueError("relocate-batch CLASS must be one existing src/bof3 class")
+    if not _CLASS.fullmatch(value) or not (root / BOF3_SOURCE_ROOT / value).is_dir():
+        raise ValueError(
+            f"relocate-batch CLASS must be one existing {BOF3_SOURCE_ROOT} class"
+        )
     return value
 
 
@@ -270,8 +269,6 @@ def parse_cleanup_request(
             raise ValueError(f"{mode} requires exactly TARGET ID")
         target = _known_target(root, tokens[1])
         values = (_validate_opportunity(tokens[2]),)
-    elif mode == "docs":
-        values = validate_cleanup_paths(root, tokens[1:])
     else:
         if len(tokens) != 2:
             raise ValueError("audit-target requires exactly one TARGET")
@@ -322,8 +319,6 @@ def _canonical_tokens(cleanup: CleanupRequest) -> tuple[str, ...]:
         "combiner-opportunity",
     }:
         return (cleanup.mode, cleanup.target or "", *cleanup.arguments)
-    if cleanup.mode == "docs":
-        return (cleanup.mode, *cleanup.arguments)
     return (cleanup.mode, cleanup.target or "")
 
 

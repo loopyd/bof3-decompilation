@@ -15,7 +15,7 @@ const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "ma
 
 const DEFAULT_LADDER = [
   { provider: "ninerouter", model: "ds-combo", thinking: "xhigh" },
-  { provider: "ninerouter", model: "gpt-combo", thinking: "high" },
+  { provider: "ninerouter", model: "gpt-combo", thinking: "medium" },
 ];
 
 const normalizeModel = (value, path) => {
@@ -554,14 +554,13 @@ const harvestBrief = (board) => {
     `Write at most three additions or rewrites. Prefer one sharp sentence over a section.`,
     `Keep every existing contract, threshold, command and literal exact. Then run:`,
     `  PYTHONPATH=tools/python .venv/bin/python -m pytest -q tools/python/tests/skills`,
-    `  bin/harness source docs`,
-    `and report both. Do not commit.`,
+    `and report the skill test result. Do not commit.`,
     ``,
     `Batch board:`,
     JSON.stringify({ exact: exact, naming: named }, null, 2),
     ``,
     `Return one JSON object: {batch:"knowledge-harvest",added:[{file,rule,evidence}],`,
-    `rewritten:[{file,rule,why}],rejected:[{lesson,reason}],checks:{skills:"passed|failed",docs:"ok|drift"},`,
+    `rewritten:[{file,rule,why}],rejected:[{lesson,reason}],checks:{skills:"passed|failed"},`,
     `harness_calls:{used:0}}.`,
   ].join("\n");
 };
@@ -917,11 +916,13 @@ const saveCheckpoint = () => {
 
 const queuedStages = new Map();
 
+const CHILD_TIMEOUT_MS = 10800000;
+
 const runStage = (key, request) => {
   const stage = checkpoint.stages[key];
   if (stage?.status === "complete") return Promise.resolve(stage.result);
   if (stage?.status === "failed") return Promise.reject(new Error(stage.error));
-  queuedStages.set(key, request);
+  queuedStages.set(key, { timeoutMs: CHILD_TIMEOUT_MS, ...request });
   return Promise.reject(new Error(`Stage ${key} awaits the next wave`));
 };
 

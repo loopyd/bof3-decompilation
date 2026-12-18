@@ -1,6 +1,6 @@
 # Review checklist
 
-Review one assigned exact/non-exact selector. `bin/harness agent context review SELECTOR`
+Review one assigned exact/non-exact selector. [bof3-harness `agent context`](../../../bof3-harness/references/agent-context.md)
 preloads this file, `sharing-nonmatches.md` and tracked evidence once. Canonical
 lanes skip exact-PASS reviewers; apply this checklist to assigned reviews.
 
@@ -8,13 +8,13 @@ lanes skip exact-PASS reviewers; apply this checklist to assigned reviews.
 
 - Use the executor brief/diff/rung ledger without re-deriving the search.
 - Verify measurements under the owning effective compiler and unchanged flags. Flag catalogs and compiler-variant batches are not review or exhaustion gates. An opt-in permuter requires a cited residual and parent authorization.
-- Run scoped `just check` (ruff, `bin/harness source symbols check`, `validate_sources`) only for a required repo gate. Do not run `just check-all` or rebuild `brief`/m2c/Rizin/index without a concrete finding.
+- Run scoped `just check` (ruff, [bof3-harness `source symbols`](../../../bof3-harness/references/source-symbols.md), `validate_sources`) only for a required repo gate. Do not run `just check-all` or rebuild `brief`/m2c/Rizin/index without a concrete finding.
 
 Stop at the first answered question.
 
 ## Review protocol
 
-1. Run live `bin/harness lift asm-diff`/`bin/harness lift byte-match` for the selector.
+1. Run live [bof3-harness `lift asm-diff`](../../../bof3-harness/references/lift-asm-diff.md)/[bof3-harness `lift byte-match`](../../../bof3-harness/references/lift-byte-match.md) for the selector.
 2. Parse metadata.
 3. Search for banned aids.
 4. Inspect writer-reported paths only; do not use `find -newermt`, repo-wide boundary/hygiene surveys or cross-transaction attribution.
@@ -29,11 +29,11 @@ Include optional experiments/proposals only when the verdict requires them.
 
 | # | Check | Requirement |
 | --- | --- | --- |
-| 1 | Exact claim | fresh `bin/harness lift byte-match TARGET@0xADDRESS` exits 0; `bin/harness lift status` cache supplies no acceptance |
+| 1 | Exact claim | fresh [bof3-harness `lift byte-match`](../../../bof3-harness/references/lift-byte-match.md) exits 0; [bof3-harness `lift status`](../../../bof3-harness/references/lift-status.md) cache supplies no acceptance |
 | 2 | Aids | no register bindings, `REGISTER_PIN`, `CLOBBER_*`, `barrier()`, artificial empty asm or alias/no-op substitutes; historical matches/reviews are **not** exemptions. Keep manifest-owned `WEAK_SYMBOL_AT`; reject handwritten asm, asm-renamed externs and unauthorized `INCLUDE_ASM`. Removed-aid lifts require fresh clean-C matching and independent review |
 | 3 | Semantics | types, signedness, flow, data ownership, names, header order are credible |
 | 4 | Bindings | new game function bindings have local reviewed map+ABI+binding or shared SDK ownership; do not block unchanged pre-existing debt |
-| 5 | Map/Splat | changed facts pass `bin/harness source symbols check TARGET`, `bin/harness source splat TARGET` |
+| 5 | Map/Splat | changed facts pass [bof3-harness `source symbols`](../../../bof3-harness/references/source-symbols.md), [bof3-harness `source splat`](../../../bof3-harness/references/source-splat.md) |
 | 6 | Hygiene | `git diff --check` clean; no secrets, `inputs/`, or unintended staged files; `git diff --cached --quiet` allowed |
 | 7 | Non-exact | inspect best candidate / live first diff, mismatch, attempts, prior handoffs |
 | 8 | Partial→exact | identify the decisive experiment, compare pre/post diffs |

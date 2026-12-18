@@ -58,12 +58,6 @@ SELECTOR = "exe/logo@0x801CE758"
             ("lane-playbook.md", "rules.md"),
         ),
         (
-            ("docs", "docs/agents/tool-usage.md"),
-            "docs",
-            "bof3-docs",
-            ("documentation-repair.md",),
-        ),
-        (
             ("audit-target", "exe/logo"),
             "audit-target",
             "bof3-naming",
@@ -104,12 +98,7 @@ def test_canonical_routes_load_exact_selected_body_and_direct_refs(
         assert ref.startswith(f".agents/skills/{skill}/")
     loaded_bytes = sum(len(section.text.encode()) for section in sections[1:])
     assert selected["loaded_bytes"] == loaded_bytes
-    unselected = {
-        "bof3-naming",
-        "bof3-docs",
-        "bof3-macros",
-        "bof3-types",
-    } - {skill}
+    unselected = {"bof3-naming", "bof3-macros", "bof3-types"} - {skill}
     assert not any(any(name in str(path) for name in unselected) for path in reads)
 
 
@@ -142,9 +131,6 @@ def test_cleanup_request_is_frozen_and_retains_structured_state() -> None:
         ("unknown",),
         ("audit", "docs/agents/tool-usage.md"),
         ("audit", "src/file.c"),
-        ("docs", "src/file.c"),
-        ("docs", "docs/../src/file.c"),
-        ("docs", "docs/missing.md"),
         ("audit-target", "exe/missing"),
         ("audit-target", "exe/logo", "extra"),
         ("symbol", "exe/logo", "old", "new"),
@@ -172,7 +158,7 @@ def test_invalid_routes_fail_before_any_body_read(tokens: tuple[str, ...]) -> No
 
 
 def test_missing_unknown_or_ambiguous_selection_reads_zero_bodies() -> None:
-    request = parse_cleanup_request(("docs", "docs/agents/tool-usage.md"))
+    request = parse_cleanup_request(("repair", "exe/logo", "function:func_801CE758"))
     reads: list[Path] = []
 
     def read(path: Path) -> bytes:
@@ -190,11 +176,11 @@ def test_missing_unknown_or_ambiguous_selection_reads_zero_bodies() -> None:
         replace(
             request,
             selected_skill=SelectedSkill(
-                "bof3-docs",
-                ".agents/skills/bof3-docs/SKILL.md",
+                "bof3-naming",
+                ".agents/skills/bof3-naming/SKILL.md",
                 (
-                    ".agents/skills/bof3-docs/references/documentation-repair.md",
-                    ".agents/skills/bof3-naming/SKILL.md",
+                    ".agents/skills/bof3-naming/references/lane-playbook.md",
+                    ".agents/skills/bof3-macros/SKILL.md",
                 ),
             ),
         ),
@@ -215,33 +201,6 @@ def test_repair_rows_are_zero_or_more_and_identifiers_are_c_tokens() -> None:
         for invalid in ("", "../old", "old/name", "old.name", "old-name", "9old"):
             with pytest.raises(ValueError, match="C identifier"):
                 parse_cleanup_request((mode, "exe/logo", invalid, "->", "new_name"))
-
-
-def test_docs_accept_only_existing_regular_explicit_markdown(tmp_path: Path) -> None:
-    root = tmp_path
-    (root / "docs").mkdir()
-    (root / "docs/guide.md").write_text("guide\n")
-    (root / "README.md").write_text("readme\n")
-    (root / "AGENTS.md").write_text("agents\n")
-    (root / "CHANGELOG.md").write_text("changes\n")
-    outside = tmp_path.parent / "outside-cleanup.md"
-    outside.write_text("outside\n")
-    (root / "docs/link.md").symlink_to(outside)
-    request = parse_cleanup_request(
-        ("docs", "docs/guide.md", "README.md", "AGENTS.md"), root=root
-    )
-    assert request.arguments == ("docs/guide.md", "README.md", "AGENTS.md")
-    for invalid in (
-        "docs/link.md",
-        "docs/missing.md",
-        "../outside-cleanup.md",
-        "CHANGELOG.md",
-    ):
-        with pytest.raises(ValueError, match="regular repository Markdown"):
-            parse_cleanup_request(("docs", invalid), root=root)
-    with pytest.raises(ValueError, match="canonical forward slashes"):
-        parse_cleanup_request(("docs", "docs\\guide.md"), root=root)
-    outside.unlink()
 
 
 def test_full_frozen_request_is_revalidated_before_reads() -> None:

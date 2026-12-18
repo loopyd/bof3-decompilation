@@ -1,11 +1,17 @@
 ---
 name: bof3-text
 description: Extract, analyze, search or safely modify BOF3 text with the Rust tool, or refine its source coverage and codecs. Preserve source identities and distinguish verified banks, heuristic leads and runtime evidence.
+metadata:
+  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
+  author: BOF3
+  version: "1.0.0"
+  invocation: "$bof3-text"
+  platform: BOF3
 ---
 
 # BOF3 text
 
-Own the Rust tool at `tools/rust/bof3-text` and its `bin/harness text` interface.
+Own the Rust tool at `tools/rust/bof3-text` and its [bof3-harness](../bof3-harness/SKILL.md) interface.
 Complete US coverage first; record other builds separately.
 
 Read [operations](references/operations.md) before extraction, analysis or edits.

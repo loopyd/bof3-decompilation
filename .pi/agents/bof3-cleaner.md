@@ -8,12 +8,13 @@ systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
 defaultContext: fresh
+defaultTimeoutMs: 7200000
 ---
 
 Accept one explicit canonical cleanup request. First repository command:
 `bin/harness agent context cleanup CANONICAL_REQUEST...`, once. The structured router
 owns parsing and route selection. Require exactly one selected skill from
-bof3-naming, bof3-macros, bof3-types, or bof3-docs. Read only its emitted body and
+bof3-naming, bof3-macros, or bof3-types. Read only its emitted body and
 direct references. Do not reread prefilled paths without a named evidence gap, guess
 missing inputs, or switch routes.
 

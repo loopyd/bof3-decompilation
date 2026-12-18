@@ -35,11 +35,15 @@ Read after `SOUL.md` and `AGENTS.md`; lift-side C rules stay in `AGENTS.md`.
   mechanical checks. Concern skills own investigation, semantic decisions, direct
   edits and review. Naming owns identity; types own representation. Shared function
   identity and attached metadata stay in `domain`; compiler selection stays in
-  `build`. `harness.docs` reports drift; the docs skill owns Markdown edits.
+  `build`. Markdown changes follow the repository documentation contract.
   `opportunities.py` describes leads; `cli.py` adapts arguments. Cross-domain queries
   call the actual factual owners without re-exporting them. Keep one authored body
   per concern skill and references only where they avoid repetition.
 - No compatibility re-export shims (`x as x`, `# noqa: F401` facades).
+- Prefer cohesive classes with explicit fields and members for new and migrated
+  module logic; avoid flat function-only modules when a class-based owner fits.
+  Use Pydantic v2 models at validation, state, and contract boundaries where they
+  fit, without wrappers around trivial stateless helpers.
   Importers reference the owning module directly.
 - Header order: one-line module docstring, `from __future__ import
   annotations`, stdlib imports, local imports. Ruff-clean; run `ruff format`

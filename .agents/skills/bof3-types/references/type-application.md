@@ -2,7 +2,7 @@
 
 ## Inspect and prove
 
-Use `bin/harness types list TARGET --kind all --json` for declarations, fields,
+Use [bof3-harness `types`](../../bof3-harness/references/types.md) for declarations, fields,
 constraints, conflicts, lexical uses and original-access storage leads. Listings
 require a fresh existing index and never refresh it. A display limit does not
 reduce check coverage. Refresh disposable evidence explicitly only at an authorized
@@ -99,7 +99,7 @@ lexical absence alone does not exclude a preprocessor consumer.
 Apply the authorized representation directly in its owning header/source. Keep
 storage extent, initialization, address ownership and unrelated declarations fixed.
 Update every affected field access and prototype consistently. Check
-`bin/harness types check TARGET [SELECTOR ...] --json`, source/map/layout consistency
+[bof3-harness `types`](../../bof3-harness/references/types.md), source/map/layout consistency
 and the existing build/native gates. Measurable layout conflicts fail; unsupported
 or missing evidence remains unavailable. Native exactness proves bytes over the
 complete reviewed original range, not the semantic correctness of a type.

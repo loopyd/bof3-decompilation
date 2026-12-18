@@ -1,0 +1,6 @@
+interface:
+  display_name: "BOF3 combiner"
+  short_description: "Combine or clean up BOF3 source files with member checks"
+  default_prompt: "Use $bof3-combiner to combine or clean up BOF3 source files."
+policy:
+  allow_implicit_invocation: true

@@ -1,6 +1,12 @@
 ---
 name: bof3-re
 description: Lift or review a target-qualified BOF3 function, match original bytes, edit target-owned maps/layout, or normalize proven duplicates. Promote only evidence-backed facts.
+metadata:
+  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
+  author: BOF3
+  version: "1.0.0"
+  invocation: "$bof3-re"
+  platform: BOF3
 ---
 
 # BOF3 RE
@@ -30,7 +36,7 @@ are forbidden. Return proposals for parent acceptance.
 Route cleanup through its selected skill. For failed edits, use [editing recovery](references/editing-recovery.md). Keep ordinary lift/match/review/pipeline contexts free of naming-evidence/documentation-repair bodies.
 
 Use `TARGET@0xADDRESS` or `BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS`. First run
-`bin/harness agent context <reverse|review> SELECTOR` once; reuse its tracked prefill
+[bof3-harness `agent context`](../bof3-harness/references/agent-context.md) once; reuse its tracked prefill
 without rereading bundled paths. Read generated asm/index for concrete tasks and
 invoke `$psx-rizin` for concrete questions. Prefer repository `bin`.
 
@@ -62,19 +68,19 @@ for host-profile, parent-native approval and live-gate requirements.
 | Need | Command / limit |
 | --- | --- |
 | Missing brief | `function-brief.py TARGET@0xADDRESS` once; no repeated constituent queries |
-| Existing-C diagnosis | `bin/harness lift asm-diff TARGET@0xADDRESS --detail normal`; no broad status per edit |
+| Existing-C diagnosis | [bof3-harness `lift asm-diff`](../bof3-harness/references/lift-asm-diff.md); no broad status per edit |
 | First/ambiguous hunk | `asm-diff --detail full`; no repeated full diffs |
-| Accept/review | `bin/harness lift byte-match TARGET@0xADDRESS`, live not cached |
-| Relevant declared companion | `bin/harness lift companion-check TARGET@0xADDRESS`; no global catalog scan |
+| Accept/review | [bof3-harness `lift byte-match`](../bof3-harness/references/lift-byte-match.md), live not cached |
+| Relevant declared companion | [bof3-harness `lift companion-check`](../bof3-harness/references/lift-companion-check.md); no global catalog scan |
 
 Use `source splat`/`m2ctx`/`m2c` only for missing evidence. Reserve `lift status` for
 parent disposable audits; report map/Splat-caused Rizin/index staleness to parent.
 
 ## Scope + evidence
 
-1. Honor selected function/group. None supplied: `bin/harness lift batch --limit 5 --json`
+1. Honor selected function/group. None supplied: [bof3-harness `lift batch`](../bof3-harness/references/lift-batch.md)
    returns disjoint screened lanes for campaign work, and
-   `bin/harness analysis query <quick-wins|leafs|duplicates|hotspots|pareto> --unlifted --detail minimal --limit 5`
+   [bof3-harness `analysis query`](../bof3-harness/references/analysis-query.md)
    ranks one target. Either way, wait for the parent to choose.
 2. Brief once; validate identity/boundary/load/payload. Query `calls`/`duplicates`
    only for missing ABI/duplicate evidence.
@@ -115,17 +121,17 @@ Duplicate hash is lead, not shared ownership. Prove boundaries, representative a
 second target independently before a shared template header under `include/<domain>/`.
 Keep address wrappers, local maps and boundaries.
 
-One `bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]` measures each
+One [bof3-harness `lift gate`](../bof3-harness/references/lift-gate.md) measures each
 edited function's live instruction/byte comparison plus target symbols/Splat. No
 repeat on unchanged candidate. Retain companion checks and owned `git diff --check`;
 gate's global diff check is informational.
 
 New raw `func_`/`D_` spellings require recorded naming debt through
-`bin/harness source symbols baseline --write` where owner authorizes it; otherwise
+[bof3-harness `source symbols`](../bof3-harness/references/source-symbols.md) where owner authorizes it; otherwise
 symbols check reports new debt. In lanes baseline is parent-owned, report need only.
 Never rewrite baseline to hide existing debt.
 
-Complete the lift gate. Use mission `just check`/`bin/harness lift status` only for
+Complete the lift gate. Use mission `just check`/[bof3-harness `lift status`](../bof3-harness/references/lift-status.md) only for
 explicit requests or parent-owned tooling/config work. `just check` owns scoped gates;
 `just check-all` owns full pytest. Report checks/skips/risks/next and reusable
 residual/shape/before-after evidence in references, not source annotations.

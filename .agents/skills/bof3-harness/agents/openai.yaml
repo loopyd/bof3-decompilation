@@ -1,0 +1,6 @@
+interface:
+  display_name: "BOF3 harness"
+  short_description: "Operate BOF3 harness nodes via ActionInput/ActionOutput JSON"
+  default_prompt: "Use $bof3-harness to operate a BOF3 harness node."
+policy:
+  allow_implicit_invocation: true

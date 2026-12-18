@@ -18,8 +18,8 @@ A lift lane hands an exact body here before it is named, because a merge changes
 the form the name is written in: the identifier becomes the invocation's
 function argument and one invocation can emit a different symbol set.
 
-Decide from `bin/harness macros list TARGET --kind definitions|uses|byte-repeats`
-and `bin/harness macros check TARGET SELECTOR`. A match requires equal emitted
+Decide from [bof3-harness `macros`](../../bof3-harness/references/macros.md)
+and [bof3-harness `macros`](../../bof3-harness/references/macros.md). A match requires equal emitted
 instructions, equal index width, equal cell identities and equal statement order
 against an existing exact user. A near miss is `no-match` with the measured
 difference, not a stretched definition.

@@ -5,8 +5,8 @@ import zipfile
 
 from harness.commands.setup import _staged_psyq_member
 from harness.commands.symbols import main as symbols_main
-from harness.psyq.signature_calls import find_calls
-from harness.psyq.signatures import scan
+from harness.analysis.psyq.signature_calls import PsyqSignatureCalls
+from harness.analysis.psyq.signatures import PsyqSignatures
 from harness.analysis.snapshot import (
     SNAPSHOT_SCHEMA,
     SnapshotUnresolvedCall,
@@ -234,7 +234,7 @@ def _signature_fixture(root: Path) -> None:
 def test_signature_scan_merges_versions_and_calls_rizin_xrefs(tmp_path: Path) -> None:
     _signature_fixture(tmp_path)
 
-    index = scan(tmp_path)
+    index = PsyqSignatures(tmp_path).scan()
 
     assert index["matches"] == [
         {
@@ -322,7 +322,7 @@ def test_signature_scan_merges_versions_and_calls_rizin_xrefs(tmp_path: Path) ->
     )
     write_snapshot(snapshot, snapshot_path(tmp_path, "exe/logo"))
 
-    calls = find_calls(tmp_path)
+    calls = PsyqSignatureCalls(tmp_path).find_calls()
 
     assert calls["calls"] == [
         {

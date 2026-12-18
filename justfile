@@ -31,11 +31,10 @@ build:
 # Run shared gates per lift or batch. Harness units use `check-all` or `check-unit`.
 check: venv
     @PYTHONPATH={{ pythonpath }} {{ python }} -m ruff check tools/python
-    # Build the text CLI and refresh its registry and index before documentation and text tests.
+    # Build the text CLI and refresh its registry and index before text tests.
     @cargo build --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml --target-dir build/tools/rust/bof3-text
     @{{ root }}/bin/harness text windows
     @{{ root }}/bin/harness text build-index
-    @{{ root }}/bin/harness source docs
     @just check-textures
     @PSX_BOF3_TEXTURES={{ root }}/build/tools/rust/bof3-textures/release/bof3-textures cargo test --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml --target-dir build/tools/rust/bof3-text
     @{{ root }}/bin/harness text build-index --check
@@ -52,7 +51,6 @@ check: venv
 # Early gate for lifts, names, maps and layouts.
 check-source: venv
     @PYTHONPATH={{ pythonpath }} {{ python }} -m ruff check tools/python
-    @{{ root }}/bin/harness source docs
     @{{ root }}/bin/harness source symbols check
     @PYTHONPATH={{ pythonpath }} {{ python }} -m harness.commands.validate_sources
 

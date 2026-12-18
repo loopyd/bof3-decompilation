@@ -33,7 +33,7 @@ scoped documentation as maintenance/research input, not required runtime reading
 | Skill performance audit, converged directives, bundled harness improvements | [Observation folder](observations/INDEX.md) | The owning skill's ledger; directives stay in `.agents/skills/<skill>/` and its agent instructions |
 | Symbol/type/metadata identity maintenance | [Project context](agents/project-context.md) | `$bof3-naming` transaction mode |
 | Naming investigation and unresolved debt | [Naming audit contract](../.agents/skills/bof3-naming/references/lane-playbook.md#audit-and-investigate) | `$bof3-naming` investigation |
-| Markdown references, search, context, aggregation, edit, repair or compaction | [Documentation operations](agents/documentation.md) | `$bof3-docs`; [reference inspection](agents/documentation.md#reference-inspection), owning implementation/policy source before edits |
+| Markdown references, editing, link and anchor checks | [Documentation operations](agents/documentation.md) | Owning implementation/policy source before edits |
 | Runtime, format, target, or data research | [Specifications index](specs/INDEX.md) | Relevant spec and original evidence |
 | BOF3JS EU game knowledge, format or behavior leads | [EU knowledgebase](specs/bof3-eu/README.md) | Relevant chapter; verify regional differences against original US evidence |
 | Repository overview / contributor onboarding | [README](../README.md) | [Contributing](../CONTRIBUTING.md), [Tool usage](agents/tool-usage.md) |
@@ -57,6 +57,8 @@ scoped documentation as maintenance/research input, not required runtime reading
 | Skill | Scope |
 | --- | --- |
 | [`$bof3-lift-loop`](../.agents/skills/bof3-lift-loop/SKILL.md) | instruction-only active-session operator, bounded missions, parallel evidence/review and serialized domain writes |
+| [`$bof3-text`](../.agents/skills/bof3-text/SKILL.md) | text corpus extraction, analysis, modification and tool refinement |
+| [`$bof3-harness`](../.agents/skills/bof3-harness/SKILL.md) | registry node references and ActionInput/ActionOutput JSON control |
 | [`$bof3-re`](../.agents/skills/bof3-re/SKILL.md) | target-qualified lifting and independent review |
 | [`$bof3-macros`](../.agents/skills/bof3-macros/SKILL.md) | macro selection, direct extraction and consumer review |
 | [`$bof3-types`](../.agents/skills/bof3-types/SKILL.md) | established C types, current facts/checks and direct representation refinements |
@@ -65,7 +67,6 @@ scoped documentation as maintenance/research input, not required runtime reading
 | `$openspec-propose`, `$openspec-update-change`, `$openspec-apply-change` | change planning, revision and implementation |
 | [`$psx-rizin`](../.agents/skills/psx-rizin/SKILL.md) | concrete analyzer questions |
 | [`$psx-emulator`](../.agents/skills/psx-emulator/SKILL.md) | bounded PCSX-Redux Agentic missions and independent captures |
-| [`$bof3-docs`](../.agents/skills/bof3-docs/SKILL.md) | scoped Markdown reference inspection, search, context, aggregation, editing, repair and one-document compaction |
 
 ## Documentation map
 

@@ -17,13 +17,6 @@ Context-heavy commands accept `--detail minimal|normal|full`:
 `-o FILE` always writes the complete artifact. For payload commands such as
 `m2c`, use `-o` and open only the file you need to edit.
 
-## Documentation operations
-
-Use `$bof3-docs` for Markdown reference inspection, search, editing, repair or explicit
-one-document compaction with the native read, search and edit tools — the harness exposes
-no Markdown transport, so link and anchor hygiene is the skill's own responsibility.
-See [documentation.md](documentation.md) for scope and preservation contracts.
-
 ## Area text
 
 `bin/harness text` wraps the project Rust tool `tools/rust/bof3-text`. It covers the **text**
@@ -568,7 +561,6 @@ not establish an end-to-end status speedup.
 | `just setup --component bios` / `--component pcsx-redux` | prepare pinned US BIOS / build PCSX-Redux Agentic with local SDL3 | `inputs/external/bios/scph5501.bin` / `out/setup/pcsx-redux.json` |
 | `bin/harness setup --component psyqo` | build the native Nugget toolchain and PSYQo SDK | `toolchains/psyqo/`, `build/third_party/psyqo-toolchain/` |
 | `bin/harness setup --component rz-psxdec` | build the sibling native decompiler forks | `build/third_party/rz-psxdec/` |
-| `bin/harness reconstruction` | prepare, generate and compare bounded original-only proposals | fresh selected run directory; [reconstruction guide](../../tools/retdec-psx/reconstruction.md) |
 | `bin/harness runtime` | discover embedded emulator missions and execute bounded captures | fresh selected output directory |
 
 `just doctor` scans `inputs/external/bios/` for a regular file matching the US

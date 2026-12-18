@@ -72,13 +72,7 @@ Signature/signedness · source expression order · temporary lifetime · switch 
 
 Use harness comparisons; `bin/build-diff` is not wired:
 
-```bash
-bin/harness lift asm-diff TARGET@0xADDRESS        # instruction-level diff of one authored lift
-bin/harness lift byte-match TARGET@0xADDRESS      # raw byte-equality acceptance check
-bin/harness lift permute TARGET@0xADDRESS        # source-shape search
-bin/harness lift status TARGET             # exact/partial/invalid lift audit
-```
-
+Use [bof3-harness `lift asm-diff`](../../bof3-harness/references/lift-asm-diff.md), [bof3-harness `lift byte-match`](../../bof3-harness/references/lift-byte-match.md), [bof3-harness `lift permute`](../../bof3-harness/references/lift-permute.md), [bof3-harness `lift status`](../../bof3-harness/references/lift-status.md).
 Outside this repo, a `build-diff`-style wrapper can read build settings from environment variables:
 
 ```bash
@@ -88,7 +82,7 @@ PSX_ACTUAL=build/SLUS.bin \
 build-diff
 ```
 
-Record SHA-256/byte differences; prefer `bin/harness lift asm-diff`/`bin/harness lift byte-match` for covered comparisons.
+Record SHA-256/byte differences; prefer [bof3-harness `lift asm-diff`](../../bof3-harness/references/lift-asm-diff.md)/[bof3-harness `lift byte-match`](../../bof3-harness/references/lift-byte-match.md) for covered comparisons.
 
 ## Reproducibility
 

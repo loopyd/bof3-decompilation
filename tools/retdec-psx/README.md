@@ -3,10 +3,6 @@
 Build the customized plugin through the existing harness lifecycle.
 The [rz-psxdec fork](../../third_party/rz-psxdec/README.md) supplies the Rizin
 plugin; [retdec-psx](../../third_party/retdec-psx/README.md) supplies its backend.
-The [preparation guide](preparation.md) defines the pinned corpus and input
-boundary; the [reconstruction guide](reconstruction.md) describes original-only
-runs and their evidence limits.
-
 ```sh
 bin/harness setup --component rz-psxdec
 bin/harness doctor --component rz-psxdec
@@ -97,41 +93,4 @@ RZ_NOPLUGINS=1 toolchains/rizin/bin/rizin \
 
 Inspect `pdz?` and `pdza?`. `pdz` decompiles the current Rizin function, `pdzo`
 shows offsets, and `pdz*` prints commands that add decompilation comments.
-These commands use supplied Rizin context. Original-only generation uses
-`pdzar /absolute/workspace` with the validated fixed inputs described below.
-
-## Run original-only reconstruction
-
-Use the receipt path printed by setup as `native_receipt`. Supply the prepared
-run, fixed native configuration, frozen member key, and a fresh destination.
-
-```sh
-bin/harness reconstruction run --prepared-run "$prepared" \
-  --destination "$fresh_run" --member "$member" \
-  --configuration "$configuration" --native-receipt "$native_receipt"
-```
-
-Reconstruction validates the receipt and records content identities for both
-forks and the native build inputs. It uses those files directly, rechecks their
-identities before native execution, and loads the selected DSO with
-`RZ_NOPLUGINS=1`. It copies no source or build trees. Generic compilation belongs to
-[build/recipe.py](../python/harness/build/recipe.py).
-
-Keep original-only inputs separate from fresh supplied-context captures. Authored
-references belong to the independent evaluator. A build or assisted comparison
-grants no original-only reconstruction credit.
-
-## Prepare with the current fork receipt
-
-Preparation requires the same verified native receipt as generation.
-
-```sh
-bin/harness reconstruction prepare --run "$new_run" --baseline tools/retdec-psx/corpus.json \
-  --native-receipt "$native_receipt"
-```
-
-The maintained [corpus manifest](corpus.json) fixes all 118 admitted function
-identities and original image/range hashes, seven exclusions and evaluator-only
-reference metadata. Preparation checks that manifest and the current fork receipt.
-It does not read historical audit bundles, collectors, patch records or old scores.
-Missing or changed current inputs refuse preparation.
+These commands use supplied Rizin context.

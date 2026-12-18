@@ -30,16 +30,10 @@ never rebind old evidence or replace current owner verification with accounting.
 
 ## Tooling, stop and resume
 
-Use deterministic owner helpers/CLIs. Read `bin/harness decomp diagnose`/`audit`
+Use deterministic owner helpers/CLIs. Read [bof3-harness `decomp diagnose`](../../bof3-harness/references/decomp-diagnose.md)/`audit`
 help and contracts before constructing pinned inputs; they only capture/check
 bounded missions. Use local compiler subprocesses and existing supervision, never
 model subprocesses. Keep active transaction inputs pinned.
-
-Reconstruction `run`, `capture-supplied` and `verify` share one cumulative
-`reconstruction ledger` through `--attempt-ledger` and `--expected-ledger-digest`.
-Record owner calls before execution and preserve cumulative outcomes on recapture.
-Retain missing history explicitly; it requires no allowance. Interrupted epochs
-block execution until terminal-writer review; closing them preserves history.
 
 Before native baseline compilation, follow
 [native compiler execution](../../bof3-re/references/native-execution.md).

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from .common.cache import InMemoryCache
 from .common.dispatch import Action, Domain
 
 _LIFT = "harness.commands.lift"
@@ -90,16 +91,6 @@ DOMAINS: Mapping[str, Domain] = {
             "harness.runtime.cli",
             kind="passthrough",
             example="bin/harness runtime status",
-        ),
-    ),
-    "reconstruction": Domain(
-        help="prepare the 118-function corpus or run a bounded plugin pilot",
-        actions={},
-        passthrough=Action(
-            help="prepare the corpus or run the selected plugin",
-            module="harness.reconstruction.cli",
-            kind="passthrough",
-            example="bin/harness reconstruction prepare --help",
         ),
     ),
     "agent": Domain(
@@ -447,11 +438,6 @@ DOMAINS: Mapping[str, Domain] = {
                 "harness.commands.validate_sources",
                 example="bin/harness source validate",
             ),
-            "docs": Action(
-                "check spec, tool-doc and evidence drift against code",
-                "harness.commands.docs.drift",
-                example="bin/harness source docs",
-            ),
         },
     ),
     "textures": Domain(
@@ -655,3 +641,33 @@ DOMAINS: Mapping[str, Domain] = {
         ),
     ),
 }
+
+
+#: Shared command-tree lookup cache adapter.
+COMMAND_CACHE: InMemoryCache[str, object] = InMemoryCache(
+    "harness.registry.commands", maxsize=2048
+)
+
+
+def lookup_domain(name: str) -> Domain | None:
+    """Resolve one domain through the command-tree cache adapter."""
+    key = f"domain:{name}"
+    return COMMAND_CACHE.get_or_load(key, lambda: DOMAINS.get(name))
+
+
+def lookup_action(domain_name: str, action_name: str) -> Action | None:
+    """Resolve one action through the command-tree cache adapter."""
+    domain = lookup_domain(domain_name)
+    if domain is None:
+        return None
+    key = f"action:{domain_name}:{action_name}"
+    return COMMAND_CACHE.get_or_load(key, lambda: domain.actions.get(action_name))
+
+
+def lookup_passthrough(domain_name: str) -> Action | None:
+    """Resolve one domain pass-through action through the cache adapter."""
+    domain = lookup_domain(domain_name)
+    if domain is None:
+        return None
+    key = f"passthrough:{domain_name}"
+    return COMMAND_CACHE.get_or_load(key, lambda: domain.passthrough)

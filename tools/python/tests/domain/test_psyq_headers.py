@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from harness.psyq.headers import declaration_for, parse_headers
-from harness.psyq.signatures import scan
+from harness.analysis.psyq.headers import PsyqHeaders
+from harness.analysis.psyq.signatures import PsyqSignatures
 
 
 def test_header_catalog_and_signature_evidence_are_exact_name_only(
@@ -17,24 +17,24 @@ def test_header_catalog_and_signature_evidence_are_exact_name_only(
         "extern int CdReadSync(int mode, unsigned char *result);\n",
         encoding="utf-8",
     )
-    catalog = parse_headers(include)
+    catalog = PsyqHeaders(include).catalog()
 
-    assert declaration_for(catalog, "CdReadSync") == {
+    assert catalog.declaration_for("CdReadSync") == {
         "name": "CdReadSync",
         "kind": "function",
         "header": "libcd.h",
         "line": 3,
         "declaration": "extern int CdReadSync(int mode, unsigned char *result);",
     }
-    assert declaration_for(catalog, "CdlModeSpeed") == {
+    assert catalog.declaration_for("CdlModeSpeed") == {
         "name": "CdlModeSpeed",
         "kind": "macro",
         "header": "libcd.h",
         "line": 1,
         "declaration": "#define CdlModeSpeed 0x80",
     }
-    assert declaration_for(catalog, "CdlFILE")["kind"] == "type"
-    assert declaration_for(catalog, "CdReadSync2") is None
+    assert catalog.declaration_for("CdlFILE")["kind"] == "type"
+    assert catalog.declaration_for("CdReadSync2") is None
 
     manifest = tmp_path / "config/targets/exe/logo/target.toml"
     manifest.parent.mkdir(parents=True)
@@ -60,7 +60,7 @@ def test_header_catalog_and_signature_evidence_are_exact_name_only(
         "gitdir: fake\n", encoding="utf-8"
     )
 
-    labels = scan(tmp_path)["matches"][0]["labels"]
+    labels = PsyqSignatures(tmp_path).scan()["matches"][0]["labels"]
     assert labels[0]["declaration"]["kind"] == "function"
     assert labels[0]["declaration"]["header"] == "libcd.h"
     assert "declaration" not in labels[1]
@@ -82,15 +82,15 @@ def test_header_catalog_keeps_c_linkage_prototypes_and_gte_function_macros(
         encoding="utf-8",
     )
 
-    catalog = parse_headers(include)
-    assert declaration_for(catalog, "PadRead") == {
+    catalog = PsyqHeaders(include).catalog()
+    assert catalog.declaration_for("PadRead") == {
         "name": "PadRead",
         "kind": "function",
         "header": "libetc.h",
         "line": 4,
         "declaration": "unsigned long PadRead(int id);",
     }
-    assert declaration_for(catalog, "gte_rtps") == {
+    assert catalog.declaration_for("gte_rtps") == {
         "name": "gte_rtps",
         "kind": "macro",
         "header": "inline_c.h",

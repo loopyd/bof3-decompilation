@@ -1,2 +1,6 @@
+interface:
+  display_name: "BOF3 naming"
+  short_description: "Refine evidence-backed BOF3 symbol and file names"
+  default_prompt: "Use $bof3-naming to refine BOF3 symbol or file names."
 policy:
   allow_implicit_invocation: true

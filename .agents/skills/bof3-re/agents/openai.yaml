@@ -1,0 +1,6 @@
+interface:
+  display_name: "BOF3 RE"
+  short_description: "Lift, match, and review target-qualified BOF3 functions"
+  default_prompt: "Use $bof3-re to lift or review a BOF3 function."
+policy:
+  allow_implicit_invocation: true

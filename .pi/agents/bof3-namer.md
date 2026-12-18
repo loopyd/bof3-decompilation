@@ -3,12 +3,12 @@ name: bof3-namer
 description: Audit target naming or apply evidence-backed identities to already-exact BOF3 functions
 model: ninerouter/qwen-combo
 thinking: high
-timeoutMs: 7200000
 tools: read,grep,find,ls,bash,edit,write,contact_supervisor
 systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
 defaultContext: fresh
+defaultTimeoutMs: 7200000
 ---
 
 # BOF3 namer
