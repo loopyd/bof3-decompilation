@@ -5,7 +5,17 @@ uses, repeated C tokens/statements or normalized original-byte intervals. Help
 lists current kinds. Byte-repeat listings order candidates by descending
 instruction count, descending disjoint member count, then candidate ID before
 applying a limit. A limit changes presentation only. A stale index requires an
-explicit refresh at a safe checkpoint. Listing never refreshes it.
+explicit parent refresh at a safe serial checkpoint; listing never refreshes it,
+and a lane never runs `analysis index`, `analysis rz-project analyze`, or edits
+caches. After lift-lane edits make the target snapshot/index stale, `macros
+list`/`check` fail closed: use read-only
+`bin/harness analysis query --allow-stale --json --limit 40 macros --target
+TARGET` and `macro-uses` plus header/source inspection (and bounded `duplicates`
+queries when needed). If no existing target-visible definition can emit the
+supplied bodies, return `macro:"no-match"` with the stale-check limitation in the
+evidence and report any repeated candidate. Ask the supervisor only when
+stale-index evidence finds a plausible existing match whose mechanical `macros
+check` cannot run or the evidence is ambiguous; never apply an unverified match.
 
 Prefer coherent operations with meaningful parameters, clear calls, reduced
 repetition and maintainable definitions. Inspect C89, original instructions and

@@ -19,10 +19,17 @@ the form the name is written in: the identifier becomes the invocation's
 function argument and one invocation can emit a different symbol set.
 
 Decide from [$bof3-harness `macros`](../../bof3-harness/references/macros.md#macros)
-and [$bof3-harness `macros`](../../bof3-harness/references/macros.md#macros). A match requires equal emitted
-instructions, equal index width, equal cell identities and equal statement order
-against an existing exact user. A near miss is `no-match` with the measured
-difference, not a stretched definition.
+when the reverse index is fresh. After lift-lane edits target config/source/Splat/
+symbols are stale, so `macros list`/`check` fail closed until parent refresh; never
+refresh or edit caches in the lane. Use read-only
+`bin/harness analysis query --allow-stale --json --limit 40 macros --target
+TARGET` and `macro-uses` with source/header inspection for a source-only decision;
+record the stale-check limitation and return `no-match` plus any candidate when no
+existing definition emits the bodies. Ask the parent only for a plausible existing
+match that needs a refreshed mechanical check or ambiguous evidence. A match
+requires equal emitted instructions, equal index width, equal cell identities and
+equal statement order against an existing exact user. A near miss is `no-match`
+with the measured difference, not a stretched definition.
 
 Applying an existing macro's invocation is the lane's whole authority here: keep
 the metadata block above it, re-gate every affected selector at 100%, and take the
