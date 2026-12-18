@@ -28,8 +28,7 @@ Read before changing Python harness, CLI or skill scripts. Source lifting follow
   `familiars` owns call, supplier, sibling and consumer resolution. Keep identity
   and metadata in `domain`, compiler selection in `build`, and index storage in
   `analysis`. Target manifests declare game-code residency; the EMI catalog
-  owner verifies original payloads and reviewed context. `docs` owns Markdown
-  operations, not the facts described there.
+  owner verifies original payloads and reviewed context.
 - `opportunities.py` discovers/describes leads; `cli.py` adapts arguments. Discovery
   is not ranking, evidence closure or edit authority. Cross-domain queries dispatch
   to owners. One concern skill owns its modes; route references separate authority.
