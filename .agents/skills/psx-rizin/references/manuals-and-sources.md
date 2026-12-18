@@ -44,6 +44,7 @@ Contents: [tiers](#tiers), [Rizin](#rizin--tier-a),
 - `rz-asm`: https://book.rizin.re/src/tools/rz-asm/intro.html
 - Rizin repo/releases: https://github.com/rizinorg/rizin
 
+
 Pin installed Rizin version and record commands with retained evidence.
 
 ## PS1 hardware/specification: Tier B (provenance warning)

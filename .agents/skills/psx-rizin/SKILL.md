@@ -1,13 +1,13 @@
 ---
 name: psx-rizin
-description: Evidence-driven PS1 reverse-engineering with Rizin, runtime traces, symbols, overlays, matching decompilation. Use for concrete analyzer questions including autonomous BOF3 missions.
+description: Evidence-driven PlayStation 1 reverse-engineering with Rizin, runtime traces, symbols, overlays, and matching decompilation. Use for a concrete analyzer question, including autonomous BOF3 missions.
 license: MIT
 metadata:
- compatibility: Linux, macOS, or WSL; Python 3.10+; Rizin for static analysis; optional emulator and matching tools.
- author: OpenAI
- version: "1.0.0"
- invocation: "$psx-rizin"
- platform: "Sony PlayStation / PS1 / PSX"
+  compatibility: Linux, macOS, or WSL; Python 3.10+; Rizin for static analysis; optional emulator and matching tools.
+  author: OpenAI
+  version: "1.0.0"
+  invocation: "$psx-rizin"
+  platform: "Sony PlayStation / PS1 / PSX"
 ---
 
 # PSX Rizin
@@ -28,7 +28,7 @@ Analyzer/decompiler/signature output = hypothesis until corroborated.
 8. Keep independently loaded overlays in separate namespaces.
 9. Record symbol/signature provenance + confidence; preserve source names.
 10. Repo workspace: snapshots `out/reverse/snapshots/<encoded-target>.json` (`bin/harness analysis rz-project`), index `out/index/` (`bin/harness analysis query`), matching
-`out/matching/`, `out/permuter/`, `out/asm-diff/`. Prefer wired `bin/` entrypoints that cover task.
+`out/matching/`, `out/permuter/`, `out/asm-diff/`. Prefer wired `bin/` entrypoints that cover the task.
 
 ## Snapshot readiness
 
@@ -75,14 +75,14 @@ Broad case: read workflow.md. Focused task: matching reference only, then bundle
 
 ## Deliver
 
-Report needed evidence only: input identity + proven address model; target/overlay-qualified findings + confidence; relevant static + runtime evidence; matching status when requested; contradictions/unknowns/next experiment. Mark unsupported conclusions `[INFERRED]` with evidence chain.
+Report needed evidence only: input identity + proven address model; target/overlay-qualified findings + confidence; relevant static + runtime evidence; matching status when requested; contradictions/unknowns/next experiment. Mark unsupported conclusions `[INFERRED]` with the evidence chain.
 
 Broad-case completion verifies: inventory, address mapping, overlay identity, function boundaries, indirect control flow, symbol provenance, runtime coverage, instruction reconciliation, exclusion of proprietary inputs from distributable artifacts.
 ## Utilities
 
-Repo-wired: `bin/harness analysis rz-project`: target-qualified analyze/status/open (writes `out/reverse/snapshots/<encoded-target>.json`); `bin/harness analysis query`: cross-target index (`out/index/`). Lift-side (`asm-diff`/`byte-match`/`permute`/`lift status`/`source symbols`/`source splat`) follow bof3-re evidence table.
+Repo-wired: `bin/harness analysis rz-project`: target-qualified analyze/status/open (writes `out/reverse/snapshots/<encoded-target>.json`); `bin/harness analysis query`: cross-target index (`out/index/`). Lift-side (`asm-diff`/`byte-match`/`permute`/`lift status`/`source symbols`/`source splat`) follow the bof3-re evidence table.
 
-> Note: legacy `bin/psx-rizin`, `bin/lift`, `bin/build-diff`, and generic `scripts/*.py` helpers are NOT wired here. `scripts/snapshot-status.py` is supported read-only readiness check above; use `bin/` entrypoints for analysis, symbol import, replay coverage.
+> Note: legacy `bin/psx-rizin`, `bin/lift`, `bin/build-diff`, and generic `scripts/*.py` helpers are NOT wired here. `scripts/snapshot-status.py` is the supported read-only readiness check above; use `bin/` entrypoints for analysis, symbol import, replay coverage.
 
 Return tool calls, wall time and method with mission result; parent archives
 measurements and supplies relevant prior evidence. Converge reusable findings into

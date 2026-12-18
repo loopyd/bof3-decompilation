@@ -7,20 +7,20 @@ commands report facts and mechanical results, never semantic approval.
 ## Before editing
 
 1. Inspect current source, map, layout, manifest, headers and affected consumers.
- Resolve identity through target claims and attached function metadata. Preserve
- the complete finite, aligned reviewed original range for every member.
+   Resolve identity through target claims and attached function metadata. Preserve
+   the complete finite, aligned reviewed original range for every member.
 2. Record the dirty baseline and preserve raw index bytes and identity. Retain PRE
- contents, existence, relevant inode/symlink/hardlink identities and ownership
- for explicit changed paths only, including moved or deleted files. Keep adopted
- dirty content in PRE. Do not snapshot clean trees or dependencies.
+   contents, existence, relevant inode/symlink/hardlink identities and ownership
+   for explicit changed paths only, including moved or deleted files. Keep adopted
+   dirty content in PRE. Do not snapshot clean trees or dependencies.
 3. Record current native results and effective build profiles for affected
- functions. Preserve exacts and unselected partials. Selected reconstruction
- partials require independently reviewed expected POST results, no decrease in
- matching instructions, no greater absolute size difference and semantic review
- of every changed instruction. A higher percentage alone proves nothing.
+   functions. Preserve exacts and unselected partials. Selected reconstruction
+   partials require independently reviewed expected POST results, no decrease in
+   matching instructions, no greater absolute size difference and semantic review
+   of every changed instruction. A higher percentage alone proves nothing.
 4. Serialize conflicting file and build-output writers. Confirm real process and
- lease ownership; an old lock or receipt does not prove a live writer. Follow
- [native execution](native-execution.md) for host, resource and cleanup bounds.
+   lease ownership; an old lock or receipt does not prove a live writer. Follow
+   [native execution](native-execution.md) for host, resource and cleanup bounds.
 
 ## Edit and verify
 

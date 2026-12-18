@@ -28,17 +28,17 @@ holds and a widened prototype still matches every byte. Search target-owned decl
 6. Require the final live instruction/byte comparison and target symbol/Splat checks through the gate batch below; an exact workflow selector needs no redundant byte-verification reviewer. Finish source, prose and binding edits before that batch. Even a comment-only edit after PASS requires a renewed gate for every touched selector. A new lift needs a `c` Splat boundary with `@source`/`@behavior`. No `just check`/`bin/harness lift status` in the mission. Retained map, reviewed Splat/annotation, or manifest source/support/header fact → `snapshot_index_refresh_required: true`; global analysis is prohibited here; the parent serially refreshes the snapshot, rebuilds the global index once, and checks both statuses.
 7. Before declaring exhaustion apply the [exhaustion gate](../review/review-checklist.md): after the ladder and every failed experiment, search for safe untried candidates and record the searched evidence and rejection reasons. The [eligible-condition levers](../../SKILL.md#eligible-condition-levers) are that search surface: `analysis data-candidates` for a data-shaped range, `analysis carve` for a fragment boundary whose head lives in another segment or a bare `bin` blob, and `lift clone` for a range that is byte-identical to an already-exact function. Non-exact: restore regressions; leave the best coherent candidate + owned facts review-pending. Report baseline, best live diff / first mismatch / class, ledger, experiment effects, remaining candidates. The parent reviews, then continues from the complete ordered attempt ledger; restoration/sharing is parent-owned.
 8. Retry reaches exact: report decisive experiment and prior partial diff for
- reusable-rule review. A fresh lift that needed a rung above representation owes
- that same report, naming the first gate's miss class and the rung that closed
- it. A fresh lift that matched at rung 1 has no miss class to name: report the
- source seed, or state that it was written directly from original bytes, and
- describe its declared widths, cell bindings and reload points. Name a form as
- the lever only where a contrasting
- measurement backs it, because a spelling that won no comparison is not yet a
- lever. Where a probe did run before that gate, keep the losing spelling and its
- score in the body's representation notes, because the gate reports only the
- winner and the contrast is the evidence a later harvest reads. Never generalize
- register coincidence.
+   reusable-rule review. A fresh lift that needed a rung above representation owes
+   that same report, naming the first gate's miss class and the rung that closed
+   it. A fresh lift that matched at rung 1 has no miss class to name: report the
+   source seed, or state that it was written directly from original bytes, and
+   describe its declared widths, cell bindings and reload points. Name a form as
+   the lever only where a contrasting
+   measurement backs it, because a spelling that won no comparison is not yet a
+   lever. Where a probe did run before that gate, keep the losing spelling and its
+   score in the body's representation notes, because the gate reports only the
+   winner and the contrast is the evidence a later harvest reads. Never generalize
+   register coincidence.
 
 ## Banned
 
@@ -60,21 +60,21 @@ entry into the same quoted scalar and stops at that same parse stage with `block
 sequence entries are not allowed in this context`, reported at the swallowed entry's
 line: the YAML is at fault, not the seed, so restore the break and re-gate. When one `asm` row declares several functions, flip only the selected range and leave the rest as `asm` rows at the offsets its own endlabels already declare; relabelling the whole row to `c` claims the neighbours' bytes. A row also claims its forward slack: Splat sizes a `c` subsegment to the next declared start, so a body shorter than its row pulls the tail bytes into the claim, and a `0x3C` body inside a `0x40` row claimed four trailing zero bytes that no source produces; report that surplus as a parent boundary decision instead of padding the C to cover it. After the flip, `out/splat/<target>/asm/` keeps the old `func_<addr>.s` beside the stub generated for the new label while `linker.ld` names only the C object, so that leftover is generated-tree residue, not a boundary fault: leave it and report parent cleanup instead of deleting it or re-gating. A semantic label in generated assembly does not establish an authored name when no tracked Splat, map or manifest row carries it. Re-prove the name from the payload.
 2. Target map row under the boundary's own name, `sym = 0xADDR;` (without it
- `asm-diff` cannot resolve the symbol). A name the target's map already binds refuses
- the gate at parse with `duplicate symbol name: <name>` before any measurement, so
- read that target's `symbols.txt` whole from disk instead of trusting a clipped
- prefill excerpt for its existing rows. A raw `func_` row left beside a semantic `c`
- label refuses the first gate with `expected exactly one defined function symbol`;
- renaming that row cleared it with no body change. That rename retires the
- function's naming debt, so a stale `func_` entry for it in
- `config/symbol-naming-baseline.json` survives with the symbols check already
- passing: report it and leave the parent-owned baseline alone. Check the target prefix
- on baseline rows. The same raw `func_<ADDRESS>` spelling in another target is
- not this selector's debt. A whole-target
- naming check also fails on rows this lane never wrote: read such a row from
- `HEAD`, confirm the lane's own selectors report no findings, and run the same
- check on an unrelated target, which reports its own inherited findings, then
- report it and repair nothing.
+   `asm-diff` cannot resolve the symbol). A name the target's map already binds refuses
+   the gate at parse with `duplicate symbol name: <name>` before any measurement, so
+   read that target's `symbols.txt` whole from disk instead of trusting a clipped
+   prefill excerpt for its existing rows. A raw `func_` row left beside a semantic `c`
+   label refuses the first gate with `expected exactly one defined function symbol`;
+   renaming that row cleared it with no body change. That rename retires the
+   function's naming debt, so a stale `func_` entry for it in
+   `config/symbol-naming-baseline.json` survives with the symbols check already
+   passing: report it and leave the parent-owned baseline alone. Check the target prefix
+   on baseline rows. The same raw `func_<ADDRESS>` spelling in another target is
+   not this selector's debt. A whole-target
+   naming check also fails on rows this lane never wrote: read such a row from
+   `HEAD`, confirm the lane's own selectors report no findings, and run the same
+   check on an unrelated target, which reports its own inherited findings, then
+   report it and repair nothing.
 3. Manifest claim. `sources` and `support_sources` are both claimed and compiled, and every `sources` entry must carry function metadata; a lift source carries it, so an empty `sources` is no reason to take the lift in `support_sources`; one such target listed its new lift in `sources` beside the `support_sources` files it already had and gated exact. The byte gate compiles both lists and can pass with a lift misplaced in `support_sources`. Check the claim list directly. Append the new claim without dropping existing entries. A dropped claim can leave its map row untracked, failing the symbols check even when the new body matches.
 4. Per referenced fixed address: target-local `extern` (`@source`/`@kind`) bound the way step 2's precedence selects rather than with a map row plus `WEAK_SYMBOL_AT`, and that target's map row when the name is not `D_<ADDRESS>` and no generated `undefined_syms_auto.txt` row covers the address because the asm spelled it as a literal; the omission fails the link naming the symbol, before any instruction measurement. Put that tag on the declaration itself (`extern T name; /* @source 0xADDR @kind data */`) or inside the comment block directly above it: the parser reads no tag from a bare `@source` line above an `extern`, so the body matches while the symbols check reports `untracked symbol`, the reverse of a function definition, where a bare tag line above it is that function's metadata block. Per referenced function: a target-local prototype, which keeps its `extern` keyword once it carries an `@source` tag, because the tag above a keyword-less prototype parses as that function's metadata block and the gate refuses at parse with `invalid_metadata: requires @behavior`, before any measurement.
 

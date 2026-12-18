@@ -1,0 +1,20 @@
+# harness.commands.scratchpad
+
+Source: `tools/python/harness/commands/scratchpad.py`
+
+Purpose: Create a public decomp.me scratch from one target-qualified lift
+
+## Call patterns
+
+- `bin/harness analysis scratchpad` kind `label`, entry `main`: `bin/harness analysis scratchpad --help`
+
+Entry contract: owner module entry is called with `argv` preserving action token policy; returns integer process exit code (0 success).
+
+## Public module API signatures
+
+- `def run_share(args: argparse.Namespace) -> int`
+- `def run_preview(args: argparse.Namespace) -> int`
+- `def build_parser() -> argparse.ArgumentParser`
+- `def main(argv: list[str] | None=None) -> int`
+
+Return/error contract: entry result is exit status; errors map to non-zero status and stderr diagnostics through harness logging.

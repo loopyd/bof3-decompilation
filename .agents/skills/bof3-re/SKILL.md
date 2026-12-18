@@ -1,6 +1,6 @@
 ---
 name: bof3-re
-description: Lift/review target-qualified BOF3 functions, match original bytes, edit target-owned maps/layout, normalize proven duplicates. Promote evidence-backed facts only.
+description: Lift or review a target-qualified BOF3 function, match original bytes, edit target-owned maps/layout, or normalize proven duplicates. Promote only evidence-backed facts.
 ---
 
 # BOF3 RE
@@ -39,22 +39,22 @@ invoke `$psx-rizin` for concrete questions. Prefer repository `bin`.
 ## Invariants
 
 - Original bytes, PS-X headers and `t_addr` outrank tools.
- `runtime address - load address = payload offset`.
+  `runtime address - load address = payload offset`.
 - Targets independent: metadata-tagged source, local `internal.h`, map, Splat and
- validation. Parsable `@source`/`@behavior` own identity; filename never substitutes.
- Never copy game extern addresses across targets.
+  validation. Parsable `@source`/`@behavior` own identity; filename never substitutes.
+  Never copy game extern addresses across targets.
 - C89. No register pinning, `REGISTER_PIN`, numeric bindings, `CLOBBER_*`, `barrier()`,
- artificial empty asm or alias/no-op substitutes. Historical matches/reviews grant
- no exception. Remove aids in authorized scope, requeue clean-C match and independent
- review. Keep manifest-owned `symbols.c` `WEAK_SYMBOL_AT`. No handwritten asm,
- asm-renamed externs or unapproved `INCLUDE_ASM`.
-- Match under owning effective compiler and attached settings. Flag catalogs
- and compiler-variant batches are outside matching ladder.
+  artificial empty asm or alias/no-op substitutes. Historical matches/reviews grant
+  no exception. Remove aids in authorized scope, requeue clean-C match and independent
+  review. Keep manifest-owned `symbols.c` `WEAK_SYMBOL_AT`. No handwritten asm,
+  asm-renamed externs or unapproved `INCLUDE_ASM`.
+- Match under the owning effective compiler and attached settings. Flag catalogs
+  and compiler-variant batches are outside the matching ladder.
 - SDK external: official PsyQ names/maps/headers; never lift SDK bodies.
 - Unknown fields `unk_XX`; canonical map names. `internal.h` order: guard, includes,
- types, extern data, prototypes, macros/helpers.
+  types, extern data, prototypes, macros/helpers.
 - Commit requires explicit user approval. No lift behavior tests; tooling tests only
- when explicitly requested.
+  when explicitly requested.
 
 ## Fast evidence
 
@@ -75,34 +75,34 @@ parent disposable audits; report map/Splat-caused Rizin/index staleness to paren
 ## Scope + evidence
 
 1. Honor selected function/group. None supplied: `bin/harness lift batch --limit 5 --json`
- returns disjoint screened lanes for campaign work, and
- `bin/harness analysis query <quick-wins|leafs|duplicates|hotspots|pareto> --unlifted --detail minimal --limit 5`
- ranks one target. Either way, wait for parent to choose.
+   returns disjoint screened lanes for campaign work, and
+   `bin/harness analysis query <quick-wins|leafs|duplicates|hotspots|pareto> --unlifted --detail minimal --limit 5`
+   ranks one target. Either way, wait for the parent to choose.
 2. Brief once; validate identity/boundary/load/payload. Query `calls`/`duplicates`
- only for missing ABI/duplicate evidence.
+   only for missing ABI/duplicate evidence.
 3. Before declarations, search target `internal.h`/`symbols.txt`, `include/`, PsyQ
- map/report, then index/siblings. Reuse types/names; extend evidenced structs;
- no parallel declarations.
+   map/report, then index/siblings. Reuse types/names; extend evidenced structs;
+   no parallel declarations.
 4. Companion record proves catalog identity and original `jal`, not ABI/ownership/
- residency. Require reviewed callee boundary, ABI, local map ownership, caller
- prototype and passing `companion-check`; otherwise escalate.
+   residency. Require reviewed callee boundary, ABI, local map ownership, caller
+   prototype and passing `companion-check`; otherwise escalate.
 5. Signatures come from callers/callees, not m2c stubs. Edit owned C and only
- evidence-required header/map/Splat.
+   evidence-required header/map/Splat.
 
 Use parent `scripts/mission.py diagnose REQUEST ...` for cold existing-lift evidence
 and `scripts/mission.py audit DIAGNOSIS PROPOSAL ...` after scoped edits and confirmed
-writer termination. Read [parent contract](references/parent-diagnosis.md) for
+writer termination. Read the [parent contract](references/parent-diagnosis.md) for
 pins, `unverified`/null results and read-only audit limits.
 
 ## Match loop
 
-Before editing, read [clean-C ladder and probe method](references/match-loop.md)
+Before editing, read the [clean-C ladder and probe method](references/match-loop.md)
 for existing/first-source gates, cumulative attempts, candidate retention and review.
 Keep owning compiler/flags fixed. Before stalled sweeps, read
 [compiler evidence](references/matching-knowledge.md#compiler-evidence). For a
 join-spanning boolean result or extra return copy, read
 [boolean return expansion](references/matching-knowledge.md#boolean-return-expansion).
-For duplicate signed/narrow loads replacing register copy, read
+For duplicate signed/narrow loads replacing a register copy, read
 [narrow load sharing](references/matching-knowledge.md#narrow-load-sharing-and-real-value-reuse).
 For unresolved behavior, use [runtime evidence](references/matching-knowledge.md#runtime-evidence).
 
@@ -114,7 +114,7 @@ Record ineligible/declined reasons; new evidence alone reopens eligibility.
 ## Duplicates + handoff
 
 Duplicate hash is lead, not shared ownership. Prove boundaries, representative and
-second target independently before shared template header under `include/<domain>/`.
+second target independently before a shared template header under `include/<domain>/`.
 Keep address wrappers, local maps and boundaries.
 
 One `bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]` measures each
@@ -127,7 +127,7 @@ New raw `func_`/`D_` spellings require recorded naming debt through
 symbols check reports new debt. In lanes baseline is parent-owned, report need only.
 Never rewrite baseline to hide existing debt.
 
-Complete lift gate. Use mission `just check`/`bin/harness lift status` only for
+Complete the lift gate. Use mission `just check`/`bin/harness lift status` only for
 explicit requests or parent-owned tooling/config work. `just check` owns scoped gates;
 `just check-all` owns full pytest. Report checks/skips/risks/next and reusable
 residual/shape/before-after evidence in references, not source annotations.

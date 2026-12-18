@@ -347,7 +347,7 @@ hoisting/preheader copies; moving before loop can lose them. A residual that is 
 register-to-register copy of a cell address has the arm as its lever: assign that
 address inside the arm that stores through it, because one assignment above the loop
 puts the copy ahead of the hoisted invariants. Its position inside the arm is not a
-lever — pre-store, post-store and block-scoped forms all measured exact. Keep only measured
+lever: pre-store, post-store and block-scoped forms all measured exact. Keep only measured
 semantically correct shape; record negative experiments before trying another shape.
 Hoisting also reorders whatever sits beside it: a mask the body re-derives from an
 argument each iteration belongs at that use, because assigning it once above the loop
@@ -715,7 +715,7 @@ differs. Diagnose before changing statement order; keep compiler/flags fixed.
    Trace the resulting loop notes and delay-slot output before measuring.
    Keep every dump out of the repository: `cc1 -da`/`-dR` writes `<basename>.*`
    into the compiler's working directory. `-dumpbase` takes a bare base name, so a
-   `/tmp/...` path there does not move the files — run the compile from `/tmp`, or
+   `/tmp/...` path there does not move the files: run the compile from `/tmp`, or
    move the dumps immediately. Four lanes have leaked dumps to the repo root this way.
 2. Test an explicit cursor and endpoint. Use `do` only when original control
    flow and the complete input domain prove at least one iteration. Prove

@@ -138,46 +138,46 @@ promotion nobody proved, and leave the boundary for a lane that can close it.
 ## Routing and evidence
 
 - Explicit JSON `results`: one row per supplied selector, lane/target identity,
- final `gate.verdict`. Nested attempt statuses or narrative never trigger review.
- Missing/malformed/contradictory rows block. Same parser for initial and repaired
- results. Reviewer top-level `workflow: accepted|repair|blocked`; unknown blocks.
- Repair requires at least one authored partial row and each such row's `source_path`/`source_sha256` plus reviewer
- `repair:{lever,proposal_sha256,evidence_pins:[{path,sha256}]}`. Use stable eligible
- kebab-case lever, retained proposed source/shape hash and nonempty distinct-path
- evidence pins. Hashes are 64 lowercase hex. Missing/invalid identity blocks.
- Routing compares content pins; parent/native gates authenticate artifacts,
- eligibility, native fidelity and semantics. Preserve exact/data/no-op/blocked
- rows in membership/history; repair only authored partial candidates.
+  final `gate.verdict`. Nested attempt statuses or narrative never trigger review.
+  Missing/malformed/contradictory rows block. Same parser for initial and repaired
+  results. Reviewer top-level `workflow: accepted|repair|blocked`; unknown blocks.
+  Repair requires at least one authored partial row and each such row's `source_path`/`source_sha256` plus reviewer
+  `repair:{lever,proposal_sha256,evidence_pins:[{path,sha256}]}`. Use stable eligible
+  kebab-case lever, retained proposed source/shape hash and nonempty distinct-path
+  evidence pins. Hashes are 64 lowercase hex. Missing/invalid identity blocks.
+  Routing compares content pins; parent/native gates authenticate artifacts,
+  eligibility, native fidelity and semantics. Preserve exact/data/no-op/blocked
+  rows in membership/history; repair only authored partial candidates.
 - Runtime acceptance stays in separate fence; child `output:false`. Bound output
- files append notice that breaks strict JSON routing. Aggregate retains actual
- reports, run IDs and artifact references.
+  files append notice that breaks strict JSON routing. Aggregate retains actual
+  reports, run IDs and artifact references.
 - Format failure: report-only retained-child probe, with no new lift. Saved-file validity/runtime attestation alone never proves routable output.
 - Reuse one unpiped reverse prefill and original asm/bytes. `m2c`/`m2ctx` only for
- concrete gaps. Search target declarations, then bounded siblings; exclude
- generated/session trees.
+  concrete gaps. Search target declarations, then bounded siblings; exclude
+  generated/session trees.
 
 ## Lift and naming
 
 1. Before first edit, classify [eligible levers](../../bof3-re/SKILL.md#eligible-condition-levers).
- Data-shaped bytes: `analysis data-candidates`. Fragment/head in another segment
- or bare `bin`: `analysis carve`, probe only; parent owns layout. Byte-identical
- exact sibling: `lift clone`. Clean-C shape alternatives: bounded `lift sweep`.
- Revisit eligibility only on new evidence.
+   Data-shaped bytes: `analysis data-candidates`. Fragment/head in another segment
+   or bare `bin`: `analysis carve`, probe only; parent owns layout. Byte-identical
+   exact sibling: `lift clone`. Clean-C shape alternatives: bounded `lift sweep`.
+   Revisit eligibility only on new evidence.
 2. Prepare evidenced name/module plus filename/Splat/map/header/manifest agreement
- before first gate; the name must satisfy the schema in
- [naming style](../../bof3-naming/references/rules.md#name-schema). Unknown roles keep their raw
- `func_<ADDRESS>` placeholder with missing evidence.
+   before first gate; the name must satisfy the schema in
+   [naming style](../../bof3-naming/references/rules.md#name-schema). Unknown roles keep their raw
+   `func_<ADDRESS>` placeholder with missing evidence.
 3. Batch edited selectors in one `bin/harness lift gate --target TARGET SELECTOR [...]`.
- One native measurement per selector yields instruction and byte comparisons;
- symbols/Splat once per target, internal race retries. No repeated checks on
- unchanged candidate. Keep existing-C pre-edit diagnosis and required companion/
- owned-diff checks.
+   One native measurement per selector yields instruction and byte comparisons;
+   symbols/Splat once per target, internal race retries. No repeated checks on
+   unchanged candidate. Keep existing-C pre-edit diagnosis and required companion/
+   owned-diff checks.
 4. Exact PASS skips lane reviewer. Non-exact goes to distinct reviewer for proposed
- solution and evidence-backed repair until acceptance, a genuine blocker or
- reviewed ladder exhaustion.
+   solution and evidence-backed repair until acceptance, a genuine blocker or
+   reviewed ladder exhaustion.
 5. Naming mode after PASS confirms ownership agreement without rewriting correct
- source. Any later edit invalidates gate and requires another. Request missing
- naming evidence; never invent semantic roles.
+   source. Any later edit invalidates gate and requires another. Request missing
+   naming evidence; never invent semantic roles.
 
 ## Cumulative history
 
