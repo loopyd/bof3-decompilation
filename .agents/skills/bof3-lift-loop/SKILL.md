@@ -30,15 +30,15 @@ Run or resume bounded BOF3 lift, naming, type, macro, and cleanup campaigns in t
 
 ## Stage routing
 
-1. **Reconcile.** Inspect dirty paths and real handles. Skip accepted work only after current owner verification. Uncertain application or cleanup stops guarded writes.
+1. Reconcile. Inspect dirty paths and real handles. Skip accepted work only after current owner verification. Uncertain application or cleanup stops guarded writes.
 2. **Select/scout.** Use [$bof3-harness `lift batch`](../bof3-harness/references/lift.md#batch) for disjoint screened lanes, [$bof3-harness `lift next`](../bof3-harness/references/lift.md#next) for one target, and [$bof3-harness `lift m2c`](../bof3-harness/references/lift.md#m2c) to validate selector evidence. `skipped` reasons are follow-ups: `data_head` needs a boundary split; `sdk_address` is already owned. Pass `--exclude SELECTOR` for refs that only measure partial. Mark partial lanes `kind: "partial"` with their carried ledger.
 3. **Lift.** `$bof3-re` owns one function, clean C89, original-byte proof, truthful metadata, and the live gate. Verify the original return ABI; decompiler guesses prove nothing.
-4. **Review.** A distinct reviewer checks changed content, original instructions, calls, representation, and scoped checks. Parent resolves unavailable native checks; a serial batch gate closes all lanes.
+4. Review. A distinct reviewer checks changed content, original instructions, calls, representation, and scoped checks. Parent resolves unavailable native checks; a serial batch gate closes all lanes.
 5. **Name.** `$bof3-naming` handles evidence-backed identities, rename lanes, relocation, and cosmetics. Preserve ABI, storage, and address identity; selected success never replaces unfiltered completion or approval.
 6. **Types.** `$bof3-types` proves widths, signedness, fields, layout, and ownership. Unknown does not justify a no-op.
 7. **Macros.** `$bof3-macros` requires the instruction floor/top-N, three uses minimum, size-first ranking, and human value. Account every extracted, rejected, or deferred outcome.
-8. **Finalize.** Independent combined-source review, native/domain gates, and current envelopes. Record reusable before/after evidence in references, not source annotations.
-9. **Account/continue.** Accept only verified scope. Preserve pins, refresh affected snapshots/index at safe checkpoints, requery consumers, commit owned accepted work, and never push.
+8. Finalize. Independent combined-source review, native/domain gates, and current envelopes. Record reusable before/after evidence in references, not source annotations.
+9. Account/continue. Accept only verified scope. Preserve pins, refresh affected snapshots/index at safe checkpoints, requery consumers, commit owned accepted work, and never push.
 
 ## Campaign rules
 
