@@ -682,7 +682,7 @@ def test_mission_composes_sdk_callees_callers_and_risk(
         "INSERT INTO unresolved_calls VALUES ('exe/t@80100000', 0x80174668, 0x80100008, 'unknown')"
     )
     monkeypatch.setattr(
-        "harness.analysis.mission.connect", lambda _root: _repository(connection)
+        "harness.analysis.mission.connect", lambda _root, **_: _repository(connection)
     )
 
     assert main(["--root", str(tmp_path), "mission", "exe/t@0x80100000", "--json"]) == 0

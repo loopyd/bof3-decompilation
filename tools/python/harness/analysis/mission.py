@@ -28,7 +28,7 @@ def mission_brief(root: Path, function_selector: str) -> dict[str, Any]:
     manifest = manifests[target]
     space = manifest.psyq_space
 
-    connection = connect(root)
+    connection = connect(root, targets=(target,))
     try:
         metrics = function_metrics(connection, target)
         enrich_graph(connection, metrics)

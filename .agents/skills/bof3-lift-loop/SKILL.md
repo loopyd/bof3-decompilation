@@ -43,7 +43,8 @@ Run or resume bounded BOF3 lift, naming, type, macro, and cleanup campaigns in t
 ## Campaign rules
 
 - Delegate, observe, and close through exposed session tools only. Do not launch `codex`, model SDK/API, Pi runner, detached substitutes, shell wrappers, or workers that add orchestration.
-- All lift lanes use [canonical workflow](../../../.pi/workflows/bof3-lift-lanes.js): one disjoint target per lane, serialized shared writes, parent-owned shared headers/index/Git, lane-owned target sources/headers/Splat/symbols/target config. Never discard or stage unrelated dirty work.
+- All lift lanes use [canonical workflow](../../../.pi/workflows/bof3-lift-lanes.js): one disjoint target per lane, serialized shared writes, parent-owned shared headers/index/Git, lane-owned target sources/headers/Splat/symbols/target config, and lane-editable shared config when boundary, residency, or naming-gap evidence requires it with every shared-config change reported. Never discard or stage unrelated dirty work.
+- Batch lane evidence with [lane-brief.py](scripts/lane-brief.py) once per lane and every selector; use [naming-lane.py](../bof3-naming/scripts/naming-lane.py) once per naming lane (`--no-check` when reusing a packet PRE). Batch selectors with `lift gate`, `asm-compare`, and `naming check`; do not write ad hoc diff or JSON-parser scripts.
 - Carry cumulative commands, attempts, outcomes, and missing history explicitly. Execution needs no allowance, call quota, or repair-round grant. Continue evidence-backed work; stop on acceptance, genuine blocker, or reviewed ladder exhaustion.
 - Before native work read [native execution](../bof3-re/references/native-execution.md). Unmeasured results remain `unverified`/null; one exact lift or healthy tooling never proves whole-game completion. Return tool count, wall time, method, handles, checks/skips/risks, and per-selector disposition.
 

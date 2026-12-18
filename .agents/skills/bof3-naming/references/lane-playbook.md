@@ -79,7 +79,12 @@ refresh request.
    and complete macros with dependencies. Conditional alternatives remain labelled;
    the packet is lexical context, not a live measurement or semantic approval.
 3. Reuse the supplied roster and live PRE check. Listings expose `records`; checks
-   expose `records`, `findings`, `consumers` and `scope`. For a missing or stale
+   expose `records`, `findings`, `consumers` and `scope`. For a compact JSON roster
+   and check summary without inline Python parsing, run
+   `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...` once with
+   every supplied selector (`--no-check` reuses the supplied PRE). Use one
+   `naming check TARGET SELECTOR...` call for combined verification and reserve
+   `naming batch` for authorized batch plans. For a missing or stale
    measurement on an otherwise unblocked row, obtain one supported live check.
    A blocked alias/capture row stays stopped for the parent. Do not recover lift
    ledgers or earlier campaign reports; report any brief requesting that recovery

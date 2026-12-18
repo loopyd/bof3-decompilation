@@ -11,11 +11,22 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 TARGET = "emi/battle/battle/15@0x80096E90"
+TARGET_B = "emi/battle/battle/15@0x80096FBC"
 CASES = (
     (
         ROOT / ".agents/skills/bof3-re/scripts/function-brief.py",
         (TARGET,),
         "bof3.skill-function-brief/v1",
+    ),
+    (
+        ROOT / ".agents/skills/bof3-lift-loop/scripts/lane-brief.py",
+        (TARGET, TARGET_B),
+        "bof3.skill-lane-brief/v1",
+    ),
+    (
+        ROOT / ".agents/skills/bof3-naming/scripts/naming-lane.py",
+        (TARGET, TARGET_B),
+        "bof3.skill-naming-lane/v1",
     ),
     (
         ROOT / ".agents/skills/psx-rizin/scripts/snapshot-status.py",

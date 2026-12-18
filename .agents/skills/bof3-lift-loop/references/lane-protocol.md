@@ -121,13 +121,22 @@ a first seed, a partial closed on a later rung, a repaired exact, or an exact li
 naming stage was blocked. A partial lane that closes on the strong rung is the most
 useful lesson: it records which lever closed which residual class.
 
-One disjoint target per lane. Lane writes target-owned `src/bof3/**`, owning header
-and target `splat.yaml`/`symbols.txt`/`target.toml` only. Parent owns shared headers,
-`config/splat.yaml`, index, caches, naming baseline and Git. Report shared changes;
-do not apply them. No lane, reviewer, namer or harvest child runs `git add`,
+One disjoint target per lane. Lane writes target-owned `src/bof3/**`, owning header,
+target `splat.yaml`/`symbols.txt`/`target.toml`, and shared config when boundary,
+residency, or naming-gap evidence requires it. Parent owns shared headers, index,
+caches, naming baseline and Git. Report every shared-config change. No lane,
+reviewer, namer or harvest child runs `git add`,
 `git commit` or `git push`; the parent commits the batch after re-gating every
 selector. Preserve unrelated dirty work. Worst-first targets
 `emi/etc/game/00`, `emi/battle/battle/15`, `emi/battle/battle/03` get fewer selectors.
+
+Batch lane evidence before per-selector work: run
+`python3 .agents/skills/bof3-lift-loop/scripts/lane-brief.py SELECTOR...` once per
+lane and `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...` once
+per naming lane (`--no-check` reuses a supplied packet PRE). Use
+`bin/harness lift gate --target TARGET SELECTORS...` for combined rechecks and
+`bin/harness lift asm-compare TARGET@ADDRESS --context 3` for aligned mismatch rows.
+Do not author ad hoc objdump/difflib or receipt JSON parser scripts.
 
 Harness resolves registry refs. Freeze supplied membership; report data/no-op/blocked
 instead of substituting selectors. Parent chooses follow-up with `lift next TARGET`.
