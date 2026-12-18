@@ -53,7 +53,7 @@ Options:
       --payloads <PAYLOADS>      Payload inventory: families known not to be text, skipped before they are parsed [default: out/text-payloads/inventory.json]
       --root <ROOT>              [default: out/extracted]
       --no-payloads              Search without the payload exclusion (for comparison only)
-  -o, --output <OUTPUT>          
+  -o, --output <OUTPUT>
       --no-readable              Report every candidate the scanner forms, without the readability floor (comparison only)
       --vocabulary <VOCABULARY>  Vocabulary the readability rule checks its words against [default: out/text-vocabulary/vocabulary.json]
       --no-vocabulary            Report words without checking them against the vocabulary (comparison only)
@@ -85,7 +85,7 @@ Describe original allocations, encoded commands, and shared references
 Usage: bof3-text analyze [OPTIONS] <ARCHIVE>
 
 Arguments:
-  <ARCHIVE>  
+  <ARCHIVE>
 
 Options:
       --payloads <PAYLOADS>      Payload inventory: families known not to be text, skipped before they are parsed [default: out/text-payloads/inventory.json]
