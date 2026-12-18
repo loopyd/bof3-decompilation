@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT
+
 from collections.abc import Callable
 import hashlib
 import json
@@ -182,7 +184,7 @@ def resolve_shipped_entry(
     slot = int(match.group("slot"))
     if not 0 <= slot <= 255:
         raise ValueError(f"invalid EMI slot: {slot}")
-    archive_dir = root / "out" / "extracted" / "BIN" / archive_id
+    archive_dir = root / OUT_ROOT / "extracted" / "BIN" / archive_id
     manifest_path = archive_dir / "emi.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"missing extracted EMI manifest: {manifest_path}")

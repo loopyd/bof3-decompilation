@@ -6,7 +6,8 @@ import sqlite3
 from pathlib import Path
 from types import SimpleNamespace
 
-from harness.analysis.schema import create_schema
+from harness.repository.reverse_index import ReverseIndexRepository
+from harness.repository.schema import create_schema
 from harness.domain.ids import normalize_target_id
 from harness.macros.index import (
     insert_macro_registry,
@@ -56,6 +57,10 @@ def _manifest(root: Path):
     )
 
 
+def _repo(connection):
+    return ReverseIndexRepository.from_sqlite(connection)
+
+
 def _connection() -> sqlite3.Connection:
     connection = sqlite3.connect(":memory:")
     create_schema(connection)
@@ -90,7 +95,7 @@ def test_registry_indexes_claims_templates_and_generated_psyq(tmp_path: Path) ->
     manifest = _manifest(tmp_path)
     connection = _connection()
 
-    insert_macro_registry(connection, tmp_path, TARGET, manifest)
+    insert_macro_registry(_repo(connection), tmp_path, TARGET, manifest)
     definitions, uses, templates = _rows(connection)
 
     assert [row[4] for row in definitions if row[1] == "VALUE"] == [
@@ -121,13 +126,13 @@ def test_registry_rows_and_fingerprints_are_deterministic_and_stale_safe(
 ) -> None:
     manifest = _manifest(tmp_path)
     first = _connection()
-    insert_macro_registry(first, tmp_path, TARGET, manifest)
+    insert_macro_registry(_repo(first), tmp_path, TARGET, manifest)
     first_rows = _rows(first)
     inputs = macro_input_rows(tmp_path, TARGET, manifest)
     assert inputs == sorted(inputs)
 
     second = _connection()
-    insert_macro_registry(second, tmp_path, TARGET, manifest)
+    insert_macro_registry(_repo(second), tmp_path, TARGET, manifest)
 
     assert _rows(second) == first_rows
     assert macro_input_digest(inputs) == macro_input_digest(

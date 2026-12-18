@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+from harness.common.paths import BOF3_SOURCE_ROOT, OUT_ROOT, SOURCE_ROOT
+
+from harness.common.paths import COMPILER_FLAGS_RELATIVE
+
+from harness.common.paths import compiler_flags_path, compiler_variants_path
+
 import hashlib
 import os
 import shutil
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -88,7 +94,7 @@ def _select_profile_compiler(root, arguments, operands, grouped, *, configured=F
             or output.suffix != ".o"
             or (
                 directory.is_relative_to(root)
-                and not directory.is_relative_to(root / "out")
+                and not directory.is_relative_to(root / OUT_ROOT)
             )
         ):
             raise ValueError("compiler trials require one ungrouped scratch output")
@@ -110,8 +116,8 @@ def _select_profile_compiler(root, arguments, operands, grouped, *, configured=F
         )
     source = annotated[0]
     paths = {
-        root / "config/compiler/object-flags.cmake",
-        root / "config/compiler/variants.json",
+        compiler_flags_path(root),
+        compiler_variants_path(root),
         *(
             root / name
             for name in (
@@ -127,7 +133,7 @@ def _select_profile_compiler(root, arguments, operands, grouped, *, configured=F
         ),
     }
     configuration = read_file(
-        root, "config/compiler/object-flags.cmake", missing_ok=True, max_bytes=_LIMIT
+        root / COMPILER_FLAGS_RELATIVE, missing_ok=True, max_bytes=_LIMIT
     )
     text = configuration.decode("utf-8") if configuration is not None else ""
     flags, compilers = parse_compiler_configuration(text, max_bytes=_LIMIT)
@@ -158,7 +164,7 @@ def _select_profile_compiler(root, arguments, operands, grouped, *, configured=F
 
 
 @dataclass(frozen=True)
-class Dispatch:
+class Dispatch(HarnessRecord):
     root: Path
     arguments: tuple[str, ...]
     compiler: Path
@@ -205,7 +211,7 @@ def prepare_configured_dispatch(root: Path, source: Path, output: Path) -> Dispa
     if (
         source.resolve() != source
         or source.suffix != ".c"
-        or not source.is_relative_to(root / "src")
+        or not source.is_relative_to(root / SOURCE_ROOT)
         or output.resolve() != output
         or output.suffix != ".o"
         or not any(output.is_relative_to(root / name) for name in ("build", "out"))
@@ -256,7 +262,7 @@ def _prepare_invocation(
     if grouped and (
         len(sources) != 1
         or source.resolve() != source
-        or not source.is_relative_to(root / "src/bof3")
+        or not source.is_relative_to(root / BOF3_SOURCE_ROOT)
         or output is None
         or output.resolve() != output
         or output.suffix != (".i" if preprocessing else ".o")

@@ -7,7 +7,9 @@ and link bindings cannot each grow a subtly different spelling rule.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.paths import TARGETS_ROOT, TARGET_SYMBOLS_NAME
+
+from harness.common.models import HarnessRecord, dataclass
 from collections.abc import Callable
 from pathlib import Path
 import re
@@ -15,7 +17,6 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .manifests import TargetManifest
-
 
 _ENTRY = re.compile(
     r"^\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*"
@@ -44,7 +45,7 @@ def resolve_address_symbol(name: str) -> int | None:
 
 
 @dataclass(frozen=True, order=True)
-class MapSymbol:
+class MapSymbol(HarnessRecord):
     address: int
     name: str
     # Non-empty only for an alias row (``name = target;``): the name of the base
@@ -219,7 +220,7 @@ def format_map(symbols: list[MapSymbol]) -> str:
 
 
 def map_path(root: Path, target: str) -> Path:
-    return root / "config" / "targets" / target / "symbols.txt"
+    return root / TARGETS_ROOT / target / TARGET_SYMBOLS_NAME
 
 
 def name_terms(name: str) -> set[str]:
@@ -231,7 +232,7 @@ def name_terms(name: str) -> set[str]:
 
 
 def shared_map_path(root: Path) -> Path:
-    return root / "config" / "targets" / "shared" / "symbols.txt"
+    return root / TARGETS_ROOT / "shared" / TARGET_SYMBOLS_NAME
 
 
 def load_target_symbols(
@@ -245,10 +246,10 @@ def load_target_symbols(
 
     Local wins on conflict. Bulk callers pass the already-loaded PsyQ space.
     """
-    if psyq_space is None:
-        from ..domain.manifests import load_target_manifests
+    from ..domain.manifests import load_target_manifests
 
-        manifests = load_target_manifests(root)
+    manifests = load_target_manifests(root)
+    if psyq_space is None:
         psyq_space = manifests[target].psyq_space if target in manifests else "slus"
     space = psyq_space
     shared = load_map(shared_map_path(root), read_file=read_file)
@@ -258,6 +259,7 @@ def load_target_symbols(
         load_sdk_map(sdk_map_path(root), read_file=read_file),
         target=target,
         space=space,
+        manifests=manifests,
     )
     local = load_map(map_path(root, target), read_file=read_file)
     # Compose by NAME, not by address: one address may legitimately carry more than one

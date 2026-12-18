@@ -7,7 +7,8 @@ import json
 import os
 import re
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import field
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.logging import emit_text
@@ -19,7 +20,7 @@ FIELDS = ("Owner", "Depends", "Blocker", "Evidence", "Acceptance")
 
 
 @dataclass
-class Item:
+class Item(HarnessRecord):
     id: str
     state: str
     title: str
@@ -29,7 +30,7 @@ class Item:
 
 
 @dataclass
-class Plan:
+class Plan(HarnessRecord):
     items: list[Item]
     anchors: set[str]
 

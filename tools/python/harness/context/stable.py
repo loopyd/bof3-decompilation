@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.paths import target_manifest_path, target_symbols_path
+
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 import re
 import tomllib
@@ -11,7 +13,7 @@ from ..domain.ids import FunctionId, normalize_target_id
 
 
 @dataclass(frozen=True)
-class StableManifest:
+class StableManifest(HarnessRecord):
     """Manifest fields needed by stable context rendering."""
 
     id: str
@@ -29,7 +31,7 @@ def load_manifest(root: Path, value: str) -> StableManifest | None:
     """Load one canonical target manifest without importing harness registries."""
 
     target = normalize_target_id(value).value
-    path = root / "config/targets" / target / "target.toml"
+    path = target_manifest_path(root, target)
     if not path.is_file():
         return None
     with path.open("rb") as stream:
@@ -69,7 +71,7 @@ def compiled_symbol(
 ) -> str | None:
     """Return the map symbol when tracked Splat metadata agrees with it."""
 
-    map_path = root / "config/targets" / manifest.id / "symbols.txt"
+    map_path = target_symbols_path(root, manifest.id)
     splat = root / manifest.splat
     if not map_path.is_file() or not splat.is_file():
         return None
@@ -113,7 +115,7 @@ def binding_sources(root: Path, manifest: StableManifest) -> list[Path]:
 
 
 @dataclass(frozen=True)
-class StableFunction:
+class StableFunction(HarnessRecord):
     manifest: StableManifest
     source: Path | None
     compiled_symbol: str | None

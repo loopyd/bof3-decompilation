@@ -2,6 +2,16 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    target_manifest_relative,
+    COMPILER_GRAPH_RELATIVE,
+    OUT_ROOT,
+)
+
+from harness.common.paths import COMPILER_VARIANTS_RELATIVE
+
+from harness.common.paths import COMPILER_FLAGS_RELATIVE
+
 import hashlib
 import json
 import os
@@ -261,8 +271,8 @@ def build_payload(root: Path, target: str, output: Path) -> dict:
     root = root.resolve(strict=True)
     output = root / output if not output.is_absolute() else output
     if (
-        not output.is_relative_to(root / "out")
-        or output == root / "out"
+        not output.is_relative_to(root / OUT_ROOT)
+        or output == root / OUT_ROOT
         or output.resolve() != output
     ):
         raise ValueError(
@@ -277,16 +287,16 @@ def build_payload(root: Path, target: str, output: Path) -> dict:
             manifest = lookup_target_manifest(root, target)
             if manifest is None:
                 raise ValueError(f"unknown payload target: {target}")
-            name = f"config/targets/{manifest.id.value}/target.toml"
+            name = target_manifest_relative(manifest.id.value)
             if _parse_manifest(root / name, _bind(batch, pins, name)) != manifest:
                 raise ValueError("payload target manifest changed during resolution")
             normalized = _bind(batch, pins, manifest.binary)
             for name in (
                 manifest.splat,
                 "CMakeLists.txt",
-                "config/compiler/graph.cmake",
-                "config/compiler/object-flags.cmake",
-                "config/compiler/variants.json",
+                COMPILER_GRAPH_RELATIVE,
+                COMPILER_FLAGS_RELATIVE,
+                COMPILER_VARIANTS_RELATIVE,
                 *manifest.headers,
             ):
                 _bind(batch, pins, name)

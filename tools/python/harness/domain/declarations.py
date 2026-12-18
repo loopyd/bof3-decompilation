@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 
 _TOKEN = re.compile(
     r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[A-Za-z_]\w*|'
@@ -15,7 +15,7 @@ _AGGREGATES = frozenset({"struct", "union", "enum"})
 
 
 @dataclass(frozen=True)
-class CField:
+class CField(HarnessRecord):
     """One lexical member; offset and width remain separate analysis facts."""
 
     name: str
@@ -25,7 +25,7 @@ class CField:
 
 
 @dataclass(frozen=True)
-class CDeclarator:
+class CDeclarator(HarnessRecord):
     """A named ordinary declarator with its unexpanded type expression."""
 
     name: str
@@ -38,7 +38,7 @@ class CDeclarator:
 
 
 @dataclass(frozen=True)
-class CDeclaration:
+class CDeclaration(HarnessRecord):
     """One source statement, potentially introducing several C entities."""
 
     names: tuple[str, ...]
@@ -54,7 +54,7 @@ class CDeclaration:
 
 
 @dataclass(frozen=True)
-class DeclarationKey:
+class DeclarationKey(HarnessRecord):
     """Named scope/namespace identity, or an anonymous occurrence identity."""
 
     scope: str
@@ -65,7 +65,7 @@ class DeclarationKey:
 
 
 @dataclass(frozen=True)
-class CDeclarationOccurrence:
+class CDeclarationOccurrence(HarnessRecord):
     """One entity's contribution from one source statement (zero-based ordinal)."""
 
     key: DeclarationKey
@@ -85,7 +85,7 @@ class CDeclarationOccurrence:
 
 
 @dataclass(frozen=True)
-class CDeclarationEntity:
+class CDeclarationEntity(HarnessRecord):
     """Reconciled facts with all evidence and explicit definition ownership."""
 
     key: DeclarationKey

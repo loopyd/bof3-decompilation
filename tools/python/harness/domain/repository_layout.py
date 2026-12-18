@@ -2,23 +2,32 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    SCALAR_HEADER_RELATIVE,
+    SHARED_SYMBOLS_RELATIVE,
+    SDK_MAP_RELATIVE,
+    TARGETS_ROOT,
+    REVIEWED_OVERLAY_NAME,
+    TARGET_MANIFEST_NAME,
+    TARGET_SYMBOLS_NAME,
+    SOURCE_ROOT,
+)
+
 import hashlib
 import io
 import stat
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Mapping
+from typing import Mapping
 
 from harness.common.links import read_linked_state
 from harness.common.paths import format_relative_path
+from harness.macros.index import MacroInput
 
 from .claims import manifest_header_paths, manifest_source_paths
 from .layout import ReviewedSplatLayout, parse_splat_text
 from .manifests import TargetManifest, load_manifest_generation
-
-if TYPE_CHECKING:
-    from harness.macros.index import MacroInput
 
 
 class SnapshotBinaryError(ValueError):
@@ -30,7 +39,7 @@ class SnapshotBinaryError(ValueError):
 
 
 @dataclass(frozen=True)
-class RepositoryFiles:
+class RepositoryFiles(HarnessRecord):
     """Immutable contained file state built in one canonical traversal."""
 
     root: Path
@@ -74,7 +83,7 @@ class RepositoryFiles:
 
 
 @dataclass(frozen=True)
-class RepositoryLayout:
+class RepositoryLayout(HarnessRecord):
     """Parsed targets plus one invocation-local repository file map."""
 
     manifests: Mapping[str, TargetManifest]
@@ -199,25 +208,25 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
         )
         for target, manifest in manifests.items()
     }
-    paths = {root / "include/base/types.h"}
+    paths = {root / SCALAR_HEADER_RELATIVE}
     paths.update(row.path for rows in macro_sources.values() for row in rows)
-    optional_paths = {root / "config/targets/shared/symbols.txt"}
+    optional_paths = {root / SHARED_SYMBOLS_RELATIVE}
     fallback_sources: dict[str, tuple[Path, ...]] = {}
     for target, manifest in manifests.items():
         paths.update(root / relative for relative in splats[target].symbol_map_paths)
-        target_config = root / "config/targets" / target
+        target_config = root / TARGETS_ROOT / target
         paths.update(
             (
                 root / manifest.binary,
                 root / manifest.splat,
-                target_config / "target.toml",
+                target_config / TARGET_MANIFEST_NAME,
             )
         )
         # Target and selected PsyQ maps are manifest-owned inputs. Reviewed
         # Splat composition independently owns every selected symbol map.
-        paths.add(target_config / "symbols.txt")
-        paths.add(root / "config/sdk/psyq.txt")
-        reviewed = target_config / "reviewed.rz"
+        paths.add(target_config / TARGET_SYMBOLS_NAME)
+        paths.add(root / SDK_MAP_RELATIVE)
+        reviewed = target_config / REVIEWED_OVERLAY_NAME
         optional_paths.add(reviewed)
         snapshot = snapshot_path(root, target)
         try:
@@ -265,7 +274,7 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
                     raise ValueError(f"unowned snapshot source: {source}") from error
                 if (
                     not relative.parts
-                    or relative.parts[0] != "src"
+                    or relative.parts[0] != SOURCE_ROOT
                     or ".." in relative.parts
                     or relative.suffix != ".c"
                 ):
@@ -281,7 +290,7 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
         content = capture(format_relative_path(root, path), missing_ok=True)
         if content is not None:
             paths.add(path)
-            if path.name == "reviewed.rz":
+            if path.name == REVIEWED_OVERLAY_NAME:
                 paths.update(
                     root / name for name in type_headers(content.decode("utf-8"))
                 )
@@ -290,7 +299,7 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
         try:
             capture(format_relative_path(root, path))
         except FileNotFoundError as error:
-            if path == root / "include/base/types.h":
+            if path == root / SCALAR_HEADER_RELATIVE:
                 raise ValueError(
                     "missing claimed type input: include/base/types.h"
                 ) from error

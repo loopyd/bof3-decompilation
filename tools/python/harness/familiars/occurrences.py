@@ -3,7 +3,7 @@ occurrences."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 import hashlib
 import re
 
@@ -18,7 +18,7 @@ from .resolution import Facts
 
 
 @dataclass(frozen=True)
-class ForeignOccurrences:
+class ForeignOccurrences(HarnessRecord):
     source: str
     sha256: str
     spans: tuple[tuple[int, int], ...]
@@ -121,8 +121,7 @@ def bind_direct_occurrences(
     manifest, _ = facts.manifest(owner)
     path = facts.root / source
     if (
-        source not in manifest.sources
-        and source not in manifest.support_sources
+        source not in manifest.sources and source not in manifest.support_sources
     ) or path.suffix != ".c":
         raise ValueError(f"{source}: foreign occurrence is not in an authored C unit")
     content, proof = facts.file(source, "foreign-occurrence-source")
@@ -202,9 +201,9 @@ def bind_direct_occurrences(
     # of the symbol; the foreign proof covers the .c's own occurrences, so scope
     # the totals and declaration check to the .c-attributed expansion lines.
     unit = "".join("".join(fragments) for _, fragments in sorted(lines.items()))
-    if active_counts != expected_counts or len(
-        token.findall(mask_c_text(unit))
-    ) != len(matches):
+    if active_counts != expected_counts or len(token.findall(mask_c_text(unit))) != len(
+        matches
+    ):
         raise ValueError(f"{source}: preprocessing changed the active occurrence set")
     visible = [
         record for record in declaration_records(unit) if spelling in record.names

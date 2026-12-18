@@ -140,7 +140,7 @@ def list_report(
                 if not path.is_file():
                     raise FileNotFoundError(f"missing claimed source: {path}")
                 relative = format_relative_path(root, path)
-                debt_kind = source_file_debt(root, path)
+                debt_kind = source_file_debt(root, path, manifests)
                 if kind == "debt" and debt_kind is None:
                     continue
                 rows.append(

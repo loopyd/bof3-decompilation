@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Callable
 
 
 @dataclass(frozen=True)
-class Target:
+class Target(HarnessRecord):
     name: str
     root: Path
     source: Path
@@ -19,7 +19,7 @@ class Target:
 
 
 @dataclass(frozen=True)
-class Patch:
+class Patch(HarnessRecord):
     name: str
     path: Path
     sha256: str
@@ -28,7 +28,7 @@ class Patch:
 
 
 @dataclass
-class Series:
+class Series(HarnessRecord):
     target: Target
     patches: list[Patch]
     versions: list[dict[str, bytes | None]]

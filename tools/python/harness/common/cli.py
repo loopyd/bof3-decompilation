@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Sequence
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any, Callable, Generic, TypeVar
 
@@ -16,12 +16,12 @@ from harness.io import repo_layout
 from harness.logging import emit_error, emit_text
 
 try:
-    from harness.config import ActionInput, ActionResult
+    from harness.config import ActionInput, ActionOutput
 except ImportError:
     # stdlib-only execution (``agent context`` under ``-S``) carries no
     # third-party packages, so dispatch on the parsed namespace instead.
     ActionInput = None
-    ActionResult = None
+    ActionOutput = None
 
 ParserBuilder = Callable[[], argparse.ArgumentParser]
 
@@ -38,7 +38,7 @@ class SingleValue(argparse.Action):
 
 
 @dataclass(frozen=True)
-class Check(Generic[T]):
+class Check(HarnessRecord, Generic[T]):
     """One ordered setup/doctor-style check and its runner."""
 
     label: str
@@ -153,6 +153,6 @@ def run_main(
     except (FileNotFoundError, RuntimeError, ValueError) as exc:
         emit_error(f"{getattr(action_input, 'error_prefix', 'error: ')}{exc}")
         return 2
-    if ActionResult is None:
+    if ActionOutput is None:
         return code
-    return ActionResult(exit_code=code, status="ok" if not code else "error").exit_code
+    return ActionOutput(exit_code=code, status="ok" if not code else "error").exit_code

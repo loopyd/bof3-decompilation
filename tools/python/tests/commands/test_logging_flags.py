@@ -1,0 +1,28 @@
+"""CLI logging verbosity/quiet/color behavior through the ported Logger."""
+
+from __future__ import annotations
+
+from harness import cli
+
+
+def test_logging_verbosity_debug_and_quiet(capsys) -> None:
+    assert cli.main(["--verbosity", "debug", "--example"]) == 0
+    err = capsys.readouterr().err
+    assert "DEBUG" in err
+    assert "dispatch --verbosity debug --example" in err
+
+    assert cli.main(["--verbosity", "debug", "--quiet", "--example"]) == 0
+    quiet_err = capsys.readouterr().err
+    assert "dispatch" not in quiet_err
+
+
+def test_logging_no_color_removes_ansi(capsys) -> None:
+    from harness.logging import LOG
+
+    assert cli.main(["--verbosity", "debug", "--example"]) == 0
+    assert LOG.use_color is True
+    capsys.readouterr()
+
+    assert cli.main(["--verbosity", "debug", "--no-color", "--example"]) == 0
+    assert LOG.use_color is False
+    assert "\x1b[" not in capsys.readouterr().err

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import compiler_variants_path
+
 import json
 from collections.abc import Mapping
 import platform as _platform
@@ -260,7 +262,7 @@ def load_variants(
     Returns an empty list when the catalog is valid but has no candidates.
     Raises ValueError on schema violation.
     """
-    path = layout.root / "config" / "compiler" / "variants.json"
+    path = compiler_variants_path(layout.root)
     if not path.is_file():
         return []
     return parse_variants(path.read_text(encoding="utf-8"), validate=validate)

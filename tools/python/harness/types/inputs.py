@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SCALAR_HEADER_RELATIVE
+
+from harness.common.paths import target_manifest_path
+
 import hashlib
 from pathlib import Path
 from typing import Any
@@ -10,7 +14,7 @@ from harness.common.paths import format_relative_path
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.io import file_sha256
 
-SCALAR_HEADER = Path("include/base/types.h")
+SCALAR_HEADER = Path(SCALAR_HEADER_RELATIVE)
 
 
 def authored_type_headers(
@@ -45,7 +49,7 @@ def type_input_rows(
 
     paths: list[tuple[Path, str]] = [
         (root / manifest.splat, "splat"),
-        (root / f"config/targets/{manifest.id.value}/target.toml", "manifest"),
+        (target_manifest_path(root, manifest.id.value), "manifest"),
         (root / SCALAR_HEADER, "shared_base"),
     ]
     headers = (

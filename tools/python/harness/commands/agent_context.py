@@ -174,7 +174,6 @@ def _documented_placeholder_usage(role: str) -> str:
             "repair TARGET [ROW...]",
             "retained-lift TARGET SELECTOR exact|improved-partial [ROW...]",
             "relocate-batch TARGET CLASS SELECTOR...",
-            "docs PATHS...",
             "audit-target TARGET",
             "naming-lane TARGET SELECTOR...",
             "macro-opportunity TARGET ID",

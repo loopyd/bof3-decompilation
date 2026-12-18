@@ -7,7 +7,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import sqlite3
 
 from harness.common.files import read_file
 from harness.common.lexicon import iter_c_lexemes
@@ -18,15 +17,12 @@ _IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 _LIMIT = 4 * 1024 * 1024
 
 
-def _resolve_functions(connection, target, source, path, text):
+def _resolve_functions(repository, target, source, path, text):
     try:
         records = parse_function_records(text, validate_progress=False)
     except ValueError as error:
         return (), {}, str(error)
-    functions = connection.execute(
-        "SELECT id, address FROM functions WHERE target_id = ? AND source IN (?, ?)",
-        (target, source, path.as_posix()),
-    ).fetchall()
+    functions = repository.function_identity_addresses(target, source, path.as_posix())
     identities = {}
     for identity, address in functions:
         if type(address) is not int or not 0 <= address <= 0xFFFFFFFF:
@@ -63,21 +59,16 @@ def _collect_occurrences(text, names, records, identities):
 
 
 def insert_source_usages(
-    connection: sqlite3.Connection, root: Path, target: str, manifest, *, files=None
+    repository, root: Path, target: str, manifest, *, files=None
 ) -> None:
     """Index candidate spellings, never semantic bindings or native type evidence."""
 
     if not manifest.has_explicit_sources:
         return
     names = {
-        row[0]
-        for row in connection.execute(
-            "SELECT name FROM type_declarations WHERE target_id IN (?, '__shared__') "
-            "AND kind IN ('typedef', 'struct', 'union', 'enum') "
-            "AND review_status = 'reviewed'",
-            (target,),
-        )
-        if re.fullmatch(r"[A-Za-z_]\w*", row[0])
+        name
+        for name in repository.reviewed_type_names(target)
+        if re.fullmatch(r"[A-Za-z_]\w*", name)
     }
     for path in manifest_source_paths(root, manifest):
         if path.suffix != ".c":
@@ -92,16 +83,12 @@ def insert_source_usages(
             if len(raw) > _LIMIT:
                 raise ValueError(f"transaction file exceeds capture limit: {source}")
         fingerprint = hashlib.sha256(raw).hexdigest()
-        expected = connection.execute(
-            "SELECT sha256, input_kind FROM type_input_fingerprints "
-            "WHERE target_id = ? AND source_path = ?",
-            (target, source),
-        ).fetchone()
+        expected = repository.type_input_fingerprint(target, source)
         if expected is None or tuple(expected) != (fingerprint, "source"):
             raise ValueError(f"type-use source differs from indexed inputs: {source}")
         text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
         records, identities, diagnostic = _resolve_functions(
-            connection, target, source, path, text
+            repository, target, source, path, text
         )
         occurrences = _collect_occurrences(text, names, records, identities)
         for (identity, name), positions in occurrences.items():
@@ -116,8 +103,6 @@ def insert_source_usages(
                 },
                 sort_keys=True,
             )
-            connection.execute(
-                "INSERT OR IGNORE INTO type_usages VALUES "
-                "(?, ?, ?, ?, ?, 'lexical', NULL, 'source_claim', ?)",
-                (target, source, name, identity, name, evidence),
+            repository.insert_lexical_type_usage_ignore(
+                target, source, name, identity, name, evidence
             )

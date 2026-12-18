@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import INCLUDE_ROOT
+
 import hashlib
 from pathlib import Path
 import re
@@ -117,7 +119,7 @@ def header_sections(
         for filename, quoted in includes:
             candidates = ([path.parent / filename] if quoted else []) + [
                 root / filename,
-                root / "include" / filename,
+                root / INCLUDE_ROOT / filename,
             ]
             if quoted and not any(
                 candidate.is_file() and candidate.resolve().is_relative_to(root)

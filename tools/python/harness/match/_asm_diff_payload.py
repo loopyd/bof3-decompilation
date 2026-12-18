@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import difflib
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -13,7 +13,7 @@ from ._asm_resolve import format_hex
 
 
 @dataclass(frozen=True)
-class EmittedRange:
+class EmittedRange(HarnessRecord):
     """Immutable compiled bytes captured inside their comparison's live guards."""
 
     source: str
@@ -26,7 +26,7 @@ class EmittedRange:
 
 
 @dataclass(frozen=True)
-class NativeComparison:
+class NativeComparison(HarnessRecord):
     """Keep the JSON report separate from exact emitted byte ranges."""
 
     report: dict[str, Any]
@@ -34,7 +34,7 @@ class NativeComparison:
 
 
 @dataclass(frozen=True)
-class AsmDiffRequest:
+class AsmDiffRequest(HarnessRecord):
     source_path: Path
     address: int | None = None
     size: int | None = None

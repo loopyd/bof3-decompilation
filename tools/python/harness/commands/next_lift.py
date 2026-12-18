@@ -12,7 +12,7 @@ import argparse
 from pathlib import Path
 
 from harness.analysis.candidates import candidate_address, surviving_rows
-from harness.config import ActionInput, ActionResult
+from harness.config import ActionInput, ActionOutput
 from harness.logging import emit_json, emit_text
 
 _ROOT = Path(__file__).resolve().parents[4]
@@ -42,12 +42,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"{action_input.target}: no candidate survived "
                 "the claimed + div/break screen"
             )
-        return ActionResult(exit_code=1, status="error").exit_code
+        return ActionOutput(exit_code=1, status="error").exit_code
     best = survivors[0]
     address = candidate_address(best)
     if action_input.json:
         emit_json(best, indent=2)
-        return ActionResult(exit_code=0, status="ok").exit_code
+        return ActionOutput(exit_code=0, status="ok").exit_code
     emit_text(
         f"{best['target']}@{address:#010x}"
         f"  insns={best['instruction_count']} size={best['size']}"
@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     emit_text(
         f"bin/harness lift gate {best['target']}@{address:#010x} {best['target']}"
     )
-    return ActionResult(exit_code=0, status="ok").exit_code
+    return ActionOutput(exit_code=0, status="ok").exit_code
 
 
 if __name__ == "__main__":

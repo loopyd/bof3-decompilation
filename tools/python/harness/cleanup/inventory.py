@@ -8,7 +8,7 @@ import stat
 import subprocess
 import time
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 DAY = 86400
@@ -46,21 +46,21 @@ HASHED_BINARY = re.compile(r"(.+)-[0-9a-f]{16}")
 
 
 @dataclass(frozen=True)
-class Options:
+class Options(HarnessRecord):
     worktrees: bool = False
     session_history: bool = False
     evidence: bool = False
 
 
 @dataclass(frozen=True)
-class Activity:
+class Activity(HarnessRecord):
     paths: tuple[Path, ...] = ()
     rust_busy: bool = False
     unreadable_processes: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
-class Entry:
+class Entry(HarnessRecord):
     path: str
     device: int
     inode: int
@@ -72,7 +72,7 @@ class Entry:
 
 
 @dataclass(frozen=True)
-class Operation:
+class Operation(HarnessRecord):
     path: str
     category: str
     reason: str
@@ -81,13 +81,13 @@ class Operation:
 
 
 @dataclass(frozen=True)
-class Skip:
+class Skip(HarnessRecord):
     path: str
     reason: str
 
 
 @dataclass(frozen=True)
-class Plan:
+class Plan(HarnessRecord):
     root: Path
     options: Options
     head: str

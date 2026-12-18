@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT
+
 import argparse
 import shutil
 from pathlib import Path
@@ -17,7 +19,7 @@ def _source(args: argparse.Namespace) -> Path:
 
 
 def _output(args: argparse.Namespace) -> Path:
-    return args.output_dir or args.root / "out" / "str-media" / _source(args).stem
+    return args.output_dir or args.root / OUT_ROOT / "str-media" / _source(args).stem
 
 
 def _print(payload: object, as_json: bool) -> None:

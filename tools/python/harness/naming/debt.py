@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.paths import (
+    shared_symbols_path,
+    SYMBOL_NAMING_BASELINE_RELATIVE,
+)
+
+from harness.common.models import HarnessRecord, dataclass
 import json
 from pathlib import Path
 import re
@@ -23,11 +28,10 @@ _MAP_ROW = re.compile(r"(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*0x[0-9A-Fa-f]+;")
 _SEMANTIC_FILE = re.compile(r"[a-z][A-Za-z0-9]*\.c")
 # A spelling that carries its own address, raw or semantic, is not a name.
 _ADDRESS_SUFFIX = re.compile(r"_[0-9A-F]{8}$")
-_BASELINE = Path("config/symbol-naming-baseline.json")
 
 
 @dataclass(frozen=True)
-class NamingDebt:
+class NamingDebt(HarnessRecord):
     raw_function_files: frozenset[str]
     invalid_semantic_files: frozenset[str]
     raw_functions: frozenset[str]
@@ -62,13 +66,44 @@ def classify_raw_symbol(name: str) -> str | None:
     return None
 
 
-def source_file_debt(root: Path, path: Path) -> str | None:
-    """Classify one authored C filename using the inventory rules."""
-    if path.suffix != ".c" or not path.is_relative_to(root / "src" / "bof3"):
+def _support_parents(root: Path, manifests: dict[str, TargetManifest]) -> set[Path]:
+    parents = set()
+    for manifest in manifests.values():
+        for name in manifest.support_sources:
+            if name.endswith(".c"):
+                parents.add((root / name).parent)
+    return parents
+
+
+def _inventory_paths(
+    root: Path, manifests: dict[str, TargetManifest], *, claimed_only: bool
+) -> list[Path]:
+    paths: set[Path] = set()
+    for manifest in manifests.values():
+        names = (
+            manifest.sources
+            if claimed_only
+            else (*manifest.sources, *manifest.support_sources)
+        )
+        paths.update(root / name for name in names if name.endswith(".c"))
+        if not claimed_only:
+            source_dir = getattr(manifest, "source_dir", None)
+            if source_dir:
+                directory = root / source_dir
+                if directory.is_dir():
+                    paths.update(directory.rglob("*.c"))
+    return sorted(paths)
+
+
+def source_file_debt(
+    root: Path, path: Path, manifests: dict[str, TargetManifest]
+) -> str | None:
+    """Classify one authored C filename using the configured inventory rules."""
+    if path.suffix != ".c":
         return None
     if _RAW_FUNCTION.fullmatch(path.stem):
         return "raw_function_file"
-    if path.parent != root / "src" / "bof3" / "support" and (
+    if path.parent not in _support_parents(root, manifests) and (
         not _SEMANTIC_FILE.fullmatch(path.name)
         or position_spelling(path.stem) is not None
         or size_words(path.stem)
@@ -83,15 +118,11 @@ def collect_naming_debt(
     raw_function_files: set[str] = set()
     invalid_semantic_files: set[str] = set()
 
-    paths = (
-        (root / name for manifest in manifests.values() for name in manifest.sources)
-        if claimed_only
-        else (root / "src" / "bof3").rglob("*.c")
-    )
+    paths = _inventory_paths(root, manifests, claimed_only=claimed_only)
     for path in paths:
         if claimed_only and not path.is_file():
             continue
-        kind = source_file_debt(root, path)
+        kind = source_file_debt(root, path, manifests)
         if kind == "raw_function_file":
             raw_function_files.add(path.relative_to(root).as_posix())
         elif kind == "invalid_semantic_file":
@@ -173,7 +204,7 @@ def collect_size_word_debt(
                 if boundary.name and boundary.kind != "bin"
             )
         rows.update(f"{target}:{name}" for name in names if size_words(name))
-    shared = root / "config/targets/shared/symbols.txt"
+    shared = shared_symbols_path(root)
     if shared.is_file():
         rows.update(
             f"shared:{match.group('name')}"
@@ -200,9 +231,9 @@ def collect_ordinal_debt(root: Path, manifests: dict[str, TargetManifest]) -> se
 
 
 def load_naming_baseline(root: Path) -> dict[str, set[str]]:
-    path = root / _BASELINE
+    path = root / SYMBOL_NAMING_BASELINE_RELATIVE
     if not path.is_file():
-        raise ValueError(f"missing naming baseline: {_BASELINE}")
+        raise ValueError(f"missing naming baseline: {SYMBOL_NAMING_BASELINE_RELATIVE}")
     data = json.loads(path.read_text(encoding="utf-8"))
     return {key: set(values) for key, values in data.items()}
 
@@ -215,7 +246,7 @@ def merge_naming_baseline(root: Path, debt: NamingDebt) -> dict[str, list[str]]:
     intentionally retains raw `func_`/`D_` spellings; `bin/harness source symbols check` then
     reports only debt introduced by later unreviewed edits.
     """
-    path = root / _BASELINE
+    path = root / SYMBOL_NAMING_BASELINE_RELATIVE
     baseline = load_naming_baseline(root)
     added: dict[str, list[str]] = {}
     for category, rows in debt.to_rows().items():

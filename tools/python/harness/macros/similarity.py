@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import re
-import sqlite3
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -22,13 +21,8 @@ def _candidate_id(key: str) -> str:
     return "near_duplicate:" + hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
-def _calls(
-    connection: sqlite3.Connection, function_id: str
-) -> tuple[tuple[int, str, int], ...]:
-    function = connection.execute(
-        "SELECT address FROM functions WHERE id = ?", (function_id,)
-    ).fetchone()
-    base = function[0]
+def _calls(connection, function_id: str) -> tuple[tuple[int, str, int], ...]:
+    base = connection.function_address(function_id)
     return tuple(
         sorted(
             (
@@ -41,19 +35,12 @@ def _calls(
     )
 
 
-def _data_shape(
-    connection: sqlite3.Connection, function_id: str
-) -> tuple[tuple[int, str, str, int], ...]:
-    row = connection.execute(
-        "SELECT address FROM functions WHERE id = ?", (function_id,)
-    ).fetchone()
-    base = row[0]
+def _data_shape(connection, function_id: str) -> tuple[tuple[int, str, str, int], ...]:
+    base = connection.function_address(function_id)
     return tuple(
         (source - base, access_kind, opcode, address)
-        for source, access_kind, opcode, address in connection.execute(
-            "SELECT source, access_kind, opcode, address FROM data_references "
-            "WHERE function_id = ? ORDER BY source, access_kind, opcode, address",
-            (function_id,),
+        for source, access_kind, opcode, address in connection.function_data_shape(
+            function_id
         )
     )
 
@@ -78,7 +65,7 @@ def _function_bytes(
 
 
 def near_duplicates_payload(
-    connection: sqlite3.Connection,
+    connection,
     root: Path,
     *,
     target: str | None,
@@ -88,32 +75,9 @@ def near_duplicates_payload(
 
     target_rows = {
         target_id: (root / binary, load_address)
-        for target_id, binary, load_address in connection.execute(
-            "SELECT id, binary, load_address FROM targets"
-        )
+        for target_id, binary, load_address in connection.target_rows()
     }
-    clauses = [
-        "reviewed = 1",
-        "reviewed_size = size",
-        "reviewed_sha256 IS NOT NULL",
-        "analyzer_sha256 = reviewed_sha256",
-        "trivial_kind IS NULL",
-        "contains_data = 0",
-        "instruction_count >= 3",
-        "basic_blocks IS NOT NULL",
-        "cfg_edges IS NOT NULL",
-        "cyclomatic_complexity IS NOT NULL",
-    ]
-    params: list[object] = []
-    if target:
-        clauses.append("target_id = ?")
-        params.append(target)
-    rows = connection.execute(
-        "SELECT id, target_id, address, size, reviewed_sha256, instruction_count, "
-        "basic_blocks, cfg_edges, cyclomatic_complexity, loops, source FROM functions "
-        f"WHERE {' AND '.join(clauses)} ORDER BY target_id, address",
-        params,
-    ).fetchall()
+    rows = connection.near_duplicate_functions(target)
     groups: dict[tuple[Any, ...], list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         function_id, target_id, address, size, reviewed_digest, *metrics, source = row

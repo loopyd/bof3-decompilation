@@ -6,7 +6,7 @@ output can show the user's input alongside the normalized build identity.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 import re
 
 
@@ -25,7 +25,7 @@ _FUNCTION_RE = re.compile(r"^(?P<target>.+)@(?P<address>(?:0x)?[0-9a-fA-F]{8})$"
 
 
 @dataclass(frozen=True)
-class TargetId:
+class TargetId(HarnessRecord):
     """A normalized target plus the shipped identifier used to resolve it."""
 
     value: str
@@ -40,7 +40,7 @@ class TargetId:
 
 
 @dataclass(frozen=True)
-class FunctionId:
+class FunctionId(HarnessRecord):
     target: TargetId
     address: int
 

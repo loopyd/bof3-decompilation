@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from harness.io import repo_layout
+
 import copy
 from collections.abc import Callable, Mapping
 from contextlib import nullcontext
 import hashlib
 import re
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
@@ -15,7 +17,7 @@ from types import MappingProxyType
 from harness.build.arguments import parse_arguments
 from harness.common.inputs import InputBatch, relative
 from harness.common.observation import PathWatch
-from harness.common.paths import format_relative_path
+from harness.common.paths import format_relative_path, INCLUDE_ROOT, SOURCE_ROOT
 from harness.domain.includes import parse_literal_includes
 
 _FILE_LIMIT = 64 * 1024 * 1024
@@ -24,7 +26,7 @@ _INPUT_LIMIT = 16384
 
 
 @dataclass(frozen=True, slots=True)
-class SourceImage:
+class SourceImage(HarnessRecord):
     """Bind immutable source bytes to their nominal path, kind and expected digest."""
 
     source: str
@@ -68,7 +70,11 @@ def _search_paths(root: Path, parent: Path | None, filename: str):
     """Cache candidate names only. Each snapshot still reads its own search results."""
     if Path(filename).is_absolute():
         return ()
-    roots = (root / "src", root / "include", root / "toolchains/psyq/4.7/include")
+    roots = (
+        root / SOURCE_ROOT,
+        root / INCLUDE_ROOT,
+        repo_layout(root).psyq_include_dir,
+    )
     searches = []
     for directory in roots if parent is None else (parent, *roots):
         candidate = directory / filename
@@ -312,7 +318,12 @@ def validate_include_search(root: Path, arguments: list[str]) -> None:
     """Require the literal include search supported by guarded snapshots."""
     parsed = parse_arguments(arguments[1:])
     roots = [
-        str(root / name) for name in ("src", "include", "toolchains/psyq/4.7/include")
+        str(path)
+        for path in (
+            root / SOURCE_ROOT,
+            root / INCLUDE_ROOT,
+            repo_layout(root).psyq_include_dir,
+        )
     ]
     if [argument.value for argument in parsed if argument.role == "-I"] != roots or any(
         argument.role

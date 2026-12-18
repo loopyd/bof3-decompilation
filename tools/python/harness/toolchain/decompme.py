@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from harness.domain.layout import parse_asm_directory
+
 import json
 import re
 import subprocess
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +31,7 @@ _IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 
 
 @dataclass(frozen=True)
-class ScratchpadPayload:
+class ScratchpadPayload(HarnessRecord):
     name: str
     platform: str
     compiler: str
@@ -146,7 +148,9 @@ def _target_assembly(
         if boundary is not None and boundary.name is not None
         else f"func_{function.address:08X}"
     )
-    path = layout.out_dir / "splat" / manifest.id.value / "asm" / f"{asm_name}.s"
+    path = (
+        parse_asm_directory(layout.root, layout.root / manifest.splat) / f"{asm_name}.s"
+    )
     if path.is_file():
         lines = path.read_text(encoding="utf-8").splitlines()
         kept = [

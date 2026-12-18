@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import BUILD_ROOT
+
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 import json
@@ -78,7 +80,7 @@ def _helper_inputs(root: Path) -> dict:
 
 
 def _inspection(root: Path, source: Path) -> dict:
-    output = root / "build" / source.relative_to(root).with_suffix(".o")
+    output = root / BUILD_ROOT / source.relative_to(root).with_suffix(".o")
     arguments, environment = configured_command(
         root, source, output, allow_grouped=True
     )
@@ -179,7 +181,9 @@ class StatusPrograms:
         source bytes, the resolved ordered arguments and the captured tool identity,
         all of which enter the key; a miss always recomputes.
         """
-        output = self.root / "build" / source.relative_to(self.root).with_suffix(".o")
+        output = (
+            self.root / BUILD_ROOT / source.relative_to(self.root).with_suffix(".o")
+        )
         arguments, _ = configured_command(self.root, source, output, allow_grouped=True)
         key = digest(
             {
@@ -223,7 +227,9 @@ class StatusPrograms:
             validate_dispatch,
         )
 
-        output = self.root / "build" / source.relative_to(self.root).with_suffix(".o")
+        output = (
+            self.root / BUILD_ROOT / source.relative_to(self.root).with_suffix(".o")
+        )
         dispatch = prepare_configured_dispatch(self.root, source, output)
         try:
             if not dispatch.state["grouped"]:

@@ -29,9 +29,7 @@ STATUSES = {
 def collect_targets(root: Path, connection) -> list[dict]:
     targets = {}
     payloads = {}
-    for target, binary, load_address in connection.execute(
-        "SELECT id, binary, load_address FROM targets ORDER BY id"
-    ):
+    for target, binary, load_address in connection.export_targets():
         parts = target.split("/")
         if parts[0] not in {"exe", "emi"}:
             raise ValueError(f"unsupported dashboard target: {target}")
@@ -51,18 +49,14 @@ def collect_targets(root: Path, connection) -> list[dict]:
             "total": 0,
             "symbols": {"named": 0, "raw": 0, "total": 0},
         }
-    for target, status, count in connection.execute(
-        "SELECT target_id, lift_status, COUNT(*) FROM functions GROUP BY target_id, lift_status"
-    ):
+    for target, status, count in connection.export_lift_status_counts():
         if status not in STATUSES:
             raise ValueError(f"unknown indexed lift status: {status!r}")
         targets[target][STATUSES[status]] += count
         targets[target]["total"] += count
         if status == "invalid":
             targets[target]["invalid"] += count
-    for target, address, name in connection.execute(
-        "SELECT target_id, address, name FROM symbols"
-    ):
+    for target, address, name in connection.export_symbols():
         payload = payloads[target]
         if not payload.load_address <= address < payload.payload_end:
             continue
@@ -80,10 +74,13 @@ def target_binary(root: Path, manifest, connection, catalogs: AssetCatalogs) -> 
         validate_psx_header(data, manifest.load_address, binary_name=manifest.binary)
         spans.append(Span(0, header, "header", "PS-X EXE loader header", 50))
     source_records = {}
-    for address, size, reviewed_size, status, source_path in connection.execute(
-        "SELECT address, size, reviewed_size, lift_status, source FROM functions WHERE target_id = ?",
-        (manifest.id.value,),
-    ):
+    for (
+        address,
+        size,
+        reviewed_size,
+        status,
+        source_path,
+    ) in connection.export_function_spans(manifest.id.value):
         length = reviewed_size or size
         if not length:
             continue

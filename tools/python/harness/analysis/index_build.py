@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import os
-import sqlite3
-import tempfile
 from pathlib import Path
 
 from harness.domain.functions import select_lift_metadata
+from harness.repository.reverse_index import create_temporary_index
+from harness.repository.validation import validate_candidate_index
 
 from harness.macros.index import (
     insert_macro_registry,
@@ -31,43 +30,18 @@ from .index import SCHEMA_VERSION, index_path
 from .index_groups import insert_duplicate_groups, insert_unconfirmed_candidates
 from .index_snapshot import snapshot_for
 from .project import prepare_target
-from .schema import create_schema
 
 
 def _validate_candidate(
     path: Path, expected_targets: set[str], *, repository=None
 ) -> None:
     """Reject an incomplete or corrupt candidate before atomic publication."""
-
-    from .index_validation import validate_status_index, validate_structure
-
-    connection = sqlite3.connect(path)
-    try:
-        integrity = connection.execute("PRAGMA integrity_check").fetchone()
-        if integrity != ("ok",):
-            raise ValueError(f"reverse index integrity check failed: {integrity}")
-        foreign_keys = connection.execute("PRAGMA foreign_key_check").fetchall()
-        if foreign_keys:
-            raise ValueError(f"reverse index foreign key check failed: {foreign_keys}")
-        if repository is None:
-            validate_structure(connection)
-        else:
-            validate_status_index(
-                connection, repository.files.root, repository=repository
-            )
-        actual_targets = {
-            row[0] for row in connection.execute("SELECT id FROM targets")
-        }
-        if actual_targets != expected_targets:
-            raise ValueError(
-                "reverse index target coverage failed: "
-                f"missing={sorted(expected_targets - actual_targets)} "
-                f"extra={sorted(actual_targets - expected_targets)}"
-            )
-    except sqlite3.Error as error:
-        raise ValueError("reverse index schema validation failed") from error
-    finally:
-        connection.close()
+    validate_candidate_index(
+        path,
+        expected_targets,
+        root=None if repository is None else repository.files.root,
+        layout_repository=repository,
+    )
 
 
 def rebuild(root: Path) -> Path:
@@ -95,20 +69,11 @@ def rebuild(root: Path) -> Path:
             )
         )
     output = index_path(root)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary = tempfile.mkstemp(
-        dir=output.parent, prefix=".reverse.", suffix=".sqlite"
-    )
-    os.close(descriptor)
-    temporary_path = Path(temporary)
+    index, temporary_path = create_temporary_index(output, root=root)
     try:
-        connection = sqlite3.connect(temporary_path)
         try:
-            create_schema(connection, atomic=True)
-            connection.execute(
-                "INSERT INTO metadata VALUES (?, ?)", ("schema", SCHEMA_VERSION)
-            )
-            insert_shared_scalar_types(connection, root, files=repository.files)
+            index.set_metadata("schema", SCHEMA_VERSION)
+            insert_shared_scalar_types(index, root, files=repository.files)
             for target, manifest, binary, path, snapshot in records:
                 target_spec = prepare_target(
                     root,
@@ -130,7 +95,7 @@ def rebuild(root: Path) -> Path:
                     target_spec.source_paths, read_source=repository.files.text
                 )
                 _insert_target(
-                    connection,
+                    index,
                     root,
                     target,
                     manifest,
@@ -140,7 +105,7 @@ def rebuild(root: Path) -> Path:
                     repository,
                 )
                 _insert_function_candidates(
-                    connection,
+                    index,
                     root,
                     target,
                     manifest,
@@ -151,10 +116,10 @@ def rebuild(root: Path) -> Path:
                     source_addresses,
                 )
                 insert_authored_types(
-                    connection, root, target, manifest, files=repository.files
+                    index, root, target, manifest, files=repository.files
                 )
                 insert_symbols(
-                    connection,
+                    index,
                     root,
                     target,
                     manifest,
@@ -162,7 +127,7 @@ def rebuild(root: Path) -> Path:
                     symbols=symbols,
                 )
                 _insert_functions(
-                    connection,
+                    index,
                     root,
                     target,
                     manifest,
@@ -175,10 +140,10 @@ def rebuild(root: Path) -> Path:
                     source_addresses,
                 )
                 insert_source_usages(
-                    connection, root, target, manifest, files=repository.files
+                    index, root, target, manifest, files=repository.files
                 )
                 _insert_data_references(
-                    connection,
+                    index,
                     root,
                     target,
                     manifest,
@@ -187,22 +152,22 @@ def rebuild(root: Path) -> Path:
                     repository,
                     symbols,
                 )
-                _insert_calls(connection, target, snapshot)
-                infer_type_candidates(connection, target)
+                _insert_calls(index, target, snapshot)
+                infer_type_candidates(index, target)
             for target, manifest, *_unused in records:
                 insert_macro_registry(
-                    connection,
+                    index,
                     root,
                     target,
                     manifest,
                     files=repository.files,
                     inputs=repository.macro_sources[target],
                 )
-            insert_duplicate_groups(connection)
-            insert_unconfirmed_candidates(connection)
-            connection.commit()
+            insert_duplicate_groups(index)
+            insert_unconfirmed_candidates(index)
+            index.commit()
         finally:
-            connection.close()
+            index.close()
         _validate_candidate(temporary_path, set(manifests), repository=repository)
         temporary_path.replace(output)
     except BaseException:
@@ -212,7 +177,7 @@ def rebuild(root: Path) -> Path:
 
 
 def _insert_target(
-    connection: sqlite3.Connection,
+    index,
     root: Path,
     target: str,
     manifest,
@@ -222,51 +187,31 @@ def _insert_target(
     repository,
 ) -> None:
     inputs = list(repository.type_input_rows[target])
-    connection.execute(
-        "INSERT INTO targets VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (
-            target,
-            manifest.binary,
-            repository.files.digest(binary),
-            manifest.load_address,
-            snapshot.engine["name"],
-            snapshot.engine.get("version", ""),
-            snapshot_path.relative_to(root).as_posix(),
-            repository.files.digest(snapshot_path),
-        ),
+    index.insert_target(
+        target=target,
+        binary=manifest.binary,
+        binary_sha256=repository.files.digest(binary),
+        load_address=manifest.load_address,
+        engine=snapshot.engine["name"],
+        engine_version=snapshot.engine.get("version", ""),
+        snapshot=snapshot_path.relative_to(root).as_posix(),
+        snapshot_sha256=repository.files.digest(snapshot_path),
     )
-    connection.execute(
-        "INSERT INTO metadata VALUES (?, ?)",
-        (f"type_inputs:{target}", type_input_digest(inputs)),
-    )
+    index.set_metadata(f"type_inputs:{target}", type_input_digest(inputs))
     for source_path, digest, kind in inputs:
-        connection.execute(
-            "INSERT INTO type_input_fingerprints VALUES (?, ?, ?, ?)",
-            (target, source_path, digest, kind),
-        )
-    connection.executemany(
-        "INSERT INTO selected_map_fingerprints VALUES (?, ?, ?)",
-        (
-            (target, path, digest)
-            for path, digest in repository.selected_map_rows[target]
-        ),
+        index.insert_type_input_fingerprint(target, source_path, digest, kind)
+    index.insert_selected_map_fingerprints(
+        (target, path, digest) for path, digest in repository.selected_map_rows[target]
     )
-    connection.executemany(
-        "INSERT INTO source_fingerprints VALUES (?, ?, ?)",
-        (
-            (target, path, digest)
-            for path, digest in repository.source_input_rows[target]
-        ),
+    index.insert_source_fingerprints(
+        (target, path, digest) for path, digest in repository.source_input_rows[target]
     )
     macro_inputs = list(repository.macro_input_rows[target])
-    connection.execute(
-        "INSERT INTO metadata VALUES (?, ?)",
-        (f"macro_inputs:{target}", macro_input_digest(macro_inputs)),
-    )
+    index.set_metadata(f"macro_inputs:{target}", macro_input_digest(macro_inputs))
 
 
 def _insert_function_candidates(
-    connection: sqlite3.Connection,
+    index,
     root: Path,
     target: str,
     manifest,
@@ -282,24 +227,24 @@ def _insert_function_candidates(
         manifest.load_address,
         binary_name=manifest.binary,
     )
+    candidates = []
     for boundary in layout.boundaries:
         if not boundary.is_function:
             continue
-        connection.execute(
-            "INSERT OR IGNORE INTO function_candidates VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (
-                target,
-                boundary.virtual_start,
-                boundary.virtual_end,
-                boundary.function_name,
-                "reviewed_range",
-                "high",
-                int(
+        candidates.append(
+            {
+                "target_id": target,
+                "address": boundary.virtual_start,
+                "end": boundary.virtual_end,
+                "name": boundary.function_name,
+                "provenance": "reviewed_range",
+                "confidence": "high",
+                "payload_contained": int(
                     manifest.load_address <= boundary.virtual_start
                     and boundary.virtual_end is not None
                     and boundary.virtual_end <= payload.payload_end
                 ),
-            ),
+            }
         )
     for symbol in target_symbols:
         if (
@@ -307,17 +252,20 @@ def _insert_function_candidates(
             and symbol.address not in source_addresses
         ):
             continue
-        connection.execute(
-            "INSERT OR IGNORE INTO function_candidates VALUES (?, ?, NULL, ?, ?, ?, ?)",
-            (
-                target,
-                symbol.address,
-                symbol.canonical_name,
-                "mapped_entry",
-                "low",
-                int(manifest.load_address <= symbol.address < payload.payload_end),
-            ),
+        candidates.append(
+            {
+                "target_id": target,
+                "address": symbol.address,
+                "end": None,
+                "name": symbol.canonical_name,
+                "provenance": "mapped_entry",
+                "confidence": "low",
+                "payload_contained": int(
+                    manifest.load_address <= symbol.address < payload.payload_end
+                ),
+            }
         )
+    index.insert_function_candidates(candidates)
 
 
 def _compiled_symbol(
@@ -333,7 +281,7 @@ def _compiled_symbol(
 
 
 def _insert_functions(
-    connection: sqlite3.Connection,
+    index,
     root: Path,
     target: str,
     manifest,
@@ -355,6 +303,7 @@ def _insert_functions(
     data_addresses = [
         symbol.address for symbol in symbols if symbol.canonical_name.startswith("D_")
     ]
+    functions = []
     for function in snapshot.functions:
         identity = reviewed_identity.get(function.address)
         source = (
@@ -372,40 +321,33 @@ def _insert_functions(
         compiled_symbol = _compiled_symbol(
             root, target, function.address, layout, manifest, local_symbols
         )
-        connection.execute(
-            """INSERT INTO functions (
-                id, target_id, address, size, name, compiled_symbol,
-                analyzer_sha256, reviewed_sha256, reviewed_size, reviewed, lifted,
-                source, lift_status, instruction_count, basic_blocks, cfg_edges,
-                cyclomatic_complexity, loops, stack_frame, local_count,
-                argument_count, trivial_kind, contains_data
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                function.id,
-                target,
-                function.address,
-                function.analyzer_size,
-                function.analyzer_name,
-                compiled_symbol,
-                function.exact_sha256,
-                identity[0] if identity else None,
-                identity[1] if identity else None,
-                int(identity is not None),
-                int(source is not None),
-                source.as_posix() if isinstance(source, Path) else source,
-                lift_lifecycle(lifecycle_text),
-                # The declared boundary wins once reviewed: the analyzer stops short of
-                # a trailing delay-slot nop often enough (533 reviewed functions here)
-                # that sizing from it under-reports the instruction count by one.
-                ((identity[1] if identity else function.analyzer_size) + 3) // 4,
-                function.basic_blocks,
-                function.edges,
-                function.cyclomatic_complexity,
-                function.loops,
-                function.stack_frame,
-                function.local_count,
-                function.argument_count,
-                trivial_kind(
+        functions.append(
+            {
+                "id": function.id,
+                "target_id": target,
+                "address": function.address,
+                "size": function.analyzer_size,
+                "name": function.analyzer_name,
+                "compiled_symbol": compiled_symbol,
+                "analyzer_sha256": function.exact_sha256,
+                "reviewed_sha256": identity[0] if identity else None,
+                "reviewed_size": identity[1] if identity else None,
+                "reviewed": int(identity is not None),
+                "lifted": int(source is not None),
+                "source": source.as_posix() if isinstance(source, Path) else source,
+                "lift_status": lift_lifecycle(lifecycle_text),
+                "instruction_count": (
+                    (identity[1] if identity else function.analyzer_size) + 3
+                )
+                // 4,
+                "basic_blocks": function.basic_blocks,
+                "cfg_edges": function.edges,
+                "cyclomatic_complexity": function.cyclomatic_complexity,
+                "loops": function.loops,
+                "stack_frame": function.stack_frame,
+                "local_count": function.local_count,
+                "argument_count": function.argument_count,
+                "trivial_kind": trivial_kind(
                     binary_bytes[
                         payload.binary_offset
                         + function.address
@@ -415,7 +357,7 @@ def _insert_functions(
                         + function.analyzer_size
                     ]
                 ),
-                int(
+                "contains_data": int(
                     any(
                         function.address
                         <= address
@@ -423,12 +365,13 @@ def _insert_functions(
                         for address in data_addresses
                     )
                 ),
-            ),
+            }
         )
+    index.insert_functions(functions)
 
 
 def _insert_data_references(
-    connection: sqlite3.Connection,
+    index,
     root: Path,
     target: str,
     manifest,
@@ -442,6 +385,7 @@ def _insert_data_references(
         binary_bytes, manifest.load_address, binary_name=manifest.binary
     )
     symbol_by_address = {symbol.address: symbol.canonical_name for symbol in symbols}
+    references = []
     for function in snapshot.functions:
         function_bytes = binary_bytes[
             payload.binary_offset
@@ -454,8 +398,7 @@ def _insert_data_references(
         for source_offset, address, access_kind, opcode in data_references(
             function_bytes
         ):
-            connection.execute(
-                "INSERT OR IGNORE INTO data_references VALUES (?, ?, ?, ?, ?, ?, ?)",
+            references.append(
                 (
                     target,
                     function.id,
@@ -464,44 +407,45 @@ def _insert_data_references(
                     symbol_by_address.get(address),
                     access_kind,
                     opcode,
-                ),
+                )
             )
+    index.insert_data_references(references)
 
 
-def _insert_calls(connection: sqlite3.Connection, target: str, snapshot) -> None:
+def _insert_calls(index, target: str, snapshot) -> None:
+    calls = []
+    xrefs = []
     for call in snapshot.calls:
-        connection.execute(
-            "INSERT INTO calls VALUES (?, ?, ?)",
-            (call.caller, call.callee, call.callsite),
-        )
-        connection.execute(
-            "INSERT OR IGNORE INTO xrefs VALUES (?, ?, ?, ?)",
+        calls.append((call.caller, call.callee, call.callsite))
+        xrefs.append(
             (
                 target,
                 call.callsite,
                 int(call.callee.rsplit("@", 1)[1], 16),
                 "call",
-            ),
+            )
         )
-    for unresolved in snapshot.unresolved_calls:
-        connection.execute(
-            "INSERT INTO unresolved_calls VALUES (?, ?, ?, ?)",
+    unresolved = []
+    for unresolved_call in snapshot.unresolved_calls:
+        unresolved.append(
             (
-                unresolved.caller,
-                unresolved.target_address,
-                unresolved.callsite,
-                unresolved.kind,
-            ),
+                unresolved_call.caller,
+                unresolved_call.target_address,
+                unresolved_call.callsite,
+                unresolved_call.kind,
+            )
         )
-        connection.execute(
-            "INSERT OR IGNORE INTO xrefs VALUES (?, ?, ?, ?)",
+        xrefs.append(
             (
                 target,
-                unresolved.callsite,
-                unresolved.target_address,
-                unresolved.kind,
-            ),
+                unresolved_call.callsite,
+                unresolved_call.target_address,
+                unresolved_call.kind,
+            )
         )
+    index.insert_calls(calls)
+    index.insert_unresolved_calls(unresolved)
+    index.insert_xrefs_ignore(xrefs)
 
 
 __all__ = ["rebuild"]

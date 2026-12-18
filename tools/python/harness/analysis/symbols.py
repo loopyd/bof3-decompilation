@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import sqlite3
 from pathlib import Path
 
 from ..domain.symbols import load_target_symbols
 
 
 def insert_symbols(
-    connection: sqlite3.Connection,
+    index,
     root: Path,
     target: str,
     manifest,
@@ -17,14 +16,7 @@ def insert_symbols(
     layout,
     symbols=None,
 ) -> None:
-    globals_ = {
-        row[0]
-        for row in connection.execute(
-            "SELECT subject FROM type_usages WHERE target_id = ? "
-            "AND use_kind = 'global' AND provenance = 'header_claim'",
-            (target,),
-        )
-    }
+    globals_ = index.header_global_subjects(target)
     data_spans = [
         (boundary.virtual_start, boundary.virtual_end)
         for boundary in layout.boundaries
@@ -36,6 +28,7 @@ def insert_symbols(
         if symbols is None
         else symbols
     )
+    rows = []
     for symbol in mapped:
         # The index keys one name per (target, address). An alias shares its base's
         # address and the base row is inserted independently, so aliases are skipped
@@ -45,14 +38,8 @@ def insert_symbols(
         declared_global = symbol.canonical_name in globals_
         if symbol.symbol_type in {"jtbl", "jtbl_label", "label"}:
             declared_global = False
-        if (
-            declared_global
-            and connection.execute(
-                "SELECT 1 FROM function_candidates WHERE target_id = ? AND address = ? "
-                "UNION ALL SELECT 1 FROM type_usages WHERE target_id = ? "
-                "AND subject = ? AND use_kind = 'prototype' LIMIT 1",
-                (target, symbol.address, target, symbol.canonical_name),
-            ).fetchone()
+        if declared_global and index.symbol_conflict(
+            target, symbol.address, symbol.canonical_name
         ):
             raise ValueError(
                 f"conflicting function/global symbol: {target}:{symbol.canonical_name}"
@@ -65,7 +52,5 @@ def insert_symbols(
             or any(start <= symbol.address < end for start, end in data_spans)
             else "function"
         )
-        connection.execute(
-            "INSERT INTO symbols VALUES (?, ?, ?, ?)",
-            (target, symbol.address, symbol.canonical_name, kind),
-        )
+        rows.append((target, symbol.address, symbol.canonical_name, kind))
+    index.insert_symbols(rows)

@@ -12,6 +12,14 @@ ownership: the gate plus independent review remain the acceptance path.
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    SHARED_SYMBOLS_RELATIVE,
+    TARGETS_ROOT,
+    TARGET_MANIFEST_NAME,
+    TARGET_SPLAT_NAME,
+    TARGET_SYMBOLS_NAME,
+)
+
 import argparse
 import json
 import subprocess
@@ -39,7 +47,7 @@ EXAMPLE = (
     "bin/harness lift clone emi/bmagic/magic003/03@0xADDRESS "
     "--from src/bof3/battle/clearSharedWorkCells.c --json"
 )
-_SHARED_MAP = "config/targets/shared/symbols.txt"
+_SHARED_MAP = SHARED_SYMBOLS_RELATIVE
 
 
 def _resolve_selector(selector: str) -> tuple[str, int]:
@@ -223,9 +231,9 @@ def _apply(
 ) -> int:
     """Write the clone wiring, gate it, and keep only on PASS."""
 
-    manifest_path = root / "config" / "targets" / target / "target.toml"
-    splat_path = root / "config" / "targets" / target / "splat.yaml"
-    symbols_path = root / "config" / "targets" / target / "symbols.txt"
+    manifest_path = root / TARGETS_ROOT / target / TARGET_MANIFEST_NAME
+    splat_path = root / TARGETS_ROOT / target / TARGET_SPLAT_NAME
+    symbols_path = root / TARGETS_ROOT / target / TARGET_SYMBOLS_NAME
     offset = clone_address - clone_manifest.load_address
     source_path = representative.parent / f"{plan.clone_name}.c"
     if source_path.exists():

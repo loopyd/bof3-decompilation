@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.paths import OUT_ROOT
+
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from ..domain.sources import (  # single authority: metadata-backed registry
@@ -16,7 +18,7 @@ PSX_EXE_HEADER_SIZE = 0x800
 
 
 @dataclass(frozen=True)
-class PsxExeInfo:
+class PsxExeInfo(HarnessRecord):
     load_address: int
     payload_size: int
     payload_offset: int = PSX_EXE_HEADER_SIZE
@@ -199,7 +201,7 @@ def overlay_load_address_for_source(
 
 def _catalog_load_address(layout: RepoLayout, disc_id: str) -> int | None:
     """Return the payload base, which may precede a target's first function."""
-    catalog_path = layout.root / "out" / "catalog" / "emi.json"
+    catalog_path = layout.root / OUT_ROOT / "catalog" / "emi.json"
     if not catalog_path.is_file():
         return None
     from ..emi.catalog_verify import resolve_entry

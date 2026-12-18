@@ -11,6 +11,7 @@ from harness.common.inputs import file_state, input_state
 from harness.common.digests import digest
 from harness.common.git import git_index_backup
 from harness.io import repo_layout
+from harness.repository.paths import REVERSE_INDEX_RELATIVE
 from harness.toolchain.splat import SplatToolchain
 from harness.decomp.scope import verify_policy
 
@@ -135,7 +136,7 @@ def _capture_inputs(root: Path, target: str, paths: list[str]) -> dict:
     for path in (root / ".venv/lib").rglob("*"):
         if path.is_file() and "__pycache__" not in path.parts:
             inputs[path.relative_to(root).as_posix()] = file_state(path)
-    inputs["out/index/reverse.sqlite"] = file_state(root / "out/index/reverse.sqlite")
+    inputs[REVERSE_INDEX_RELATIVE] = file_state(root / REVERSE_INDEX_RELATIVE)
     index = git_index_backup(root)
     return {
         "root": str(root.resolve()),

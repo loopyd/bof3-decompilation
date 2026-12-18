@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 import struct
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
@@ -25,7 +26,7 @@ def _target_bindings(repo: RepoLayout, manifest: TargetManifest) -> dict[str, in
 def resolve_symbol_address(
     name: str,
     *,
-    symbols_c_path: Path,
+    symbols_c_path: Path | None,
     canonical_bindings: Mapping[str, int] | None = None,
 ) -> int | None:
     address = resolve_address_symbol(name)
@@ -33,6 +34,8 @@ def resolve_symbol_address(
         return address
     if canonical_bindings is not None:
         return canonical_bindings.get(name)
+    if symbols_c_path is None:
+        return None
     return load_weak_symbol_bindings(symbols_c_path).get(name)
 
 
@@ -168,7 +171,7 @@ def link_object_at_address(
 ) -> Path:
     repo = layout or repo_layout()
     ld = repo.psyqo_toolchain_root / "bin" / "mipsel-none-elf-ld"
-    symbols_c = symbols_c_path or (repo.root / "src" / "boot" / "symbols.c")
+    symbols_c = symbols_c_path
     bindings = None if canonical_bindings is None else dict(canonical_bindings)
     resolved_bindings: list[tuple[str, int]] = []
     for sym in undefined_symbols:

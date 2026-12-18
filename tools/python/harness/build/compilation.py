@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import BUILD_ROOT
+
 import fcntl
 from contextlib import contextmanager
 
@@ -95,7 +97,7 @@ def compile_sources(
     """Produce each ordinary miss and retain per-object failure attribution."""
     failures = []
     for source in sources:
-        output = root / "build" / source.relative_to(root).with_suffix(".o")
+        output = root / BUILD_ROOT / source.relative_to(root).with_suffix(".o")
         try:
             result = compile_object(root, source, output)
             if result.returncode == 0:
@@ -138,7 +140,7 @@ def compile_objects_parallel(
         return {}
 
     def build(source: Path) -> tuple[Path, str | None, str]:
-        output = root / "build" / source.relative_to(root).with_suffix(".o")
+        output = root / BUILD_ROOT / source.relative_to(root).with_suffix(".o")
         try:
             result = compile_object(root, source, output)
         except ProcessCleanupError:

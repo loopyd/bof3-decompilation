@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import re
 import sys
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -92,7 +92,7 @@ def _gcc_candidates(
 
 
 @dataclass(frozen=True, slots=True)
-class Runtime:
+class Runtime(HarnessRecord):
     provider: str
     root: Path
 

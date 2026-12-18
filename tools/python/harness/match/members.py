@@ -2,6 +2,15 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    TARGETS_ROOT,
+    target_manifest_relative,
+    target_symbols_relative,
+    shared_symbols_path,
+    SDK_MAP_RELATIVE,
+    TARGET_MANIFEST_NAME,
+)
+
 from functools import cache, lru_cache
 from pathlib import Path
 import struct
@@ -89,7 +98,7 @@ def resident_declaration(text, declaration, name):
 def resident_image(root, address, read):
     """Find the unique executable payload covering an imported address."""
     images = []
-    for path in sorted((root / "config/targets/exe").glob("*/target.toml")):
+    for path in sorted((root / TARGETS_ROOT).rglob(TARGET_MANIFEST_NAME)):
         target = _parse_manifest(path, read(path.relative_to(root).as_posix()))
         if target.kind != "executable" or address < target.load_address:
             continue
@@ -1229,7 +1238,7 @@ def peer_object_reference(
             )
         ):
             return None
-        path = f"config/targets/{manifest.id.value}/symbols.txt"
+        path = target_symbols_relative(manifest.id.value)
         rows = [
             row
             for row in parse_map(read(path).decode(), source=path)
@@ -1569,7 +1578,7 @@ def capture_target_members(
             inputs[name] = state
             return content if content is not None else b""
 
-        manifest_name = f"config/targets/{owner.id.value}/target.toml"
+        manifest_name = target_manifest_relative(owner.id.value)
         manifest = _parse_manifest(root / manifest_name, read(manifest_name))
         if manifest != owner:
             raise ValueError("grouped manifest changed during member discovery")
@@ -1588,7 +1597,7 @@ def capture_target_members(
             manifest.load_address,
             origin=root / manifest.splat,
         )
-        local_name = f"config/targets/{manifest.id.value}/symbols.txt"
+        local_name = target_symbols_relative(manifest.id.value)
         local = parse_map(read(local_name).decode("utf-8"), source=local_name)
         bindings = load_target_bindings(
             root,
@@ -1597,8 +1606,8 @@ def capture_target_members(
                 path.relative_to(root).as_posix(),
                 required=path
                 not in {
-                    root / "config/targets/shared/symbols.txt",
-                    root / "config/sdk/psyq.txt",
+                    shared_symbols_path(root),
+                    root / SDK_MAP_RELATIVE,
                 },
             ),
         )

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_ROOT
+
 from pathlib import Path
 from typing import Callable, Iterable, Mapping
 
@@ -87,7 +89,7 @@ def _repo_root(source_dir: Path) -> Path | None:
     """Return the repository root when ``source_dir`` lies under a ``src`` tree."""
 
     try:
-        index = source_dir.parts.index("src")
+        index = source_dir.parts.index(SOURCE_ROOT)
     except ValueError:
         return None
     return Path(*source_dir.parts[:index])
@@ -229,7 +231,7 @@ def expected_lift_sources(
             path = Path(boundary.source).with_suffix("")
             parts = path.parts
             try:
-                source_index = source_parts.index("src")
+                source_index = source_parts.index(SOURCE_ROOT)
             except ValueError:
                 source_suffix = source_parts
             else:

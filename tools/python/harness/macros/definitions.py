@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 
 from harness.common.lexicon import (
     c_preprocessing_tokens,
@@ -258,7 +258,7 @@ def expanded_table_call(line: str, expansion: str) -> str | None:
 
 
 @dataclass(frozen=True)
-class ExpandedDefinition:
+class ExpandedDefinition(HarnessRecord):
     name: str
     address: int
     line: int

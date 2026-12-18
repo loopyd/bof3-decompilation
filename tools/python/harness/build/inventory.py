@@ -2,6 +2,16 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    COMPILER_VARIANTS_RELATIVE,
+    BUILD_ROOT,
+    COMPILER_GRAPH_RELATIVE,
+)
+
+from harness.common.paths import COMPILER_FLAGS_RELATIVE
+
+from harness.common.paths import SOURCE_ROOT, TARGETS_ROOT
+
 import hashlib
 import json
 from contextlib import closing
@@ -21,7 +31,7 @@ from harness.io import unique_object
 
 _OWNERS = (
     "CMakeLists.txt",
-    "config/compiler/graph.cmake",
+    COMPILER_GRAPH_RELATIVE,
     "tools/python/harness/build/inventory.py",
     "tools/python/harness/build/cli.py",
     "tools/python/harness/build/compiler.py",
@@ -35,14 +45,14 @@ _OWNERS = (
     "tools/python/harness/toolchain/gcc.py",
 )
 _CONFIGURATION = (
-    "config/compiler/object-flags.cmake",
-    "config/compiler/variants.json",
+    COMPILER_FLAGS_RELATIVE,
+    COMPILER_VARIANTS_RELATIVE,
 )
 _LIMIT = 4 * 1024 * 1024
 
 
 def _list_sources(root: Path) -> list[str]:
-    source_root = root / "src"
+    source_root = root / SOURCE_ROOT
     if not source_root.is_dir():
         raise ValueError("build inventory requires the source directory")
     sources = sorted(
@@ -59,7 +69,7 @@ def capture_inventory(root: Path) -> dict:
     sources = _list_sources(root)
     manifests = collect_manifest_paths(root)
     paths = {root / name for name in [*sources, *manifests, *_OWNERS, *_CONFIGURATION]}
-    paths.update((root / "src", root / "config/targets"))
+    paths.update((root / SOURCE_ROOT, root / TARGETS_ROOT))
     with closing(PathWatch(paths)) as watch:
         configuration = {}
         configuration_text = {}
@@ -71,7 +81,7 @@ def capture_inventory(root: Path) -> dict:
             configuration_text[name] = (
                 content.decode("utf-8") if content is not None else ""
             )
-        flags_text = configuration_text["config/compiler/object-flags.cmake"]
+        flags_text = configuration_text[COMPILER_FLAGS_RELATIVE]
         flags, compilers = parse_compiler_configuration(flags_text)
         classified = {}
         profiles = {}
@@ -179,7 +189,7 @@ def refresh(root: Path, target: str | None = None) -> dict:
     from harness.domain.registry import lookup_target_manifest
 
     root = root.resolve()
-    snapshot = root / "build" / "cmake" / "bof3-inventory.json"
+    snapshot = root / BUILD_ROOT / "cmake" / "bof3-inventory.json"
     text = _adapter_inventory(root)
     snapshot.parent.mkdir(parents=True, exist_ok=True)
     snapshot.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT, SOURCE_ROOT, TOOLS_RUST_ROOT
+
 import argparse
 import os
 from pathlib import Path
@@ -11,7 +13,7 @@ import tempfile
 import zipfile
 
 from harness.common.cli import add_example_argument, run_main
-from harness.common.native import exec_tool
+from harness.common.process import exec_tool
 from harness.io import repo_layout
 from harness.logging import emit_error, emit_text
 
@@ -27,22 +29,22 @@ def build_binary(root: Path | None = None) -> Path | None:
         emit_error("bof3-audio build requires mise and the project Rust toolchain")
         return None
     root = root.resolve() if root is not None else repo_layout().root
-    config = root / "tools/rust/bof3-audio/mise.toml"
+    config = repo_layout(root).bof3_audio_src / "mise.toml"
     if not config.is_file():
         emit_error(f"bof3-audio build requires its project toolchain config: {config}")
         return None
     make = shutil.which("make")
-    driver = root / "tools/rust/bof3-audio/driver"
+    driver = repo_layout(root).bof3_audio_src / "driver"
     if make is None or not (driver / "Makefile").is_file():
         emit_error("bof3-audio build requires make and the authored driver Makefile")
         return None
-    target = root / "out" / "audio"
+    target = root / OUT_ROOT / "audio"
     binary = target / "release" / "bof3-audio"
     result = subprocess.run(
         [
             mise,
             "-C",
-            str(root / "tools/rust/bof3-audio"),
+            str(repo_layout(root).bof3_audio_src),
             "exec",
             "--",
             "cargo",
@@ -50,7 +52,7 @@ def build_binary(root: Path | None = None) -> Path | None:
             "--locked",
             "--release",
             "--manifest-path",
-            str(root / "tools/rust/bof3-audio/Cargo.toml"),
+            str(repo_layout(root).bof3_audio_src / "Cargo.toml"),
             "--target-dir",
             str(target),
         ],
@@ -107,7 +109,7 @@ def collect_sources(root: Path) -> list[Path]:
     """Allow only authored crate inputs, never media, binaries or build caches."""
     files: list[Path] = []
     for name in CRATES:
-        crate = root / "tools/rust" / name
+        crate = root / TOOLS_RUST_ROOT / name
         if crate.is_symlink():
             raise ValueError(f"source crate is a symlink: {crate}")
         required_files = ("Cargo.toml", "Cargo.lock")
@@ -118,13 +120,13 @@ def collect_sources(root: Path) -> list[Path]:
             if not source.is_file() or source.is_symlink():
                 raise ValueError(f"missing or unsafe package input: {source}")
             files.append(source)
-        for directory in ("src", "tests", "examples", "player", "driver"):
+        for directory in (SOURCE_ROOT, "tests", "examples", "player", "driver"):
             if directory == "driver" and name != "bof3-audio":
                 continue
             base = crate / directory
             if base.is_symlink():
                 raise ValueError(f"source directory is a symlink: {base}")
-            if directory in {"src", "driver"} and not base.is_dir():
+            if directory in {SOURCE_ROOT, "driver"} and not base.is_dir():
                 raise ValueError(f"missing source directory: {base}")
             for source in sorted(base.rglob("*")):
                 if source.is_symlink():
@@ -134,7 +136,7 @@ def collect_sources(root: Path) -> list[Path]:
                         f"Python belongs in harness integration tests, not the audio crate: {source}"
                     )
                 if source.is_file() and (
-                    directory in {"src", "tests", "examples"}
+                    directory in {SOURCE_ROOT, "tests", "examples"}
                     and source.suffix in {".rs", ".json"}
                     or directory == "player"
                     and (
@@ -165,7 +167,7 @@ def collect_sources(root: Path) -> list[Path]:
         "driver/kernel/layout.ld",
         "driver/kernel/startup.s",
     ):
-        if root / "tools/rust/bof3-audio" / required not in files:
+        if repo_layout(root).bof3_audio_src / required not in files:
             raise ValueError(f"missing bof3-audio package {required}")
     return sorted(files)
 

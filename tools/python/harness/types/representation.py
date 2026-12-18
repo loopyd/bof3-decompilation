@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import sqlite3
-
 
 def resolve_identity_declaration(
-    connection: sqlite3.Connection,
+    repository,
     declaration_id: str,
     *,
     identities: dict[str, str] | None = None,
@@ -20,11 +18,7 @@ def resolve_identity_declaration(
             declaration_id = identities[declaration_id]
             break
         visited.add(declaration_id)
-        row = connection.execute(
-            "SELECT namespace, kind, complete, alias_kind, alias_target, diagnostic "
-            "FROM type_declarations WHERE id = ?",
-            (declaration_id,),
-        ).fetchone()
+        row = repository.type_declaration_identity(declaration_id)
         if row is None:
             raise ValueError(f"missing type declaration: {declaration_id}")
         namespace, kind, complete, alias_kind, alias_target, diagnostic = row
@@ -43,19 +37,19 @@ def resolve_identity_declaration(
 
 
 def resolve_field_declaration(
-    connection: sqlite3.Connection,
+    repository,
     declaration_id: str,
     *,
     identities: dict[str, str] | None = None,
 ) -> str | None:
     """Find definition-owned fields without copying them onto derived aliases."""
     declaration_id = resolve_identity_declaration(
-        connection, declaration_id, identities=identities
+        repository, declaration_id, identities=identities
     )
-    namespace, kind, complete, diagnostic = connection.execute(
-        "SELECT namespace, kind, complete, diagnostic FROM type_declarations WHERE id = ?",
-        (declaration_id,),
-    ).fetchone()
+    row = repository.type_declaration_field_info(declaration_id)
+    if row is None:
+        raise ValueError(f"missing type declaration: {declaration_id}")
+    namespace, kind, complete, diagnostic = row
     return (
         declaration_id
         if namespace == "tag"

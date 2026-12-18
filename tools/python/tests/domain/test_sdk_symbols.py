@@ -33,7 +33,7 @@ def _write_target(
     lines = [
         'schema = "harness.target/v2"',
         f'id = "{target}"',
-        'kind = "executable"',
+        f'kind = "{"emi" if target.startswith("emi/") else "executable"}"',
         f'source_dir = "src/{target}"',
         f'binary = "out/binaries/{target}.bin"',
         f'splat = "config/targets/{target}/splat.yaml"',
@@ -68,7 +68,7 @@ def test_psyq_space_defaults_to_slus(tmp_path: Path) -> None:
 
 
 def test_psyq_space_rejects_unknown(tmp_path: Path) -> None:
-    _write_target(tmp_path, "exe/logo", space="bogus")
+    _write_target(tmp_path, "exe/logo", space="bogus space")
     with pytest.raises(ValueError, match="unsupported psyq space"):
         load_target_manifests(tmp_path)
 
@@ -92,8 +92,27 @@ def test_project_symbols_prefers_a_target_local_copy() -> None:
         SdkSymbol("rand", "emi/bmagic/magic216/00", 0x801EF03C),
     ]
 
-    projected = project_symbols(symbols, target="emi/bmagic/magic216/00", space="slus")
-    resident = project_symbols(symbols, target="emi/battle/battle/15", space="slus")
+    from types import SimpleNamespace
+
+    manifests = {
+        "exe/slus_004_22": SimpleNamespace(
+            id=SimpleNamespace(value="exe/slus_004_22"),
+            kind="executable",
+            psyq_space="slus",
+        )
+    }
+    projected = project_symbols(
+        symbols,
+        target="emi/bmagic/magic216/00",
+        space="slus",
+        manifests=manifests,
+    )
+    resident = project_symbols(
+        symbols,
+        target="emi/battle/battle/15",
+        space="slus",
+        manifests=manifests,
+    )
 
     assert MapSymbol(0x801EF03C, "rand") in projected
     assert MapSymbol(0x8017E3D4, "rand") not in projected
@@ -125,6 +144,7 @@ def test_psyq_bindings_generator_writes_sdk_bindings(tmp_path: Path) -> None:
 def test_psyq_bindings_without_psyq_source_errors(tmp_path: Path) -> None:
     """A target must declare psyq_source; the output path is never guessed."""
     _write_target(tmp_path, "emi/test/00")
+    _write_target(tmp_path, "exe/slus_004_22")
     support = tmp_path / "src/bof3/support/test_psyq.c"
     support.parent.mkdir(parents=True)
     support.write_text("", encoding="utf-8")
@@ -147,6 +167,7 @@ def test_psyq_bindings_without_psyq_source_errors(tmp_path: Path) -> None:
 def test_psyq_bindings_generator_writes_claimed_support_path(tmp_path: Path) -> None:
     """psyq_source names the exact generated output; no stem guessing."""
     _write_target(tmp_path, "emi/test/00")
+    _write_target(tmp_path, "exe/slus_004_22")
     support = tmp_path / "src/bof3/support/test_psyq.c"
     support.parent.mkdir(parents=True)
     support.write_text("", encoding="utf-8")
@@ -170,6 +191,7 @@ def test_psyq_bindings_generator_writes_claimed_support_path(tmp_path: Path) -> 
 
 def _migrated_binding_target(root: Path, binding_text: str) -> None:
     """One migrated target claiming a relocated hand-maintained binding file."""
+    _write_target(root, "exe/slus_004_22")
     manifest = root / "config/targets/emi/test/00/target.toml"
     manifest.parent.mkdir(parents=True)
     manifest.write_text(

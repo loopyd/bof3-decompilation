@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import ORIGINAL_DISC_JSON_RELATIVE
+
 import hashlib
 import json
 import os
@@ -48,7 +50,7 @@ class AssetCatalogs:
         self.sources = {}
         self.originals = {
             row["path"]: row
-            for row in json.loads((root / "config/original-us-disc.json").read_text())[
+            for row in json.loads((root / ORIGINAL_DISC_JSON_RELATIVE).read_text())[
                 "files"
             ]
         }

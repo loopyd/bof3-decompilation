@@ -6,7 +6,7 @@ import os
 import stat
 from collections.abc import Mapping
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.directory import (
@@ -19,7 +19,7 @@ from harness.common.inputs import InputBoundaryError
 
 
 @dataclass(frozen=True)
-class SymlinkSnapshot:
+class SymlinkSnapshot(HarnessRecord):
     """Literal link bytes and identity, never the referent's contents."""
 
     content: bytes

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import TARGET_SPLAT_NAME, SOURCE_ROOT, SPLAT_CONFIG_RELATIVE
+
 import copy
 import hashlib
 import os
@@ -85,7 +87,7 @@ def _load_probe_documents(root, manifest, inputs):
     directive or leak into the live tree.
     """
 
-    overlay = yaml.safe_load(inputs.text(root / "config/splat.yaml"))
+    overlay = yaml.safe_load(inputs.text(root / SPLAT_CONFIG_RELATIVE))
     if overlay != {"options": {"create_c_files": False, "disassemble_all": True}}:
         raise ValueError("unsupported shared Splat overlay for isolated probe")
     document = yaml.safe_load(inputs.text(root / manifest.splat))
@@ -314,7 +316,7 @@ def probe_textbin(root, manifest, boundary, inputs, chunk: bytes) -> dict:
             "symbol_addrs_path": maps,
             "asm_path": "asm",
             "data_path": "data",
-            "src_path": "src",
+            "src_path": SOURCE_ROOT,
             "asset_path": "assets",
             "ld_script_path": "linker.ld",
             "undefined_funcs_auto_path": "undefined_funcs.txt",
@@ -323,7 +325,7 @@ def probe_textbin(root, manifest, boundary, inputs, chunk: bytes) -> dict:
             "create_c_files": False,
             "disassemble_all": True,
         }
-        config_path = directory / "splat.yaml"
+        config_path = directory / TARGET_SPLAT_NAME
         config_path.write_text(yaml.safe_dump(config, sort_keys=False))
         argv = ["split", "--make-full-disasm-for-code", str(config_path)]
         run = tool.execute(argv, capture_output=True, text=True)
@@ -489,7 +491,7 @@ def probe_carve(
             "symbol_addrs_path": maps,
             "asm_path": "asm",
             "data_path": "data",
-            "src_path": "src",
+            "src_path": SOURCE_ROOT,
             "asset_path": "assets",
             "ld_script_path": "linker.ld",
             "undefined_funcs_auto_path": "undefined_funcs.txt",
@@ -498,7 +500,7 @@ def probe_carve(
             "create_c_files": False,
             "disassemble_all": True,
         }
-        config_path = directory / "splat.yaml"
+        config_path = directory / TARGET_SPLAT_NAME
         config_path.write_text(yaml.safe_dump(config, sort_keys=False))
         argv = ["split", "--make-full-disasm-for-code", str(config_path)]
         run = tool.execute(argv, capture_output=True, text=True)

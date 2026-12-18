@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import difflib
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -90,7 +90,7 @@ def format_asm_diff_llm(
 
 
 @dataclass(frozen=True)
-class _AlignedRow:
+class _AlignedRow(HarnessRecord):
     """One aligned instruction pair, with any equal rows skipped before it."""
 
     index: int

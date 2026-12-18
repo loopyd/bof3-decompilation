@@ -9,7 +9,7 @@ facts; they never re-parse instruction bytes or word layout.
 from __future__ import annotations
 
 import struct
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 
 
 def pointer_load(words, register, *, scratch=True):
@@ -33,7 +33,7 @@ def pointer_load(words, register, *, scratch=True):
 
 
 @dataclass(frozen=True)
-class NormalizedInstructionStream:
+class NormalizedInstructionStream(HarnessRecord):
     """Instruction shape plus the only fields erased from that shape."""
 
     words: tuple[int, ...]
@@ -41,7 +41,7 @@ class NormalizedInstructionStream:
 
 
 @dataclass(frozen=True)
-class WordFields:
+class WordFields(HarnessRecord):
     """Raw MIPS-I fields of one 32-bit instruction word.
 
     ``immediate`` keeps the raw low 16 bits and ``target26`` the raw low 26 bits of a

@@ -2,6 +2,18 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    SCRATCHPAD_HEADER_RELATIVE,
+    COMPILER_FLAGS_RELATIVE,
+    COMPILER_VARIANTS_RELATIVE,
+    BOF3_SOURCE_PREFIX,
+    SOURCE_PREFIX,
+    INCLUDE_PREFIX,
+    OUT_ROOT,
+    target_manifest_relative,
+    TARGETS_ROOT,
+)
+
 from contextlib import ExitStack, closing, contextmanager
 from functools import lru_cache
 from itertools import chain
@@ -64,7 +76,7 @@ _CHECKER_INPUTS = (
     "tools/python/harness/familiars/calls.py",
     "tools/python/harness/domain/psx.py",
     "tools/python/harness/macros/facts.py",
-    "include/memory/scratchpad.h",
+    SCRATCHPAD_HEADER_RELATIVE,
     "tools/python/harness/naming/rename.py",
     "tools/python/harness/naming/foreign.py",
     "tools/python/harness/match/callsites.py",
@@ -132,8 +144,10 @@ def _transactions(root: Path, plan: dict, target: str):
             name = row["path"]
             _path(root, name)
             if not (
-                name.startswith(("src/bof3/", "include/", f"config/targets/{target}/"))
-                or name == "config/compiler/object-flags.cmake"
+                name.startswith(
+                    (BOF3_SOURCE_PREFIX, INCLUDE_PREFIX, f"{TARGETS_ROOT}/{target}/")
+                )
+                or name == COMPILER_FLAGS_RELATIVE
             ):
                 raise ValueError(
                     "preservation transaction path is outside source/config scope"
@@ -251,8 +265,8 @@ def _coverage(
     current = _observe(root, CONFIGURATION_PATH, watch, inputs)
     flags = overrides.get(root / CONFIGURATION_PATH, current)
     configuration = parse_compiler_configuration((flags or b"").decode("utf-8"))
-    _observe(root, "config/compiler/variants.json", watch, inputs)
-    _observe(root, f"config/targets/{manifest.id.value}/target.toml", watch, inputs)
+    _observe(root, COMPILER_VARIANTS_RELATIVE, watch, inputs)
+    _observe(root, target_manifest_relative(manifest.id.value), watch, inputs)
     for source in sorted(manifest.sources + manifest.support_sources):
         path = _path(root, source)
         current = _observe(root, source, watch, inputs)
@@ -631,7 +645,7 @@ def _inspect_phase(
     previous=None,
 ):
     configuration = {}
-    for name in (CONFIGURATION_PATH, "config/compiler/variants.json"):
+    for name in (CONFIGURATION_PATH, COMPILER_VARIANTS_RELATIVE):
         content = overrides.get(name, _observe(root, name, watch, inputs))
         configuration[name] = _digest(content) if content is not None else None
     reused = {}
@@ -841,7 +855,7 @@ def _namespace(root, directory, overrides, view_scope, label, launcher):
         if child.name not in ("build", "out"):
             command.extend(("--ro-bind", str(child), str(child)))
     for name in ("binaries", "catalog", "index"):
-        child = root / "out" / name
+        child = root / OUT_ROOT / name
         if child.is_symlink():
             raise ValueError("preservation output view contains a symlink")
         if child.exists():
@@ -1880,7 +1894,7 @@ def scan_rename_transaction(
             spellings.update(name for name, _ in calls if name)
         launcher, launcher_watch = _sandbox(root, stack)
         directory = Path(
-            tempfile.mkdtemp(prefix="naming-foreign-census-", dir=root / "out")
+            tempfile.mkdtemp(prefix="naming-foreign-census-", dir=root / OUT_ROOT)
         )
         _, programs, inspection = _inspect_phase(
             root,
@@ -2563,7 +2577,7 @@ def discover_prospective_headers(
             raise ValueError("prospective header discovery PRE changed")
         launcher, launcher_watch = _sandbox(root, stack)
         directory = Path(
-            tempfile.mkdtemp(prefix="naming-prospective-headers-", dir=root / "out")
+            tempfile.mkdtemp(prefix="naming-prospective-headers-", dir=root / OUT_ROOT)
         )
         inputs, phases, _, inventory, assembly, programs, census = (
             _discover_header_views(
@@ -2600,7 +2614,7 @@ def preprocess_prospective_sources(root, sources, *, overrides=None):
     with ExitStack() as stack:
         launcher, watch = _sandbox(root, stack)
         directory = Path(
-            tempfile.mkdtemp(prefix="naming-prospective-", dir=root / "out")
+            tempfile.mkdtemp(prefix="naming-prospective-", dir=root / OUT_ROOT)
         )
         result = _namespace(
             root,
@@ -2671,7 +2685,9 @@ def verify_prospective_view(
         authored = {name for name in authored_sources if name.endswith(".c")}
     else:
         authored = {
-            name for name in before if name.startswith("src/") and name.endswith(".c")
+            name
+            for name in before
+            if name.startswith(SOURCE_PREFIX) and name.endswith(".c")
         }
     moves = moves or {}
     if not authored <= before.keys() or any(
@@ -2696,7 +2712,7 @@ def verify_prospective_view(
             raise ValueError("prospective PRE inputs changed")
         launcher, launcher_watch = _sandbox(root, stack)
         directory = Path(
-            tempfile.mkdtemp(prefix="naming-prospective-", dir=root / "out")
+            tempfile.mkdtemp(prefix="naming-prospective-", dir=root / OUT_ROOT)
         )
         scope = {
             "target": target,
@@ -3134,8 +3150,8 @@ def check_preservation(
     headers = {
         name
         for name in initial
-        if name.startswith("include/")
-        or name.startswith("src/")
+        if name.startswith(INCLUDE_PREFIX)
+        or name.startswith(SOURCE_PREFIX)
         and Path(name).suffix == ".h"
     }
     if len(views) > 1 and not headers:
@@ -3179,7 +3195,7 @@ def check_preservation(
             _check_local_selection(root, views, manifests)
         launcher, launcher_watch = _sandbox(root, stack)
         directory = Path(
-            tempfile.mkdtemp(prefix="naming-preservation-", dir=root / "out")
+            tempfile.mkdtemp(prefix="naming-preservation-", dir=root / OUT_ROOT)
         )
         discovery_inputs, discovery_phases, discovery_watch, inventory, assembly = (
             {},
@@ -3313,7 +3329,7 @@ def check_preservation(
         from harness.domain.functions import parse_function_records
 
         for name, content in initial.items():
-            if content is not None and name.startswith("src/"):
+            if content is not None and name.startswith(SOURCE_PREFIX):
                 if (
                     not {
                         f"{target}@{record.address:08x}"

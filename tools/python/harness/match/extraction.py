@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import struct
 import hashlib
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.files import read_file
@@ -17,7 +17,7 @@ _MAX_FILE_SIZE = 64 * 1024 * 1024
 
 
 @dataclass(frozen=True)
-class Section:
+class Section(HarnessRecord):
     name_offset: int
     kind: int
     flags: int
@@ -31,7 +31,7 @@ class Section:
 
 
 @dataclass(frozen=True)
-class FunctionImage:
+class FunctionImage(HarnessRecord):
     name: str
     address: int
     section: str
@@ -41,7 +41,7 @@ class FunctionImage:
 
 
 @dataclass(frozen=True)
-class LinkedSymbol:
+class LinkedSymbol(HarnessRecord):
     table: int
     index: int
     name: str
@@ -53,7 +53,7 @@ class LinkedSymbol:
 
 
 @dataclass(frozen=True)
-class LinkedStorage:
+class LinkedStorage(HarnessRecord):
     index: int
     name: str
     kind: int
@@ -66,7 +66,7 @@ class LinkedStorage:
 
 
 @dataclass(frozen=True)
-class LoadSegment:
+class LoadSegment(HarnessRecord):
     index: int
     offset: int
     address: int
@@ -77,7 +77,7 @@ class LoadSegment:
 
 
 @dataclass(frozen=True)
-class LinkedContainerLayout:
+class LinkedContainerLayout(HarnessRecord):
     elf_header: tuple[int, int]
     section_table: tuple[int, int]
     program_table: tuple[int, int]
@@ -90,7 +90,7 @@ class LinkedContainerLayout:
 
 
 @dataclass(frozen=True)
-class LinkedImage:
+class LinkedImage(HarnessRecord):
     sha256: str
     sections: tuple[LinkedStorage, ...]
     symbols: tuple[LinkedSymbol, ...]

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from harness.common.cache import InMemoryCache
 import hashlib
 import re
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path, PurePosixPath
 
 import yaml
@@ -17,7 +18,7 @@ _MIXED_CASE_RAW_FUNCTION = re.compile(r"func_[0-9A-Fa-f]{8}\Z")
 
 
 @dataclass(frozen=True)
-class SplatBoundary:
+class SplatBoundary(HarnessRecord):
     file_start: int
     file_end: int | None
     virtual_start: int
@@ -56,7 +57,7 @@ class SplatBoundary:
 
 
 @dataclass(frozen=True)
-class ReviewedSplatLayout:
+class ReviewedSplatLayout(HarnessRecord):
     boundaries: tuple[SplatBoundary, ...]
     load_address: int
     sha256: str
@@ -170,9 +171,7 @@ def _row(
     )
 
 
-_LAYOUT_CACHE: dict[
-    tuple[str, int], tuple[tuple[int, int, int], ReviewedSplatLayout]
-] = {}
+_LAYOUT_CACHE = InMemoryCache("harness.domain.layout", maxsize=512)
 
 
 def parse_splat_layout(splat_path: Path, load_address: int) -> ReviewedSplatLayout:
@@ -189,18 +188,17 @@ def parse_splat_layout(splat_path: Path, load_address: int) -> ReviewedSplatLayo
         else (status.st_size, status.st_mtime_ns, status.st_ctime_ns)
     )
     key = (str(splat_path), load_address)
+
+    def load() -> ReviewedSplatLayout:
+        return parse_splat_text(
+            splat_path.read_text(encoding="utf-8"),
+            load_address,
+            origin=splat_path,
+        )
+
     if stamp is not None:
-        entry = _LAYOUT_CACHE.get(key)
-        if entry is not None and entry[0] == stamp:
-            return entry[1]
-    layout = parse_splat_text(
-        splat_path.read_text(encoding="utf-8"), load_address, origin=splat_path
-    )
-    if stamp is not None:
-        if len(_LAYOUT_CACHE) >= 512:
-            _LAYOUT_CACHE.clear()
-        _LAYOUT_CACHE[key] = (stamp, layout)
-    return layout
+        return _LAYOUT_CACHE.get_or_load(key, load, fingerprint=stamp)
+    return load()
 
 
 def parse_splat_text(
@@ -303,3 +301,15 @@ def parse_splat_text(
 
 
 __all__ = ["SplatBoundary", "ReviewedSplatLayout", "parse_splat_layout"]
+
+
+def parse_asm_directory(root: Path, splat: Path) -> Path:
+    """Resolve the configured Splat asm output directory."""
+    match = re.search(
+        r"^\s*asm_path:\s*(\S+)\s*$",
+        splat.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    if match is None:
+        raise ValueError(f"splat config missing asm_path: {splat}")
+    return root / match.group(1)

@@ -27,7 +27,8 @@ def prepare(tmp_path, monkeypatch):
     driver = config.parent / "driver"
     driver.mkdir()
     (driver / "Makefile").write_text("bof3-audio-driver:\n")
-    monkeypatch.setattr(audio, "repo_layout", lambda: SimpleNamespace(root=root))
+    layout = SimpleNamespace(root=root, bof3_audio_src=root / "tools/rust/bof3-audio")
+    monkeypatch.setattr(audio, "repo_layout", lambda root=None: layout)
     monkeypatch.setattr(
         audio.shutil,
         "which",

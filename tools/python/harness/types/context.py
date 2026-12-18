@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import sqlite3
 from dataclasses import replace
 from pathlib import Path
 
 from harness.analysis.index import connect
+from harness.repository.type_store import read_metadata_schema
 from harness.domain.c_context import (
     declaration_records,
     render_declaration_context,
@@ -21,7 +21,7 @@ _BOOTSTRAP_WARNING = (
 )
 
 
-def _connect_or_bootstrap(root: Path) -> sqlite3.Connection | None:
+def _connect_or_bootstrap(root: Path):
     """Open the registry, falling back only when no usable index exists.
 
     A schema-valid repository index that fails freshness validation must stay a
@@ -39,28 +39,21 @@ def _connect_or_bootstrap(root: Path) -> sqlite3.Connection | None:
     except ValueError:
         if not bootstrap_root:
             raise
-        path = root / "out/index/reverse.sqlite"
+        from harness.repository.paths import reverse_index_path as _reverse_index_path
+
+        path = _reverse_index_path(root)
         if path.is_file():
-            try:
-                with sqlite3.connect(path) as connection:
-                    schema = connection.execute(
-                        "SELECT value FROM metadata WHERE key = 'schema'"
-                    ).fetchone()
-            except sqlite3.Error:
-                return None
+            schema = read_metadata_schema(path)
             if schema is None:
                 return None
         raise
 
 
-def scalar_context_from_connection(connection: sqlite3.Connection) -> str:
+def scalar_context_from_connection(repository) -> str:
     """Render shared scalar aliases from the validated registry."""
 
-    rows = connection.execute(
-        "SELECT canonical FROM type_declarations WHERE target_id = '__shared__' "
-        "AND provenance = 'shared_base' ORDER BY source_path, name"
-    ).fetchall()
-    declarations = list(dict.fromkeys(str(row[0]) for row in rows))
+    rows = repository.shared_scalar_canonicals()
+    declarations = list(dict.fromkeys(str(row) for row in rows))
     if not declarations:
         raise ValueError(
             "reverse index has no shared scalar type declarations; run just index"
@@ -68,17 +61,10 @@ def scalar_context_from_connection(connection: sqlite3.Connection) -> str:
     return "\n".join(declarations) + "\n"
 
 
-def type_context_from_connection(
-    connection: sqlite3.Connection, target: str, source: str
-) -> str:
+def type_context_from_connection(repository, target: str, source: str) -> str:
     """Close source dependencies across all explicitly owned registry headers."""
 
-    rows = connection.execute(
-        "SELECT canonical, diagnostic, source_path, ordinal FROM type_occurrences "
-        "WHERE target_id IN ('__shared__', ?) "
-        "ORDER BY CASE target_id WHEN '__shared__' THEN 0 ELSE 1 END, source_path, ordinal",
-        (target,),
-    ).fetchall()
+    rows = repository.type_occurrence_rows(target)
     records_by_origin = {}
     for canonical, diagnostic, origin, ordinal in rows:
         records = declaration_records(canonical)

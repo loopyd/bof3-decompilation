@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import BUILD_ROOT, SOURCE_ROOT
+
 import argparse
 import shutil
 
@@ -22,7 +24,7 @@ from ..io import repo_layout
 def run(args: argparse.Namespace) -> int:
     root = repo_layout().root
     if args.selector == "clean":
-        shutil.rmtree(root / "build" / "src", ignore_errors=True)
+        shutil.rmtree(root / BUILD_ROOT / SOURCE_ROOT, ignore_errors=True)
         return 0
     if shutil.which("cmake") is None:
         raise FileNotFoundError("cmake executable not found in PATH")

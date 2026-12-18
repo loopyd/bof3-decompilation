@@ -1,22 +1,24 @@
 """Canonical ``bin/harness`` domain/action command tree.
 
-The ``bin/harness`` shell entry point only bootstraps the project Python
-environment.  This module validates the requested domain/action and forwards
-the remaining arguments unchanged to the owning policy module, which keeps its
-own parser, defaults, output destination and exit status.  It is dispatch only:
-no domain policy lives here.
-
-A domain with a pass-through owner (for example ``naming``) forwards unknown
-actions to that owner, so its native subcommands and ``--help`` stay reachable
-without duplicating its parser here.
+Dispatch is owned by the Pydantic ``CommandRegistry`` / ``CommandNode``
+framework ported from easyllama: each domain and action is a registered
+``CommandNode`` handler, argparse parses the recursive tree, and handlers
+forward the untouched trailing argv to owner policy modules.  JSON stdin pipe
+control validates one ActionInput request and emits one ActionOutput response.
 """
 
 from __future__ import annotations
 
+import argparse
+import contextlib
+import io
+import json
 import sys
-from .common.dispatch import Argv, Domain
-from .logging import emit_error, emit_text
-from .registry import DOMAINS
+
+from .command import CommandNode, CommandRegistry
+from .common.dispatch import Action, Argv, Domain
+from .logging import emit_error, emit_text, LOG
+from .registry import DOMAINS, lookup_action, lookup_passthrough
 
 
 def root_help() -> str:
@@ -60,53 +62,196 @@ def domain_example(name: str, domain: Domain) -> str | None:
     return None
 
 
-def main(argv: Argv | None = None) -> int:
-    args = sys.argv[1:] if argv is None else list(argv)
-    if not args or args[0] in {"-h", "--help"}:
-        emit_text(root_help())
-        return 0
-    if args[0] == "--example":
+def _action_handler(action: Action, action_name: str):
+    def handler(args: argparse.Namespace, extra_args: list[str]) -> int:
+        if action.example and extra_args == ["--example"]:
+            emit_text(action.example)
+            return 0
+        return action.run([action_name, *extra_args])
+
+    return handler
+
+
+def _domain_handler(name: str, domain: Domain):
+    def handler(args: argparse.Namespace, extra_args: list[str]) -> int:
+        passthrough = lookup_passthrough(name)
+        rest = list(extra_args)
+        if not rest:
+            if passthrough is not None:
+                return passthrough.run([])
+            emit_error(domain_help(name, domain))
+            return 2
+        if rest[0] in {"-h", "--help"}:
+            if passthrough is not None:
+                return passthrough.run(["--help"])
+            emit_text(domain_help(name, domain))
+            return 0
+        if rest[0] == "--example":
+            example = domain_example(name, domain)
+            if example is None:
+                emit_error(f"bin/harness {name}: no example for this domain")
+                return 2
+            emit_text(example)
+            return 0
+        action = lookup_action(name, rest[0])
+        if action is None:
+            if passthrough is not None:
+                return passthrough.run(rest)
+            emit_error(f"bin/harness {name}: unknown action: {rest[0]}")
+            emit_error(domain_help(name, domain))
+            return 2
+        if action.example and rest[1:] == ["--example"]:
+            emit_text(action.example)
+            return 0
+        return action.run(rest)
+
+    return handler
+
+
+def _root_handler(args: argparse.Namespace, extra_args: list[str]) -> int:
+    if getattr(args, "example", False):
         emit_text("bin/harness lift asm-diff exe/logo@0xADDRESS --detail normal")
         emit_text("bin/harness build exe/logo@0xADDRESS")
         return 0
-    domain_name = args[0]
-    domain = DOMAINS.get(domain_name)
-    if domain is None:
-        emit_error(f"bin/harness: unknown domain: {domain_name}")
+    if extra_args:
+        emit_error(f"bin/harness: unknown domain: {extra_args[0]}")
         emit_error(root_help())
         return 2
-    rest = args[1:]
-    if not rest:
-        # A pass-through domain keeps its owner's no-argument default (for
-        # example `build` builds every lift); others report a usage error.
-        if domain.passthrough is not None:
-            return domain.passthrough.run([])
-        emit_error(domain_help(domain_name, domain))
+    emit_text(root_help())
+    return 0
+
+
+def _root_configurer(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--example", action="store_true", help="print minimal example invocations"
+    )
+
+
+def build_registry(domains=DOMAINS) -> CommandRegistry:
+    """Build the Pydantic command tree over the harness domain registry."""
+    registry = CommandRegistry(
+        prog="bin/harness",
+        description="BOF3 reverse-engineering harness",
+        usage="bin/harness <domain> <action> [options]",
+        epilog=root_help(),
+        root_handler=_root_handler,
+        root_configurer=_root_configurer,
+    )
+    for name, domain in domains.items():
+        if domain.actions and domain.passthrough is not None:
+            # Mixed domain: keep owner pass-through reachable for non-action tokens.
+            registry.node(
+                CommandNode(
+                    name=name,
+                    help=domain.help,
+                    handler=_domain_handler(name, domain),
+                    add_help=False,
+                )
+            )
+        elif domain.actions:
+            registry.node(
+                CommandNode(
+                    name=name,
+                    help=domain.help,
+                    handler=_domain_handler(name, domain),
+                    add_help=False,
+                )
+            )
+            for action_name, action in domain.actions.items():
+                registry.add_child(
+                    name,
+                    CommandNode(
+                        name=action_name,
+                        help=action.help,
+                        handler=_action_handler(action, action_name),
+                        add_help=False,
+                    ),
+                )
+        elif domain.passthrough is not None:
+            passthrough = domain.passthrough
+
+            def handler(
+                args: argparse.Namespace,
+                extra_args: list[str],
+                _passthrough=passthrough,
+            ) -> int:
+                return _passthrough.run(extra_args)
+
+            registry.node(
+                CommandNode(
+                    name=name,
+                    help=domain.help,
+                    handler=handler,
+                    add_help=False,
+                )
+            )
+    return registry
+
+
+def _dispatch(raw: list[str]) -> int:
+    parser = build_registry().build_parser()
+    args, extra_args = parser.parse_known_args(raw)
+    LOG.configure_from_args(args)
+    LOG.get("harness.cli").debug("dispatch %s", " ".join(raw))
+    handler = getattr(args, "_handler", None)
+    if handler is None:
+        parser.print_help()
+        return 0
+    try:
+        return handler(args, list(extra_args))
+    except KeyboardInterrupt:
+        return 130
+
+
+def _run_json_pipe(payload: str) -> int:
+    from harness.config import ActionInput, ActionOutput
+
+    try:
+        if not payload.strip():
+            raise ValueError("empty JSON stdin request")
+        request = ActionInput.model_validate_json(payload)
+        if not request.argv:
+            raise ValueError("ActionInput.argv must list command words")
+        if "--json-stdin" in request.argv:
+            raise ValueError("ActionInput.argv cannot nest --json-stdin")
+    except Exception as error:
+        output = ActionOutput(
+            exit_code=2,
+            status="error",
+            detail=str(error),
+            stdout="",
+            stderr="",
+        )
+        sys.stdout.write(json.dumps(output.model_dump(), sort_keys=True) + "\n")
         return 2
-    if rest[0] in {"-h", "--help"}:
-        if domain.passthrough is not None:
-            return domain.passthrough.run(["--help"])
-        emit_text(domain_help(domain_name, domain))
-        return 0
-    if rest[0] == "--example":
-        example = domain_example(domain_name, domain)
-        if example is None:
-            emit_error(f"bin/harness {domain_name}: no example for this domain")
-            return 2
-        emit_text(example)
-        return 0
-    action = domain.actions.get(rest[0]) or domain.passthrough
-    if action is None:
-        emit_error(f"bin/harness {domain_name}: unknown action: {rest[0]}")
-        emit_error(domain_help(domain_name, domain))
-        return 2
-    if action.example and rest[1:] == ["--example"]:
-        #: The registry example is authoritative for the command tree, so a
-        #: native forwarder never receives ``--example`` and enters its own
-        #: prompt.  Owners keep their own flag for standalone use.
-        emit_text(action.example)
-        return 0
-    return action.run(rest)
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = _dispatch(list(request.argv))
+    except SystemExit as error:
+        code = int(error.code) if isinstance(error.code, int) else 2
+    status = "ok" if code == 0 else "error"
+    output = ActionOutput(
+        exit_code=int(code),
+        status=status,
+        stdout=stdout.getvalue(),
+        stderr=stderr.getvalue(),
+    )
+    sys.stdout.write(json.dumps(output.model_dump(), sort_keys=True) + "\n")
+    return int(code)
+
+
+def main(argv: Argv | None = None) -> int:
+    raw = sys.argv[1:] if argv is None else list(argv)
+    explicit_pipe = "--json-stdin" in raw
+    if explicit_pipe:
+        raw = [word for word in raw if word != "--json-stdin"]
+    if explicit_pipe or (not raw and not sys.stdin.isatty()):
+        payload = sys.stdin.read()
+        if explicit_pipe or payload.strip():
+            return _run_json_pipe(payload)
+    return _dispatch(raw)
 
 
 if __name__ == "__main__":

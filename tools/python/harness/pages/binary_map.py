@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
+from harness.common.models import HarnessRecord, dataclass
 import re
 
 CATEGORIES = [
@@ -23,14 +24,14 @@ CATEGORIES = [
 
 
 @dataclass(frozen=True)
-class IndexedFunction:
+class IndexedFunction(HarnessRecord):
     address: int
     status: str
     source: str | None = None
 
 
 @dataclass(frozen=True)
-class Span:
+class Span(HarnessRecord):
     start: int
     end: int
     category: str

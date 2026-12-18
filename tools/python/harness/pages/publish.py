@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT
+
 import fcntl
 import json
 import os
@@ -31,7 +33,7 @@ def git(root: Path, *args: str, input: str | None = None, env=None) -> str:
 def build_revision(root: Path, revision: str, output: Path) -> None:
     revision = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
     output = output.resolve()
-    scratch = root / "out" / "pages"
+    scratch = root / OUT_ROOT / "pages"
     scratch.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="build-", dir=scratch) as directory:
         checkout = Path(directory) / "source"
@@ -105,7 +107,7 @@ def create_commit(root: Path, output: Path, revision: str, parent: str | None) -
 
 def publish(root: Path, remote: str, revision: str) -> None:
     revision = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
-    scratch = root / "out" / "pages"
+    scratch = root / OUT_ROOT / "pages"
     scratch.mkdir(parents=True, exist_ok=True)
     with (scratch / "publish.lock").open("w") as lock:
         try:

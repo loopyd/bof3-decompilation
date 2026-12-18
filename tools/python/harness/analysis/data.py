@@ -20,24 +20,12 @@ def collect_unlabeled_regions(
     selected = target_ids or sorted(manifests)
     connection = connect(root)
     try:
-        rows = connection.execute(
-            "SELECT d.target_id, d.address, COUNT(*) AS refs FROM data_references d "
-            + (
-                "JOIN functions f ON f.id = d.function_id AND f.lifted "
-                if lifted_only
-                else ""
-            )
-            + "WHERE d.symbol IS NULL GROUP BY d.target_id, d.address"
-        ).fetchall()
+        rows = connection.unlabeled_reference_counts(lifted_only=lifted_only)
         labeled = defaultdict(set)
-        for target_id, address in connection.execute(
-            "SELECT target_id, address FROM symbols"
-        ):
+        for target_id, address in connection.symbol_address_rows():
             labeled[target_id].add(address)
         code_ranges = defaultdict(list)
-        for target_id, address, size in connection.execute(
-            "SELECT target_id, address, size FROM functions"
-        ):
+        for target_id, address, size in connection.function_range_rows():
             code_ranges[target_id].append((int(address), int(address) + int(size)))
         candidates = defaultdict(list)
         for (
@@ -48,10 +36,7 @@ def collect_unlabeled_regions(
             status,
             width,
             blocker,
-        ) in connection.execute(
-            "SELECT target_id, address, kind, evidence_class, status, width, blocker "
-            "FROM type_candidates ORDER BY target_id, address, kind"
-        ):
+        ) in connection.type_candidate_summary_rows():
             candidates[target_id].append(
                 {
                     "address": int(address),

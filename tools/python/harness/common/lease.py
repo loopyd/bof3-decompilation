@@ -8,14 +8,14 @@ import stat
 import time
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from functools import wraps
 from pathlib import Path
 from typing import Callable, Concatenate, Iterator, ParamSpec, TypeVar
 
 from harness.common.directory import open_parent_fd
 from harness.common.paths import leaf_stat
-from harness.common.root import root_fd
+from harness.common.directory import root_fd
 
 LOCK_PATH = "out/reviews/evidence/transaction.lock"
 BUSY_MESSAGE = "another source transaction holds the writer lease"
@@ -26,7 +26,7 @@ Result = TypeVar("Result")
 
 
 @dataclass(frozen=True)
-class WriterLease:
+class WriterLease(HarnessRecord):
     root: Path
     identity: tuple[int, int]
     descriptor: int

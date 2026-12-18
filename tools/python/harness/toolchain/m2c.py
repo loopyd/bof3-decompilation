@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from harness.domain.layout import parse_asm_directory
+
+from harness.common.paths import INCLUDE_ROOT, OUT_ROOT
+
 import re
 from pathlib import Path
 
@@ -34,7 +38,7 @@ class M2cToolchain(PythonScriptSubmoduleToolchain):
 def splat_assembly(manifest: TargetManifest, address: int) -> Path:
     """Return the Splat assembly file for one function, or fail loudly."""
     root = repo_layout().root
-    directory = root / "out" / "splat" / manifest.id.value / "asm"
+    directory = parse_asm_directory(root, root / manifest.splat)
     expected = directory / f"func_{address:08X}.s"
     if expected.is_file():
         return expected
@@ -132,7 +136,7 @@ def render_context(function: FunctionId, manifest: TargetManifest) -> str:
     ]
     resolve_manifest_source_for_address(root, manifest, function.address)
     headers = manifest_header_paths(root, manifest)
-    context_header = root / "include" / "bof3" / "context.h"
+    context_header = root / INCLUDE_ROOT / "bof3" / "context.h"
     if context_header not in headers:
         headers.append(context_header)
     for header in headers:
@@ -153,7 +157,9 @@ def render_context(function: FunctionId, manifest: TargetManifest) -> str:
 
 
 _JUMP_TABLE_NAME = re.compile(r"(jtbl_[0-9A-Fa-f]{8}[A-Za-z0-9_]*)")
-_FUNCTION_EXTENT = re.compile(r"^(?:nonmatching\s+)?func_([0-9A-Fa-f]{8}),\s*(0x[0-9A-Fa-f]+)", re.MULTILINE)
+_FUNCTION_EXTENT = re.compile(
+    r"^(?:nonmatching\s+)?func_([0-9A-Fa-f]{8}),\s*(0x[0-9A-Fa-f]+)", re.MULTILINE
+)
 
 
 def _function_span(text: str) -> tuple[int, int] | None:
@@ -222,7 +228,8 @@ def jump_table_assembly(
         entries: list[int] = []
         while offset + len(entries) * 4 + 4 <= min(end, len(payload)):
             value = int.from_bytes(
-                payload[offset + len(entries) * 4 : offset + len(entries) * 4 + 4], "little"
+                payload[offset + len(entries) * 4 : offset + len(entries) * 4 + 4],
+                "little",
             )
             if not (load_address <= value < limit) or value % 4:
                 break
@@ -249,7 +256,9 @@ def jump_table_assembly(
                 lines.insert(index, f"{label}:")
                 break
     enriched = "\n".join(lines) + "\n\n" + "\n\n".join(blocks) + "\n"
-    destination = root / "out" / "m2c" / manifest.id.value / f"{assembly.stem}.jtbl.s"
+    destination = (
+        root / OUT_ROOT / "m2c" / manifest.id.value / f"{assembly.stem}.jtbl.s"
+    )
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(enriched, encoding="utf-8")
     return destination

@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+
+from harness.common.paths import target_manifest_path, target_symbols_path
+
 from pathlib import Path
 import re
 import sqlite3
 
 from ..domain.ids import FunctionId, normalize_target_id
+from ..repository.paths import reverse_index_path
+from ..repository.sqlite_reader import read_unlabeled_references
 from .base import ContextSection
 from .stable import (
     binding_sources as stable_binding_sources,
@@ -82,8 +87,8 @@ def _stable_target_pairs(root: Path, function: FunctionId):
     manifest = resolved.manifest
     target = manifest.id
     address = function.address
-    manifest_path = root / "config/targets" / target / "target.toml"
-    map_path = root / "config/targets" / target / "symbols.txt"
+    manifest_path = target_manifest_path(root, target)
+    map_path = target_symbols_path(root, target)
     splat = root / manifest.splat
     source = resolved.source
     map_text = map_excerpt(map_path, address) if map_path.is_file() else ""
@@ -214,14 +219,10 @@ def header_excerpt(path: Path, names: set[str]) -> str:
 
 
 def asm_path(root: Path, target: str, splat: Path, address: int) -> Path:
+    from ..domain.layout import parse_asm_directory
     from ..domain.sources import CompiledSymbolError, reviewed_function_name
 
-    match = re.search(
-        r"^\s*asm_path:\s*(\S+)\s*$",
-        splat.read_text(encoding="utf-8"),
-        re.MULTILINE,
-    )
-    directory = root / match.group(1) if match else root / "out/splat" / target / "asm"
+    directory = parse_asm_directory(root, splat)
     try:
         name = reviewed_function_name(root, target, address)
     except (CompiledSymbolError, ValueError):
@@ -232,36 +233,18 @@ def asm_path(root: Path, target: str, splat: Path, address: int) -> Path:
 
 
 def unlabeled_refs(root: Path, function: FunctionId, manifest) -> str:
-    index = root / "out/index/reverse.sqlite"
+    index = reverse_index_path(root)
     binary = root / manifest.binary
     if not index.is_file() or not binary.is_file():
         return ""
     load = manifest.load_address
     end = load + binary.stat().st_size
     try:
-        connection = sqlite3.connect(f"file:{index}?mode=ro", uri=True)
-        try:
-            own = [
-                f"0x{row[0]:08X}"
-                for row in connection.execute(
-                    "SELECT address FROM data_references "
-                    "WHERE function_id = ? AND symbol IS NULL ORDER BY address",
-                    (function.value,),
-                )
-                if load <= row[0] < end
-            ]
-            hot = [
-                (row[0], row[1])
-                for row in connection.execute(
-                    "SELECT address, COUNT(*) FROM data_references "
-                    "WHERE target_id = ? AND symbol IS NULL "
-                    "GROUP BY address ORDER BY 2 DESC LIMIT 8",
-                    (function.target.value,),
-                )
-                if load <= row[0] < end
-            ]
-        finally:
-            connection.close()
+        own_addresses, hot_gaps = read_unlabeled_references(
+            index, function.value, function.target.value
+        )
+        own = [f"0x{address:08X}" for address in own_addresses if load <= address < end]
+        hot = [(address, refs) for address, refs in hot_gaps if load <= address < end]
     except sqlite3.DatabaseError:
         return ""
     lines = ["unlabeled data references (label in the target map when proven):"]
@@ -280,8 +263,8 @@ def target_audit_sections(root: Path, target: str) -> list[ContextSection]:
     if manifest is None:
         raise ValueError(f"unknown target: {target}")
     target = manifest.id
-    manifest_path = root / "config/targets" / target / "target.toml"
-    map_path = root / "config/targets" / target / "symbols.txt"
+    manifest_path = target_manifest_path(root, target)
+    map_path = target_symbols_path(root, target)
     splat = root / manifest.splat
     pairs: list[tuple[Path, str | None]] = [
         (manifest_path, manifest_excerpt(root, manifest_path, None))
@@ -308,8 +291,8 @@ def target_sections(root: Path, function: FunctionId) -> list[ContextSection]:
         raise ValueError(f"unknown target: {function.target.value}")
     target = manifest.id.value
     address = function.address
-    manifest_path = root / "config/targets" / target / "target.toml"
-    map_path = root / "config/targets" / target / "symbols.txt"
+    manifest_path = target_manifest_path(root, target)
+    map_path = target_symbols_path(root, target)
     splat = root / manifest.splat
     source = resolve_manifest_source_for_address(root, manifest, address)
     assembly = asm_path(root, target, splat, address)

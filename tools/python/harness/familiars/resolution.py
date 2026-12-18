@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from harness.common.paths import target_manifest_relative
+
 from contextlib import contextmanager
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.inputs import InputBatch
@@ -21,7 +23,7 @@ _LIMIT = 64 * 1024 * 1024
 
 
 @dataclass(frozen=True)
-class ReviewedImage:
+class ReviewedImage(HarnessRecord):
     target: TargetId
     binary: bytes
     payload: PsxPayload
@@ -139,7 +141,7 @@ class Facts:
         manifest = self.manifests.get(target)
         if manifest is None:
             raise ValueError(f"unknown relationship target: {target}")
-        _, proof = self.file(f"config/targets/{target}/target.toml", "target-manifest")
+        _, proof = self.file(target_manifest_relative(target), "target-manifest")
         return manifest, proof
 
     def map(self, target: str) -> tuple[list[MapSymbol], Evidence]:

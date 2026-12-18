@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import compiler_flags_path, compiler_variants_path, OUT_ROOT
+
 import tempfile
 from contextlib import ExitStack, closing
 from pathlib import Path
@@ -41,7 +43,7 @@ def capture_source_images(
         raise ValueError("emitted source requires a canonical repository path")
     output_root = output_root.absolute()
     if (
-        not output_root.is_relative_to(root / "out")
+        not output_root.is_relative_to(root / OUT_ROOT)
         or output_root.resolve() != output_root
         or not output_root.is_dir()
     ):
@@ -61,8 +63,8 @@ def _capture_ordinary(root, source, output_root, members):
     manifests = {members["target"]: members["manifest"]}
     source_path = root / source
     configuration = {
-        root / "config/compiler/object-flags.cmake",
-        root / "config/compiler/variants.json",
+        compiler_flags_path(root),
+        compiler_variants_path(root),
     }
     inputs = {root / name for name in members["inputs"]} | configuration
     present = {

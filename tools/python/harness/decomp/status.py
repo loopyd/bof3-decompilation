@@ -81,16 +81,10 @@ def index_coverage(
         counts: dict[str, int] = {}
         contains_data: dict[str, list[dict[str, str]]] = {}
         for target, _manifest in manifests:
-            counts[target] = connection.execute(
-                "SELECT COUNT(*) FROM functions WHERE target_id = ?", (target,)
-            ).fetchone()[0]
+            counts[target] = connection.function_count(target)
             contains_data[target] = [
-                {"address": f"0x{row[0]:08X}", "name": row[1]}
-                for row in connection.execute(
-                    "SELECT address, name FROM functions "
-                    "WHERE target_id = ? AND contains_data",
-                    (target,),
-                )
+                {"address": f"0x{address:08X}", "name": name}
+                for address, name in connection.contains_data_functions(target)
             ]
         return counts, contains_data
     finally:

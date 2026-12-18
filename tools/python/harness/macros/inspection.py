@@ -29,11 +29,9 @@ def _target_manifest(root: Path, target: str) -> TargetManifest:
     return manifests[target]
 
 
-def _target(connection: sqlite3.Connection, target: str) -> str:
+def _target(connection, target: str) -> str:
     """The full index validation has already checked exact manifest coverage."""
-    if not connection.execute(
-        "SELECT 1 FROM targets WHERE id = ?", (target,)
-    ).fetchone():
+    if not connection.known_target(target):
         raise ValueError(f"unknown target: {target}")
     return target
 
@@ -82,7 +80,7 @@ def list_report(
     rows, findings = [], []
     try:
         with closing(connect(root)) as connection:
-            connection.execute("PRAGMA query_only = ON")
+            connection.set_query_only()
             target = _target(connection, target)
             if kind in {"definitions", "all"}:
                 rows.extend(
@@ -174,7 +172,7 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
     consumers = {str(parse_function_id(str(value))) for value in selected}
     try:
         with closing(connect(root, targets=(target,))) as connection:
-            connection.execute("PRAGMA query_only = ON")
+            connection.set_query_only()
             # A target-scoped check covers the macros this target defines and
             # the macros its functions consume. Shared macros owned elsewhere are
             # checked where they are owned; counting their corpus-wide uses here
@@ -271,12 +269,8 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
                         }
                     )
             authored = {
-                str(parse_function_id(row[0]))
-                for row in connection.execute(
-                    "SELECT id FROM functions WHERE target_id = ? AND lifted = 1 "
-                    "AND source IS NOT NULL",
-                    (target,),
-                )
+                str(parse_function_id(value))
+                for value in connection.authored_function_ids(target)
             }
             consumers &= authored
             if foreign:

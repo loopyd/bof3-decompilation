@@ -2,19 +2,23 @@
 
 from __future__ import annotations
 
-import sqlite3
 from pathlib import Path
-from typing import Iterable, Mapping, Sequence
+from typing import Mapping, Sequence
 
 from ..domain.manifests import load_target_manifests
 from ..domain.manifests import TargetManifest
-from .index_validation import validate_index, validate_status_index
+from ..repository.paths import reverse_index_path
+from ..repository.reverse_index import (
+    ReverseIndexRepository,
+    open_index_repository,
+)
+from ..repository.validation import validate_index
 
 SCHEMA_VERSION = "bof3.reverse-index/v18"
 
 
 def index_path(root: Path) -> Path:
-    return root / "out" / "index" / "reverse.sqlite"
+    return reverse_index_path(root)
 
 
 def rebuild(root: Path) -> Path:
@@ -30,59 +34,32 @@ def connect(
     shared: bool = False,
     allow_stale: bool = False,
     targets: Sequence[str] | None = None,
-) -> sqlite3.Connection:
-    path = index_path(root)
-    if not path.is_file():
-        raise FileNotFoundError(
-            f"reverse index not found: {path.relative_to(root)}; run just index"
-        )
-    connection = sqlite3.connect(path, check_same_thread=not shared)
-    connection.execute("PRAGMA foreign_keys = ON")
-    connection.row_factory = sqlite3.Row
-    if allow_stale:
-        # Read-only ranking queries only need the cached index. Skipping the
-        # every-target snapshot revalidation keeps candidate ranking usable
-        # while sibling lanes' writes have invalidated snapshots; callers must
-        # still verify candidates live before acceptance.
-        return connection
-    try:
-        validate_index(
-            connection,
-            root,
-            manifests=manifests,
-            manifest_loader=load_target_manifests,
-            targets=targets,
-        )
-    except BaseException:
-        connection.close()
-        raise
-    return connection
+) -> ReverseIndexRepository:
+    # Read-only ranking queries only need the cached index. Skipping the
+    # every-target snapshot revalidation keeps candidate ranking usable
+    # while sibling lanes' writes have invalidated snapshots; callers must
+    # still verify candidates live before acceptance.
+    return open_index_repository(
+        index_path(root),
+        root,
+        shared=shared,
+        allow_stale=allow_stale,
+        manifests=manifests,
+        targets=targets,
+        manifest_loader=load_target_manifests,
+    )
 
 
 def connect_status(
     root: Path, *, targets: Sequence[str] | None = None
-) -> sqlite3.Connection:
+) -> ReverseIndexRepository:
     """Open an index with lightweight validation equivalent for status facts."""
-    path = index_path(root)
-    if not path.is_file():
-        raise FileNotFoundError(
-            f"reverse index not found: {path.relative_to(root)}; run just index"
-        )
-    connection = sqlite3.connect(path)
-    connection.execute("PRAGMA foreign_keys = ON")
-    connection.row_factory = sqlite3.Row
-    try:
-        validate_status_index(connection, root, targets=targets)
-    except BaseException:
-        connection.close()
-        raise
-    return connection
-
-
-def rows(
-    connection: sqlite3.Connection, query: str, params: Iterable[object] = ()
-) -> list[dict[str, object]]:
-    return [dict(row) for row in connection.execute(query, tuple(params))]
+    return open_index_repository(
+        index_path(root),
+        root,
+        targets=targets,
+        validate_status=True,
+    )
 
 
 __all__ = [
@@ -90,6 +67,5 @@ __all__ = [
     "connect_status",
     "index_path",
     "rebuild",
-    "rows",
     "validate_index",
 ]

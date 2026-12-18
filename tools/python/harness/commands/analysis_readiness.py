@@ -15,29 +15,6 @@ from ..domain.manifests import TargetManifest, load_target_manifests
 from harness.naming.debt import collect_naming_debt
 
 
-def _count(
-    connection, table: str, target: str | None = None, target_column: str = "target_id"
-) -> int:
-    where = "" if target is None else f" WHERE {target_column} = ?"
-    parameters = () if target is None else (target,)
-    return int(
-        connection.execute(
-            f"SELECT COUNT(*) FROM {table}{where}", parameters
-        ).fetchone()[0]
-    )
-
-
-def _macro_count(connection, table: str, target: str | None) -> int:
-    if target is None:
-        return _count(connection, table)
-    return int(
-        connection.execute(
-            f"SELECT COUNT(*) FROM {table} WHERE owner_target IN (?, '__shared__')",
-            (target,),
-        ).fetchone()[0]
-    )
-
-
 def _summaries(
     root: Path,
     manifests: dict[str, TargetManifest],
@@ -72,24 +49,26 @@ def _summaries(
         return {
             "naming": naming,
             "types": {
-                "inventory_count": _count(connection, "type_declarations", target),
-                "field_count": _count(connection, "type_fields", target),
-                "usage_count": _count(connection, "type_usages", target),
-                "conflict_count": _count(connection, "type_conflicts", target),
-                "diagnostic_count": int(
-                    connection.execute(
-                        "SELECT COUNT(*) FROM type_declarations WHERE diagnostic IS NOT NULL"
-                        + (" AND target_id = ?" if target else ""),
-                        (target,) if target else (),
-                    ).fetchone()[0]
+                "inventory_count": connection.table_count(
+                    "type_declarations", target=target
+                ),
+                "field_count": connection.table_count("type_fields", target=target),
+                "usage_count": connection.table_count("type_usages", target=target),
+                "conflict_count": connection.table_count(
+                    "type_conflicts", target=target
+                ),
+                "diagnostic_count": connection.diagnostic_type_declaration_count(
+                    target
                 ),
             },
             "macros": {
-                "inventory_count": _macro_count(
-                    connection, "macro_definitions", target
+                "inventory_count": connection.table_count(
+                    "macro_definitions", target=target, include_shared_owner=True
                 ),
-                "use_count": _count(connection, "macro_uses", target),
-                "template_count": _macro_count(connection, "macro_templates", target),
+                "use_count": connection.table_count("macro_uses", target=target),
+                "template_count": connection.table_count(
+                    "macro_templates", target=target, include_shared_owner=True
+                ),
             },
         }
     finally:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import BUILD_ROOT, SOURCE_ROOT
+
 import argparse
 import json
 
@@ -21,10 +23,10 @@ def run(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     output = root / "compile_commands.json"
     object_flags, object_compilers = load_compiler_configuration(root)
-    src_root = root / "src"
+    src_root = root / SOURCE_ROOT
     entries = []
     for source in sorted(src_root.rglob("*.c")):
-        object_path = root / "build" / source.relative_to(root).with_suffix(".o")
+        object_path = root / BUILD_ROOT / source.relative_to(root).with_suffix(".o")
         settings = resolve_compiler_settings(
             source.relative_to(root).as_posix(),
             source.read_text(encoding="utf-8"),

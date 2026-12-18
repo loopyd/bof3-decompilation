@@ -8,7 +8,8 @@ import shutil
 import stat
 from contextlib import ExitStack
 from collections import Counter
-from dataclasses import dataclass, replace
+from dataclasses import replace
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Callable
 
@@ -23,7 +24,7 @@ from harness.common.lease import acquire_writer
 
 
 @dataclass(frozen=True)
-class Result:
+class Result(HarnessRecord):
     completed: tuple[Operation, ...]
     observed_bytes: int
     error: str = ""

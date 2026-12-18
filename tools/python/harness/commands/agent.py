@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sys
 
-from harness.common.native import exec_tool
+from harness.common.process import exec_tool
 
 _ISOLATED = "-S"
 _COMPATIBILITY_TOKENS = {"--mode=compatibility", "compatibility"}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from harness.common.cache import InMemoryCache
 from functools import wraps
 from pathlib import Path
 
@@ -47,8 +48,7 @@ def collect_entries(root: Path) -> tuple[dict, dict]:
 
 # Whole-index and whole-tree scans are expensive; a gitlink set is reused while the
 # captured HEAD and index snapshot are unchanged. Any index or HEAD change misses.
-_GITLINK_CACHE: dict[tuple, dict[str, str]] = {}
-_GITLINK_CACHE_LIMIT = 8
+_GITLINK_CACHE = InMemoryCache("harness.common.submodules", maxsize=8)
 
 
 def _gitlink_key(root: Path, state) -> tuple:
@@ -61,8 +61,8 @@ def collect_gitlinks(root: Path) -> dict[str, str]:
     """Protect both staged and HEAD boundaries, including staged removals."""
     state = capture_git_state(root)
     if state is not None:
-        cached = _GITLINK_CACHE.get(_gitlink_key(root, state))
-        if cached is not None:
+        hit, cached = _GITLINK_CACHE.lookup(_gitlink_key(root, state))
+        if hit:
             return dict(cached)
     indexed, committed = collect_entries(root)
     result = {
@@ -73,9 +73,7 @@ def collect_gitlinks(root: Path) -> dict[str, str]:
     }
     state = capture_git_state(root)
     if state is not None:
-        if len(_GITLINK_CACHE) >= _GITLINK_CACHE_LIMIT:
-            _GITLINK_CACHE.clear()
-        _GITLINK_CACHE[_gitlink_key(root, state)] = result
+        _GITLINK_CACHE.set(_gitlink_key(root, state), result)
     return dict(result)
 
 

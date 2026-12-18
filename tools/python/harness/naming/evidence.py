@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT, SOURCE_ROOT
+
 import hashlib
 import json
 from pathlib import Path
@@ -148,10 +150,10 @@ def _rewrite(content: bytes, preview: dict, path: str) -> bytes:
         for move in preview.get("renames", ()):
             if move["from"] == preview.get("source"):
                 before = sanitize_identifier(
-                    Path(move["from"]).relative_to("src").as_posix()
+                    Path(move["from"]).relative_to(SOURCE_ROOT).as_posix()
                 )
                 after = sanitize_identifier(
-                    Path(move["to"]).relative_to("src").as_posix()
+                    Path(move["to"]).relative_to(SOURCE_ROOT).as_posix()
                 )
                 text = text.replace(before, after)
     # The writer records a weak-origin append as an edit row carrying its
@@ -231,7 +233,7 @@ def capture_pre(root: Path, directory: Path, report: dict) -> dict:
     root = root.resolve()
     destination = directory if directory.is_absolute() else root / directory
     destination = destination.resolve()
-    if not destination.is_relative_to(root / "out"):
+    if not destination.is_relative_to(root / OUT_ROOT):
         raise ValueError("naming PRE capture must be under repository out/")
     if not report.get("passed") or report.get("applied"):
         raise ValueError("naming PRE capture requires a successful unapplied plan")
@@ -300,7 +302,7 @@ def verify_pre(root: Path, capture: dict, report: dict) -> None:
                 raise ValueError(f"naming PRE destination now exists: {row['path']}")
             continue
         copy = root / row["copy"]
-        if not copy.resolve().is_relative_to(root / "out") or copy.is_symlink():
+        if not copy.resolve().is_relative_to(root / OUT_ROOT) or copy.is_symlink():
             raise ValueError("naming PRE copy is outside evidence storage")
         identity = path.stat()
         if not stat.S_ISREG(identity.st_mode) or identity.st_nlink != 1:

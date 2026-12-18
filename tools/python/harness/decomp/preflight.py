@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    BUILD_ROOT,
+    OUT_ROOT,
+    TARGETS_ROOT,
+    TARGET_MANIFEST_NAME,
+)
+
 from pathlib import Path
 import re
 from typing import Any, Callable, Iterable
@@ -129,7 +136,7 @@ def _grouped_fingerprint(
     _validate_grouped_owner(root, source, manifest, manifests)
     digest = hashlib.sha256()
     for path in (
-        root / "config" / "targets" / manifest.id.value / "target.toml",
+        root / TARGETS_ROOT / manifest.id.value / TARGET_MANIFEST_NAME,
         root / manifest.splat,
         map_path(root, manifest.id.value),
     ):
@@ -386,7 +393,7 @@ def _request_for_source(
         address=address,
         binary_path=root / manifest.binary,
         load_address=manifest.load_address,
-        output_root=root / "out" / "matching",
+        output_root=root / OUT_ROOT / "matching",
         section_placements=manifest.section_placements.get(address, ()),
         manifests={manifest.id.value: manifest},
         diagnostics=True,
@@ -411,7 +418,7 @@ def _failed_objects(root: Path, result: Any) -> set[str]:
             elif token.startswith("build/"):
                 candidate = root / path
             else:
-                candidate = root / "build" / path
+                candidate = root / BUILD_ROOT / path
             try:
                 failed.add(candidate.resolve().relative_to(root.resolve()).as_posix())
             except (OSError, ValueError):

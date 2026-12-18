@@ -7,7 +7,7 @@ import re
 import shutil
 import tempfile
 from collections.abc import Mapping
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.build.sections import function_section
@@ -27,7 +27,7 @@ _METADATA = {".reginfo", ".MIPS.abiflags"}
 
 
 @dataclass(frozen=True)
-class ObjectSection:
+class ObjectSection(HarnessRecord):
     size: int
     address: int
     alignment: int

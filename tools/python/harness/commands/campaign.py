@@ -8,6 +8,8 @@ never hand-computes per-target tuples.
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT
+
 import argparse
 import json
 import shutil
@@ -34,7 +36,7 @@ _TOTAL_KEYS = ("lifted", "exact", "partial", "invalid", "unlifted", "indexed", "
 
 
 def _campaign_bookkeeping(root: Path, args: list[str]) -> int:
-    campaign = root / "out" / "reviews" / "lift-campaign"
+    campaign = root / OUT_ROOT / "reviews" / "lift-campaign"
     dispositions_path = campaign / "dispositions.json"
     coverage_path = campaign / "coverage.json"
     dispositions = (

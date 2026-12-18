@@ -51,6 +51,7 @@ def _sdk_symbols(root: Path, manifest) -> list[MapSymbol]:
         load_sdk_map(sdk_map_path(root)),
         target=manifest.id.value,
         space=manifest.psyq_space,
+        manifests=load_target_manifests(root),
     )
 
 

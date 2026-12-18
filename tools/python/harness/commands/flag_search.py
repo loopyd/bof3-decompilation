@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import FLAG_CATALOG_RELATIVE
+
 import argparse
 import json
 from pathlib import Path
@@ -42,8 +44,7 @@ def run(args: argparse.Namespace) -> int:
         layout=layout,
         source=source,
         address=function.address,
-        catalog_path=args.catalog
-        or layout.root / "config" / "compiler" / "flag-catalog.json",
+        catalog_path=args.catalog or layout.root / FLAG_CATALOG_RELATIVE,
         compiler_id=compiler_id,
     )
     text = json.dumps(payload, indent=2, sort_keys=True) + "\n"

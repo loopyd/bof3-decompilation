@@ -8,7 +8,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from contextvars import copy_context
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -64,7 +64,7 @@ def verify_census_current(root: Path, census: dict) -> None:
 
 
 @dataclass(frozen=True)
-class ProspectiveForeignEdit:
+class ProspectiveForeignEdit(HarnessRecord):
     before: dict[str, bytes | None]
     after: dict[str, bytes | None]
     proofs: dict[str, dict]
@@ -303,9 +303,8 @@ def foreign_census_requirements(
         caller_spellings = census.get("caller_spellings", {})
         # An undetected target whose source never spells the old name uses its
         # own symbol for the address; it is not part of this rename's consumers.
-        if (
-            target not in caller_spellings
-            and spelling not in (authored | assembly | expanded | dependencies)
+        if target not in caller_spellings and spelling not in (
+            authored | assembly | expanded | dependencies
         ):
             excluded.add(target)
             continue
@@ -492,8 +491,7 @@ def prepare_foreign_edit(
                 imports = {
                     name
                     for name in paths
-                    if name in manifest.support_sources
-                    and name.endswith("_symbols.c")
+                    if name in manifest.support_sources and name.endswith("_symbols.c")
                 }
                 paths = authored[owner] = sorted(set(paths) - imports)
                 if imports and (verify or not paths):
@@ -613,9 +611,7 @@ def prepare_foreign_edit(
         # claims that pin their bytes without an authored caller, so they are
         # reviewed but not part of this rename's proof.
         reviewed_sites = {
-            owner: sites
-            for owner, sites in original_sites.items()
-            if owner in requests
+            owner: sites for owner, sites in original_sites.items() if owner in requests
         }
         if planned_sites != reviewed_sites:
             _only_orig = sorted(reviewed_sites.keys() - planned_sites.keys())
@@ -1252,9 +1248,7 @@ def verify_combined_edit(
                 )
             else:
                 if unit["target"] != owner:
-                    _reasons.append(
-                        f"target={unit['target']!r}!=owner={owner!r}"
-                    )
+                    _reasons.append(f"target={unit['target']!r}!=owner={owner!r}")
                 _authored = set(coverage.get("authored_sources", ()))
                 _companions = {
                     row["source"]

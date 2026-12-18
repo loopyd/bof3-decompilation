@@ -13,13 +13,7 @@ from harness.types.queries import type_usages_payload
 
 def relationship_rows(root: Path, target: str) -> dict[int, dict]:
     with closing(connect(root)) as connection:
-        connection.execute("PRAGMA query_only = ON")
-        functions = list(
-            connection.execute(
-                "SELECT id,address,source FROM functions WHERE target_id=? ORDER BY address",
-                (target,),
-            )
-        )
+        functions = connection.target_functions_identity(target)
         by_id = {row[0]: row[1] for row in functions}
         members = defaultdict(list)
         for identity, _address, source in functions:
@@ -37,9 +31,7 @@ def relationship_rows(root: Path, target: str) -> dict[int, dict]:
             }
             for identity, address, source in functions
         }
-        for caller, callee, site in connection.execute(
-            "SELECT caller,callee,callsite FROM calls ORDER BY caller,callee,callsite"
-        ):
+        for caller, callee, site in connection.ordered_call_rows():
             if caller in by_id:
                 facts[by_id[caller]]["callees"].append(
                     {"function": callee, "callsite": f"0x{site:08X}"}
@@ -77,11 +69,14 @@ def relationship_rows(root: Path, target: str) -> dict[int, dict]:
                         )
                     }
                 )
-        for identity, source, address, symbol, access, opcode in connection.execute(
-            "SELECT function_id,source,address,symbol,access_kind,opcode "
-            "FROM data_references WHERE target_id=? ORDER BY function_id,source,address",
-            (target,),
-        ):
+        for (
+            identity,
+            source,
+            address,
+            symbol,
+            access,
+            opcode,
+        ) in connection.target_data_reference_rows(target):
             if identity in by_id:
                 facts[by_id[identity]]["data_references"].append(
                     {

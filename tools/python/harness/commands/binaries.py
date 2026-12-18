@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT
+
 import argparse
 from pathlib import Path
 
@@ -16,7 +18,7 @@ from harness.logging import emit_text
 
 def materialize_executables(root: Path, *, force: bool = False) -> list[Path]:
     root = root.resolve()
-    extracted = root / "out" / "extracted"
+    extracted = root / OUT_ROOT / "extracted"
     images: list[Path] = []
     pending: list[tuple[str, bytes, bytes | None]] = []
     for manifest in load_target_manifests(root).values():

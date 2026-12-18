@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_ROOT
+
 import hashlib
 import json
 import re
@@ -46,7 +48,7 @@ def validate_native_bundle(bundle: dict) -> dict:
             not isinstance(name, str)
             or re.fullmatch(r"[a-z][a-z0-9_]{0,63}", name) is None
             or row["role"] not in {"mission", "module"}
-            or row["path"] != f"src/lua/missions/{name}.lua"
+            or row["path"] != f"{SOURCE_ROOT}/lua/missions/{name}.lua"
         ):
             raise ValueError("Invalid builtin resource name, role or path")
         for key in ("source_sha256", "chunk_sha256"):

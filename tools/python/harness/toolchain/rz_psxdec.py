@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_ROOT
+
 import json
 import os
 from pathlib import Path
@@ -333,7 +335,7 @@ class RzPsxdecToolchain(Toolchain):
         external_after = _records(Path(row["path"]) for row in inputs["external"])
         if external_after != inputs["external"]:
             raise ValueError("external native inputs changed during the build")
-        dso = file_record(build / "src/rz-plugin/rz-psxdec.so")
+        dso = file_record(build / SOURCE_ROOT / "rz-plugin" / "rz-psxdec.so")
         prerequisites = inputs["prerequisites"]
         for role, row in prerequisites.items():
             row["after"] = tree_manifest(Path(row["root"]))

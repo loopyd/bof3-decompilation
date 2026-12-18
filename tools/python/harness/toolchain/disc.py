@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 import shutil
 import urllib.parse
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from ..io import RepoLayout
@@ -30,7 +30,7 @@ FILE_PATTERN = re.compile(r'^\s*FILE\s+"([^"]+)"\s+\S+', re.IGNORECASE)
 
 
 @dataclass(frozen=True)
-class DiscImportResult:
+class DiscImportResult(HarnessRecord):
     archive_path: Path
     extracted_root: Path
     cue_path: Path

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 import hashlib
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 import time
 
@@ -39,7 +39,7 @@ from harness.runtime.origin import decode_object
 
 
 @dataclass(frozen=True)
-class RuntimeCaptureFacts:
+class RuntimeCaptureFacts(HarnessRecord):
     receipt: FileIdentity
     completion: dict
     inputs: tuple[FileIdentity, ...]
@@ -49,7 +49,7 @@ class RuntimeCaptureFacts:
 
 
 @dataclass(frozen=True)
-class StateComparisonFacts:
+class StateComparisonFacts(HarnessRecord):
     report: FileIdentity
     schema: FileIdentity
     before: FileIdentity

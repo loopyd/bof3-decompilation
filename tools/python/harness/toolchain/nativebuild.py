@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.paths import SOURCE_ROOT
+
+from harness.common.models import HarnessRecord, dataclass
 import hashlib
 import io
 import json
@@ -63,14 +65,14 @@ TOOL_ROLES = frozenset(
 
 
 @dataclass(frozen=True)
-class FileIdentity:
+class FileIdentity(HarnessRecord):
     path: Path
     bytes: int
     sha256: str
 
 
 @dataclass(frozen=True)
-class ForkSource:
+class ForkSource(HarnessRecord):
     root: Path
     commit: str
     before: tuple[dict, ...]
@@ -78,7 +80,7 @@ class ForkSource:
 
 
 @dataclass(frozen=True)
-class BuildExecution:
+class BuildExecution(HarnessRecord):
     argv: tuple[str, ...]
     cwd: Path
     raw_exit: int
@@ -88,7 +90,7 @@ class BuildExecution:
 
 
 @dataclass(frozen=True)
-class Prerequisite:
+class Prerequisite(HarnessRecord):
     role: str
     root: Path
     archive: FileIdentity
@@ -98,7 +100,7 @@ class Prerequisite:
 
 
 @dataclass(frozen=True)
-class NativeBuildReceipt:
+class NativeBuildReceipt(HarnessRecord):
     build_root: Path
     plugin: ForkSource
     retdec: ForkSource
@@ -193,7 +195,9 @@ def source_changes(before: list[dict], after: list[dict]) -> list[dict]:
 
 def link_paths(build: Path, compiler: Path) -> set[Path]:
     """Resolve the actual rz-psxdec link command's object and library inputs."""
-    command = build / "src/rz-plugin/CMakeFiles/rz-psxdec.dir/link.txt"
+    command = (
+        build / SOURCE_ROOT / "rz-plugin" / "CMakeFiles" / "rz-psxdec.dir" / "link.txt"
+    )
     directory = command.parent.parent.parent
     arguments = shlex.split(read_bytes(command, 64 << 20).decode())
     expanded = []
@@ -453,7 +457,7 @@ def read_native_build(path: Path) -> NativeBuildReceipt:
     )
     dso = _identity(document["dso"])
     _require(
-        dso.path == build_root / "src/rz-plugin/rz-psxdec.so"
+        dso.path == build_root / SOURCE_ROOT / "rz-plugin" / "rz-psxdec.so"
         and any(item.path.suffix == ".a" for item in links)
         and any(item.path.suffix == ".o" for item in links)
         and probe.argv

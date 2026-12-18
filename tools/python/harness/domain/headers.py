@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import INCLUDE_PREFIX, target_manifest_relative
+
 import tomllib
 from pathlib import PurePosixPath
 
@@ -23,7 +25,7 @@ def validate_header_transition(
     ):
         raise ValueError("header creation needs a canonical target")
     validate_repo_path(header)
-    if not header.startswith("include/") or not header.endswith("_internal.h"):
+    if not header.startswith(INCLUDE_PREFIX) or not header.endswith("_internal.h"):
         raise ValueError("creation requires a target-private internal header")
     try:
         original = tomllib.loads(before)
@@ -44,4 +46,4 @@ def validate_header_transition(
         raise ValueError(
             "creation may only append its header claim; other manifest facts are frozen"
         )
-    return f"config/targets/{target}/target.toml"
+    return target_manifest_relative(target)

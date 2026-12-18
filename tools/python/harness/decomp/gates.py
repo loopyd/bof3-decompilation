@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import BUILD_ROOT, target_symbols_relative
+
 import json
 from pathlib import Path
 from typing import Callable
@@ -127,7 +129,7 @@ def check_candidate(
         set(before["changed_paths"])
         & {
             record["facts"]["manifest"]["splat"],
-            f"config/targets/{target}/symbols.txt",
+            target_symbols_relative(target),
         }
     )
     layout_gates = []
@@ -176,7 +178,7 @@ def check_candidate(
         cold_gates.append(gate)
         if gate["failure"] or gate["exit_code"] != 0:
             raise ValueError("lift cold build preparation failed; retain candidate")
-    object_path = root / "build" / Path(source).with_suffix(".o")
+    object_path = root / BUILD_ROOT / Path(source).with_suffix(".o")
     if object_path.exists() or object_path.is_symlink():
         raise ValueError("lift cold build retained a prior object")
     gates = []

@@ -8,6 +8,8 @@ in-payload pointer run, and the SDK map does not already own the address.
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT, TARGETS_ROOT, TARGET_MANIFEST_NAME
+
 import json
 import re
 import subprocess
@@ -28,7 +30,7 @@ _HEAD_POINTERS = 3
 
 def load_address(root: Path, target: str) -> int | None:
     """Read the target's configured load address without a full manifest parse."""
-    manifest = root / "config" / "targets" / target / "target.toml"
+    manifest = root / TARGETS_ROOT / target / TARGET_MANIFEST_NAME
     if not manifest.is_file():
         return None
     match = re.search(
@@ -76,7 +78,7 @@ def trap_screen(root: Path, rows: list[dict]) -> list[dict]:
         if target not in load_cache:
             load_cache[target] = load_address(root, target)
         load = load_cache[target]
-        binary = root / "out" / "binaries" / f"{target}.bin"
+        binary = root / OUT_ROOT / "binaries" / f"{target}.bin"
         if load is None or not binary.is_file():
             survivors.append({**row, "trap_screened": False})
             continue
@@ -169,7 +171,7 @@ def sdk_addresses(root: Path) -> set[int]:
 def is_data_head(root: Path, target: str, address: int) -> bool:
     """True when the candidate opens with a run of in-payload pointers."""
     load = load_address(root, target)
-    binary = root / "out" / "binaries" / f"{target}.bin"
+    binary = root / OUT_ROOT / "binaries" / f"{target}.bin"
     if load is None or not binary.is_file():
         return False
     data = binary.read_bytes()

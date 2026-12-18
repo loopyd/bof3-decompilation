@@ -8,7 +8,6 @@ import json
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.logging import emit_json, emit_text
 from .inspection import KINDS, check_report, list_report
-import sqlite3
 from typing import Any
 from harness.output import add_detail_argument, resolve_detail
 from .queries import types_payload, type_usages_payload
@@ -28,9 +27,7 @@ def add_query_commands(sub: argparse._SubParsersAction) -> None:
     uses.set_defaults(query_handler=_query_uses)
 
 
-def _query_declarations(
-    args: argparse.Namespace, connection: sqlite3.Connection
-) -> list[dict[str, Any]]:
+def _query_declarations(args: argparse.Namespace, connection) -> list[dict[str, Any]]:
     return types_payload(
         connection,
         target=args.target,
@@ -41,9 +38,7 @@ def _query_declarations(
     )
 
 
-def _query_uses(
-    args: argparse.Namespace, connection: sqlite3.Connection
-) -> list[dict[str, Any]]:
+def _query_uses(args: argparse.Namespace, connection) -> list[dict[str, Any]]:
     return type_usages_payload(
         connection, target=args.target, pattern=args.pattern, limit=args.limit
     )

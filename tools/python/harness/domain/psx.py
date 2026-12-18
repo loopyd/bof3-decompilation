@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import struct
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
+from harness.common.paths import SCRATCHPAD_HEADER_RELATIVE, repository_root
 from functools import lru_cache
-from pathlib import Path
 
 PSX_EXE_MAGIC = b"PS-X EXE"
 PSX_EXE_HEADER_SIZE = 0x800
@@ -30,7 +30,6 @@ RAM_SEGMENTS = frozenset((0, CACHED_SEGMENT, UNCACHED_SEGMENT))
 # The boot ROM occupies the final 4 MiB window of the uncached segment.
 BOOT_ROM_WINDOW = 4 << 20
 BOOT_ROM_BASE = UNCACHED_SEGMENT + PHYSICAL_MASK + 1 - BOOT_ROM_WINDOW
-SCRATCHPAD_HEADER = "include/memory/scratchpad.h"
 
 
 @lru_cache(maxsize=4)
@@ -66,7 +65,7 @@ def scratchpad_word(address: int) -> bool:
     """An aligned word in the declared CPU scratchpad."""
     if address & 3 or address >= CACHED_SEGMENT:
         return False
-    header = Path(__file__).resolve().parents[4] / SCRATCHPAD_HEADER
+    header = repository_root() / SCRATCHPAD_HEADER_RELATIVE
     return address in _scratchpad_range(header.read_text(encoding="utf-8"))
 
 
@@ -101,7 +100,7 @@ def validate_psx_header(data: bytes, load_address: int, *, binary_name: str) -> 
 
 
 @dataclass(frozen=True)
-class PsxPayload:
+class PsxPayload(HarnessRecord):
     """Payload bounds for one target image, accounting for the 0x800 offset."""
 
     load_address: int

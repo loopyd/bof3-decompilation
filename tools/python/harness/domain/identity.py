@@ -18,7 +18,8 @@ Composed-map and Splat/source bijection rules share the same finding type.
 from __future__ import annotations
 
 import dataclasses
-from dataclasses import dataclass
+
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -38,7 +39,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True)
-class ReviewedFunctionIdentity:
+class ReviewedFunctionIdentity(HarnessRecord):
     """Every reviewed fact about one reviewed function boundary."""
 
     target: str
@@ -112,7 +113,7 @@ def reviewed_function_identities(
 
 
 @dataclass(frozen=True)
-class IdentityCollisionFinding:
+class IdentityCollisionFinding(HarnessRecord):
     """One collision-matrix verdict (mechanical, not a semantic claim)."""
 
     rule: str

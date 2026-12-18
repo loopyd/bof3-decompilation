@@ -6,7 +6,7 @@ import ctypes
 import errno
 import os
 import stat
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 
 _RENAME_NOREPLACE = 1
 
@@ -16,7 +16,7 @@ class UnsupportedRenameNoReplaceError(OSError):
 
 
 @dataclass(frozen=True)
-class Publication:
+class Publication(HarnessRecord):
     method: str
 
 

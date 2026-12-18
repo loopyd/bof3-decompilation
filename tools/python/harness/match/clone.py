@@ -22,7 +22,7 @@ each clone still needs its own live ``lift gate`` PASS and independent review.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 
 from harness.domain.functions import collect_lift_metadata, parse_function_records
 
@@ -49,7 +49,7 @@ class CloneUnsupported(ValueError):
 
 
 @dataclass(frozen=True)
-class ClonePlan:
+class ClonePlan(HarnessRecord):
     """Generated clone text plus the rewrites that produced it."""
 
     source_text: str

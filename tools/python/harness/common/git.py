@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from harness.common.cache import InMemoryCache
 import os
 import secrets
 import stat
 import re
 import subprocess
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.rename import describe_locations, publish_file
@@ -88,7 +89,7 @@ def read_head(root: Path, *, reader=None) -> str:
 
 
 @dataclass(frozen=True)
-class GitIndexSnapshot:
+class GitIndexSnapshot(HarnessRecord):
     """Exact path, content, inode identity, and filesystem state of an index."""
 
     path: Path
@@ -97,7 +98,7 @@ class GitIndexSnapshot:
 
 
 @dataclass(frozen=True)
-class GitState:
+class GitState(HarnessRecord):
     """HEAD and a physical index snapshot observed through one path query."""
 
     index: GitIndexSnapshot
@@ -124,7 +125,7 @@ def _index_state(
 _CACHEABLE_GIT = frozenset(
     {"rev-parse", "ls-files", "ls-tree", "show-ref", "for-each-ref", "symbolic-ref"}
 )
-_READ_GIT_CACHE: dict[tuple[str, tuple[str, ...]], tuple[tuple, str]] = {}
+_READ_GIT_CACHE = InMemoryCache("harness.common.git", maxsize=2048)
 
 
 def _git_state_token(root: Path) -> tuple | None:
@@ -233,7 +234,7 @@ def read_git(root: Path, arguments: list[str]) -> str:
         reason = result["failure"] or f"exit {code}"
         raise RuntimeError(f"Git snapshot query failed: {reason}") from cause
     if token is not None:
-        _READ_GIT_CACHE[key] = (token, result["stdout"])
+        _READ_GIT_CACHE.set(key, (token, result["stdout"]))
     return result["stdout"]
 
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import EXTRACTED_ROOT, TARGETS_ROOT
+
 import hashlib
 import json
 import os
@@ -112,7 +114,7 @@ def unique_object(pairs):
 
 
 def inventory_archives(inputs: CoverageInputs) -> dict:
-    files = inputs.walk("out/extracted/BIN")
+    files = inputs.walk(f"{EXTRACTED_ROOT}/BIN")
     archives = sorted(p for p in files if p.endswith(".EMI"))
     manifests = {p for p in files if p.endswith("/emi.json")}
     expected = {p[:-4] + "/emi.json" for p in archives}
@@ -271,7 +273,7 @@ def _read_layout_document(inputs, path):
 
 
 def read_manifests(inputs: CoverageInputs):
-    paths = [p for p in inputs.walk("config/targets") if p.endswith(".toml")]
+    paths = [p for p in inputs.walk(TARGETS_ROOT) if p.endswith(".toml")]
     seen = set()
     for path in paths:
         try:

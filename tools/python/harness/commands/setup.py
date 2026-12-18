@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT, TARGETS_ROOT, TARGET_MANIFEST_NAME
+
 import argparse
 import contextlib
 import io
 import subprocess
 import tempfile
 import tomllib
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.cli import (
@@ -48,10 +50,10 @@ REQUIRED_TOOLS = (
 
 
 @dataclass
-class SetupState:
+class SetupState(HarnessRecord):
     root: Path
-    layout: RepoLayout
-    args: argparse.Namespace
+    layout: object
+    args: object
     cue: Path | None = None
 
 
@@ -125,8 +127,8 @@ def _extract_and_materialize(root: Path, cue: Path, *, force: bool) -> None:
         tool_path=root / "bin" / "harness",
         subcommand_prefix=("emi", "archive"),
         cwd=root,
-        extracted_dir=root / "out" / "extracted",
-        raw_emi_dir=root / "out" / "extracted",
+        extracted_dir=root / OUT_ROOT / "extracted",
+        raw_emi_dir=root / OUT_ROOT / "extracted",
     )
     materialize_executables(root, force=force)
     materialize_reviewed_targets(root=root, catalog=load_catalog(root))
@@ -142,7 +144,7 @@ def _staged_psyq_member(root: Path, member: str) -> Path:
 
 def _psyq_47_members(root: Path) -> list[Path]:
     members: set[Path] = set()
-    for manifest in (root / "config" / "targets").rglob("target.toml"):
+    for manifest in (root / TARGETS_ROOT).rglob(TARGET_MANIFEST_NAME):
         data = tomllib.loads(manifest.read_text(encoding="utf-8"))
         for library in data.get("psyq", {}).get("libraries", {}).values():
             for member in library.get("members", []):
@@ -158,7 +160,7 @@ def verify_setup(root: Path) -> None:
         layout.gcc272_psx_root / "gcc",
         layout.psyqo_toolchain_root / "bin" / "mipsel-none-elf-as",
         layout.psyqo_toolchain_root / "bin" / "mipsel-none-elf-ld",
-        layout.psyq_root / "include" / "libgpu.h",
+        layout.psyq_include_dir / "libgpu.h",
         layout.psyq_root / "lib",
         layout.harness_disk_bin,
         layout.emi_ex_bin,

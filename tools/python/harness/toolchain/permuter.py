@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import INCLUDE_ROOT
+
 import argparse
 import re
 import subprocess
@@ -121,9 +123,9 @@ class DecompPermuterToolchain(PythonScriptSubmoduleToolchain):
             "-P",
             "-DHARNESS_TARGET_PSX=1",
             "-I",
-            str(self.root / "include"),
+            str(self.root / INCLUDE_ROOT),
             "-I",
-            str(self.root / "toolchains/psyq/4.7/include"),
+            str(repo_layout(self.root).psyq_include_dir),
             str(source),
         ]
         return subprocess.run(

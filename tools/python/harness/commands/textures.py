@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_ROOT, ORIGINAL_DISC_JSON_RELATIVE
+
 import argparse
 import shutil
 import subprocess
@@ -9,7 +11,7 @@ import tomllib
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, run_main
-from harness.common.native import exec_tool
+from harness.common.process import exec_tool
 from harness.io import RepoLayout, repo_layout
 from harness.logging import emit_text
 
@@ -51,9 +53,9 @@ def diagnose(layout: RepoLayout) -> str:
     binary = layout.bof3_textures_bin
     if not binary.is_file():
         raise RuntimeError("missing texture executable; run bin/harness textures build")
-    inputs = [layout.root / "config/original-us-disc.json"]
+    inputs = [layout.root / ORIGINAL_DISC_JSON_RELATIVE]
     for root in (layout.bof3_textures_src, layout.emi_ex_src):
-        inputs.extend((root / "src").rglob("*.rs"))
+        inputs.extend((root / SOURCE_ROOT).rglob("*.rs"))
         inputs.extend(
             p
             for p in (

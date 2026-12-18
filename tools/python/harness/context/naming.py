@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    target_symbols_path,
+    target_config_dir,
+    TARGET_MANIFEST_NAME,
+    TARGET_SYMBOLS_NAME,
+)
+
 import hashlib
 import json
 from pathlib import Path
@@ -47,7 +54,7 @@ def canonical_lead_sections(
         if manifest is None:
             gaps.append(f"unknown canonical lead target: {function.target}")
             continue
-        map_path = root / "config/targets" / manifest.id / "symbols.txt"
+        map_path = target_symbols_path(root, manifest.id)
         try:
             symbols = parse_map(map_path.read_text(), source=str(map_path))
         except (OSError, UnicodeError, ValueError) as error:
@@ -125,8 +132,8 @@ def naming_lane_sections(
         raise ValueError("naming-lane requires distinct selectors")
     if any(f.target.value != target for f in functions):
         raise ValueError("naming-lane selectors must belong to TARGET")
-    config = root / "config/targets" / target
-    map_path, splat_path = config / "symbols.txt", root / manifest.splat
+    config = target_config_dir(root, target)
+    map_path, splat_path = config / TARGET_SYMBOLS_NAME, root / manifest.splat
     symbols = parse_map(map_path.read_text(), source=str(map_path))
     names = {symbol.address: symbol.name for symbol in symbols}
     aliases: dict[int, list[str]] = {}
@@ -394,7 +401,7 @@ def naming_lane_sections(
         "selectors": rows,
         "load_address": f"0x{manifest.load_address:08X}",
         "inputs": [
-            _pin(root, config / "target.toml"),
+            _pin(root, config / TARGET_MANIFEST_NAME),
             _pin(root, map_path),
             _pin(root, splat_path),
         ],

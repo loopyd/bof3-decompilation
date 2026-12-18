@@ -120,9 +120,7 @@ def compare_view(root, pre, post, records, names, *, prospective=False, moves=No
                 expected_claim["behavior"],
             )
         _field_diff = [
-            key
-            for key in fields
-            if key not in a or key not in b or a[key] != b[key]
+            key for key in fields if key not in a or key not in b or a[key] != b[key]
         ]
         _failed = {
             "profile": old_profile != last["profile"],
@@ -134,14 +132,11 @@ def compare_view(root, pre, post, records, names, *, prospective=False, moves=No
         }
         if any(_failed.values()):
             _detail = {
-                key: value
-                for key, value in _failed.items()
-                if value is True or value
+                key: value for key, value in _failed.items() if value is True or value
             }
             if _detail.get("payload_fields"):
                 _detail["payload_field_values"] = {
-                    key: (a.get(key), b.get(key))
-                    for key in _failed["payload_fields"]
+                    key: (a.get(key), b.get(key)) for key in _failed["payload_fields"]
                 }
             if _failed["claim"]:
                 _detail["claim_diff"] = {

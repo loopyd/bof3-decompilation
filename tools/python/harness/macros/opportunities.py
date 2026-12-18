@@ -3,38 +3,25 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 import hashlib
 from pathlib import Path
 import re
-import sqlite3
 
 from harness.common.lexicon import mask_c_text
 from .facts import _GENERATED
 
 
 @dataclass(frozen=True)
-class SourceInput:
+class SourceInput(HarnessRecord):
     target: str
     source_path: str
     text: str
     sha256: str
 
 
-def _source_inputs(
-    connection: sqlite3.Connection, root: Path, target: str | None
-) -> list[SourceInput]:
-    clauses = "WHERE m.owner_target = m.target_id"
-    params: list[object] = []
-    if target:
-        clauses += " AND m.target_id = ?"
-        params.append(target)
-    rows = connection.execute(
-        "SELECT m.target_id, m.source_path, m.sha256, m.input_kind "
-        f"FROM macro_input_fingerprints m {clauses} "
-        "ORDER BY m.target_id, m.source_path",
-        params,
-    ).fetchall()
+def _source_inputs(repository, root: Path, target: str | None) -> list[SourceInput]:
+    rows = repository.macro_opportunity_sources(target)
     result: list[SourceInput] = []
     root_resolved = root.resolve()
     for target_id, source_path, digest, input_kind in rows:
@@ -58,11 +45,9 @@ def _source_inputs(
     return result
 
 
-def repetition_rows(
-    connection: sqlite3.Connection, root: Path, target: str
-) -> list[dict]:
+def repetition_rows(repository, root: Path, target: str) -> list[dict]:
     groups = defaultdict(list)
-    for source in _source_inputs(connection, root, target):
+    for source in _source_inputs(repository, root, target):
         text = mask_c_text(source.text)
         # Preprocessor bodies are already available as definition facts.
         text = re.sub(

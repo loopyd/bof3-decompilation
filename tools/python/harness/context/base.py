@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -22,7 +22,7 @@ _PREFILL_NOTE = (
 
 
 @dataclass(frozen=True)
-class ContextRequest:
+class ContextRequest(HarnessRecord):
     """One validated context rendering request."""
 
     root: Path
@@ -34,7 +34,7 @@ class ContextRequest:
 
 
 @dataclass(frozen=True)
-class ContextSection:
+class ContextSection(HarnessRecord):
     """One named, ordered block in rendered context."""
 
     name: str
@@ -50,7 +50,7 @@ ContextHandler = Callable[[ContextRequest], Iterable[ContextSection]]
 
 
 @dataclass(frozen=True)
-class ContextProfile:
+class ContextProfile(HarnessRecord):
     """Immutable metadata and renderer for one concrete agent role."""
 
     name: str
@@ -63,17 +63,17 @@ class ContextProfile:
 
 _PROFILES: dict[str, ContextProfile] = {}
 _MODULES = (
-    ("agents", "agents"),
-    ("bof3_reverse", "reverse"),
-    ("bof3_review", "review"),
+    ("profiles", "agents"),
+    ("profiles", "reverse"),
+    ("profiles", "review"),
     ("bof3_cleanup", "cleanup"),
-    ("classifier", "classifier"),
-    ("oracle", "oracle"),
-    ("planner", "planner"),
-    ("researcher", "researcher"),
-    ("reviewer", "reviewer"),
-    ("scout", "scout"),
-    ("worker", "worker"),
+    ("profiles", "classifier"),
+    ("profiles", "oracle"),
+    ("profiles", "planner"),
+    ("profiles", "researcher"),
+    ("profiles", "reviewer"),
+    ("profiles", "scout"),
+    ("profiles", "worker"),
 )
 _LOADED = False
 

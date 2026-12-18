@@ -6,8 +6,6 @@ import os
 import stat
 from pathlib import Path
 
-from harness.common.root import root_fd
-
 
 def _repo_parts(value: object) -> list[str]:
     if not isinstance(value, str) or not value or "\\" in value:
@@ -91,3 +89,15 @@ def verify_parent_chain(root: Path, name: str, descriptors: list[int]) -> None:
 def close_descriptors(descriptors: list[int]) -> None:
     for descriptor in reversed(descriptors):
         os.close(descriptor)
+
+
+def root_fd(root: Path) -> int:
+    if root.is_symlink():
+        raise ValueError("transaction root must not be a symlink")
+    try:
+        resolved = root.resolve(strict=True)
+    except OSError as error:
+        raise ValueError("transaction root is invalid") from error
+    if not resolved.is_dir():
+        raise ValueError("transaction root is invalid")
+    return os.open(resolved, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)

@@ -39,6 +39,10 @@ def _target(
         "sources = [" + ", ".join(f'"{s}"' for s in sources) + "]",
     ]
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (target.parent / "splat.yaml").write_text(
+        "asm_path: out/splat/exe/logo/asm\nsegments:\n  - [0, c]\n",
+        encoding="utf-8",
+    )
     for claimed in sources:
         source = root / claimed
         source.parent.mkdir(parents=True, exist_ok=True)

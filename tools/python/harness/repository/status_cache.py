@@ -1,0 +1,242 @@
+"""SQLAlchemy repository for the disposable matching receipt cache."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import delete, select
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import Integer, Text
+
+from harness.repository.core import SqliteRepository
+from harness.repository.paths import status_cache_path
+
+STATUS_CACHE_SCHEMA = "harness.decomp-status-cache/v12"
+
+
+class StatusCacheBase(DeclarativeBase):
+    pass
+
+
+class CacheMetadata(StatusCacheBase):
+    __tablename__ = "metadata"
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class CacheResult(StatusCacheBase):
+    __tablename__ = "results"
+
+    target: Mapped[str] = mapped_column(Text, primary_key=True)
+    source: Mapped[str] = mapped_column(Text, primary_key=True)
+    address: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(Text, nullable=False)
+    record: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class CacheInspection(StatusCacheBase):
+    __tablename__ = "inspections"
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+def _validate_identity(target: str, source: str, address: int) -> dict[str, str]:
+    from harness.common.directory import validate_repo_path
+    from harness.domain.ids import normalize_target_id
+
+    if not isinstance(target, str) or normalize_target_id(target).value != target:
+        raise ValueError("status cache target must be canonical")
+    validate_repo_path(source)
+    if type(address) is not int or not 0 <= address <= 0xFFFFFFFF:
+        raise ValueError("status cache address must be an unsigned 32-bit integer")
+    return {"target": target, "source": source, "address": f"0x{address:08X}"}
+
+
+class StatusCacheRepository(SqliteRepository):
+    """Receipt storage for match-status results and compiler inspections."""
+
+    def __init__(self, root: Path, *, read_only: bool = False) -> None:
+        self.root = root
+        self.read_only = read_only
+        self._pending_inspections: dict[str, str] = {}
+        self.path = status_cache_path(root)
+        if read_only:
+            connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
+            connection.row_factory = sqlite3.Row
+            super().__init__(connection, root=root, owned=True, read_only=True)
+            try:
+                value = self._schema_value()
+                if value != STATUS_CACHE_SCHEMA:
+                    raise ValueError("status cache schema is stale")
+            except BaseException:
+                self.close()
+                raise
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        connection = sqlite3.connect(self.path)
+        connection.row_factory = sqlite3.Row
+        super().__init__(connection, root=root, owned=True)
+        StatusCacheBase.metadata.create_all(self._engine)
+        value = self._schema_value()
+        if value != STATUS_CACHE_SCHEMA:
+            self.execute("DROP TABLE IF EXISTS results")
+            self.execute("DROP TABLE IF EXISTS inspections")
+            self.write(delete(CacheMetadata))
+            StatusCacheBase.metadata.create_all(self._engine)
+        validated_metadata = self.validated(
+            CacheMetadata, {"key": "schema", "value": STATUS_CACHE_SCHEMA}
+        )
+        self.write(
+            sqlite_insert(CacheMetadata)
+            .values(**validated_metadata)
+            .on_conflict_do_update(
+                index_elements=["key"],
+                set_={"value": STATUS_CACHE_SCHEMA},
+            )
+        )
+        self.commit()
+
+    def _schema_value(self) -> str | None:
+        records = self.records(CacheMetadata, CacheMetadata.key == "schema")
+        return None if not records else records[0].value
+
+    def get_inspection(self, key: str) -> dict[str, Any] | None:
+        if key in self._pending_inspections:
+            return json.loads(self._pending_inspections[key])
+        records = self.records(CacheInspection, CacheInspection.key == key)
+        if not records:
+            return None
+        try:
+            value = json.loads(records[0].value)
+        except ValueError:
+            return None
+        return value if isinstance(value, dict) else None
+
+    def put_inspection(self, key: str, value: dict[str, Any]) -> None:
+        self._pending_inspections[key] = json.dumps(value, sort_keys=True)
+        if len(self._pending_inspections) >= 64:
+            self._flush_inspections()
+
+    def _flush_inspections(self) -> None:
+        if self.read_only:
+            self._pending_inspections.clear()
+            return
+        if not self._pending_inspections:
+            return
+        validated = self.validated_many(
+            CacheInspection,
+            (
+                {"key": key, "value": value}
+                for key, value in self._pending_inspections.items()
+            ),
+        )
+        statement = sqlite_insert(CacheInspection)
+        statement = statement.on_conflict_do_update(
+            index_elements=["key"], set_={"value": statement.excluded.value}
+        )
+        self.write(statement, [row.model_dump() for row in validated])
+        self.commit()
+        self._pending_inspections.clear()
+
+    def get(
+        self, target: str, source: str, address: int, fingerprint: str
+    ) -> dict[str, Any] | None:
+        expected = _validate_identity(target, source, address)
+        rows = self.query(
+            select(CacheResult.record).where(
+                CacheResult.target == target,
+                CacheResult.source == source,
+                CacheResult.address == address,
+                CacheResult.fingerprint == fingerprint,
+            )
+        )
+        if not rows:
+            return None
+        try:
+            record = json.loads(next(iter(rows[0].values())))
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(record, dict) or any(
+            record.get(name) != value for name, value in expected.items()
+        ):
+            return None
+        return record
+
+    def observation(
+        self, target: str, source: str, address: int, fingerprint: str
+    ) -> tuple[str, dict[str, Any] | None]:
+        """Distinguish missing and stale summaries without treating either as proof."""
+        expected = _validate_identity(target, source, address)
+        rows = self.query(
+            select(CacheResult.fingerprint, CacheResult.record).where(
+                CacheResult.target == target,
+                CacheResult.source == source,
+                CacheResult.address == address,
+            )
+        )
+        if not rows:
+            return "absent", None
+        stored_fingerprint = rows[0]["fingerprint"]
+        try:
+            record = json.loads(rows[0]["record"])
+        except (ValueError, TypeError):
+            return "stale", None
+        if not isinstance(record, dict) or any(
+            record.get(name) != value for name, value in expected.items()
+        ):
+            return "stale", None
+        state = (
+            "fresh_cached"
+            if fingerprint and stored_fingerprint == fingerprint
+            else "stale"
+        )
+        return state, record
+
+    def put(
+        self,
+        target: str,
+        source: str,
+        address: int,
+        fingerprint: str,
+        record: dict[str, Any],
+    ) -> None:
+        if self.read_only:
+            raise ValueError("cannot write a read-only status cache")
+        expected = _validate_identity(target, source, address)
+        if not isinstance(record, dict) or any(
+            record.get(name) != value for name, value in expected.items()
+        ):
+            raise ValueError("status cache record differs from function identity")
+        validated = self.validated(
+            CacheResult,
+            {
+                "target": target,
+                "source": source,
+                "address": address,
+                "fingerprint": fingerprint,
+                "record": json.dumps(record, sort_keys=True),
+            },
+        )
+        statement = sqlite_insert(CacheResult).values(**validated)
+        self.write(
+            statement.on_conflict_do_update(
+                index_elements=["target", "source", "address"],
+                set_={
+                    "fingerprint": statement.excluded.fingerprint,
+                    "record": statement.excluded.record,
+                },
+            )
+        )
+        self.commit()
+
+    def close(self) -> None:
+        try:
+            self._flush_inspections()
+        finally:
+            super().close()

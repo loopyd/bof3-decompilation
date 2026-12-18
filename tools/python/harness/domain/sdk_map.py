@@ -9,25 +9,24 @@ when it exists and the resident one otherwise.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import Any, Mapping
 import re
 
-from .symbols import MapSymbol
+from harness.common.paths import SDK_MAP_RELATIVE
 
-SDK_MAP = "config/sdk/psyq.txt"
+from .ids import normalize_target_id
+from .symbols import MapSymbol
 
 _TARGET = r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+"
 _ENTRY = re.compile(r"^\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?P<groups>\S.*?)\s*$")
 _GROUP = re.compile(rf"(?P<target>{_TARGET})@(?P<address>0x[0-9A-Fa-f]{{1,8}})")
 
-#: Resident executable that owns the PsyQ library build for each manifest space.
-_SPACE_TARGET = {"slus": "exe/slus_004_22", "logo": "exe/logo"}
-
 
 @dataclass(frozen=True, order=True)
-class SdkSymbol:
+class SdkSymbol(HarnessRecord):
     """One verified SDK symbol location: a name, the target, and its address."""
 
     name: str
@@ -36,14 +35,41 @@ class SdkSymbol:
 
 
 def sdk_map_path(root: Path) -> Path:
-    return root / SDK_MAP
+    return root / SDK_MAP_RELATIVE
 
 
-def space_target(space: str) -> str:
-    try:
-        return _SPACE_TARGET[space]
-    except KeyError as error:
-        raise ValueError(f"unsupported psyq space: {space}") from error
+def space_target(
+    space: str,
+    manifests: Mapping[str, Any],
+    *,
+    symbols: list[SdkSymbol] | None = None,
+) -> str:
+    matches = sorted(
+        manifest.id.value
+        for manifest in manifests.values()
+        if manifest.kind == "executable" and manifest.psyq_space == space
+    )
+    if symbols:
+        referenced = {symbol.target for symbol in symbols}
+        present = [target for target in matches if target in referenced]
+        if len(present) == 1:
+            return present[0]
+        if len(present) > 1:
+            raise ValueError(f"ambiguous psyq space: {space}: {', '.join(present)}")
+        inferred = sorted(
+            target
+            for target in referenced
+            if normalize_target_id(target).kind == "executable"
+        )
+        if len(inferred) == 1:
+            return inferred[0]
+        if len(inferred) > 1:
+            raise ValueError(f"ambiguous psyq space: {space}: {', '.join(inferred)}")
+    if not matches:
+        raise ValueError(f"unsupported psyq space: {space}")
+    if len(matches) > 1:
+        raise ValueError(f"ambiguous psyq space: {space}: {', '.join(matches)}")
+    return matches[0]
 
 
 def parse_sdk_map(
@@ -114,23 +140,36 @@ def write_sdk_map(path: Path, symbols: list[SdkSymbol]) -> None:
 
 
 def project_addresses(
-    symbols: list[SdkSymbol], *, target: str, space: str
+    symbols: list[SdkSymbol],
+    *,
+    target: str,
+    space: str,
+    manifests: Mapping[str, Any],
 ) -> frozenset[int]:
     """Addresses the combined map assigns inside one target's image."""
     return frozenset(
-        row.address for row in project_symbols(symbols, target=target, space=space)
+        row.address
+        for row in project_symbols(
+            symbols, target=target, space=space, manifests=manifests
+        )
     )
 
 
 def project_symbols(
-    symbols: list[SdkSymbol], *, target: str, space: str
+    symbols: list[SdkSymbol],
+    *,
+    target: str,
+    space: str,
+    manifests: Mapping[str, Any],
 ) -> list[MapSymbol]:
     """Return one address per name for the image Splat or bindings describe.
 
     A name's target-local copy wins, so an overlay naming its own PsyQ copy does
     not collide with the resident executable's copy of the same routine.
     """
-    resident = space_target(space)
+    if not symbols:
+        return []
+    resident = space_target(space, manifests, symbols=symbols)
     chosen: dict[str, int] = {}
     for symbol in symbols:
         if symbol.target == target:

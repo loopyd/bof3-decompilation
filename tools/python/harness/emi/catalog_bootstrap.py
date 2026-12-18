@@ -2,7 +2,21 @@
 
 from __future__ import annotations
 
+
 from harness.domain.psx import CACHED_SEGMENT, RAM_END
+from harness.common.paths import (
+    BOF3_SOURCE_PREFIX,
+    OUT_ROOT,
+    SDK_MAP_RELATIVE,
+    SHARED_SYMBOLS_RELATIVE,
+    SOURCE_ROOT,
+    target_manifest_path,
+    target_manifest_relative,
+    target_splat_path,
+    target_splat_relative,
+    target_symbols_path,
+    target_symbols_relative,
+)
 import hashlib
 import json
 from pathlib import Path
@@ -26,10 +40,10 @@ def bootstrap_plan(
         raise ValueError(f"ineligible EMI entry {entry['id']}: {', '.join(reasons)}")
     slug = target_slug(entry)
     target = f"emi/{slug}"
-    binary = f"out/binaries/emi/{slug}.bin"
-    manifest = f"config/targets/emi/{slug}/target.toml"
-    splat = f"config/targets/emi/{slug}/splat.yaml"
-    symbols = f"config/targets/emi/{slug}/symbols.txt"
+    binary = f"{OUT_ROOT}/binaries/{target}.bin"
+    manifest = target_manifest_relative(target)
+    splat = target_splat_relative(target)
+    symbols = target_symbols_relative(target)
     basename = slug.replace("/", "_")
     payload = Path(entry["payload_path"])
     source = payload.relative_to(root).as_posix()
@@ -50,13 +64,13 @@ def bootstrap_plan(
     )
     parts = slug.split("/")
     short = "_".join(parts[1:]) if len(parts) > 1 else parts[0]
-    support = f"src/bof3/support/{short}_psyq.c"
+    support = f"{BOF3_SOURCE_PREFIX}support/{short}_psyq.c"
     manifest_text = (
         'schema = "harness.target/v2"\n'
         f'id = "{target}"\n'
         f'disc_id = "BIN/{entry["archive_id"].upper()}.EMI#{entry["slot"]}"\n'
         'kind = "emi"\n'
-        f'source_dir = "src/emi/{slug}"\n'
+        f'source_dir = "{SOURCE_ROOT}/emi/{slug}"\n'
         f'binary = "{binary}"\n'
         f'splat = "{splat}"\n'
         f"load_address = 0x{entry['load_address']:08X}\n"
@@ -78,15 +92,15 @@ def bootstrap_plan(
         f"name: {basename}\nsha1: {hashlib.sha1(payload.read_bytes()).hexdigest()}\n"
         "options:\n  platform: psx\n  compiler: psyq\n"
         f"  basename: {basename}\n  base_path: {_base_path(Path(splat))}\n"
-        f"  target_path: {binary}\n  asm_path: out/splat/emi/{slug}/asm\n"
-        f"  src_path: src/emi/{slug}\n  ld_script_path: out/splat/emi/{slug}/linker.ld\n"
-        f"  undefined_funcs_auto_path: out/splat/emi/{slug}/undefined_funcs_auto.txt\n"
-        f"  undefined_syms_auto_path: out/splat/emi/{slug}/undefined_syms_auto.txt\n"
-        f"  cache_path: out/splat/emi/{slug}/.splache\n"
-        f"  asset_path: out/splat/emi/{slug}/assets\n"
+        f"  target_path: {binary}\n  asm_path: {OUT_ROOT}/splat/emi/{slug}/asm\n"
+        f"  src_path: {SOURCE_ROOT}/emi/{slug}\n  ld_script_path: {OUT_ROOT}/splat/emi/{slug}/linker.ld\n"
+        f"  undefined_funcs_auto_path: {OUT_ROOT}/splat/emi/{slug}/undefined_funcs_auto.txt\n"
+        f"  undefined_syms_auto_path: {OUT_ROOT}/splat/emi/{slug}/undefined_syms_auto.txt\n"
+        f"  cache_path: {OUT_ROOT}/splat/emi/{slug}/.splache\n"
+        f"  asset_path: {OUT_ROOT}/splat/emi/{slug}/assets\n"
         "  symbol_addrs_path:\n"
-        "  - config/targets/shared/symbols.txt\n"
-        "  - config/sdk/psyq.txt\n"
+        f"  - {SHARED_SYMBOLS_RELATIVE}\n"
+        f"  - {SDK_MAP_RELATIVE}\n"
         f"  - {symbols}\n"
         f"segments:\n- [0x0, bin]\n- [0x{entry['size']:X}]\n"
     )
@@ -129,7 +143,7 @@ def apply_bootstrap(
         manifests = load_target_manifests(root)
         if fresh["target"] not in manifests:
             raise ValueError("created target manifest did not load")
-        load_map(root / f"config/targets/{fresh['target']}/symbols.txt")
+        load_map(root / target_symbols_relative(fresh["target"]))
         return created
     except BaseException:
         for path in reversed(created):
@@ -215,10 +229,10 @@ def _eligibility(root: Path, entry: dict[str, Any]) -> list[str]:
         reasons.append("empty-payload")
     slug = target_slug(entry)
     tracked = [
-        root / f"config/targets/emi/{slug}/target.toml",
-        root / f"config/targets/emi/{slug}/splat.yaml",
-        root / f"config/targets/emi/{slug}/symbols.txt",
-        root / f"src/emi/{slug}",
+        target_manifest_path(root, f"emi/{slug}"),
+        target_splat_path(root, f"emi/{slug}"),
+        target_symbols_path(root, f"emi/{slug}"),
+        root / SOURCE_ROOT / "emi" / slug,
     ]
     if any(path.exists() for path in tracked):
         reasons.append("existing-reviewed-target")

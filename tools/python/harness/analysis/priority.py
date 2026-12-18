@@ -92,6 +92,7 @@ def load_candidate_context(
                 load_sdk_map(sdk_map_path(root)),
                 target=target,
                 space=manifest.psyq_space,
+                manifests=manifests,
             )
             if not symbol.is_raw
         )

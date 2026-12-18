@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import COMPILER_FLAGS_RELATIVE, BOF3_SOURCE_PREFIX, OUT_ROOT
+
 import hashlib
 import json
 import shutil
@@ -281,7 +283,7 @@ def _render_from_cache(
         return None
     output_root = (request.output_root or layout.out_dir / "matching").absolute()
     if (
-        not output_root.is_relative_to(root / "out")
+        not output_root.is_relative_to(root / OUT_ROOT)
         or output_root.resolve() != output_root
     ):
         raise ValueError("grouped comparison diagnostics require a canonical out/ path")
@@ -316,7 +318,7 @@ def compare_selected_member(request: AsmDiffRequest, *, layout: RepoLayout) -> d
         )
     output_root = (request.output_root or layout.out_dir / "matching").absolute()
     if (
-        not output_root.is_relative_to(root / "out")
+        not output_root.is_relative_to(root / OUT_ROOT)
         or output_root.resolve() != output_root
     ):
         raise ValueError("grouped comparison diagnostics require a canonical out/ path")
@@ -520,10 +522,12 @@ def _render_selected(root, request, member, result, output, linked, execution):
 def _compare_members(root, source, output_name, output_limit, *, request=None):
     if (
         relative(source) != source
-        or not source.startswith("src/bof3/")
+        or not source.startswith(BOF3_SOURCE_PREFIX)
         or not source.endswith(".c")
     ):
-        raise ValueError("comparison requires one canonical src/bof3/ C source")
+        raise ValueError(
+            f"comparison requires one canonical {BOF3_SOURCE_PREFIX} C source"
+        )
     source_path = root / source
     records = parse_function_records(
         read_file(root, source, max_bytes=4 * 1024 * 1024).decode("utf-8")
@@ -538,7 +542,7 @@ def _compare_members(root, source, output_name, output_limit, *, request=None):
         members = capture_members(root, source)
         configuration = read_file(
             root,
-            "config/compiler/object-flags.cmake",
+            COMPILER_FLAGS_RELATIVE,
             missing_ok=True,
             max_bytes=_LIMIT,
         )

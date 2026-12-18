@@ -93,7 +93,7 @@ def _field_width(field: Any) -> int | None:
     return base * extent if base is not None and extent is not None else None
 
 
-def _insert_model(connection, root: Path, target: str, sources) -> None:
+def _insert_model(repository, root: Path, target: str, sources) -> None:
     occurrences = []
     provenance_by_origin = {}
     for path, text, provenance, records in sources:
@@ -119,128 +119,113 @@ def _insert_model(connection, root: Path, target: str, sources) -> None:
     for path, text, provenance, records in sources:
         origin = _path(root, path)
         for ordinal, record in enumerate(records):
-            connection.execute(
-                "INSERT INTO type_occurrences VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    _identity(target, origin, str(ordinal)),
-                    target,
-                    origin,
-                    ordinal,
-                    record.canonical,
-                    provenance,
-                    record.diagnostic,
-                ),
+            repository.insert_type_occurrence(
+                occurrence_id=_identity(target, origin, str(ordinal)),
+                target_id=target,
+                source_path=origin,
+                ordinal=ordinal,
+                canonical=record.canonical,
+                provenance=provenance,
+                diagnostic=record.diagnostic,
             )
     for entity in entities:
         occurrence = entity.selected_definition or entity.representative
         provenance = provenance_by_origin[occurrence.origin]
         alias_target = identifiers.get(entity.alias_target)
         if entity.alias_target is not None and alias_target is None:
-            shared = connection.execute(
-                "SELECT id FROM type_declarations WHERE target_id = '__shared__' "
-                "AND namespace = ? AND name = ?",
-                (entity.alias_target.namespace, entity.alias_target.name),
-            ).fetchone()
-            alias_target = None if shared is None else shared[0]
+            alias_target = repository.shared_declaration_id(
+                entity.alias_target.namespace, entity.alias_target.name
+            )
         name = (
             entity.key.name or f"<anonymous:{entity.key.origin}:{entity.key.ordinal}>"
         )
-        connection.execute(
-            "INSERT INTO type_declarations "
-            "(id, target_id, name, kind, tag_name, source_path, provenance, canonical, "
-            "review_status, byte_size, byte_alignment, diagnostic, namespace, complete, "
-            "type_expression, alias_target, alias_kind, definition_occurrence) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                identifiers[entity.key],
-                target,
-                name,
-                entity.kind,
-                entity.key.name
-                if entity.key.namespace == "tag"
-                else (
-                    entity.alias_target.name
-                    if entity.alias_target is not None
-                    and entity.alias_target.namespace == "tag"
+        repository.insert_type_declaration(
+            {
+                "id": identifiers[entity.key],
+                "target_id": target,
+                "name": name,
+                "kind": entity.kind,
+                "tag_name": (
+                    entity.key.name
+                    if entity.key.namespace == "tag"
+                    else (
+                        entity.alias_target.name
+                        if entity.alias_target is not None
+                        and entity.alias_target.namespace == "tag"
+                        else None
+                    )
+                ),
+                "source_path": occurrence.origin,
+                "provenance": provenance,
+                "canonical": entity.canonical,
+                "review_status": (
+                    "diagnostic"
+                    if entity.diagnostic
+                    or provenance not in {"header_claim", "shared_base"}
+                    else "reviewed"
+                ),
+                "byte_size": (
+                    _SCALAR_WIDTH.get(name)
+                    if entity.kind == "typedef"
+                    and entity.alias_kind != "derived"
+                    and not entity.diagnostic
                     else None
                 ),
-                occurrence.origin,
-                provenance,
-                entity.canonical,
-                "diagnostic"
-                if entity.diagnostic
-                or provenance not in {"header_claim", "shared_base"}
-                else "reviewed",
-                _SCALAR_WIDTH.get(name)
-                if entity.kind == "typedef"
-                and entity.alias_kind != "derived"
-                and not entity.diagnostic
-                else None,
-                entity.diagnostic,
-                entity.key.namespace,
-                int(entity.complete),
-                entity.type_expression,
-                alias_target,
-                entity.alias_kind,
-                _identity(
-                    target,
-                    entity.selected_definition.origin,
-                    str(entity.selected_definition.ordinal),
-                )
-                if entity.selected_definition is not None
-                else None,
-            ),
+                "byte_alignment": None,
+                "diagnostic": entity.diagnostic,
+                "namespace": entity.key.namespace,
+                "complete": int(entity.complete),
+                "type_expression": entity.type_expression,
+                "alias_target": alias_target,
+                "alias_kind": entity.alias_kind,
+                "definition_occurrence": (
+                    _identity(
+                        target,
+                        entity.selected_definition.origin,
+                        str(entity.selected_definition.ordinal),
+                    )
+                    if entity.selected_definition is not None
+                    else None
+                ),
+            }
         )
     for entity in entities:
         declaration_id = identifiers[entity.key]
         for occurrence in entity.occurrences:
-            connection.execute(
-                "INSERT INTO type_declaration_occurrences VALUES (?, ?, ?)",
+            repository.insert_type_declaration_occurrence(
+                declaration_id,
+                _identity(target, occurrence.origin, str(occurrence.ordinal)),
                 (
-                    declaration_id,
-                    _identity(target, occurrence.origin, str(occurrence.ordinal)),
                     "definition"
                     if occurrence.complete and occurrence.key.namespace == "tag"
-                    else occurrence.kind,
+                    else occurrence.kind
                 ),
             )
         for ordinal, field in enumerate(entity.fields):
-            connection.execute(
-                "INSERT INTO type_fields VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, 'unresolved', ?)",
-                (
-                    declaration_id,
-                    target,
-                    ordinal,
-                    field.name,
-                    field.type_name,
-                    _field_width(field),
-                    field.array_extent,
-                    field.qualifiers,
-                    provenance_by_origin[
-                        (entity.selected_definition or entity.representative).origin
-                    ],
-                ),
+            repository.insert_type_field(
+                declaration_id=declaration_id,
+                target_id=target,
+                ordinal=ordinal,
+                name=field.name,
+                type_name=field.type_name,
+                byte_width=_field_width(field),
+                array_extent=field.array_extent,
+                qualifiers=field.qualifiers,
+                provenance=provenance_by_origin[
+                    (entity.selected_definition or entity.representative).origin
+                ],
             )
 
 
-def _apply_constraint(connection, target, source_path, type_name, field, kind, raw):
-    declaration = connection.execute(
-        "SELECT id, kind FROM type_declarations WHERE target_id = ? "
-        "AND namespace = 'ordinary' AND name = ?",
-        (target, type_name),
-    ).fetchone()
+def _apply_constraint(repository, target, source_path, type_name, field, kind, raw):
+    declaration = repository.ordinary_declaration(target, type_name)
     declaration_id = None if declaration is None else declaration[0]
     representation = (
-        resolve_identity_declaration(connection, declaration_id)
+        resolve_identity_declaration(repository, declaration_id)
         if declaration is not None and declaration[1] == "typedef"
         else None
     )
-    if (
-        representation is not None
-        and connection.execute(
-            "SELECT diagnostic FROM type_declarations WHERE id = ?", (representation,)
-        ).fetchone()[0]
-    ):
+    if representation is not None and repository.declaration_diagnostic(representation):
         representation = None
     resolved = _integer(raw)
     resolution = "unresolved"
@@ -249,96 +234,72 @@ def _apply_constraint(connection, target, source_path, type_name, field, kind, r
     if representation is not None and resolved is not None:
         if kind == "size":
             owner = representation
-            previous = connection.execute(
-                "SELECT byte_size FROM type_declarations WHERE id = ?", (owner,)
-            ).fetchone()
+            previous = repository.declaration_byte_size_row(owner)
         else:
-            owner = resolve_field_declaration(connection, declaration_id)
-            previous = connection.execute(
-                "SELECT field.byte_offset FROM type_fields field JOIN type_declarations declaration "
-                "ON declaration.id = field.declaration_id WHERE field.declaration_id = ? "
-                "AND field.name = ? AND declaration.kind IN ('struct', 'union')",
-                (owner, field),
-            ).fetchone()
+            owner = resolve_field_declaration(repository, declaration_id)
+            previous = repository.field_byte_offset_row(owner, field)
         if previous is not None:
             conflict_kind = f"assert_{kind}:{field or ''}"
-            conflict = connection.execute(
-                "SELECT 1 FROM type_conflicts WHERE target_id = ? AND representation_id = ? "
-                "AND conflict_kind = ?",
-                (target, representation, conflict_kind),
-            ).fetchone()
+            conflict = repository.conflict_exists(target, representation, conflict_kind)
             resolution = "resolved"
             if conflict or previous[0] is not None and previous[0] != resolved:
                 resolution = "conflicting"
-                connection.execute(
-                    "INSERT OR IGNORE INTO type_conflicts "
-                    "(target_id, subject, left_value, right_value, source_path, conflict_kind, "
-                    "declaration_id, namespace, representation_id) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, 'ordinary', ?)",
-                    (
-                        target,
-                        type_name,
-                        str(previous[0]),
-                        raw,
-                        source_path,
-                        conflict_kind,
-                        declaration_id,
-                        representation,
-                    ),
+                repository.insert_type_conflict_ignore(
+                    {
+                        "target_id": target,
+                        "subject": type_name,
+                        "left_value": str(previous[0]),
+                        "right_value": raw,
+                        "source_path": source_path,
+                        "conflict_kind": conflict_kind,
+                        "declaration_id": declaration_id,
+                        "namespace": "ordinary",
+                        "representation_id": representation,
+                    }
                 )
-                connection.execute(
-                    "UPDATE type_constraints SET resolution = 'conflicting' WHERE target_id = ? "
-                    "AND representation_id = ? AND constraint_kind = ? AND field_name IS ?",
-                    (target, representation, kind, field),
+                repository.update_conflicting_constraints(
+                    target, representation, kind, field
                 )
             value = resolved if resolution == "resolved" else None
             if kind == "size":
-                connection.execute(
-                    "UPDATE type_declarations SET byte_size = ? WHERE id = ? AND target_id = ?",
-                    (value, owner, target),
-                )
+                repository.update_declaration_byte_size(value, owner, target)
             else:
-                connection.execute(
-                    "UPDATE type_fields SET byte_offset = ? WHERE declaration_id = ? AND name = ? "
-                    "AND target_id = ?",
-                    (value, owner, field, target),
-                )
-    connection.execute(
-        "INSERT OR IGNORE INTO type_constraints "
-        "(target_id, type_name, source_path, field_name, constraint_kind, value, expression, provenance, "
-        "evidence_class, declaration_id, namespace, resolution, representation_id) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, 'assertion', 'representation', ?, 'ordinary', ?, ?)",
-        (
-            target,
-            type_name,
-            source_path,
-            field,
-            kind,
-            raw,
-            raw,
-            declaration_id,
-            resolution,
-            representation,
-        ),
+                repository.update_field_byte_offset(value, owner, field, target)
+    repository.insert_type_constraint_ignore(
+        {
+            "target_id": target,
+            "type_name": type_name,
+            "source_path": source_path,
+            "field_name": field,
+            "constraint_kind": kind,
+            "value": raw,
+            "expression": raw,
+            "provenance": "assertion",
+            "evidence_class": "representation",
+            "declaration_id": declaration_id,
+            "namespace": "ordinary",
+            "resolution": resolution,
+            "representation_id": representation,
+        }
     )
 
 
 def _insert_constraints(
-    connection: sqlite3.Connection, root: Path, target: str, path: Path, text: str
+    repository, root: Path, target: str, path: Path, text: str
 ) -> None:
     source_path = _path(root, path)
     for type_name, value in _ASSERT_SIZE.findall(text):
         _apply_constraint(
-            connection, target, source_path, type_name, None, "size", value.strip()
+            repository, target, source_path, type_name, None, "size", value.strip()
         )
     for type_name, field, value in _ASSERT_OFFSET.findall(text):
         _apply_constraint(
-            connection, target, source_path, type_name, field, "offset", value.strip()
+            repository, target, source_path, type_name, field, "offset", value.strip()
         )
 
 
 def _insert_reference_usages(
-    connection,
+    repository,
     target,
     source_path,
     owner,
@@ -349,28 +310,31 @@ def _insert_reference_usages(
     skip=None,
 ):
     for reference in collect_declaration_references(expression):
-        declaration = connection.execute(
-            "SELECT kind FROM type_declarations WHERE target_id IN (?, '__shared__') "
-            "AND namespace = ? AND name = ?",
-            (target, reference.namespace, reference.name),
-        ).fetchone()
-        if declaration is None:
+        declaration_kind = repository.reference_declaration_kind(
+            target, reference.namespace, reference.name
+        )
+        if declaration_kind is None:
             continue
         type_name = (
-            f"{declaration[0]} {reference.name}"
+            f"{declaration_kind} {reference.name}"
             if reference.namespace == "tag"
             else reference.name
         )
         if type_name == skip:
             continue
-        connection.execute(
-            "INSERT OR IGNORE INTO type_usages VALUES (?, ?, ?, NULL, ?, ?, NULL, ?, ?)",
-            (target, source_path, owner, type_name, use_kind, provenance, evidence),
+        repository.insert_reference_type_usage_ignore(
+            target,
+            source_path,
+            owner,
+            type_name,
+            use_kind,
+            provenance,
+            evidence,
         )
 
 
 def _insert_usages(
-    connection: sqlite3.Connection,
+    repository,
     root: Path,
     target: str,
     path: Path,
@@ -390,13 +354,18 @@ def _insert_usages(
                 type_name, use_kind = declaration.canonical, "prototype"
             else:
                 continue
-            connection.execute(
-                "INSERT OR IGNORE INTO type_usages VALUES (?, ?, ?, NULL, ?, ?, ?, ?, 'declaration')",
-                (target, source_path, name, type_name, use_kind, storage, provenance),
+            repository.insert_declaration_type_usage_ignore(
+                target,
+                source_path,
+                name,
+                type_name,
+                use_kind,
+                storage,
+                provenance,
             )
             if declarator.kind == "extern" and declarator.relationship != "function":
                 _insert_reference_usages(
-                    connection,
+                    repository,
                     target,
                     source_path,
                     name,
@@ -413,7 +382,7 @@ def _insert_usages(
         )
         for field in declaration.fields:
             _insert_reference_usages(
-                connection,
+                repository,
                 target,
                 source_path,
                 owner,
@@ -424,9 +393,7 @@ def _insert_usages(
             )
 
 
-def insert_shared_scalar_types(
-    connection: sqlite3.Connection, root: Path, *, files=None
-) -> None:
+def insert_shared_scalar_types(repository, root: Path, *, files=None) -> None:
     """Insert the explicitly reviewed shared scalar declaration inventory."""
     path, provenance = authored_type_headers(
         root, type("HeaderOwner", (), {"headers": ()})(), validate_paths=files is None
@@ -437,7 +404,7 @@ def insert_shared_scalar_types(
         else files.text(path, errors="replace")
     )
     _insert_model(
-        connection,
+        repository,
         root,
         "__shared__",
         [(path, text, provenance, declaration_records(text))],
@@ -445,7 +412,7 @@ def insert_shared_scalar_types(
 
 
 def insert_authored_types(
-    connection: sqlite3.Connection,
+    repository,
     root: Path,
     target: str,
     manifest: Any,
@@ -463,10 +430,10 @@ def insert_authored_types(
             else files.text(path, errors="replace")
         )
         sources.append((path, text, provenance, declaration_records(text)))
-    _insert_model(connection, root, target, sources)
+    _insert_model(repository, root, target, sources)
     for path, text, provenance, records in sources:
-        _insert_constraints(connection, root, target, path, text)
-        _insert_usages(connection, root, target, path, text, records, provenance)
+        _insert_constraints(repository, root, target, path, text)
+        _insert_usages(repository, root, target, path, text, records, provenance)
 
 
 __all__ = ["insert_authored_types", "insert_shared_scalar_types", "owned_headers"]

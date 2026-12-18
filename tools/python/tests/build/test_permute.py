@@ -51,7 +51,7 @@ def _lift_env(tmp_path: Path, *, address: int = 0x801CE758) -> Path:
         f"{name} = 0x{address:08X};\n", encoding="utf-8"
     )
     (config / "splat.yaml").write_text(
-        f"segments:\n  - [{address - 0x801CE000}, c, {name}]\n  - [32]\n",
+        f"asm_path: out/splat/exe/x/asm\nsegments:\n  - [{address - 0x801CE000}, c, {name}]\n  - [32]\n",
         encoding="utf-8",
     )
     source = tmp_path / "src" / "exe" / "x" / f"{name}.c"
@@ -87,7 +87,7 @@ def _claimed_out_of_tree_env(tmp_path: Path, *, address: int = 0x801E2724) -> Pa
         f"{name} = 0x{address:08X};\n", encoding="utf-8"
     )
     (config / "splat.yaml").write_text(
-        f"segments:\n  - [{address - 0x801D0C00}, c, {name}]\n  - [32]\n",
+        f"asm_path: out/splat/emi/etc/shop/00/asm\nsegments:\n  - [{address - 0x801D0C00}, c, {name}]\n  - [32]\n",
         encoding="utf-8",
     )
     source = tmp_path / "src" / "bof3" / "ui" / f"{name}.c"

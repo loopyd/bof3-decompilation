@@ -14,7 +14,7 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, resolve_function_selector
 from harness.common.process import ProcessCleanupError
-from harness.config import ActionInput, ActionResult
+from harness.config import ActionInput, ActionOutput
 from harness.logging import emit_error, emit_json, emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP, FunctionId
@@ -304,4 +304,4 @@ def main(argv: list[str] | None = None) -> int:
     except (FileNotFoundError, RuntimeError, ValueError) as exc:
         emit_error(f"error: {exc}")
         return 2
-    return ActionResult(exit_code=code, status="ok" if not code else "error").exit_code
+    return ActionOutput(exit_code=code, status="ok" if not code else "error").exit_code

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from harness.common.paths import EXTRACTED_ROOT
+
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
+from harness.common.models import HarnessRecord, dataclass
 import hashlib
 import json
 from pathlib import Path
@@ -20,7 +23,7 @@ _SCHEMA = "bof3.game-residency/v1"
 
 
 @dataclass(frozen=True)
-class ResidencyResult:
+class ResidencyResult(HarnessRecord):
     declaration: GameResidency
     supplier: str | None
     status: Literal["validated", "stale", "ambiguous"]
@@ -146,7 +149,7 @@ def _validate_evidence(
         paths = {loader.binary}
         for image in (row.caller, row.supplier):
             if normalize_target_id(image.disc_id).kind == "emi":
-                paths.add("out/extracted/" + image.disc_id.split("#")[0])
+                paths.add(f"{EXTRACTED_ROOT}/" + image.disc_id.split("#")[0])
         if evidence.get("loader_inputs") != {
             path: input_digest(path) for path in sorted(paths)
         }:

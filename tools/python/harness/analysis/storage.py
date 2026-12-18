@@ -48,12 +48,9 @@ def canonical_storage(root: Path, target: str, address: int) -> dict[str, Any]:
         connection = connect(root)
         try:
             opcodes = [
-                row[0]
-                for row in connection.execute(
-                    "SELECT DISTINCT opcode FROM data_references WHERE target_id = ? AND address = ?",
-                    (target, address),
-                )
-                if row[0] in widths
+                opcode
+                for opcode in connection.data_reference_opcodes(target, address)
+                if opcode in widths
             ]
         finally:
             connection.close()

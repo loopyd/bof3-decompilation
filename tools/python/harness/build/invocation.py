@@ -5,7 +5,8 @@ from __future__ import annotations
 import os
 import shutil
 import sys
-from dataclasses import dataclass, field
+from dataclasses import field
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.build.arguments import Argument, parse_arguments
@@ -15,7 +16,7 @@ from harness.common.process import resolve_supervisor
 
 
 @dataclass(frozen=True, slots=True)
-class Artifact:
+class Artifact(HarnessRecord):
     name: str
 
     def __post_init__(self) -> None:
@@ -41,7 +42,7 @@ def _describe_value(value: str | Artifact) -> dict:
 
 
 @dataclass(frozen=True, slots=True)
-class Stage:
+class Stage(HarnessRecord):
     name: str
     arguments: tuple[str | Artifact, ...]
     environment: tuple[tuple[str, str | Artifact], ...] = field(repr=False)
@@ -113,7 +114,7 @@ class Stage:
 
 
 @dataclass(frozen=True, slots=True)
-class Invocation:
+class Invocation(HarnessRecord):
     mode: str
     source: Path | None
     output: Path | None

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import EXTRACTED_ROOT, target_symbols_relative
+
 from dataclasses import asdict
 import hashlib
 from pathlib import Path
@@ -149,7 +151,7 @@ def target_coverage(inputs, target, manifest):
             "payload": asdict(payload),
         }
         if manifest.kind == "executable":
-            original = inputs.read("out/extracted/" + manifest.disc_id)
+            original = inputs.read(f"{EXTRACTED_ROOT}/" + manifest.disc_id)
             if not is_psx_exe(original):
                 raise ValueError("original executable lacks PS-X magic")
             validate_psx_header(
@@ -228,7 +230,7 @@ def target_coverage(inputs, target, manifest):
             item["address"]
             for item in maps
             if item["kind"] == "raw-function"
-            and item["path"] == f"config/targets/{target}/symbols.txt"
+            and item["path"] == target_symbols_relative(target)
         }
         errors.extend(
             f"raw function not reviewed: {target}@0x{a:08X}"

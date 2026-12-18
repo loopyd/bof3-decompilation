@@ -15,7 +15,7 @@ import argparse
 from pathlib import Path
 
 from harness.analysis.candidates import select_lanes
-from harness.config import ActionInput, ActionResult
+from harness.config import ActionInput, ActionOutput
 from harness.logging import emit_json, emit_text
 
 _ROOT = Path(__file__).resolve().parents[4]
@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
             emit_text(f"skipped {row['selector']}: {row['reason']}")
         emit_text(f"{len(lanes)} lane(s)")
     code = 0 if lanes else 1
-    return ActionResult(exit_code=code, status="ok" if not code else "error").exit_code
+    return ActionOutput(exit_code=code, status="ok" if not code else "error").exit_code
 
 
 if __name__ == "__main__":

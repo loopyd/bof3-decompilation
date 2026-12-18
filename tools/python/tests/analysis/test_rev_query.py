@@ -8,7 +8,12 @@ from harness.analysis.priority import candidate_exclusion, priority_rows
 from harness.commands.rev_query import _project_rows
 from harness.commands.rev_query import build_parser
 from harness.commands.rev_query import main
-from harness.analysis.schema import create_schema
+from harness.repository.reverse_index import ReverseIndexRepository
+from harness.repository.schema import create_schema
+
+
+def _repository(connection):
+    return ReverseIndexRepository.from_sqlite(connection)
 
 
 def test_sccs_are_deterministic_and_collapse_recursion() -> None:
@@ -171,7 +176,7 @@ def test_candidate_exclusions_are_reported_without_ranking(tmp_path) -> None:
         return_value=candidates,
     ):
         exclusions = priority_rows(
-            connection,
+            _repository(connection),
             target=args.target,
             command=args.command,
             limit=args.limit,
@@ -193,7 +198,7 @@ def test_candidate_exclusions_are_reported_without_ranking(tmp_path) -> None:
         return_value=candidates,
     ):
         ranked = priority_rows(
-            connection,
+            _repository(connection),
             target=args.target,
             command=args.command,
             limit=args.limit,
@@ -230,7 +235,8 @@ def test_type_query_cli_details_filters_and_json(capsys, monkeypatch) -> None:
         return connection
 
     monkeypatch.setattr(
-        "harness.commands.rev_query.connect", lambda _root: typed_connection()
+        "harness.commands.rev_query.connect",
+        lambda _root: _repository(typed_connection()),
     )
 
     assert (
@@ -250,7 +256,8 @@ def test_type_query_cli_details_filters_and_json(capsys, monkeypatch) -> None:
         "harness.types.inspection._target", lambda _root, target: target
     )
     monkeypatch.setattr(
-        "harness.types.inspection.connect", lambda _root: typed_connection()
+        "harness.types.inspection.connect",
+        lambda _root: _repository(typed_connection()),
     )
     assert types_main(["list", "exe/test", "--kind", "storage", "--json"]) == 0
     lead = json.loads(capsys.readouterr().out)["records"][0]
@@ -281,7 +288,8 @@ def test_macro_query_cli_filters_and_decodes_payload(capsys, monkeypatch) -> Non
         return connection
 
     monkeypatch.setattr(
-        "harness.commands.rev_query.connect", lambda _root: indexed_connection()
+        "harness.commands.rev_query.connect",
+        lambda _root: _repository(indexed_connection()),
     )
 
     assert main(["--json", "macros", "EMIT", "--target", "exe/test"]) == 0
@@ -308,7 +316,9 @@ def test_xrefs_are_filtered_by_target(capsys, monkeypatch) -> None:
             "INSERT INTO xrefs VALUES (?, 0x80100010, 0x80100020, 'data')",
             (target,),
         )
-    monkeypatch.setattr("harness.commands.rev_query.connect", lambda _root: connection)
+    monkeypatch.setattr(
+        "harness.commands.rev_query.connect", lambda _root: _repository(connection)
+    )
 
     assert main(["xrefs", "exe/one@0x80100020"]) == 0
 
@@ -321,7 +331,9 @@ def test_xrefs_require_target_qualified_address(capsys, monkeypatch) -> None:
     connection = sqlite3.connect(":memory:")
     connection.row_factory = sqlite3.Row
     create_schema(connection)
-    monkeypatch.setattr("harness.commands.rev_query.connect", lambda _root: connection)
+    monkeypatch.setattr(
+        "harness.commands.rev_query.connect", lambda _root: _repository(connection)
+    )
 
     assert main(["xrefs", "0x80100020"]) == 2
 
@@ -361,7 +373,9 @@ def test_describe_reports_payload_splat_symbol_and_references(
         "INSERT INTO data_references VALUES (?, NULL, 0x80100004, 0x80100010, 'D_80100010', 'store', 'sh')",
         (target,),
     )
-    monkeypatch.setattr("harness.commands.rev_query.connect", lambda _root: connection)
+    monkeypatch.setattr(
+        "harness.commands.rev_query.connect", lambda _root: _repository(connection)
+    )
 
     assert (
         main(["--root", str(tmp_path), "--json", "describe", f"{target}@0x80100010"])
@@ -424,7 +438,9 @@ def test_owners_find_other_images_covering_runtime_address(capsys, monkeypatch) 
             ("emi/other/00", 0x8014B850, 0x8014B860, "overlap"),
         ),
     )
-    monkeypatch.setattr("harness.commands.rev_query.connect", lambda _root: connection)
+    monkeypatch.setattr(
+        "harness.commands.rev_query.connect", lambda _root: _repository(connection)
+    )
 
     assert main(["--json", "owners", "emi/etc/game/01@0x8014B854"]) == 0
 
@@ -464,7 +480,9 @@ def test_xrefs_include_rich_data_reference_metadata(capsys, monkeypatch) -> None
     connection.execute(
         "INSERT INTO data_references VALUES ('exe/test', NULL, 0x80100004, 0x80100010, 'D_80100010', 'store', 'sh')"
     )
-    monkeypatch.setattr("harness.commands.rev_query.connect", lambda _root: connection)
+    monkeypatch.setattr(
+        "harness.commands.rev_query.connect", lambda _root: _repository(connection)
+    )
 
     assert main(["--json", "xrefs", "exe/test@0x80100010"]) == 0
     assert json.loads(capsys.readouterr().out) == [
@@ -492,7 +510,9 @@ def test_xrefs_limit_applies_per_reference_kind(capsys, monkeypatch) -> None:
     connection.execute(
         "INSERT INTO data_references VALUES ('exe/test', NULL, 0x80100004, 0x80100010, NULL, 'load', 'lw')"
     )
-    monkeypatch.setattr("harness.commands.rev_query.connect", lambda _root: connection)
+    monkeypatch.setattr(
+        "harness.commands.rev_query.connect", lambda _root: _repository(connection)
+    )
 
     assert main(["--json", "--limit", "1", "xrefs", "exe/test@0x80100010"]) == 0
     assert [row["kind"] for row in json.loads(capsys.readouterr().out)] == [
@@ -543,8 +563,8 @@ def test_metrics_distinguish_recursive_leaf_with_unresolved_evidence() -> None:
         "INSERT INTO unresolved_calls VALUES ('t@00000001', 99, 3, 'unknown')"
     )
 
-    metrics = function_metrics(connection, "t")
-    enrich_graph(connection, metrics)
+    metrics = function_metrics(_repository(connection), "t")
+    enrich_graph(_repository(connection), metrics)
 
     assert {row["scc_id"] for row in metrics} == {"t@00000001"}
     assert {row["leaf_status"] for row in metrics} == {"unresolved_edge"}
@@ -566,6 +586,7 @@ def test_mission_composes_sdk_callees_callers_and_risk(
     claimed.parent.mkdir(parents=True, exist_ok=True)
     claimed.write_text("void placeholder(void) {}\n", encoding="utf-8")
     (manifest.parent / "splat.yaml").write_text(
+        "asm_path: out/splat/exe/t/asm\n"
         "segments:\n  - [0, c, func_80100000]\n  - [16]\n",
         encoding="utf-8",
     )
@@ -660,7 +681,9 @@ def test_mission_composes_sdk_callees_callers_and_risk(
     connection.execute(
         "INSERT INTO unresolved_calls VALUES ('exe/t@80100000', 0x80174668, 0x80100008, 'unknown')"
     )
-    monkeypatch.setattr("harness.analysis.mission.connect", lambda _root: connection)
+    monkeypatch.setattr(
+        "harness.analysis.mission.connect", lambda _root: _repository(connection)
+    )
 
     assert main(["--root", str(tmp_path), "mission", "exe/t@0x80100000", "--json"]) == 0
 

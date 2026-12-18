@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from harness.domain.psx import CACHED_SEGMENT, RAM_END
-from dataclasses import dataclass, field
+from dataclasses import field
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 import re
 import tomllib
@@ -19,7 +20,7 @@ _REPLICA_SLOT = re.compile(r"BIN/(?:[A-Z0-9_]+/)+[A-Z0-9_]+\.EMI#\d+")
 
 
 @dataclass(frozen=True)
-class SectionPlacement:
+class SectionPlacement(HarnessRecord):
     function: int
     section: str
     address: int
@@ -27,20 +28,20 @@ class SectionPlacement:
 
 
 @dataclass(frozen=True)
-class CompanionStaticCall:
+class CompanionStaticCall(HarnessRecord):
     caller_address: int
     target_address: int
 
 
 @dataclass(frozen=True)
-class CompanionAbi:
+class CompanionAbi(HarnessRecord):
     target_address: int
     prototype: str
     evidence: str
 
 
 @dataclass(frozen=True)
-class CompanionOverlay:
+class CompanionOverlay(HarnessRecord):
     target: TargetId
     disc_id: str
     payload_sha256: str
@@ -52,7 +53,7 @@ class CompanionOverlay:
 
 
 @dataclass(frozen=True)
-class ResidentImage:
+class ResidentImage(HarnessRecord):
     disc_id: str
     payload_sha256: str
     load_address: int
@@ -60,7 +61,7 @@ class ResidentImage:
 
 
 @dataclass(frozen=True)
-class GameResidency:
+class GameResidency(HarnessRecord):
     caller: ResidentImage
     supplier: ResidentImage
     caller_address: int
@@ -71,7 +72,7 @@ class GameResidency:
 
 
 @dataclass(frozen=True)
-class ReplicaOverlay:
+class ReplicaOverlay(HarnessRecord):
     """One byte-identical shipped EMI slot covered by this target's boundaries.
 
     The declaration carries its own identity evidence (payload digest, load
@@ -89,7 +90,7 @@ class ReplicaOverlay:
 
 
 @dataclass(frozen=True)
-class TargetManifest:
+class TargetManifest(HarnessRecord):
     id: TargetId
     disc_id: str
     kind: str
@@ -135,7 +136,7 @@ class TargetManifest:
     def __post_init__(self) -> None:
         if self.kind not in {"executable", "emi"}:
             raise ValueError(f"unsupported target kind: {self.kind}")
-        if self.psyq_space not in {"slus", "logo"}:
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", self.psyq_space):
             raise ValueError(f"unsupported psyq space: {self.psyq_space}")
         if self.companions and self.kind != "emi":
             raise ValueError("only EMI targets may declare companion overlays")
@@ -144,7 +145,7 @@ class TargetManifest:
 
 
 @dataclass(frozen=True)
-class ManifestGeneration:
+class ManifestGeneration(HarnessRecord):
     """One load's isolated models and immutable validated claim sample."""
 
     manifests: dict[str, TargetManifest]

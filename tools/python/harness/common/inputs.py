@@ -2,6 +2,19 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    COMPILER_CONFIG_ROOT,
+    COMPILER_FLAGS_RELATIVE,
+    COMPILER_VARIANTS_RELATIVE,
+    INCLUDE_ROOT,
+    SDK_CONFIG_ROOT,
+    SOURCE_ROOT,
+    SPLAT_CONFIG_RELATIVE,
+    TARGETS_ROOT,
+    TOOLCHAINS_CONFIG_ROOT,
+    target_reviewed_relative,
+)
+
 import hashlib
 import json
 import os
@@ -11,7 +24,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from harness.common.observation import PathWatch, capture_directory_identity
-from harness.io import unique_object
+from harness.io import unique_object, repo_layout
 
 _INPUT_FIELDS = (
     "st_dev",
@@ -204,9 +217,7 @@ class InputBatch:
 
     def _require_active(self) -> None:
         if not self._active or self._closed or self._failed:
-            detail = (
-                "" if self._first_failure is None else f": {self._first_failure}"
-            )
+            detail = "" if self._first_failure is None else f": {self._first_failure}"
             raise ValueError(f"input batch is inactive or failed{detail}")
 
     def _note_failure(self, path: Path, error: BaseException) -> None:
@@ -512,27 +523,32 @@ def input_state(root: Path, target: str, transaction_paths: set[str]) -> dict:
     paths = transaction_paths | {
         manifest.binary,
         manifest.splat,
-        f"config/targets/{target}/reviewed.rz",
+        target_reviewed_relative(target),
         "CMakeLists.txt",
         "out/catalog/emi.json",
-        "config/splat.yaml",
-        "config/compiler/object-flags.cmake",
-        "config/compiler/variants.json",
+        SPLAT_CONFIG_RELATIVE,
+        COMPILER_FLAGS_RELATIVE,
+        COMPILER_VARIANTS_RELATIVE,
         manifest.psyq_source,
     }
     # CMake enumerates all source claims, sources, shared headers and compiler
     # inputs. Capturing those sets also detects new/deleted glob dependencies.
     for directory, suffixes in (
-        ("src", {".c", ".s", ".S", ".h", ".inc"}),
-        ("include", {".h", ".inc"}),
-        ("config/targets", {".toml", ".txt"}),
-        ("config/sdk", {".txt"}),
-        ("config/compiler", {".json", ".cmake"}),
-        ("toolchains/psyq/4.7/include", {".h", ".inc"}),
+        (SOURCE_ROOT, {".c", ".s", ".S", ".h", ".inc"}),
+        (INCLUDE_ROOT, {".h", ".inc"}),
+        (TARGETS_ROOT, {".toml", ".txt"}),
+        (SDK_CONFIG_ROOT, {".txt"}),
+        (COMPILER_CONFIG_ROOT, {".json", ".cmake"}),
+        (
+            repo_layout(root)
+            .psyq_include_dir.relative_to(repo_layout(root).root)
+            .as_posix(),
+            {".h", ".inc"},
+        ),
         ("tools/python/harness", {".py"}),
         ("third_party/splat", {".py"}),
         ("third_party/spimdisasm", {".py"}),
-        ("config/toolchains", {".toml", ".json"}),
+        (TOOLCHAINS_CONFIG_ROOT, {".toml", ".json"}),
     ):
         paths.update(
             p.relative_to(root).as_posix()
@@ -554,10 +570,10 @@ def input_state(root: Path, target: str, transaction_paths: set[str]) -> dict:
     )
     # CMake resolves every configured variant, even outside the selected target.
     # Refuse missing installs before build can auto-install an opted-in variant.
-    variants = load(root / "config/compiler/variants.json")["candidates"]
+    variants = load(root / COMPILER_VARIANTS_RELATIVE)["candidates"]
     # ponytail: literal, single-line sets and line comments only; extend this
     # declarative ceiling explicitly, never silently ignore executable CMake.
-    text = (root / "config/compiler/object-flags.cmake").read_text()
+    text = (root / COMPILER_FLAGS_RELATIVE).read_text()
     if re.search(r"#\[=*\[", text):
         raise ValueError("unsupported object-flags CMake bracket comment")
     configured = []

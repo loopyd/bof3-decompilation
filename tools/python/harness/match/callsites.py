@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 import re
 
@@ -22,7 +22,7 @@ _HEADER = re.compile(r"[0-9a-fA-F]+ <[^\n]+>:\Z")
 
 
 @dataclass(frozen=True)
-class Callsite:
+class Callsite(HarnessRecord):
     line: int
     address: int
     destination: int

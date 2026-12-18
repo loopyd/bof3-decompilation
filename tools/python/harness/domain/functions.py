@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.lexicon import iter_c_lexemes
@@ -27,7 +27,7 @@ _BEHAVIOR = re.compile(r"@behavior\b")
 
 
 @dataclass(frozen=True)
-class FunctionRecord:
+class FunctionRecord(HarnessRecord):
     """One lexical implementation; offsets are half-open Unicode text positions."""
 
     address: int

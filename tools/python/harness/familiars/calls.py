@@ -261,7 +261,7 @@ def _original_calls(
     bindings: dict[str, int] | None = None
     binding_evidence = {}
     declarations = {}
-    resident_target = space_target(manifest.psyq_space)
+    resident_target = space_target(manifest.psyq_space, facts.manifests)
     source = Endpoint.function(caller.function(identity.address))
     results = []
     companions = (

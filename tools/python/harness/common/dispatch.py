@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from importlib import import_module
 
 Argv = list[str]
 
 
 @dataclass(frozen=True)
-class Action:
+class Action(HarnessRecord):
     """One owner entry point reachable from the command tree."""
 
     help: str
@@ -33,7 +33,7 @@ class Action:
 
 
 @dataclass(frozen=True)
-class Domain:
+class Domain(HarnessRecord):
     """A command domain: explicit actions plus an optional owner fallback."""
 
     help: str

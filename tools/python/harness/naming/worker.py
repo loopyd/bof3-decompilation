@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import COMPILER_VARIANTS_RELATIVE
+
 from contextlib import ExitStack, closing
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -53,7 +55,7 @@ def _preprocess_worker(root, request):
         closing(StatusPrograms(root)) as programs,
         closing(PathWatch({root / CONFIGURATION_PATH})) as watch,
     ):
-        for name in (CONFIGURATION_PATH, "config/compiler/variants.json"):
+        for name in (CONFIGURATION_PATH, COMPILER_VARIANTS_RELATIVE):
             _observe(root, name, watch, inputs)
         configuration = load_compiler_configuration(root)
         sources = request["preprocess_sources"]

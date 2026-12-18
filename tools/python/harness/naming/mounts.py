@@ -1,5 +1,7 @@
 """Watch the planned read-only files for one native rename transaction."""
 
+from harness.common.paths import OUT_ROOT, SOURCE_ROOT
+
 from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from pathlib import Path
@@ -18,7 +20,7 @@ _batch = ContextVar("planned_mounts", default=None)
 def shared_mounts(root, overrides):
     """Hold one watched POST view until all target workers have joined."""
     require_writer(root)
-    view = Path(tempfile.mkdtemp(prefix="naming-mounts-", dir=root / "out"))
+    view = Path(tempfile.mkdtemp(prefix="naming-mounts-", dir=root / OUT_ROOT))
     planned = dict(overrides)
     with override_mounts(root, view, planned) as mounts:
         token = _batch.set((root, planned, tuple(mounts)))
@@ -70,7 +72,7 @@ def override_mounts(root, view, overrides):
                 raise ValueError("preservation directory view exceeds its entry bound")
             # A bind per file exceeds bwrap's argument limit across source directories.
             # Stage only flat source siblings, keeping their inputs watched until exit.
-            if parent.is_relative_to(root / "src") and all(
+            if parent.is_relative_to(root / SOURCE_ROOT) and all(
                 child.suffix in {".c", ".s", ".S"} for child in children.values()
             ):
                 projected = staging / parent.relative_to(root)

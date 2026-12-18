@@ -18,7 +18,7 @@ rung) is enforced here, not in agent prose.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +52,7 @@ def _number(value: object, field: str) -> float:
 
 
 @dataclass(frozen=True)
-class LedgerRow:
+class LedgerRow(HarnessRecord):
     """One recorded experiment pass (baseline, attempt, or rung advance)."""
 
     selector: str
@@ -131,7 +131,7 @@ class LedgerRow:
 
 
 @dataclass(frozen=True)
-class Ledger:
+class Ledger(HarnessRecord):
     """Typed view over one selector's durable experiment rows."""
 
     selector: str

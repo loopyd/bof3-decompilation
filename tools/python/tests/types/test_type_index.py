@@ -4,7 +4,8 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from harness.analysis.schema import create_schema
+from harness.repository.reverse_index import ReverseIndexRepository
+from harness.repository.schema import create_schema
 from harness.domain.c_context import declaration_records, scalar_declaration_context
 from harness.domain.manifests import load_target_manifests
 from harness.types import context as type_context_module
@@ -17,6 +18,10 @@ from harness.types.queries import type_usages_payload
 from harness.types.queries import types_payload
 
 TARGET = "exe/test"
+
+
+def _repo(connection):
+    return ReverseIndexRepository.from_sqlite(connection)
 
 
 def _connection() -> sqlite3.Connection:
@@ -77,9 +82,9 @@ def test_scalar_context_tracks_every_base_alias() -> None:
 
 def test_reverse_index_owns_every_shared_scalar_alias() -> None:
     connection = _connection()
-    insert_shared_scalar_types(connection, Path(".").resolve())
+    insert_shared_scalar_types(_repo(connection), Path(".").resolve())
     rows = types_payload(
-        connection, target="__shared__", pattern=None, untyped=False, limit=0
+        _repo(connection), target="__shared__", pattern=None, untyped=False, limit=0
     )
     assert {row["name"] for row in rows} >= {
         "bool",
@@ -124,9 +129,9 @@ def test_index_populates_claimed_and_owned_header_types_constraints_and_kind(
         },
     )()
     connection = _connection()
-    insert_authored_types(connection, tmp_path, TARGET, manifest)
+    insert_authored_types(_repo(connection), tmp_path, TARGET, manifest)
     types = types_payload(
-        connection, target=TARGET, pattern=None, untyped=False, limit=0
+        _repo(connection), target=TARGET, pattern=None, untyped=False, limit=0
     )
     assert {(row["name"], row["provenance"]) for row in types} >= {
         ("Local", "header_claim"),
@@ -139,9 +144,9 @@ def test_index_populates_claimed_and_owned_header_types_constraints_and_kind(
             "WHERE type_name='Local' ORDER BY constraint_kind"
         )
     ] == [("offset", "value", "4"), ("size", None, "8")]
-    usage = type_usages_payload(connection, target=TARGET, pattern="g_local", limit=0)[
-        0
-    ]
+    usage = type_usages_payload(
+        _repo(connection), target=TARGET, pattern="g_local", limit=0
+    )[0]
     assert usage["type_name"] == "Local"
     assert usage["storage_kind"] == "data"
 
@@ -211,7 +216,7 @@ def test_registry_context_closes_dependencies_across_owned_headers() -> None:
         "'include/base/types.h', 0, 'typedef unsigned int u32;', 'shared_base', NULL)"
     )
 
-    context = type_context_from_connection(connection, TARGET, "Local value;")
+    context = type_context_from_connection(_repo(connection), TARGET, "Local value;")
 
     assert "typedef unsigned int u32;" in context
     assert "typedef struct Shared" in context
@@ -231,7 +236,7 @@ def test_normal_type_projection_discloses_omitted_evidence() -> None:
     )
 
     row = types_payload(
-        connection,
+        _repo(connection),
         target=TARGET,
         pattern="X",
         untyped=False,
@@ -292,8 +297,10 @@ def test_inference_proposes_only_multi_consumer_consistent_width_and_blocks_conf
         "INSERT INTO data_references VALUES (?, 'd', 4, 0x80100020, NULL, 'load', 'lw')",
         (TARGET,),
     )
-    infer_type_candidates(connection, TARGET)
-    rows = type_candidates_payload(connection, target=TARGET, status=None, limit=0)
+    infer_type_candidates(_repo(connection), TARGET)
+    rows = type_candidates_payload(
+        _repo(connection), target=TARGET, status=None, limit=0
+    )
     by_address = {row["address"]: row for row in rows}
     assert by_address["0x80100010"]["status"] == "blocked"
     assert by_address["0x80100010"]["kind"] == "storage"
@@ -323,8 +330,10 @@ def test_complex_inference_emits_blocked_regions_fields_arrays_and_prototypes() 
             "INSERT INTO data_references VALUES (?, ?, ?, ?, NULL, 'load', 'lw')",
             (TARGET, function, 0x80110000 + ordinal * 4, address),
         )
-    infer_type_candidates(connection, TARGET)
-    rows = type_candidates_payload(connection, target=TARGET, status="blocked", limit=0)
+    infer_type_candidates(_repo(connection), TARGET)
+    rows = type_candidates_payload(
+        _repo(connection), target=TARGET, status="blocked", limit=0
+    )
     kinds = {row["kind"] for row in rows}
     assert {
         "aggregate_region",
@@ -368,10 +377,10 @@ def test_assertions_resolve_declaration_size_field_offset_and_width(
         },
     )()
     connection = _connection()
-    insert_authored_types(connection, tmp_path, TARGET, manifest)
-    row = types_payload(connection, target=TARGET, pattern="X", untyped=False, limit=0)[
-        0
-    ]
+    insert_authored_types(_repo(connection), tmp_path, TARGET, manifest)
+    row = types_payload(
+        _repo(connection), target=TARGET, pattern="X", untyped=False, limit=0
+    )[0]
     assert row["byte_size"] == 8
     assert row["canonical"].startswith("typedef struct X")
     assert row["constraints"]
@@ -399,9 +408,9 @@ def test_anonymous_enumerators_and_diagnostics_are_indexed(tmp_path: Path) -> No
     (tmp_path / "include/base/types.h").write_text(
         "typedef unsigned int u32;\n", encoding="utf-8"
     )
-    insert_authored_types(connection, tmp_path, TARGET, manifest)
+    insert_authored_types(_repo(connection), tmp_path, TARGET, manifest)
     rows = types_payload(
-        connection, target=TARGET, pattern="VALUE_", untyped=False, limit=0
+        _repo(connection), target=TARGET, pattern="VALUE_", untyped=False, limit=0
     )
     assert {row["name"] for row in rows} == {"VALUE_A", "VALUE_B"}
     assert all(
@@ -420,7 +429,7 @@ def test_all_manifest_claimed_headers_populate_without_kind_cross_talk() -> None
             "INSERT INTO targets VALUES (?, 'b', 'h', 0, 'rizin', 'v', 's', 'sh')",
             (target,),
         )
-        insert_authored_types(connection, root, target, manifest)
+        insert_authored_types(_repo(connection), root, target, manifest)
         connection.close()
 
 
@@ -443,7 +452,7 @@ def test_conflicting_same_name_declarations_are_diagnosed(tmp_path: Path) -> Non
     )()
     connection = _connection()
     with pytest.raises(sqlite3.IntegrityError):
-        insert_authored_types(connection, tmp_path, TARGET, manifest)
+        insert_authored_types(_repo(connection), tmp_path, TARGET, manifest)
 
 
 def test_fixed_ram_storage_and_aggregate_keep_distinct_blocked_target_ids() -> None:
@@ -456,8 +465,10 @@ def test_fixed_ram_storage_and_aggregate_keep_distinct_blocked_target_ids() -> N
             "INSERT INTO data_references VALUES (?, NULL, 4, 0x1F800044, 'g_battle_work', 'load', 'lw')",
             (target,),
         )
-        infer_type_candidates(connection, target)
-    rows = type_candidates_payload(connection, target=TARGET, status=None, limit=0)
+        infer_type_candidates(_repo(connection), target)
+    rows = type_candidates_payload(
+        _repo(connection), target=TARGET, status=None, limit=0
+    )
     assert {row["id"] for row in rows} == {
         f"{TARGET}@1F800044:storage",
         f"{TARGET}@1F800044:aggregate_region",

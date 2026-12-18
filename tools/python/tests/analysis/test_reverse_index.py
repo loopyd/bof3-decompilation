@@ -20,7 +20,8 @@ from harness.analysis.index import (
     index_path,
     rebuild,
 )
-from harness.analysis.schema import create_schema, required_schema
+from harness.repository.reverse_index import ReverseIndexRepository
+from harness.repository.schema import create_schema, required_schema
 from harness.analysis import index_build
 from harness.commands import index as index_command
 from harness.analysis.project import prepare_target, replay_commands, rizin_argv, status
@@ -127,6 +128,12 @@ def _snapshot(root: Path, binary: Path) -> None:
         unresolved_calls=(),
     )
     write_snapshot(snapshot, snapshot_path(root, TARGET))
+
+
+def _repo(connection):
+    if isinstance(connection, ReverseIndexRepository):
+        return connection
+    return ReverseIndexRepository.from_sqlite(connection)
 
 
 def test_selected_map_fingerprints_foreign_key_contract() -> None:
@@ -344,7 +351,7 @@ def test_connect_accepts_matching_type_input_digest_with_row_factory(
 
     connection = connect(tmp_path)
     try:
-        assert connection.row_factory is sqlite3.Row
+        assert connection.connection.row_factory is sqlite3.Row
     finally:
         connection.close()
 
@@ -386,9 +393,11 @@ def test_recover_atomically_repairs_orphan_selected_map_fingerprint(
     assert output.stat().st_ino != before
     connection = connect(tmp_path)
     try:
-        assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
         assert (
-            connection.execute(
+            connection.connection.execute("PRAGMA foreign_key_check").fetchall() == []
+        )
+        assert (
+            connection.connection.execute(
                 "SELECT COUNT(*) FROM selected_map_fingerprints WHERE target_id = ?",
                 ("missing/target",),
             ).fetchone()[0]
@@ -1009,18 +1018,18 @@ def test_declared_globals_classify_symbols_without_cross_target_leakage(
     layout = parse_splat_layout(tmp_path / manifest.splat, manifest.load_address)
     if collision:
         with pytest.raises(ValueError, match="conflicting function/global"):
-            insert_symbols(connection, tmp_path, TARGET, manifest, layout=layout)
+            insert_symbols(_repo(connection), tmp_path, TARGET, manifest, layout=layout)
         return
-    insert_symbols(connection, tmp_path, TARGET, manifest, layout=layout)
-    assert variables_payload(connection, "g_battle_work", limit=0) == [
+    insert_symbols(_repo(connection), tmp_path, TARGET, manifest, layout=layout)
+    assert variables_payload(_repo(connection), "g_battle_work", limit=0) == [
         {"target_id": TARGET, "address": "0x1F800044", "name": "g_battle_work"}
     ]
-    assert variables_payload(connection, "D_80100010", limit=0)
-    assert not variables_payload(connection, "unclassified", limit=0)
+    assert variables_payload(_repo(connection), "D_80100010", limit=0)
+    assert not variables_payload(_repo(connection), "unclassified", limit=0)
     connection.execute("DELETE FROM symbols")
     connection.execute("UPDATE type_usages SET target_id = '__shared__'")
-    insert_symbols(connection, tmp_path, TARGET, manifest, layout=layout)
-    assert not variables_payload(connection, "g_battle_work", limit=0)
+    insert_symbols(_repo(connection), tmp_path, TARGET, manifest, layout=layout)
+    assert not variables_payload(_repo(connection), "g_battle_work", limit=0)
 
 
 def test_rebuild_indexes_declared_fixed_ram_global_and_rejects_stale_header(
@@ -1043,7 +1052,7 @@ def test_rebuild_indexes_declared_fixed_ram_global_and_rejects_stale_header(
     for _ in range(2):
         rebuild(tmp_path)
         with connect(tmp_path) as connection:
-            inventories.append(variables_payload(connection, None, limit=0))
+            inventories.append(variables_payload(_repo(connection), None, limit=0))
     assert (
         inventories[0]
         == inventories[1]
@@ -1098,18 +1107,22 @@ def test_data_references_indexed_base_and_materialized_pointer_ceiling() -> None
             ],
         )
         assert (
-            xrefs_payload(connection, parse_function_id(f"{TARGET}@801463C4"), limit=0)
+            xrefs_payload(
+                _repo(connection), parse_function_id(f"{TARGET}@801463C4"), limit=0
+            )
             == []
         )
         count = xrefs_payload(
-            connection, parse_function_id(f"{TARGET}@801463C7"), limit=0
+            _repo(connection), parse_function_id(f"{TARGET}@801463C7"), limit=0
         )
         assert [(row["source"], row["kind"]) for row in count] == [
             ("0x800A5410", "address")
         ]
         assert (
             xrefs_payload(
-                connection, parse_function_id("emi/test/archive/01@801463C7"), limit=0
+                _repo(connection),
+                parse_function_id("emi/test/archive/01@801463C7"),
+                limit=0,
             )
             == []
         )

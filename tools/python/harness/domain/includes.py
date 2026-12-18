@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from harness.common.paths import INCLUDE_ROOT
+
+from harness.common.cache import InMemoryCache
 import re
 from collections.abc import Callable
 from functools import lru_cache
@@ -14,17 +17,14 @@ _LOCAL_INCLUDE_RE = re.compile(
 _COMMENTS_AND_LITERALS = re.compile(
     r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
 )
-_RESOLVE_CACHE: dict[str, Path] = {}
+_RESOLVE_CACHE = InMemoryCache("harness.domain.includes.resolve", maxsize=8192)
+_DIRECTIVES_CACHE = InMemoryCache("harness.domain.includes.directives", maxsize=512)
 
 
 def _resolve(path: Path) -> Path:
     """Memoize symlink resolution; the filesystem layout is stable per command."""
     key = str(path)
-    resolved = _RESOLVE_CACHE.get(key)
-    if resolved is None:
-        resolved = path.resolve()
-        _RESOLVE_CACHE[key] = resolved
-    return resolved
+    return _RESOLVE_CACHE.get_or_load(key, path.resolve)
 
 
 def _strip_comments(text: str) -> str:
@@ -61,7 +61,11 @@ def parse_literal_includes(text: str, *, source: str) -> list[tuple[str, bool]]:
     """Parse conservative literal dependencies, rejecting unsupported directives."""
     if len(text) > 65536:
         return list(_parse_directives(text, source))
-    return list(_cached_directives(text, source))
+    return list(
+        _DIRECTIVES_CACHE.get_or_load(
+            (text, source), lambda: _parse_directives(text, source)
+        )
+    )
 
 
 def _parse_directives(text: str, source: str) -> tuple[tuple[str, bool], ...]:
@@ -146,7 +150,7 @@ def local_include_files(
     angle includes do not search the including file's directory. Completed
     paths must cover their full closure in the same traversal context.
     """
-    roots = (root, root / "include") if include_roots is None else include_roots
+    roots = (root, root / INCLUDE_ROOT) if include_roots is None else include_roots
     replacements = {path.resolve(): text for path, text in (replacements or {}).items()}
     # String prefixes and string identities keep the containment test and the
     # visited set cheap; building Path parents for every candidate dominated

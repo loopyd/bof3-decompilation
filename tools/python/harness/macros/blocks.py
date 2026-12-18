@@ -36,12 +36,7 @@ def _corpus(connection: sqlite3.Connection, root: Path, minimum: int):
     functions = []
     words: list[int] = []
     positions: list[tuple[int, int]] = []
-    for raw in connection.execute(
-        "SELECT id,target_id,address,size,reviewed_sha256,source,lift_status "
-        "FROM functions WHERE reviewed=1 AND reviewed_size=size "
-        "AND analyzer_sha256=reviewed_sha256 AND trivial_kind IS NULL "
-        "AND contains_data=0 ORDER BY target_id,address,id",
-    ):
+    for raw in connection.block_reviewed_functions():
         identity, target, address, size, expected, source, status = raw
         if size < minimum * 4 or size % 4 or address % 4:
             continue
@@ -62,6 +57,7 @@ def _corpus(connection: sqlite3.Connection, root: Path, minimum: int):
                         load_sdk_map(sdk_map_path(root)),
                         target=target,
                         space=manifest.psyq_space,
+                        manifests=manifests,
                     )
                     if not symbol.is_raw
                 ),

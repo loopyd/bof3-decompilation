@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from typing import Literal
 
 from harness.domain.ids import FunctionId
@@ -14,7 +14,7 @@ Kind = Literal[
 
 
 @dataclass(frozen=True, slots=True)
-class Endpoint:
+class Endpoint(HarnessRecord):
     target: str
     kind: Literal["function", "symbol", "source", "header"]
     name: str
@@ -33,7 +33,7 @@ class Endpoint:
 
 
 @dataclass(frozen=True, slots=True)
-class Evidence:
+class Evidence(HarnessRecord):
     authority: str
     path: str
     sha256: str
@@ -41,7 +41,7 @@ class Evidence:
 
 
 @dataclass(frozen=True, slots=True)
-class Relationship:
+class Relationship(HarnessRecord):
     kind: Kind
     source: Endpoint
     destination: Endpoint | None

@@ -4,6 +4,8 @@ import io
 import json
 from pathlib import Path
 import sqlite3
+
+from harness.repository.reverse_index import ReverseIndexRepository
 import subprocess
 from typing import Any, cast
 
@@ -100,7 +102,11 @@ def test_analysis_readiness_summary_filters_all_counts_to_target(
     database.execute("INSERT INTO macro_definitions VALUES ('__shared__')")
     database.execute("INSERT INTO macro_templates VALUES ('__shared__')")
     database.execute("UPDATE type_declarations SET diagnostic='x' WHERE rowid=1")
-    monkeypatch.setattr(analysis_readiness, "connect", lambda _root: database)
+    monkeypatch.setattr(
+        analysis_readiness,
+        "connect",
+        lambda _root: ReverseIndexRepository.from_sqlite(database),
+    )
 
     class Debt:
         def to_rows(self):

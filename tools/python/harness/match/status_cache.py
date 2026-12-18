@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    COMPILER_CONFIG_ROOT,
+    COMPILER_FLAGS_RELATIVE,
+    COMPILER_VARIANTS_RELATIVE,
+    INCLUDE_ROOT,
+    SDK_MAP_RELATIVE,
+    shared_symbols_path,
+    target_manifest_path,
+    target_symbols_path,
+)
+
 import hashlib
 import json
 from contextlib import ExitStack, closing
 from dataclasses import asdict
 from pathlib import Path
-import sqlite3
-from typing import Any, Iterable
+from typing import Iterable
 
 from harness.build.compiler import (
     CONFIGURATION_PATH,
@@ -19,20 +29,19 @@ from harness.build.compiler import (
 from harness.build.dependencies import IncludeSnapshot
 from harness.build.dependencies import collect_forced_paths, validate_include_search
 from harness.common.files import read_file
-from harness.common.directory import validate_repo_path
 from harness.common.observation import PathWatch
 from harness.common.digests import digest
 from harness.common.process import ProcessCleanupError
-from harness.domain.ids import normalize_target_id
 
 from ..io import file_sha256
 from ..domain.manifests import TargetManifest
+from ..repository.status_cache import StatusCacheRepository
 from .status_programs import StatusPrograms
 
 _SCHEMA = "harness.decomp-status-cache/v12"
 _CONFIGURATION = (
-    "config/compiler/object-flags.cmake",
-    "config/compiler/variants.json",
+    COMPILER_FLAGS_RELATIVE,
+    COMPILER_VARIANTS_RELATIVE,
 )
 _LIMIT = 4 * 1024 * 1024
 
@@ -41,14 +50,14 @@ def _paths(root: Path, manifest: TargetManifest) -> Iterable[Path]:
     yield root / "CMakeLists.txt"
     for name in _CONFIGURATION:
         yield root / name
-    yield root / "config" / "targets" / manifest.id.value / "target.toml"
+    yield target_manifest_path(root, manifest.id.value)
     yield root / manifest.splat
-    yield root / "config" / "targets" / manifest.id.value / "symbols.txt"
-    yield root / "config" / "targets" / "shared" / "symbols.txt"
-    yield root / "config" / "sdk" / f"psyq-{manifest.psyq_space}.txt"
+    yield target_symbols_path(root, manifest.id.value)
+    yield shared_symbols_path(root)
+    yield root / SDK_MAP_RELATIVE
     for directory in (
-        root / "config" / "compiler",
-        root / "include",
+        root / COMPILER_CONFIG_ROOT,
+        root / INCLUDE_ROOT,
         root / manifest.source_dir,
     ):
         if directory.is_dir():
@@ -171,64 +180,12 @@ def source_fingerprint(source: Path, target_fingerprint: str) -> str:
     return digest.hexdigest()
 
 
-def _validate_identity(target: str, source: str, address: int) -> dict[str, str]:
-    if not isinstance(target, str) or normalize_target_id(target).value != target:
-        raise ValueError("status cache target must be canonical")
-    validate_repo_path(source)
-    if type(address) is not int or not 0 <= address <= 0xFFFFFFFF:
-        raise ValueError("status cache address must be an unsigned 32-bit integer")
-    return {"target": target, "source": source, "address": f"0x{address:08X}"}
-
-
-class MatchStatusCache:
+class MatchStatusCache(StatusCacheRepository):
     """SQLite-backed, throwaway cache whose misses are always safe to recompute."""
 
     def __init__(self, root: Path, *, read_only: bool = False) -> None:
-        self.root = root
-        self.read_only = read_only
         self.programs: StatusPrograms | None = None
-        self._pending_inspections: dict[str, str] = {}
-        self.path = root / "out" / "matching" / "status-cache.sqlite"
-        if read_only:
-            self.connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
-            try:
-                row = self.connection.execute(
-                    "SELECT value FROM metadata WHERE key = 'schema'"
-                ).fetchone()
-                if row is None or row[0] != _SCHEMA:
-                    raise ValueError("status cache schema is stale")
-            except BaseException:
-                self.connection.close()
-                raise
-            return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.connection = sqlite3.connect(self.path)
-        self.connection.execute(
-            "CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
-        )
-        row = self.connection.execute(
-            "SELECT value FROM metadata WHERE key = 'schema'"
-        ).fetchone()
-        if row is None or row[0] != _SCHEMA:
-            self.connection.execute("DROP TABLE IF EXISTS results")
-            self.connection.execute("DROP TABLE IF EXISTS inspections")
-            self.connection.execute("DELETE FROM metadata")
-        self.connection.execute(
-            "INSERT OR REPLACE INTO metadata (key, value) VALUES ('schema', ?) ",
-            (_SCHEMA,),
-        )
-        self.connection.execute(
-            "CREATE TABLE IF NOT EXISTS results ("
-            "target TEXT NOT NULL, source TEXT NOT NULL, address INTEGER NOT NULL, "
-            "fingerprint TEXT NOT NULL, record TEXT NOT NULL, "
-            "PRIMARY KEY (target, source, address))"
-        )
-        # Recorded compiler inspections: a miss is always safe to recompute.
-        self.connection.execute(
-            "CREATE TABLE IF NOT EXISTS inspections ("
-            "key TEXT PRIMARY KEY, value TEXT NOT NULL)"
-        )
-        self.connection.commit()
+        super().__init__(root, read_only=read_only)
 
     def _tool_fingerprint(self, source: Path) -> str:
         if self.programs is None:
@@ -249,110 +206,16 @@ class MatchStatusCache:
         if self.programs is not None:
             self.programs.validate()
 
-    def get_inspection(self, key: str) -> dict[str, Any] | None:
-        if key in self._pending_inspections:
-            return json.loads(self._pending_inspections[key])
-        row = self.connection.execute(
-            "SELECT value FROM inspections WHERE key = ?", (key,)
-        ).fetchone()
-        if row is None:
-            return None
-        try:
-            value = json.loads(row[0])
-        except ValueError:
-            return None
-        return value if isinstance(value, dict) else None
-
-    def put_inspection(self, key: str, value: dict[str, Any]) -> None:
-        self._pending_inspections[key] = json.dumps(value, sort_keys=True)
-        if len(self._pending_inspections) >= 64:
-            self._flush_inspections()
-
-    def _flush_inspections(self) -> None:
-        if self.read_only:
-            self._pending_inspections.clear()
-            return
-        if not self._pending_inspections:
-            return
-        self.connection.executemany(
-            "INSERT OR REPLACE INTO inspections (key, value) VALUES (?, ?)",
-            self._pending_inspections.items(),
-        )
-        self.connection.commit()
-        self._pending_inspections.clear()
-
-    def get(
-        self, target: str, source: str, address: int, fingerprint: str
-    ) -> dict[str, Any] | None:
-        expected = _validate_identity(target, source, address)
-        row = self.connection.execute(
-            "SELECT record FROM results WHERE target = ? AND source = ? "
-            "AND address = ? AND fingerprint = ?",
-            (target, source, address, fingerprint),
-        ).fetchone()
-        if row is None:
-            return None
-        try:
-            record = json.loads(row[0])
-        except json.JSONDecodeError:
-            return None
-        if not isinstance(record, dict) or any(
-            record.get(name) != value for name, value in expected.items()
-        ):
-            return None
-        return record
-
-    def observation(
-        self, target: str, source: str, address: int, fingerprint: str
-    ) -> tuple[str, dict[str, Any] | None]:
-        """Distinguish missing and stale summaries without treating either as proof."""
-        expected = _validate_identity(target, source, address)
-        row = self.connection.execute(
-            "SELECT fingerprint, record FROM results "
-            "WHERE target = ? AND source = ? AND address = ?",
-            (target, source, address),
-        ).fetchone()
-        if row is None:
-            return "absent", None
-        try:
-            record = json.loads(row[1])
-        except (ValueError, TypeError):
-            return "stale", None
-        if not isinstance(record, dict) or any(
-            record.get(name) != value for name, value in expected.items()
-        ):
-            return "stale", None
-        state = "fresh_cached" if fingerprint and row[0] == fingerprint else "stale"
-        return state, record
-
-    def put(
-        self,
-        target: str,
-        source: str,
-        address: int,
-        fingerprint: str,
-        record: dict[str, Any],
-    ) -> None:
-        if self.read_only:
-            raise ValueError("cannot write a read-only status cache")
-        expected = _validate_identity(target, source, address)
-        if not isinstance(record, dict) or any(
-            record.get(name) != value for name, value in expected.items()
-        ):
-            raise ValueError("status cache record differs from function identity")
-        self.connection.execute(
-            "INSERT OR REPLACE INTO results (target, source, address, fingerprint, record) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (target, source, address, fingerprint, json.dumps(record, sort_keys=True)),
-        )
-        self.connection.commit()
-
     def close(self) -> None:
         try:
             if self.programs is not None:
                 self.programs.close()
         finally:
-            try:
-                self._flush_inspections()
-            finally:
-                self.connection.close()
+            super().close()
+
+
+__all__ = [
+    "MatchStatusCache",
+    "source_fingerprint",
+    "target_fingerprint",
+]

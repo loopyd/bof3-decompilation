@@ -5,67 +5,9 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from .index import rows
-
 
 def function_metrics(connection, target: str | None) -> list[dict[str, Any]]:
-    where = "WHERE f.target_id = ?" if target else ""
-    params = (target,) if target else ()
-    payload = rows(
-        connection,
-        f"""
-        WITH incoming AS (
-            SELECT callee AS id, COUNT(*) AS callsites,
-                   COUNT(DISTINCT caller) AS unique_callers
-            FROM calls GROUP BY callee
-        ), outgoing AS (
-            SELECT caller AS id, COUNT(*) AS callsites,
-                   COUNT(DISTINCT callee) AS unique_callees
-            FROM calls GROUP BY caller
-        ), unresolved AS (
-            SELECT caller AS id, COUNT(*) AS calls
-            FROM unresolved_calls GROUP BY caller
-        ), duplicates AS (
-            SELECT dm.function_id AS id, dg.members,
-                   SUM(CASE WHEN f2.lifted = 0 THEN 1 ELSE 0 END) AS unlifted_members,
-                   COUNT(DISTINCT f2.target_id) AS targets
-            FROM duplicate_members dm
-            JOIN duplicate_groups dg
-              ON dg.reviewed_sha256 = dm.reviewed_sha256
-             AND dg.reviewed_size = dm.reviewed_size
-            JOIN duplicate_members dm2
-              ON dm2.reviewed_sha256 = dm.reviewed_sha256
-             AND dm2.reviewed_size = dm.reviewed_size
-            JOIN functions f2 ON f2.id = dm2.function_id
-            GROUP BY dm.function_id, dg.members
-        )
-        SELECT f.id, f.target_id AS target, printf('0x%08X', f.address) AS address,
-               f.size, f.instruction_count, f.basic_blocks, f.cfg_edges,
-               f.cyclomatic_complexity, f.loops, f.stack_frame,
-               f.local_count, f.argument_count,
-               f.trivial_kind,
-               COALESCE(i.callsites, 0) AS caller_callsites,
-               COALESCE(i.unique_callers, 0) AS unique_callers,
-               COALESCE(o.callsites, 0) AS callee_callsites,
-               COALESCE(o.unique_callees, 0) AS unique_callees,
-               COALESCE(u.calls, 0) AS unresolved_calls,
-               CAST(f.reviewed AS INTEGER) AS reviewed,
-               CAST(f.lifted AS INTEGER) AS lifted,
-               f.analyzer_sha256 AS exact_sha256,
-               COALESCE(d.members, 1) AS duplicate_members,
-               COALESCE(d.unlifted_members, CASE WHEN f.lifted = 0 THEN 1 ELSE 0 END)
-                   AS unlifted_duplicate_members,
-               COALESCE(d.targets, 1) AS duplicate_targets
-        FROM functions f
-        LEFT JOIN incoming i ON i.id = f.id
-        LEFT JOIN outgoing o ON o.id = f.id
-        LEFT JOIN unresolved u ON u.id = f.id
-        LEFT JOIN duplicates d ON d.id = f.id
-        {where}
-        ORDER BY f.id
-        """,
-        params,
-    )
+    payload = connection.function_metrics_rows(target)
     for row in payload:
         row["reviewed"] = bool(row["reviewed"])
         row["lifted"] = bool(row["lifted"])
@@ -117,9 +59,7 @@ def sccs(nodes: list[str], edges: dict[str, set[str]]) -> list[list[str]]:
 def enrich_graph(connection, metrics: list[dict[str, Any]]) -> None:
     ids = {row["id"] for row in metrics}
     edges: dict[str, set[str]] = defaultdict(set)
-    for caller, callee in connection.execute(
-        "SELECT caller, callee FROM calls ORDER BY caller, callee"
-    ):
+    for caller, callee in connection.call_graph_edges():
         if caller in ids and callee in ids:
             edges[caller].add(callee)
     components = sccs(sorted(ids), edges)

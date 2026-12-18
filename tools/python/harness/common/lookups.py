@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from harness.common.cache import InMemoryCache
 import hashlib
 import os
 import stat
 from collections import deque
 from collections.abc import Callable
-from functools import lru_cache
 from pathlib import Path
 
 
@@ -18,8 +18,8 @@ _MAX_DIRECTORIES = 512
 # Re-verification re-reads the same compiler programs. A digest is reused only
 # while the file's complete stat identity is unchanged; every call re-stats and
 # still re-checks identity before and after any read.
-_CONTENT_CACHE: dict[tuple[int, int, int, int, int], str] = {}
-_CONTENT_CACHE_LIMIT = 512
+_CONTENT_CACHE = InMemoryCache("harness.common.lookups.content", maxsize=512)
+_LOOKUP_CHILD_CACHE = InMemoryCache("harness.common.lookups.children", maxsize=8192)
 
 
 def _content_key(status: os.stat_result) -> tuple[int, int, int, int, int]:
@@ -51,10 +51,11 @@ def _identity(status: os.stat_result) -> list[int]:
     return values
 
 
-@lru_cache(maxsize=8192)
 def lookup_child(parent: Path, component: str) -> Path:
     """Reuse lexical components while observing each live lookup independently."""
-    return parent / component
+    return _LOOKUP_CHILD_CACHE.get_or_load(
+        (parent, component), lambda: parent / component
+    )
 
 
 def resolve_lookup(
@@ -202,9 +203,7 @@ class LookupBatch:
                 raise ValueError("lookup file changed while reading")
             digest = checksum.hexdigest()
             if size <= _MAX_FILE_BYTES:
-                if len(_CONTENT_CACHE) >= _CONTENT_CACHE_LIMIT:
-                    _CONTENT_CACHE.clear()
-                _CONTENT_CACHE[_content_key(before)] = digest
+                _CONTENT_CACHE.set(_content_key(before), digest)
             return digest
         finally:
             os.close(descriptor)

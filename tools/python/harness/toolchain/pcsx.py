@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_ROOT
+
 from enum import Enum
 import hashlib
 import json
@@ -314,15 +316,15 @@ class PcsxReduxToolchain(ExecutableToolchain):
 
 
 GENERATED_LUAJIT = {
-    "src/host/buildvm_arch.h",
-    "src/jit/vmdef.lua",
-    "src/lj_bcdef.h",
-    "src/lj_ffdef.h",
-    "src/lj_folddef.h",
-    "src/lj_libdef.h",
-    "src/lj_recdef.h",
-    "src/lj_vm.S",
-    "src/luajit.h",
+    f"{SOURCE_ROOT}/host/buildvm_arch.h",
+    f"{SOURCE_ROOT}/jit/vmdef.lua",
+    f"{SOURCE_ROOT}/lj_bcdef.h",
+    f"{SOURCE_ROOT}/lj_ffdef.h",
+    f"{SOURCE_ROOT}/lj_folddef.h",
+    f"{SOURCE_ROOT}/lj_libdef.h",
+    f"{SOURCE_ROOT}/lj_recdef.h",
+    f"{SOURCE_ROOT}/lj_vm.S",
+    f"{SOURCE_ROOT}/luajit.h",
 }
 
 
@@ -338,7 +340,7 @@ def is_redux_artifact(submodule: str, relative: str, path: Path) -> bool:
                 or (path.parts[0] == "deps" and path.suffix == ".dep")
             )
         )
-    if relative == f"{submodule}/src/mips":
+    if relative == f"{submodule}/{SOURCE_ROOT}/mips":
         return (
             str(path) == "psyqo/libpsyqo.a"
             or (path.parts[0] in {"common", "psyqo"} and path.suffix in {".o", ".dep"})
@@ -353,20 +355,20 @@ def is_redux_artifact(submodule: str, relative: str, path: Path) -> bool:
         )
     if relative == f"{submodule}/third_party/luajit":
         return str(path) in {
-            "src/host/buildvm",
-            "src/host/buildvm.o",
-            "src/host/buildvm_asm.o",
-            "src/host/buildvm_fold.o",
-            "src/host/buildvm_lib.o",
-            "src/host/buildvm_peobj.o",
-            "src/host/minilua",
-            "src/host/minilua.o",
-            "src/libluajit.a",
-            "src/lj_vm.o",
-            "src/ljamalg.o",
-            "src/luajit",
-            "src/luajit.o",
-            "src/luajit_relver.txt",
+            f"{SOURCE_ROOT}/host/buildvm",
+            f"{SOURCE_ROOT}/host/buildvm.o",
+            f"{SOURCE_ROOT}/host/buildvm_asm.o",
+            f"{SOURCE_ROOT}/host/buildvm_fold.o",
+            f"{SOURCE_ROOT}/host/buildvm_lib.o",
+            f"{SOURCE_ROOT}/host/buildvm_peobj.o",
+            f"{SOURCE_ROOT}/host/minilua",
+            f"{SOURCE_ROOT}/host/minilua.o",
+            f"{SOURCE_ROOT}/libluajit.a",
+            f"{SOURCE_ROOT}/lj_vm.o",
+            f"{SOURCE_ROOT}/ljamalg.o",
+            f"{SOURCE_ROOT}/luajit",
+            f"{SOURCE_ROOT}/luajit.o",
+            f"{SOURCE_ROOT}/luajit_relver.txt",
         }
     return False
 
@@ -631,7 +633,7 @@ def _qualify_catalogue(source: Path, raw: str) -> dict:
             or re.fullmatch(r"[a-z][a-z0-9_]{0,63}", name) is None
             or name in names
             or role not in {"mission", "module"}
-            or path != f"src/lua/missions/{name}.lua"
+            or path != f"{SOURCE_ROOT}/lua/missions/{name}.lua"
             or not isinstance(chunk, str)
         ):
             raise ValueError("Invalid or duplicate mission resource identity")

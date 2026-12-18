@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import TARGETS_ROOT, TARGET_SYMBOLS_NAME
+
 import argparse
 import contextlib
 import io
@@ -300,7 +302,7 @@ def _run(args: argparse.Namespace) -> int:
 
     rc = 0
     # ---- target-scoped metadata stages, once per target ---------------------
-    map_path = root / "config" / "targets" / target / "symbols.txt"
+    map_path = root / TARGETS_ROOT / target / TARGET_SYMBOLS_NAME
     if _map_is_sorted(map_path):
         emit_text(f"== symbols normalize {target} == skipped (map already sorted)")
     else:

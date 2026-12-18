@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.process import run_bounded
 
 
 @dataclass(frozen=True)
-class NativeExecution:
+class NativeExecution(HarnessRecord):
     root: Path
     output_limit: int = 2 * 1024 * 1024
 

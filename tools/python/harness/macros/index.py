@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +18,7 @@ from harness.macros.facts import parse_macro_definitions, parse_macro_uses
 
 
 @dataclass(frozen=True)
-class MacroInput:
+class MacroInput(HarnessRecord):
     """One owned macro registry input and its provenance."""
 
     path: Path
@@ -139,7 +138,7 @@ def _definition_id(owner: str, source_path: str, line: int, name: str) -> str:
 
 
 def _insert_definition(
-    connection: sqlite3.Connection,
+    repository,
     root: Path,
     row: MacroInput,
     definition: Any,
@@ -155,55 +154,51 @@ def _insert_definition(
     if row.generated_psyq and "generator_owned" not in restrictions:
         restrictions.append("generator_owned")
     candidate_status = "noncandidate" if generated else "existing"
-    connection.execute(
-        "INSERT OR IGNORE INTO macro_definitions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (
-            definition_id,
-            row.owner,
-            definition.name,
-            source_path,
-            definition.source_line,
-            json.dumps(definition.parameters),
-            definition.body,
-            json.dumps(definition.conditions),
-            definition.classification,
-            row.provenance,
-            json.dumps(restrictions),
-            int(generated),
-            candidate_status,
-            digest_file(row.path),
-            definition.diagnostic,
-        ),
+    repository.insert_macro_definition_ignore(
+        definition_id=definition_id,
+        owner=row.owner,
+        name=definition.name,
+        source_path=source_path,
+        source_line=definition.source_line,
+        parameters=json.dumps(definition.parameters),
+        body=definition.body,
+        conditional_context=json.dumps(definition.conditions),
+        classification=definition.classification,
+        provenance=row.provenance,
+        restrictions=json.dumps(restrictions),
+        generated=int(generated),
+        candidate_status=candidate_status,
+        source_sha256=digest_file(row.path),
+        diagnostic=definition.diagnostic,
     )
     return definition_id
 
 
 def _insert_template(
-    connection: sqlite3.Connection,
+    repository,
     definition_id: str,
     owner: str,
     source_path: str,
     name: str,
     source_sha256: str,
 ) -> None:
-    connection.execute(
-        "INSERT OR IGNORE INTO macro_templates VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (
-            definition_id,
-            owner,
-            source_path,
-            name,
+    repository.insert_macro_template_ignore(
+        definition_id=definition_id,
+        owner=owner,
+        source_path=source_path,
+        name=name,
+        template_kind=(
             "body_emitting_header"
             if Path(source_path).suffix == ".h"
-            else "body_emitting_inc",
-            "target_local_wrapper_required",
-            source_sha256,
+            else "body_emitting_inc"
         ),
+        wrapper_contract="target_local_wrapper_required",
+        source_sha256=source_sha256,
     )
 
 
 def insert_macro_registry(
-    connection: sqlite3.Connection,
+    repository,
     root: Path,
     target: str,
     manifest: Any,
@@ -222,24 +217,20 @@ def insert_macro_registry(
         for row in inputs
     }
     functions_by_source = {}
-    for source, address, identity in connection.execute(
-        "SELECT source, address, id FROM functions WHERE target_id = ? AND source IS NOT NULL",
-        (target,),
-    ):
+    for source, address, identity in repository.macro_functions_by_source(target):
         functions_by_source.setdefault(root / source, []).append((identity, address))
     metadata = {}
     definitions: dict[str, list[str]] = {}
     definition_names: set[str] = set()
     for row in inputs:
         source_path = format_relative_path(root, row.path)
-        connection.execute(
-            "INSERT OR IGNORE INTO macro_input_fingerprints VALUES (?, ?, ?, ?, ?)",
-            (target, source_path, digest_file(row.path), row.provenance, row.owner),
+        repository.insert_macro_input_fingerprint(
+            target, source_path, digest_file(row.path), row.provenance, row.owner
         )
         text = texts[row.path]
         for definition in parse_macro_definitions(text, source=row.path):
             definition_id = _insert_definition(
-                connection, root, row, definition, digest_file=digest_file
+                repository, root, row, definition, digest_file=digest_file
             )
             metadata[definition_id] = (
                 row.generated_psyq or definition.generated,
@@ -247,7 +238,7 @@ def insert_macro_registry(
             )
             if definition.classification == "body_emitting_template":
                 _insert_template(
-                    connection,
+                    repository,
                     definition_id,
                     row.owner,
                     format_relative_path(root, row.path),
@@ -303,23 +294,20 @@ def insert_macro_registry(
                 restrictions = list(constraints)
                 if generated and "generator_owned" not in restrictions:
                     restrictions.append("generator_owned")
-                connection.execute(
-                    "INSERT OR IGNORE INTO macro_uses VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (
-                        target,
-                        definition_id,
-                        use.name,
-                        source_path,
-                        use.source_line,
-                        use.source_column,
-                        use.arguments,
-                        json.dumps(use.conditions),
-                        use.context,
-                        use_function,
-                        int(generated),
-                        "noncandidate" if generated else "existing",
-                        json.dumps(restrictions),
-                    ),
+                repository.insert_macro_use_ignore(
+                    target=target,
+                    definition_id=definition_id,
+                    name=use.name,
+                    source_path=source_path,
+                    source_line=use.source_line,
+                    source_column=use.source_column,
+                    arguments=use.arguments,
+                    conditional_context=json.dumps(use.conditions),
+                    use_context=use.context,
+                    function_id=use_function,
+                    generated=int(generated),
+                    candidate_status="noncandidate" if generated else "existing",
+                    restrictions=json.dumps(restrictions),
                 )
 
 

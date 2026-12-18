@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import EXTRACTED_ROOT, TARGETS_ROOT, TARGET_SPLAT_NAME
+
 from harness.domain.psx import CACHED_SEGMENT
 import struct
 from collections import Counter, defaultdict
@@ -116,7 +118,7 @@ def build_catalog(emi_root: Path) -> dict[str, Any]:
     if root is not None:
         for entry in entries:
             config = (
-                root / "config" / "targets" / "emi" / target_slug(entry) / "splat.yaml"
+                root / TARGETS_ROOT / "emi" / target_slug(entry) / TARGET_SPLAT_NAME
             )
             if config.is_file():
                 entry["code_status"] = "confirmed"
@@ -172,7 +174,7 @@ def build_catalog(emi_root: Path) -> dict[str, Any]:
 
 
 def load_catalog(root: Path) -> dict[str, Any]:
-    emi_root = root / "out/extracted/BIN"
+    emi_root = root / EXTRACTED_ROOT / "BIN"
     if not emi_root.is_dir():
         raise FileNotFoundError(f"missing extracted EMI root: {emi_root}")
     return build_catalog(emi_root)

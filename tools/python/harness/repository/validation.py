@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import target_manifest_relative
+
 import sqlite3
 from pathlib import Path
 from typing import TYPE_CHECKING, Mapping, Sequence
@@ -33,8 +35,8 @@ def _repository_input(root: Path, path: Path) -> Path:
 
 
 def validate_structure(connection: sqlite3.Connection) -> None:
-    from .index import SCHEMA_VERSION
-    from .schema import collect_indexes, required_schema
+    from harness.analysis.index import SCHEMA_VERSION
+    from harness.repository.schema import collect_indexes, required_schema
 
     quick_check = connection.execute("PRAGMA quick_check(1)").fetchone()
     if quick_check is None or quick_check[0] != "ok":
@@ -122,8 +124,11 @@ def validate_status_index(
     from harness.macros.index import macro_input_digest
     from harness.types.inputs import type_input_digest
 
-    from ..domain.repository_layout import SnapshotBinaryError, load_repository_layout
-    from .index_snapshot import snapshot_for
+    from harness.domain.repository_layout import (
+        SnapshotBinaryError,
+        load_repository_layout,
+    )
+    from harness.analysis.index_snapshot import snapshot_for
 
     try:
         validate_structure(connection)
@@ -268,9 +273,12 @@ def validate_index(
     from harness.macros.index import macro_input_digest
     from harness.types.inputs import type_input_digest
 
-    from ..domain.manifests import load_target_manifests
-    from ..domain.repository_layout import SnapshotBinaryError, load_repository_layout
-    from .index_snapshot import snapshot_for
+    from harness.domain.manifests import load_target_manifests
+    from harness.domain.repository_layout import (
+        SnapshotBinaryError,
+        load_repository_layout,
+    )
+    from harness.analysis.index_snapshot import snapshot_for
 
     try:
         validate_structure(connection)
@@ -295,7 +303,7 @@ def validate_index(
                     f"stale reverse index manifest for {target}; run just index"
                 )
             _repository_input(
-                repository.files.root, Path(f"config/targets/{target}/target.toml")
+                repository.files.root, Path(target_manifest_relative(target))
             )
             _repository_input(repository.files.root, Path(manifest.binary))
             _repository_input(repository.files.root, Path(manifest.splat))
@@ -395,3 +403,39 @@ def validate_index(
         if isinstance(exc, ValueError):
             raise
         raise ValueError("invalid reverse index; run just index") from exc
+
+
+def validate_candidate_index(
+    path: Path,
+    expected_targets: set[str],
+    *,
+    root: Path | None,
+    layout_repository=None,
+) -> None:
+    """Reject an incomplete or corrupt candidate before atomic publication."""
+
+    connection = sqlite3.connect(path)
+    try:
+        integrity = connection.execute("PRAGMA integrity_check").fetchone()
+        if integrity != ("ok",):
+            raise ValueError(f"reverse index integrity check failed: {integrity}")
+        foreign_keys = connection.execute("PRAGMA foreign_key_check").fetchall()
+        if foreign_keys:
+            raise ValueError(f"reverse index foreign key check failed: {foreign_keys}")
+        if layout_repository is None or root is None:
+            validate_structure(connection)
+        else:
+            validate_status_index(connection, root, repository=layout_repository)
+        actual_targets = {
+            row[0] for row in connection.execute("SELECT id FROM targets")
+        }
+        if actual_targets != expected_targets:
+            raise ValueError(
+                "reverse index target coverage failed: "
+                f"missing={sorted(expected_targets - actual_targets)} "
+                f"extra={sorted(actual_targets - expected_targets)}"
+            )
+    except sqlite3.Error as error:
+        raise ValueError("reverse index schema validation failed") from error
+    finally:
+        connection.close()

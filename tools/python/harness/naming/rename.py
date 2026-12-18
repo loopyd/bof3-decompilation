@@ -13,18 +13,27 @@ import hashlib
 import re
 import time
 from collections import Counter
-from dataclasses import dataclass, field, replace
+from dataclasses import replace
+from harness.common.models import HarnessRecord, dataclass
 from functools import cache
 from pathlib import Path
 
 import yaml
+from pydantic import Field
 
+from harness.common.models import HarnessModel
 from harness.build.compiler import CONFIGURATION_PATH, sanitize_identifier
 from harness.common.git import read_git
 from harness.common.inputs import InputBatch, observed_text
 from harness.common.lease import acquire_writer
 from harness.common.lexicon import c_identifiers, mask_c_text
-from harness.common.paths import format_relative_path
+from harness.common.paths import (
+    TARGETS_ROOT,
+    format_relative_path,
+    SOURCE_ROOT,
+    TARGET_MANIFEST_NAME,
+    TARGET_SYMBOLS_NAME,
+)
 from harness.common.stages import stage as _stage
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.familiars.consumers import identifier_consumers
@@ -47,6 +56,9 @@ from harness.macros.definitions import definition_candidate, expanded_definition
 from harness.match._asm_resolve import extract_original_bytes
 from harness.match.asm_diff import match_target_source
 
+from .receipts import (
+    _recorded_result,
+)
 from .schema import name_report, token_index
 from .combined import (
     CombinedEdit,
@@ -69,7 +81,7 @@ from .preservation import (
     scan_rename_transaction,
 )
 
-CONFIG = Path("config") / "targets"
+CONFIG = Path(TARGETS_ROOT)
 
 # One rename may touch many targets when the spelling is a shared address, so this
 # bound is a default a caller can widen rather than a hard ceiling.
@@ -81,7 +93,7 @@ _FOREIGN_WRITE_UNAVAILABLE = (
 
 
 @dataclass
-class _RenameIndex:
+class _RenameIndex(HarnessRecord):
     mentions: dict[str, list[tuple[str, str]]]
     owned: dict[str, set[str]]
     names: dict[str, list[tuple[str, int, frozenset[Path]]]]
@@ -108,8 +120,7 @@ def _definition(name: str) -> re.Pattern[str]:
     )
 
 
-@dataclass
-class RenamePlan:
+class RenamePlan(HarnessModel):
     root: Path
     target: str
     old: str
@@ -118,16 +129,16 @@ class RenamePlan:
     source: Path | None = None
     manifest: object | None = None
     manifests: dict | None = None
-    files: list[Path] = field(default_factory=list)
-    renames: list[tuple[Path, Path]] = field(default_factory=list)
-    owned_aliases: dict[str, list[Path]] = field(default_factory=dict)
-    alias_consumers: list[str] = field(default_factory=list)
+    files: list[Path] = Field(default_factory=list)
+    renames: list[tuple[Path, Path]] = Field(default_factory=list)
+    owned_aliases: dict[str, list[Path]] = Field(default_factory=dict)
+    alias_consumers: list[str] = Field(default_factory=list)
     weak_origin: str | None = None
-    refusals: list[dict] = field(default_factory=list)
+    refusals: list[dict] = Field(default_factory=list)
     # Targets that will carry this same spelling. A name shared by a group is
     # legal only when every member's reviewed bytes are identical.
     group: frozenset[str] = frozenset()
-    shared_with: list[dict] = field(default_factory=list)
+    shared_with: list[dict] = Field(default_factory=list)
     # A shared-address spelling (a reference row every overlay repeats) legitimately
     # touches far more surfaces than one overlay's own rename, so the caller can widen
     # the bound instead of the guard being lowered for everyone.
@@ -135,15 +146,15 @@ class RenamePlan:
     max_targets: int = MAX_FOREIGN_TARGETS
     # Owner -> sources outside this target that spell the old name. A rename writes
     # them too, so one spelling holds across every unit that calls it.
-    foreign: dict[str, list[str]] = field(default_factory=dict)
-    caller_spellings: dict[str, str] = field(default_factory=dict)
-    refused_foreign: dict[str, dict] = field(default_factory=dict)
+    foreign: dict[str, list[str]] = Field(default_factory=dict)
+    caller_spellings: dict[str, str] = Field(default_factory=dict)
+    refused_foreign: dict[str, dict] = Field(default_factory=dict)
     # Owner -> address that owner spells but does not map. The link resolves the
     # spelling in that owner's own map, so the transaction adds the row.
-    inserts: dict[str, int] = field(default_factory=dict)
+    inserts: dict[str, int] = Field(default_factory=dict)
     guarded_evidence: str | None = None
-    guarded_pre: dict[Path, bytes | None] | None = field(default=None, repr=False)
-    guarded_post: dict[Path, bytes | None] | None = field(default=None, repr=False)
+    guarded_pre: dict[Path, bytes | None] | None = Field(default=None, repr=False)
+    guarded_post: dict[Path, bytes | None] | None = Field(default=None, repr=False)
 
     @property
     def passed(self) -> bool:
@@ -171,15 +182,15 @@ def _resolve(
     if manifests is None:
         manifests = load_target_manifests(root)
     if target not in manifests:
-        plan = RenamePlan(root, target, old, new)
+        plan = RenamePlan(root=root, target=target, old=old, new=new)
         plan.refuse("target", f"unknown target: {target}")
         return plan
     manifest = manifests[target]
     plan = RenamePlan(
-        root,
-        target,
-        old,
-        new,
+        root=root,
+        target=target,
+        old=old,
+        new=new,
         manifest=manifest,
         manifests=manifests,
         group=group,
@@ -292,7 +303,7 @@ def _is_raw_recovery(root: Path, manifest, old: str, new: str, address: int) -> 
 
 def _unit_key(root: Path, path: Path) -> str:
     """The per-object compiler key for one unit, as the build sanitises it."""
-    return sanitize_identifier(path.relative_to(root / "src").as_posix())
+    return sanitize_identifier(path.relative_to(root / SOURCE_ROOT).as_posix())
 
 
 _SOURCE_ADDRESS = re.compile(r"@source\s+(0x[0-9A-Fa-f]{8})")
@@ -394,7 +405,7 @@ def _collect_files(plan: RenamePlan, root: Path, manifest) -> None:
     boundary = _boundary(plan.old)
     splat = root / manifest.splat
     map_file = map_path(root, plan.target)
-    claim = root / CONFIG / plan.target / "target.toml"
+    claim = root / CONFIG / plan.target / TARGET_MANIFEST_NAME
     config = [splat, map_file, claim]
     owned = list(manifest_source_paths(root, manifest)) + list(
         manifest_header_paths(root, manifest)
@@ -478,12 +489,18 @@ def _collect_paths(plan: RenamePlan, root: Path, manifest) -> None:
                         or parse_weak_symbol_bindings(content.decode("utf-8"))
                     ):
                         candidates.append(path)
-                if len(candidates) > 1 and plan.target.startswith("emi/"):
+                if len(candidates) > 1 and manifest.kind == "emi":
                     # Some overlays also have a separate unit for raw data bindings.
-                    stem = plan.target.removeprefix("emi/").replace("/", "_")
-                    named = f"src/bof3/support/{stem}_symbols.c"
-                    if named in candidates:
-                        candidates = [named]
+                    stem = plan.target.removeprefix(f"{manifest.kind}/").replace(
+                        "/", "_"
+                    )
+                    named = [
+                        path
+                        for path in candidates
+                        if Path(path).stem == f"{stem}_symbols"
+                    ]
+                    if len(named) == 1:
+                        candidates = named
                 if len(candidates) != 1 or root / candidates[0] in plan.files:
                     plan.refuse(
                         "retained-origin",
@@ -1102,7 +1119,7 @@ def apply_report(
         root, target, old, new, max_files=max_files, max_targets=max_targets
     )
     if not plan.passed:
-        return _payload(root, plan, attempted=True)
+        return _recorded_result(root, _payload(root, plan, attempted=True))
     if plan.foreign or _reviewed_foreign(reviewed):
 
         def resolve():
@@ -1115,10 +1132,13 @@ def apply_report(
         records, transaction = _apply_foreign_transaction(
             root, resolve, reviewed, action="rename"
         )
-        return {
-            **records[0],
-            **({"foreign_transaction": transaction} if transaction else {}),
-        }
+        return _recorded_result(
+            root,
+            {
+                **records[0],
+                **({"foreign_transaction": transaction} if transaction else {}),
+            },
+        )
     records, preservation = _apply_local_transaction(
         root,
         lambda: [
@@ -1129,7 +1149,7 @@ def apply_report(
         reviewed,
         action="rename",
     )
-    return {**records[0], **preservation}
+    return _recorded_result(root, {**records[0], **preservation})
 
 
 def _batch_rows(
@@ -1328,45 +1348,52 @@ def apply_rows(
             dropped=dropped,
             group_start=len(singles),
         )
-        return {
-            "operation": "naming",
-            "action": "batch",
-            "applied": transaction is not None,
-            "passed": transaction is not None,
-            "records": records,
-            "refusals": dropped
-            + [
-                {"target": row["scope"]["target"], **refusal}
-                for row in records
-                for refusal in row["refusals"]
-            ],
-            **({"foreign_transaction": transaction} if transaction else {}),
-        }
+        return _recorded_result(
+            root,
+            {
+                "operation": "naming",
+                "action": "batch",
+                "applied": transaction is not None,
+                "passed": transaction is not None,
+                "records": records,
+                "refusals": dropped
+                + [
+                    {"target": row["scope"]["target"], **refusal}
+                    for row in records
+                    for refusal in row["refusals"]
+                ],
+                **({"foreign_transaction": transaction} if transaction else {}),
+            },
+        )
     records, preservation = _apply_local_transaction(
         root, resolve, reviewed, dropped=dropped, group_start=len(singles)
     )
-    return {
-        "operation": "naming",
-        "action": "batch",
-        "applied": bool(records) and all(record["applied"] for record in records),
-        "passed": bool(records) and all(record["passed"] for record in records),
-        "records": records,
-        **preservation,
-        "refusals": [
-            {"target": record["scope"]["target"], **refusal}
-            for record in records
-            for refusal in record["refusals"]
-        ],
-    }
+    return _recorded_result(
+        root,
+        {
+            "operation": "naming",
+            "action": "batch",
+            "applied": bool(records) and all(record["applied"] for record in records),
+            "passed": bool(records) and all(record["passed"] for record in records),
+            "records": records,
+            **preservation,
+            "refusals": [
+                {"target": record["scope"]["target"], **refusal}
+                for record in records
+                for refusal in record["refusals"]
+            ],
+        },
+    )
 
 
 def _tracked_source_paths(root: Path) -> set[Path]:
     """Reserve indexed sources and staged deletions during filename allocation."""
     if not (root / ".git").exists():
         return set()
-    indexed = read_git(root, ["ls-files", "--cached", "-z", "--", "src"])
+    indexed = read_git(root, ["ls-files", "--cached", "-z", "--", SOURCE_ROOT])
     deleted = read_git(
-        root, ["diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--", "src"]
+        root,
+        ["diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--", SOURCE_ROOT],
     )
     return {root / name for name in (indexed + deleted).split("\0") if name}
 
@@ -1495,7 +1522,7 @@ def apply_group(
     }
     if not all(plan.passed for plan in plans) or len(plans) < 2:
         payload["members"] = [_payload(root, plan, attempted=False) for plan in plans]
-        return payload
+        return _recorded_result(root, payload)
 
     if _reviewed_foreign(reviewed) or any(plan.foreign for plan in plans):
 
@@ -1519,7 +1546,7 @@ def apply_group(
         ]
         if transaction:
             payload["foreign_transaction"] = transaction
-        return payload
+        return _recorded_result(root, payload)
     records, preservation = _apply_local_transaction(
         root,
         lambda: _group_plans(
@@ -1540,7 +1567,7 @@ def apply_group(
         for row in records
         for finding in row["refusals"]
     ]
-    return payload
+    return _recorded_result(root, payload)
 
 
 def _source_after(plan: RenamePlan) -> Path | None:
@@ -1922,7 +1949,7 @@ def _validate_combined_destinations(root, plans, *, combined=None):
     if combined is None:
         combined = compose_owned_rename_plans(root, plans)
     for name, data in combined.after.items():
-        if name.endswith("/symbols.txt") and data is not None:
+        if name.endswith(f"/{TARGET_SYMBOLS_NAME}") and data is not None:
             parse_map(data.decode("utf-8"), source=name)
     from harness.domain.sdk_map import load_sdk_map, project_symbols, sdk_map_path
 
@@ -1942,14 +1969,20 @@ def _validate_combined_destinations(root, plans, *, combined=None):
         if plan.old == plan.new:
             continue
         inherited = shared + project_symbols(
-            sdk, target=plan.target, space=plan.manifest.psyq_space
+            sdk,
+            target=plan.target,
+            space=plan.manifest.psyq_space,
+            manifests=plan.manifests,
         )
         targets = [(plan.target, inherited)] + [
             (
                 owner,
                 shared
                 + project_symbols(
-                    sdk, target=owner, space=plan.manifests[owner].psyq_space
+                    sdk,
+                    target=owner,
+                    space=plan.manifests[owner].psyq_space,
+                    manifests=plan.manifests,
                 ),
             )
             for owner in plan.inserts
@@ -3573,7 +3606,7 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
             deduped.append(row)
     planned = compose_edits(before, deduped, list(owned.moves.items()))
     for name, data in planned.after.items():
-        if data is not None and name.endswith("/symbols.txt"):
+        if data is not None and name.endswith(f"/{TARGET_SYMBOLS_NAME}"):
             parse_map(data.decode("utf-8"), source=name)
     for plan in requests:
         view = census[plan.target, plan.address, plan.old]
@@ -3770,7 +3803,7 @@ def _write(
             resolved = resolve_function(plan.root, function, manifests=plan.manifests)
             if resolved.source is None:
                 raise ValueError(f"raw alias caller has no authored body: {selector}")
-            caller = replace(plan, address=function.address)
+            caller = plan.model_copy(update={"address": function.address})
             _MEASURED.clear()
             before = _measure(caller, resolved.source)
             if before.get("byte_match") is not True:

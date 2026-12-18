@@ -14,9 +14,233 @@ reserved receipt stream in addition to stdout (see :meth:`HarnessLog.receipt`).
 
 from __future__ import annotations
 
+import argparse
 import json
+import logging
+import os
 import sys
-from typing import Any, TextIO
+from dataclasses import field
+from enum import Enum
+from typing import Any, Mapping, TextIO
+
+from harness.common.models import HarnessRecord, dataclass
+
+
+try:
+    from colorama import Fore, Style, init as colorama_init
+except ModuleNotFoundError:  # pragma: no cover - optional third-party dependency
+
+    class _ColorFallback:
+        MAGENTA = "\x1b[35m"
+        RED = "\x1b[31m"
+        YELLOW = "\x1b[33m"
+        CYAN = "\x1b[36m"
+        GREEN = "\x1b[32m"
+        RESET_ALL = "\x1b[0m"
+
+    Fore = Style = _ColorFallback()
+
+    def colorama_init() -> None:
+        return None
+
+
+class LogLevel(str, Enum):
+    """Supported harness logging verbosity levels."""
+
+    CRITICAL = "critical"
+    ERROR = "error"
+    WARNING = "warning"
+    INFO = "info"
+    DEBUG = "debug"
+
+
+DEFAULT_LOG_LEVEL = "INFO"
+LEVEL_NAMES = {
+    "critical": logging.CRITICAL,
+    "error": logging.ERROR,
+    "warning": logging.WARNING,
+    "info": logging.INFO,
+    "debug": logging.DEBUG,
+}
+LEVEL_COLORS = {
+    logging.CRITICAL: Fore.MAGENTA,
+    logging.ERROR: Fore.RED,
+    logging.WARNING: Fore.YELLOW,
+    logging.INFO: Fore.CYAN,
+    logging.DEBUG: Fore.GREEN,
+}
+
+
+class ColorFormatter(logging.Formatter):
+    """Format harness log records with optional level colors."""
+
+    def __init__(self, *, use_color: bool) -> None:
+        super().__init__("%(levelname)s%(container_tag)s %(message)s")
+        self.use_color = use_color
+
+    def format(self, record: logging.LogRecord) -> str:
+        level_name = record.levelname
+        container = getattr(record, "container", None)
+        record.__dict__["container_tag"] = f" [{container}]" if container else ""
+        if self.use_color:
+            color = LEVEL_COLORS.get(record.levelno, "")
+            if color:
+                record.levelname = f"{color}{level_name}{Style.RESET_ALL}"
+        try:
+            return super().format(record)
+        finally:
+            record.levelname = level_name
+            del record.__dict__["container_tag"]
+
+
+@dataclass(frozen=True)
+class LogSettings(HarnessRecord):
+    """Pydantic-validated process logging configuration."""
+
+    verbosity: str | None = None
+    quiet: bool = False
+    no_color: bool = False
+
+
+class Logger:
+    """Process-wide harness logging configuration (llamacpp Logger port)."""
+
+    _instance: "Logger | None" = None
+
+    def __new__(cls) -> "Logger":
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance._level = logging.INFO
+            cls._instance._use_color = False
+            cls._instance._configured = False
+        return cls._instance
+
+    def configure(
+        self,
+        settings: LogSettings | None = None,
+        *,
+        verbosity: str | None = None,
+        quiet: bool = False,
+        no_color: bool = False,
+    ) -> None:
+        selected = settings or LogSettings(
+            verbosity=verbosity, quiet=quiet, no_color=no_color
+        )
+        colorama_init()
+        handler = logging.StreamHandler()
+        handler.setFormatter(
+            ColorFormatter(
+                use_color=not selected.no_color
+                and not os.environ.get("HARNESS_NO_COLOR")
+            )
+        )
+        self._level = self.resolve_level(selected.verbosity, quiet=selected.quiet)
+        self._use_color = not selected.no_color and not os.environ.get(
+            "HARNESS_NO_COLOR"
+        )
+        self._configured = True
+        root = logging.getLogger()
+        root.handlers.clear()
+        root.addHandler(handler)
+        root.setLevel(self._level)
+
+    def configure_from_args(self, args: argparse.Namespace) -> None:
+        self.configure(
+            verbosity=getattr(args, "verbosity", None),
+            quiet=bool(getattr(args, "quiet", False)),
+            no_color=bool(getattr(args, "no_color", False)),
+        )
+
+    @property
+    def use_color(self) -> bool:
+        return self._use_color
+
+    def enabled(self, level: int) -> bool:
+        return level >= self._level
+
+    def emit(
+        self,
+        level: int,
+        message: object,
+        *,
+        stream: TextIO | None = None,
+        container: str | None = None,
+    ) -> bool:
+        """Emit one diagnostic through the configured level/color policy."""
+        if not self.enabled(level):
+            return False
+        target = stream if stream is not None else sys.stderr
+        text = str(message)
+        if self._configured:
+            record = logging.LogRecord("harness", level, __file__, 0, text, (), None)
+            if container:
+                record.container = container
+            formatted = ColorFormatter(use_color=self._use_color).format(record) + "\n"
+        else:
+            formatted = text + "\n"
+        target.write(formatted)
+        return True
+
+    def get(self, name: str) -> logging.Logger:
+        return logging.getLogger(name)
+
+    def resolve_level(
+        self, verbosity: str | None = None, *, quiet: bool = False
+    ) -> int:
+        if quiet:
+            return logging.WARNING
+        selected = (
+            verbosity or os.environ.get("HARNESS_LOG_LEVEL") or DEFAULT_LOG_LEVEL
+        ).lower()
+        return LEVEL_NAMES.get(selected, logging.DEBUG)
+
+    def set_level(self, name: str, level: int) -> int:
+        logger = self.get(name)
+        previous = logger.level
+        logger.setLevel(level)
+        return previous
+
+
+def add_logging_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add shared verbosity/quiet/color options to an argparse parser."""
+    parser.add_argument(
+        "--verbosity",
+        choices=[level.value for level in LogLevel],
+        default=None,
+        help="diagnostic logging verbosity",
+    )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="raise the logging threshold to warnings",
+    )
+    parser.add_argument(
+        "--no-color",
+        action="store_true",
+        help="disable colored log diagnostics",
+    )
+
+
+LOG = Logger()
+
+
+@dataclass(frozen=True)
+class LogEvent(HarnessRecord):
+    """Pydantic-validated structured JSON event emitted by HarnessLog."""
+
+    kind: str
+    payload: Any = None
+    fields: Mapping[str, Any] = field(default_factory=dict)
+
+    def to_record(self) -> dict[str, Any]:
+        record: dict[str, Any] = {"event": self.kind}
+        if isinstance(self.payload, dict):
+            record.update(self.payload)
+        elif self.payload is not None:
+            record["value"] = self.payload
+        if self.fields:
+            record.update(self.fields)
+        return record
 
 
 class HarnessLog:
@@ -74,13 +298,7 @@ class HarnessLog:
 
     def event(self, kind: str, payload: Any = None, **fields: Any) -> None:
         """Emit a named JSON event object on stdout."""
-        record: dict[str, Any] = {"event": kind}
-        if isinstance(payload, dict):
-            record.update(payload)
-        elif payload is not None:
-            record["value"] = payload
-        record.update(fields)
-        self.json(record)
+        self.json(LogEvent(kind=kind, payload=payload, fields=fields).to_record())
 
     def text(
         self, message: object = "", *, end: str = "\n", flush: bool = False
@@ -92,14 +310,18 @@ class HarnessLog:
             stream.flush()
 
     def error(self, message: object, *, end: str = "\n", flush: bool = False) -> None:
-        """Emit an error line on the error stream."""
+        """Emit an error line on stderr when the configured level admits it."""
+        if not LOG.enabled(logging.ERROR):
+            return
         stream = self.stderr
         stream.write(f"{message}{end}")
         if flush:
             stream.flush()
 
     def warning(self, message: object, *, end: str = "\n", flush: bool = False) -> None:
-        """Emit a warning line on the error stream."""
+        """Emit a warning line on stderr when the configured level admits it."""
+        if not LOG.enabled(logging.WARNING):
+            return
         stream = self.stderr
         stream.write(f"{message}{end}")
         if flush:

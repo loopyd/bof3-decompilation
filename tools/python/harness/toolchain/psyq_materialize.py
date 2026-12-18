@@ -6,6 +6,8 @@ module owns mutating a discovered input into the staged SDK layout.
 
 from __future__ import annotations
 
+from harness.common.paths import INCLUDE_ROOT
+
 import contextlib
 import shutil
 import tempfile
@@ -71,11 +73,11 @@ def normalize_text_tree_newlines(root: Path) -> int:
 
 
 def staged_sdk_layout_exists(root: Path) -> bool:
-    return (root / "include").exists() and (root / "lib").exists()
+    return (root / INCLUDE_ROOT).exists() and (root / "lib").exists()
 
 
 def original_sdk_is_ready(root: Path) -> bool:
-    libgpu_header = root / "include" / "libgpu.h"
+    libgpu_header = root / INCLUDE_ROOT / "libgpu.h"
     return (
         staged_sdk_layout_exists(root)
         and libgpu_header.exists()

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import BUILD_ROOT, SOURCE_ROOT
+
 import errno
 import fcntl
 import hashlib
@@ -31,17 +33,20 @@ def cmake_target_for_directory(source_directory: str) -> str:
 
 def _has_missing_source(root: Path, generated: Path) -> bool:
     """Detect removed repository sources without treating build outputs as inputs."""
-    pattern = re.compile(r"(?:[A-Za-z]:)?[^\s:|]+/src/[^\s:|]+\.(?:c|s|S)")
+    pattern = re.compile(
+        rf"(?:[A-Za-z]:)?[^\s:|]+/{re.escape(SOURCE_ROOT)}/[^\s:|]+\.(?:c|s|S)"
+    )
     with generated.open(encoding="utf-8", errors="ignore") as graph:
         candidates = {
             token
             for line in graph
-            if "/src/" in line
+            if f"/{SOURCE_ROOT}/" in line
             for token in line.split()
-            if "/src/" in token and (".c" in token or ".s" in token or ".S" in token)
+            if f"/{SOURCE_ROOT}/" in token
+            and (".c" in token or ".s" in token or ".S" in token)
         }
     sources = {Path(name) for token in candidates for name in pattern.findall(token)}
-    source_root = root.resolve() / "src"
+    source_root = root.resolve() / SOURCE_ROOT
     return any(
         source.is_relative_to(source_root) and not source.is_file()
         for source in sources
@@ -53,7 +58,7 @@ def configure(root: Path) -> Path:
 
     Recurring races, unrelated errors and unconfirmed cleanup propagate unchanged.
     """
-    lock_path = root / "build" / ".configure.lock"
+    lock_path = root / BUILD_ROOT / ".configure.lock"
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     failures = set()
     with open(lock_path, "w", encoding="utf-8") as lock_stream:
@@ -97,7 +102,7 @@ def _shared_tree_race_signature(message: str) -> str | None:
 
 
 def _configure_locked(root: Path) -> Path:
-    build_tree = root / "build" / "cmake"
+    build_tree = root / BUILD_ROOT / "cmake"
     cache = build_tree / "CMakeCache.txt"
     if cache.is_file():
         generated = next(

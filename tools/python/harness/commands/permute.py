@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from harness.domain.layout import parse_asm_directory
+
+from harness.common.paths import OUT_ROOT, SOURCE_ROOT
+
 import argparse
 import fcntl
 import os
@@ -43,7 +47,7 @@ def resolve_function_name(source: Path, explicit: str | None, root: Path) -> str
 
 def default_directory(source: Path, root: Path) -> Path:
     relative_source = source.relative_to(root).with_suffix("")
-    directory = (root / "out" / "permuter" / relative_source).resolve()
+    directory = (root / OUT_ROOT / "permuter" / relative_source).resolve()
     require_inside_root(directory, "default permuter directory", root)
     return directory
 
@@ -53,15 +57,12 @@ def assembly_path(source: Path, function: str, root: Path) -> Path:
 
     manifest = owning_manifest(root, source)
     if manifest is not None:
-        # Manifest ownership is target-qualified and path-independent: an
-        # explicitly claimed lift may live outside the target source_dir, but
-        # its Splat assembly always lands under out/splat/<target>/asm.
-        target_relative = Path(manifest.id.value)
+        directory = parse_asm_directory(root, root / manifest.splat)
     else:
         # Legacy source-qualified projection for sources without a manifest
         # owner.
-        target_relative = source.parent.relative_to(root / "src")
-    directory = root / "out" / "splat" / target_relative / "asm"
+        target_relative = source.parent.relative_to(root / SOURCE_ROOT)
+        directory = root / OUT_ROOT / "splat" / target_relative / "asm"
     exact = directory / f"{function}.s"
     if exact.is_file():
         return exact
@@ -106,9 +107,11 @@ def validate(args: argparse.Namespace, root: Path) -> tuple[Path, str, Path]:
         raise FileNotFoundError(f"source does not exist: {source}")
     require_inside_root(source, "source", root)
     try:
-        source.relative_to(root / "src")
+        source.relative_to(root / SOURCE_ROOT)
     except ValueError as exc:
-        raise ValueError(f"source must be inside {root / 'src'}: {source}") from exc
+        raise ValueError(
+            f"source must be inside {root / SOURCE_ROOT}: {source}"
+        ) from exc
 
     function = resolve_function_name(source, args.function, root)
     directory = (

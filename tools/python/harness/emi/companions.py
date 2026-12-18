@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import TARGETS_ROOT, TARGET_SYMBOLS_NAME
+
 import re
 from pathlib import Path
 from typing import Any
@@ -50,7 +52,7 @@ def _companion_report(
     symbols = {
         symbol.address: symbol.canonical_name
         for symbol in load_map(
-            root / "config" / "targets" / target.id.value / "symbols.txt"
+            root / TARGETS_ROOT / target.id.value / TARGET_SYMBOLS_NAME
         )
     }
     boundaries = []

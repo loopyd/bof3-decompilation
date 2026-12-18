@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from copy import deepcopy
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 import builtins
 import hashlib
 import json
@@ -391,7 +391,7 @@ class ImmutableInputDrift(ValueError):
 
 
 @dataclass(frozen=True)
-class FrozenInputs:
+class FrozenInputs(HarnessRecord):
     source: dict
     prelude: dict
     tool_manifest: Mapping
@@ -470,7 +470,7 @@ def verify_inputs(
 
 
 @dataclass(frozen=True)
-class SyntaxAttempt:
+class SyntaxAttempt(HarnessRecord):
     record: dict
     inputs: FrozenInputs | None
     pending: Exception | None
@@ -867,14 +867,14 @@ def check_syntax(
 
 
 @dataclass(frozen=True)
-class DeclaredProfileContext:
+class DeclaredProfileContext(HarnessRecord):
     ordinal: int
     directory: Path
     recipe_data: bytes
 
 
 @dataclass(frozen=True)
-class CompilerIntegerFacts:
+class CompilerIntegerFacts(HarnessRecord):
     compiler: FileIdentity
     recipe: FileIdentity
     profile_identity: str
@@ -975,7 +975,7 @@ def inspect_compiler_integer_facts(
 
 
 @dataclass(frozen=True)
-class ProfileReceipt:
+class ProfileReceipt(HarnessRecord):
     ordinal: int
     path: Path
     data: bytes
@@ -988,7 +988,7 @@ class ProfileReceipt:
 
 
 @dataclass(frozen=True)
-class ProfileOutcome:
+class ProfileOutcome(HarnessRecord):
     ordinal: int
     result: dict
     abort: Exception | None = None

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT
+
 import argparse
 import hashlib
 import json
@@ -165,7 +167,7 @@ def run(args: argparse.Namespace) -> int:
     args.json = True  # a receipt implies its JSON form
     root = args.root.resolve()
     path = output if output.is_absolute() else root / output
-    if not path.resolve().is_relative_to(root / "out"):
+    if not path.resolve().is_relative_to(root / OUT_ROOT):
         raise SystemExit("naming receipt output must be under repository out/")
     try:
         stream = path.open("x", encoding="utf-8")
@@ -253,7 +255,7 @@ def run_operation(args: argparse.Namespace) -> int:
                     args.root, args.new, selections, reviewed=reviewed, **bound
                 )
 
-            bundle = args.root / "out" / "naming" / "group" / args.new
+            bundle = args.root / OUT_ROOT / "naming" / "group" / args.new
         else:
             stage_start = time.monotonic()
             result = plan_report(args.root, args.target, args.old, args.new, **bound)

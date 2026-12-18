@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.failures import PolicyFailure, retain
@@ -16,7 +16,7 @@ class IncompleteWrite(OSError):
 
 
 @dataclass(frozen=True)
-class FileIdentity:
+class FileIdentity(HarnessRecord):
     path: Path
     bytes: int
     sha256: str
@@ -26,7 +26,7 @@ class FileIdentity:
 
 
 @dataclass(frozen=True)
-class ConsumedFile:
+class ConsumedFile(HarnessRecord):
     identity: FileIdentity
     content: bytes
 

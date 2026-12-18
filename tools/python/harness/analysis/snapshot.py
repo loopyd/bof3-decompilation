@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from harness.common.paths import REVERSE_SNAPSHOTS_RELATIVE
+
 import json
 import os
 import tempfile
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -20,11 +22,11 @@ def snapshot_path(root: Path, target_id: str) -> Path:
     if not parts or any(part in ("", ".", "..") for part in parts):
         raise ValueError(f"invalid target ID: {target_id}")
     encoded = "--".join(quote(part, safe="_").replace("-", "%2D") for part in parts)
-    return root / "out" / "reverse" / "snapshots" / f"{encoded}.json"
+    return root / REVERSE_SNAPSHOTS_RELATIVE / f"{encoded}.json"
 
 
 @dataclass(frozen=True)
-class SnapshotFunction:
+class SnapshotFunction(HarnessRecord):
     """A normalized function record."""
 
     id: str
@@ -76,7 +78,7 @@ class SnapshotFunction:
 
 
 @dataclass(frozen=True)
-class SnapshotCall:
+class SnapshotCall(HarnessRecord):
     """A normalized internal call."""
 
     caller: str
@@ -92,7 +94,7 @@ class SnapshotCall:
 
 
 @dataclass(frozen=True)
-class SnapshotUnresolvedCall:
+class SnapshotUnresolvedCall(HarnessRecord):
     """A call whose target is not a known function start."""
 
     caller: str
@@ -114,7 +116,7 @@ class SnapshotUnresolvedCall:
 
 
 @dataclass(frozen=True)
-class AnalysisSnapshot:
+class AnalysisSnapshot(HarnessRecord):
     """A complete normalized snapshot for one target."""
 
     schema: str

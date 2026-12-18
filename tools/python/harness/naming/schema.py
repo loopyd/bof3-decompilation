@@ -9,7 +9,7 @@ names and stay legal.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 
 MAX_TOKENS = 4
 MAX_LENGTH = 48
@@ -177,7 +177,7 @@ def token_index(targets) -> dict[str, tuple[str, ...]]:
 
 
 @dataclass(frozen=True)
-class NameReport:
+class NameReport(HarnessRecord):
     """Schema facts for one name."""
 
     tokens: tuple[str, ...]

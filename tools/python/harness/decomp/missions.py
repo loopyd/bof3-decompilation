@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_ROOT, target_manifest_relative
+
 from dataclasses import asdict
 import json
 import math
@@ -69,7 +71,7 @@ def validate_request(root: Path, request: object) -> dict:
     source = request["source"]
     if (
         source not in paths
-        or not source.startswith("src/")
+        or not source.startswith(f"{SOURCE_ROOT}/")
         or not source.endswith(".c")
     ):
         raise ValueError("lift source must be an explicitly owned C path")
@@ -92,7 +94,7 @@ def validate_request(root: Path, request: object) -> dict:
     allowed = {
         source,
         manifest.splat,
-        f"config/targets/{target}/target.toml",
+        target_manifest_relative(target),
         map_path(root, target).relative_to(root).as_posix(),
         *manifest.support_sources,
         *manifest.headers,

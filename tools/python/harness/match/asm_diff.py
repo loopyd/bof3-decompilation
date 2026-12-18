@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT
+
 from typing import Any
 
 from ..domain.manifests import TargetManifest
@@ -42,7 +44,7 @@ def match_target_source(
             address=address,
             binary_path=root / manifest.binary,
             load_address=manifest.load_address,
-            output_root=root / "out" / "asm-diff",
+            output_root=root / OUT_ROOT / "asm-diff",
             canonical_bindings=load_target_bindings(root, manifest),
             section_placements=manifest.section_placements.get(address, ()),
             diagnostics=diagnostics,

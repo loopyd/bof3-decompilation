@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import stat
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import field
+from harness.common.models import HarnessRecord, dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,7 +24,7 @@ _WORD_OPTIONS = (
 
 
 @dataclass(frozen=True, slots=True)
-class Argument:
+class Argument(HarnessRecord):
     role: str
     value: str
     tokens: tuple[str, ...]
@@ -106,13 +107,13 @@ def iter_arguments(
 
 
 @dataclass(frozen=True, slots=True)
-class ForcedInput:
+class ForcedInput(HarnessRecord):
     option: str
     path: Path
 
 
 @dataclass(frozen=True, slots=True)
-class Operands:
+class Operands(HarnessRecord):
     sources: tuple[Path, ...]
     forced: tuple[ForcedInput, ...]
     output: Path | None

@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from bisect import bisect_right
 from functools import lru_cache
-from dataclasses import dataclass, replace
+from dataclasses import replace
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.lexicon import mask_c_text
@@ -19,7 +20,7 @@ _GENERATED = re.compile(
 
 
 @dataclass(frozen=True)
-class MacroDefinition:
+class MacroDefinition(HarnessRecord):
     """One source-ordered macro definition and its lexical context."""
 
     name: str
@@ -34,7 +35,7 @@ class MacroDefinition:
 
 
 @dataclass(frozen=True)
-class MacroUse:
+class MacroUse(HarnessRecord):
     """One lexical use of a known macro spelling."""
 
     name: str

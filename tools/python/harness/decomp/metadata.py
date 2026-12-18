@@ -18,6 +18,7 @@ from harness.io import repo_layout
 from harness.match._asm_resolve import object_path_for_source
 from harness.match.asm_diff import run_asm_diff_one
 from harness.match.status_cache import MatchStatusCache, target_fingerprint
+from harness.repository.paths import status_cache_path
 
 from .preflight import _build_preflight, _request_for_source
 from .status import select_manifests
@@ -107,7 +108,7 @@ def _measurement(result: dict, *, state: str) -> dict:
 def _cached(
     root: Path, manifest: TargetManifest, records: list[dict], limit: int | None
 ) -> None:
-    path = root / "out/matching/status-cache.sqlite"
+    path = status_cache_path(root)
     if not path.exists():
         return
     members = Counter(row["source"] for row in records)

@@ -6,6 +6,8 @@ Renamed from ``asm_differ`` because the external differ tool owns
 
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_PREFIX, OUT_ROOT
+
 import html
 import json
 from pathlib import Path
@@ -38,12 +40,13 @@ def write_bundle(
                 source_parent = source_path.parent.relative_to(root).as_posix()
             except ValueError:
                 source_parent = source_path.parent.name
-            owner = source_parent.removeprefix("src/")
+            owner = source_parent.removeprefix(SOURCE_PREFIX)
     else:
         owner = target
-    bundle = directory or root / "out" / "matching" / owner / function / "asm-differ"
+    bundle = directory or root / OUT_ROOT / "matching" / owner / function / "asm-differ"
     if directory is not None and (
-        not directory.is_relative_to(root / "out") or directory.resolve() != directory
+        not directory.is_relative_to(root / OUT_ROOT)
+        or directory.resolve() != directory
     ):
         raise ValueError("adapter bundle requires a canonical out/ directory")
     bundle.mkdir(parents=True, exist_ok=True)

@@ -2,6 +2,15 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    OUT_ROOT,
+    SPLAT_CONFIG_RELATIVE,
+    TARGETS_ROOT,
+    TARGET_MANIFEST_NAME,
+    TARGET_SPLAT_NAME,
+    SOURCE_ROOT,
+)
+
 import argparse
 import json
 import re
@@ -13,10 +22,11 @@ from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.logging import emit_error, emit_text
 
 from ..domain.layout import parse_splat_layout
+from ..domain.manifests import load_target_manifests
 from ..domain.registry import lookup_target_manifest
 from ..domain.sources import LiftMetadataError, lift_metadata
 from ..domain.sdk_map import (
-    SDK_MAP,
+    SDK_MAP_RELATIVE,
     load_sdk_map,
     project_symbols,
     sdk_map_path,
@@ -36,10 +46,12 @@ def _project_symbol_maps(root: Path, manifest, output: Path) -> Path:
     """
     reviewed = root / manifest.splat
     layout = parse_splat_layout(reviewed, manifest.load_address)
+    manifests = load_target_manifests(root)
     sdk = project_symbols(
         load_sdk_map(sdk_map_path(root)),
         target=manifest.id.value,
         space=manifest.psyq_space,
+        manifests=manifests,
     )
     projected_maps: dict[str, str] = {}
     for relative in layout.symbol_map_paths:
@@ -68,7 +80,7 @@ def _project_symbol_maps(root: Path, manifest, output: Path) -> Path:
     options["base_path"] = str(
         (reviewed.parent / options.get("base_path", ".")).resolve()
     )
-    sdk_map = output / "symbol-maps" / SDK_MAP
+    sdk_map = output / "symbol-maps" / SDK_MAP_RELATIVE
     sdk_map.parent.mkdir(parents=True, exist_ok=True)
     sdk_map.write_text(format_map(sdk), encoding="utf-8")
     options["symbol_addrs_path"] = [
@@ -78,7 +90,7 @@ def _project_symbol_maps(root: Path, manifest, output: Path) -> Path:
         ),
         str(sdk_map),
     ]
-    projected = output / "splat.yaml"
+    projected = output / TARGET_SPLAT_NAME
     projected.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
     return projected
 
@@ -106,7 +118,7 @@ def _legacy_stub_candidates(root: Path, manifest) -> list[tuple[Path, Path, int]
         if boundary.kind != "c" or not boundary.source or not boundary.name:
             continue
         source = Path(boundary.source)
-        if source.parts and source.parts[0] == "src":
+        if source.parts and source.parts[0] == SOURCE_ROOT:
             owner = root / source.with_suffix(".c")
         else:
             owner = source_dir / source.with_suffix(".c")
@@ -134,7 +146,7 @@ def _assert_pre_run_safety(root: Path, manifest) -> None:
             continue
         projected = (
             root
-            / "out"
+            / OUT_ROOT
             / "splat"
             / manifest.id.value
             / "source-view"
@@ -175,7 +187,7 @@ def _project_regenerated_stubs(root: Path, manifest) -> None:
             continue
         projected = (
             root
-            / "out"
+            / OUT_ROOT
             / "splat"
             / manifest.id.value
             / "source-view"
@@ -225,6 +237,7 @@ def _sdk_slot_report(root: Path, manifest) -> list[dict]:
             load_sdk_map(sdk_map_path(root)),
             target=manifest.id.value,
             space=manifest.psyq_space,
+            manifests=load_target_manifests(root),
         )
     }
     if not sdk_map:
@@ -233,7 +246,7 @@ def _sdk_slot_report(root: Path, manifest) -> list[dict]:
     # from, so the whole staged SDK is searched before calling a slot a variant.
     claimed = re.findall(
         r'"((?:[^"]*/)?psyq/[^"]+\.(?:o|obj))"',
-        (root / "config/targets" / manifest.id.value / "target.toml").read_text(
+        (root / TARGETS_ROOT / manifest.id.value / TARGET_MANIFEST_NAME).read_text(
             encoding="utf-8"
         ),
     )
@@ -246,7 +259,7 @@ def _sdk_slot_report(root: Path, manifest) -> list[dict]:
     layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
     asm_names = {
         path.stem: path
-        for path in (root / "out" / "splat" / manifest.id.value / "asm").glob("*.s")
+        for path in (root / OUT_ROOT / "splat" / manifest.id.value / "asm").glob("*.s")
     }
     texts = {}
     rows = []
@@ -281,7 +294,7 @@ def _sdk_slot_report(root: Path, manifest) -> list[dict]:
             }
         )
     destination = (
-        root / "out" / "psyq" / f"slots-{manifest.id.value.replace('/', '-')}.json"
+        root / OUT_ROOT / "psyq" / f"slots-{manifest.id.value.replace('/', '-')}.json"
     )
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
@@ -307,7 +320,7 @@ def _summary(root: Path, manifest) -> str:
     cannot ever satisfy it.
     """
 
-    asm = root / "out" / "splat" / manifest.id.value / "asm"
+    asm = root / OUT_ROOT / "splat" / manifest.id.value / "asm"
     files = list(asm.glob("*.s")) if asm.is_dir() else []
     if files:
         return f"splat OK ({len(files)} asm files)"
@@ -325,7 +338,7 @@ def run(args: argparse.Namespace) -> int:
             f"missing Splat executable: {toolchain.executable}; run just setup"
         )
     _assert_pre_run_safety(root, manifest)
-    output = root / "out" / "splat" / manifest.id.value
+    output = root / OUT_ROOT / "splat" / manifest.id.value
     output.mkdir(parents=True, exist_ok=True)
     splat_path = _project_symbol_maps(root, manifest, output)
     result = toolchain.execute(
@@ -333,7 +346,7 @@ def run(args: argparse.Namespace) -> int:
             "split",
             "--make-full-disasm-for-code",
             str(splat_path),
-            str(root / "config" / "splat.yaml"),
+            str(root / SPLAT_CONFIG_RELATIVE),
         ],
         capture_output=not args.verbose,
         text=not args.verbose,

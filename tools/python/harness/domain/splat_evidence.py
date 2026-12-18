@@ -27,6 +27,9 @@ prefer these helpers and fall back to the spelling only when no listing exists.
 
 from __future__ import annotations
 
+from harness.domain.layout import parse_asm_directory
+
+
 import re
 from pathlib import Path
 
@@ -46,7 +49,12 @@ def listing_path(root: Path, target: str, name: str) -> Path | None:
     forms are tried.
     """
 
-    directory = root / "out" / "splat" / target / "asm"
+    from harness.common.paths import target_splat_path
+
+    splat = target_splat_path(root, target)
+    if not splat.is_file():
+        return None
+    directory = parse_asm_directory(root, splat)
     candidates = [directory / f"{name}.s"]
     address = _address_of_name(name)
     if address is not None:

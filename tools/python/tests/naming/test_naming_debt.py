@@ -20,6 +20,9 @@ def test_naming_debt_reports_new_raw_and_invalid_names(tmp_path: Path) -> None:
     (source / "bad_name.c").write_text("", encoding="utf-8")
     target = tmp_path / "config" / "targets" / "exe" / "game"
     target.mkdir(parents=True)
+    (target / "splat.yaml").write_text(
+        "asm_path: out/splat/exe/game/asm\n", encoding="utf-8"
+    )
     (target / "symbols.txt").write_text(
         "D_80100004 = 0x80100004;\nfunc_80100000 = 0x80100000;\n",
         encoding="utf-8",
@@ -30,6 +33,7 @@ def test_naming_debt_reports_new_raw_and_invalid_names(tmp_path: Path) -> None:
         {
             "exe/game": SimpleNamespace(
                 id="exe/game",
+                source_dir="src/bof3",
                 splat="config/targets/exe/game/splat.yaml",
                 load_address=0x80100000,
                 sources=(),
@@ -58,6 +62,9 @@ def test_spelled_positions_are_debt(tmp_path: Path) -> None:
     (source / "renderDrawQuadBand.c").write_text("", encoding="utf-8")
     target = tmp_path / "config" / "targets" / "exe" / "game"
     target.mkdir(parents=True)
+    (target / "splat.yaml").write_text(
+        "asm_path: out/splat/exe/game/asm\n", encoding="utf-8"
+    )
     (target / "symbols.txt").write_text(
         "headerRunEntryTwo = 0x80100000;\n"
         "phaseIV = 0x80100004;\n"
@@ -70,6 +77,7 @@ def test_spelled_positions_are_debt(tmp_path: Path) -> None:
         {
             "exe/game": SimpleNamespace(
                 id="exe/game",
+                source_dir="src/bof3",
                 splat="config/targets/exe/game/splat.yaml",
                 load_address=0x80100000,
                 sources=(),
@@ -93,7 +101,20 @@ def test_spelled_positions_are_debt(tmp_path: Path) -> None:
 
 
 def test_naming_debt_allows_existing_debt_and_reductions(tmp_path: Path) -> None:
-    debt = collect_naming_debt(tmp_path, {})
+    debt = collect_naming_debt(
+        tmp_path,
+        {
+            "exe/game": SimpleNamespace(
+                id="exe/game",
+                source_dir="src/bof3",
+                sources=(),
+                support_sources=(),
+                has_explicit_sources=False,
+                splat="config/targets/exe/game/splat.yaml",
+                load_address=0x80100000,
+            )
+        },
+    )
     baseline = {
         "raw_function_files": {"src/bof3/battle/func_80100000.c"},
         "invalid_semantic_files": set(),
@@ -109,7 +130,20 @@ def test_naming_debt_only_exempts_top_level_support(tmp_path: Path) -> None:
     nested.mkdir(parents=True)
     (nested / "bad_name.c").write_text("", encoding="utf-8")
 
-    debt = collect_naming_debt(tmp_path, {})
+    debt = collect_naming_debt(
+        tmp_path,
+        {
+            "exe/game": SimpleNamespace(
+                id="exe/game",
+                source_dir="src/bof3",
+                sources=(),
+                support_sources=(),
+                has_explicit_sources=False,
+                splat="config/targets/exe/game/splat.yaml",
+                load_address=0x80100000,
+            )
+        },
+    )
 
     assert debt.invalid_semantic_files == frozenset(
         {"src/bof3/battle/support/bad_name.c"}

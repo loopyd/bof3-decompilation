@@ -2,8 +2,16 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    COMPILER_FLAGS_RELATIVE,
+    COMPILER_VARIANTS_RELATIVE,
+    compiler_flags_path,
+    SOURCE_ROOT,
+    INCLUDE_ROOT,
+)
+
 import re
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -12,6 +20,7 @@ from harness.common.files import read_file
 from harness.common.lexicon import iter_c_lexemes
 from harness.domain.functions import parse_function_records
 from harness.toolchain.gcc import OLD_GCC_IDENTITY
+from harness.io import repo_layout
 
 COMPILER_INPUTS = (
     "bin/cc",
@@ -68,7 +77,7 @@ OBJECT_FLAGS_RE = re.compile(r"^\s*set\(\s*BOF3_OBJFLAGS_(\S+)\s+(.*?)\)\s*$")
 OBJCOMPILER_RE = re.compile(r"^\s*set\(\s*BOF3_OBJCOMPILER_(\S+)\s+(\S+)\s*\)\s*$")
 COMPILER_TAG_RE = re.compile(r"@(compiler|gcc|cflags|flags)\b")
 DEFAULT_COMPILER_ID = f"gcc-{OLD_GCC_IDENTITY}-psx"
-CONFIGURATION_PATH = "config/compiler/object-flags.cmake"
+CONFIGURATION_PATH = COMPILER_FLAGS_RELATIVE
 _INVOCATION_FLAGS = {
     "--bof3-inspect",
     "-c",
@@ -232,7 +241,7 @@ def load_compiler_configuration(
 
 
 @dataclass(frozen=True)
-class CompilerSettings:
+class CompilerSettings(HarnessRecord):
     """One effective compiler selection and ordered translation-unit override."""
 
     compiler_id: str | None
@@ -286,7 +295,7 @@ def resolve_compiler_settings(
     object_compilers: dict[str, str],
 ) -> CompilerSettings:
     """Resolve attached metadata, then path overrides, then project defaults."""
-    key = sanitize_identifier(Path(source).relative_to("src").as_posix())
+    key = sanitize_identifier(Path(source).relative_to(SOURCE_ROOT).as_posix())
     compiler_id = object_compilers.get(key)
     defaults = CompilerSettings(
         None if compiler_id == DEFAULT_COMPILER_ID else compiler_id,
@@ -338,9 +347,9 @@ def build_compiler_arguments(
     common = [
         str(root / "bin" / "cc"),
         "-DHARNESS_TARGET_PSX=1",
-        f"-I{root / 'src'}",
-        f"-I{root / 'include'}",
-        f"-I{root / 'toolchains' / 'psyq' / '4.7' / 'include'}",
+        f"-I{root / SOURCE_ROOT}",
+        f"-I{root / INCLUDE_ROOT}",
+        f"-I{repo_layout(root).psyq_root / 'include'}",
         "-O2",
         "-G0",
         "-funsigned-char",
@@ -367,9 +376,7 @@ def select_configured_compiler(root: Path, compiler_id: str | None) -> Path:
     layout = repo_layout(root)
     if compiler_id is None:
         return layout.gcc272_psx_root / "gcc"
-    catalog = read_file(
-        root, "config/compiler/variants.json", max_bytes=16 * 1024 * 1024
-    )
+    catalog = read_file(root / COMPILER_VARIANTS_RELATIVE, max_bytes=16 * 1024 * 1024)
     variant = select_variant(parse_variants(catalog.decode("utf-8")), compiler_id)
     check_host_compatible(variant.host)
     return variant.install_path(layout) / variant.executable_relpath
@@ -381,7 +388,7 @@ def load_object_flags(root: Path) -> dict[str, list[str]]:
     Mirrors the include() in CMakeLists.txt so the compile database
     matches the actual per-object build flags.
     """
-    path = root / "config" / "compiler" / "object-flags.cmake"
+    path = compiler_flags_path(root)
     if not path.is_file():
         return {}
     return parse_object_flags(path.read_text(encoding="utf-8"))
@@ -404,7 +411,7 @@ def load_object_compilers(root: Path) -> dict[str, str]:
     are non-empty and contain only safe characters.
     Raises ValueError on duplicate key or malformed ID.
     """
-    path = root / "config" / "compiler" / "object-flags.cmake"
+    path = compiler_flags_path(root)
     if not path.is_file():
         return {}
     return parse_object_compilers(path.read_text(encoding="utf-8"))

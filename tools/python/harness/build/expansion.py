@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from harness.common.paths import OUT_ROOT
+
 import ast
 import re
 import shutil
 import tempfile
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.build.arguments import read_source
@@ -22,7 +24,7 @@ _MARKER = re.compile(r'^\s*#\s*(?:line\s+)?(\d+)\s+("(?:\\.|[^"\\])*")(?:\s+\d+)
 
 
 @dataclass(frozen=True)
-class ExpandedFunction:
+class ExpandedFunction(HarnessRecord):
     """One configured expansion attributed to its authored implementation span."""
 
     address: int
@@ -144,7 +146,7 @@ def bind_expanded_members(
 def preprocess_source(root: Path, source: Path) -> str:
     """Preprocess with the current configured driver and its normal input guards."""
     root, source = root.resolve(), source.resolve()
-    directory = root / "out"
+    directory = root / OUT_ROOT
     directory.mkdir(exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix="harness-expand-", dir=directory))
     cleanup = True

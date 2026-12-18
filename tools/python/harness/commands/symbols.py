@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SYMBOL_NAMING_BASELINE_RELATIVE, OUT_ROOT
+
 import argparse
 from pathlib import Path
 
@@ -70,7 +72,7 @@ def run_check(args: argparse.Namespace) -> int:
 def run_bindings(args: argparse.Namespace) -> int:
     root = _root(args)
     for target in _targets(root, args.target):
-        output = root / "out" / "bindings" / target / "symbols.c"
+        output = root / OUT_ROOT / "bindings" / target / "symbols.c"
         content = weak_bindings_c(load_target_symbols(root, target))
         if args.write:
             output.parent.mkdir(parents=True, exist_ok=True)
@@ -103,7 +105,7 @@ def run_baseline(args: argparse.Namespace) -> int:
     for category, rows in sorted(added.items()):
         for row in rows:
             emit_text(f"recorded ({category}): {row}")
-    emit_text("wrote config/symbol-naming-baseline.json")
+    emit_text(f"wrote {SYMBOL_NAMING_BASELINE_RELATIVE}")
     return 0
 
 

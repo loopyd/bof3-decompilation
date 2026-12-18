@@ -6,7 +6,7 @@ Mutating a discovered input into the staged SDK layout lives in
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from ..io import DEFAULT_PSYQ_VERSION, normalize_psyq_version
@@ -61,7 +61,7 @@ def psyq_private_cache_root(private_root: Path, version: str | None = None) -> P
 
 
 @dataclass(frozen=True)
-class PsyqSource:
+class PsyqSource(HarnessRecord):
     kind: str
     path: Path
 

@@ -27,7 +27,7 @@ def _target(root: Path, target: str) -> str:
 
 def _facts(root: Path, target: str) -> tuple[list[dict], list[dict], list[dict]]:
     with closing(connect(root)) as connection:
-        connection.execute("PRAGMA query_only = ON")
+        connection.set_query_only()
         declarations = types_payload(
             connection, target=target, pattern=None, untyped=False, limit=0
         )
@@ -179,14 +179,15 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
                 for conflict in row["conflicts"]
             )
         with closing(connect(root)) as connection:
-            connection.execute("PRAGMA query_only = ON")
+            connection.set_query_only()
             foreign = set()
             for row in declarations:
                 foreign.update(
-                    item[0]
-                    for item in connection.execute(
-                        "SELECT DISTINCT target_id FROM type_declarations WHERE source_path = ? AND name = ? AND namespace = ? AND target_id != ?",
-                        (row["source_path"], row["name"], row["namespace"], target),
+                    connection.foreign_declaration_targets(
+                        row["source_path"],
+                        row["name"],
+                        row["namespace"],
+                        target,
                     )
                 )
             if foreign:

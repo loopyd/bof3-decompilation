@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_ROOT, ORIGINAL_DISC_JSON_RELATIVE
+
 import argparse
 import os
 import shutil
@@ -9,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 from harness.common.cli import add_example_argument
-from harness.common.native import exec_tool
+from harness.common.process import exec_tool
 from harness.commands.textures import build_binary as build_texture_binary
 from harness.io import repo_layout
 from harness.logging import emit_text
@@ -45,9 +47,9 @@ def _sources_newer(layout, binary: Path) -> bool:
     sources = [
         layout.bof3_text_src / "Cargo.toml",
         layout.bof3_text_src / "Cargo.lock",
-        layout.root / "config" / "original-us-disc.json",
+        layout.root / ORIGINAL_DISC_JSON_RELATIVE,
     ]
-    sources += list((layout.bof3_text_src / "src").rglob("*.rs"))
+    sources += list((layout.bof3_text_src / SOURCE_ROOT).rglob("*.rs"))
     sources += list((layout.bof3_text_src / "data").rglob("*.json"))
     return any(path.is_file() and path.stat().st_mtime > built for path in sources)
 

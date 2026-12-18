@@ -2,11 +2,22 @@
 
 from __future__ import annotations
 
+from harness.common.paths import (
+    CONFIG_ROOT,
+    REVERSE_SNAPSHOTS_RELATIVE,
+    SOURCE_ROOT,
+    INCLUDE_ROOT,
+)
+
 from contextlib import closing
 import os
 import sqlite3
 
-from ..analysis.index_validation import validate_status_index
+from ..repository.reverse_index import (
+    REVERSE_INDEX_RELATIVE,
+    open_read_only_repository,
+)
+from ..repository.validation import validate_status_index
 from .coverage_inputs import (
     CoverageInputs,
     checked_path,
@@ -16,7 +27,7 @@ from .coverage_inputs import (
 
 
 def read_index(inputs: CoverageInputs, targets: list[str]) -> dict:
-    relative = "out/index/reverse.sqlite"
+    relative = REVERSE_INDEX_RELATIVE
     try:
         data = inputs.read(relative)
         for suffix in ("-journal", "-wal", "-shm"):
@@ -34,40 +45,29 @@ def read_index(inputs: CoverageInputs, targets: list[str]) -> dict:
             )
         # The existing freshness validator traverses these inputs. Precheck every
         # lexical component before its resolving readers, then rehash afterward.
-        for directory in ("config", "src", "include", "out/reverse/snapshots"):
+        for directory in (
+            CONFIG_ROOT,
+            SOURCE_ROOT,
+            INCLUDE_ROOT,
+            REVERSE_SNAPSHOTS_RELATIVE,
+        ):
             for path in inputs.walk(directory):
                 inputs.read(path)
         for manifest in read_manifests(inputs).values():
             read_layout_document(inputs, manifest.splat)
         uri = checked_path(inputs.root, relative).as_uri() + "?mode=ro"
-        with closing(sqlite3.connect(uri, uri=True)) as connection:
-            connection.row_factory = sqlite3.Row
-            connection.execute("PRAGMA query_only=ON")
+        with closing(
+            open_read_only_repository(uri, inputs.root, validator=validate_status_index)
+        ) as repository:
             # Snapshot locators are untrusted database input, not filesystem authority.
-            for row in connection.execute("SELECT binary, snapshot FROM targets"):
-                for path in row:
-                    inputs.read(path)
-            validate_status_index(connection, inputs.root)
+            for binary, snapshot in repository.coverage_target_locators():
+                inputs.read(binary)
+                inputs.read(snapshot)
             functions = []
             candidates = []
             for target in targets:
-                functions.extend(
-                    dict(row)
-                    for row in connection.execute(
-                        "SELECT target_id, address, size, analyzer_sha256, reviewed_sha256, "
-                        "reviewed_size, reviewed, lifted, source, contains_data FROM functions "
-                        "WHERE target_id=? ORDER BY address, id",
-                        (target,),
-                    )
-                )
-                candidates.extend(
-                    dict(row)
-                    for row in connection.execute(
-                        "SELECT * FROM function_candidates WHERE target_id=? "
-                        "ORDER BY address, provenance",
-                        (target,),
-                    )
-                )
+                functions.extend(repository.coverage_functions(target))
+                candidates.extend(repository.coverage_candidates(target))
         inputs.verify()
         return {
             "available": True,

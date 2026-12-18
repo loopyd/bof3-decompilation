@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from harness.common.paths import REVIEWED_OVERLAY_NAME, TARGETS_ROOT
+
 import hashlib
 import io
 import json
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from .engine import EngineIdentity, build_snapshot, find_engine
@@ -23,7 +25,7 @@ from .typeimports import type_replay
 
 
 @dataclass(frozen=True)
-class RizinProjectSpec:
+class RizinProjectSpec(HarnessRecord):
     target: str
     binary: Path
     load_address: int
@@ -118,7 +120,7 @@ def prepare_target(
     if invalid_roots:
         rendered = ", ".join(f"0x{address:08X}" for address in invalid_roots)
         raise ValueError(f"reviewed function roots outside target image: {rendered}")
-    overlay = root / "config" / "targets" / manifest.id.value / "reviewed.rz"
+    overlay = root / TARGETS_ROOT / manifest.id.value / REVIEWED_OVERLAY_NAME
     if files is None:
         overlay_text = _reviewed_overlay(overlay)
     else:

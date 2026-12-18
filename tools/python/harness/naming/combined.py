@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.inputs import relative
@@ -20,7 +20,7 @@ from harness.common.quarantine import reserve_quarantine
 
 
 @dataclass(frozen=True, slots=True)
-class Replacement:
+class Replacement(HarnessRecord):
     path: str
     start: int
     end: int
@@ -29,7 +29,7 @@ class Replacement:
 
 
 @dataclass(frozen=True, slots=True)
-class CombinedEdit:
+class CombinedEdit(HarnessRecord):
     before: dict[str, bytes | None]
     after: dict[str, bytes | None]
     moves: dict[str, str]

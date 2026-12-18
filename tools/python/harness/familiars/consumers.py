@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from harness.common.paths import TARGETS_ROOT, TARGET_SYMBOLS_NAME
+
 from collections.abc import Callable
 from pathlib import Path
 
@@ -45,7 +47,7 @@ class SourceScan:
     def owned_names(self, owner: str) -> set[str]:
         """Names the target defines itself; its own definitions are not consumers."""
         if owner not in self._owned:
-            path = self._root / "config" / "targets" / owner / "symbols.txt"
+            path = self._root / TARGETS_ROOT / owner / TARGET_SYMBOLS_NAME
             names_here: set[str] = set()
             if path.is_file():
                 for line in self.text(path).splitlines():

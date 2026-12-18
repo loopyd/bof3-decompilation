@@ -312,11 +312,13 @@ def _assembly_worker(root, request):
                         # External nodes are declared lookups only; their ancestor
                         # chains would pull volatile directories outside the
                         # repository into the event watch.
-                        watch.add_paths({
-                            Path(name)
-                            for name, node in nodes.items()
-                            if name != "/" and node.get("root") == "repository"
-                        })
+                        watch.add_paths(
+                            {
+                                Path(name)
+                                for name, node in nodes.items()
+                                if name != "/" and node.get("root") == "repository"
+                            }
+                        )
                         programs[identity] = description
                 if not programs.keys() >= set(identities):
                     raise ValueError("assembler program description missing")

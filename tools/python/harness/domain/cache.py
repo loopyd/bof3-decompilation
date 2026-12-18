@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from harness.common.cache import InMemoryCache
 import hashlib
 import os
 import stat
-from dataclasses import dataclass, replace
+from dataclasses import replace
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Callable, Mapping
@@ -13,7 +15,7 @@ from typing import Any, Callable, Mapping
 from harness.common.directory import open_parent_fd
 from harness.common.inputs import InputBoundaryError, read_input, relative
 from harness.common.links import read_linked_input
-from harness.common.paths import is_path_within
+from harness.common.paths import TARGETS_ROOT, is_path_within
 
 TargetManifest = Any
 
@@ -22,7 +24,7 @@ ValidationFingerprint = tuple[tuple[str, int, str, str], ...]
 
 
 @dataclass(frozen=True)
-class ClaimFiles:
+class ClaimFiles(HarnessRecord):
     """One canonical metadata pass over all manifest-claimed files."""
 
     fingerprint: ValidationFingerprint
@@ -30,7 +32,7 @@ class ClaimFiles:
     sizes: Mapping[str, int]
 
 
-_CACHE: dict[tuple[Path, ManifestFingerprint], dict[str, TargetManifest]] = {}
+_CACHE = InMemoryCache("harness.domain.cache.manifests", maxsize=8)
 _VALIDATED: tuple[Path, ManifestFingerprint, ValidationFingerprint] | None = None
 
 
@@ -58,7 +60,7 @@ def collect_manifest_paths(root: Path) -> list[str]:
 def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
     """Return the manifests and all directories visited, including empty branches."""
     paths, directories = [], []
-    pending = ["config/targets"]
+    pending = [TARGETS_ROOT]
     seen = set()
     entries_seen = 0
     while pending:
@@ -74,7 +76,7 @@ def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
             finally:
                 os.close(parent)
         except FileNotFoundError:
-            if name == "config/targets":
+            if name == TARGETS_ROOT:
                 return [], []
             raise
         try:
@@ -106,7 +108,7 @@ def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
     return sorted(paths), sorted(directories)
 
 
-_MANIFEST_MEMO: dict[str, tuple[tuple[int, ...], str, bytes]] = {}
+_MANIFEST_MEMO = InMemoryCache("harness.domain.cache.manifest_memo", maxsize=2048)
 
 
 def _manifest_stamp(status: os.stat_result) -> tuple[int, ...]:
@@ -167,9 +169,7 @@ def read_manifest_inputs(
             except OSError:
                 settled = None
             if settled is not None and _manifest_stamp(settled) == stamp:
-                if len(_MANIFEST_MEMO) >= 2048:
-                    _MANIFEST_MEMO.clear()
-                _MANIFEST_MEMO[name] = (stamp, digests[path], content)
+                _MANIFEST_MEMO.set(name, (stamp, digests[path], content))
     fingerprint = tuple((path.as_posix(), digests[path]) for path in contents)
     return fingerprint, contents
 
@@ -287,7 +287,9 @@ def collect_claim_files(
 def get_manifests(
     root: Path, fingerprint: ManifestFingerprint
 ) -> dict[str, TargetManifest] | None:
-    cached = _CACHE.get((root, fingerprint))
+    hit, cached = _CACHE.lookup((root, fingerprint))
+    if not hit:
+        cached = None
     if cached is None:
         return None
     return {key: clone_manifest(value) for key, value in cached.items()}
@@ -299,6 +301,7 @@ def store_manifests(
     manifests: dict[str, TargetManifest],
 ) -> None:
     _CACHE.clear()
-    _CACHE[(root, fingerprint)] = {
-        key: clone_manifest(value) for key, value in manifests.items()
-    }
+    _CACHE.set(
+        (root, fingerprint),
+        {key: clone_manifest(value) for key, value in manifests.items()},
+    )

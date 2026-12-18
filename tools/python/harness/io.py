@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from harness.common.paths import SOURCE_ROOT, repository_root, OUT_ROOT, INCLUDE_ROOT
+
 import hashlib
 import json
 import os
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +33,7 @@ def normalize_psyq_version(version: str | None = None) -> str:
 
 
 @dataclass(frozen=True)
-class RepoLayout:
+class RepoLayout(HarnessRecord):
     root: Path
     build_dir: Path
     out_dir: Path
@@ -55,6 +57,13 @@ class RepoLayout:
     bof3_text_bin: Path = Path()
     bof3_textures_src: Path = Path()
     bof3_textures_bin: Path = Path()
+    bof3_audio_src: Path = Path()
+    bof3_audio_bin: Path = Path()
+
+    @property
+    def psyq_include_dir(self) -> Path:
+        """Configured PsyQ C include directory."""
+        return self.psyq_root / INCLUDE_ROOT
 
     @property
     def external_inputs_dir(self) -> Path:
@@ -76,7 +85,7 @@ class RepoLayout:
 def repo_layout(
     root: Path | None = None, *, psyq_version: str | None = None
 ) -> RepoLayout:
-    resolved = (root or Path(__file__).resolve().parents[3]).resolve()
+    resolved = (root or repository_root()).resolve()
     build = resolved / "build"
     toolchains = resolved / "toolchains"
     inputs = resolved / "inputs"
@@ -84,7 +93,7 @@ def repo_layout(
     return RepoLayout(
         root=resolved,
         build_dir=build,
-        out_dir=resolved / "out",
+        out_dir=resolved / OUT_ROOT,
         toolchains_dir=toolchains,
         third_party_dir=resolved / "third_party",
         inputs_dir=inputs,
@@ -103,7 +112,7 @@ def repo_layout(
         psyqo_sdk_root=resolved
         / "third_party"
         / "pcsx-redux-agentic"
-        / "src"
+        / SOURCE_ROOT
         / "mips"
         / "psyqo",
         gcc272_psx_root=toolchains / "gcc-2.7.2-psx",
@@ -118,6 +127,13 @@ def repo_layout(
         / "bof3-textures",
         bof3_text_src=resolved / "tools" / "rust" / "bof3-text",
         bof3_text_bin=build / "tools" / "rust" / "bof3-text" / "release" / "bof3-text",
+        bof3_audio_src=resolved / "tools" / "rust" / "bof3-audio",
+        bof3_audio_bin=build
+        / "tools"
+        / "rust"
+        / "bof3-audio"
+        / "release"
+        / "bof3-audio",
     )
 
 
