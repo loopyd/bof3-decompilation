@@ -2,11 +2,11 @@
 
 ## Selection
 
-Assemble a wave with [bof3-harness `lift batch`](../../bof3-harness/references/lift-batch.md). It returns
+Assemble a wave with [bof3-harness `lift batch`](../../bof3-harness/references/lift.md#batch). It returns
 `{key, target, refs}` lanes over disjoint targets, ordered by surviving boundary
 size, and applies the screens a per-target `lift next` cannot: claimed
 addresses, `div`/`break` traps, in-payload pointer-run heads and SDK-mapped
-addresses. Validate every returned ref with [bof3-harness `lift m2c`](../../bof3-harness/references/lift-m2c.md)
+addresses. Validate every returned ref with [bof3-harness `lift m2c`](../../bof3-harness/references/lift.md#m2c)
 before the wave launches. Treat its `skipped` list as follow-ups rather than
 candidates: `data_head` needs a boundary split under the target contract, and
 `sdk_address` belongs to the combined SDK map. Pass `--exclude SELECTOR` for a
@@ -79,11 +79,11 @@ launch; the workflow cannot read files.
 Three lane kinds, one workflow. `kind: "naming"` is naming debt rather than lifting: the
 function already matches, only its identity is open, so the lane runs one namer on the
 lowest rung and no model rung is spent. Select those rows with
-[bof3-harness `naming`](../../bof3-harness/references/naming.md), which reports each semantic name's token count,
+[bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), which reports each semantic name's token count,
 length and violations; the name must satisfy the schema in
 [naming style](../../bof3-naming/references/rules.md#name-schema). A naming lane reports
 `naming-applied`, `naming-no-change`, `naming-deferred` or `naming-blocked`; it prefers
-[bof3-harness `naming`](../../bof3-harness/references/naming.md), reading the printed plan
+[bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), reading the printed plan
 before the combined operation captures the full planned PRE bytes into its
 `out/naming` evidence bundle and writes the owned surface. An applied rename keeps
 the owning measurement or is restored.
@@ -167,7 +167,7 @@ promotion nobody proved, and leave the boundary for a lane that can close it.
    before first gate; the name must satisfy the schema in
    [naming style](../../bof3-naming/references/rules.md#name-schema). Unknown roles keep their raw
    `func_<ADDRESS>` placeholder with missing evidence.
-3. Batch edited selectors in one [bof3-harness `lift gate`](../../bof3-harness/references/lift-gate.md).
+3. Batch edited selectors in one [bof3-harness `lift gate`](../../bof3-harness/references/lift.md#gate).
    One native measurement per selector yields instruction and byte comparisons;
    symbols/Splat once per target, internal race retries. No repeated checks on
    unchanged candidate. Keep existing-C pre-edit diagnosis and required companion/
@@ -201,8 +201,8 @@ for review; revert regressions. Parent owns final restoration.
 ## Serial batch close
 
 After all lanes terminate, parent regenerates Splat for changed targets, refreshes
-index and builds only changed target objects with [bof3-harness `build`](../../bof3-harness/references/build.md).
-Never full [bof3-harness `build`](../../bof3-harness/references/build.md) or `just build`. Verify every resolved/named
+index and builds only changed target objects with [bof3-harness `build`](../../bof3-harness/references/build.md#build).
+Never full [bof3-harness `build`](../../bof3-harness/references/build.md#build) or `just build`. Verify every resolved/named
 function compiles scoped and meets source-organization standard. Record `lift status`
 coverage delta; reconcile naming-baseline rows for newly introduced raw spellings.
 Parent acceptance still requires domain evidence; batch counts never prove whole-game
@@ -212,8 +212,8 @@ closure.
 
 An exact body goes to a macro stage before it is named, because a merge changes the form
 the name is written in. The stage reads
-[bof3-harness `macros`](../../bof3-harness/references/macros.md) and
-[bof3-harness `macros`](../../bof3-harness/references/macros.md), and applies an existing macro's invocation
+[bof3-harness `macros`](../../bof3-harness/references/macros.md#macros) and
+[bof3-harness `macros`](../../bof3-harness/references/macros.md#macros), and applies an existing macro's invocation
 only when the emitted instructions, index width, cell identities and statement order
 match an exact user of that macro.
 

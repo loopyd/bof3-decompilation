@@ -36,7 +36,7 @@ are forbidden. Return proposals for parent acceptance.
 Route cleanup through its selected skill. For failed edits, use [editing recovery](references/editing-recovery.md). Keep ordinary lift/match/review/pipeline contexts free of naming-evidence bodies.
 
 Use `TARGET@0xADDRESS` or `BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS`. First run
-[bof3-harness `agent context`](../bof3-harness/references/agent-context.md) once; reuse its tracked prefill
+[bof3-harness `agent context`](../bof3-harness/references/agent.md#context) once; reuse its tracked prefill
 without rereading bundled paths. Read generated asm/index for concrete tasks and
 invoke `$psx-rizin` for concrete questions. Prefer repository `bin`.
 
@@ -68,19 +68,19 @@ for host-profile, parent-native approval and live-gate requirements.
 | Need | Command / limit |
 | --- | --- |
 | Missing brief | `function-brief.py TARGET@0xADDRESS` once; no repeated constituent queries |
-| Existing-C diagnosis | [bof3-harness `lift asm-diff`](../bof3-harness/references/lift-asm-diff.md); no broad status per edit |
+| Existing-C diagnosis | [bof3-harness `lift asm-diff`](../bof3-harness/references/lift.md#asm-diff); no broad status per edit |
 | First/ambiguous hunk | `asm-diff --detail full`; no repeated full diffs |
-| Accept/review | [bof3-harness `lift byte-match`](../bof3-harness/references/lift-byte-match.md), live not cached |
-| Relevant declared companion | [bof3-harness `lift companion-check`](../bof3-harness/references/lift-companion-check.md); no global catalog scan |
+| Accept/review | [bof3-harness `lift byte-match`](../bof3-harness/references/lift.md#byte-match), live not cached |
+| Relevant declared companion | [bof3-harness `lift companion-check`](../bof3-harness/references/lift.md#companion-check); no global catalog scan |
 
 Use `source splat`/`m2ctx`/`m2c` only for missing evidence. Reserve `lift status` for
 parent disposable audits; report map/Splat-caused Rizin/index staleness to parent.
 
 ## Scope + evidence
 
-1. Honor selected function/group. None supplied: [bof3-harness `lift batch`](../bof3-harness/references/lift-batch.md)
+1. Honor selected function/group. None supplied: [bof3-harness `lift batch`](../bof3-harness/references/lift.md#batch)
    returns disjoint screened lanes for campaign work, and
-   [bof3-harness `analysis query`](../bof3-harness/references/analysis-query.md)
+   [bof3-harness `analysis query`](../bof3-harness/references/analysis.md#query)
    ranks one target. Either way, wait for the parent to choose.
 2. Brief once; validate identity/boundary/load/payload. Query `calls`/`duplicates`
    only for missing ABI/duplicate evidence.
@@ -121,17 +121,17 @@ Duplicate hash is lead, not shared ownership. Prove boundaries, representative a
 second target independently before a shared template header under `include/<domain>/`.
 Keep address wrappers, local maps and boundaries.
 
-One [bof3-harness `lift gate`](../bof3-harness/references/lift-gate.md) measures each
+One [bof3-harness `lift gate`](../bof3-harness/references/lift.md#gate) measures each
 edited function's live instruction/byte comparison plus target symbols/Splat. No
 repeat on unchanged candidate. Retain companion checks and owned `git diff --check`;
 gate's global diff check is informational.
 
 New raw `func_`/`D_` spellings require recorded naming debt through
-[bof3-harness `source symbols`](../bof3-harness/references/source-symbols.md) where owner authorizes it; otherwise
+[bof3-harness `source symbols`](../bof3-harness/references/source.md#symbols) where owner authorizes it; otherwise
 symbols check reports new debt. In lanes baseline is parent-owned, report need only.
 Never rewrite baseline to hide existing debt.
 
-Complete the lift gate. Use mission `just check`/[bof3-harness `lift status`](../bof3-harness/references/lift-status.md) only for
+Complete the lift gate. Use mission `just check`/[bof3-harness `lift status`](../bof3-harness/references/lift.md#status) only for
 explicit requests or parent-owned tooling/config work. `just check` owns scoped gates;
 `just check-all` owns full pytest. Report checks/skips/risks/next and reusable
 residual/shape/before-after evidence in references, not source annotations.

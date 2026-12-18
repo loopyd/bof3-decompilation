@@ -14,7 +14,7 @@ metadata:
 1. Bind caller target, selected functions, paths, and mission limits. Read
    [target contract](../bof3-re/references/target-contract.md) and
    [editing and recovery](../bof3-re/references/editing-recovery.md).
-2. Inspect [bof3-harness `combiner`](../bof3-harness/references/combiner.md), complete source bodies, and
+2. Inspect [bof3-harness `combiner`](../bof3-harness/references/combiner.md#combiner), complete source bodies, and
    current effective compiler settings. Treat calls, shared types and macros, storage relationships as
    leads. Group a coherent operation or subsystem when it improves navigation and
    removes repeated declarations or unnecessary files; explain a no-op when grouping
@@ -41,7 +41,7 @@ metadata:
    declarations. Check declaration visibility, static-name collisions, include order,
    initialization, aliasing, and volatile behavior across the resulting translation
    unit.
-6. Run [bof3-harness `combiner`](../bof3-harness/references/combiner.md) and required live asm-diff and
+6. Run [bof3-harness `combiner`](../bof3-harness/references/combiner.md#combiner) and required live asm-diff and
    byte-match gates. Name members: a selector-scoped check compiles the grouped source
    once and compares every member and reviewed initialized-data section. A target-wide
    check reports mechanical facts only because the alternative compares every record

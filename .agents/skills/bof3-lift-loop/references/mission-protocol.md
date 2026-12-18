@@ -30,7 +30,7 @@ never rebind old evidence or replace current owner verification with accounting.
 
 ## Tooling, stop and resume
 
-Use deterministic owner helpers/CLIs. Read [bof3-harness `decomp diagnose`](../../bof3-harness/references/decomp-diagnose.md)/`audit`
+Use deterministic owner helpers/CLIs. Read [bof3-harness `decomp diagnose`](../../bof3-harness/references/decomp.md#diagnose)/`audit`
 help and contracts before constructing pinned inputs; they only capture/check
 bounded missions. Use local compiler subprocesses and existing supervision, never
 model subprocesses. Keep active transaction inputs pinned.

@@ -49,7 +49,7 @@ Verify commands with installed `rizin -h`/`<cmd>?`. Read the [PS1 playbook](rizi
 
 ## Headless shell pattern
 
-Use [bof3-harness `analysis rizin`](../../bof3-harness/references/analysis-rizin.md).
+Use [bof3-harness `analysis rizin`](../../bof3-harness/references/analysis.md#rizin).
 Use one independent Rizin invocation per JSON command or `rzpipe`; store stderr separately.
 
 ## PS1 decompiler plugin
@@ -78,7 +78,7 @@ owns metadata, address evidence, mount ordering and context limits.
 
 ## Runtime starting commands
 
-Use [bof3-harness `runtime`](../../bof3-harness/references/runtime.md).
+Use [bof3-harness `runtime`](../../bof3-harness/references/runtime.md#runtime).
 Select embedded missions/arguments through [runtime procedures](../../psx-emulator/references/runtime.md).
 Supply licensed inputs and fresh output; the harness records settings/input
 identities and validates captures. Keep GDB disabled for maintained missions.

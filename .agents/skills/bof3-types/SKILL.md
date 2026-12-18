@@ -13,7 +13,7 @@ metadata:
 
 1. Resolve the explicit target and selected functions. Read the
    [target contract](../bof3-re/references/target-contract.md), then inspect
-   [bof3-harness `types`](../bof3-harness/references/types.md). Use `--kind uses`, `storage` or `all`
+   [bof3-harness `types`](../bof3-harness/references/types.md#types). Use `--kind uses`, `storage` or `all`
    for other facts. Missing or stale evidence blocks the affected conclusion.
 2. Before representation edits, cast reduction or declaration movement, read
    [type refinement](references/type-application.md).
@@ -22,7 +22,7 @@ metadata:
 3. For authorized edits, read [editing and recovery](../bof3-re/references/editing-recovery.md).
    Capture owned PRE, current exact/partial measurements and complete consumers.
    Edit declarations and affected C directly; serialize shared writes.
-4. Run [bof3-harness `types`](../bof3-harness/references/types.md). Inspect actual
+4. Run [bof3-harness `types`](../bof3-harness/references/types.md#types). Inspect actual
    consumer coverage, layout conflicts, unknowns and native results. Check shared
    declarations under every owning target and obtain independent semantic review.
 5. Report accepted refinements, measured preservation, unresolved layouts and

@@ -1,34 +1,111 @@
 # build
 
+Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+
 build all lifts, one TARGET, or one TARGET@0xADDRESS.
 
 Owner: `harness.commands.build` entry `main` kind `passthrough`.
 
-## ActionInput
-
-`harness.config.ActionInput` (Pydantic v2) accepts `argv: list[str]` command words, `json: bool = False`, and parser-defined extra fields.
-
-Parser usage:
+Usage:
 ```text
 usage: bin/harness build [-h] [--example] [selector]
 ```
-Parsed arguments:
-- `-h/--help` -> `help` (flag) - show this help message and exit
+Fields:
 - `selector` (positional optional default="all")
-- `--example` -> `example` (flag default=False) - print a minimal invocation
 
-Request example:
+Request:
 
 ```json
 {"argv":["build","exe/logo@0xADDRESS"]}
 ```
 
-## ActionOutput
+## payload
 
-Frozen Pydantic v2 `harness.config.ActionOutput` envelope:
+build a verified hybrid executable or resident EMI payload.
 
-- `exit_code: int | None = 0`; `status: str = "ok"` (`error` on nonzero exit).
-- `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
+Owner: `harness.commands.build_payload` entry `main` kind `label`.
 
-Invocation forwards the action token and remaining arguments to this owner; owner output is captured on stdout/stderr.
-Invalid input or parser refusal returns `exit_code: 2` with `status: "error"` and diagnostics on stderr/stdout.
+Usage:
+```text
+usage: bin/harness build payload [-h] --output-dir OUTPUT_DIR [--json]
+                                 [--root ROOT] [--example]
+                                 target
+```
+Fields:
+- `target` (positional required)
+- `--output-dir` -> `output_dir` (Path required)
+- `--json` -> `json` (flag default=False) - emit the payload report as JSON
+
+Request:
+
+```json
+{"argv":["build","payload","exe/logo","--output-dir","out/payloads/logo","--json"]}
+```
+
+## variants
+
+resolve and stage per-object compiler variants.
+
+Owner: `harness.commands.compiler_variants` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness build variants [-h] {list,install,verify,path} ...
+```
+Fields:
+Subcommands:
+- `list`: `-h/--help` -> `help` (flag); `--no-validate` -> `validate` (flag default=True)
+- `install`: `-h/--help` -> `help` (flag); `id` (positional required); `--force` -> `force` (flag default=False)
+- `verify`: `-h/--help` -> `help` (flag); `id` (positional required)
+- `path`: `-h/--help` -> `help` (flag); `id` (positional required)
+
+Request:
+
+```json
+{"argv":["build","variants","path","gcc-2.7.2-psx"]}
+```
+
+## object
+
+inspect or extract one ELF32 MIPS relocatable object.
+
+Owner: `harness.commands.build_object` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness build object [-h] [--mode {inspect,extract,sections,image}]
+                                [--limit LIMIT] [--json] [--example]
+                                object entry_symbol
+```
+Fields:
+- `object` (positional required)
+- `entry_symbol` (positional required)
+- `--mode` -> `mode` (str choices=inspect,extract,sections,image default="inspect")
+- `--limit` -> `limit` (int default=67108864)
+- `--json` -> `json` (flag default=False)
+
+Request:
+
+```json
+{"argv":["build","object","build/out/unit.o","main","--mode","extract","--json"]}
+```
+
+## prelude
+
+emit or stage the explicit C89 typedef prelude.
+
+Owner: `harness.commands.build_prelude` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness build prelude [-h] [--output OUTPUT] [--json] [--example]
+```
+Fields:
+- `--output` -> `output` (Path)
+- `--json` -> `json` (flag default=False)
+
+Request:
+
+```json
+{"argv":["build","prelude","--output","out/include/stdint.h"]}
+```

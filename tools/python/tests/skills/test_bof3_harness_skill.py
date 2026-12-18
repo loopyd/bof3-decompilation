@@ -25,35 +25,51 @@ def _nodes():
     return nodes
 
 
-def _slug(domain: str, action: str | None) -> str:
-    return "-".join((domain, *(action.split() if action else ()))).lower()
+def _section(text: str, heading: str, level: int) -> str:
+    marker = "#" * level + f" {heading}"
+    lines = text.splitlines()
+    start = lines.index(marker)
+    higher = "#" * level
+    end = len(lines)
+    for index in range(start + 1, len(lines)):
+        if lines[index].startswith(higher + " ") or (
+            level == 2 and lines[index].startswith("# ")
+        ):
+            end = index
+            break
+    return "\n".join(lines[start:end])
 
 
-def test_references_cover_every_active_registry_node() -> None:
+def test_combined_references_cover_every_active_registry_node() -> None:
     nodes = _nodes()
-    files = {path.stem: path for path in REFERENCES.glob("*.md")}
+    files = {path.name for path in REFERENCES.glob("*.md")}
     assert len(nodes) == 100
-    assert set(files) == {_slug(domain, action) for domain, action, _ in nodes}
+    assert files == {f"{domain}.md" for domain in DOMAINS}
     skill_text = (SKILL / "SKILL.md").read_text()
+    for field in ActionInput.model_fields:
+        assert field in skill_text
+    for field in ActionOutput.model_fields:
+        assert field in skill_text
+    assert "argv: list[str]" in skill_text
+    assert "json: bool = False" in skill_text
+    assert "harness.config.ActionInput" in skill_text
+    assert "harness.config.ActionOutput" in skill_text
     for domain, action_name, action in nodes:
-        slug = _slug(domain, action_name)
-        path = files[slug]
+        path = REFERENCES / f"{domain}.md"
         text = path.read_text()
-        assert f"references/{slug}.md" in skill_text
+        assert "## ActionInput" not in text and "## ActionOutput" not in text
+        assert "Shared `ActionInput` / `ActionOutput` contract:" in text
+        assert not re.search(r"/mnt/|/home/|/Users/|[A-Za-z]:\\", text)
+        anchor = (action_name or domain).lower()
+        assert f"references/{domain}.md#{anchor}" in skill_text
+        section = _section(text, anchor, 1 if action_name is None else 2)
+        assert action.help.rstrip(".") in section
         owner = f"Owner: `{action.module}` entry `{action.entry}` kind `{action.kind}`"
         if action.name:
             owner += f" name `{action.name}`"
-        assert owner + "." in text
-        assert "## ActionInput" in text and "## ActionOutput" in text
-        for field in ActionInput.model_fields:
-            assert field in text
-        for field in ActionOutput.model_fields:
-            assert field in text
-        assert "argv: list[str]" in text and "json: bool = False" in text
-        assert "Parser usage:" in text or "Parser help:" in text
-        assert "Parsed arguments:" in text or "Parser help:" in text
-        assert not re.search(r"/mnt/|/home/|/Users/|[A-Za-z]:\\", text)
-        match = re.search(r"Request example:\n\n```json\n(.*?)\n```", text, re.S)
+        assert owner + "." in section
+        assert "Usage:" in section
+        match = re.search(r"Request:\n\n```json\n(.*?)\n```", section, re.S)
         assert match is not None
         request = json.loads(match.group(1))
         prefix = [domain] + ([action_name] if action_name else [])
