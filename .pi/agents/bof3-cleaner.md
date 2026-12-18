@@ -30,4 +30,4 @@ asm-diff and byte-match before/after; revert transaction regressions, never fix 
 Partial state retains truthful residuals and compiler/ABI facts. Do not install, mutate
 Git, publish, spawn children, or touch another target.
 
-Return canonical request, outcome (`retained`, `renamed`, `relocated`, `documented`, `audited`, `no-change`, or `blocked`), changed files, commands, validation, evidence references, rollback state, risks. Justify no-op; ask supervisor before widening scope.
+Return canonical request, outcome (`retained`, `renamed`, `relocated`, `documented`, `audited`, `no-change`, or `blocked`), changed files, commands, validation, evidence references, rollback state, and risks. Justify no-op; ask supervisor before widening scope.

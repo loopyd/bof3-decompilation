@@ -6,7 +6,7 @@ commands report facts and mechanical results, never semantic approval.
 
 ## Before editing
 
-1. Inspect current source, map, layout, manifest, headers, affected consumers. Resolve
+1. Inspect current source, map, layout, manifest, headers, and affected consumers. Resolve
    identity through target claims and attached function metadata. Preserve the complete
    finite, aligned reviewed original range for every member.
 2. Record the dirty baseline; preserve raw index bytes and identity. Retain PRE
@@ -58,7 +58,7 @@ evidence; report the unresolved condition. Do not reset the tree, adopt POST as 
 baseline, retry an unchanged failure, or discard historical attempts. An old transaction
 receipt does not require keeping its executor.
 
-Report verified scope, actual checks, review, unresolved obligations. A scoped success
+Report verified scope, actual checks, review, and unresolved obligations. A scoped success
 does not close a target or campaign. Frozen member sets, bounded mission limits, and
 unfinished recovery obligations remain binding without ranked accounts or application
 envelopes.

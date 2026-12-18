@@ -12,7 +12,7 @@ metadata:
 
 # PSX Rizin
 
-Use Rizin for static analysis. Findings must reproduce from authorized machine code and runtime evidence. Treat analyzer, decompiler, signature output as hypotheses until corroborated.
+Use Rizin for static analysis. Findings must be reproducible from authorized machine code and runtime evidence. Treat analyzer, decompiler, and signature output as hypotheses until corroborated.
 
 ## Rules
 
@@ -22,7 +22,7 @@ Use Rizin for static analysis. Findings must reproduce from authorized machine c
 4. Validate PS-X EXE load addresses and cached/uncached RAM aliases.
 5. Inspect MIPS branch/call/load delay slots before inferring behavior.
 6. Analyze mixed code/data in bounded stages; never unrestricted global analysis.
-7. Validate functions/args/types/names across callers, instructions, runtime evidence where practical.
+7. Validate functions, args, types, and names across callers, instructions, and runtime evidence where practical.
 8. Keep independently loaded overlays in separate namespaces.
 9. Record symbol/signature provenance and confidence; preserve source names.
 10. Workspace: snapshots `out/reverse/snapshots/<encoded-target>.json` (`bin/harness analysis rz-project`), index `out/index/` (`bin/harness analysis query`), matching `out/matching/`, `out/permuter/`, `out/asm-diff/`. Prefer wired `bin/` entrypoints covering the task.

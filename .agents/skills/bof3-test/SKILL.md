@@ -26,8 +26,8 @@ loading unless diagnosing file/unit failure.
 
 1. Measure unit: `pytest -q tools/python/tests/<unit> --durations=20`. Identify slow fixtures and tests before editing.
 2. Prefer shared/session fixtures, then memoized test-only helpers, then proven duplicate removal. Preserve assertions.
-3. Delete a test only with written duplication proof and explicit user approval. Historical `test_distinct_target_shared_sequence_cli` deletion kept proof at its deletion site; no new deletion permission.
-4. Record before/after wall-clock. Run affected unit plus `just check`.
+3. Delete a test only with written duplication proof and explicit user approval. Historical `test_distinct_target_shared_sequence_cli` deletion kept proof at its deletion site; it grants no new deletion permission.
+4. Record before/after wall-clock. Run the affected unit plus `just check`.
 5. Run `just check-all` only when shared fixtures or cross-unit infrastructure gained consumers beyond checked units. Report actual gates and failures.
 
 Review authorizes test infrastructure only, never production behavior/output,

@@ -10,11 +10,11 @@ Read [document contract](references/document-contract.md) first. Parent sets aut
 ## Protocol
 
 1. **Bind scope.** Named Markdown only; no repository-wide scan/edit. Ask the implementation, configuration, specification, or policy owner for disputed facts. Analyzer prose and disposable `out/` state never supply reviewed truth.
-2. **Read.** Read whole file, then reread before editing. Preserve concurrent work. For repair, read [repair contract](references/documentation-repair.md).
+2. **Read.** Read the whole file, then reread before editing. Preserve concurrent and unrelated work. For repair, read [repair contract](references/documentation-repair.md).
 3. **Edit.** Authorized paths only. Preserve requirements, evidence gates, exceptions, dependencies, owners, stable IDs, unresolved work, provenance, commands, links, examples. No relocation, source refactor, or policy invention.
-4. **Compact.** Cut redundancy; link one authority. Smaller bytes prove nothing. Prefer justified no-op over lost meaning. Keep historical/blocked work so. Compact changed agent/skill prose directly; never restore retired agent-skill-compaction machinery.
+4. **Compact.** Cut redundancy; link one authority. Smaller bytes prove nothing. Prefer justified no-op over lost meaning. Keep historical or blocked work historical or blocked. Compact changed agent/skill prose directly; never restore retired agent-skill-compaction machinery.
 5. **Validate.** Check edited links, anchors, indexes. Run applicable existing checks and `git diff --check`. Report broken/unchecked references.
-6. **Report.** Paths, actual changes, validation, gaps. Docs scope grants no semantic source approval/deletion authority. OpenSpec workflows own change artifacts and task acceptance.
+6. **Report.** Paths, actual changes, validation, gaps. Documentation scope grants no semantic source approval or deletion authority. OpenSpec workflows own change artifacts and task acceptance.
 
 ## Reference routing
 

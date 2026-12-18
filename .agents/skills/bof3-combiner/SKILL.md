@@ -26,7 +26,7 @@ description: Combine or clean up BOF3 source files with meaningful grouping, dir
    common profile must survive movement; attached per-function settings may express it.
    Record conflicting profiles as a separately evidenced decision; never silently drop
    path-specific settings.
-5. Edit authorized files directly. Keep complete metadata blocks with their definition
+5. Edit authorized files directly. Keep complete metadata blocks attached to their definition
    or standalone macro invocation per
    [metadata rules](../bof3-re/references/metadata.md). Preserve spellings and order
    unless justified. Migrate source, header, support claims, and Splat C markers
