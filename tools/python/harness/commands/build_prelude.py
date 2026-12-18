@@ -7,7 +7,7 @@ import hashlib
 from pathlib import Path
 
 from harness.build.prelude import C89Prelude
-from harness.common.cli import add_example_argument, run_main
+from harness.common.cli import run_main
 from harness.common.logging import emit_json, emit_text
 
 
@@ -39,10 +39,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness build prelude")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--json", action="store_true")
-    add_example_argument(
-        parser,
-        "bin/harness build prelude --output out/include/stdint.h",
-    )
     parser.set_defaults(handler=run)
     return parser
 

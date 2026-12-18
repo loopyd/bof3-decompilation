@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from harness.analysis.machinecode import MachineCodeSchedules
-from harness.common.cli import add_example_argument, run_main
+from harness.common.cli import run_main
 from harness.common.logging import emit_json, emit_text
 
 _METHODS = {
@@ -72,10 +72,6 @@ def build_parser() -> argparse.ArgumentParser:
         default="all",
     )
     parser.add_argument("--json", action="store_true")
-    add_example_argument(
-        parser,
-        "bin/harness analysis machinecode out/unit.bin --address 0x80010000 --length 8 --json",
-    )
     parser.set_defaults(handler=run)
     return parser
 

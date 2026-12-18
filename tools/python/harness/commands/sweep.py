@@ -31,7 +31,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, run_main
+from harness.common.cli import run_main
 from harness.common.process import ProcessCleanupError, run_bounded
 from harness.common.io import repo_layout
 from harness.common.logging import emit_error, emit_text
@@ -330,7 +330,6 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="force the legacy per-variant subprocess measurement route",
     )
-    add_example_argument(parser, EXAMPLE)
     parser.set_defaults(handler=_run)
     return parser
 

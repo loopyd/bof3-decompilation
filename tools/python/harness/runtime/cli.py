@@ -6,7 +6,6 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import (
-    add_example_argument,
     add_root_argument,
     resolved_root,
     run_main,
@@ -20,7 +19,6 @@ from harness.toolchain.pcsx import PcsxReduxToolchain
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness runtime", description=__doc__)
     add_root_argument(parser)
-    add_example_argument(parser, "bin/harness runtime status")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser(
         "status", help="inspect pinned source, emulator and SDL identities"

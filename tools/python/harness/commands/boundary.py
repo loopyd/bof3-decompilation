@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from harness.analysis.boundary import collect_boundaries
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.directory import validate_repo_path
 from harness.common.files import atomic_write
 from harness.common.paths import leaf_stat
@@ -66,10 +66,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--json", action="store_true")
     parser.add_argument("-o", "--output", help="new report under out/ (no overwrite)")
-    add_example_argument(
-        parser,
-        "bin/harness analysis boundary emi/etc/commu00/00@0xADDRESS --probe-textbin --json",
-    )
     parser.set_defaults(handler=run)
     return parser
 

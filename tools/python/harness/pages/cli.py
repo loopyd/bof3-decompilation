@@ -6,14 +6,13 @@ import argparse
 import sys
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.pages.build import build_site
 from harness.pages.publish import build_revision, install_hook, pre_push, publish
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness pages")
-    add_example_argument(parser, "bin/harness pages install-hook")
     commands = parser.add_subparsers(dest="action", required=True)
     for action in ("build", "preview", "publish", "pre-push", "install-hook"):
         command = commands.add_parser(action)

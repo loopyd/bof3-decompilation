@@ -7,7 +7,7 @@ from dataclasses import asdict, is_dataclass
 from pathlib import Path
 
 from harness.build.objectfile import RelocatableObjectInspector
-from harness.common.cli import add_example_argument, run_main
+from harness.common.cli import run_main
 from harness.common.logging import emit_json, emit_text
 
 
@@ -61,10 +61,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--limit", type=int, default=64 << 20)
     parser.add_argument("--json", action="store_true")
-    add_example_argument(
-        parser,
-        "bin/harness build object build/out/unit.o main --mode extract --json",
-    )
     parser.set_defaults(handler=run)
     return parser
 

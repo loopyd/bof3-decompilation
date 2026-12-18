@@ -10,7 +10,7 @@ import subprocess
 import tomllib
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, run_main
+from harness.common.cli import run_main
 from harness.common.process import exec_tool
 from harness.common.io import RepoLayout, repo_layout
 from harness.common.logging import emit_text
@@ -102,7 +102,6 @@ def run_build(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness textures", add_help=False)
-    add_example_argument(parser, "bin/harness textures categories --json")
     parser.add_argument(
         "operation",
         choices=(
@@ -128,7 +127,6 @@ def build_command_parser() -> argparse.ArgumentParser:
         prog="bin/harness textures build",
         description="Build the Rust texture tool with its installed pinned toolchain and cached dependencies.",
     )
-    add_example_argument(parser, "bin/harness textures build")
     parser.set_defaults(handler=run_build)
     return parser
 

@@ -8,21 +8,14 @@ build the texture component.
 
 Owner: `harness.commands.textures` entry `build_main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","build"]}
+[{"textures build":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## categories
@@ -31,21 +24,14 @@ list graphics categories.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","categories","--json"]}
+[{"textures categories":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## ranges
@@ -54,21 +40,14 @@ report qualified physical graphics fields.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","ranges","out/extracted/SLUS_004.22","--json"]}
+[{"textures ranges":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## index
@@ -77,21 +56,14 @@ index original US graphics.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","index","out/extracted","--output","out/textures/index.json"]}
+[{"textures index":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## query
@@ -100,21 +72,14 @@ query a fresh graphics catalog.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","query","out/textures/index.json","--category","font","--json"]}
+[{"textures query":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## unpack
@@ -123,21 +88,14 @@ export a self-contained editable asset package.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","unpack","out/extracted/BIN/ETC/FIRST.EMI","--output","out/textures/first"]}
+[{"textures unpack":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## pack
@@ -146,21 +104,14 @@ reconstruct archives from an asset package.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","pack","out/textures/first","--output","out/textures/packed","--json"]}
+[{"textures pack":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## frame
@@ -169,21 +120,14 @@ publish a rectangle source-frame derivative.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","frame","EDIT_PACKAGE","--asset","RESOURCE_ID","--context","CONTEXT.json","--output","NEW_DIRECTORY"]}
+[{"textures frame":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## verify
@@ -192,21 +136,14 @@ report independent graphics verification properties.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","verify","out/extracted","--json"]}
+[{"textures verify":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## coverage
@@ -215,21 +152,14 @@ report complete-source and logical graphics coverage.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","coverage","out/extracted","--strict","--json"]}
+[{"textures coverage":{"operation":"categories","arguments":"value"}}]
 ```
 
 ## package
@@ -238,19 +168,12 @@ export Rust sources and build instructions.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness textures [--example]
-                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
-                            ...
-```
-
 Fields:
-- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["textures","package","out/textures/sources.zip"]}
+[{"textures package":{"operation":"categories","arguments":"value"}}]
 ```

@@ -131,10 +131,6 @@ def test_preparer_creates_runnable_workspace(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_example_returns_0() -> None:
-    assert permute.main(["--example"]) == 0
-
-
 def test_missing_source_returns_2(capsys: pytest.CaptureFixture) -> None:
     assert permute.main([]) == 2
     assert "error:" in capsys.readouterr().err

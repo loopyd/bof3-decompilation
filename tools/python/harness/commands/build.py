@@ -7,7 +7,7 @@ from harness.common.paths import BUILD_ROOT, SOURCE_ROOT
 import argparse
 import shutil
 
-from harness.common.cli import add_example_argument, resolve_function_selector, run_main
+from harness.common.cli import resolve_function_selector, run_main
 from harness.common.logging import emit_error, emit_text
 
 from ..build.operations import (
@@ -58,7 +58,6 @@ def build_parser() -> argparse.ArgumentParser:
         description="build all lifts, one TARGET, or one TARGET@0xADDRESS",
     )
     parser.add_argument("selector", nargs="?", default="all")
-    add_example_argument(parser, "bin/harness build exe/logo@0xADDRESS")
     parser.set_defaults(handler=run)
     return parser
 

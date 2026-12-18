@@ -48,12 +48,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="bounded tracked prefill (default) or legacy-compatible full context",
     )
     add_root_argument(parser, default=_repository_root())
-    parser.add_argument("--example", action="store_true", help=argparse.SUPPRESS)
     parser.set_defaults(
         handler=_run,
         argument_validator=_validate_arguments,
         error_prefix="",
-        example_text="bin/harness agent context worker",
     )
     return parser
 

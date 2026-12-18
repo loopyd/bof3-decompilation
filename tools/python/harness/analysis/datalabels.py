@@ -20,7 +20,7 @@ from pathlib import Path
 from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
 from harness.domain.symbols import load_target_symbols
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_json, emit_text
 
 #: Kinds that are decisive on their own: every word is an in-image pointer, or the
@@ -220,10 +220,6 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     add_root_argument(parser)
-    add_example_argument(
-        parser,
-        "bin/harness analysis data-labels emi/world00/area030/04 --check",
-    )
     parser.add_argument(
         "targets", nargs="*", help="target ids; default is every target"
     )

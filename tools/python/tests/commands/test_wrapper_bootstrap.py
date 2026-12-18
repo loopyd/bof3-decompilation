@@ -448,15 +448,12 @@ def test_agent_context_system_fallback_and_isolation_modes(tmp_path: Path) -> No
 
 def test_harness_command_tree_help_and_unknown_domain() -> None:
     help_result = run_command(str(ROOT / "bin/harness"), "--help")
-    example_result = run_command(str(ROOT / "bin/harness"), "--example")
     rejected_result = run_command(str(ROOT / "bin/harness"), "bogus")
 
     assert help_result.returncode == 0
     assert "usage: bin/harness <domain> <action>" in help_result.stdout
     assert "lift" in help_result.stdout
     assert "naming" in help_result.stdout
-    assert example_result.returncode == 0
-    assert example_result.stdout.splitlines()
     assert rejected_result.returncode == 2
     assert rejected_result.stdout == ""
     assert "unknown domain" in rejected_result.stderr

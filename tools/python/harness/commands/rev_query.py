@@ -22,7 +22,6 @@ from harness.analysis.rev_queries import (
     xrefs_payload,
 )
 from harness.common.cli import (
-    add_example_argument,
     add_root_argument,
     resolved_root,
     run_main,
@@ -265,7 +264,6 @@ def run_mission(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness analysis query")
     add_root_argument(parser)
-    add_example_argument(parser, "bin/harness analysis query symbols func_")
     parser.add_argument("--json", action="store_true")
     parser.add_argument(
         "--allow-stale",

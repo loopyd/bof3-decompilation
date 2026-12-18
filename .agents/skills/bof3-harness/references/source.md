@@ -8,20 +8,16 @@ list authored function claims or check current native measurements.
 
 Owner: `harness.commands.metadata` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness source metadata [-h] {list,check} ...
-```
-
 Fields:
-Subcommands:
-- `list`: `target` (positional required); `--limit` -> `limit` (int); `--json` -> `json` (flag default=False)
-- `check`: `target` (positional required); `selectors` (positional optional); `--json` -> `json` (flag default=False)
+- `target`
+- `limit`
+- `json`
+- `selectors`
 
 Request:
 
 ```json
-{"argv":["source","metadata","list","exe/logo","--limit","10"]}
+[{"source metadata":{}}]
 ```
 
 ## splat
@@ -30,20 +26,14 @@ regenerate reviewed segment output.
 
 Owner: `harness.commands.splat` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness source splat [-h] [--root ROOT] [--example] [--verbose]
-                                target
-```
-
 Fields:
-- `target` (positional required) - target id, for example exe/logo
-- `--verbose` -> `verbose` (flag default=False) - show full Splat output
+- `target`
+- `verbose`
 
 Request:
 
 ```json
-{"argv":["source","splat","exe/logo"]}
+[{"source splat":{"target":"exe/logo"}}]
 ```
 
 ## symbols
@@ -52,27 +42,17 @@ map check/normalize, bindings and PsyQ import.
 
 Owner: `harness.commands.symbols` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness source symbols [-h] [--root ROOT] [--example]
-                                  {normalize,check,baseline,bindings,psyq-bindings,psyq-report,import-psyq}
-                                  ...
-```
-
 Fields:
-Subcommands:
-- `normalize`: `target` (positional optional); `--write` -> `write` (flag default=False)
-- `check`: `target` (positional optional)
-- `baseline`: `--write` -> `write` (flag default=False)
-- `bindings`: `target` (positional optional); `--write` -> `write` (flag default=False)
-- `psyq-bindings`: `target` (positional optional); `--write` -> `write` (flag default=False)
-- `psyq-report`: `target` (positional optional)
-- `import-psyq`: `proposal` (positional required); `selectors` (positional optional); `--all-qualified` -> `all_qualified` (flag default=False); `--write` -> `write` (flag default=False)
+- `target`
+- `write`
+- `proposal`
+- `selectors`
+- `all_qualified`
 
 Request:
 
 ```json
-{"argv":["source","symbols","normalize","exe/logo","--write"]}
+[{"source symbols":{}}]
 ```
 
 ## validate
@@ -81,16 +61,11 @@ validate source ownership and generated snapshots.
 
 Owner: `harness.commands.validate_sources` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness source validate [-h] [--root ROOT] [-o OUT]
-```
-
 Fields:
-- `-o/--out` -> `out` (Path) - write a JSON audit report
+- `out`
 
 Request:
 
 ```json
-{"argv":["source","validate"]}
+[{"source validate":{"out":"value"}}]
 ```

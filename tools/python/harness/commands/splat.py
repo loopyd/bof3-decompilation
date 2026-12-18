@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_error, emit_text
 
 from ..domain.layout import parse_splat_layout
@@ -371,7 +371,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness source splat")
     add_root_argument(parser)
     parser.add_argument("target", help="target id, for example exe/logo")
-    add_example_argument(parser, "bin/harness source splat exe/logo")
     parser.add_argument("--verbose", action="store_true", help="show full Splat output")
     parser.set_defaults(handler=run)
     return parser

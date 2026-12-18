@@ -50,8 +50,10 @@ def test_combined_references_cover_every_active_registry_node() -> None:
         assert field in skill_text
     for field in ActionOutput.model_fields:
         assert field in skill_text
-    assert "argv: list[str]" in skill_text
     assert "json: bool = False" in skill_text
+    assert "Task delegation" in skill_text
+    for domain in DOMAINS.values():
+        assert domain.task_delegation in skill_text
     assert "harness.common.config.ActionInput" in skill_text
     assert "harness.common.config.ActionOutput" in skill_text
     for domain, action_name, action in nodes:
@@ -68,12 +70,15 @@ def test_combined_references_cover_every_active_registry_node() -> None:
         if action.name:
             owner += f" name `{action.name}`"
         assert owner + "." in section
-        assert "Usage:" in section and "Fields:" in section
+        assert "Usage:" not in section and "Fields:" in section
+        assert "` -> `" not in section and "--flag" not in section
         match = re.search(r"Request:\n\n```json\n(.*?)\n```", section, re.S)
         assert match is not None
         request = json.loads(match.group(1))
-        prefix = [domain] + ([action_name] if action_name else [])
-        assert request["argv"][: len(prefix)] == prefix
+        assert isinstance(request, list) and len(request) == 1
+        node = f"{domain} {action_name}" if action_name else domain
+        assert node in request[0]
+        assert isinstance(request[0][node], dict)
 
 
 def test_project_agents_use_loader_timeout_frontmatter() -> None:
@@ -112,10 +117,11 @@ def test_skill_contract_derives_from_pydantic_models() -> None:
             assert line.strip() in contract
 
 
-def test_skill_parser_literals_cover_non_python_clis() -> None:
+def test_skill_fields_are_canonical_json_names() -> None:
     text = (REFERENCES / "text.md").read_text()
-    assert "--payloads" in text and "--no-color" in text
+    assert "`payloads`" in text and "`no_color`" in text
     lift = (REFERENCES / "lift.md").read_text()
-    assert "--image-evidence" in lift and "--context" in lift
-    assert "emi-ex" in (REFERENCES / "emi.md").read_text()
-    assert "bof3-disk" in (REFERENCES / "media.md").read_text()
+    assert "`image_evidence`" in lift and "`context`" in lift
+    media = (REFERENCES / "media.md").read_text()
+    assert "`path`" in media
+    assert "->" not in text + lift + media

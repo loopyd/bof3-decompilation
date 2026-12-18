@@ -76,7 +76,7 @@ def test_public_live_cleanup_reports_savings_and_preserves_default_exclusions(re
     assert not (repo / "ledger").exists() and evidence.exists()
 
 
-def test_public_help_example_and_invalid_root(repo):
+def test_public_help_and_invalid_root(repo):
     help_result = invoke(repo, "--help")
     assert help_result.returncode == 0
     for flag in (
@@ -87,8 +87,16 @@ def test_public_help_example_and_invalid_root(repo):
         "--all",
     ):
         assert flag in help_result.stdout
-    example = invoke(repo, "--example")
-    assert example.returncode == 0
-    assert example.stdout.strip() == "bin/harness cleanup --dry-run"
     invalid = invoke(repo.parent, "--dry-run")
     assert invalid.returncode != 0 and "Git" in invalid.stderr
+
+
+def test_cleanup_wipes_pycache_with_dry_run_and_live(repo):
+    cache = write(repo, "tools/demo/__pycache__/demo.cpython-312.pyc", b"bytecode")
+    dry = invoke(repo, "--dry-run")
+    assert dry.returncode == 0, dry.stderr
+    assert "[pycache]" in dry.stdout
+    assert cache.exists()
+    live = invoke(repo)
+    assert live.returncode == 0, live.stderr
+    assert not cache.exists()

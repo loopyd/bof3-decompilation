@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_json, emit_text
 
 from ..decomp.status import build_report, project_report, render_text, write_report
@@ -41,7 +41,6 @@ def run(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness lift status")
     add_root_argument(parser)
-    add_example_argument(parser, "bin/harness lift status exe/logo")
     parser.add_argument(
         "--json",
         action="store_true",

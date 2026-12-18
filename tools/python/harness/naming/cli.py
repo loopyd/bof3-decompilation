@@ -10,7 +10,7 @@ import json
 import time
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.resources import cpu_capacity
 from harness.common.stages import stage_timings
 from harness.common.logging import emit_json, emit_text, get_log
@@ -389,7 +389,6 @@ def run_operation(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness naming")
-    add_example_argument(parser, "bin/harness naming list exe/logo --limit 10")
     actions = parser.add_subparsers(dest="action", required=True)
     batch = actions.add_parser("batch")
     add_root_argument(batch)

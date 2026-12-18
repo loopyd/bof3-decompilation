@@ -14,7 +14,6 @@ import time
 from pathlib import Path
 
 from harness.common.cli import (
-    add_example_argument,
     resolve_function_selectors,
     run_main,
 )
@@ -385,7 +384,6 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="use every affected function record from this saved naming check, including discovered callers",
     )
-    add_example_argument(parser, EXAMPLE)
     parser.set_defaults(handler=_run)
     return parser
 

@@ -20,7 +20,7 @@ import argparse
 import json
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.directory import validate_repo_path
 from harness.common.files import atomic_write
 from harness.common.paths import leaf_stat
@@ -87,7 +87,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("-o", "--output", help="new out/**/*.json report")
     add_root_argument(parser)
-    add_example_argument(parser, EXAMPLE)
     parser.set_defaults(handler=run)
     return parser
 

@@ -64,15 +64,10 @@ def _direct(*args: str) -> subprocess.CompletedProcess:
 
 
 @pytest.mark.parametrize("action", ACTIONS)
-def test_the_action_is_registered_and_carries_an_example(action: str) -> None:
+def test_the_action_is_registered(action: str) -> None:
     listed = _run("--help")
     assert listed.returncode == 0, listed.stderr
     assert action in listed.stdout, f"the harness does not list `text {action}`"
-    example = _run(action, "--example")
-    assert example.returncode == 0, (
-        f"`text {action} --example` failed: {example.stderr}"
-    )
-    assert action in example.stdout, f"the example for `{action}` does not name it"
 
 
 @pytest.mark.parametrize("action", ACTIONS)

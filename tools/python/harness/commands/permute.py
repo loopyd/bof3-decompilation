@@ -12,7 +12,7 @@ import os
 import re
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 
 from ..common.io import repo_layout
 from ..toolchain.permuter import DecompPermuterToolchain
@@ -222,7 +222,6 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
         help="TARGET@0xADDRESS (preferred) or an existing lift source path",
     )
-    add_example_argument(parser, "bin/harness lift permute exe/logo@0xADDRESS")
     parser.add_argument(
         "function",
         nargs="?",

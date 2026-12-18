@@ -6,10 +6,9 @@ the outcome as an :class:`ActionOutput` config object.  Both are Pydantic v2
 models, so an action's input and output are validated, typed, and
 JSON-serializable rather than ad-hoc ``argparse.Namespace`` / ``int`` values.
 
-``bin/harness`` also accepts one serialized :class:`ActionInput` request over a
-stdin pipe (or with ``--json-stdin``) and emits exactly one
-:class:`ActionOutput` JSON response capturing exit code, status, detail and
-stdout/stderr streams while keeping the argv CLI unchanged.
+``bin/harness`` also accepts a JSON array of command field maps over a stdin
+pipe (or with ``--json-stdin``) and emits ordered :class:`ActionOutput` JSON
+responses capturing exit code, status, detail and stdout/stderr streams.
 """
 
 from __future__ import annotations
@@ -17,7 +16,7 @@ from __future__ import annotations
 import warnings
 from typing import Any
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict
 
 from harness.common.models import HarnessModel
 
@@ -34,13 +33,12 @@ class ActionInput(HarnessModel):
     ``BaseModel.json``; an extra of that name would be unreachable behind the
     method.  Every other argument an action's parser defines arrives as a
     validated extra that keeps its parsed type (paths, lists, flags) for direct
-    use by the handler.  Pipe requests carry command words in ``argv``.
+    use by the handler.
     """
 
     model_config = ConfigDict(extra="allow", arbitrary_types_allowed=True)
 
     json: bool = False
-    argv: list[str] = Field(default_factory=list)
 
 
 class ActionOutput(HarnessModel):

@@ -46,27 +46,13 @@ def domain_help(name: str, domain: Domain) -> str:
     lines = [f"usage: bin/harness {name} <action> [options]", "", f"{domain.help}:", ""]
     for action_name, action in domain.actions.items():
         lines.append(f"  {action_name:<16} {action.help}")
-        if action.example:
-            lines.append(f"  {'':<16}   {action.example}")
     if domain.passthrough is not None:
         lines.append(f"  {'<native>':<16} {domain.passthrough.help}")
     return "\n".join(lines)
 
 
-def domain_example(name: str, domain: Domain) -> str | None:
-    if domain.passthrough is not None and domain.passthrough.example:
-        return domain.passthrough.example
-    for action in domain.actions.values():
-        if action.example:
-            return action.example
-    return None
-
-
 def _action_handler(action: Action, action_name: str):
     def handler(args: argparse.Namespace, extra_args: list[str]) -> int:
-        if action.example and extra_args == ["--example"]:
-            emit_text(action.example)
-            return 0
         return action.run([action_name, *extra_args])
 
     return handler
@@ -86,13 +72,6 @@ def _domain_handler(name: str, domain: Domain):
                 return passthrough.run(["--help"])
             emit_text(domain_help(name, domain))
             return 0
-        if rest[0] == "--example":
-            example = domain_example(name, domain)
-            if example is None:
-                emit_error(f"bin/harness {name}: no example for this domain")
-                return 2
-            emit_text(example)
-            return 0
         action = lookup_action(name, rest[0])
         if action is None:
             if passthrough is not None:
@@ -100,31 +79,18 @@ def _domain_handler(name: str, domain: Domain):
             emit_error(f"bin/harness {name}: unknown action: {rest[0]}")
             emit_error(domain_help(name, domain))
             return 2
-        if action.example and rest[1:] == ["--example"]:
-            emit_text(action.example)
-            return 0
         return action.run(rest)
 
     return handler
 
 
 def _root_handler(args: argparse.Namespace, extra_args: list[str]) -> int:
-    if getattr(args, "example", False):
-        emit_text("bin/harness lift asm-diff exe/logo@0xADDRESS --detail normal")
-        emit_text("bin/harness build exe/logo@0xADDRESS")
-        return 0
     if extra_args:
         emit_error(f"bin/harness: unknown domain: {extra_args[0]}")
         emit_error(root_help())
         return 2
     emit_text(root_help())
     return 0
-
-
-def _root_configurer(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument(
-        "--example", action="store_true", help="print minimal example invocations"
-    )
 
 
 def build_registry(domains=DOMAINS) -> CommandRegistry:
@@ -135,7 +101,6 @@ def build_registry(domains=DOMAINS) -> CommandRegistry:
         usage="bin/harness <domain> <action> [options]",
         epilog=root_help(),
         root_handler=_root_handler,
-        root_configurer=_root_configurer,
     )
     for name, domain in domains.items():
         if domain.actions and domain.passthrough is not None:
@@ -203,43 +168,95 @@ def _dispatch(raw: list[str]) -> int:
         return 130
 
 
+def _batch_error(detail: str) -> int:
+    from harness.common.config import ActionOutput
+
+    output = ActionOutput(
+        exit_code=2,
+        status="error",
+        detail=detail,
+        stdout="",
+        stderr="",
+    )
+    sys.stdout.write(json.dumps(output.model_dump(), sort_keys=True) + "\n")
+    return 2
+
+
+def _resolve_node(words: list[str]):
+    if len(words) == 1:
+        domain_name = words[0]
+        domain = DOMAINS.get(domain_name)
+        if domain is None or domain.passthrough is None:
+            raise ValueError(f"unknown registry node: {' '.join(words)}")
+        return domain_name, None, domain.passthrough
+    if len(words) == 2:
+        domain_name, action_name = words
+        domain = DOMAINS.get(domain_name)
+        if domain is None or action_name not in domain.actions:
+            raise ValueError(f"unknown registry node: {' '.join(words)}")
+        return domain_name, action_name, domain.actions[action_name]
+    raise ValueError(f"invalid registry node: {' '.join(words)}")
+
+
 def _run_json_pipe(payload: str) -> int:
-    from harness.common.config import ActionInput, ActionOutput
+    from harness.common import fields as common_fields
+    from harness.common.config import ActionOutput
 
     try:
         if not payload.strip():
             raise ValueError("empty JSON stdin request")
-        request = ActionInput.model_validate_json(payload)
-        if not request.argv:
-            raise ValueError("ActionInput.argv must list command words")
-        if "--json-stdin" in request.argv:
-            raise ValueError("ActionInput.argv cannot nest --json-stdin")
+        request = json.loads(payload)
     except Exception as error:
-        output = ActionOutput(
-            exit_code=2,
-            status="error",
-            detail=str(error),
-            stdout="",
-            stderr="",
+        return _batch_error(str(error))
+    if not isinstance(request, list) or not request:
+        return _batch_error("batch request must be a non-empty JSON array")
+    entries = []
+    for item in request:
+        if not isinstance(item, dict) or len(item) != 1:
+            return _batch_error("each batch entry must be a single-key object")
+        node, values = next(iter(item.items()))
+        if not isinstance(node, str) or not isinstance(values, dict):
+            return _batch_error("batch entry must map a node string to a field object")
+        if not all(isinstance(key, str) for key in values):
+            return _batch_error("batch field names must be strings")
+        try:
+            domain_name, action_name, action = _resolve_node(node.split())
+        except ValueError as error:
+            return _batch_error(str(error))
+        parser = common_fields.parser_for(domain_name, action_name, action)
+        try:
+            argv = common_fields.argv_from_fields(parser, node, values)
+        except (TypeError, ValueError) as error:
+            return _batch_error(f"{node}: {error}")
+        entries.append(([domain_name] + ([action_name] if action_name else []), argv))
+    outputs = []
+    overall = 0
+    for words, argv in entries:
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                code = _dispatch([*words, *argv])
+        except SystemExit as error:
+            code = int(error.code) if isinstance(error.code, int) else 2
+        except Exception as error:
+            code = 2
+            stderr.write(f"error: {error}\n")
+        code = int(code)
+        if code and overall == 0:
+            overall = code
+        outputs.append(
+            ActionOutput(
+                exit_code=code,
+                status="ok" if code == 0 else "error",
+                stdout=stdout.getvalue(),
+                stderr=stderr.getvalue(),
+            )
         )
-        sys.stdout.write(json.dumps(output.model_dump(), sort_keys=True) + "\n")
-        return 2
-    stdout = io.StringIO()
-    stderr = io.StringIO()
-    try:
-        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-            code = _dispatch(list(request.argv))
-    except SystemExit as error:
-        code = int(error.code) if isinstance(error.code, int) else 2
-    status = "ok" if code == 0 else "error"
-    output = ActionOutput(
-        exit_code=int(code),
-        status=status,
-        stdout=stdout.getvalue(),
-        stderr=stderr.getvalue(),
+    sys.stdout.write(
+        json.dumps([output.model_dump() for output in outputs], sort_keys=True) + "\n"
     )
-    sys.stdout.write(json.dumps(output.model_dump(), sort_keys=True) + "\n")
-    return int(code)
+    return overall
 
 
 def main(argv: Argv | None = None) -> int:

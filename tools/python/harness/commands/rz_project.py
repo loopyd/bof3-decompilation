@@ -7,7 +7,6 @@ import os
 import subprocess
 
 from harness.common.cli import (
-    add_example_argument,
     add_root_argument,
     resolved_root,
     run_main,
@@ -59,7 +58,6 @@ def run_analyze(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness analysis rz-project")
     add_root_argument(parser)
-    add_example_argument(parser, "bin/harness analysis rz-project analyze exe/logo")
     sub = parser.add_subparsers(dest="command", required=True)
     for name, handler, help_text in (
         ("open", run_open, "open a target-isolated interactive Rizin session"),

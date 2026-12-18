@@ -8,18 +8,13 @@ Cargo build; optionally run a Rust audio operation.
 
 Owner: `harness.commands.audio` entry `build_main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness audio build [-h] [--example] ...
-```
-
 Fields:
-- `arguments` (positional required)
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","build"]}
+[{"audio build":{"arguments":"value"}}]
 ```
 
 ## package
@@ -28,18 +23,13 @@ package Rust sources, local crates, lockfiles and licenses.
 
 Owner: `harness.commands.audio` entry `package_main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness audio package [-h] [--example] [output]
-```
-
 Fields:
-- `output` (positional optional)
+- `output`
 
 Request:
 
 ```json
-{"argv":["audio","package","out/bof3-audio-source.zip"]}
+[{"audio package":{"output":"out/example"}}]
 ```
 
 ## index
@@ -48,21 +38,14 @@ run Rust audio index.
 
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness audio [--example]
-                         {index,query,map,extract,render,pack,compile,verify}
-                         ...
-```
-
 Fields:
-- `operation` (positional required choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","index","--help"]}
+[{"audio index":{"operation":"index","arguments":"value"}}]
 ```
 
 ## query
@@ -71,21 +54,14 @@ run Rust audio query.
 
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness audio [--example]
-                         {index,query,map,extract,render,pack,compile,verify}
-                         ...
-```
-
 Fields:
-- `operation` (positional required choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","query","--help"]}
+[{"audio query":{"operation":"index","arguments":"value"}}]
 ```
 
 ## map
@@ -94,21 +70,14 @@ run Rust audio map.
 
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness audio [--example]
-                         {index,query,map,extract,render,pack,compile,verify}
-                         ...
-```
-
 Fields:
-- `operation` (positional required choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","map","--help"]}
+[{"audio map":{"operation":"index","arguments":"value"}}]
 ```
 
 ## extract
@@ -117,21 +86,14 @@ run Rust audio extract.
 
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness audio [--example]
-                         {index,query,map,extract,render,pack,compile,verify}
-                         ...
-```
-
 Fields:
-- `operation` (positional required choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","extract","--help"]}
+[{"audio extract":{"operation":"index","arguments":"value"}}]
 ```
 
 ## render
@@ -140,21 +102,14 @@ run Rust audio render.
 
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness audio [--example]
-                         {index,query,map,extract,render,pack,compile,verify}
-                         ...
-```
-
 Fields:
-- `operation` (positional required choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","render","--help"]}
+[{"audio render":{"operation":"index","arguments":"value"}}]
 ```
 
 ## pack
@@ -163,21 +118,14 @@ run Rust audio pack.
 
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness audio [--example]
-                         {index,query,map,extract,render,pack,compile,verify}
-                         ...
-```
-
 Fields:
-- `operation` (positional required choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","pack","--help"]}
+[{"audio pack":{"operation":"index","arguments":"value"}}]
 ```
 
 ## compile
@@ -186,21 +134,14 @@ run Rust audio compile.
 
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness audio [--example]
-                         {index,query,map,extract,render,pack,compile,verify}
-                         ...
-```
-
 Fields:
-- `operation` (positional required choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","compile","--help"]}
+[{"audio compile":{"operation":"index","arguments":"value"}}]
 ```
 
 ## verify
@@ -209,19 +150,12 @@ run Rust audio verify.
 
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness audio [--example]
-                         {index,query,map,extract,render,pack,compile,verify}
-                         ...
-```
-
 Fields:
-- `operation` (positional required choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (positional required)
+- `operation`
+- `arguments`
 
 Request:
 
 ```json
-{"argv":["audio","verify","--help"]}
+[{"audio verify":{"operation":"index","arguments":"value"}}]
 ```

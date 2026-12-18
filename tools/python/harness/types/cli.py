@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_json, emit_text
 from .inspection import KINDS, check_report, list_report
 from typing import Any
@@ -73,7 +73,6 @@ def run(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness types")
-    add_example_argument(parser, "bin/harness types list exe/logo --limit 10")
     actions = parser.add_subparsers(dest="action", required=True)
     for name in ("list", "check"):
         action = actions.add_parser(name)

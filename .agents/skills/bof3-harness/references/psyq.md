@@ -8,22 +8,13 @@ scan reused PsyQ signatures.
 
 Owner: `harness.commands.psyq` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness psyq [-h] [--root ROOT] [--example]
-                        {scan,calls,proposal} ...
-```
-
 Fields:
-Subcommands:
-- `scan`: `--all` -> `all` (flag default=False)
-- `calls`: `--all` -> `all` (flag default=False)
-- `proposal`: `--all` -> `all` (flag default=False)
+- `all`
 
 Request:
 
 ```json
-{"argv":["psyq","scan","--all"]}
+[{"psyq scan":{}}]
 ```
 
 ## calls
@@ -32,22 +23,13 @@ list PsyQ signature calls.
 
 Owner: `harness.commands.psyq` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness psyq [-h] [--root ROOT] [--example]
-                        {scan,calls,proposal} ...
-```
-
 Fields:
-Subcommands:
-- `scan`: `--all` -> `all` (flag default=False)
-- `calls`: `--all` -> `all` (flag default=False)
-- `proposal`: `--all` -> `all` (flag default=False)
+- `all`
 
 Request:
 
 ```json
-{"argv":["psyq","calls","--all"]}
+[{"psyq calls":{}}]
 ```
 
 ## proposal
@@ -56,22 +38,13 @@ emit a PsyQ signature proposal.
 
 Owner: `harness.commands.psyq` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness psyq [-h] [--root ROOT] [--example]
-                        {scan,calls,proposal} ...
-```
-
 Fields:
-Subcommands:
-- `scan`: `--all` -> `all` (flag default=False)
-- `calls`: `--all` -> `all` (flag default=False)
-- `proposal`: `--all` -> `all` (flag default=False)
+- `all`
 
 Request:
 
 ```json
-{"argv":["psyq","proposal","--all"]}
+[{"psyq proposal":{}}]
 ```
 
 ## import
@@ -80,24 +53,16 @@ stage PsyQ build headers.
 
 Owner: `harness.commands.psyq_import` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness psyq import [-h] [--root ROOT] [--example]
-                               [--version VERSION] [--archive ARCHIVE]
-                               [--archive-url ARCHIVE_URL] [--dest DEST]
-                               [--private-root PRIVATE_ROOT] [--force]
-```
-
 Fields:
-- `--version` -> `version` (str default="4.7")
-- `--archive` -> `archive` (Path)
-- `--archive-url` -> `archive_url` (str)
-- `--dest` -> `dest` (Path)
-- `--private-root` -> `private_root` (Path)
-- `--force` -> `force` (flag default=False)
+- `version`
+- `archive`
+- `archive_url`
+- `dest`
+- `private_root`
+- `force`
 
 Request:
 
 ```json
-{"argv":["psyq","import","--archive","inputs/external/psyq-4.7.zip"]}
+[{"psyq import":{"version":"value"}}]
 ```

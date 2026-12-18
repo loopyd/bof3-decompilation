@@ -90,7 +90,7 @@ def revalidate(plan: Plan, operation: Operation, completed: list[Operation]) -> 
     ):
         raise ValueError(f"Cleanup candidate changed: {operation.path}")
     if (
-        operation.category not in {"dump", "worktree"}
+        operation.category not in {"dump", "worktree", "pycache"}
         and git(
             root, "check-ignore", "-q", "--", operation.path, check=False
         ).returncode

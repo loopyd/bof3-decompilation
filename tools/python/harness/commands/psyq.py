@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_text
 
 from ..analysis.psyq.signature_calls import PsyqSignatureCalls
@@ -47,9 +47,6 @@ def run_proposal(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness psyq")
     add_root_argument(parser)
-    add_example_argument(
-        parser, "bin/harness psyq scan --all\nbin/harness psyq calls --all"
-    )
     sub = parser.add_subparsers(dest="command", required=True)
     for name, handler, help_text in (
         (

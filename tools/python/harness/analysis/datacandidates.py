@@ -18,7 +18,7 @@ import argparse
 import re
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
 from harness.common.logging import emit_json, emit_text
@@ -178,9 +178,6 @@ def build_parser() -> "argparse.ArgumentParser":
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--limit", type=int, default=200)
     add_root_argument(parser)
-    add_example_argument(
-        parser, "bin/harness analysis data-candidates emi/etc/shop/00 --json"
-    )
     parser.set_defaults(handler=run)
     return parser
 

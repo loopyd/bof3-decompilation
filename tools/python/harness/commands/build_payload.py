@@ -8,7 +8,6 @@ from pathlib import Path
 from harness.build.payload import build_payload
 from harness.common.cli import (
     SingleValue,
-    add_example_argument,
     add_root_argument,
     resolved_root,
     run_main,
@@ -40,10 +39,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--json", action="store_true", help="emit the payload report as JSON"
     )
     add_root_argument(parser)
-    add_example_argument(
-        parser,
-        "bin/harness build payload exe/logo --output-dir out/payloads/logo --json",
-    )
     parser.set_defaults(handler=run)
     return parser
 

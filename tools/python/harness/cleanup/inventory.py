@@ -290,7 +290,7 @@ def assess(
             if any(p == name or p.startswith(name + "/") for p in tracked):
                 raise ValueError("indexed or committed path")
             if (
-                category not in {"dump", "worktree"}
+                category not in {"dump", "worktree", "pycache"}
                 and git(root, "check-ignore", "-q", "--", name, check=False).returncode
             ):
                 raise ValueError("not an ignored generated path")
@@ -362,6 +362,17 @@ def assess(
             b"(insn" in prefix or b"(note" in prefix
         ):
             add(path, "dump", "generated compiler pass dump")
+    for current, dirs, files in os.walk(root, followlinks=False):
+        base_path = Path(current)
+        if ".git" in dirs:
+            dirs.remove(".git")
+        for name in list(dirs):
+            if name == "__pycache__":
+                add(base_path / name, "pycache", "Python bytecode cache", 0)
+                dirs.remove(name)
+        for name in files:
+            if base_path.name != "__pycache__" and name.endswith((".pyc", ".pyo")):
+                add(base_path / name, "pycache", "Python bytecode cache", 0)
     if (root / "ledger").exists() or (root / "ledger").is_symlink():
         add(root / "ledger", "ledger", "retired ledger", 0)
     for enabled, bases, category in (

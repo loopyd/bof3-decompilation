@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from harness.common.cli import add_example_argument, run_main
+from harness.common.cli import run_main
 from harness.common.process import exec_tool
 from harness.common.io import repo_layout
 from harness.common.logging import emit_error, emit_text
@@ -214,9 +214,6 @@ def run_package(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness audio", add_help=False)
-    add_example_argument(
-        parser, "bin/harness audio index --mode music --disc-root out/extracted --json"
-    )
     parser.add_argument("operation", choices=OPERATIONS)
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     parser.set_defaults(handler=run_tool)
@@ -228,7 +225,6 @@ def build_command_parser() -> argparse.ArgumentParser:
         prog="bin/harness audio build",
         description="Build Rust audio; optionally run OPERATION and its arguments.",
     )
-    add_example_argument(parser, "bin/harness audio build")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     parser.set_defaults(handler=run_build)
     return parser
@@ -236,7 +232,6 @@ def build_command_parser() -> argparse.ArgumentParser:
 
 def package_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness audio package")
-    add_example_argument(parser, "bin/harness audio package out/bof3-audio-source.zip")
     parser.add_argument("output", nargs="?", type=Path)
     parser.set_defaults(handler=run_package)
     return parser

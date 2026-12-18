@@ -165,19 +165,19 @@ def test_permute_delegates_to_run_main() -> None:
         "def main(argv: list[str] | None = None) -> int:\n    return run_main(build_parser, argv)"
         in text
     )
-    assert "add_example_argument(" in text
     assert "add_root_argument(parser)" in text
 
 
-def test_example_mechanism_only_in_common() -> None:
-    text = (HARNESS / "common" / "cli.py").read_text(encoding="utf-8")
-    assert "def add_example_argument(" in text
-    assert '"--example" in raw' in text
-    for path in COMMANDS.glob("*.py"):
-        if path.name == "_common.py":
+def test_interactive_example_flags_removed() -> None:
+    cli_text = (HARNESS / "common" / "cli.py").read_text(encoding="utf-8")
+    assert "add_example_argument" not in cli_text
+    assert '"--example" in raw' not in cli_text
+    for path in HARNESS.rglob("*.py"):
+        if "__pycache__" in path.parts:
             continue
         body = path.read_text(encoding="utf-8")
-        assert '["--example"]' not in body or "add_example_argument" in body, path
+        assert "add_example_argument" not in body, path
+        assert '"--example"' not in body, path
 
 
 def test_no_semantic_name_collisions() -> None:

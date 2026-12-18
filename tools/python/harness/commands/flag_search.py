@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, run_main
+from harness.common.cli import run_main
 from harness.common.logging import emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
@@ -64,7 +64,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--compiler", type=str, help="catalog ID for a historical GCC variant"
     )
     parser.add_argument("-o", "--out", type=Path)
-    add_example_argument(parser, "bin/harness lift flag-search exe/logo@0xADDRESS")
     parser.set_defaults(handler=run)
     return parser
 

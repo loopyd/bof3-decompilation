@@ -7,7 +7,7 @@ from harness.common.paths import SYMBOL_NAMING_BASELINE_RELATIVE, OUT_ROOT
 import argparse
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_text
 
 from ..domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP
@@ -112,9 +112,6 @@ def run_baseline(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness source symbols")
     add_root_argument(parser)
-    add_example_argument(
-        parser, "bin/harness source symbols normalize exe/logo --write"
-    )
     sub = parser.add_subparsers(dest="command", required=True)
     normalize = sub.add_parser("normalize", help="format target map files")
     normalize.add_argument("target", nargs="?")

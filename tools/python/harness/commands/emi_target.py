@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_json
 
 from ..emi.catalog import load_catalog
@@ -41,11 +41,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--apply", action="store_true", help="create the previewed files"
     )
     add_root_argument(parser)
-    add_example_argument(
-        parser,
-        "bin/harness emi target BIN/BATTLE/BATL_END.EMI#0\n"
-        "bin/harness emi target BIN/BATTLE/BATL_END.EMI#0 --apply",
-    )
     parser.set_defaults(handler=run)
     return parser
 

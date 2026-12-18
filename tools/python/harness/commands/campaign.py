@@ -16,7 +16,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, run_main
+from harness.common.cli import run_main
 from harness.common.io import repo_layout
 from harness.common.logging import emit_error, emit_text
 
@@ -219,7 +219,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("action", nargs="?", choices=("add", "sync"), default="sync")
     parser.add_argument("items", nargs="*", help="SELECTOR STATUS pairs for add")
-    add_example_argument(parser, EXAMPLE)
     parser.set_defaults(handler=_run)
     return parser
 

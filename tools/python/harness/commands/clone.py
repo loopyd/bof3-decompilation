@@ -25,7 +25,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.domain.functions import collect_lift_metadata
 from harness.domain.ids import parse_function_id
 from harness.domain.layout import parse_splat_text
@@ -310,7 +310,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("-o", "--output", help="write the generated source here")
     add_root_argument(parser)
-    add_example_argument(parser, EXAMPLE)
     parser.set_defaults(handler=run)
     return parser
 

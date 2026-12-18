@@ -6,7 +6,7 @@ import argparse
 
 from harness.cleanup.inventory import Options, assess, estimate_bytes
 from harness.cleanup.operations import execute
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_error, emit_text
 
 
@@ -16,7 +16,6 @@ def build_parser() -> argparse.ArgumentParser:
         description="Remove stale generated outputs; preview with --dry-run.",
     )
     add_root_argument(parser)
-    add_example_argument(parser, "bin/harness cleanup --dry-run")
     parser.add_argument(
         "--dry-run", action="store_true", help="print operations without writes"
     )

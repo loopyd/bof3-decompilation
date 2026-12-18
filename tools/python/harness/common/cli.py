@@ -101,14 +101,6 @@ def render_task(status: str, label: str, detail: str, tasks: Sequence[Any]) -> N
     emit_text(f"[{status}] {label:<{max(len(task.label) for task in tasks)}}  {detail}")
 
 
-def add_example_argument(parser: argparse.ArgumentParser, text: str) -> None:
-    """Add a --example flag whose text run_main prints before dispatch."""
-    parser.add_argument(
-        "--example", action="store_true", help="print a minimal invocation"
-    )
-    parser.set_defaults(example_text=text)
-
-
 #: Parser-carried dispatch fields kept out of an action's input config.
 _CONTROL_FIELDS = frozenset({"handler", "argument_validator"})
 
@@ -119,10 +111,6 @@ def run_main(
 ) -> int:
     parser = build_parser()
     raw = sys.argv[1:] if argv is None else argv
-    example = parser.get_default("example_text")
-    if example is not None and "--example" in raw:
-        emit_text(example)
-        return 0
     args = parser.parse_args(raw)
     # Bind the serializable input config object when pydantic is available;
     # stdlib-only execution (agent context under -S) dispatches on the parsed

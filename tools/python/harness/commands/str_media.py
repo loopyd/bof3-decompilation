@@ -8,7 +8,7 @@ import argparse
 import shutil
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, add_root_argument, run_main
+from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_json, emit_text
 
 from ..media.str_media import convert_str, inspect_str, validate_str
@@ -60,9 +60,6 @@ def run_convert(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness media str")
     add_root_argument(parser)
-    add_example_argument(
-        parser, "bin/harness media str inspect out/extracted/INTRO.STR"
-    )
     sub = parser.add_subparsers(dest="command")
     for name, handler in (
         ("inspect", run_inspect),

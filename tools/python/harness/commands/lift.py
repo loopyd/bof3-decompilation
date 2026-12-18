@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from harness.common.cli import add_example_argument, resolve_function_selector
+from harness.common.cli import resolve_function_selector
 from harness.common.process import ProcessCleanupError
 from harness.common.config import ActionInput, ActionOutput
 from harness.common.logging import emit_error, emit_json, emit_text
@@ -30,14 +30,6 @@ from ._asm_diff_output import (
     format_asm_side_by_side,
 )
 from ._lift_m2c import run_m2c, run_m2ctx
-
-
-def _example(command: str) -> str:
-    if command == "m2c":
-        return "bin/harness lift m2c exe/logo@0xADDRESS -o candidate.c"
-    if command == "asm-compare":
-        return "bin/harness lift asm-compare exe/logo@0xADDRESS --context 3"
-    return f"bin/harness lift {command} exe/logo@0xADDRESS"
 
 
 def _run_match(
@@ -230,7 +222,6 @@ def run_promote(args: argparse.Namespace) -> int:
 
 def build_parser(command: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=f"bin/harness lift {command}")
-    add_example_argument(parser, _example(command))
     if command == "m2ctx":
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
         parser.add_argument("-o", "--out")
@@ -283,9 +274,6 @@ def main(argv: list[str] | None = None) -> int:
     command, *arguments = args
     parser = build_parser(command)
     args = parser.parse_args(arguments)
-    if args.example:
-        emit_text(args.example_text)
-        return 0
     if not getattr(args, "function", None):
         parser.error(f"{FUNCTION_ID_HELP} is required")
     if command == "promote" and not args.candidate:

@@ -200,12 +200,10 @@ def verify_setup(root: Path) -> None:
             "missing PsyQ 4.7 members: " + ", ".join(missing_members)
         )
     _run(
-        [str(root / "bin" / "harness"), "media", "disc", "--example"],
         cwd=root,
         quiet=True,
     )
     _run(
-        [str(root / "bin" / "harness"), "emi", "archive", "--example"],
         cwd=root,
         quiet=True,
     )

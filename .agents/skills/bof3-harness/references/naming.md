@@ -6,20 +6,31 @@ list naming facts or check current identities and consumers.
 
 Owner: `harness.naming.cli` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness naming [-h] [--example] {batch,list,check,rename} ...
-```
-
 Fields:
-Subcommands:
-- `batch`: `--plan` -> `plan` (str required); `--jobs` -> `jobs` (int default=4); `--json` -> `json` (flag default=False); `--output` -> `output` (Path); `--apply` -> `apply` (flag default=False); `--capture-pre` -> `capture_pre` (Path); `--preview` -> `preview` (Path)
-- `list`: `target` (positional required); `--json` -> `json` (flag default=False); `--output` -> `output` (Path); `--kind` -> `kind` (str choices=debt,symbols,identifiers,references,files,all default="debt"); `--limit` -> `limit` (int)
-- `check`: `target` (positional optional); `--json` -> `json` (flag default=False); `--output` -> `output` (Path); `selectors` (positional optional); `--preserve-from` -> `preserve_from` (Path); `--all` -> `all` (flag default=False); `--targets-file` -> `targets_file` (str); `--summary` -> `summary` (flag default=False); `--jobs` -> `jobs` (int)
-- `rename`: `target` (positional required); `old` (positional required); `new` (positional required); `--with` -> `with_target` (str default=[]); `--dry-run` -> `dry_run` (flag default=False); `--max-files` -> `max_files` (int); `--max-targets` -> `max_targets` (int)
+- `plan`
+- `jobs`
+- `json`
+- `output`
+- `apply`
+- `capture_pre`
+- `preview`
+- `target`
+- `kind`
+- `limit`
+- `selectors`
+- `preserve_from`
+- `all`
+- `targets_file`
+- `summary`
+- `old`
+- `new`
+- `with_target`
+- `dry_run`
+- `max_files`
+- `max_targets`
 
 Request:
 
 ```json
-{"argv":["naming","list","emi/battle/battle/15","--limit","10"]}
+[{"naming":{}}]
 ```

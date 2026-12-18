@@ -20,7 +20,6 @@ class Action(HarnessRecord):
     kind: str = "label"
     entry: str = "main"
     name: str = ""
-    example: str = ""
 
     def run(self, argv: Argv) -> int:
         rest = list(argv)
@@ -39,3 +38,4 @@ class Domain(HarnessRecord):
     help: str
     actions: Mapping[str, Action]
     passthrough: Action | None = None
+    task_delegation: str = ""
