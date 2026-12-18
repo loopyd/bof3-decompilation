@@ -161,7 +161,7 @@ Fields:
 Request:
 
 ```json
-[{"lift permute":{"source":"exe/logo"}}]
+[{"lift permute":{"source":"CMakeLists.txt"}}]
 ```
 
 ## status
@@ -252,7 +252,7 @@ Fields:
 Request:
 
 ```json
-[{"lift sweep":{"selector":"exe/logo@0xADDRESS","source":"exe/logo","variants":"value"}}]
+[{"lift sweep":{"selector":"exe/logo@0xADDRESS","source":"CMakeLists.txt","variants":"value"}}]
 ```
 
 ## next

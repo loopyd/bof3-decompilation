@@ -92,7 +92,11 @@ def test_public_help_and_invalid_root(repo):
 
 
 def test_cleanup_wipes_pycache_with_dry_run_and_live(repo):
-    cache = write(repo, "tools/python/harness/common/__pycache__/recovery.cpython-312.pyc", b"bytecode")
+    cache = write(
+        repo,
+        "tools/python/harness/common/__pycache__/recovery.cpython-312.pyc",
+        b"bytecode",
+    )
     keep = write(repo, "tools/python/harness/common/keep.txt", b"keep")
     dry = invoke(repo, "--dry-run")
     assert dry.returncode == 0, dry.stderr

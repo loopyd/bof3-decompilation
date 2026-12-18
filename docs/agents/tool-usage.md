@@ -245,7 +245,6 @@ PsyQ SDK evidence and application:
 
 ```sh
 # Gather provenance (signatures identify objects; official headers own declarations)
-bin/harness psyq import --example
 bin/harness psyq scan --all
 bin/harness psyq calls --all
 bin/harness psyq proposal --all
@@ -579,11 +578,10 @@ The shared panel-task implementation templates live at `include/ui/panel_task_te
 
 Every command is one `bin/harness <domain> <action> [subaction]` invocation.
 `bin/harness --help` lists the domains and actions, `bin/harness <domain>
---help` lists a domain's actions, `bin/harness <domain> <action> --example`
-prints a minimal invocation, and `bin/harness <domain> <action> --help`
-prints the owning parser's options. `--root`, `--example` and error/exit
-handling come from the shared `harness.common.cli` owner; `bin/harness` is
-dispatch only and every domain keeps its own policy and parser.
+--help` lists a domain's actions, and `bin/harness <domain> <action> --help`
+prints the owning parser's options. `--root` and error/exit handling come from
+the shared `harness.common.cli` owner; `bin/harness` dispatches and every domain
+keeps its own policy and parser.
 
 `bin/cc`, `bin/as`, `bin/ld`, `bin/ar`, `bin/nm`, `bin/objcopy`, `bin/objdump`,
 `bin/ranlib`, `bin/strip`, and `bin/maspsx` remain build/toolchain adapters:

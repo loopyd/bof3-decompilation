@@ -13,7 +13,7 @@ Fields:
 Request:
 
 ```json
-[{"analysis index":{"json":"true"}}]
+[{"analysis index":{}}]
 ```
 
 ## query
@@ -332,5 +332,5 @@ Fields:
 Request:
 
 ```json
-[{"analysis machinecode":{"source":"exe/logo","address":"value"}}]
+[{"analysis machinecode":{"source":"CMakeLists.txt","address":"0x80010000"}}]
 ```

@@ -9,19 +9,12 @@ scan reused PsyQ signatures.
 Owner: `harness.commands.psyq` entry `main` kind `passthrough`.
 
 Fields:
-- `command` (str, required, choices=scan,calls,proposal)
-Subcommands:
-- `scan`:
-  - `all` (flag)
-- `calls`:
-  - `all` (flag)
-- `proposal`:
-  - `all` (flag)
+- `all` (flag)
 
 Request:
 
 ```json
-[{"psyq scan":{"command":"scan","all":"true"}}]
+[{"psyq scan":{"all":"true"}}]
 ```
 
 ## calls
@@ -31,19 +24,12 @@ list PsyQ signature calls.
 Owner: `harness.commands.psyq` entry `main` kind `passthrough`.
 
 Fields:
-- `command` (str, required, choices=scan,calls,proposal)
-Subcommands:
-- `scan`:
-  - `all` (flag)
-- `calls`:
-  - `all` (flag)
-- `proposal`:
-  - `all` (flag)
+- `all` (flag)
 
 Request:
 
 ```json
-[{"psyq calls":{"command":"scan","all":"true"}}]
+[{"psyq calls":{"all":"true"}}]
 ```
 
 ## proposal
@@ -53,19 +39,12 @@ emit a PsyQ signature proposal.
 Owner: `harness.commands.psyq` entry `main` kind `passthrough`.
 
 Fields:
-- `command` (str, required, choices=scan,calls,proposal)
-Subcommands:
-- `scan`:
-  - `all` (flag)
-- `calls`:
-  - `all` (flag)
-- `proposal`:
-  - `all` (flag)
+- `all` (flag)
 
 Request:
 
 ```json
-[{"psyq proposal":{"command":"scan","all":"true"}}]
+[{"psyq proposal":{"all":"true"}}]
 ```
 
 ## import

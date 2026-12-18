@@ -45,5 +45,5 @@ Subcommands:
 Request:
 
 ```json
-[{"media str":{"command":"inspect","source":"exe/logo"}}]
+[{"media str":{"command":"inspect","source":"CMakeLists.txt"}}]
 ```

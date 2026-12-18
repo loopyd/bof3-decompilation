@@ -5,8 +5,25 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import pathlib
 
 _SKIP_DEST = {"help", "example", "root"}
+
+
+def _narrow(parser, action_name: str | None, action):
+    if action_name is None or action.kind not in {"passthrough", "label"}:
+        return parser
+    subparsers = next(
+        (
+            item
+            for item in parser._actions
+            if isinstance(item, argparse._SubParsersAction)
+        ),
+        None,
+    )
+    if subparsers is not None and action_name in subparsers.choices:
+        return subparsers.choices[action_name]
+    return parser
 
 
 def parser_for(domain: str, action_name: str | None, action):
@@ -25,9 +42,9 @@ def parser_for(domain: str, action_name: str | None, action):
     if action.module in {"harness.emi.archive", "harness.media.disc"}:
         return None
     if hasattr(module, "build_parser") and action.entry == "main":
-        return module.build_parser()
+        return _narrow(module.build_parser(), action_name, action)
     if hasattr(module, "build_parser") and action.kind in {"label", "passthrough"}:
-        return module.build_parser()
+        return _narrow(module.build_parser(), action_name, action)
     return None
 
 
@@ -101,7 +118,7 @@ def _sample(action) -> str:
     name = action.dest
     preferred = {
         "target": "exe/logo",
-        "source": "exe/logo",
+        "source": "CMakeLists.txt" if action.type is pathlib.Path else "exe/logo",
         "selector": "exe/logo@0xADDRESS",
         "function": "exe/logo@0xADDRESS",
         "old": "old_name",
@@ -113,6 +130,11 @@ def _sample(action) -> str:
         "candidate": "out/candidate.c",
         "entry": "BIN/BATTLE/BATL_END.EMI#0",
         "archive": "archive.EMI",
+        "address": "0x80010000",
+        "length": "8",
+        "offset": "0",
+        "limit": "1",
+        "jobs": "1",
     }
     if name in preferred:
         return preferred[name]
@@ -120,6 +142,13 @@ def _sample(action) -> str:
         return "true"
     if action.type is int:
         return "1"
+    if action.type is float:
+        return "1.0"
+    type_name = getattr(action.type, "__name__", "").lower()
+    if "int" in type_name:
+        return "1"
+    if "float" in type_name:
+        return "1.0"
     return "value"
 
 
@@ -151,8 +180,6 @@ def example_json(node: str, parser: argparse.ArgumentParser | None) -> str:
         fields = {"arguments": args}
     else:
         fields = _example_fields(parser)
-    if not fields:
-        fields = {"json": "true"}
     return json.dumps([{node: fields}], separators=(",", ":"))
 
 
