@@ -1,21 +1,19 @@
-"""Declarative repository models for the reverse-index SQLite schema."""
+"""SQLAlchemy 2.0 declarative models for the reverse-index SQLite schema."""
 
 from __future__ import annotations
 
-from harness.repository.orm import (
+from sqlalchemy import (
     CheckConstraint,
-    DeclarativeBase,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
-    Mapped,
     PrimaryKeyConstraint,
     Text,
     UniqueConstraint,
-    mapped_column,
     text,
 )
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):

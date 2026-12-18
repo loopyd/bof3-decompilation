@@ -1,4 +1,4 @@
-"""Shared stdlib SQLite repository core for harness stores."""
+"""Shared SQLAlchemy-backed repository core for harness SQLite stores."""
 
 from __future__ import annotations
 
@@ -6,20 +6,21 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from harness.repository.orm import (
-    Delete,
-    Insert,
-    Select,
-    Update,
-    compile_delete,
-    compile_insert,
-    compile_select,
-    compile_update,
-)
+from sqlalchemy import create_engine, event, insert, select
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+
+def _native_error(error: BaseException) -> BaseException:
+    original = getattr(error, "orig", None)
+    if isinstance(original, sqlite3.Error):
+        return original
+    return error
 
 
 class SqliteRepository:
-    """Own one SQLite connection shared by repository stores."""
+    """Own SQLAlchemy engine/session over one SQLite connection."""
 
     def __init__(
         self,
@@ -33,9 +34,19 @@ class SqliteRepository:
         self.root = root
         self.read_only = read_only
         self._owned = owned
-        self.statements: list[str] = []
-        if read_only:
-            connection.execute("PRAGMA query_only = ON")
+        self._engine = create_engine(
+            "sqlite://",
+            creator=lambda: connection,
+            poolclass=StaticPool,
+            pool_reset_on_return=None,
+        )
+
+        @event.listens_for(self._engine, "connect")
+        def _pragma(dbapi_connection, _record) -> None:
+            if read_only:
+                dbapi_connection.execute("PRAGMA query_only = ON")
+
+        self._session = Session(self._engine)
 
     @classmethod
     def from_sqlite(
@@ -46,19 +57,32 @@ class SqliteRepository:
         owned: bool = False,
         read_only: bool = False,
     ) -> "SqliteRepository":
+        # SQLAlchemy's first-connect probe rolls back any open DBAPI transaction.
         if connection.in_transaction:
             connection.commit()
         return cls(connection, root=root, owned=owned, read_only=read_only)
 
+    @property
+    def session(self) -> Session:
+        return self._session
+
     def commit(self) -> None:
-        self.connection.commit()
+        try:
+            self._session.commit()
+        except DBAPIError as error:
+            self._session.rollback()
+            raise _native_error(error) from None
 
     def rollback(self) -> None:
-        self.connection.rollback()
+        self._session.rollback()
 
     def close(self) -> None:
-        if self._owned:
-            self.connection.close()
+        try:
+            self._session.close()
+        finally:
+            self._engine.dispose()
+            if self._owned:
+                self.connection.close()
 
     def __enter__(self) -> "SqliteRepository":
         return self
@@ -66,78 +90,63 @@ class SqliteRepository:
     def __exit__(self, *_exc: object) -> None:
         self.close()
 
-    @staticmethod
-    def _dict_rows(cursor: sqlite3.Cursor) -> list[dict[str, Any]]:
-        keys = [column[0] for column in cursor.description or ()]
-        rows = cursor.fetchall()
-        return [
-            dict(row) if isinstance(row, sqlite3.Row) else dict(zip(keys, row))
-            for row in rows
-        ]
-
     def rows(
         self, sql: str, params: Iterable[object] | Mapping[str, object] = ()
     ) -> list[dict[str, Any]]:
         try:
-            self.statements.append(sql)
-            cursor = self.connection.execute(
+            result = self._session.connection().exec_driver_sql(
                 sql, tuple(params) if not isinstance(params, Mapping) else params
             )
-            return self._dict_rows(cursor) if cursor.description else []
-        except sqlite3.Error:
-            raise
+            if not result.returns_rows:
+                return []
+            return [dict(row) for row in result.mappings().all()]
+        except DBAPIError as error:
+            raise _native_error(error) from None
 
     def row(self, sql: str, params: Iterable[object] = ()) -> dict[str, Any] | None:
         found = self.rows(sql, params)
         return found[0] if found else None
 
     def scalar(
-        self, sql: Any, params: Iterable[object] = (), default: Any = None
+        self, sql: str, params: Iterable[object] = (), default: Any = None
     ) -> Any:
-        if isinstance(sql, Select):
-            rows = self.query(sql)
-            if not rows:
-                return default
-            return next(iter(rows[0].values()))
         found = self.row(sql, params)
         if found is None:
             return default
         return next(iter(found.values()))
 
-    def execute(self, sql: Any, params: Iterable[object] = ()) -> int:
+    def execute(self, sql: str, params: Iterable[object] = ()) -> int:
         try:
-            if isinstance(sql, (Insert, Update, Delete)):
-                return self._write_statement(sql, params if params else None)
-            self.statements.append(sql)
-            cursor = self.connection.execute(sql, tuple(params))
-            return cursor.rowcount
-        except sqlite3.Error:
-            self.connection.rollback()
-            raise
+            result = self._session.connection().exec_driver_sql(sql, tuple(params))
+            return result.rowcount
+        except DBAPIError as error:
+            self._session.rollback()
+            raise _native_error(error) from None
 
     def execute_many(self, sql: str, rows: Iterable[tuple]) -> None:
         try:
-            self.statements.append(sql)
-            self.connection.executemany(sql, [tuple(row) for row in rows])
-        except sqlite3.Error:
-            self.connection.rollback()
-            raise
+            connection = self._session.connection()
+            for row in rows:
+                connection.exec_driver_sql(sql, tuple(row))
+        except DBAPIError as error:
+            self._session.rollback()
+            raise _native_error(error) from None
 
     def query(self, statement: Any) -> list[dict[str, Any]]:
-        if isinstance(statement, Select):
-            sql, params = compile_select(statement)
-            return self.rows(sql, params)
-        if isinstance(statement, str):
-            return self.rows(statement)
-        raise TypeError(f"unsupported query statement: {type(statement).__name__}")
+        try:
+            result = self._session.execute(statement)
+            return [dict(row) for row in result.mappings().all()]
+        except DBAPIError as error:
+            raise _native_error(error) from None
 
     def validated(self, model: type, values: Any) -> dict[str, Any]:
+        """Validate mapping/entity values through the model's Pydantic v2 schema."""
         from harness.repository.schemas import validate_record
 
         return validate_record(model, values)
 
     def write_model(self, model: type, values: Any) -> None:
-        self.write(Insert(model.__table__), self.validated(model, values))
+        self.write(insert(model), self.validated(model, values))
 
     def write_models(self, model: type, rows: Iterable[Any]) -> None:
         materialized = list(rows)
@@ -146,10 +155,10 @@ class SqliteRepository:
         self.write_schemas(model, self.validated_many(model, materialized))
 
     def entities(self, model: type, *criteria: Any) -> list[Any]:
-        statement = compile_select(Select((model,)).where(*criteria))
-        sql, params = statement
-        rows = self.rows(sql, params)
-        return [model(**row) for row in rows]
+        try:
+            return list(self._session.scalars(select(model).where(*criteria)).all())
+        except DBAPIError as error:
+            raise _native_error(error) from None
 
     def records(self, model: type, *criteria: Any) -> list[Any]:
         from harness.repository.schemas import schema_for
@@ -161,6 +170,7 @@ class SqliteRepository:
 
     def validated_many(self, model: type, rows: Iterable[Any]) -> list[Any]:
         from pydantic import TypeAdapter
+
         from harness.repository.schemas import schema_for
 
         schema = schema_for(model)
@@ -169,40 +179,24 @@ class SqliteRepository:
     def write_schemas(self, model: type, schemas: Iterable[Any]) -> None:
         values = [schema.model_dump() for schema in schemas]
         if values:
-            self.write(Insert(model.__table__), values)
+            self.write(insert(model), values)
 
     def model_records(self, model: type, statement: Any) -> list[Any]:
         from harness.repository.schemas import schema_for
 
-        if not isinstance(statement, Select):
-            raise TypeError("model queries require a select statement")
-        sql, params = compile_select(statement)
-        rows = self.rows(sql, params)
+        try:
+            entities = list(self._session.scalars(statement).all())
+        except DBAPIError as error:
+            raise _native_error(error) from None
         schema = schema_for(model)
-        return [schema.model_validate(row) for row in rows]
-
-    def _write_statement(self, statement: Any, values: Any = None) -> int:
-        if isinstance(statement, Insert):
-            sql, rows = compile_insert(statement, values)
-            self.statements.append(sql)
-            if isinstance(values, list):
-                self.connection.executemany(sql, rows)
-                return 0
-            self.connection.execute(sql, rows[0])
-            return 0
-        if isinstance(statement, Update):
-            sql, params = compile_update(statement)
-            self.statements.append(sql)
-            return self.connection.execute(sql, params).rowcount
-        if isinstance(statement, Delete):
-            sql, params = compile_delete(statement)
-            self.statements.append(sql)
-            return self.connection.execute(sql, params).rowcount
-        raise TypeError(f"unsupported write statement: {type(statement).__name__}")
+        return [schema.model_validate(entity) for entity in entities]
 
     def write(self, statement: Any, values: Any = None) -> None:
         try:
-            self._write_statement(statement, values)
-        except sqlite3.Error:
-            self.connection.rollback()
-            raise
+            if values is not None:
+                self._session.execute(statement, values)
+            else:
+                self._session.execute(statement)
+        except DBAPIError as error:
+            self._session.rollback()
+            raise _native_error(error) from None

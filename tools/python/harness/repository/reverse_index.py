@@ -8,7 +8,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from harness.repository.orm import select, sqlite_insert
+from sqlalchemy import select
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from harness.repository.core import SqliteRepository
 from harness.repository.macro_store import MacroRepositoryMixin
@@ -56,7 +57,7 @@ def create_temporary_index(
 class ReverseIndexRepository(
     TypeRepositoryMixin, MacroRepositoryMixin, SqliteRepository
 ):
-    """SQLite repository for out/index/reverse.sqlite."""
+    """SQLAlchemy repository for out/index/reverse.sqlite."""
 
     # Lifecycle ---------------------------------------------------------
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from harness.repository.orm import select
+from sqlalchemy import select
 
 from harness.repository.models import (
     TypeCandidate,
@@ -21,7 +21,7 @@ from harness.repository.models import (
 
 
 class TypeRepositoryMixin:
-    """SQLite operations for type declarations, usages and candidates."""
+    """SQLAlchemy operations for type declarations, usages and candidates."""
 
     def set_query_only(self) -> None:
         self.execute("PRAGMA query_only = ON")
@@ -299,7 +299,7 @@ class TypeRepositoryMixin:
         type_name: str,
         evidence: str,
     ) -> None:
-        from harness.repository.orm import sqlite_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
         from harness.repository.schemas import validate_record
 
@@ -465,7 +465,7 @@ class TypeRepositoryMixin:
         return bool(rows)
 
     def insert_type_conflict_ignore(self, values: dict[str, Any]) -> None:
-        from harness.repository.orm import sqlite_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
         validated = self.validated(TypeConflict, values)
         self.write(
@@ -484,7 +484,7 @@ class TypeRepositoryMixin:
     def update_declaration_byte_size(
         self, value: int, declaration_id: str, target: str
     ) -> None:
-        from harness.repository.orm import update
+        from sqlalchemy import update
 
         self.write(
             update(TypeDeclaration)
@@ -498,7 +498,7 @@ class TypeRepositoryMixin:
     def update_field_byte_offset(
         self, value: int, declaration_id: str, field_name: str, target: str
     ) -> None:
-        from harness.repository.orm import update
+        from sqlalchemy import update
 
         self.write(
             update(TypeField)
@@ -511,7 +511,7 @@ class TypeRepositoryMixin:
         )
 
     def insert_type_constraint_ignore(self, values: dict[str, Any]) -> None:
-        from harness.repository.orm import sqlite_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
         validated = self.validated(TypeConstraint, values)
         self.write(
@@ -538,7 +538,7 @@ class TypeRepositoryMixin:
         provenance: str,
         evidence: str,
     ) -> None:
-        from harness.repository.orm import sqlite_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
         validated = self.validated(
             TypeUsage,
@@ -567,7 +567,7 @@ class TypeRepositoryMixin:
         storage_kind: str | None,
         provenance: str,
     ) -> None:
-        from harness.repository.orm import sqlite_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
         validated = self.validated(
             TypeUsage,
@@ -602,7 +602,7 @@ class TypeRepositoryMixin:
         evidence: str,
         blocker: str,
     ) -> None:
-        from harness.repository.orm import sqlite_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
         validated = self.validated(
             TypeCandidate,
@@ -669,7 +669,7 @@ class TypeRepositoryMixin:
         right_value: str,
         source_path: str,
     ) -> None:
-        from harness.repository.orm import sqlite_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
         validated = self.validated(
             TypeConflict,

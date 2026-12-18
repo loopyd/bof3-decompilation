@@ -1,7 +1,7 @@
 """Measured performance contracts for rename and repository fast operations.
 
-Targets recorded on the BOF3 harness workstation (2026-12-17) with SQLite/
-Pydantic v2 repository paths:
+Targets recorded on the BOF3 harness workstation (2026-12-17) with SQLAlchemy
+2.0/Pydantic v2 repository paths:
 
 - bulk rename plan/receipt/record persistence: 2,000 operations <= 1.0 s with
   exactly three executemany INSERT statements (plans, receipts, records);
@@ -19,6 +19,7 @@ import sqlite3
 import time
 from pathlib import Path
 
+from sqlalchemy import event
 
 from harness.repository.models import Symbol
 from harness.repository.rename_store import open_rename_repository
@@ -34,9 +35,14 @@ REVERSE_BULK_ROWS = 5_000
 REVERSE_BULK_TARGET_SECONDS = 0.5
 
 
-def _statements(repository) -> list[str]:
-    repository.statements = []
-    return repository.statements
+def _statements(engine) -> list[str]:
+    statements: list[str] = []
+
+    def record(_conn, _cursor, statement, _params, _context, _many) -> None:
+        statements.append(statement)
+
+    event.listen(engine, "before_cursor_execute", record)
+    return statements
 
 
 def test_rename_receipt_bulk_persistence_meets_target(tmp_path: Path) -> None:
@@ -69,7 +75,7 @@ def test_rename_receipt_bulk_persistence_meets_target(tmp_path: Path) -> None:
                 ],
             )
             operations.append((receipt, [plan], records))
-        statements = _statements(repository)
+        statements = _statements(repository._engine)
         started = time.perf_counter()
         repository.record_many(operations)
         elapsed = time.perf_counter() - started
@@ -116,7 +122,7 @@ def test_rename_receipt_queries_meet_targets(tmp_path: Path) -> None:
             operations.append((receipt, [plan], records))
         repository.record_many(operations)
 
-        statements = _statements(repository)
+        statements = _statements(repository._engine)
         started = time.perf_counter()
         receipts = repository.receipts(target="exe/test", limit=QUERY_ROWS)
         receipt_elapsed = time.perf_counter() - started
@@ -161,7 +167,7 @@ def test_reverse_repository_bulk_pydantic_round_trip_meets_target() -> None:
             }
             for index in range(REVERSE_BULK_ROWS)
         ]
-        statements = _statements(repository)
+        statements = _statements(repository._engine)
         started = time.perf_counter()
         repository.write_models(Symbol, rows)
         write_elapsed = time.perf_counter() - started
