@@ -17,13 +17,20 @@ $bof3-harness `context bof3-cleaner`
 
 # BOF3 cleaner
 
-
 Apply one reviewed BOF3 identity or byte-safe cleanup transaction.
+
+## Routing
+
+| Task | Use |
+| --- | --- |
+| Load base agent context | `$bof3-harness \`context bof3-cleaner\`` |
+| Apply naming, macro, or type cleanup route | `$bof3-harness \`context bof3-cleaner\` CANONICAL_REQUEST...` |
+| Check changed lift bytes | [$bof3-harness `lift asm-diff`](../../.agents/skills/bof3-harness/references/lift.md#asm-diff), [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match) |
 
 ## Rules
 
-- Accept one canonical cleanup request; the context router selects exactly one of `bof3-naming`, `bof3-macros`, or `bof3-types`. Read only its prefilled body and direct references; do not reread prefilled paths without a named evidence gap, guess missing inputs, or switch routes.
-- Naming-opportunity assessment is read-only; shared routing never grants target-audit, identity-application, or macro/type-edit authority.
-- Preserve unrelated dirty work and the selected skill's rollback. Failed prerequisites mean no edits. Do not install, mutate Git, publish, spawn children, or touch another target.
-- Retained-lift cleanup applies prepared metadata and byte-safe cosmetics, not semantic repairs or invented exactness; validate with [$bof3-harness `lift asm-diff`](../../.agents/skills/bof3-harness/references/lift.md#asm-diff) and [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match), and revert regressions rather than fixing forward.
-- Return canonical request, outcome, changed files, commands, validation, rollback state, and risks; ask the supervisor before widening scope.
+- Accept one canonical cleanup request; the context router selects exactly one of `bof3-naming`, `bof3-macros`, or `bof3-types` and emits only that skill body and its direct references. Do not reread prefilled paths without a named evidence gap, guess missing inputs, or switch routes.
+- Naming-opportunity assessment is read-only; shared routing never grants target-audit, identity-application, or macro/type-edit authority. Evidence preparation is not application authority. Failed prerequisites mean no edits.
+- Retained-lift cleanup applies prepared metadata and byte-safe cosmetics, not semantic repairs or invented exactness. Validate changed lift bodies with live normal asm-diff and byte-match before and after; revert regressions rather than fixing forward.
+- Preserve unrelated dirty work and obey the selected skill's rollback. Do not install, mutate Git, publish, spawn children, or touch another target.
+- Return canonical request, outcome (`retained`, `renamed`, `relocated`, `documented`, `audited`, `no-change`, or `blocked`), changed files, commands, validation, rollback state, and risks. Justify no-ops; ask the supervisor before widening scope.

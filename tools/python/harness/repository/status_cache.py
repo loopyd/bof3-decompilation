@@ -136,12 +136,12 @@ class StatusCacheRepository(SqliteRepository):
                 for key, value in self._pending_inspections.items()
             ),
         )
-        statement = sqlite_insert(CacheInspection)
-        statement = statement.on_conflict_do_update(
-            index_elements=["key"], set_={"value": statement.excluded.value}
-        )
-        self.write(statement, [row.model_dump() for row in validated])
-        self.commit()
+        with self.transaction():
+            self.execute_many(
+                "INSERT INTO inspections (key, value) VALUES (?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                [(row.key, row.value) for row in validated],
+            )
         self._pending_inspections.clear()
 
     def get(
@@ -224,16 +224,16 @@ class StatusCacheRepository(SqliteRepository):
             },
         )
         statement = sqlite_insert(CacheResult).values(**validated)
-        self.write(
-            statement.on_conflict_do_update(
-                index_elements=["target", "source", "address"],
-                set_={
-                    "fingerprint": statement.excluded.fingerprint,
-                    "record": statement.excluded.record,
-                },
+        with self.transaction():
+            self.write(
+                statement.on_conflict_do_update(
+                    index_elements=["target", "source", "address"],
+                    set_={
+                        "fingerprint": statement.excluded.fingerprint,
+                        "record": statement.excluded.record,
+                    },
+                )
             )
-        )
-        self.commit()
 
     def close(self) -> None:
         try:

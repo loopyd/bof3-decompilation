@@ -6,12 +6,12 @@ from collections.abc import Callable, Iterable
 from harness.common.models import HarnessRecord, dataclass
 from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ..domain.ids import FunctionId
 
 if TYPE_CHECKING:
-    from .bof3_cleanup import CleanupRequest
+    pass
 
 
 _PREFILL_NOTE = (
@@ -30,7 +30,7 @@ class ContextRequest(HarnessRecord):
     function: FunctionId | None = None
     target: str | None = None
     mode: str = "stable"
-    cleanup: CleanupRequest | None = None
+    cleanup: Any = None
 
 
 @dataclass(frozen=True)
@@ -150,7 +150,7 @@ def _profile(name: str) -> ContextProfile:
 def _validate(profile: ContextProfile, request: ContextRequest) -> None:
     if request.mode not in {"stable", "compatibility"}:
         raise ValueError(f"unknown agent context mode: {request.mode}")
-    if request.cleanup is not None and profile.name != "cleanup":
+    if request.cleanup is not None and profile.name not in {"cleanup", "bof3-cleaner"}:
         raise ValueError("structured cleanup request requires cleanup role")
     if (
         profile.name == "cleanup"
@@ -195,7 +195,7 @@ def render_context(
     selector: FunctionId | None = None,
     target: str | None = None,
     mode: str = "stable",
-    cleanup: CleanupRequest | None = None,
+    cleanup: Any = None,
 ) -> str:
     """Render one deterministic, read-only role prefill."""
 

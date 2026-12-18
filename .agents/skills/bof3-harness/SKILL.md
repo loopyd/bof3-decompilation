@@ -22,7 +22,7 @@ Use this skill for JSON `ActionInput` and `ActionOutput` calls to active harness
   - `json: bool = False`
 - `ActionOutput` (`harness.common.config.ActionOutput`, frozen Pydantic v2):
   - `exit_code: int | None = 0`
-  - `status: str = "ok"`
+  - `status: Literal['ok', 'error'] = "ok"`
   - `detail: str | None = None`
   - `stdout: str | None = None`
   - `stderr: str | None = None`

@@ -17,12 +17,14 @@ def _python_type(column) -> type[Any]:
         return int
     if isinstance(column.type, Text):
         return str
-    return Any
+    raise TypeError(f"unsupported repository column type: {column.type!r}")
 
 
 @lru_cache(maxsize=None)
 def schema_for(model: type) -> type[BaseModel]:
     """Derive a Pydantic v2 schema from one SQLAlchemy ORM model's columns."""
+    if not isinstance(model, type) or not hasattr(model, "__table__"):
+        raise TypeError("repository schema requires a declarative SQLAlchemy model")
     fields: dict[str, Any] = {}
     for column in model.__table__.columns:
         annotation = _python_type(column)

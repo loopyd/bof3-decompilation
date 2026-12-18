@@ -73,15 +73,13 @@ def reviewer_context(request: ContextRequest) -> list[ContextSection]:
         ".agents/skills/bof3-macros/SKILL.md",
         ".agents/skills/bof3-types/SKILL.md",
     ),
-    stable_paths=(
-        "AGENTS.md",
-        ".agents/skills/bof3-re/SKILL.md",
-        ".agents/skills/bof3-naming/SKILL.md",
-        ".agents/skills/bof3-macros/SKILL.md",
-        ".agents/skills/bof3-types/SKILL.md",
-    ),
+    stable_paths=(),
 )
 def cleaner_context(request: ContextRequest) -> list[ContextSection]:
+    if request.cleanup is not None:
+        from .bof3_cleanup import cleanup_sections
+
+        return cleanup_sections(request.root, request.cleanup)
     return roster_sections(request.root)
 
 

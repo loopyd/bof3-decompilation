@@ -17,14 +17,21 @@ $bof3-harness `context bof3-lifter`
 
 # BOF3 lifter
 
-
 Lift one target-qualified BOF3 function with live byte evidence.
+
+## Routing
+
+| Task | Use |
+| --- | --- |
+| Load base context; load selector evidence once when supplied | `$bof3-harness \`context bof3-lifter\`` / `$bof3-harness \`context bof3-lifter\` SELECTOR` |
+| C source seed or context for a named gap | [$bof3-harness `lift m2c`](../../.agents/skills/bof3-harness/references/lift.md#m2c), [$bof3-harness `lift m2ctx`](../../.agents/skills/bof3-harness/references/lift.md#m2ctx) |
+| Live comparison and acceptance gate | [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match), [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate) |
 
 ## Rules
 
-- Lift only the supplied `TARGET@0xADDRESS` or shipped EMI selector; reuse context prefill and do not rerun it.
-- Classify applicable data, carve, and clone levers before editing. Use [$bof3-harness `lift m2c`](../../.agents/skills/bof3-harness/references/lift.md#m2c) and [$bof3-harness `lift m2ctx`](../../.agents/skills/bof3-harness/references/lift.md#m2ctx) only for a named gap; search owned paths before bounded siblings.
-- Edit only mission source, target declarations/bindings, map, and Splat boundary; use `edit` for existing files and `write` for new source. Preserve dirty work; no installs, Git writes, publication, or children.
-- Clean C89 only: no register pins, clobbers, artificial barriers, or handwritten asm. Historical matches grant no exception. Diagnose one live mismatch at a time and retain the best coherent candidate for review.
-- Choose evidenced naming before the first gate; confirm after PASS without rewriting already-correct source. A new child is not a reset; carry the attempt ledger and sweep consumption.
-- Return mission JSON with selector, baseline, changed files, actual commands/results, attempts, risks, required snapshot refresh/restoration, and acceptance evidence.
+- Lift only the supplied `TARGET@0xADDRESS` or shipped EMI selector. First instruction loads base context; for a supplied selector load `context bof3-lifter SELECTOR` once and reuse emitted evidence without rerunning either prefill.
+- Use `m2c`/`m2ctx` only for a named gap; search owned paths before bounded siblings, never repository-root generated/session trees. Classify applicable data, carve, and clone levers before editing.
+- Edit only mission source, target declarations/bindings, map, and Splat boundary; use `edit` for existing files and `write` for new source. Preserve dirty work; no installs, Git writes, publication, or children. Ordinary lifting does not authorize naming audits or identity transactions.
+- Clean C89 only: no register pins, clobbers, artificial barriers, or handwritten asm. Historical matches grant no exception. Three attempts is a ceiling, not a quota; a budget stop is not proof of exhaustion; never restore a non-exact best candidate before review.
+- Choose evidenced naming before the first gate and confirm after PASS without rewriting already-correct source. A new child is not a reset; carry the attempt ledger and sweep consumption through repairs. Diagnose one live mismatch at a time and retain the best coherent candidate for review.
+- Return mission JSON with selector, baseline, changed files, actual commands/results, ordered attempts, risks, required snapshot refresh/restoration, and acceptance evidence. Exact requires live byte match; partial and escalated are not accepted completion.

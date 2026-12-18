@@ -17,12 +17,18 @@ $bof3-harness `context psx-emulator`
 
 # PSX emulator
 
-
 Execute scoped PS1 runtime evidence missions through the harness and PCSX-Redux Agentic.
+
+## Routing
+
+| Task | Use |
+| --- | --- |
+| Load agent context | `$bof3-harness \`context psx-emulator\`` |
+| Runtime missions and captures | [$bof3-harness `runtime`](../../.agents/skills/bof3-harness/references/runtime.md#runtime), [emulator skill](../../.agents/skills/psx-emulator/SKILL.md) |
 
 ## Rules
 
-- Use the [PSX emulator skill](../../.agents/skills/psx-emulator/SKILL.md) and [$bof3-harness `runtime`](../../.agents/skills/bof3-harness/references/runtime.md#runtime) actions with explicit inputs, arguments, observations, and stop condition.
-- Prefer state queries and exports plus bounded debugger actions over writing another emulator runner or parser; stage inputs explicitly and reject noncanonical external modules.
-- Inspect prerequisites before execution; preserve dirty work and failed evidence. Do not edit game source, maps, symbol tables, or acceptance records, and do not launch models or production fallbacks.
-- Return target-qualified observations, input/script/capture hashes, commands, terminal outcomes, timing assumptions, coverage, mismatches, and remaining uncertainty. Raw observations are not semantic acceptance; the requesting project owns comparison and promotion.
+- Use the emulator skill and runtime node with explicit inputs, arguments, observations, and stop condition; inspect prerequisites before execution.
+- Prefer bounded state queries/exports and debugger actions over writing another emulator runner or parser. Stage inputs explicitly; canonical helpers are preloaded; external `--module` inputs must use noncanonical names so they do not shadow canonical helpers. An EXE is optional; its entry is one possible execution boundary.
+- Preserve dirty work and failed evidence. Do not edit game source, maps, symbol tables, or acceptance records; new dependencies, source changes, and broader experiments require owning authority. Do not launch models or production fallbacks.
+- Return target-qualified observations, input/script/capture hashes, commands, terminal outcomes, timing assumptions, coverage, mismatches, and uncertainties. Successful execution is not semantic acceptance; the requesting project owns comparison and promotion.

@@ -213,10 +213,10 @@ class RenameReceiptRepository(SqliteRepository):
             receipts.append(receipt)
             plans.extend(receipt_plans)
             records.extend(receipt_records)
-        self.write_schemas(RenameReceiptRow, receipts)
-        self.write_schemas(RenamePlanRow, plans)
-        self.write_schemas(RenameRecordRow, records)
-        self.commit()
+        with self.transaction():
+            self.write_schemas(RenameReceiptRow, receipts)
+            self.write_schemas(RenamePlanRow, plans)
+            self.write_schemas(RenameRecordRow, records)
         return receipts
 
     # Queries ------------------------------------------------------------

@@ -14,9 +14,9 @@ responses capturing exit code, status, detail and stdout/stderr streams.
 from __future__ import annotations
 
 import warnings
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import ConfigDict
+from pydantic import ConfigDict, Field
 
 from harness.common.models import HarnessModel
 
@@ -36,7 +36,9 @@ class ActionInput(HarnessModel):
     use by the handler.
     """
 
-    model_config = ConfigDict(extra="allow", arbitrary_types_allowed=True)
+    model_config = ConfigDict(
+        extra="allow", arbitrary_types_allowed=True, validate_assignment=True
+    )
 
     json: bool = False
 
@@ -44,10 +46,10 @@ class ActionInput(HarnessModel):
 class ActionOutput(HarnessModel):
     """Serializable output config reporting one harness action's outcome."""
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
-    exit_code: int | None = 0
-    status: str = "ok"
+    exit_code: int | None = Field(default=0, ge=0)
+    status: Literal["ok", "error"] = "ok"
     detail: str | None = None
     stdout: str | None = None
     stderr: str | None = None

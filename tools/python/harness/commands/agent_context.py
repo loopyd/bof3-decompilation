@@ -81,16 +81,17 @@ def _validate_arguments(
     if _documented_placeholder(args.role, args.scope):
         args.documented_placeholder = True
         return
-    if args.role == "cleanup":
+    if args.role in {"cleanup", "bof3-cleaner"}:
         if args.mode != "stable":
             parser.error("cleanup requires canonical stable context")
-        try:
-            args.cleanup = parse_cleanup_request(
-                args.scope,
-                root=args.root,
-            )
-        except ValueError as error:
-            parser.error(str(error))
+        if args.role == "cleanup" or args.scope:
+            try:
+                args.cleanup = parse_cleanup_request(
+                    args.scope,
+                    root=args.root,
+                )
+            except ValueError as error:
+                parser.error(str(error))
         return
     if _documented_placeholder(args.role, args.scope):
         args.documented_placeholder = True

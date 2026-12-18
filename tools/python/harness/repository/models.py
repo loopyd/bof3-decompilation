@@ -17,7 +17,12 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
-    pass
+    def __repr__(self) -> str:
+        columns = ", ".join(
+            f"{column.key}={getattr(self, column.key, None)!r}"
+            for column in self.__table__.columns
+        )
+        return f"{type(self).__name__}({columns})"
 
 
 class MetadataRow(Base):

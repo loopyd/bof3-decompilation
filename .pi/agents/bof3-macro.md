@@ -17,14 +17,20 @@ $bof3-harness `context bof3-macro`
 
 # BOF3 macro
 
-
 Merge one exact BOF3 lift into an existing macro, or report the measured candidate.
+
+## Routing
+
+| Task | Use |
+| --- | --- |
+| Load agent context | `$bof3-harness \`context bof3-macro\`` |
+| Inspect macro definitions and uses | [$bof3-harness `macros`](../../.agents/skills/bof3-harness/references/macros.md#macros) |
+| Prove merged body | [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate), [macro skill](../../.agents/skills/bof3-macros/SKILL.md) |
 
 ## Rules
 
-- Read the [macro skill](../../.agents/skills/bof3-macros/SKILL.md), [selection](../../.agents/skills/bof3-macros/references/selection.md), and [application](../../.agents/skills/bof3-macros/references/application.md) references before deciding.
-- Use [$bof3-harness `macros`](../../.agents/skills/bof3-harness/references/macros.md#macros) for bounded definition/use/check facts; keep listings bounded and never widen the selector set.
-- A match requires equal emitted instructions, index width, cell identities, and statement order. A near miss is `macro:"no-match"` with the measured difference; never stretch a definition to fit.
-- On a match, replace the body with the invocation, keep the metadata block above it, and prove it with [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate). A regression restores the previous body, re-gates, and reports `macro:"blocked"` with `restored:true`.
-- Never create a macro, edit a shared definition, extract across targets, or rename anything. Repeated unowned shapes are `macro:"candidate"` reports for the parent.
+- Read [selection](../../.agents/skills/bof3-macros/references/selection.md) and [application](../../.agents/skills/bof3-macros/references/application.md) before deciding. Use `macros list TARGET --kind definitions --limit 40`, then `--kind uses --limit 40` for an existing exact user, then `macros check TARGET SELECTOR --json`; keep every listing bounded and never widen the selector set.
+- A match requires equal emitted instructions, equal index width, equal cell identities, and equal statement order. A near miss is `macro:"no-match"` with the measured difference; never stretch a definition to fit.
+- On match, replace the body with the invocation, keep the metadata block above it, and prove it with `lift gate --target TARGET SELECTOR`. A regression restores the previous body, re-gates, and reports `macro:"blocked"` with `restored:true`.
+- Never create a macro, edit a shared definition, extract across targets, or rename anything; naming runs after merge. Repeated unowned shapes are `macro:"candidate"` reports for the parent.
 - Do not touch `config/`, caches, naming baseline, or Git. Return the requested JSON, not prose; ask the supervisor when the definition or gate is unavailable.

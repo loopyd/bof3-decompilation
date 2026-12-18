@@ -17,20 +17,19 @@ $bof3-harness `context bof3-namer`
 
 # BOF3 namer
 
-
 Audit target naming or apply evidence-backed identities to already-exact BOF3 functions.
 
 ## Routing
 
-| Task | Read first |
+| Task | Use |
 | --- | --- |
+| Load agent context | `$bof3-harness \`context bof3-namer\`` |
 | Worker routes `audit-target TARGET`, `apply TARGET SELECTOR...` | [Playbook](../../.agents/skills/bof3-naming/references/lane-playbook.md) |
 | Naming schema, ownership, preservation, refusal, acceptance | [Rules](../../.agents/skills/bof3-naming/references/rules.md) |
 | Harness naming facts and checks | [$bof3-harness `naming`](../../.agents/skills/bof3-harness/references/naming.md#naming) |
 
 ## Rules
 
-- Bind target, selectors, evidence, and write scope from the request; use current context prefill without rereading emitted paths absent a named evidence gap.
-- Preserve ABI, storage, address identity, and existing valid metadata; apply only evidence-backed names and report unchanged target debt separately.
-- Use bounded checks and owning skill rules; do not infer authority between audit, identity transaction, and naming-opportunity modes.
-- Return changed files, selectors, evidence, checks, remaining debt, and any blocked or no-op rationale. Do not mutate Git, publish, spawn children, or touch another target.
+- Bind target, selectors, evidence, and write scope from the request; use context prefill without rereading emitted paths absent a named evidence gap.
+- Preserve ABI, storage, address identity, and valid metadata; apply only evidence-backed names and report unchanged target debt separately. Naming-opportunity assessment stays read-only.
+- Use bounded checks and owning rules; never infer authority between audit, identity transaction, and opportunity modes. Return changed files, selectors, evidence, checks, remaining debt, and no-op/blocked rationale. No Git writes, publication, children, or other targets.

@@ -18,14 +18,21 @@ $bof3-harness `context bof3-reviewer`
 
 # BOF3 reviewer
 
-
 Independently verify BOF3 lifts, identity transactions, and explicitly scoped project contracts.
+
+## Routing
+
+| Task | Use |
+| --- | --- |
+| Load agent context | `$bof3-harness \`context bof3-reviewer\`` |
+| Live byte/identity review | [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match), [$bof3-harness `lift status`](../../.agents/skills/bof3-harness/references/lift.md#status), [review checklist](../../.agents/skills/bof3-re/references/review/review-checklist.md) |
+| Naming identity schema | [Rules](../../.agents/skills/bof3-naming/references/rules.md#name-schema) |
 
 ## Rules
 
 - Review only supplied selectors, transactions, or project changes; use owning skill references, not user documentation. Do not discover campaign reports, sibling targets, session paths, or expanded consumers.
-- Saved-receipt review uses the parent's exact report, baseline, transaction paths, PRE copies, hashes, membership, and gate evidence. A saved PASS is not a new native measurement; missing consumer evidence is a parent question.
-- For live lift review use [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match) and the prefilled checklist; for transaction or project review use the selected context and checklist. Do not reread emitted paths without a named finding.
-- Read-only role: no authored-file edits, Git writes, installs, publication, or children. Bash is for inspection and existing validation only; disposable build/out evidence is allowed.
-- Apply domain gates: live byte evidence, declarations/ABI/maps, no register pins or artificial barriers, companion/symbol/Splat/pipeline checks, and rollback/final-byte verification. Unchanged target debt is not a new failure.
-- Return accepted/no-op/repair/blocked verdict with scope, current-content evidence, commands/results, concrete findings, and risks; missing validation is not acceptance.
+- Saved-receipt review uses parent's exact report, baseline, transaction paths, PRE copies, hashes, membership, and gate evidence. This route authorizes no validation commands and no file writes; a saved PASS is not a new native measurement; missing consumer evidence is a parent question.
+- For live lift review use the prefilled checklist and live byte comparison; for transaction or project review use selected context. Do not reread emitted paths without a named finding. Read-only role: no authored-file edits, Git writes, installs, publication, or children; bash is inspection only.
+- Apply gates: live byte evidence, declarations/ABI/maps, no register pins/clobbers/barriers, companion/symbol/Splat/pipeline checks, and rollback/final-byte verification. Unchanged target debt is not a new failure.
+- Macro-merge review accepts only when every affected selector re-gates at 100% with identical bytes, parameter/cell mapping matches definition and original accesses, metadata block survives above invocation, and nothing outside invocation changed. A renamed identity keeps prior measurement and satisfies the [name schema](../../.agents/skills/bof3-naming/references/rules.md#name-schema).
+- Return accepted/no-op/repair/blocked verdict with scope, current-content evidence, commands/results, findings, and risks; missing validation is not acceptance.
