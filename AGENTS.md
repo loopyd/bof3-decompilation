@@ -34,7 +34,6 @@ inputs, not standing dependencies.
 | Text corpus extraction, analysis, modification and tool refinement | `.agents/skills/bof3-text/SKILL.md` |
 | Naming, identity, source identifiers | `.agents/skills/bof3-naming/SKILL.md` |
 | Type representation / macro work | `.agents/skills/bof3-types/SKILL.md` / `.agents/skills/bof3-macros/SKILL.md` |
-| Harness CLI/module usage, JSON pipe, cache and logging | `.agents/skills/bof3_harness/SKILL.md` |
 | Source combining and cleanup | `.agents/skills/bof3-combiner/SKILL.md` |
 | Toolchain, Python harness, CLI, skill scripts | `.agents/skills/bof3-re/references/tooling-contract.md` |
 | Target work / contract | `.agents/skills/bof3-re/references/target-contract.md` |

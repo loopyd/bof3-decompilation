@@ -28,7 +28,7 @@ Contents: [tiers](#tiers), [Rizin](#rizin--tier-a),
 | D | active community RE tools; real decompilation projects |
 | E | forum/blog explanations; leads only, verify elsewhere |
 
-## Rizin: Tier A
+## Rizin: tier A
 
 - Handbook: https://book.rizin.re/
 - Code analysis (functions, xrefs, jump tables, GP, hints): https://book.rizin.re/src/analysis/code_analysis.html
@@ -47,7 +47,7 @@ Contents: [tiers](#tiers), [Rizin](#rizin--tier-a),
 
 Pin installed Rizin version and record commands with retained evidence.
 
-## PS1 hardware/specification: Tier B (provenance warning)
+## PS1 hardware/specification: tier B (provenance warning)
 
 - PSX-SPX maintained site: https://psx-spx.consoledev.net/ (single-page PDF link from home page)
 - Memory map: https://psx-spx.consoledev.net/memorymap/
@@ -66,7 +66,7 @@ Pin installed Rizin version and record commands with retained evidence.
 
 > PSX-SPX states republication rights were not formally acquired and substantial content derives from confidential Sony code/docs; it is not independently authored. Highly useful, but keep legal/provenance claims accurate.
 
-## MIPS CPU / ABI manuals: Tier A/C
+## MIPS CPU / ABI manuals: tier A/C
 
 - IDT R30xx Family Software Reference Manual (mirror): https://usermanual.wiki/Document/r3000manual.723589236/help
 - Bitsavers IDT RISC archive: https://www.bitsavers.org/components/idt/risc/
@@ -92,7 +92,7 @@ Use PSX-specific ABI observations from PSX-SPX with original MIPS manuals. Gener
 Use the fork for structured runtime evidence. Maintained missions keep GDB disabled;
 separately authorized manual sessions follow [runtime analysis](runtime-and-replays.md).
 
-## External replay research: Tier B/D
+## External replay research: tier B/D
 
 - BizHawk project/docs: https://tasvideos.org/Bizhawk · source: https://github.com/TASEmulators/BizHawk
 - BizHawk Lua functions: https://tasvideos.org/Bizhawk/LuaFunctions
@@ -102,14 +102,14 @@ These sources describe external input movies. Record their format, tool and sett
 when using them as research inputs. Run this project's runtime analysis through
 PCSX-Redux Agentic's [bounded missions](../../psx-emulator/SKILL.md).
 
-## Symbols and signatures: Tier D
+## Symbols and signatures: tier D
 - PsyQ signature database: https://github.com/lab313ru/psx_psyq_signatures
 - PsyQ format research/decompilation: [fork's pinned src/mips/psyq sources](../../../../third_party/pcsx-redux-agentic/src/mips/psyq/).
 - `psx_mnd_sym` symbol parser: https://github.com/mefistotelis/psx_mnd_sym
 
 Repo names/locations move. Pin a commit when using signatures in a reproducible case.
 
-## Matching decompilation tools: Tier D
+## Matching decompilation tools: tier D
 
 - splat: https://github.com/ethteck/splat
 - spimdisasm: https://github.com/Decompollaborate/spimdisasm
@@ -122,7 +122,7 @@ Repo names/locations move. Pin a commit when using signatures in a reproducible 
 - mkpsxiso: https://github.com/Lameguy64/mkpsxiso
 - jPSXdec: https://github.com/m35/jpsxdec
 
-## Representative PS1 decomp/reversing projects: Tier D
+## Representative PS1 decomp/reversing projects: tier D
 
 Study structure + proven tool combos; don't copy game-specific conclusions:
 
@@ -135,7 +135,7 @@ Study structure + proven tool combos; don't copy game-specific conclusions:
 
 Ownership/URLs change: resolve redirects, pin a commit, record repo URL + commit in the case manifest before relying on project-specific tooling.
 
-## Public PsyQ/Sony manual archive: Tier C, do not redistribute
+## Public PsyQ and Sony manual archive: tier C, do not redistribute
 
 Roots:
 
