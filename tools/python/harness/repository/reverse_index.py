@@ -65,6 +65,10 @@ class ReverseIndexRepository(
     def create(
         cls, path: Path, *, root: Path | None = None
     ) -> "ReverseIndexRepository":
+        if not isinstance(path, Path):
+            raise TypeError("reverse index path must be a pathlib.Path")
+        if path.exists() and path.is_dir():
+            raise ValueError("reverse index path must not be a directory")
         path.parent.mkdir(parents=True, exist_ok=True)
         connection = sqlite3.connect(path)
         create_schema(connection, atomic=True)

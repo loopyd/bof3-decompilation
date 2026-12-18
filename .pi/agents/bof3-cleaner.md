@@ -13,7 +13,7 @@ timeoutMs: 7200000
 
 $bof3-harness `context bof3-cleaner`
 
-[$bof3-harness `context bof3-cleaner`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
 # BOF3 cleaner
 
@@ -23,8 +23,8 @@ Apply one reviewed BOF3 identity or byte-safe cleanup transaction.
 
 | Task | Use |
 | --- | --- |
-| Load base agent context | `$bof3-harness \`context bof3-cleaner\`` |
-| Apply naming, macro, or type cleanup route | `$bof3-harness \`context bof3-cleaner\` CANONICAL_REQUEST...` |
+| Load base agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
+| Apply naming, macro, or type cleanup route | `$bof3-harness `context bof3-cleaner` CANONICAL_REQUEST...` |
 | Check changed lift bytes | [$bof3-harness `lift asm-diff`](../../.agents/skills/bof3-harness/references/lift.md#asm-diff), [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match) |
 
 ## Rules

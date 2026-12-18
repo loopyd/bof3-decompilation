@@ -13,7 +13,7 @@ timeoutMs: 7200000
 
 $bof3-harness `context bof3-macro`
 
-[$bof3-harness `context bof3-macro`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
 # BOF3 macro
 
@@ -23,7 +23,7 @@ Merge one exact BOF3 lift into an existing macro, or report the measured candida
 
 | Task | Use |
 | --- | --- |
-| Load agent context | `$bof3-harness \`context bof3-macro\`` |
+| Load agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
 | Inspect macro definitions and uses | [$bof3-harness `macros`](../../.agents/skills/bof3-harness/references/macros.md#macros) |
 | Prove merged body | [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate), [macro skill](../../.agents/skills/bof3-macros/SKILL.md) |
 

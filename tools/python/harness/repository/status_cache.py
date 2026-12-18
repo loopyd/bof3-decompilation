@@ -136,12 +136,12 @@ class StatusCacheRepository(SqliteRepository):
                 for key, value in self._pending_inspections.items()
             ),
         )
+        statement = sqlite_insert(CacheInspection)
+        statement = statement.on_conflict_do_update(
+            index_elements=["key"], set_={"value": statement.excluded.value}
+        )
         with self.transaction():
-            self.execute_many(
-                "INSERT INTO inspections (key, value) VALUES (?, ?) "
-                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-                [(row.key, row.value) for row in validated],
-            )
+            self.write(statement, [row.model_dump() for row in validated])
         self._pending_inspections.clear()
 
     def get(

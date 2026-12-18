@@ -106,6 +106,8 @@ class TypeRepositoryMixin:
         untyped: bool,
         limit: int,
     ) -> list[dict[str, Any]]:
+        if type(limit) is not int or limit < 0:
+            raise ValueError("limit must be non-negative")
         clauses, params = [], []
         if names is not None:
             if not names:

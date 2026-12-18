@@ -14,7 +14,7 @@ timeoutMs: 7200000
 
 $bof3-harness `context bof3-reviewer`
 
-[$bof3-harness `context bof3-reviewer`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
 # BOF3 reviewer
 
@@ -24,7 +24,7 @@ Independently verify BOF3 lifts, identity transactions, and explicitly scoped pr
 
 | Task | Use |
 | --- | --- |
-| Load agent context | `$bof3-harness \`context bof3-reviewer\`` |
+| Load agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
 | Live byte/identity review | [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match), [$bof3-harness `lift status`](../../.agents/skills/bof3-harness/references/lift.md#status), [review checklist](../../.agents/skills/bof3-re/references/review/review-checklist.md) |
 | Naming identity schema | [Rules](../../.agents/skills/bof3-naming/references/rules.md#name-schema) |
 

@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterable
 from harness.common.models import HarnessRecord, dataclass
 from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from ..domain.ids import FunctionId
 
@@ -22,6 +22,50 @@ _PREFILL_NOTE = (
 
 
 @dataclass(frozen=True)
+class SelectedSkill(HarnessRecord):
+    """One fail-closed skill route and its direct route references."""
+
+    name: str
+    body: str
+    direct_references: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class CleanupRequest(HarnessRecord):
+    """One normalized cleanup request produced only by this parser."""
+
+    mode: str
+    target: str | None
+    selector: FunctionId | None
+    state: str | None
+    rows: tuple[str, ...]
+    arguments: tuple[str, ...]
+    selected_skill: SelectedSkill
+    leads: tuple[str, ...] = ()
+
+    def as_dict(self, *, loaded_bytes: int | None = None) -> dict[str, object]:
+        """Return the stable structured request rendered for the agent."""
+
+        selected: dict[str, object] = {
+            "name": self.selected_skill.name,
+            "body": self.selected_skill.body,
+            "direct_references": list(self.selected_skill.direct_references),
+        }
+        if loaded_bytes is not None:
+            selected["loaded_bytes"] = loaded_bytes
+        return {
+            "mode": self.mode,
+            "target": self.target,
+            "selector": str(self.selector) if self.selector else None,
+            "state": self.state,
+            "rows": list(self.rows),
+            "arguments": list(self.arguments),
+            "leads": list(self.leads),
+            "selected_skill": selected,
+        }
+
+
+@dataclass(frozen=True)
 class ContextRequest(HarnessRecord):
     """One validated context rendering request."""
 
@@ -30,7 +74,7 @@ class ContextRequest(HarnessRecord):
     function: FunctionId | None = None
     target: str | None = None
     mode: str = "stable"
-    cleanup: Any = None
+    cleanup: CleanupRequest | None = None
 
 
 @dataclass(frozen=True)
@@ -148,6 +192,8 @@ def _profile(name: str) -> ContextProfile:
 
 
 def _validate(profile: ContextProfile, request: ContextRequest) -> None:
+    if request.cleanup is not None and not isinstance(request.cleanup, CleanupRequest):
+        raise ValueError("cleanup request must be a CleanupRequest")
     if request.mode not in {"stable", "compatibility"}:
         raise ValueError(f"unknown agent context mode: {request.mode}")
     if request.cleanup is not None and profile.name not in {"cleanup", "bof3-cleaner"}:
@@ -195,7 +241,7 @@ def render_context(
     selector: FunctionId | None = None,
     target: str | None = None,
     mode: str = "stable",
-    cleanup: Any = None,
+    cleanup: CleanupRequest | None = None,
 ) -> str:
     """Render one deterministic, read-only role prefill."""
 

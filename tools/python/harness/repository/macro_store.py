@@ -166,6 +166,8 @@ class MacroRepositoryMixin:
         definition_ids: list[str] | None,
     ) -> list[dict[str, Any]]:
         clauses, params = [], []
+        if type(limit) is not int or limit < 0:
+            raise ValueError("limit must be non-negative")
         if target:
             clauses.append(
                 "(owner_target = ? OR (owner_target = '__shared__' AND ("

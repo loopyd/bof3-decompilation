@@ -4,14 +4,18 @@ import sqlite3
 import threading
 from pathlib import Path
 
+import time
+
 import pytest
 import yaml
+from pydantic import ValidationError
 
 from harness.commands import agent_context
 from harness.common.cache import InMemoryCache
-from harness.context.base import profile_names, render_context
+from harness.context.base import ContextRequest, profile_names, render_context
 from harness.repository.core import SqliteRepository
 from harness.repository.schemas import schema_for
+from harness.repository.status_cache import StatusCacheRepository
 
 
 def test_cache_validates_configuration_and_failure_path() -> None:
@@ -92,6 +96,45 @@ def test_pydantic_repository_schema_rejects_non_model() -> None:
         schema_for(object)
 
 
+def test_context_request_rejects_untyped_cleanup_payload() -> None:
+    with pytest.raises(ValidationError):
+        ContextRequest(Path("."), "bof3-cleaner", cleanup=12345)
+
+
+def test_status_cache_inspection_orm_batch_round_trip(tmp_path: Path) -> None:
+    repository = StatusCacheRepository(tmp_path)
+    try:
+        started = time.perf_counter()
+        for index in range(64):
+            repository.put_inspection(f"k{index:02d}", {"value": index})
+        elapsed = time.perf_counter() - started
+        assert elapsed < 2.0
+        assert repository.get_inspection("k00") == {"value": 0}
+    finally:
+        repository.close()
+    reopened = StatusCacheRepository(tmp_path, read_only=True)
+    try:
+        assert reopened.get_inspection("k63") == {"value": 63}
+    finally:
+        reopened.close()
+
+
+def test_execute_many_bulk_path_meets_budget() -> None:
+    connection = sqlite3.connect(":memory:")
+    connection.execute("CREATE TABLE bulk (k INTEGER PRIMARY KEY, v TEXT NOT NULL)")
+    repository = SqliteRepository(connection)
+    started = time.perf_counter()
+    repository.execute_many(
+        "INSERT INTO bulk VALUES (?, ?)",
+        [(index, f"v{index}") for index in range(5000)],
+    )
+    repository.commit()
+    elapsed = time.perf_counter() - started
+    assert elapsed < 1.0
+    assert repository.scalar("SELECT COUNT(*) FROM bulk") == 5000
+    repository.close()
+
+
 def test_agents_start_with_context_instruction_and_resolve_profiles() -> None:
     root = Path(__file__).resolve().parents[4]
     names = profile_names()
@@ -103,9 +146,11 @@ def test_agents_start_with_context_instruction_and_resolve_profiles() -> None:
         assert frontmatter["name"] == name
         body = text.split("---", 2)[2].strip().splitlines()
         assert body[0] == f"$bof3-harness `context {name}`"
-        assert f"[$bof3-harness `context {name}`]" in body[2]
+        assert "[$bof3-harness `agent context`]" in body[2]
         assert "## Routing" in text or "| Task |" in text
         assert "bof3-harness/references" in text
+        assert "\\`" not in text
+        assert "agent context" in text
         rendered = render_context(root, name)
         assert rendered.strip()
     assert agent_context.main(["bof3-cleaner"]) == 0

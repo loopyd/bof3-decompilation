@@ -13,7 +13,7 @@ timeoutMs: 7200000
 
 $bof3-harness `context bof3-lifter`
 
-[$bof3-harness `context bof3-lifter`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
 # BOF3 lifter
 
@@ -23,7 +23,7 @@ Lift one target-qualified BOF3 function with live byte evidence.
 
 | Task | Use |
 | --- | --- |
-| Load base context; load selector evidence once when supplied | `$bof3-harness \`context bof3-lifter\`` / `$bof3-harness \`context bof3-lifter\` SELECTOR` |
+| Load base context; load selector evidence once when supplied | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) (with SELECTOR when supplied) |
 | C source seed or context for a named gap | [$bof3-harness `lift m2c`](../../.agents/skills/bof3-harness/references/lift.md#m2c), [$bof3-harness `lift m2ctx`](../../.agents/skills/bof3-harness/references/lift.md#m2ctx) |
 | Live comparison and acceptance gate | [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match), [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate) |
 

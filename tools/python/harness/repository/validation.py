@@ -15,6 +15,12 @@ if TYPE_CHECKING:
     from ..domain.manifests import TargetManifest
 
 
+def _require_connection(connection: sqlite3.Connection) -> sqlite3.Connection:
+    if not isinstance(connection, sqlite3.Connection):
+        raise TypeError("validation requires a sqlite3.Connection")
+    return connection
+
+
 def _digest(rows: Sequence[Sequence[str]]) -> str:
     import hashlib
 
@@ -121,6 +127,7 @@ def validate_status_index(
     targets: Sequence[str] | None = None,
 ) -> None:
     """Validate status against the same repository-derived facts as connect()."""
+    _require_connection(connection)
     from harness.macros.index import macro_input_digest
     from harness.types.inputs import type_input_digest
 
@@ -413,8 +420,8 @@ def validate_candidate_index(
     layout_repository=None,
 ) -> None:
     """Reject an incomplete or corrupt candidate before atomic publication."""
-
     connection = sqlite3.connect(path)
+    _require_connection(connection)
     try:
         integrity = connection.execute("PRAGMA integrity_check").fetchone()
         if integrity != ("ok",):

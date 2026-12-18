@@ -13,7 +13,7 @@ timeoutMs: 7200000
 
 $bof3-harness `context psx-emulator`
 
-[$bof3-harness `context psx-emulator`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
 # PSX emulator
 
@@ -23,7 +23,7 @@ Execute scoped PS1 runtime evidence missions through the harness and PCSX-Redux 
 
 | Task | Use |
 | --- | --- |
-| Load agent context | `$bof3-harness \`context psx-emulator\`` |
+| Load agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
 | Runtime missions and captures | [$bof3-harness `runtime`](../../.agents/skills/bof3-harness/references/runtime.md#runtime), [emulator skill](../../.agents/skills/psx-emulator/SKILL.md) |
 
 ## Rules

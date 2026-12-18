@@ -139,11 +139,18 @@ class SqliteRepository:
             self._session.rollback()
             raise _native_error(error) from None
 
-    def execute_many(self, sql: str, rows: Iterable[tuple]) -> None:
+    def execute_many(self, statement: Any, rows: Iterable[Any]) -> None:
         try:
-            materialized = [tuple(row) for row in rows]
-            if materialized:
-                self._session.connection().exec_driver_sql(sql, materialized)
+            materialized = list(rows)
+            if not materialized:
+                return
+            connection = self._session.connection()
+            if isinstance(statement, str):
+                connection.exec_driver_sql(
+                    statement, [tuple(row) for row in materialized]
+                )
+            else:
+                self._session.execute(statement, materialized)
         except DBAPIError as error:
             self._session.rollback()
             raise _native_error(error) from None
@@ -195,7 +202,7 @@ class SqliteRepository:
     def write_schemas(self, model: type, schemas: Iterable[Any]) -> None:
         values = [schema.model_dump() for schema in schemas]
         if values:
-            self.write(insert(model), values)
+            self.execute_many(insert(model), values)
 
     def model_records(self, model: type, statement: Any) -> list[Any]:
         from harness.repository.schemas import schema_for

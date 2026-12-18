@@ -5,14 +5,19 @@ from __future__ import annotations
 from harness.common.paths import BOF3_SOURCE_ROOT
 
 from collections.abc import Callable, Sequence
-from harness.common.models import HarnessRecord, dataclass
 import json
 from pathlib import Path
 import re
 
 from ..domain.ids import FunctionId, normalize_target_id, parse_function_id
 from ..domain.manifests import load_target_manifests
-from .base import ContextRequest, ContextSection, _context_profile
+from .base import (
+    CleanupRequest,
+    ContextRequest,
+    ContextSection,
+    SelectedSkill,
+    _context_profile,
+)
 from .common import BOF3_PATHS, selector_sections, target_audit_sections
 
 
@@ -52,50 +57,6 @@ _ROUTE = {
     "naming-opportunity": ("bof3-naming", "opportunity"),
     "combiner-opportunity": ("bof3-combiner", "opportunity"),
 }
-
-
-@dataclass(frozen=True)
-class SelectedSkill(HarnessRecord):
-    """One fail-closed skill route and its direct route references."""
-
-    name: str
-    body: str
-    direct_references: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class CleanupRequest(HarnessRecord):
-    """One normalized cleanup request produced only by this parser."""
-
-    mode: str
-    target: str | None
-    selector: FunctionId | None
-    state: str | None
-    rows: tuple[str, ...]
-    arguments: tuple[str, ...]
-    selected_skill: SelectedSkill
-    leads: tuple[str, ...] = ()
-
-    def as_dict(self, *, loaded_bytes: int | None = None) -> dict[str, object]:
-        """Return the stable structured request rendered for the agent."""
-
-        selected: dict[str, object] = {
-            "name": self.selected_skill.name,
-            "body": self.selected_skill.body,
-            "direct_references": list(self.selected_skill.direct_references),
-        }
-        if loaded_bytes is not None:
-            selected["loaded_bytes"] = loaded_bytes
-        return {
-            "mode": self.mode,
-            "target": self.target,
-            "selector": str(self.selector) if self.selector else None,
-            "state": self.state,
-            "rows": list(self.rows),
-            "arguments": list(self.arguments),
-            "leads": list(self.leads),
-            "selected_skill": selected,
-        }
 
 
 def _selected_skill(mode: str) -> SelectedSkill:
