@@ -36,9 +36,9 @@ from harness.domain.ids import (
 from harness.domain.manifests import load_target_manifests
 from harness.familiars.calls import call_graph
 from harness.familiars.symbols import symbol_tree
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 from harness.macros.cli import add_query_commands as add_macro_queries
-from harness.output import add_detail_argument, resolve_detail
+from harness.common.output import add_detail_argument, resolve_detail
 from harness.types.cli import add_query_commands as add_type_queries
 
 

@@ -9,11 +9,11 @@ import json
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
 from ..domain.manifests import load_target_manifests
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..match.flag_search import search_flags
 from ..toolchain.gcc_variants import EmptyCatalog, lookup_variant
 

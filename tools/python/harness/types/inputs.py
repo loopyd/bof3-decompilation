@@ -12,7 +12,7 @@ from typing import Any
 
 from harness.common.paths import format_relative_path
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
-from harness.io import file_sha256
+from harness.common.io import file_sha256
 
 SCALAR_HEADER = Path(SCALAR_HEADER_RELATIVE)
 

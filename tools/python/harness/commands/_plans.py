@@ -11,7 +11,7 @@ from dataclasses import field
 from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 STATES = ("open", "in-progress", "blocked", "done")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\.md\Z")

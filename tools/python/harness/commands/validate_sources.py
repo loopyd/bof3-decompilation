@@ -11,7 +11,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..decomp.status import build_metadata_report, write_report
 

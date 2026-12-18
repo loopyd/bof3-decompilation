@@ -9,7 +9,7 @@ import tarfile
 
 import pytest
 
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.toolchain import sdl
 
 

@@ -13,7 +13,7 @@ from typing import Any, Mapping
 from ..build.compilation import compile_object, compiler_log
 from ..common.files import read_file
 from ..domain.psx import payload_for
-from ..io import write_json, RepoLayout
+from ..common.io import write_json, RepoLayout
 from ._asm_disasm import (
     disassemble_linked,
     disassemble_original,

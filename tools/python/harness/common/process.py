@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from harness.logging import emit_error
+from harness.common.logging import emit_error
 
 import json
 import errno

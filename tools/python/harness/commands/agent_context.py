@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..context.base import profile_names, render_context
 from ..context.bof3_cleanup import parse_cleanup_request

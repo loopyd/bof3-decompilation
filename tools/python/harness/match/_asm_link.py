@@ -14,7 +14,7 @@ from ..domain.symbols import (
     load_weak_symbol_bindings,
     resolve_address_symbol,
 )
-from ..io import RepoLayout, repo_layout
+from ..common.io import RepoLayout, repo_layout
 from .extraction import _HEADER, _SECTION, Section, read_function_image
 
 

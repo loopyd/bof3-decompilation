@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, resolved_root, run_main
-from harness.logging import emit_json
+from harness.common.logging import emit_json
 
 from ..analysis.index import connect
 from ..analysis.project import status as project_status

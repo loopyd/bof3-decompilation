@@ -14,16 +14,16 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, resolve_function_selector
 from harness.common.process import ProcessCleanupError
-from harness.config import ActionInput, ActionOutput
-from harness.logging import emit_error, emit_json, emit_text
+from harness.common.config import ActionInput, ActionOutput
+from harness.common.logging import emit_error, emit_json, emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP, FunctionId
 from ..domain.manifests import TargetManifest
 from ..domain.tags import count_function_metadata
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..match.asm_diff import match_target_source
 from ..match.bundle import write_bundle
-from ..output import add_detail_argument, resolve_detail
+from ..common.output import add_detail_argument, resolve_detail
 from ._asm_diff_output import (
     format_asm_diff_llm,
     format_asm_diff_summary,

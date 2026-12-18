@@ -19,7 +19,7 @@ from ..domain.ids import FunctionId
 from ..domain.layout import parse_splat_text
 from ..domain.manifests import TargetManifest
 from ..domain.symbols import load_target_symbols
-from ..io import repo_layout
+from ..common.io import repo_layout
 from .base import PythonScriptSubmoduleToolchain
 
 _FUNC = re.compile(r"^func_[0-9a-fA-F]{8}$")

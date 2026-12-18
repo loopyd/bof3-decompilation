@@ -12,9 +12,9 @@ import shutil
 from pathlib import Path
 import subprocess
 
-from ..io import file_sha256, write_json
+from ..common.io import file_sha256, write_json
 from .base import ExecutableToolchain
-from ..patches.git import run_git, git_text
+from ..common.git import run_git, git_text
 from ..common.process import run_bounded
 from ..runtime.origin import decode_object
 from .sdl import SdlToolchain, build_command

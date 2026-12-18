@@ -8,7 +8,7 @@ from typing import Any
 
 from ..domain.manifests import TargetManifest
 from ..domain.symbols import load_target_bindings
-from ..io import RepoLayout, repo_layout
+from ..common.io import RepoLayout, repo_layout
 from ..domain.tags import count_function_metadata
 
 from ._asm_diff_payload import AsmDiffRequest

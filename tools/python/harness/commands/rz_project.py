@@ -13,7 +13,7 @@ from harness.common.cli import (
     run_main,
 )
 
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 from ..analysis.engine import find_engine
 from ..analysis.project import analyze_project, prepare_target, rizin_argv, status

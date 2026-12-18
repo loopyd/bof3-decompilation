@@ -20,8 +20,8 @@ from harness.common.cli import (
 )
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import normalize_target_id, parse_function_id
-from harness.io import repo_layout
-from harness.logging import emit_text, emit_warning
+from harness.common.io import repo_layout
+from harness.common.logging import emit_text, emit_warning
 
 USAGE = "usage: bin/harness lift gate TARGET@0xADDRESS [TARGET]\n       bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]"
 EXAMPLE = "bin/harness lift gate exe/logo@0xADDRESS exe/logo"

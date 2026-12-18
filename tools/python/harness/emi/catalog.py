@@ -10,8 +10,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from ..io import file_sha256
-from ..io import read_json
+from ..common.io import file_sha256
+from ..common.io import read_json
 
 from .catalog_verify import _payload_kind, target_slug, verify_companion_relations
 

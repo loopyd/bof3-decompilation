@@ -146,7 +146,7 @@ class TestLinkAtAddress:
 
     def test_function_bytes_match_via_harness(self) -> None:
         """Round-trip through the harness link-at-address extraction API."""
-        from harness.io import repo_layout
+        from harness.common.io import repo_layout
 
         obj = _assemble_minimal(self.as_path, self.tmp)
         layout = repo_layout(_REPO_ROOT)

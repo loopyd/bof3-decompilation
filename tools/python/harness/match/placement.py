@@ -14,7 +14,7 @@ from harness.build.sections import function_section
 from harness.common.files import atomic_write
 from harness.common.paths import require_absent
 from harness.domain.symbols import resolve_address_symbol
-from harness.io import RepoLayout
+from harness.common.io import RepoLayout
 from harness.match.execution import NativeExecution
 from harness.match.extraction import LinkedImage, read_function_image, read_linked_image
 from harness.match.flow import validate_function_flow

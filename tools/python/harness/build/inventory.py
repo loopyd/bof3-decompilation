@@ -27,7 +27,7 @@ from harness.common.observation import PathWatch
 from harness.common.paths import format_relative_path
 from harness.domain.cache import collect_manifest_paths
 from harness.domain.tags import count_function_metadata
-from harness.io import unique_object
+from harness.common.io import unique_object
 
 _OWNERS = (
     "CMakeLists.txt",

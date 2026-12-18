@@ -13,7 +13,7 @@ from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.domain.includes import local_include_files
 from harness.domain.functions import parse_function_records
 from harness.domain.tags import count_function_metadata
-from harness.io import file_sha256
+from harness.common.io import file_sha256
 from harness.macros.facts import parse_macro_definitions, parse_macro_uses
 
 

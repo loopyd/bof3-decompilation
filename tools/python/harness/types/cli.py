@@ -6,10 +6,10 @@ import argparse
 import json
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 from .inspection import KINDS, check_report, list_report
 from typing import Any
-from harness.output import add_detail_argument, resolve_detail
+from harness.common.output import add_detail_argument, resolve_detail
 from .queries import types_payload, type_usages_payload
 
 

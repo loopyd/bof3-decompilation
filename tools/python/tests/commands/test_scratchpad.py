@@ -43,7 +43,7 @@ def isolated_registry_context(monkeypatch: pytest.MonkeyPatch) -> None:
     headers. Dedicated freshness tests cover the registry's fail-closed path.
     """
 
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
     from harness.toolchain import decompme
 
     scalars = scalar_declaration_context(
@@ -167,7 +167,7 @@ def test_payload_requires_fresh_registry_when_index_exists(
 def test_payload_for_battle_range_lift_uses_ps1_and_preprocessed_source(
     isolated_registry_context: None,
 ) -> None:
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
 
     payload = DecompMeScratchpadToolchain(repo_layout()).payload(
         parse_function_id("emi/battle/battle/15@0x800AF66C"),
@@ -197,7 +197,7 @@ def test_payload_uses_registry_function_name(
 ) -> None:
     import dataclasses
 
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
     from harness.toolchain import decompme
 
     real = decompme.resolve_function
@@ -230,7 +230,7 @@ def test_payload_preserves_required_assembler_flags() -> None:
 
 
 def test_payload_rejects_data_leading_non_function_range() -> None:
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
 
     with pytest.raises(ValueError, match="cannot resolve compiled symbol"):
         DecompMeScratchpadToolchain(repo_layout()).payload(
@@ -323,7 +323,7 @@ def test_payload_allows_local_names_that_collide_with_ignored_headers(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
     from harness.toolchain import decompme
 
     source = tmp_path / "collision.c"
@@ -367,7 +367,7 @@ def test_payload_allows_local_names_that_collide_with_ignored_headers(
 def test_payload_resolves_referenced_psyq_declarations(
     isolated_registry_context: None,
 ) -> None:
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
 
     payload = DecompMeScratchpadToolchain(repo_layout()).payload(
         parse_function_id("emi/world00/area008/13@0x801F3D88"),

@@ -7,7 +7,7 @@ import argparse
 from harness.cleanup.inventory import Options, assess, estimate_bytes
 from harness.cleanup.operations import execute
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_text
 
 
 def build_parser() -> argparse.ArgumentParser:

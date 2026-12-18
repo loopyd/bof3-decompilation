@@ -10,7 +10,7 @@ import subprocess
 import pytest
 
 from harness.commands import doctor, setup
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.toolchain import bios, pcsx
 from harness.toolchain.pcsx import PcsxReduxToolchain
 

@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any, Iterable
 
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 
 from .headers import PsyqHeaders
 from .models import (

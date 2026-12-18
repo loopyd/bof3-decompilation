@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_json
+from harness.common.logging import emit_json
 
 from ..emi.catalog import load_catalog
 from ..emi.catalog_bootstrap import apply_bootstrap, bootstrap_plan

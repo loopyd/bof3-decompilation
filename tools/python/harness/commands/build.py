@@ -8,7 +8,7 @@ import argparse
 import shutil
 
 from harness.common.cli import add_example_argument, resolve_function_selector, run_main
-from harness.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_text
 
 from ..build.operations import (
     build,
@@ -18,7 +18,7 @@ from ..build.operations import (
 from ..domain.claims import manifest_source_paths
 from ..domain.ids import normalize_target_id
 from ..domain.registry import lookup_target_manifest
-from ..io import repo_layout
+from ..common.io import repo_layout
 
 
 def run(args: argparse.Namespace) -> int:

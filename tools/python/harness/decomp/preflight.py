@@ -32,7 +32,7 @@ from ..domain.sources import (
     source_expected_key,
 )
 from ..domain.tags import parse_behavior_tag, parse_source_tag
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..match._asm_diff_payload import AsmDiffRequest
 from ..match._asm_diff_run import _asm_diff_compare, _asm_diff_resolve
 from ..match.status_cache import (

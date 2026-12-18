@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import re
 
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 
 from .models import (
     HEADER_SCHEMA,

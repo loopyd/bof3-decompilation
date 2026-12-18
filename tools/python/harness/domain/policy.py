@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from harness.common.lexicon import iter_c_lexemes
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.common.paths import is_path_within, INCLUDE_ROOT, SOURCE_ROOT
 
 from .includes import local_include_files

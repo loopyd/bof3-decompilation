@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 
 import copy
 from collections.abc import Callable, Mapping

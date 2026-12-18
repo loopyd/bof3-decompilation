@@ -24,9 +24,9 @@ from typing import Any
 
 from ..common.files import atomic_write
 from ..domain.symbols import load_map
-from ..io import file_sha256
+from ..common.io import file_sha256
 from ..domain.manifests import load_target_manifests
-from ..io import write_json
+from ..common.io import write_json
 
 from .catalog_verify import resolve_entry, target_slug, verify_companion_relations
 

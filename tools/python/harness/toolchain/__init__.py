@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 from .base import ExecutableToolchain, Toolchain
 
 

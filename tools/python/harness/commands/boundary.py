@@ -11,7 +11,7 @@ from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.common.directory import validate_repo_path
 from harness.common.files import atomic_write
 from harness.common.paths import leaf_stat
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 
 def run(args: argparse.Namespace) -> int:

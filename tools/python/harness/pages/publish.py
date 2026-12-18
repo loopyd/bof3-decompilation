@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 from harness.pages.build import ASSETS
 
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from harness.io import file_sha256
+from harness.common.io import file_sha256
 
 COMPLETION_SCHEMA = "psx.runtime-completion/v1"
 MAX_MARKER_BYTES = 65536

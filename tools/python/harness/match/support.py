@@ -9,7 +9,7 @@ from harness.common.files import read_file
 from harness.domain.layout import parse_splat_text
 from harness.domain.psx import is_psx_exe, payload_for, validate_psx_header
 from harness.domain.symbols import load_target_bindings, resolve_address_symbol
-from harness.io import RepoLayout
+from harness.common.io import RepoLayout
 
 from ._asm_link import link_object_at_address
 from .extraction import read_function_bytes, read_linked_image, read_relocatable_image

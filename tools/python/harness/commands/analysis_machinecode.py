@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from harness.analysis.machinecode import MachineCodeSchedules
 from harness.common.cli import add_example_argument, run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 _METHODS = {
     "zero-return": MachineCodeSchedules.derive_zero_return_leaf,

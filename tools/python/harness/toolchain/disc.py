@@ -6,7 +6,7 @@ import urllib.parse
 from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 
 from .base import Toolchain
 from .helpers import (

@@ -9,7 +9,7 @@ from __future__ import annotations
 from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
-from ..io import DEFAULT_PSYQ_VERSION, normalize_psyq_version
+from ..common.io import DEFAULT_PSYQ_VERSION, normalize_psyq_version
 from .helpers import (
     find_matching_files,
     paths_under,

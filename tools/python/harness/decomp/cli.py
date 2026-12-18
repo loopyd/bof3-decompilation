@@ -6,7 +6,7 @@ import argparse
 
 from harness.common.cli import resolved_root
 from harness.common.journal import read_record
-from harness.logging import emit_json
+from harness.common.logging import emit_json
 from harness.decomp.diagnosis import run_diagnosis
 from harness.decomp.audit import run_audit
 

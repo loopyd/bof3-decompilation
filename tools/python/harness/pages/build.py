@@ -11,7 +11,7 @@ from harness.analysis.index_snapshot import snapshot_for
 from harness.analysis.project import analyze_project
 from harness.analysis.snapshot import snapshot_path
 from harness.domain.manifests import load_target_manifests
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 from harness.pages.export import write_snapshot
 
 ASSETS = ("index.html", "style.css", "binary-map.js", "app.js", "bof3-logo.webp")

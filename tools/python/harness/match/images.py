@@ -21,7 +21,7 @@ from harness.common.lease import require_writer
 from harness.common.observation import PathWatch
 from harness.common.paths import leaf_stat
 from harness.domain.policy import validate_matching_text
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.match._asm_diff_payload import AsmDiffRequest, NativeComparison
 from harness.match._asm_diff_run import (
     _asm_diff_compare,

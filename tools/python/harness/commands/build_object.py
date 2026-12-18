@@ -8,7 +8,7 @@ from pathlib import Path
 
 from harness.build.objectfile import RelocatableObjectInspector
 from harness.common.cli import add_example_argument, run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 
 def _jsonable(value):

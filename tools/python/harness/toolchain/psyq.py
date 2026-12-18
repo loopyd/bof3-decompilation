@@ -4,7 +4,7 @@ import shutil
 import urllib.parse
 from pathlib import Path
 
-from ..io import RepoLayout, normalize_psyq_version
+from ..common.io import RepoLayout, normalize_psyq_version
 from .base import Toolchain, ensure_gitkeep
 from .helpers import (
     download_file,

@@ -20,7 +20,7 @@ from harness.common.files import read_file
 from harness.common.lexicon import iter_c_lexemes
 from harness.domain.functions import parse_function_records
 from harness.toolchain.gcc import OLD_GCC_IDENTITY
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 
 COMPILER_INPUTS = (
     "bin/cc",
@@ -366,7 +366,7 @@ def build_compiler_arguments(
 
 def select_configured_compiler(root: Path, compiler_id: str | None) -> Path:
     """Resolve the native compiler selected by attached or object settings."""
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
     from harness.toolchain.gcc_variants import (
         check_host_compatible,
         parse_variants,
@@ -447,7 +447,7 @@ def parse_object_compilers(text: str) -> dict[str, str]:
 def select_compiler(root: Path) -> Path:
     """Select the explicit or default native compiler for unannotated inputs."""
     import os
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
 
     configured = os.environ.get("PSX_GCC")
     return Path(configured) if configured else repo_layout(root).gcc272_psx_root / "gcc"

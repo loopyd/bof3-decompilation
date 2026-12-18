@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from harness.config import ActionInput, ActionOutput
+from harness.common.config import ActionInput, ActionOutput
 from harness.registry import DOMAINS
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -52,8 +52,8 @@ def test_combined_references_cover_every_active_registry_node() -> None:
         assert field in skill_text
     assert "argv: list[str]" in skill_text
     assert "json: bool = False" in skill_text
-    assert "harness.config.ActionInput" in skill_text
-    assert "harness.config.ActionOutput" in skill_text
+    assert "harness.common.config.ActionInput" in skill_text
+    assert "harness.common.config.ActionOutput" in skill_text
     for domain, action_name, action in nodes:
         path = REFERENCES / f"{domain}.md"
         text = path.read_text()
@@ -68,7 +68,7 @@ def test_combined_references_cover_every_active_registry_node() -> None:
         if action.name:
             owner += f" name `{action.name}`"
         assert owner + "." in section
-        assert "Usage:" in section
+        assert "Fields:" in section
         match = re.search(r"Request:\n\n```json\n(.*?)\n```", section, re.S)
         assert match is not None
         request = json.loads(match.group(1))
@@ -95,3 +95,9 @@ def test_project_agents_use_loader_timeout_frontmatter() -> None:
         assert "defaultTimeoutMs" not in frontmatter, path.name
         assert isinstance(frontmatter["timeoutMs"], int)
         assert frontmatter["timeoutMs"] > 0
+
+
+def test_skill_generator_check_passes() -> None:
+    from harness.commands import skill
+
+    assert skill.main(["--check"]) == 0

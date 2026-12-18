@@ -10,7 +10,7 @@ import tempfile
 import urllib.request
 
 from harness.common.process import run_bounded
-from harness.io import file_sha256, write_json
+from harness.common.io import file_sha256, write_json
 from .base import Toolchain
 from .releases import extract_archive
 

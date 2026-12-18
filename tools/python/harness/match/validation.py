@@ -13,7 +13,7 @@ from harness.common.commands import command, tool_id
 from harness.common.digests import digest
 from harness.domain.ids import normalize_target_id
 from harness.domain.manifests import load_target_manifests
-from harness.io import unique_object
+from harness.common.io import unique_object
 
 _HEX8_RE = re.compile(r"^0[xX][0-9a-fA-F]{8}$")
 _SELECTOR_RE = re.compile(r"^(?P<target>.+)@(?P<address>0x[0-9a-fA-F]{8})$")

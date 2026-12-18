@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_root_argument, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..analysis.index import connect, index_path, rebuild
 from ..analysis.project import analyze_project, status

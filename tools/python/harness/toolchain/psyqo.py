@@ -13,7 +13,7 @@ from pathlib import Path
 from harness.common.files import read_file
 from harness.common.process import capture
 from harness.common.resources import select_build_jobs
-from harness.io import file_sha256
+from harness.common.io import file_sha256
 
 from .base import Toolchain
 

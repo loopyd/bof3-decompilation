@@ -7,7 +7,7 @@ from pathlib import Path
 
 from harness.commands import doctor
 from harness.toolchain import managed_toolchains
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 
 
 class DummyToolchain:

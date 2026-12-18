@@ -14,7 +14,7 @@ from dataclasses import replace
 
 
 from harness.common.models import HarnessModel, HarnessRecord, dataclass
-from harness.logging import LOG, add_logging_arguments
+from harness.common.logging import LOG, add_logging_arguments
 
 try:
     from pydantic import BaseModel, ConfigDict, Field

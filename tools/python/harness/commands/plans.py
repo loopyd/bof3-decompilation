@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, resolved_root, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from . import _plans
 

@@ -6,7 +6,7 @@ import argparse
 
 from harness.common.cli import add_root_argument, run_main
 from harness.decomp.metadata import report
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 
 def run(args: argparse.Namespace) -> int:

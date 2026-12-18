@@ -5,8 +5,8 @@ from __future__ import annotations
 import os
 
 from harness.common.process import exec_tool
-from harness.io import repo_layout
-from harness.logging import emit_text
+from harness.common.io import repo_layout
+from harness.common.logging import emit_text
 
 EXAMPLE = "bin/harness media disc extract -i inputs/external/disc.cue -o out/extracted"
 

@@ -12,9 +12,9 @@ import re
 from pathlib import Path
 
 from harness.common.cli import resolve_function_selector
-from harness.logging import emit_error, emit_json, emit_text
+from harness.common.logging import emit_error, emit_json, emit_text
 
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..toolchain.m2c import (
     M2cToolchain,
     asm_label,

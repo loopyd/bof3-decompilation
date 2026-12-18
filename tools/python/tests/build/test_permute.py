@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 from harness.commands import permute
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.toolchain.permuter import DecompPermuterToolchain
 
 ROOT = Path(__file__).resolve().parents[4]

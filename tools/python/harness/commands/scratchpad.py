@@ -6,10 +6,10 @@ import argparse
 import sys
 
 from harness.common.cli import run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..toolchain.decompme import DecompMeScratchpadToolchain
 
 

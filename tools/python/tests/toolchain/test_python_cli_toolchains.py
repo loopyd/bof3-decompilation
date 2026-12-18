@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.toolchain.asm_differ import AsmDifferToolchain
 from harness.toolchain.m2c import M2cToolchain
 from harness.toolchain.maspsx import MaspsxToolchain

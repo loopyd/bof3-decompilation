@@ -33,8 +33,8 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, run_main
 from harness.common.process import ProcessCleanupError, run_bounded
-from harness.io import repo_layout
-from harness.logging import emit_error, emit_text
+from harness.common.io import repo_layout
+from harness.common.logging import emit_error, emit_text
 
 USAGE = (
     "usage: bin/harness lift sweep SELECTOR SOURCE_PATH "

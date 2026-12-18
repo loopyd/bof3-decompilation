@@ -32,7 +32,7 @@ from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
 from harness.domain.psx import binary_offset_for, is_psx_exe, validate_psx_header
 from harness.domain.registry import resolve_function
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 from harness.match.clone import (
     CloneUnsupported,
     byte_identity,

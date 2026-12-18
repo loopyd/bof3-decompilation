@@ -25,7 +25,7 @@ from harness.common.directory import validate_repo_path
 from harness.common.files import atomic_write
 from harness.common.paths import leaf_stat
 from harness.domain.manifests import load_target_manifests
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from .boundary import BoundaryInputs
 from .probe import probe_carve

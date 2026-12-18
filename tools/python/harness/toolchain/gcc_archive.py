@@ -35,7 +35,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 from .releases import extract_archive
 
 

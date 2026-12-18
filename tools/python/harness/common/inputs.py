@@ -24,7 +24,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from harness.common.observation import PathWatch, capture_directory_identity
-from harness.io import unique_object, repo_layout
+from harness.common.io import unique_object, repo_layout
 
 _INPUT_FIELDS = (
     "st_dev",

@@ -73,15 +73,15 @@ DOMAINS: Mapping[str, Domain] = {
             example="bin/harness doctor",
         ),
     ),
-    "patch": Domain(
-        "list, apply, check and revert target patch folders",
-        actions={},
-        passthrough=Action(
-            "list, apply, check or revert target patches",
-            "harness.commands.patch",
-            kind="passthrough",
-            example="bin/harness patch check --target pcsx-redux",
-        ),
+    "skill": Domain(
+        "generate and check harness skill documentation",
+        actions={
+            "generate": Action(
+                "generate or check the bof3-harness skill from live registry metadata",
+                "harness.commands.skill",
+                example="bin/harness skill generate --check",
+            ),
+        },
     ),
     "runtime": Domain(
         "bounded PCSX-Redux command and capture missions",

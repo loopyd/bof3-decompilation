@@ -15,8 +15,8 @@ from harness.commands.audio import build_binary as build_audio
 from harness.commands.text import _binary as build_text
 from harness.commands.textures import build_binary as build_textures
 from harness.domain.psx import binary_offset_for
-from harness.io import repo_layout
-from harness.logging import emit_text
+from harness.common.io import repo_layout
+from harness.common.logging import emit_text
 from harness.pages.binary_map import Span
 
 TEXTURE_KINDS = {

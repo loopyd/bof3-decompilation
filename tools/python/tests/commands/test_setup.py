@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.commands import setup
 
 

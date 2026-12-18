@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_text
 
 from ..domain.layout import parse_splat_layout
 from ..domain.manifests import load_target_manifests
@@ -32,7 +32,7 @@ from ..domain.sdk_map import (
     sdk_map_path,
 )
 from ..domain.symbols import format_map, parse_map
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..toolchain.splat import SplatToolchain
 
 

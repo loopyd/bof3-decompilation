@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 from ..media.str_media import convert_str, inspect_str, validate_str
 

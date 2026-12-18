@@ -23,7 +23,7 @@ from harness.build.runtime import qualify_assembler_inspection
 from harness.build.translation import prepare_translation
 from harness.common.files import atomic_write, read_file
 from harness.common.process import ProcessCleanupError, run_bounded
-from harness.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_text
 
 _STAGING_PREFIX = ".bof3-cc-"
 

@@ -6,10 +6,10 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 from ..decomp.status import build_report, project_report, render_text, write_report
-from ..output import add_detail_argument, resolve_detail
+from ..common.output import add_detail_argument, resolve_detail
 
 
 def run(args: argparse.Namespace) -> int:

@@ -9,7 +9,7 @@ from ..domain.sources import (  # single authority: metadata-backed registry
     collect_source_addresses,
     owning_manifest,
 )
-from ..io import read_json, RepoLayout
+from ..common.io import read_json, RepoLayout
 
 IMPLAUSIBLE_SIBLING_FUNCTION_SIZE = 0x1000
 MIPS_JR_RA = 0x03E00008

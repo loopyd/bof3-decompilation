@@ -17,7 +17,7 @@ def test_logging_verbosity_debug_and_quiet(capsys) -> None:
 
 
 def test_logging_no_color_removes_ansi(capsys) -> None:
-    from harness.logging import LOG
+    from harness.common.logging import LOG
 
     assert cli.main(["--verbosity", "debug", "--example"]) == 0
     assert LOG.use_color is True

@@ -11,8 +11,8 @@ from harness.common.cli import (
     resolved_root,
     run_main,
 )
-from harness.logging import emit_json
-from harness.io import repo_layout
+from harness.common.logging import emit_json
+from harness.common.io import repo_layout
 from harness.runtime.session import run_session
 from harness.toolchain.pcsx import PcsxReduxToolchain
 

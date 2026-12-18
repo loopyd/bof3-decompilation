@@ -14,7 +14,7 @@ from harness.common.cli import (
     run_main,
 )
 
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 
 def run(args: argparse.Namespace) -> int:

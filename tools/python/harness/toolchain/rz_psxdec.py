@@ -15,7 +15,7 @@ import zipfile
 from harness.common.digests import file_record
 from harness.common.process import capture
 from harness.common.resources import select_build_jobs
-from harness.io import RepoLayout
+from harness.common.io import RepoLayout
 from .base import Toolchain
 from .nativebuild import (
     PREREQUISITES,

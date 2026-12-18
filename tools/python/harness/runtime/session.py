@@ -10,7 +10,7 @@ from pathlib import Path
 import time
 
 from harness.common.process import resolve_isolated_supervisor, run_bounded
-from harness.io import file_sha256, write_json
+from harness.common.io import file_sha256, write_json
 from harness.runtime.assets import collect_assets, stage_assets
 from harness.runtime.completion import validate_completion
 from harness.runtime.disc import (
@@ -65,7 +65,7 @@ class StateComparisonFacts(HarnessRecord):
 
 
 def inspect_state_comparison(captures, reader):
-    from harness.io import repo_layout
+    from harness.common.io import repo_layout
 
     receipt_bytes = reader(captures.receipt.path, captures.receipt.bytes, None)
     if hashlib.sha256(receipt_bytes).hexdigest() != captures.receipt.sha256:

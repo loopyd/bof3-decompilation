@@ -37,7 +37,7 @@ from harness.domain.manifests import _parse_manifest
 from harness.domain.psx import is_psx_exe, payload_for, validate_psx_header
 from harness.domain.registry import lookup_target_manifest
 from harness.emi.catalog_verify import resolve_shipped_entry
-from harness.io import repo_layout, unique_object
+from harness.common.io import repo_layout, unique_object
 from harness.match.images import capture_source_images
 from harness.match.members import capture_members
 

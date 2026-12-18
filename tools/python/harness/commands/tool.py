@@ -6,7 +6,7 @@ import argparse
 
 from harness.common.cli import add_root_argument, run_main
 
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..toolchain import managed_toolchain
 
 

@@ -18,7 +18,7 @@ from pathlib import Path
 from harness.common.commands import command_at
 from harness.domain.claims import collect_manifest_source_addresses
 from harness.domain.registry import lookup_target_manifest
-from harness.logging import emit_error
+from harness.common.logging import emit_error
 from harness.domain.sdk_map import load_sdk_map, sdk_map_path
 
 _DIV_FUNCTS = {0x1A, 0x1B}

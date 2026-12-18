@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from harness.io import file_sha256
+from harness.common.io import file_sha256
 
 
 def collect_disc(path: Path | None) -> tuple[dict, str]:

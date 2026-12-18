@@ -6,12 +6,6 @@ remove stale outputs with optional history, evidence and worktree scopes.
 
 Owner: `harness.cleanup.cli` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness cleanup [-h] [--root ROOT] [--example] [--dry-run]
-                           [--with-worktrees] [--with-session-history]
-                           [--with-evidence] [--all]
-```
 Fields:
 - `--dry-run` -> `dry_run` (flag default=False) - print operations without writes
 - `--with-worktrees` -> `with_worktrees` (flag default=False) - include clean, merged, inactive local linked worktrees

@@ -12,11 +12,11 @@ import struct
 from pathlib import Path
 from typing import Any
 
-from ..io import file_sha256
+from ..common.io import file_sha256
 from ..domain.manifests import load_target_manifests
 from ..domain.ids import normalize_target_id
 from ..domain.psx import is_psx_exe, payload_for, validate_psx_header
-from ..io import read_json
+from ..common.io import read_json
 
 
 def verify_declared_companions(

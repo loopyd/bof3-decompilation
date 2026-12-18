@@ -14,7 +14,7 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..toolchain.permuter import DecompPermuterToolchain
 
 

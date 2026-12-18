@@ -21,7 +21,7 @@ from pathlib import Path
 from harness.common.cli import add_example_argument, add_root_argument, run_main
 from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 _PRINTABLE = re.compile(rb"[\x20-\x7e]{4,}")
 _JR_RA = 0x03E00008

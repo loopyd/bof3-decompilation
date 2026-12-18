@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..analysis.psyq.signature_calls import PsyqSignatureCalls
 from ..analysis.psyq.signatures import PsyqSignatures

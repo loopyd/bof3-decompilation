@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 
 from harness.commands.lift import _print_match
-from harness.output import resolve_detail
+from harness.common.output import resolve_detail
 
 
 def _payload() -> dict[str, object]:

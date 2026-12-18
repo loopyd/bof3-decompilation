@@ -10,7 +10,7 @@ from typing import Any, BinaryIO
 
 from harness.common.directory import open_parent_fd
 from harness.common.files import read_file
-from harness.io import unique_object
+from harness.common.io import unique_object
 
 
 def read_record(root: Path, name: str) -> dict[str, Any]:

@@ -21,7 +21,7 @@ from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
 from harness.domain.symbols import load_target_symbols
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 
 #: Kinds that are decisive on their own: every word is an in-image pointer, or the
 #: range is mostly printable text.

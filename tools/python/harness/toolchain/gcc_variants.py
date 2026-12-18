@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 from .gcc_archive import (
     install_archive,
     verify_installed,

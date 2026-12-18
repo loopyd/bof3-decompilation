@@ -6,7 +6,7 @@ import argparse
 import json
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 from .inspection import check_report, list_report
 
 

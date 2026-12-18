@@ -13,7 +13,7 @@ from typing import Any
 
 from ..domain.symbols import load_target_bindings
 from ..domain.sources import owning_manifest
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 from ..toolchain.gcc_variants import EmptyCatalog, lookup_variant
 from ._asm_disasm import extract_instructions, disassemble_linked
 from ._asm_link import extract_section_bytes, function_bytes_match

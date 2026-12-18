@@ -13,9 +13,9 @@ from pathlib import Path
 from harness.common.cli import add_example_argument
 from harness.common.process import exec_tool
 from harness.commands.textures import build_binary as build_texture_binary
-from harness.io import repo_layout
-from harness.logging import emit_text
-from harness.logging import emit_error
+from harness.common.io import repo_layout
+from harness.common.logging import emit_text
+from harness.common.logging import emit_error
 
 
 def tool_binary() -> str | None:

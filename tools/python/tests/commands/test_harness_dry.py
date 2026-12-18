@@ -271,7 +271,7 @@ def _harness_import_graph() -> dict[str, frozenset[str]]:
 def test_package_initializer_edges_are_locked() -> None:
     """Every package initializer resolves relative imports from its own package."""
     graph = _harness_import_graph()
-    # The toolchain package intentionally imports harness.io plus the shared
+    # The toolchain package intentionally imports harness.common.io plus the shared
     # base at module scope; its concrete registry members are imported lazily
     # inside ``_managed_types`` and locked by
     # ``test_toolchain_initializer_imports_base_plus_concrete_registrations``.
@@ -292,11 +292,10 @@ def test_package_initializer_edges_are_locked() -> None:
         "harness.domain": set(),
         "harness.runtime": set(),
         "harness.repository": set(),
-        "harness.patches": set(),
         "harness.context": set(),
         "harness.emi": set(),
         "harness.analysis.psyq": set(),
-        "harness.toolchain": {"harness.io", "harness.toolchain.base"},
+        "harness.toolchain": {"harness.common.io", "harness.toolchain.base"},
         "harness.commands": set(),
         "harness.match": set(),
         "harness": set(),
@@ -314,7 +313,7 @@ def test_package_initializer_edges_are_locked() -> None:
 def test_toolchain_initializer_imports_base_plus_concrete_registrations() -> None:
     """Toolchain initializer: shared base at module scope, registry members lazily."""
     graph = _harness_import_graph()
-    assert graph["harness.toolchain"] == {"harness.io", "harness.toolchain.base"}
+    assert graph["harness.toolchain"] == {"harness.common.io", "harness.toolchain.base"}
     tree = ast.parse(
         (HARNESS / "toolchain" / "__init__.py").read_text(encoding="utf-8")
     )

@@ -14,7 +14,7 @@ from harness.analysis.snapshot import (
     snapshot_path,
     write_snapshot,
 )
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.toolchain import psyq_discovery
 from harness.toolchain.psyq import import_psyq_sdk, stage_psyq_sdk
 

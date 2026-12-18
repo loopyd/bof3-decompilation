@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_root_argument, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..domain.manifests import load_target_manifests
 

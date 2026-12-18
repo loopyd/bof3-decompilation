@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 from harness.common.cli import add_root_argument, run_main
-from harness.logging import emit_json, emit_text
+from harness.common.logging import emit_json, emit_text
 from harness.build.driver import run_compiler
 from harness.build.arguments import inspect_arguments, parse_arguments, read_source
 from harness.build.dispatch import plan_compiler

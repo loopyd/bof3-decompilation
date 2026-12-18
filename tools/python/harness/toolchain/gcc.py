@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from ..common.artifacts import FileIdentity
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 from .base import Toolchain, ensure_gitkeep
 from .gcc_archive import install_archive, verify_installed
 from .releases import github_release_asset_url

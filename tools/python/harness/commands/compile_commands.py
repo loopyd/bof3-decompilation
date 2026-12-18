@@ -8,14 +8,14 @@ import argparse
 import json
 
 from harness.common.cli import add_root_argument, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..build.compiler import (
     build_compiler_arguments,
     load_compiler_configuration,
     resolve_compiler_settings,
 )
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..toolchain.gcc_variants import lookup_variant, resolve_variant
 
 

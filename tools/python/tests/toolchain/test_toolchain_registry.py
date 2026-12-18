@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import harness.toolchain as registry
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.toolchain import managed_lifecycle, managed_toolchain, managed_toolchains
 from harness.toolchain.base import Toolchain
 
@@ -32,7 +32,7 @@ EXPECTED_LABELS = (
 def test_repo_layout_construction_is_factory_only() -> None:
     python_root = Path(__file__).parents[2]
     offenders = []
-    factory_module = python_root / "harness" / "io.py"
+    factory_module = python_root / "harness" / "common" / "io.py"
     for path in python_root.rglob("*.py"):
         if path == factory_module or "__pycache__" in path.parts:
             continue

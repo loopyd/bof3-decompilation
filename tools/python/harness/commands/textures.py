@@ -12,8 +12,8 @@ from pathlib import Path
 
 from harness.common.cli import add_example_argument, run_main
 from harness.common.process import exec_tool
-from harness.io import RepoLayout, repo_layout
-from harness.logging import emit_text
+from harness.common.io import RepoLayout, repo_layout
+from harness.common.logging import emit_text
 
 
 def _read_channel(layout: RepoLayout) -> str:

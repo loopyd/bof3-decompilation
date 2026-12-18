@@ -13,7 +13,7 @@ from harness.domain.manifests import load_target_manifests
 from harness.domain.psx import is_psx_exe, payload_for, validate_psx_header
 from harness.emi.catalog import load_catalog
 from harness.emi.catalog_bootstrap import materialize_reviewed_targets
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 
 def materialize_executables(root: Path, *, force: bool = False) -> list[Path]:

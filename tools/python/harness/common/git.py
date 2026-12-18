@@ -577,3 +577,26 @@ def git_index_state(root: Path) -> bytes | None:
     return read_git(root, ["ls-files", "--stage", "-z"]).encode(
         "utf-8", "surrogateescape"
     )
+
+
+def run_git(directory: Path, *arguments: str, data: bytes | None = None) -> bytes:
+    """Run one Git subprocess without mutating the repository or index."""
+    environment = {
+        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
+    }
+    result = subprocess.run(
+        ["git", "-C", str(directory), *arguments],
+        input=data,
+        capture_output=True,
+        check=False,
+        env=environment,
+    )
+    if result.returncode:
+        raise ValueError(
+            f"Git operation failed: {result.stderr.decode(errors='replace').strip()}"
+        )
+    return result.stdout
+
+
+def git_text(directory: Path, *arguments: str) -> str:
+    return run_git(directory, *arguments).decode().strip()

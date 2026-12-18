@@ -9,7 +9,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 
 
 def ensure_gitkeep(root: Path) -> None:

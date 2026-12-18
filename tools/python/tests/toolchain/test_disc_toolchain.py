@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.toolchain import disc
 
 

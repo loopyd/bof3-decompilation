@@ -15,8 +15,8 @@ import argparse
 from pathlib import Path
 
 from harness.analysis.candidates import select_lanes
-from harness.config import ActionInput, ActionOutput
-from harness.logging import emit_json, emit_text
+from harness.common.config import ActionInput, ActionOutput
+from harness.common.logging import emit_json, emit_text
 
 _ROOT = Path(__file__).resolve().parents[4]
 

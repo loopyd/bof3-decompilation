@@ -15,9 +15,9 @@ import io
 import json
 import sys
 
-from .command import CommandNode, CommandRegistry
+from .common.command import CommandNode, CommandRegistry
 from .common.dispatch import Action, Argv, Domain
-from .logging import emit_error, emit_text, LOG
+from .common.logging import emit_error, emit_text, LOG
 from .registry import DOMAINS, lookup_action, lookup_passthrough
 
 
@@ -204,7 +204,7 @@ def _dispatch(raw: list[str]) -> int:
 
 
 def _run_json_pipe(payload: str) -> int:
-    from harness.config import ActionInput, ActionOutput
+    from harness.common.config import ActionInput, ActionOutput
 
     try:
         if not payload.strip():

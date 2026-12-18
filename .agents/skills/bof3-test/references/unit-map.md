@@ -67,7 +67,6 @@ Run: `just check-unit commands`
 - `commands/test_doctor.py`
 - `commands/test_harness_dry.py`
 - `commands/test_managed_process.py`
-- `commands/test_patch.py`
 - `commands/test_plans.py`
 - `commands/test_runtime.py`
 - `commands/test_scratchpad.py`

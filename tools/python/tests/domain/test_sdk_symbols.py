@@ -16,7 +16,7 @@ from harness.domain.symbols import (
 )
 from harness.commands.symbols import main as symbols_main
 from harness.domain.manifests import load_target_manifests
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 
 
 def _write_target(

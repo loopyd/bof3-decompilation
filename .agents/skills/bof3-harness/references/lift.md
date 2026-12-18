@@ -8,25 +8,8 @@ compare one authored lift's assembly.
 
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness lift asm-diff [-h] [--example] [--json] [--image-evidence]
-                                 [--detail {minimal,normal,full}]
-                                 [function]
-
-positional arguments:
-  function              TARGET@0xADDRESS; EMI targets may use
-                        BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
-
-options:
-  -h, --help            show this help message and exit
-  --example             print a minimal invocation
-  --json
-  --image-evidence      include original and freshly linked function-image
-                        hashes in full JSON
-  --detail {minimal,normal,full}
-                        output detail; defaults to normal text or full JSON
-```
+Fields:
+- forwarded arguments.
 
 Request:
 
@@ -40,21 +23,8 @@ print aligned original and current assembly.
 
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness lift asm-compare [-h] [--example] [--context CONTEXT]
-                                    [function]
-
-positional arguments:
-  function           TARGET@0xADDRESS; EMI targets may use
-                     BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
-
-options:
-  -h, --help         show this help message and exit
-  --example          print a minimal invocation
-  --context CONTEXT  show differing rows plus this many equal rows each side;
-                     default is every row
-```
+Fields:
+- forwarded arguments.
 
 Request:
 
@@ -68,23 +38,8 @@ compare one authored lift's bytes.
 
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness lift byte-match [-h] [--example] [--json]
-                                   [--image-evidence]
-                                   [function]
-
-positional arguments:
-  function          TARGET@0xADDRESS; EMI targets may use
-                    BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
-
-options:
-  -h, --help        show this help message and exit
-  --example         print a minimal invocation
-  --json
-  --image-evidence  include original and freshly linked function-image hashes
-                    in full JSON
-```
+Fields:
+- forwarded arguments.
 
 Request:
 
@@ -98,22 +53,8 @@ emit a C seed for one function.
 
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness lift m2c [-h] [--example] [--void] [-o OUT] [-c CONTEXT]
-                            [function]
-
-positional arguments:
-  function              TARGET@0xADDRESS; EMI targets may use
-                        BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
-
-options:
-  -h, --help            show this help message and exit
-  --example             print a minimal invocation
-  --void
-  -o OUT, --out OUT
-  -c CONTEXT, --context CONTEXT
-```
+Fields:
+- forwarded arguments.
 
 Request:
 
@@ -127,20 +68,8 @@ emit the target context for one function.
 
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness lift m2ctx [-h] [--example] [-o OUT] [--json] [function]
-
-positional arguments:
-  function           TARGET@0xADDRESS; EMI targets may use
-                     BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
-
-options:
-  -h, --help         show this help message and exit
-  --example          print a minimal invocation
-  -o OUT, --out OUT
-  --json
-```
+Fields:
+- forwarded arguments.
 
 Request:
 
@@ -154,24 +83,8 @@ validate a canonical candidate.
 
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
-Usage:
-```text
-usage: bin/harness lift promote [-h] [--example] [--json]
-                                [--detail {minimal,normal,full}]
-                                [function] [candidate]
-
-positional arguments:
-  function              TARGET@0xADDRESS; EMI targets may use
-                        BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
-  candidate
-
-options:
-  -h, --help            show this help message and exit
-  --example             print a minimal invocation
-  --json
-  --detail {minimal,normal,full}
-                        output detail; defaults to normal text or full JSON
-```
+Fields:
+- forwarded arguments.
 
 Request:
 
@@ -185,12 +98,6 @@ rank known compiler flag profiles.
 
 Owner: `harness.commands.flag_search` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift flag-search [-h] [--catalog CATALOG]
-                                    [--compiler COMPILER] [-o OUT] [--example]
-                                    function
-```
 Fields:
 - `function` (positional required) - TARGET@0xADDRESS; EMI targets may use BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
 - `--catalog` -> `catalog` (Path)
@@ -209,24 +116,6 @@ source-shape search.
 
 Owner: `harness.commands.permute` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift permute [-h] [--root ROOT] [--example]
-                                [--prepare-only] [--prepared] [--show-errors]
-                                [--show-timings] [--print-diffs]
-                                [--abort-exceptions] [--better-only]
-                                [--best-only] [--all-improvements]
-                                [--stop-on-zero] [--no-stop-on-zero] [--quiet]
-                                [--verbose] [--stack-diffs]
-                                [--no-context-output]
-                                [--no-ignore-branch-targets]
-                                [--algorithm {difflib,levenshtein}]
-                                [--keep-prob KEEP_PROB]
-                                [--only-if-below ONLY_IF_BELOW]
-                                [--speed [SPEED]] [--seed SEED] [-j JOBS]
-                                [--debug]
-                                [source] [function] [directory]
-```
 Fields:
 - `source` (positional optional) - TARGET@0xADDRESS (preferred) or an existing lift source path
 - `function` (positional optional) - function name; defaults to the compiled map symbol
@@ -267,13 +156,6 @@ audit exact/partial/invalid lifts.
 
 Owner: `harness.commands.decomp_status` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift status [-h] [--root ROOT] [--example] [--json]
-                               [--detail {minimal,normal,full}] [--no-cache]
-                               [--coverage-only] [-o OUT]
-                               [TARGET ...]
-```
 Fields:
 - `--json` -> `json` (flag default=False) - print JSON; complete unless --detail projects it
 - `--detail` -> `detail` (str choices=minimal,normal,full) - output detail; defaults to normal text or full JSON
@@ -294,10 +176,6 @@ gate a lift through a declared EMI companion call.
 
 Owner: `harness.commands.companion_check` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift companion-check [-h] [--root ROOT] function
-```
 Fields:
 - `function` (positional required) - TARGET@0xADDRESS; EMI targets may use BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
 
@@ -313,12 +191,6 @@ run the combined per-selector native gates.
 
 Owner: `harness.commands.gate` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift gate [-h] [--target TARGET_ID] [--naming-check FILE]
-                             [--example]
-                             [selectors ...]
-```
 Fields:
 - `selectors` (positional optional) - TARGET@0xADDRESS selectors; the legacy form appends the target id
 - `--target` -> `target_id` (str) - target id; required for multiple selectors so target stages run once
@@ -336,12 +208,6 @@ generate a self-contained clone of a byte-identical duplicate lift.
 
 Owner: `harness.commands.clone` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift clone [-h] --from SOURCE [--name NAME] [--apply]
-                              [--json] [-o OUTPUT] [--root ROOT] [--example]
-                              selector
-```
 Fields:
 - `selector` (positional required) - clone selector TARGET@0xADDRESS
 - `--from` -> `source` (str required) - representative lifted source or TARGET@0xADDRESS; grouped sources require the selector
@@ -362,11 +228,6 @@ measure many clean-C candidate shapes in one call.
 
 Owner: `harness.commands.sweep` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift sweep [-h] [--keep-best] [--subprocess] [--example]
-                              selector source variants [variants ...]
-```
 Fields:
 - `selector` (positional required) - TARGET@0xADDRESS
 - `source` (positional required) - source file the variants replace
@@ -386,25 +247,8 @@ select the next easiest lift candidate.
 
 Owner: `harness.commands.next_lift` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift next [-h] [--limit LIMIT] [--json] target
-
-Return the first liftable candidate for a target in one call. Consolidates the
-per-lane sequence measured in the fan-out runs: run ``rev-query quick-wins``,
-then screen every row's original bytes for ``div``/``break`` trap opcodes,
-then take the first survivor. Lanes repeated that loop for up to 8 rows on
-every mission.
-
-positional arguments:
-  target         target id, e.g. emi/battle/battle/15
-
-options:
-  -h, --help     show this help message and exit
-  --limit LIMIT  initial rows to screen; the pool doubles while nothing
-                 survives
-  --json
-```
+Fields:
+- forwarded arguments.
 
 Request:
 
@@ -418,25 +262,8 @@ select disjoint lift lanes with the data-head and SDK screens.
 
 Owner: `harness.commands.lift_batch` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift batch [-h] [--limit LIMIT] [--pool POOL]
-                              [--exclude EXCLUDE] [--json]
-
-Select a batch of lift lanes across targets with the measured screens. ``lift
-next`` answers one target. Campaign runs need ten disjoint targets per wave,
-and two failure classes are cheap to reject before a lane starts: an in-
-payload code-pointer run at the candidate address (a data head, not a
-function) and an address that the SDK map already owns. Lanes come out as
-``{key, target, refs}``, ready for ``.pi/workflows/bof3-lift-lanes.js``.
-
-options:
-  -h, --help         show this help message and exit
-  --limit LIMIT      lanes to return (default: 10)
-  --pool POOL        unlifted rows to consider before giving up (default: 400)
-  --exclude EXCLUDE  selector to skip; repeat for several
-  --json
-```
+Fields:
+- forwarded arguments.
 
 Request:
 
@@ -450,10 +277,6 @@ delta-based lift campaign bookkeeping.
 
 Owner: `harness.commands.campaign` entry `main` kind `label`.
 
-Usage:
-```text
-usage: bin/harness lift campaign [-h] [--example] [{add,sync}] [items ...]
-```
 Fields:
 - `action` (positional optional choices=add,sync default="sync")
 - `items` (positional optional) - SELECTOR STATUS pairs for add

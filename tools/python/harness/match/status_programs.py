@@ -21,7 +21,7 @@ from harness.common.digests import digest
 from harness.common.inputs import InputBatch
 from harness.common.observation import PathWatch
 from harness.common.process import run_bounded
-from harness.io import file_sha256, repo_layout, unique_object
+from harness.common.io import file_sha256, repo_layout, unique_object
 
 _SUPPORTED_CC_SHA256 = (
     "03beb440f6788826c8e8b1bba6ecd5718f1c41d24db25d76482f1fa4e2e489de"

@@ -233,7 +233,7 @@ def _worker(request_path: Path) -> None:
                         )
         if request.get("prospective") and companions:
             from harness.build.support import compile_support
-            from harness.io import repo_layout
+            from harness.common.io import repo_layout
             from harness.match.support import capture_support_image
 
             for row in companions:
@@ -444,7 +444,7 @@ def _worker(request_path: Path) -> None:
                         )
             if checks:
                 from dataclasses import asdict
-                from harness.io import repo_layout
+                from harness.common.io import repo_layout
                 from harness.match.callsites import prove_callsites
 
                 original = next(

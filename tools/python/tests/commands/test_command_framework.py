@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from harness.cli import build_registry
-from harness.command import (
+from harness.common.command import (
     CommandNode,
     CommandParser,
     CommandRegistry,

@@ -17,11 +17,11 @@ from harness.common.cli import (
     run_main,
 )
 
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..build.compiler import load_object_compilers
 from ..domain.manifests import load_target_manifests
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..toolchain import managed_lifecycle
 from ..toolchain.bios import BiosToolchain
 from ..toolchain.disc import DiscToolchain

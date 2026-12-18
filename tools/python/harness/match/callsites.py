@@ -11,7 +11,7 @@ from harness.common.files import read_file
 from harness.common.lexicon import mask_c_text
 from harness.common.process import run_bounded
 from harness.domain.mips import static_jals
-from harness.io import RepoLayout
+from harness.common.io import RepoLayout
 
 from .extraction import read_function_bytes, read_relocatable_image
 

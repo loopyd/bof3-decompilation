@@ -12,11 +12,11 @@ from typing import Any, Callable, Generic, TypeVar
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import FunctionId
 from harness.domain.manifests import TargetManifest, load_target_manifests
-from harness.io import repo_layout
-from harness.logging import emit_error, emit_text
+from harness.common.io import repo_layout
+from harness.common.logging import emit_error, emit_text
 
 try:
-    from harness.config import ActionInput, ActionOutput
+    from harness.common.config import ActionInput, ActionOutput
 except ImportError:
     # stdlib-only execution (``agent context`` under ``-S``) carries no
     # third-party packages, so dispatch on the parsed namespace instead.

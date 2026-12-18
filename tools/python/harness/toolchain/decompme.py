@@ -21,7 +21,7 @@ from ..domain.layout import parse_splat_layout
 from ..domain.manifests import TargetManifest
 from ..domain.registry import resolve_function
 from ..domain.sources import CompiledSymbolError
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 from ..match._asm_resolve import extract_original_bytes, infer_original_size
 
 DEFAULT_API_URL = "https://decomp.me/api"

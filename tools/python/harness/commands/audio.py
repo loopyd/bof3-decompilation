@@ -14,8 +14,8 @@ import zipfile
 
 from harness.common.cli import add_example_argument, run_main
 from harness.common.process import exec_tool
-from harness.io import repo_layout
-from harness.logging import emit_error, emit_text
+from harness.common.io import repo_layout
+from harness.common.logging import emit_error, emit_text
 
 OPERATIONS = ("index", "query", "map", "extract", "render", "pack", "compile", "verify")
 CRATES = ("bof3-audio", "emi-ex")

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from harness.io import file_sha256
+from harness.common.io import file_sha256
 
 
 def collect_assets(modules: list[str], files: list[str]) -> dict[str, dict]:

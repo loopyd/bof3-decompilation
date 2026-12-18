@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from ..io import file_sha256
+from ..common.io import file_sha256
 from .project import prepare_target
 from .snapshot import read_snapshot, snapshot_path, validate_snapshot_identity
 

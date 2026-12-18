@@ -33,7 +33,7 @@ from harness.common.observation import PathWatch
 from harness.common.digests import digest
 from harness.common.process import ProcessCleanupError
 
-from ..io import file_sha256
+from ..common.io import file_sha256
 from ..domain.manifests import TargetManifest
 from ..repository.status_cache import StatusCacheRepository
 from .status_programs import StatusPrograms

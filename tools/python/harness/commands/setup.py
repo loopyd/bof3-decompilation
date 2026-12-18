@@ -21,13 +21,13 @@ from harness.common.cli import (
     run_main,
 )
 
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..domain.manifests import load_target_manifests
 from ..emi.catalog import load_catalog
 from ..emi.catalog_bootstrap import materialize_reviewed_targets
 from ..emi.operations import emi_unpack
-from ..io import RepoLayout, repo_layout
+from ..common.io import RepoLayout, repo_layout
 from ..toolchain import managed_lifecycle
 from ..toolchain.bios import BiosToolchain
 from ..toolchain.disc import DiscToolchain, find_disc_set

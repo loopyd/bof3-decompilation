@@ -30,7 +30,7 @@ from harness.common.observation import PathWatch
 from harness.common.paths import require_absent
 from harness.domain.functions import parse_function_records
 from harness.domain.policy import validate_matching_text
-from harness.io import RepoLayout, repo_layout
+from harness.common.io import RepoLayout, repo_layout
 from harness.match._asm_diff_payload import (
     AsmDiffRequest,
     EmittedRange,

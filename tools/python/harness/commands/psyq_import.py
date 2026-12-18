@@ -6,9 +6,9 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_example_argument, add_root_argument, run_main
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
-from ..io import DEFAULT_PSYQ_VERSION, repo_layout
+from ..common.io import DEFAULT_PSYQ_VERSION, repo_layout
 from ..toolchain.psyq import import_psyq_sdk
 
 

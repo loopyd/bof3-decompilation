@@ -12,13 +12,13 @@ from pathlib import Path
 from harness.build.dispatch import close_dispatch, prepare_dispatch, validate_dispatch
 from harness.build.driver import execute_compiler
 from harness.build.execution import verify_execution
-from harness.logging import emit_error
+from harness.common.logging import emit_error
 from harness.common.digests import json_sha256
 from harness.common.files import atomic_write, read_file
 from harness.common.lease import ACTIVE_WRITER, acquire_writer, verify_writer
 from harness.common.observation import PathWatch
 from harness.common.paths import leaf_stat
-from harness.io import unique_object
+from harness.common.io import unique_object
 
 _SCHEMA = "bof3.grouped-producer/v8"
 _LIMIT = 16 * 1024 * 1024

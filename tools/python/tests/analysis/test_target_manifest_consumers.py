@@ -15,7 +15,7 @@ import pytest
 from harness.analysis import engine as analyzer
 from harness.commands import build as build_cmd
 from harness.commands import splat as splat_cmd
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.analysis.project import prepare_target
 from harness.analysis.snapshot import snapshot_path
 from harness.toolchain.splat import SplatToolchain

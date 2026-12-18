@@ -14,7 +14,7 @@ from harness.domain.ids import parse_function_id
 from harness.domain.layout import SplatBoundary, parse_splat_layout
 from harness.domain.manifests import TargetManifest
 from harness.domain.tags import SOURCE_TAG_RE, parse_behavior_tag, parse_progress_tags
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.match._asm_resolve import object_path_for_source
 from harness.match.asm_diff import run_asm_diff_one
 from harness.match.status_cache import MatchStatusCache, target_fingerprint

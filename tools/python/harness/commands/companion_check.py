@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_root_argument, run_main
-from harness.logging import emit_json
+from harness.common.logging import emit_json
 
 from ..domain.ids import FUNCTION_ID_HELP
 from ..emi.companions import build_companion_report

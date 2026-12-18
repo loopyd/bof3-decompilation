@@ -10,7 +10,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import resolved_root
-from harness.logging import emit_text
+from harness.common.logging import emit_text
 
 from ..domain.ids import normalize_target_id, parse_function_id
 from ..domain.manifests import load_target_manifests

@@ -18,7 +18,7 @@ from harness.common.process import run_bounded
 from harness.decomp.scope import verify_policy
 from harness.domain.ids import parse_function_id
 from harness.domain.sources import reviewed_function_name
-from harness.io import unique_object
+from harness.common.io import unique_object
 
 from .inventory import verify_scope
 from .execution import build_gate_command

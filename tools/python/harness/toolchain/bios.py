@@ -12,7 +12,7 @@ from pathlib import Path
 from ..common.files import atomic_write
 from .base import Toolchain
 from .releases import extract_archive
-from ..io import file_sha256
+from ..common.io import file_sha256
 
 BIOS_SHA256 = "11052b6499e466bbf0a709b1f9cb6834a9418e66680387912451e971cf8a1fef"
 BIOS_SIZE = 524288

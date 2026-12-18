@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from ..analysis.engine import find_engine
-from ..io import RepoLayout
+from ..common.io import RepoLayout
 from .base import ExecutableToolchain
 
 

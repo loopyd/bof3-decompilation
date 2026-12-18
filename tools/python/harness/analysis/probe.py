@@ -15,7 +15,7 @@ import yaml
 
 from harness.common.directory import open_parent_fd
 from harness.domain.layout import parse_splat_text
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 from harness.toolchain.splat import SplatToolchain
 
 # Only this bounded configuration shape is redirected. Unknown output options

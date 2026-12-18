@@ -35,7 +35,7 @@ from harness.domain.sources import (
     lift_metadata,
     owning_manifest,
 )
-from harness.io import repo_layout
+from harness.common.io import repo_layout
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 

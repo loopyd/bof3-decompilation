@@ -11,8 +11,8 @@ import tempfile
 from pathlib import Path
 
 from ..common.cli import add_root_argument, run_main
-from ..io import repo_layout
-from ..logging import emit_text, emit_warning
+from ..common.io import repo_layout
+from ..common.logging import emit_text, emit_warning
 from .base import PythonScriptSubmoduleToolchain
 
 

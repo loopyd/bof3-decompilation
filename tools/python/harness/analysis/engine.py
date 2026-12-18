@@ -13,7 +13,7 @@ from typing import Any, Iterable
 from harness.common.process import run_analyzer
 
 from ..domain.mips import static_jals
-from ..io import repo_layout
+from ..common.io import repo_layout
 from .snapshot import (
     SNAPSHOT_SCHEMA,
     AnalysisSnapshot,

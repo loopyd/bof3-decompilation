@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import run_main
-from harness.logging import emit_error, emit_json, emit_text
+from harness.common.logging import emit_error, emit_json, emit_text
 
-from ..io import repo_layout
+from ..common.io import repo_layout
 from ..toolchain.gcc_variants import load_variants, lookup_variant, resolve_variant
 
 

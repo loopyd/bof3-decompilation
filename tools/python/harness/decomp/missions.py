@@ -29,7 +29,7 @@ from harness.domain.psx import (
     validate_psx_header,
 )
 from harness.domain.symbols import map_path
-from harness.io import unique_object
+from harness.common.io import unique_object
 
 from .inventory import capture_inventory, capture_owned, verify_scope
 from .execution import capture_context
