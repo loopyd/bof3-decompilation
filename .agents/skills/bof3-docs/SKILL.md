@@ -13,7 +13,7 @@ user documentation is maintenance input, never required runtime reading.
 ## Protocol
 
 1. **Bind scope.** Named Markdown only; no implicit repository-wide scan/edit.
-   Find implementation/configuration/specification/policy owner for disputed facts.
+   Find the implementation, configuration, specification, or policy owner for disputed facts.
    Analyzer prose and disposable `out/` state never supply reviewed truth.
 2. **Read.** Read whole document, then reread immediately before editing. Preserve
    concurrent/unrelated work. For repair, first read
