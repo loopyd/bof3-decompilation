@@ -16,7 +16,7 @@ def run(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     manifests = load_target_manifests(root)
     states = {
-        target: status(root, target, manifest=manifest)
+        target: status(root, target, manifest=manifest, manifests=manifests)
         for target, manifest in sorted(manifests.items())
     }
     stale = [target for target, state in states.items() if not state["fresh"]]
@@ -38,7 +38,9 @@ def run(args: argparse.Namespace) -> int:
     remaining = [
         target
         for target in stale
-        if not status(root, target, manifest=manifests[target])["fresh"]
+        if not status(
+            root, target, manifest=manifests[target], manifests=manifests
+        )["fresh"]
     ]
     if remaining:
         raise ValueError(

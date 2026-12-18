@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 from harness.common.models import HarnessRecord, dataclass
+from collections.abc import Mapping
 from pathlib import Path
 
 from .engine import EngineIdentity, build_snapshot, find_engine
@@ -78,6 +79,7 @@ def prepare_target(
     target_id: str,
     *,
     manifest: TargetManifest | None = None,
+    manifests: Mapping[str, TargetManifest] | None = None,
     layout=None,
     files=None,
 ) -> RizinProjectSpec:
@@ -138,6 +140,7 @@ def prepare_target(
                 manifest.id.value,
                 psyq_space=manifest.psyq_space,
                 read_file=None if files is None else files.read_optional,
+                manifests=manifests,
             ),
             roots,
         )
@@ -204,9 +207,13 @@ def analyze_project(root: Path, target_id: str) -> RizinProjectSpec:
 
 
 def status(
-    root: Path, target_id: str, *, manifest: TargetManifest | None = None
+    root: Path,
+    target_id: str,
+    *,
+    manifest: TargetManifest | None = None,
+    manifests: Mapping[str, TargetManifest] | None = None,
 ) -> dict[str, object]:
-    target = prepare_target(root, target_id, manifest=manifest)
+    target = prepare_target(root, target_id, manifest=manifest, manifests=manifests)
     binary_sha256 = hashlib.sha256(target.binary.read_bytes()).hexdigest()
     snapshot_exists = target.snapshot.is_file()
     fresh = False

@@ -13,6 +13,7 @@ def snapshot_for(
     binary: Path,
     *,
     manifest=None,
+    manifests=None,
     binary_sha256: str | None = None,
     layout=None,
     read_file=None,
@@ -58,7 +59,12 @@ def snapshot_for(
     if (
         snapshot.inputs.get("replay_sha256")
         != prepare_target(
-            root, target, manifest=manifest, layout=layout, files=files
+            root,
+            target,
+            manifest=manifest,
+            manifests=manifests,
+            layout=layout,
+            files=files,
         ).replay_sha256
     ):
         raise ValueError(f"stale Rizin snapshot recipe: {path.relative_to(root)}")

@@ -10,7 +10,7 @@ from __future__ import annotations
 from harness.common.paths import TARGETS_ROOT, TARGET_SYMBOLS_NAME
 
 from harness.common.models import HarnessRecord, dataclass
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 import re
 from typing import TYPE_CHECKING
@@ -241,6 +241,7 @@ def load_target_symbols(
     *,
     psyq_space: str | None = None,
     read_file: Callable[[Path], bytes | None] | None = None,
+    manifests: Mapping[str, TargetManifest] | None = None,
 ) -> list[MapSymbol]:
     """Compose shared base + PSX SDK (projected for this target) + local symbols.
 
@@ -248,7 +249,8 @@ def load_target_symbols(
     """
     from ..domain.manifests import load_target_manifests
 
-    manifests = load_target_manifests(root)
+    if manifests is None:
+        manifests = load_target_manifests(root)
     if psyq_space is None:
         psyq_space = manifests[target].psyq_space if target in manifests else "slus"
     space = psyq_space

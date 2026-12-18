@@ -272,7 +272,7 @@ def test_fresh_snapshots_and_index_are_not_rebuilt(tmp_path: Path, monkeypatch) 
     connection = sqlite3.connect(":memory:")
     monkeypatch.setattr(index, "load_target_manifests", lambda _root: manifests)
 
-    def fresh(_root: Path, target: str, *, manifest) -> dict[str, bool]:
+    def fresh(_root: Path, target: str, *, manifest, **_kwargs) -> dict[str, bool]:
         assert manifest is manifests[target]
         status_calls.append(target)
         return {"fresh": True}

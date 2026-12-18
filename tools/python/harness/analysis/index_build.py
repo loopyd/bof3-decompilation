@@ -63,6 +63,7 @@ def rebuild(root: Path) -> Path:
                     target,
                     binary,
                     manifest=manifest,
+                    manifests=manifests,
                     layout=repository.splats[target],
                     files=repository.files,
                 ),
@@ -79,6 +80,7 @@ def rebuild(root: Path) -> Path:
                     root,
                     target,
                     manifest=manifest,
+                    manifests=manifests,
                     layout=repository.splats[target],
                     files=repository.files,
                 )
@@ -87,6 +89,7 @@ def rebuild(root: Path) -> Path:
                     target,
                     psyq_space=manifest.psyq_space,
                     read_file=repository.files.read_optional,
+                    manifests=manifests,
                 )
                 local_symbols = load_map(
                     map_path(root, target), read_file=repository.files.read
