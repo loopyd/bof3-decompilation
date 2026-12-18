@@ -347,7 +347,7 @@ hoisting/preheader copies; moving before loop can lose them. A residual that is 
 register-to-register copy of a cell address has the arm as its lever: assign that
 address inside the arm that stores through it, because one assignment above the loop
 puts the copy ahead of the hoisted invariants. Its position inside the arm is not a
-lever: pre-store, post-store and block-scoped forms all measured exact. Keep only measured
+lever — pre-store, post-store and block-scoped forms all measured exact. Keep only measured
 semantically correct shape; record negative experiments before trying another shape.
 Hoisting also reorders whatever sits beside it: a mask the body re-derives from an
 argument each iteration belongs at that use, because assigning it once above the loop
@@ -607,10 +607,10 @@ labels and notes during scheduling. A scope end before the success label can
 change reference weights without fencing that path's first instruction.
 
 1. In GCC 2.7.2 `sched.c::sched_analyze_insn`, trace `LOOP_BEG`/`LOOP_END`
- handling. Loop notes can attach dependencies to the next instruction: pending
- uses/sets gain edges, `reg_pending_sets_all` marks every register set, and
- memory lists flush. An apparent output dependency between unrelated arguments
- may come from this boundary, not ABI or register overlap.
+   handling. Loop notes can attach dependencies to the next instruction: pending
+   uses/sets gain edges, `reg_pending_sets_all` marks every register set, and
+   memory lists flush. An apparent output dependency between unrelated arguments
+   may come from this boundary, not ABI or register overlap.
 2. Test a single-execution scope around actual work, for example:
 
    ```c
@@ -621,84 +621,84 @@ change reference weights without fencing that path's first instruction.
    start_stream(buffer, mode);
    ```
 
- Move the intact operation scope across a call only when value independence,
- address escapes and every path permit it. Preserve call, volatile and memory
- effects. Initialization needs a real later consumer. Empty scopes, dummy work,
- extra accesses and barrier substitutes remain forbidden.
- A scope may hold one real store rather than an initializer: its `LOOP_END` note
- flushes the pending memory lists, which keeps a following call's reload of an
- earlier-read cell after that store; without the scope the bare store lets the
- reload drop into the first load's delay slot. A readback of a cell the body has
- just stored is that store's mirror with the containment reversed. The original
- issues the readback ahead of a following load, and its pointee has to stay
- volatile, or CSE forwards the stored word and no load remains to order. Scope the
- readback statement alone, with the store and the value's use left outside; a scope
- that also held the store grew the body four bytes over the original.
- A load group with no store of its
- own takes the same scope for the mirror residual: when the build is one
- instruction short and the first difference is a filled load delay slot,
- single-definition live loads are being raised by the
- [guard-scheduling](#guard-scheduling-and-value-reuse) boost and sunk past a later
- store. Wrap the real loads in the scope; its `LOOP_END` stays between them and
- that store and holds them ahead of it. Containment is exact, because `LOOP_BEG`
- is a boundary as well: a load the original issues before the prologue save group
- stays outside, with only the group that must clear the later store inside.
- Wrapping that first load with the rest moved the saves ahead of it with `nop` in
- its delay slot and one differing hunk at offset 0, the unscoped body fell five
- instructions further, and the split matched.
- A callee-saved spill is the same boundary: when the body is one instruction
- short and the first difference is the prologue's `sw $ra`, which the build
- emits after the entry stores instead of at the frame adjustment, wrap the
- first real operation - a cell read into its pointer local - in the scope.
- Its `LOOP_BEG` boundary then keeps the spill ahead of that read and of the
- stores that follow it.
- The same note pins a constant rather than a reload: when block order and size
- already match and one branch delay slot holds `nop` where the original loads a
- literal, wrap that literal's real initialization in the scope. Its `LOOP_END`
- then stays ahead of the following cursor reload, so the first scheduling pass
- cannot move the constant above that load and the delay-slot pass fills the
- empty slot with it. A volatile view over the same cursors recovered the block
- order and still left that slot `nop`, and a baseline `.sched2` kept both
- constants in the body while only the delay-slot pass hoisted one, so name the
- pass from its dump before choosing this lever. A loop index reset is the same
- real initialization: when it directly follows a call whose delay slot the
- original's zeroing fills and the loop's bound read comes next, write
- `do { index = 0; } while (0);` ahead of that read, so `LOOP_END` keeps the reset
- below the call. That boundary is per call, so one body takes one scope per such
- loop, while a reset that follows an ordinary statement stays plain.
- The boundary closes at the scope's own `LOOP_END`, so it must sit past the
- value's last consumer and not only past its definition. A computed value the
- original keeps after two calls that later read it stays hoisted when the scope
- wraps that computation alone, the following stores alone, or the following
- calls alone: those three, and the computation with one store, each measured the
- same one-instruction deficit at the original size, while one scope around the
- whole dependent group - the computation, its stores and the calls between them -
- matched. Name the pass first: `bin/cc -da` showing the hoist already in `.sched`
- while `.loop`, `.cse` and `.combine` still hold the value after those calls
- names the pre-reload scheduler, so neither statement order nor a narrower scope
- is the lever.
- The boundary pins the opposite order too: when the one remaining hunk shows a
- later statement's zeroing (`move r,zero`) ahead of two narrowed conversions
- whose results a following block consumes, one scope around those two
- conversions alone clears it, with the zeroing and its conditional left outside.
- That hunk is the scope rung rather than a lifetime question: on a retained
- representation-level partial whose only difference was that hunk, variants that
- reused a consumed local for the flag measured below the partial, and the scope
- matched.
- If a computation-only scope fixes store order but exchanges locals, retain
- the outer update scope and group the real computations inside it. The inner
- `LOOP_END` can order arithmetic before the first store while the outer one
- keeps stores before the following narrowed comparison during scheduling.
- Verify both receiving instructions, local quantities and final delay slots.
- The later delay-slot pass can move a store past the scheduling boundary.
+   Move the intact operation scope across a call only when value independence,
+   address escapes and every path permit it. Preserve call, volatile and memory
+   effects. Initialization needs a real later consumer. Empty scopes, dummy work,
+   extra accesses and barrier substitutes remain forbidden.
+   A scope may hold one real store rather than an initializer: its `LOOP_END` note
+   flushes the pending memory lists, which keeps a following call's reload of an
+   earlier-read cell after that store; without the scope the bare store lets the
+   reload drop into the first load's delay slot. A readback of a cell the body has
+   just stored is that store's mirror with the containment reversed. The original
+   issues the readback ahead of a following load, and its pointee has to stay
+   volatile, or CSE forwards the stored word and no load remains to order. Scope the
+   readback statement alone, with the store and the value's use left outside; a scope
+   that also held the store grew the body four bytes over the original.
+   A load group with no store of its
+   own takes the same scope for the mirror residual: when the build is one
+   instruction short and the first difference is a filled load delay slot,
+   single-definition live loads are being raised by the
+   [guard-scheduling](#guard-scheduling-and-value-reuse) boost and sunk past a later
+   store. Wrap the real loads in the scope; its `LOOP_END` stays between them and
+   that store and holds them ahead of it. Containment is exact, because `LOOP_BEG`
+   is a boundary as well: a load the original issues before the prologue save group
+   stays outside, with only the group that must clear the later store inside.
+   Wrapping that first load with the rest moved the saves ahead of it with `nop` in
+   its delay slot and one differing hunk at offset 0, the unscoped body fell five
+   instructions further, and the split matched.
+   A callee-saved spill is the same boundary: when the body is one instruction
+   short and the first difference is the prologue's `sw $ra`, which the build
+   emits after the entry stores instead of at the frame adjustment, wrap the
+   first real operation - a cell read into its pointer local - in the scope.
+   Its `LOOP_BEG` boundary then keeps the spill ahead of that read and of the
+   stores that follow it.
+   The same note pins a constant rather than a reload: when block order and size
+   already match and one branch delay slot holds `nop` where the original loads a
+   literal, wrap that literal's real initialization in the scope. Its `LOOP_END`
+   then stays ahead of the following cursor reload, so the first scheduling pass
+   cannot move the constant above that load and the delay-slot pass fills the
+   empty slot with it. A volatile view over the same cursors recovered the block
+   order and still left that slot `nop`, and a baseline `.sched2` kept both
+   constants in the body while only the delay-slot pass hoisted one, so name the
+   pass from its dump before choosing this lever. A loop index reset is the same
+   real initialization: when it directly follows a call whose delay slot the
+   original's zeroing fills and the loop's bound read comes next, write
+   `do { index = 0; } while (0);` ahead of that read, so `LOOP_END` keeps the reset
+   below the call. That boundary is per call, so one body takes one scope per such
+   loop, while a reset that follows an ordinary statement stays plain.
+   The boundary closes at the scope's own `LOOP_END`, so it must sit past the
+   value's last consumer and not only past its definition. A computed value the
+   original keeps after two calls that later read it stays hoisted when the scope
+   wraps that computation alone, the following stores alone, or the following
+   calls alone: those three, and the computation with one store, each measured the
+   same one-instruction deficit at the original size, while one scope around the
+   whole dependent group - the computation, its stores and the calls between them -
+   matched. Name the pass first: `bin/cc -da` showing the hoist already in `.sched`
+   while `.loop`, `.cse` and `.combine` still hold the value after those calls
+   names the pre-reload scheduler, so neither statement order nor a narrower scope
+   is the lever.
+   The boundary pins the opposite order too: when the one remaining hunk shows a
+   later statement's zeroing (`move r,zero`) ahead of two narrowed conversions
+   whose results a following block consumes, one scope around those two
+   conversions alone clears it, with the zeroing and its conditional left outside.
+   That hunk is the scope rung rather than a lifetime question: on a retained
+   representation-level partial whose only difference was that hunk, variants that
+   reused a consumed local for the flag measured below the partial, and the scope
+   matched.
+   If a computation-only scope fixes store order but exchanges locals, retain
+   the outer update scope and group the real computations inside it. The inner
+   `LOOP_END` can order arithmetic before the first store while the outer one
+   keeps stores before the following narrowed comparison during scheduling.
+   Verify both receiving instructions, local quantities and final delay slots.
+   The later delay-slot pass can move a store past the scheduling boundary.
 3. Compare plain initialization, PRE placement and proposed placement through
- `lift sweep`. Plain form may rematerialize a constant or drop saved registers;
- another placement may retain allocation while freeing argument order. Bind
- `.sched`/`.sched2` to source hashes and verify the dependency change.
+   `lift sweep`. Plain form may rematerialize a constant or drop saved registers;
+   another placement may retain allocation while freeing argument order. Bind
+   `.sched`/`.sched2` to source hashes and verify the dependency change.
 4. Check the whole function, frame and readonly bytes with the live gate and
- independent semantic review; freeze during review. Scope necessity or one
- corrected pair alone proves neither admissibility nor exactness. Keep the
- mechanism profile-specific, not proof of original source spelling.
+   independent semantic review; freeze during review. Scope necessity or one
+   corrected pair alone proves neither admissibility nor exactness. Keep the
+   mechanism profile-specific, not proof of original source spelling.
 
 ### Explicit cursors and signed bounds
 
@@ -706,53 +706,53 @@ Use when loop accesses match but induction setup, entry guard or bound compare
 differs. Diagnose before changing statement order; keep compiler/flags fixed.
 
 1. Bind RTL to source hashes. In GCC 2.7.2, trace `loop.c` strength reduction
- and invariant insertion, then `.sched`/`.sched2`. An index loop can acquire
- pointer setup after another initializer; scheduling may preserve that order.
- When setup instructions fill earlier guard slots out of order, keep the real
- counter, table base and coordinate initializers in their required order in
- the `for` initializer. Moving the counter reset before the guards can retain
- an extra loop-entry test; changing to `do` can alter allocation weights.
- Trace the resulting loop notes and delay-slot output before measuring.
- Keep every dump out of the repository: `cc1 -da`/`-dR` writes `<basename>.*`
- into the compiler's working directory. `-dumpbase` takes a bare base name, so a
- `/tmp/...` path there does not move the files: run the compile from `/tmp`, or
- move the dumps immediately. Four lanes have leaked dumps to the repo root this way.
+   and invariant insertion, then `.sched`/`.sched2`. An index loop can acquire
+   pointer setup after another initializer; scheduling may preserve that order.
+   When setup instructions fill earlier guard slots out of order, keep the real
+   counter, table base and coordinate initializers in their required order in
+   the `for` initializer. Moving the counter reset before the guards can retain
+   an extra loop-entry test; changing to `do` can alter allocation weights.
+   Trace the resulting loop notes and delay-slot output before measuring.
+   Keep every dump out of the repository: `cc1 -da`/`-dR` writes `<basename>.*`
+   into the compiler's working directory. `-dumpbase` takes a bare base name, so a
+   `/tmp/...` path there does not move the files — run the compile from `/tmp`, or
+   move the dumps immediately. Four lanes have leaked dumps to the repo root this way.
 2. Test an explicit cursor and endpoint. Use `do` only when original control
- flow and the complete input domain prove at least one iteration. Prove
- start, stride, count, final cursor and parallel indices, including exit and
- `continue` paths. Preserve conditional loads, byte truncation and aliases.
- When a byte scan uses a bound counter and an advancing pointer, retain both:
- put the counter increment in the `for` update and the pointer increment at
- the body's end when that matches the original branch-delay slots.
+   flow and the complete input domain prove at least one iteration. Prove
+   start, stride, count, final cursor and parallel indices, including exit and
+   `continue` paths. Preserve conditional loads, byte truncation and aliases.
+   When a byte scan uses a bound counter and an advancing pointer, retain both:
+   put the counter increment in the `for` update and the pointer increment at
+   the body's end when that matches the original branch-delay slots.
 3. If the cursor form loses an original address copy, trace CSE and allocation.
- After deriving accumulator pointers, test reusing the consumed address scalar
- for a real kind value. Preserve every reload; add no dummy use or alias view.
+   After deriving accumulator pointers, test reusing the consumed address scalar
+   for a real kind value. Preserve every reload; add no dummy use or alias view.
 4. Match compare semantics, not just loop length. Pointer `<` may emit `sltu`
- where original cursors use `slt`; `!=` may remove the compare. Test signed
- address casts only after proving target pointer width/conversion, ordered
- endpoints within one signed region, reachable stride progression and no
- wraparound. Re-prove these bounds for relocated copies; never cast solely
- to select an opcode. A wrap test belongs to the compare, not the declaration:
- when the original decrements a counter and branches on a signed below-zero
- result, write `(s16)field < 0` and leave a shared unsigned declaration alone,
- because an unsigned compare never reaches the wrap arm and a signed
- re-declaration re-types every sibling handler. A latch that zero-extends the
- counter with `andi` before an unsigned `sltiu` bound is the same placement. The
- compare reads the counter's low byte, so keep the counter wide and write
- `((u8)i < 10)` at the test. Declare that wide value unsigned: a `u8` local or a
- named masked local folds the `andi` away, and a signed wide local emits `slti`
- for the bound where the original has `sltiu`, one instruction off. A `u8`
- induction variable also emitted `andi` and `sltiu` in an exact free-record scan.
- The mask/compare pair alone does not prove a wide counter; check every use. A bound sampled from a cell is the same split from the
- other side: read the byte cell
- into a word local so the entry zero test compares the word, and take the byte
- copy inside the guard for the latch, because one narrow local narrows the entry
- test too and one word local makes the latch widen the cell. Both single-width
- spellings measured short on a body of the original size; the pair matched.
+   where original cursors use `slt`; `!=` may remove the compare. Test signed
+   address casts only after proving target pointer width/conversion, ordered
+   endpoints within one signed region, reachable stride progression and no
+   wraparound. Re-prove these bounds for relocated copies; never cast solely
+   to select an opcode. A wrap test belongs to the compare, not the declaration:
+   when the original decrements a counter and branches on a signed below-zero
+   result, write `(s16)field < 0` and leave a shared unsigned declaration alone,
+   because an unsigned compare never reaches the wrap arm and a signed
+   re-declaration re-types every sibling handler. A latch that zero-extends the
+   counter with `andi` before an unsigned `sltiu` bound is the same placement. The
+   compare reads the counter's low byte, so keep the counter wide and write
+   `((u8)i < 10)` at the test. Declare that wide value unsigned: a `u8` local or a
+   named masked local folds the `andi` away, and a signed wide local emits `slti`
+   for the bound where the original has `sltiu`, one instruction off. A `u8`
+   induction variable also emitted `andi` and `sltiu` in an exact free-record scan.
+   The mask/compare pair alone does not prove a wide counter; check every use. A bound sampled from a cell is the same split from the
+   other side: read the byte cell
+   into a word local so the entry zero test compares the word, and take the byte
+   copy inside the guard for the latch, because one narrow local narrows the entry
+   test too and one word local makes the latch widen the cell. Both single-width
+   spellings measured short on a body of the original size; the pair matched.
 5. Confirm predicted setup, entry test and compare through `lift sweep`, then
- full function/readonly-byte gate and independent review. Freeze during review.
- Correct setup alone proves neither semantics nor exactness; this lever does
- not establish original C or universal compiler behavior.
+   full function/readonly-byte gate and independent review. Freeze during review.
+   Correct setup alone proves neither semantics nor exactness; this lever does
+   not establish original C or universal compiler behavior.
 
 Spell the cursor as one source pointer and let the compiler derive an interior
 anchor. A second pointer declared at the record's interior offset added a third
@@ -783,72 +783,72 @@ defines its offset after that test.
 ## Delay slots and entry copies
 
 - Converted argument value: a value the original builds inside one argument's own
- chain stays in that expression. A heading converted at a single argument site,
- hoisted into its own local, was scheduled ahead of the later argument loads and
- measured 172 of 174 with the first difference at that reorder, while
- `(u16)(angle + 0x400)` written at the argument matched; the same heading read by
- two calls keeps its local, so the form is per value, not per expression class.
+  chain stays in that expression. A heading converted at a single argument site,
+  hoisted into its own local, was scheduled ahead of the later argument loads and
+  measured 172 of 174 with the first difference at that reorder, while
+  `(u16)(angle + 0x400)` written at the argument matched; the same heading read by
+  two calls keeps its local, so the form is per value, not per expression class.
 - Loop-counter update scheduled above the loop bottom: an `i++` written before the
- loop's last call is hoisted into that call's argument setup, so the first
- difference is a `nop` where the original has the increment and the body is eight
- bytes short at the original count. Write the increment after the call, which puts
- it back at the loop bottom beside the exit test. Three representation rungs on the
- same body left that site standing, so read it as statement position before
- another rewrite.
+  loop's last call is hoisted into that call's argument setup, so the first
+  difference is a `nop` where the original has the increment and the body is eight
+  bytes short at the original count. Write the increment after the call, which puts
+  it back at the loop bottom beside the exit test. Three representation rungs on the
+  same body left that site standing, so read it as statement position before
+  another rewrite.
 - Store group across an intervening call: the callee is a scheduling anchor, not an
- ordering fence, so a group written before it lands above it. Three independent
- halfword clears written ahead of the call that computes a neighbouring field were
- scheduled above that call, six instructions short at the payload's own size; moving
- the surrounding setup instead measured ten short, and the same group written after
- the call matched. Read the side off this span's own emission, because a sibling seed
- may hold that group on the other side of the same call.
+  ordering fence, so a group written before it lands above it. Three independent
+  halfword clears written ahead of the call that computes a neighbouring field were
+  scheduled above that call, six instructions short at the payload's own size; moving
+  the surrounding setup instead measured ten short, and the same group written after
+  the call matched. Read the side off this span's own emission, because a sibling seed
+  may hold that group on the other side of the same call.
 - Store in a call's own delay slot: a store the original emits as that `jal` word's
- slot instruction is the statement written directly before the call. Left at its
- program-order place inside the neighbouring store group it hands the slot to the
- call's argument constant instead, and the first difference lands there at the
- original byte size. If a pointer reload separates the value computation from the
- call, hold that value in a local and store it after the reload. In one 212-byte
- body this preserved the original call-delay store; inline forms produced both
- larger and smaller bodies. Its mirror is
- the store the original keeps ahead of that same group, the volatile-pointee case
- under [representation and volatility](#representation-and-volatility); the two sit
- on opposite sides of the group's statement order.
+  slot instruction is the statement written directly before the call. Left at its
+  program-order place inside the neighbouring store group it hands the slot to the
+  call's argument constant instead, and the first difference lands there at the
+  original byte size. If a pointer reload separates the value computation from the
+  call, hold that value in a local and store it after the reload. In one 212-byte
+  body this preserved the original call-delay store; inline forms produced both
+  larger and smaller bodies. Its mirror is
+  the store the original keeps ahead of that same group, the volatile-pointee case
+  under [representation and volatility](#representation-and-volatility); the two sit
+  on opposite sides of the group's statement order.
 - Same-size branch/`jal`/`j` difference: identify exact instruction, live inputs/
- outputs, value use after transfer. Try branch inversion, early return, independent
- statement order, one local or pointer hoist. When the pair is two neighbouring
- stores with no call between them, the local has to hold the updated value: computing
- the byte update into a local and storing it from there matched, while a copy of the
- old byte taken only for the test left the pair swapped. Where a store of that
- updated cell follows its neighbour, the update's own add belongs above the
- intervening store and only its write below: computing the add after that store
- measured 173 of 179 and the same pair written in the reverse order measured 172,
- while the add above the store with its write deferred matched, so a count deficit
- sited at that store is this position, not another width or cast rung.
+  outputs, value use after transfer. Try branch inversion, early return, independent
+  statement order, one local or pointer hoist. When the pair is two neighbouring
+  stores with no call between them, the local has to hold the updated value: computing
+  the byte update into a local and storing it from there matched, while a copy of the
+  old byte taken only for the test left the pair swapped. Where a store of that
+  updated cell follows its neighbour, the update's own add belongs above the
+  intervening store and only its write below: computing the add after that store
+  measured 173 of 179 and the same pair written in the reverse order measured 172,
+  while the add above the store with its write deferred matched, so a count deficit
+  sited at that store is this position, not another width or cast rung.
 - Original `move tN,aN`/`move vN,aN`: prove lifetime across call/branch or overlapping
- temporary, then local copy at that lifetime with bounded declaration/first-use order.
- A `move` that copies a freshly loaded base into a saved register after a store group
- marks a second local's live-range start: one local serving both the store group and
- the loop base keeps that saved register live from the first store on and drops the
- copy, so load the loop base into its own local after the group. Tell the two cases
- apart at the original's own second build: where the loop base repeats a
- `lui`/`addiu` pair, the loop needs `&cell` in its own local; where the loop only
- `move`s the store's register, assign the loop base from the store's pointer local
- instead, because a second `&cell` there builds the address twice and measured four
- instructions short at the original's byte size with that store's `lui` gone. The same copy
- lands on an argument register: with one pointer local spanning an earlier store group
- and the stores that feed a later call's argument, the build emitted `move $a0,$a1`
- and four extra bytes, and giving that second region its own local removed both.
+  temporary, then local copy at that lifetime with bounded declaration/first-use order.
+  A `move` that copies a freshly loaded base into a saved register after a store group
+  marks a second local's live-range start: one local serving both the store group and
+  the loop base keeps that saved register live from the first store on and drops the
+  copy, so load the loop base into its own local after the group. Tell the two cases
+  apart at the original's own second build: where the loop base repeats a
+  `lui`/`addiu` pair, the loop needs `&cell` in its own local; where the loop only
+  `move`s the store's register, assign the loop base from the store's pointer local
+  instead, because a second `&cell` there builds the address twice and measured four
+  instructions short at the original's byte size with that store's `lui` gone. The same copy
+  lands on an argument register: with one pointer local spanning an earlier store group
+  and the stores that feed a later call's argument, the build emitted `move $a0,$a1`
+  and four extra bytes, and giving that second region its own local removed both.
 - Entry-block save pair inverted (`sw s0` ahead of `sw ra`) with the first difference
- in those prologue words: that order is post-reload scheduling of the entry block, not
- prologue emission, because GCC 2.7.2 `save_restore_insns` emits saves high-to-low
- through `emit_insn`. Move the statements the first test competes with: one measured
- 73/76 body also put a zeroing `move` in the dispatch branch's delay slot instead of
- the pre-test one, and reading the cell into a local and zeroing the flag before that
- test moved both at unchanged size and matched, while the flag's
- declaration-initializer form alone measured neutral.
+  in those prologue words: that order is post-reload scheduling of the entry block, not
+  prologue emission, because GCC 2.7.2 `save_restore_insns` emits saves high-to-low
+  through `emit_insn`. Move the statements the first test competes with: one measured
+  73/76 body also put a zeroing `move` in the dispatch branch's delay slot instead of
+  the pre-test one, and reading the cell into a local and zeroing the flag before that
+  test moved both at unchanged size and matched, while the flag's
+  declaration-initializer form alone measured neutral.
 - Frame mismatch: solve prototype/width/call/aggregate/address-taking first.
 - Relocation/load order: owner, symbol form, offset, pointer-cell volatility and
- cache/reload evidence first.
+  cache/reload evidence first.
 
 Preinitialization that fills one slot but damages downstream allocation is rejected.
 Sole commutative `$at` operand-order residual may survive representation and
@@ -1154,49 +1154,49 @@ Use when a scratch halfword is decremented or advanced and then compared, or whe
 adjacent fields of one record are updated in a row.
 
 1. Address the field through a plain `s16*` and keep the arithmetic in place:
- `*half = (s16)(*half + delta);` then compare `*half`. The add stays on the
- zero-extended load, the store truncates, and the sign extension happens after
- the store. That reproduces the usual `lhu`, `addiu`, `sh`, `sll`/`sra`, `slti`
- sequence. For a fixed-address extern halfword, test
- `p = &CELL; value = *p; ...; *p = value;` when the first mismatch is an extra
- base-building `addiu` before a zero-displacement access. This address form
- improved 9/15 instructions and 64 bytes to 15/15 and the original 60 bytes in
- a read/store pair separated by another store. Keep the value and statement
- order fixed while testing the address form.
+   `*half = (s16)(*half + delta);` then compare `*half`. The add stays on the
+   zero-extended load, the store truncates, and the sign extension happens after
+   the store. That reproduces the usual `lhu`, `addiu`, `sh`, `sll`/`sra`, `slti`
+   sequence. For a fixed-address extern halfword, test
+   `p = &CELL; value = *p; ...; *p = value;` when the first mismatch is an extra
+   base-building `addiu` before a zero-displacement access. This address form
+   improved 9/15 instructions and 64 bytes to 15/15 and the original 60 bytes in
+   a read/store pair separated by another store. Keep the value and statement
+   order fixed while testing the address form.
 2. When the cell is volatile and the original does not reload it, keep the
- decremented value in an `s32` local and cast at both uses:
- `value = *(volatile u16*)(p + n) - delta; *(volatile s16*)(p + n) = (s16)value;`
- then `if ((s16)value < limit)`. The store then precedes the sign extension.
- Widening without the comparison cast, or storing the uncast value, moves the
- extension ahead of the store. An `s16` local is still wrong: GCC copies it with
- `move` and emits a register `slt` instead of `slti`. A plain cell whose stored
- value is tested rather than reloaded takes that same store-then-extend order, and
- its local may sit at the cell's own width:
- `u16 half = *p - delta; *p = half; if ((s16)half < limit)` is what an exact
- handler of that condition wrote, so the volatile qualifier and the wider local
- belong to a cell the body re-reads.
+   decremented value in an `s32` local and cast at both uses:
+   `value = *(volatile u16*)(p + n) - delta; *(volatile s16*)(p + n) = (s16)value;`
+   then `if ((s16)value < limit)`. The store then precedes the sign extension.
+   Widening without the comparison cast, or storing the uncast value, moves the
+   extension ahead of the store. An `s16` local is still wrong: GCC copies it with
+   `move` and emits a register `slt` instead of `slti`. A plain cell whose stored
+   value is tested rather than reloaded takes that same store-then-extend order, and
+   its local may sit at the cell's own width:
+   `u16 half = *p - delta; *p = half; if ((s16)half < limit)` is what an exact
+   handler of that condition wrote, so the volatile qualifier and the wider local
+   belong to a cell the body re-reads.
 3. When the original stalls on its first load, or keeps two cursor registers,
- read the cell again into a second pointer variable placed after the first
- store. See [scratch cursor group variables](#scratch-cursor-group-variables).
+   read the cell again into a second pointer variable placed after the first
+   store. See [scratch cursor group variables](#scratch-cursor-group-variables).
 4. Update adjacent fields with one in-place read-modify-write each, in the
- original store order. Binding every loaded value to a local first measured a
- partial whose first divergence was the first add, because the separate locals
- let GCC hoist all the loads above the whole add chain; the all-in-place form
- matched on the next probe. Once every update is in place, the remaining store
- positions are free: interleaving the countdown store between two updates also
- matched, but that freedom sits between adjacent in-place updates. Where the
- block instead copies a descriptor, advances a field, decrements a counter and
- then decrements-and-tests another, the plain decrement keeps the place the
- original's store sequence gives it, ahead of that test: moving it after the
- test dropped nine instructions at the original size with the first difference
- inside the block, and moving the test earlier cost more.
- Locals win instead when the original groups its own loads above its adds:
- bind both new values and order the two stores so the one the slot carries is
- written last before the test, because a store sitting immediately before a
- test is that slot's own candidate. Both splits are measured: a slot holding
- the tested field's own store writes the other field first, while a slot
- holding the other field's store writes the tested field first and leaves the
- test on its local. Where the original's adds sit tells which side applies.
+   original store order. Binding every loaded value to a local first measured a
+   partial whose first divergence was the first add, because the separate locals
+   let GCC hoist all the loads above the whole add chain; the all-in-place form
+   matched on the next probe. Once every update is in place, the remaining store
+   positions are free: interleaving the countdown store between two updates also
+   matched, but that freedom sits between adjacent in-place updates. Where the
+   block instead copies a descriptor, advances a field, decrements a counter and
+   then decrements-and-tests another, the plain decrement keeps the place the
+   original's store sequence gives it, ahead of that test: moving it after the
+   test dropped nine instructions at the original size with the first difference
+   inside the block, and moving the test earlier cost more.
+   Locals win instead when the original groups its own loads above its adds:
+   bind both new values and order the two stores so the one the slot carries is
+   written last before the test, because a store sitting immediately before a
+   test is that slot's own candidate. Both splits are measured: a slot holding
+   the tested field's own store writes the other field first, while a slot
+   holding the other field's store writes the tested field first and leaves the
+   test on its local. Where the original's adds sit tells which side applies.
 5. Confirm with live asm-diff and the whole-function gate before retaining.
 
 A tick statement whose value nothing reads takes none of those forms: write the
@@ -1260,70 +1260,70 @@ the current build keeps one register for all of them, whether that base is a poi
 cell load or a record address computed from a cursor.
 
 1. Read the cell into its own variable at each original reload point. One variable
- reused across groups becomes a single global pseudo, and that pseudo conflicts
- with the registers the original used across its whole range. The same split
- applies to per-group record temporaries: a cursor shared by two store groups
- kept both in one register and left the block's tail mismatched.
- Mutually exclusive arms split the same way: a record pointer declared once and
- used by both arms of an `if`/`else` stays a single quantity, so declare it
- inside each arm. That split made the already-close arm exact at unchanged byte
- count, while sharing the pointer kept that arm mismatched. Arms whose tails are
- identical need the split for a second reason: those tails cross-jump into the one
- site the original keeps only while every arm takes its pointer at the same
- statement position, so moving one arm's pointer after its test measured 472 of 537
- and mirroring the other arm's to that position closed it at 527 of 530, where one
- function-scope pointer for those same arms kept them apart at 459. A switch whose arms each
- test and then write one shared byte takes the same split, and there the
- register class decides it: an arm's own pointer dies inside that arm, so it takes
- a scratch register where its last use precedes the arm's call and a saved one
- where the clear follows, while one function-scope pointer for that cell held
- every arm on the saved register. Reading the named cell straight in each arm is
- not that split: such an arm still needs the address held across its own test and
- clear. Loop counters split the
- same way: one column counter serving two sequential loops put both inductions in
- one register and left the body short, while a distinct counter for the second loop
- matched, and a row counter the original does carry into the next loop stays one
- local, so split only the counters whose registers differ.
- Only the reuse is the defect, not the missing variable. A group read once before
- the next reload point measured the same bytes reached through the named cell as
- through its own variable, so split where two groups share one, not every access:
- routing the leading group through the later group's variable merges them into one
- quantity and hands the leading group the later group's register (measured `v1`
- against `a0` at unchanged size). Two reads of one cell inside a single statement
- are separate reload points as well: when the original's two loads land in
- different registers, one local serving both arguments of that one call is a
- single allocno and gives them one register (measured nine instructions short),
- while the inline named-cell spelling and two distinct locals both matched.
+   reused across groups becomes a single global pseudo, and that pseudo conflicts
+   with the registers the original used across its whole range. The same split
+   applies to per-group record temporaries: a cursor shared by two store groups
+   kept both in one register and left the block's tail mismatched.
+   Mutually exclusive arms split the same way: a record pointer declared once and
+   used by both arms of an `if`/`else` stays a single quantity, so declare it
+   inside each arm. That split made the already-close arm exact at unchanged byte
+   count, while sharing the pointer kept that arm mismatched. Arms whose tails are
+   identical need the split for a second reason: those tails cross-jump into the one
+   site the original keeps only while every arm takes its pointer at the same
+   statement position, so moving one arm's pointer after its test measured 472 of 537
+   and mirroring the other arm's to that position closed it at 527 of 530, where one
+   function-scope pointer for those same arms kept them apart at 459. A switch whose arms each
+   test and then write one shared byte takes the same split, and there the
+   register class decides it: an arm's own pointer dies inside that arm, so it takes
+   a scratch register where its last use precedes the arm's call and a saved one
+   where the clear follows, while one function-scope pointer for that cell held
+   every arm on the saved register. Reading the named cell straight in each arm is
+   not that split: such an arm still needs the address held across its own test and
+   clear. Loop counters split the
+   same way: one column counter serving two sequential loops put both inductions in
+   one register and left the body short, while a distinct counter for the second loop
+   matched, and a row counter the original does carry into the next loop stays one
+   local, so split only the counters whose registers differ.
+   Only the reuse is the defect, not the missing variable. A group read once before
+   the next reload point measured the same bytes reached through the named cell as
+   through its own variable, so split where two groups share one, not every access:
+   routing the leading group through the later group's variable merges them into one
+   quantity and hands the leading group the later group's register (measured `v1`
+   against `a0` at unchanged size). Two reads of one cell inside a single statement
+   are separate reload points as well: when the original's two loads land in
+   different registers, one local serving both arguments of that one call is a
+   single allocno and gives them one register (measured nine instructions short),
+   while the inline named-cell spelling and two distinct locals both matched.
 2. Read the allocator dump before changing spelling. `.greg` reports the number of
- global pseudos, each conflict set and the register each pseudo receives.
+   global pseudos, each conflict set and the register each pseudo receives.
 3. Give the variables distinct names. GCC then keeps separate quantities, so each
- can take the register the original used. Renaming one variable in place does not
- split it. Scope is not part of the split: the same second block written as an inner
- scope with shadowed names measured identical to distinct sibling names, so scoping
- owes no variant.
+   can take the register the original used. Renaming one variable in place does not
+   split it. Scope is not part of the split: the same second block written as an inner
+   scope with shadowed names measured identical to distinct sibling names, so scoping
+   owes no variant.
 4. Place each reload where the original has it. A second read after the first
- store also reproduces a load-delay `nop` that a merged read removes. Ordering
- against an unrelated store is part of that placement: with the cell read written
- after a halfword store the pointer took the register that store writes, its slot
- stayed empty and the load dropped below the store, eight bytes long at an
- unchanged frame; reading the cell pointer ahead of the store and deriving the
- offset after it restored the original register and both filled slots. Moving the
- index byte ahead instead of the pointer kept the same eight-byte loss, so the
- value moved early is the cell pointer. The other side of that placement is
- forwarding: a second read of the cell written ahead of a store the block also
- makes is folded into the earlier load, so the build is one `lui` short at that
- read and four bytes over. Put the read between the two stores, after the one
- that would forward it and before the store that ends the block, and hold the
- value that store commits in a block-local that dies before the next update.
- Statement order alone does not show which store forwards, so this class goes to
- the compiler-evidence rung for the store its reload depends on, not another
- ordering sweep.
+   store also reproduces a load-delay `nop` that a merged read removes. Ordering
+   against an unrelated store is part of that placement: with the cell read written
+   after a halfword store the pointer took the register that store writes, its slot
+   stayed empty and the load dropped below the store, eight bytes long at an
+   unchanged frame; reading the cell pointer ahead of the store and deriving the
+   offset after it restored the original register and both filled slots. Moving the
+   index byte ahead instead of the pointer kept the same eight-byte loss, so the
+   value moved early is the cell pointer. The other side of that placement is
+   forwarding: a second read of the cell written ahead of a store the block also
+   makes is folded into the earlier load, so the build is one `lui` short at that
+   read and four bytes over. Put the read between the two stores, after the one
+   that would forward it and before the store that ends the block, and hold the
+   value that store commits in a block-local that dies before the next update.
+   Statement order alone does not show which store forwards, so this class goes to
+   the compiler-evidence rung for the store its reload depends on, not another
+   ordering sweep.
 5. Confirm with live asm-diff. Register choice inside later groups can still
- differ; the dump explains which quantity moved.
+   differ; the dump explains which quantity moved.
 6. Count the original's groups before naming variables. Splitting groups one at a
- time raised the score at that group's first mismatch and no further. Once every
- group has its own variable, a remaining tail mismatch is usually a value width
- on the indexed row, not another cursor.
+   time raised the score at that group's first mismatch and no further. Once every
+   group has its own variable, a remaining tail mismatch is usually a value width
+   on the indexed row, not another cursor.
 
 This split also repairs a partial, not only a seed. Once the branch layout matches, a
 residual that puts one call group's reload cursor in the neighbouring register while
@@ -1357,56 +1357,56 @@ Use when the body and size match but a branch target is off by eight bytes, or w
 the original reuses one cursor load across stores that the current build reloads.
 
 1. When a byte store and the following word stores in the original share a single
- cursor load, write both through one local pointer. Reading the volatile pointer
- cell directly reloads it for every use, which adds a `lui`/`lw` pair per store.
- The mirror case is a cell the original reloads per use with an unfilled load
- delay: keep that access inline through the named cell, because a pointer local
- placed ahead of the neighbouring work raises the load, fills the slot the original
- leaves as `nop`, and moves the branch target earlier by one nop per group.
- One function can need both spellings: when the original re-materialises the cell
- for its leading statements and then shares one load for a later run, keep those
- leading statements on the named cell and open the single pointer local at the
- original's first shared load. The switch is a statement in the body, not a
- function-wide choice. Count the cell's loads for the whole span too: one cell load
- with the pointer's register in the frame's save group means one local across
- every call, which is the spelling even in a family whose other members reload
- before every access. The inverse split needs no local at all: when a guard read
- and the arm's first store share one loaded base while later stores re-read the
- cell, write every access on the named cell and the store's own possible aliasing
- of the cell supplies those later reloads. Once a cell is volatile, the number of
- locals carrying it still decides allocation: one local per read and one local for
- every read each put the first cell load in `$a0` where the original has `$v1`
- (27 of 35 at eight bytes under, 21 of 35 at the payload size), while one local per
- read group matched. Reassigning one local in several groups still shares that local's lifetime.
- Two cell locals shared by three store groups measured 7 of 32 instructions,
- with the first difference at the entry `lui`; separate group locals matched.
- A low score alone therefore does not prove a structural mismatch.
- Group by the base the payload shares, not by access. Split by
- call, not by block: two blocks with no call between them share one cursor local,
- and giving each its own added a redundant `move` into the just-loaded register at
- four bytes over, while the shared local matched.
+   cursor load, write both through one local pointer. Reading the volatile pointer
+   cell directly reloads it for every use, which adds a `lui`/`lw` pair per store.
+   The mirror case is a cell the original reloads per use with an unfilled load
+   delay: keep that access inline through the named cell, because a pointer local
+   placed ahead of the neighbouring work raises the load, fills the slot the original
+   leaves as `nop`, and moves the branch target earlier by one nop per group.
+   One function can need both spellings: when the original re-materialises the cell
+   for its leading statements and then shares one load for a later run, keep those
+   leading statements on the named cell and open the single pointer local at the
+   original's first shared load. The switch is a statement in the body, not a
+   function-wide choice. Count the cell's loads for the whole span too: one cell load
+   with the pointer's register in the frame's save group means one local across
+   every call, which is the spelling even in a family whose other members reload
+   before every access. The inverse split needs no local at all: when a guard read
+   and the arm's first store share one loaded base while later stores re-read the
+   cell, write every access on the named cell and the store's own possible aliasing
+   of the cell supplies those later reloads. Once a cell is volatile, the number of
+   locals carrying it still decides allocation: one local per read and one local for
+   every read each put the first cell load in `$a0` where the original has `$v1`
+   (27 of 35 at eight bytes under, 21 of 35 at the payload size), while one local per
+   read group matched. Reassigning one local in several groups still shares that local's lifetime.
+   Two cell locals shared by three store groups measured 7 of 32 instructions,
+   with the first difference at the entry `lui`; separate group locals matched.
+   A low score alone therefore does not prove a structural mismatch.
+   Group by the base the payload shares, not by access. Split by
+   call, not by block: two blocks with no call between them share one cursor local,
+   and giving each its own added a redundant `move` into the just-loaded register at
+   four bytes over, while the shared local matched.
 2. When a reload runs on one arm only, make it the last statement of that arm.
- Written after the `if`, both arms share it and the branch target lands eight
- bytes before the original target. Size stays equal because the instruction count
- does not change; only the target exposes the difference.
+   Written after the `if`, both arms share it and the branch target lands eight
+   bytes before the original target. Size stays equal because the instruction count
+   does not change; only the target exposes the difference.
 3. Judge argument width from the mask. `andi 0xffff` means a `u16` parameter; a
- cast to `s16` emits `sll`/`sra` instead. Widening a shared prototype is safe when
- the existing exact callers still pass whole-number constants. The same judgement
- reads inside a body you are defining: a residual that survives the statement-order
- probes and sits in the argument's own shift or mask chain is that parameter's
- declared width, so narrow the definition to the byte extent the shift implies. A
- literal argument emits the same caller code under either width, so a caller TU that
- still declares it wider is a separate prototype alignment, not an obstacle to the
- narrower definition.
+   cast to `s16` emits `sll`/`sra` instead. Widening a shared prototype is safe when
+   the existing exact callers still pass whole-number constants. The same judgement
+   reads inside a body you are defining: a residual that survives the statement-order
+   probes and sits in the argument's own shift or mask chain is that parameter's
+   declared width, so narrow the definition to the byte extent the shift implies. A
+   literal argument emits the same caller code under either width, so a caller TU that
+   still declares it wider is a separate prototype alignment, not an obstacle to the
+   narrower definition.
 4. For a run of consecutive word clears that shares one cursor load, take a `u32*`
- local and index by word: `words = (u32*)D_x; words[24] = 0u;`. A `u8*` local with
- byte offsets emits the same stores yet blocks the delay-slot fill of the call
- that follows the run, leaving a `nop` where the original has the last store.
+   local and index by word: `words = (u32*)D_x; words[24] = 0u;`. A `u8*` local with
+   byte offsets emits the same stores yet blocks the delay-slot fill of the call
+   that follows the run, leaving a `nop` where the original has the last store.
 5. Store a negative byte constant through an `s8*` pointer. `(u8)-100` folds to 156
- and emits `li ...,156` where the original has `li ...,-100`. An addend needs the same
- reading: `value - 1` emits `addiu ...,-1` where the original's bytes show
- `addiu ...,0xFF`, and `value + 0xFF` stores the same truncated byte with the
- original immediate.
+   and emits `li ...,156` where the original has `li ...,-100`. An addend needs the same
+   reading: `value - 1` emits `addiu ...,-1` where the original's bytes show
+   `addiu ...,0xFF`, and `value + 0xFF` stores the same truncated byte with the
+   original immediate.
 
 ### Scratchpad cells and record views
 
@@ -1962,22 +1962,22 @@ callee reads evidence that type, so the wider extent is shape evidence, not a
 recovered declaration.
 
 1. Bind before/after dumps to the source and unchanged compiler settings. Trace
- the address definition, its death note and surviving `USE` through combine,
- allocation and reload. Confirm a stack-slot `USE` and the extra frame bytes;
- a frame-size difference alone does not establish this cause.
+   the address definition, its death note and surviving `USE` through combine,
+   allocation and reload. Confirm a stack-slot `USE` and the extra frame bytes;
+   a frame-size difference alone does not establish this cause.
 2. Reuse one compatible scalar after each value's final consumer, for example
- store address, next store address, then a later real row index. Preserve each
- original reload, store and call. For address/index reuse through `u32`, prove
- the target's pointer width, lossless round-trip, alignment and unsigned offset
- arithmetic. Do not narrow an address or invent an aggregate to steer aliasing.
+   store address, next store address, then a later real row index. Preserve each
+   original reload, store and call. For address/index reuse through `u32`, prove
+   the target's pointer width, lossless round-trip, alignment and unsigned offset
+   arithmetic. Do not narrow an address or invent an aggregate to steer aliasing.
 3. Check whether the later numeric consumer gives the local a hard register.
- An internal `USE` may remain; it must no longer require an orphan stack slot.
- Pointer-only reuse may reduce slots without removing the last one. Typed
- indexing can instead change alias analysis, reloads and the instruction body.
+   An internal `USE` may remain; it must no longer require an orphan stack slot.
+   Pointer-only reuse may reduce slots without removing the last one. Typed
+   indexing can instead change alias analysis, reloads and the instruction body.
 4. Measure through `lift sweep`, then the owning live gate and independent review.
- Require the original frame, complete function bytes and reviewed readonly data
- for exact acceptance. Preserve semantic and memory-event equivalence; smaller
- frames or fewer `USE`s alone are not acceptance evidence.
+   Require the original frame, complete function bytes and reviewed readonly data
+   for exact acceptance. Preserve semantic and memory-event equivalence; smaller
+   frames or fewer `USE`s alone are not acceptance evidence.
 
 ### Named scale products
 
@@ -1997,94 +1997,94 @@ the frontend move the constant onto the neighbouring record load, and every one 
 those spellings lost the same ten instructions at the original size.
 
 1. Bind both forms before and after to the same source and compiler settings.
- Confirm the mismatch is the prologue/epilogue, the base materialisation or the
- preheader, not the instruction body. One occurrence is enough and no loop is
- needed: an inline `((cell * 2) + 1) * 32` offset in a single load came out a few
- bytes short with two saved registers exchanged because GCC folded the `+0x20` into
- the load displacement, while naming that offset as an `s32` or `u32` local restored
- the separate base, and three algebraic respellings of the same inline constant
- measured identically. A repeated product that reserves unused word temporaries has a
- second spelling when its value range is narrow: casting the subscript to that width
- (`(u16)(byte * 3)`) kept every consuming instruction identical and removed the three
- unused 8-byte stack temporaries the word spelling reserved, which restored the frame
- where the other probe spellings had not.
+   Confirm the mismatch is the prologue/epilogue, the base materialisation or the
+   preheader, not the instruction body. One occurrence is enough and no loop is
+   needed: an inline `((cell * 2) + 1) * 32` offset in a single load came out a few
+   bytes short with two saved registers exchanged because GCC folded the `+0x20` into
+   the load displacement, while naming that offset as an `s32` or `u32` local restored
+   the separate base, and three algebraic respellings of the same inline constant
+   measured identically. A repeated product that reserves unused word temporaries has a
+   second spelling when its value range is narrow: casting the subscript to that width
+   (`(u16)(byte * 3)`) kept every consuming instruction identical and removed the three
+   unused 8-byte stack temporaries the word spelling reserved, which restored the frame
+   where the other probe spellings had not.
 2. Name the product once as a scalar local and index the same array symbol through
- it in both places: `offset = span * 3;` then `D_x[offset + 2]` and
- `&D_x[offset]`. Keep the symbol name on both uses; a pointer local used for both
- changes the base materialisation order and emits the base late. Name nothing
- else in that store: a second local for the record pointer, or for the pointer
- difference the stored value computes, took the register the offset held in every
- measured shape, so leave the difference inline in the store's operand. A
- subscript that carries a real row stride needs the named offset and a
- byte-typed base: naming the product alone left the base hoisted
+   it in both places: `offset = span * 3;` then `D_x[offset + 2]` and
+   `&D_x[offset]`. Keep the symbol name on both uses; a pointer local used for both
+   changes the base materialisation order and emits the base late. Name nothing
+   else in that store: a second local for the record pointer, or for the pointer
+   difference the stored value computes, took the register the offset held in every
+   measured shape, so leave the difference inline in the store's operand. A
+   subscript that carries a real row stride needs the named offset and a
+   byte-typed base: naming the product alone left the base hoisted
  as `lui`/`addiu` plus `lw|sw 0(reg)`, and re-typing the base to `u8 *` with the
- byte sum still inline measured the same, each 20 bytes short with the first
- divergence at the base materialisation. The exception is an index term that is
- itself a cell read: a store run whose original re-reads that cell at every store
- keeps the product inline (`D_row[(u32)cell[b] * 0x74u] = 1u;` at each store),
- because a named offset also hands every store one shared cell load and drops the
- reloads the original shows, the same miss as a cached record-byte subscript
- ([cache nothing](#repeated-literals-through-one-narrow-value-local)).
- Write the byte offset as its own local
- against the byte view
- (`offset = slot * 152; ((u8 *)D_x)[offset] += ...;`) so every access re-derives
- the base. Five respellings of the word-scaled subscript, including a named
- `slot * 38` and a separate load/store value local, measured identical. A
- parameter the original re-adds on every pass belongs outside that offset: name
- the scaled row offset and add the parameter at the use
- (`dy = j * 0x10 + 0x10; y = arg1 + dy;`). Every single-expression form
- initialises the induction variable at the parameter plus the constant and drops
- the per-pass add, so fourteen spellings of a 139-instruction body held 83 to 126
- instructions, from 12 bytes under to 20 over, while the named offset matched at
- the payload's own size with the parameter re-added each pass. An exact
- body that already indexes the same table settles that local's declared width
- and signedness along with the rest of the record's spelling: keeping the scale
- inline in the subscript and holding the lookup result in its own `u8` measured
- 4 bytes short, while the sibling's `s32` offset local and the existing `u8`
- carrying that result closed it at unchanged size. Width and signedness are that
- same choice, and signedness is not free: where the original re-adds a row
- coordinate and subtracts 2 from it for a second call, a `u16` local measured 172
- of 178 at the original size, the `u32` spelling 144 and 153, and an `s16` one 144 at
- sixteen bytes short, so the gain belongs to the narrow unsigned width and not to
- narrowness alone.
+   byte sum still inline measured the same, each 20 bytes short with the first
+   divergence at the base materialisation. The exception is an index term that is
+   itself a cell read: a store run whose original re-reads that cell at every store
+   keeps the product inline (`D_row[(u32)cell[b] * 0x74u] = 1u;` at each store),
+   because a named offset also hands every store one shared cell load and drops the
+   reloads the original shows, the same miss as a cached record-byte subscript
+   ([cache nothing](#repeated-literals-through-one-narrow-value-local)).
+   Write the byte offset as its own local
+   against the byte view
+   (`offset = slot * 152; ((u8 *)D_x)[offset] += ...;`) so every access re-derives
+   the base. Five respellings of the word-scaled subscript, including a named
+   `slot * 38` and a separate load/store value local, measured identical. A
+   parameter the original re-adds on every pass belongs outside that offset: name
+   the scaled row offset and add the parameter at the use
+   (`dy = j * 0x10 + 0x10; y = arg1 + dy;`). Every single-expression form
+   initialises the induction variable at the parameter plus the constant and drops
+   the per-pass add, so fourteen spellings of a 139-instruction body held 83 to 126
+   instructions, from 12 bytes under to 20 over, while the named offset matched at
+   the payload's own size with the parameter re-added each pass. An exact
+   body that already indexes the same table settles that local's declared width
+   and signedness along with the rest of the record's spelling: keeping the scale
+   inline in the subscript and holding the lookup result in its own `u8` measured
+   4 bytes short, while the sibling's `s32` offset local and the existing `u8`
+   carrying that result closed it at unchanged size. Width and signedness are that
+   same choice, and signedness is not free: where the original re-adds a row
+   coordinate and subtracts 2 from it for a second call, a `u16` local measured 172
+   of 178 at the original size, the `u32` spelling 144 and 153, and an `s16` one 144 at
+   sixteen bytes short, so the gain belongs to the narrow unsigned width and not to
+   narrowness alone.
 3. An inline scale inside a fixed-address array subscript makes the whole symbol
- address loop-invariant. GCC hoists that base into a saved register before the
- loop and indexes from it, one instruction more than the original's per-iteration
- `lui $at,%hi(X)` + `addu $at,$at,offset` + `lbu %lo($at)` fold; the named offset
- restores the fold. That hoist counts per symbol. Four fixed-address tables
- subscripted inline in one loop each kept a hoisted base (`$s1` through `$s4`),
- with the frame at `0x28` against the original `0x20` and the body `0x30` bytes
- over at 372 of 444 instructions, and the one reused offset local removed all
- four. A bare-index subscript such as `D_y[i]` already folds, so leave that one
- inline. That hoist is not generic: with the stride in its own register - a
- separate counting index feeding the bound compare and the stride's
- `addiu` in the latch delay slot - an inline `D_x[index << 3]` keeps the per-access
- fold and takes no saved base, so read the original's base register before naming
- an offset. Naming it sets the hoisting depth as well, because the declaration site
- bounds how far the base moves: on a row-and-column block the declared offset kept
- the per-access fold for the two byte-table lookups it served, while the destination
- address folded into the preheader and the preheader copies reordered at unchanged
- size, and moving that same declaration into the inner body let GCC hoist it one
- level and cleared both. When body size is already exact and the first divergence is
- the base materialisation, sweep the declaration site before another spelling.
- Where that hoist does happen, the gate reports it as a placement refusal: with the
- field offset folded into one flat byte extern's scaled subscript
- (`D_x[i * 0x74 + 5]`), the build held the table base in a saved register, widened
- the frame, moved every table entry, and the gate stopped at reviewed `.rodata`
- placement with no instruction count, while the target's own per-field fixed-address
- symbols matched 244 of 244 at the original size. Read the emitted `.text` and
- `.rodata` from the owning compiler under the target's canonical flags to tell the
- two causes apart: entries that moved together with a wider frame are that base,
- while entries pointing at an arm's epilogue are the switch label topology.
+   address loop-invariant. GCC hoists that base into a saved register before the
+   loop and indexes from it, one instruction more than the original's per-iteration
+   `lui $at,%hi(X)` + `addu $at,$at,offset` + `lbu %lo($at)` fold; the named offset
+   restores the fold. That hoist counts per symbol. Four fixed-address tables
+   subscripted inline in one loop each kept a hoisted base (`$s1` through `$s4`),
+   with the frame at `0x28` against the original `0x20` and the body `0x30` bytes
+   over at 372 of 444 instructions, and the one reused offset local removed all
+   four. A bare-index subscript such as `D_y[i]` already folds, so leave that one
+   inline. That hoist is not generic: with the stride in its own register - a
+   separate counting index feeding the bound compare and the stride's
+   `addiu` in the latch delay slot - an inline `D_x[index << 3]` keeps the per-access
+   fold and takes no saved base, so read the original's base register before naming
+   an offset. Naming it sets the hoisting depth as well, because the declaration site
+   bounds how far the base moves: on a row-and-column block the declared offset kept
+   the per-access fold for the two byte-table lookups it served, while the destination
+   address folded into the preheader and the preheader copies reordered at unchanged
+   size, and moving that same declaration into the inner body let GCC hoist it one
+   level and cleared both. When body size is already exact and the first divergence is
+   the base materialisation, sweep the declaration site before another spelling.
+   Where that hoist does happen, the gate reports it as a placement refusal: with the
+   field offset folded into one flat byte extern's scaled subscript
+   (`D_x[i * 0x74 + 5]`), the build held the table base in a saved register, widened
+   the frame, moved every table entry, and the gate stopped at reviewed `.rodata`
+   placement with no instruction count, while the target's own per-field fixed-address
+   symbols matched 244 of 244 at the original size. Read the emitted `.text` and
+   `.rodata` from the owning compiler under the target's canonical flags to tell the
+   two causes apart: entries that moved together with a wider frame are that base,
+   while entries pointing at an arm's epilogue are the switch label topology.
 4. Two passes over one table with the same stride need one offset local per pass.
- A shared local ties the second pass' product to the first pass' quantity, so the
- scale stops being block-local; keep each pass' own index reset and multiply.
- The cursor splits the same way: when each pass publishes its record pointer into
- one shared cell, the second pass keeps its own pointer local, because reusing the
- first pass' record pointer, or chaining the publish store with the record pointer,
- left the second base folded and three instructions differing at the original size.
+   A shared local ties the second pass' product to the first pass' quantity, so the
+   scale stops being block-local; keep each pass' own index reset and multiply.
+   The cursor splits the same way: when each pass publishes its record pointer into
+   one shared cell, the second pass keeps its own pointer local, because reusing the
+   first pass' record pointer, or chaining the publish store with the record pointer,
+   left the second base folded and three instructions differing at the original size.
 5. Measure. Require the original frame, the original base load position and the
- complete function bytes before accepting.
+   complete function bytes before accepting.
 
 `func_801D41E4` (47/47, 188 B) needed this after four forms: branch polarity first,
 array symbol for both row uses, then the named product. The named product also
@@ -3115,19 +3115,19 @@ does not establish the final return layout.
    return 0;
    ```
 
- Keep operand calculations and memory accesses in their original locations.
- Preserve short-circuit effects, widths, signedness and return ABI. This lever
- applies only when the required result is exactly zero or one.
+   Keep operand calculations and memory accesses in their original locations.
+   Preserve short-circuit effects, widths, signedness and return ABI. This lever
+   applies only when the required result is exactly zero or one.
 2. Pin dumps to source hashes and the unchanged compiler profile. Trace expansion,
- jump optimization, CSE, combine and local/global allocation. GCC 2.7.2 can use
- a join pseudo for expression returns but hard return registers for constant
- arms. Jump optimization can merge the arms, CSE remove duplicate comparisons,
- and combine fold the result into the return register. Verify each claimed
- change in RTL; pseudo numbers alone do not identify values across forms.
+   jump optimization, CSE, combine and local/global allocation. GCC 2.7.2 can use
+   a join pseudo for expression returns but hard return registers for constant
+   arms. Jump optimization can merge the arms, CSE remove duplicate comparisons,
+   and combine fold the result into the return register. Verify each claimed
+   change in RTL; pseudo numbers alone do not identify values across forms.
 3. Measure with `lift sweep`; require complete live byte equality and owning
- review. Restore neutral/regressive forms. Keep the conclusion profile-specific,
- not recovered source spelling or a universal CSE/allocation rule. Add no pins,
- dummy work or accesses.
+   review. Restore neutral/regressive forms. Keep the conclusion profile-specific,
+   not recovered source spelling or a universal CSE/allocation rule. Add no pins,
+   dummy work or accesses.
 
 Where guards share a rejecting outcome, literal zero/one returns can let GCC
 2.7.2 hoist the default zero SET before the guard chain. A computed comparison
@@ -3159,10 +3159,10 @@ Use when guard loads/tests and a product/store chain have correct operations but
 wrong order. Keep compiler/flags fixed; prove the first divergent pass.
 
 1. In GCC 2.7.2 `sched.c`, inspect `birthing_insn_p` and `adjust_priority`.
- Before reload, a live destination with `reg_n_sets[i] == 1` can receive
- `max_priority` when `n_deaths == 0`. Scheduling runs backwards: a boosted
- guard can land late in forward order. Check adjusted ready-list priorities,
- not raw priorities alone.
+   Before reload, a live destination with `reg_n_sets[i] == 1` can receive
+   `max_priority` when `n_deaths == 0`. Scheduling runs backwards: a boosted
+   guard can land late in forward order. Check adjusted ready-list priorities,
+   not raw priorities alone.
 2. Test count-to-boolean reuse with two real consumers:
 
    ```c
@@ -3170,22 +3170,22 @@ wrong order. Keep compiler/flags fixed; prove the first divergent pass.
    count_or_ready = i < count_or_ready;
    ```
 
- Use the result as the guard; repeat at the original latch. Preserve guard
- reads, paths and call/store order, including `continue` paths. Confirm both
- definitions survive optimization and remove the observed boost. Count them
- immediately before scheduling. A narrow final update can survive CSE as a
- named assignment while its consumer already reads the word temporary.
- Combine then removes the unused capture, leaving the scheduling boost.
- Dummy assignments, duplicate reads and invented dependencies remain forbidden.
+   Use the result as the guard; repeat at the original latch. Preserve guard
+   reads, paths and call/store order, including `continue` paths. Confirm both
+   definitions survive optimization and remove the observed boost. Count them
+   immediately before scheduling. A narrow final update can survive CSE as a
+   named assignment while its consumer already reads the word temporary.
+   Combine then removes the unused capture, leaving the scheduling boost.
+   Dummy assignments, duplicate reads and invented dependencies remain forbidden.
 3. Separate scheduling from allocation. Correct order can still use wrong
- registers. Trace `.lreg`/`.greg`, block-local versus global allocation,
- suggestions and conflicts. After consumption, test a sample local reused for
- a real loop-scale operand; a shared sample-result local may instead force
- both results into one wrong register. Every value needs a genuine consumer.
+   registers. Trace `.lreg`/`.greg`, block-local versus global allocation,
+   suggestions and conflicts. After consumption, test a sample local reused for
+   a real loop-scale operand; a shared sample-result local may instead force
+   both results into one wrong register. Every value needs a genuine consumer.
 4. Bind before/after dumps to source hashes. Verify predicted order and register
- changes, then full function/readonly bytes through `lift sweep`, live gate
- and independent review. Freeze the candidate during review. This lever is
- profile-specific evidence, not a universal spelling or proof of original C.
+   changes, then full function/readonly bytes through `lift sweep`, live gate
+   and independent review. Freeze the candidate during review. This lever is
+   profile-specific evidence, not a universal spelling or proof of original C.
 
 ### CSE lifetimes and commutative targets
 
@@ -3199,42 +3199,42 @@ Equivalent power-of-two indices can therefore start with opposite `PLUS` operand
 Prove the promoted index range and inspect the complete output before retention.
 
 1. For entry copies, trace `cse.c::make_regs_eqv` and `canon_reg`, then scheduler
- and allocator output. GCC 2.6.3 can prefer an equivalent pseudo whose lifetime
- extends further beyond the block. After the argument's final consumer, test
- reusing the formal for a later real index or control value, beyond the saved
- copy's last use. Preserve the saved value, ABI, signed indexing and conversions
- on every path. Confirm canonicalization and call-delay placement in RTL;
- source assignment order alone does not establish the cause.
+   and allocator output. GCC 2.6.3 can prefer an equivalent pseudo whose lifetime
+   extends further beyond the block. After the argument's final consumer, test
+   reusing the formal for a later real index or control value, beyond the saved
+   copy's last use. Preserve the saved value, ABI, signed indexing and conversions
+   on every path. Confirm canonicalization and call-delay placement in RTL;
+   source assignment order alone does not establish the cause.
 2. For operand swaps, inspect `optabs.c::expand_binop`. GCC 2.6.3 can swap
- commutative operands when `target == op1`; reversing source operands alone
- can normalize back. Test a distinct genuine result before consuming it:
+   commutative operands when `target == op1`; reversing source operands alone
+   can normalize back. Test a distinct genuine result before consuming it:
 
    ```c
    product = channel * fade;
    fade = product;
    ```
 
- Preserve signedness, product range, shifts and rounding. Keep both assignments
- only when the product and copied value have real consumers. Confirm RTL avoids
- the swap and allocation coalesces the copy without extra instructions. Byte
- equality alone does not justify an unsigned product or changed narrowing. Two sums
- in one body each need their own destination: splitting only the first or only the
- second measured 75 of 76 with that swap still open, and the two splits matched
- only with the index expression written inline; a named index local beside them
- let the loads hoist into the delay slots, six instructions worse and eight bytes
- short. Source-operand reversals, offset locals, in-place arithmetic and cast
- spellings measured neutral at the same count, so the destinations and the inline
- index are the shape.
- Pointer addition can canonicalize the base first even when the source writes
- the offset first. For a proven 32-bit PSX address calculation, an explicit
- word-address expression can retain the original operand order. Verify the
- pointer round trip, offset bounds and both RTL operands. Keep the evidenced
- base and do not claim the cast is portable.
+   Preserve signedness, product range, shifts and rounding. Keep both assignments
+   only when the product and copied value have real consumers. Confirm RTL avoids
+   the swap and allocation coalesces the copy without extra instructions. Byte
+   equality alone does not justify an unsigned product or changed narrowing. Two sums
+   in one body each need their own destination: splitting only the first or only the
+   second measured 75 of 76 with that swap still open, and the two splits matched
+   only with the index expression written inline; a named index local beside them
+   let the loads hoist into the delay slots, six instructions worse and eight bytes
+   short. Source-operand reversals, offset locals, in-place arithmetic and cast
+   spellings measured neutral at the same count, so the destinations and the inline
+   index are the shape.
+   Pointer addition can canonicalize the base first even when the source writes
+   the offset first. For a proven 32-bit PSX address calculation, an explicit
+   word-address expression can retain the original operand order. Verify the
+   pointer round trip, offset bounds and both RTL operands. Keep the evidenced
+   base and do not claim the cast is portable.
 3. Measure each predicted effect and their interaction through `lift sweep`.
- Bind dumps to source hashes; inspect the complete register web and memory
- events. Require full function/readonly bytes, live gate and independent review;
- freeze during review. Treat success as profile-specific, not original-source
- recovery or permission to add dummy uses, aliases, pins or barriers.
+   Bind dumps to source hashes; inspect the complete register web and memory
+   events. Require full function/readonly bytes, live gate and independent review;
+   freeze during review. Treat success as profile-specific, not original-source
+   recovery or permission to add dummy uses, aliases, pins or barriers.
 
 ### Narrow load sharing and real value reuse
 
@@ -3242,13 +3242,13 @@ Use for `lh` plus `lhu` from one address where original uses one signed load and
 a register copy, often in a branch delay slot. Keep declarations and flags fixed.
 
 1. Bind `.cse`/`.combine`/`.lreg`/`.greg` to source/compiler hashes. Trace narrow
- `HI` value, signed `SI` consumer and all later definitions. GCC 2.7.2
- `combine.c::try_combine` can split a narrow-load/sign-extension `PARALLEL` into
- signed load plus copy. Its `reg_nonzero_bits` guard rejects a narrow destination
- assumed zero-extended. Later definitions can change this global fact despite
- nonoverlapping runtime lifetimes.
+   `HI` value, signed `SI` consumer and all later definitions. GCC 2.7.2
+   `combine.c::try_combine` can split a narrow-load/sign-extension `PARALLEL` into
+   signed load plus copy. Its `reg_nonzero_bits` guard rejects a narrow destination
+   assumed zero-extended. Later definitions can change this global fact despite
+   nonoverlapping runtime lifetimes.
 2. Reuse the consumed narrow local for existing real work. Example: carry the
- complemented unsigned status byte through `s16` for an existing bit clear:
+   complemented unsigned status byte through `s16` for an existing bit clear:
 
    ```c
    /* pending is s16; its previous value is dead on this path. */
@@ -3259,24 +3259,24 @@ a register copy, often in a branch delay slot. Keep declarations and flags fixed
    }
    ```
 
- This replaces `records[*selected].status &= ~0x10`, not an extra operation.
- For unsigned `u8` on the 32-bit target, the promoted complement ranges from
- -256 through -1 and fits `s16`; `~(~status | mask)` equals `status & ~mask`.
- Re-prove widths, promotions and narrowing for other fields/masks. Evaluate the
- original index once; preserve status read/store and ordering. Require the old
- value dead on every incoming path and a definition before every later use.
+   This replaces `records[*selected].status &= ~0x10`, not an extra operation.
+   For unsigned `u8` on the 32-bit target, the promoted complement ranges from
+   -256 through -1 and fits `s16`; `~(~status | mask)` equals `status & ~mask`.
+   Re-prove widths, promotions and narrowing for other fields/masks. Evaluate the
+   original index once; preserve status read/store and ordering. Require the old
+   value dead on every incoming path and a definition before every later use.
 3. Subtraction-result reuse can clear duplicate loads but tie output to the input
- register. Constants/booleans/masks may fold away without changing known bits.
- Word promotion can remove internal `USE`s and change frame size; trace
- [orphan slots](#orphan-stack-slots), never pad. Identical emitted forms share one
- optimizer class; retry only with changed compiler evidence.
+   register. Constants/booleans/masks may fold away without changing known bits.
+   Word promotion can remove internal `USE`s and change frame size; trace
+   [orphan slots](#orphan-stack-slots), never pad. Identical emitted forms share one
+   optimizer class; retry only with changed compiler evidence.
 4. Use `lift sweep`; require predicted load/copy change and inspect full frame,
- CFG, register web and memory events. Confirm current dumps before causal claims;
- a compiler rule plus exact bytes does not prove every intermediate fact. Finish
- with live whole-function byte gate and required semantic review. No dummy
- complements, discarded values, duplicate accesses, new volatility, pins or
- barriers. Treat as profile-specific hypothesis, not preferred spelling or
- recovered original source.
+   CFG, register web and memory events. Confirm current dumps before causal claims;
+   a compiler rule plus exact bytes does not prove every intermediate fact. Finish
+   with live whole-function byte gate and required semantic review. No dummy
+   complements, discarded values, duplicate accesses, new volatility, pins or
+   barriers. Treat as profile-specific hypothesis, not preferred spelling or
+   recovered original source.
 
 ## Runtime evidence
 

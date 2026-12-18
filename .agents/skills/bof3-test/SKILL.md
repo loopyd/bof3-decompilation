@@ -6,7 +6,7 @@ description: Resolve BOF3 pytest ownership, run scoped/unit/full gates, apply re
 # BOF3 test units
 
 For file/module ownership or unit selection, read [unit map](references/unit-map.md)
-before resolving scope; use known mappings than rescanning. Unmapped files
+before resolving scope; use known mappings rather than rescanning. Unmapped files
 are gaps, not guessed ownership. `run-check`/`run-all` need recipe inspection,
 not unit-map loading unless diagnosing file/unit failure.
 
@@ -18,12 +18,28 @@ not unit-map loading unless diagnosing file/unit failure.
 | `run-check` | `just check`; recipe-owned shared gates, including text tests and corpus checks |
 | `run-unit UNIT` | `just check-unit UNIT` or `sh .agents/skills/bof3-test/scripts/check-unit.sh UNIT`; unit tests plus shared gate |
 | `run-all` | `just check-all`; every unit undeselected plus shared gate |
-| `optimize` | Read [optimization protocol](references/optimization.md); reviewed changes, preserved assertions and measured before/after |
+| `optimize` | Run the optimization protocol below; reviewed changes, preserved assertions, measured before/after |
 
 `justfile` owns exact gate membership. Inspect recipe when reporting what ran;
 never infer pass from earlier stage. Collection:
 `pytest --collect-only -q tools/python/tests`; verify nothing deselected, report
-actual count than stale expected totals.
+the actual count rather than stale expected totals.
+
+## Optimization protocol
+
+1. Measure the selected unit with `pytest -q tools/python/tests/<unit> --durations=20`.
+   Identify slow fixtures and tests with numbers before editing.
+2. Prefer shared/session fixtures, then memoized test-only build/setup helpers, then
+   proven duplicate coverage removal. Preserve every assertion.
+3. Delete a test only with written duplication proof and explicit user approval.
+   Historical `test_distinct_target_shared_sequence_cli` deletion retained proof at
+   its deletion site; it grants no new deletion permission.
+4. Record before/after wall-clock. Run the affected unit plus `just check`.
+5. Run `just check-all` only when changed shared fixture or cross-unit infrastructure
+   gained consumers beyond units already checked. Report actual gates and failures.
+
+Review authorizes test infrastructure only, never production behavior or output,
+dependencies, assertion weakening, or unrequested regression tests.
 
 ## Ownership
 

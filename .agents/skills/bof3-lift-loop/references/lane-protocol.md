@@ -97,7 +97,7 @@ Verify once per lane - one naming check and, only if something was edited, one g
 covering every selector - because a gate on a large target builds the whole target.
 
 The default ladder contains `{provider:"ninerouter",model:"ds-combo",thinking:"xhigh"}`
-then `{provider:"ninerouter",model:"gpt-combo",thinking:"medium"}`. `args.models` replaces
+then `{provider:"ninerouter",model:"gpt-combo",thinking:"high"}`. `args.models` replaces
 that list; `args.model` selects one entry. A lane's `models` replaces its ladder.
 Entries accept objects with `provider`, `model` and `thinking`, or fully qualified
 strings such as `ninerouter/ds-combo:xhigh`. Lists may mix both forms. Strings

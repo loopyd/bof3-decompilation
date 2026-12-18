@@ -5,7 +5,7 @@ description: Run/resume BOF3 lift, naming, type, macro, cleanup campaigns via ac
 
 # BOF3 lift loop
 
-Bind caller-supplied scope and evidence pins, never named plan
+Bind caller-supplied scope and evidence pins, never a named plan
 file. Use this skill's branch references. Work toward 100% 1:1 human-readable BOF3
 source with evidenced names, types, useful C89 macros and independent acceptance.
 Finite missions bound work without shrinking that goal. Act in current session.
