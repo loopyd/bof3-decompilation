@@ -78,7 +78,7 @@ Broad-case completion verifies inventory, address mapping, overlay identity, fun
 
 ## Utilities
 
-Repo-wired: [$bof3-harness `analysis rz-project`](../bof3-harness/references/analysis.md#rz-project): target-qualified analyze/status/open (writes `out/reverse/snapshots/<encoded-target>.json`); [$bof3-harness `analysis query`](../bof3-harness/references/analysis.md#query): cross-target index (`out/index/`). Lift-side (`asm-diff`/`byte-match`/`permute`/[$bof3-harness `lift status`](../bof3-harness/references/lift.md#status)/`source symbols`/`source splat`) follow bof3-re evidence table.
+Repo-wired: [$bof3-harness `analysis rz-project`](../bof3-harness/references/analysis.md#rz-project): target-qualified analyze/status/open (writes `out/reverse/snapshots/<encoded-target>.json`); [$bof3-harness `analysis query`](../bof3-harness/references/analysis.md#query): cross-target index (`out/index/`). Lift-side (`asm-diff`/`byte-match`/`permute`/[$bof3-harness `lift status`](../bof3-harness/references/lift.md#status)/`source symbols`/`source splat`) follow the bof3-re Fast evidence table.
 
 > Note: legacy `bin/psx-rizin`, `bin/lift`, `bin/build-diff`, generic `scripts/*.py` helpers not wired here. `scripts/snapshot-status.py` is the supported read-only readiness check above; use `bin/` entrypoints for analysis, symbol import, replay coverage.
 

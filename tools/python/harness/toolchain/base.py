@@ -128,14 +128,31 @@ class ExecutableToolchain(Toolchain):
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-        return subprocess.run(
+        result = subprocess.run(
             self.invocation(arguments),
             cwd=self.working_directory,
             env=self.environment,
             check=False,
-            capture_output=capture_output,
+            capture_output=True,
             text=text,
         )
+        for stream_data, stream in (
+            (result.stdout, sys.stdout),
+            (result.stderr, sys.stderr),
+        ):
+            if not stream_data:
+                continue
+            buffer = getattr(stream, "buffer", None)
+            if buffer is not None and not text:
+                buffer.write(stream_data)
+                buffer.flush()
+            else:
+                stream.write(stream_data)
+                stream.flush()
+        if not capture_output:
+            result.stdout = None
+            result.stderr = None
+        return result
 
 
 class PythonSubmoduleToolchain(SubmoduleToolchain, ExecutableToolchain):

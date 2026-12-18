@@ -34,3 +34,7 @@ Combine or clean up BOF3 source files with meaningful grouping, direct claim and
 5. Run [$bof3-harness `combiner`](../bof3-harness/references/combiner.md#combiner), live asm-diff, byte-match, and [$bof3-harness `lift gate`](../bof3-harness/references/lift.md#gate) for affected selectors; compile grouped source once and compare every member and reviewed data. Check affected callers and owning targets. One matching member or percentage does not establish preservation.
 6. Obtain independent review of grouping value, scope, behavior, ABI, ranges, profiles, bindings, and checks. Record progress only through [metadata maintenance](../bof3-re/references/metadata.md), then recheck edited records.
 7. After failure, confirm writer termination, keep applied batches, fix the cause, and restore only when explicitly authorized. Uncertain cleanup stops mutation; retain PRE/POST, evidence, and real handles. Preserve campaign membership, attempt limits, and unfinished duties.
+
+## Obligations
+
+A target-wide check reports mechanical facts only because the alternative compares every record in the target. Separate scoped success from campaign completion. Preserve spellings and order unless independently justified; check static-name collisions, visibility, include order, initialization, aliasing, and volatile behavior. Never silently drop path-specific settings; record conflicting profiles explicitly. Preserve partial-result constraints and campaign membership. No transaction, ranking, or recovery script is required.

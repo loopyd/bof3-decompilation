@@ -40,3 +40,21 @@ Lift, audit, review, or repair target-qualified BOF3 functions. Work from origin
 - Parent commits only with explicit approval. Workers return proposals; they do not refresh pinned inputs or self-accept. Commit tooling tests only when explicitly requested.
 - Before first native build, read [native execution](references/native-execution.md). Before stalled sweeps read [compiler evidence](references/matching-knowledge.md#compiler-evidence); before boolean return changes read [boolean return expansion](references/matching-knowledge.md#boolean-return-expansion); before shared narrow loads read [narrow load sharing](references/matching-knowledge.md#narrow-load-sharing-and-real-value-reuse).
 - Complete the live gate once per edited candidate; use mission `just check` and [$bof3-harness `lift status`](../bof3-harness/references/lift.md#status) only for explicit requests or parent-owned tooling/config work. Return tool count, wall time, method, actual evidence, and remaining obligations.
+
+## Scope
+
+Before declarations, search target `internal.h`/`symbols.txt`, `include/`, PsyQ map/report, then index/siblings. Reuse types/names; extend evidenced structs; no parallel declarations.
+
+Companion record proves catalog identity and original `jal`, not ABI/ownership/residency. Require reviewed callee boundary, ABI, local map ownership, caller prototype and passing companion-check; otherwise escalate. No global catalog scan.
+
+## Fast evidence
+
+| Need | Command / limit |
+| --- | --- |
+| Missing brief | `function-brief.py TARGET@0xADDRESS` once; no repeated constituent queries |
+| Existing-C diagnosis | [$bof3-harness `lift asm-diff`](../bof3-harness/references/lift.md#asm-diff); no broad status per edit |
+| First/ambiguous hunk | `asm-diff --detail full`; no repeated full diffs |
+| Accept/review | [$bof3-harness `lift byte-match`](../bof3-harness/references/lift.md#byte-match), live not cached |
+| Relevant declared companion | [$bof3-harness `lift companion-check`](../bof3-harness/references/lift.md#companion-check); no global catalog scan |
+
+Prefer repository `bin`. Use `source splat`/`m2ctx`/`m2c` only for missing evidence. Reserve `lift status` for parent disposable audits. Keep ordinary lift/match/review/pipeline contexts free of naming-evidence bodies. No lift behavior tests; tooling tests only when explicitly requested.

@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import argparse
-import os
-import subprocess
 
+from harness.common.process import exec_tool
 from harness.common.cli import (
     add_root_argument,
     resolved_root,
@@ -23,20 +22,16 @@ _root = resolved_root
 def run_open(args: argparse.Namespace) -> int:
     project = prepare_target(_root(args), args.target)
     engine = find_engine("rizin", root=_root(args))
-    os.execv(str(engine.executable), rizin_argv(project, engine))
-    return 2
+    command = rizin_argv(project, engine)
+    return exec_tool(str(command[0]), command[1:])
 
 
 def run_query(args: argparse.Namespace) -> int:
     root = _root(args)
     project = prepare_target(root, args.target)
     engine = find_engine("rizin", root=root)
-    completed = subprocess.run(
-        rizin_argv(project, engine, commands=tuple(args.execute), quiet=True),
-        cwd=root,
-        check=False,
-    )
-    return completed.returncode
+    command = rizin_argv(project, engine, commands=tuple(args.execute), quiet=True)
+    return exec_tool(str(command[0]), command[1:])
 
 
 def run_status(args: argparse.Namespace) -> int:

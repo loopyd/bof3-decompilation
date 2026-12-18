@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import io
 import json
+import os
 import sys
+import tempfile
 
 from .common.command import CommandNode, CommandRegistry
 from .common.dispatch import Action, Argv, Domain
@@ -232,9 +233,13 @@ def _run_json_pipe(payload: str) -> int:
     outputs = []
     overall = 0
     for words, argv in entries:
-        stdout = io.StringIO()
-        stderr = io.StringIO()
+        stdout = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")
+        stderr = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")
+        saved_stdout = os.dup(1)
+        saved_stderr = os.dup(2)
         try:
+            os.dup2(stdout.fileno(), 1)
+            os.dup2(stderr.fileno(), 2)
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
                 code = _dispatch([*words, *argv])
         except SystemExit as error:
@@ -242,17 +247,28 @@ def _run_json_pipe(payload: str) -> int:
         except Exception as error:
             code = 2
             stderr.write(f"error: {error}\n")
+        finally:
+            stdout.flush()
+            stderr.flush()
+            os.dup2(saved_stdout, 1)
+            os.dup2(saved_stderr, 2)
+            os.close(saved_stdout)
+            os.close(saved_stderr)
         code = int(code)
         if code and overall == 0:
             overall = code
+        stdout.seek(0)
+        stderr.seek(0)
         outputs.append(
             ActionOutput(
                 exit_code=code,
                 status="ok" if code == 0 else "error",
-                stdout=stdout.getvalue(),
-                stderr=stderr.getvalue(),
+                stdout=stdout.read(),
+                stderr=stderr.read(),
             )
         )
+        stdout.close()
+        stderr.close()
     sys.stdout.write(
         json.dumps([output.model_dump() for output in outputs], sort_keys=True) + "\n"
     )

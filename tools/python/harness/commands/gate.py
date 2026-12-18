@@ -352,6 +352,8 @@ def _run(args: argparse.Namespace) -> int:
             "--check",
         ],
         check=False,
+        capture_output=True,
+        text=True,
     )
     if diff.returncode == 0:
         emit_text("diff-check: clean")
