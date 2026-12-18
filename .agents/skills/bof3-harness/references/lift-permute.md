@@ -28,7 +28,7 @@ usage: bin/harness lift permute [-h] [--root ROOT] [--example]
 ```
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `source` (positional optional) - TARGET@0xADDRESS (preferred) or an existing lift source path
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 - `function` (positional optional) - function name; defaults to the compiled map symbol

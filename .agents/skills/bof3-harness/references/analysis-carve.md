@@ -21,7 +21,7 @@ Parsed arguments:
 - `--name` -> `name` (str) - C identifier for the carved asm range
 - `--json` -> `json` (flag default=False)
 - `-o/--output` -> `output` (str) - new out/**/*.json report
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 
 Request example:

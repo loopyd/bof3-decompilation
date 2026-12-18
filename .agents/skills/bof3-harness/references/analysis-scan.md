@@ -15,7 +15,7 @@ usage: bin/harness analysis scan [-h] [--root ROOT] [--json] [--all]
 ```
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `targets` (positional optional)
 - `--json` -> `json` (flag default=False)
 - `--all` -> `all` (flag default=False) - include unlifted functions

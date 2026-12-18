@@ -14,7 +14,7 @@ usage: bin/harness plans [-h] [--root ROOT] {list,status,consolidate} ...
 ```
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 Subcommands:
 - `list`: `-h/--help` -> `help` (flag)
 - `status`: `-h/--help` -> `help` (flag); `plan` (positional optional)

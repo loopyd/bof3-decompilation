@@ -15,8 +15,8 @@ usage: bin/harness source metadata [-h] {list,check} ...
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
 Subcommands:
-- `list`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple')); `target` (positional required); `--limit` -> `limit` (int); `--json` -> `json` (flag default=False)
-- `check`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple')); `target` (positional required); `selectors` (positional optional); `--json` -> `json` (flag default=False)
+- `list`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>); `target` (positional required); `--limit` -> `limit` (int); `--json` -> `json` (flag default=False)
+- `check`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>); `target` (positional required); `selectors` (positional optional); `--json` -> `json` (flag default=False)
 
 Request example:
 

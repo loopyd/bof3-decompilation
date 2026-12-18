@@ -16,7 +16,7 @@ usage: bin/harness cleanup [-h] [--root ROOT] [--example] [--dry-run]
 ```
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 - `--dry-run` -> `dry_run` (flag default=False) - print operations without writes
 - `--with-worktrees` -> `with_worktrees` (flag default=False) - include clean, merged, inactive local linked worktrees

@@ -15,7 +15,7 @@ usage: doctor [-h] [--root ROOT]
 ```
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--component` -> `component` (str choices=all,psyqo,rz-psxdec,decomp-permuter,textures,audio default="all")
 
 Request example:

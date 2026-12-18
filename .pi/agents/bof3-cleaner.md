@@ -8,7 +8,7 @@ systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
 defaultContext: fresh
-defaultTimeoutMs: 7200000
+timeoutMs: 7200000
 ---
 
 Accept one explicit canonical cleanup request. First repository command:

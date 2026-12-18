@@ -8,7 +8,7 @@ systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
 defaultContext: fresh
-defaultTimeoutMs: 7200000
+timeoutMs: 7200000
 ---
 
 Lift only the supplied `TARGET@0xADDRESS` or shipped EMI selector.

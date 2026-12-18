@@ -19,7 +19,7 @@ Parsed arguments:
 - `target` (positional required)
 - `--output-dir` -> `output_dir` (Path required)
 - `--json` -> `json` (flag default=False) - emit the payload report as JSON
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 
 Request example:

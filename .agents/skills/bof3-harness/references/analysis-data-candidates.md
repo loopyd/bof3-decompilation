@@ -19,7 +19,7 @@ Parsed arguments:
 - `targets` (positional optional) - target ids (default: all)
 - `--json` -> `json` (flag default=False)
 - `--limit` -> `limit` (int default=200)
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 
 Request example:

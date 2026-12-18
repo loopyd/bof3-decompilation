@@ -17,11 +17,11 @@ Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 Subcommands:
-- `build`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple')); `--revision` -> `revision` (str required); `--output` -> `output` (Path required); `--cache` -> `cache` (Path)
-- `preview`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple')); `--revision` -> `revision` (str required); `--output` -> `output` (Path required)
-- `publish`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple')); `--revision` -> `revision` (str required); `--remote` -> `remote` (str default="origin")
-- `pre-push`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple')); `remote` (positional required); `url` (positional required)
-- `install-hook`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `build`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>); `--revision` -> `revision` (str required); `--output` -> `output` (Path required); `--cache` -> `cache` (Path)
+- `preview`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>); `--revision` -> `revision` (str required); `--output` -> `output` (Path required)
+- `publish`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>); `--revision` -> `revision` (str required); `--remote` -> `remote` (str default="origin")
+- `pre-push`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>); `remote` (positional required); `url` (positional required)
+- `install-hook`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>)
 
 Request example:
 

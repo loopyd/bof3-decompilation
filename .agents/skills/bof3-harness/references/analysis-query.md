@@ -17,7 +17,7 @@ usage: bin/harness analysis query [-h] [--root ROOT] [--example] [--json]
 ```
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 - `--json` -> `json` (flag default=False)
 - `--allow-stale` -> `allow_stale` (flag default=False) - use the cached index without revalidating target snapshots (ranking only)

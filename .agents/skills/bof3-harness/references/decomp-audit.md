@@ -14,7 +14,7 @@ usage: bin/harness decomp [-h] [--root ROOT] [--example] {diagnose,audit} ...
 ```
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 Subcommands:
 - `diagnose`: `-h/--help` -> `help` (flag); `request` (positional required); `--expected-request-digest` -> `expected_request_digest` (str required); `--output` -> `output` (str required)

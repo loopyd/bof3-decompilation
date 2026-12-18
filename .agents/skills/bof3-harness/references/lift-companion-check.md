@@ -15,7 +15,7 @@ usage: bin/harness lift companion-check [-h] [--root ROOT] function
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
 - `function` (positional required) - TARGET@0xADDRESS; EMI targets may use BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 
 Request example:
 

@@ -16,7 +16,7 @@ usage: setup [-h] [--root ROOT]
 ```
 Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--component` -> `component` (str choices=all,bios,pcsx-redux,psyqo,rz-psxdec,decomp-permuter,textures,audio default="all") - prepare everything or one toolchain component
 - `--psyq-archive` -> `psyq_archive` (Path) - PsyQ 4.7 archive under inputs/
 - `--psyq-url` -> `psyq_url` (str) - explicit PsyQ 4.7 archive URL

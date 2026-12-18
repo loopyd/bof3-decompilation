@@ -22,7 +22,7 @@ Parsed arguments:
 - `--apply` -> `apply` (flag default=False) - write the wiring and keep it only on a gate PASS
 - `--json` -> `json` (flag default=False)
 - `-o/--output` -> `output` (str) - write the generated source here
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 
 Request example:

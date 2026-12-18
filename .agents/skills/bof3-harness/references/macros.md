@@ -16,8 +16,8 @@ Parsed arguments:
 - `-h/--help` -> `help` (flag) - show this help message and exit
 - `--example` -> `example` (flag default=False) - print a minimal invocation
 Subcommands:
-- `list`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple')); `target` (positional required); `--json` -> `json` (flag default=False); `--kind` -> `kind` (str choices=definitions,uses,repetitions,byte-repeats,all default="definitions"); `--limit` -> `limit` (int)
-- `check`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple')); `target` (positional required); `--json` -> `json` (flag default=False); `selectors` (positional optional)
+- `list`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>); `target` (positional required); `--json` -> `json` (flag default=False); `--kind` -> `kind` (str choices=definitions,uses,repetitions,byte-repeats,all default="definitions"); `--limit` -> `limit` (int)
+- `check`: `-h/--help` -> `help` (flag); `--root` -> `root` (Path default=<repo-root>); `target` (positional required); `--json` -> `json` (flag default=False); `selectors` (positional optional)
 
 Request example:
 

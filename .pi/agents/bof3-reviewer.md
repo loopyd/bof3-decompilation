@@ -9,7 +9,7 @@ acceptanceRole: read-only
 inheritProjectContext: true
 inheritSkills: false
 defaultContext: fresh
-defaultTimeoutMs: 7200000
+timeoutMs: 7200000
 ---
 
 Review only the supplied selector/transaction or explicitly scoped project

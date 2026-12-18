@@ -22,7 +22,7 @@ Parsed arguments:
 - `--lead` -> `lead` (str default=[]) - explicit canonical source lead for cleanup naming-lane; never reads its payload
 - `->/--rename-to` -> `rename_to` (str) - shell-safe transport for cleanup symbol/type OLD -> NEW
 - `--mode` -> `mode` (str choices=stable,compatibility default="stable") - bounded tracked prefill (default) or legacy-compatible full context
-- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--root` -> `root` (Path default=<repo-root>)
 - `--example` -> `example` (flag default=False) - ==SUPPRESS==
 
 Request example:

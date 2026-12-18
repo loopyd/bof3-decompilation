@@ -916,13 +916,11 @@ const saveCheckpoint = () => {
 
 const queuedStages = new Map();
 
-const CHILD_TIMEOUT_MS = 10800000;
-
 const runStage = (key, request) => {
   const stage = checkpoint.stages[key];
   if (stage?.status === "complete") return Promise.resolve(stage.result);
   if (stage?.status === "failed") return Promise.reject(new Error(stage.error));
-  queuedStages.set(key, { timeoutMs: CHILD_TIMEOUT_MS, ...request });
+  queuedStages.set(key, request);
   return Promise.reject(new Error(`Stage ${key} awaits the next wave`));
 };
 
