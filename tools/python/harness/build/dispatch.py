@@ -133,7 +133,7 @@ def _select_profile_compiler(root, arguments, operands, grouped, *, configured=F
         ),
     }
     configuration = read_file(
-        root / COMPILER_FLAGS_RELATIVE, missing_ok=True, max_bytes=_LIMIT
+        root, COMPILER_FLAGS_RELATIVE, missing_ok=True, max_bytes=_LIMIT
     )
     text = configuration.decode("utf-8") if configuration is not None else ""
     flags, compilers = parse_compiler_configuration(text, max_bytes=_LIMIT)

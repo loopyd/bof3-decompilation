@@ -249,6 +249,7 @@ def _asm_diff_compare(
         on_linked=on_linked,
     )
     linked_path = object_path.with_suffix(".linked.o")
+    partial_placements = []
     for placement in placements:
         linked_section = extract_section_bytes(
             linked_path, section=placement.section, layout=repo
@@ -260,9 +261,25 @@ def _asm_diff_compare(
             load_address=load_address,
         )
         if len(linked_section) != placement.size or linked_section != original_section:
-            raise RuntimeError(
-                f"reviewed {placement.section} placement for {function_name} does not "
-                "match original bytes"
+            if not (
+                request.preserve_partial_table
+                and request.image_evidence
+                and not byte_match
+                and emitted is None
+            ):
+                raise RuntimeError(
+                    f"reviewed {placement.section} placement for {function_name} does "
+                    "not match original bytes"
+                )
+            partial_placements.append(
+                {
+                    "section": placement.section,
+                    "address": placement.address,
+                    "size": placement.size,
+                    "current_size": len(linked_section),
+                    "original_sha256": hashlib.sha256(original_section).hexdigest(),
+                    "current_sha256": hashlib.sha256(linked_section).hexdigest(),
+                }
             )
     partial_table = None
     reviewed_sections = []
@@ -369,6 +386,8 @@ def _asm_diff_compare(
     }
     if partial_table:
         image_evidence["partial_jump_table"] = partial_table
+    if partial_placements:
+        image_evidence["partial_placements"] = partial_placements
     if not request.diagnostics:
         payload = {
             "schema": "harness.byte-match-one/v1",

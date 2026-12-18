@@ -18,6 +18,7 @@ build/
 !tools/python/harness/build/
 !tools/python/tests/build/
 !tools/python/tests/build/**
+tools/python/tests/build/__pycache__/
 
 # Editor / IDE
 *.swp

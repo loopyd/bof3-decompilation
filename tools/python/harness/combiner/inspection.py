@@ -32,7 +32,7 @@ def _target(root: Path, target: str) -> str:
 def _profiles(root: Path, records: list[dict]) -> tuple[dict, list[dict]]:
     profiles, findings = {}, []
     try:
-        configuration = read_file(root / COMPILER_FLAGS_RELATIVE, missing_ok=True)
+        configuration = read_file(root, COMPILER_FLAGS_RELATIVE, missing_ok=True)
         text = configuration.decode("utf-8") if configuration is not None else ""
         flags, compilers = parse_compiler_configuration(text, max_bytes=None)
     except (OSError, UnicodeError, ValueError) as error:

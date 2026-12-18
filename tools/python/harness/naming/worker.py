@@ -373,8 +373,7 @@ def _worker(request_path: Path) -> None:
                 resolved.source,
                 image_evidence=True,
                 preserve_partial_table=bool(
-                    request.get("data_census")
-                    and authored.status == "partial"
+                    authored.status == "partial"
                     and source not in request.get("changed_sources", ())
                     and len(member_inputs["functions"]) == 1
                 ),
