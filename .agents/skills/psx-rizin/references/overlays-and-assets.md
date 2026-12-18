@@ -61,7 +61,7 @@ relative = runtime - overlay_load_base
 
 ## Asset formats driving control flow
 
-Even code-focused tasks: inventory formats that drive control flow — TIM textures/palettes, TMD/HMD models, VAB/VAG + XA audio, STR/MDEC video, memory-card saves/replays, script/bytecode, level/room archives, animation/collision data. A script opcode table can explain indirect call fan-out; a replay/save can expose otherwise unreachable paths.
+Even code-focused tasks: inventory formats that drive control flow: TIM textures/palettes, TMD/HMD models, VAB/VAG + XA audio, STR/MDEC video, memory-card saves/replays, script/bytecode, level/room archives, animation/collision data. A script opcode table can explain indirect call fan-out; a replay/save can expose otherwise unreachable paths.
 
 ## Bulk overlay workflow
 

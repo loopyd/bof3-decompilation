@@ -7,40 +7,40 @@ Read before changing Python harness, CLI or skill scripts. Source lifting follow
 ## Names and ownership
 
 - Never hardcode addresses or macro names in the harness. Resolve them from
-  the selected inputs, including maps, layouts, declarations, macro definitions
-  and decoded instructions. Apply the same checks to every target. Report
-  ambiguous bindings instead of adding exceptions for individual cases.
+ the selected inputs, including maps, layouts, declarations, macro definitions
+ and decoded instructions. Apply the same checks to every target. Report
+ ambiguous bindings instead of adding exceptions for individual cases.
 - Keep one owning definition and migrate importers. Functions use
-  verb-led `snake_case`; predicates `is_`/`has_`/`can_`. Constructors/protocols keep
-  conventional names. Classes `PascalCase`, constants `UPPER_SNAKE`. Private
-  functions may use one leading underscore; filenames do not advertise privacy.
+ verb-led `snake_case`; predicates `is_`/`has_`/`can_`. Constructors/protocols keep
+ conventional names. Classes `PascalCase`, constants `UPPER_SNAKE`. Private
+ functions may use one leading underscore; filenames do not advertise privacy.
 - Module ceiling 4,000 lines, enforced by
-  `test_harness_dry.py::test_harness_modules_stay_decomposed`. Reuse compatible common
-  helpers and bundle related operations by domain; avoid size-driven slices and
-  maintained `.before` or `.after` modules. Keep current inputs and requested
-  deliverables; remove obsolete audit evidence when authorized.
-  Noun modules/subpackages: `ranking.py`, `transactions.py`,
-  `review.py`, `editing.py`, `cli.py`. Package supplies domain; no repeated prefix
-  or opaque synonyms. `__init__.py`/`__main__.py` remain protocol exceptions.
-  Count normally Ruff-formatted lines; do not compress lines to fit.
+ `test_harness_dry.py::test_harness_modules_stay_decomposed`. Reuse compatible common
+ helpers and bundle related operations by domain; avoid size-driven slices and
+ maintained `.before` or `.after` modules. Keep current inputs and requested
+ deliverables; remove obsolete audit evidence when authorized.
+ Noun modules/subpackages: `ranking.py`, `transactions.py`,
+ `review.py`, `editing.py`, `cli.py`. Package supplies domain; no repeated prefix
+ or opaque synonyms. `__init__.py`/`__main__.py` remain protocol exceptions.
+ Count normally Ruff-formatted lines; do not compress lines to fit.
 - `harness.naming` owns naming facts/checks; `types` owns representation facts/checks;
-  `macros` owns macro facts/checks; `combiner` owns source membership/checks.
-  `familiars` owns call, supplier, sibling and consumer resolution. Keep identity
-  and metadata in `domain`, compiler selection in `build`, and index storage in
-  `analysis`. Target manifests declare game-code residency; the EMI catalog
-  owner verifies original payloads and reviewed context. `docs` owns Markdown
-  operations, not the facts described there.
+ `macros` owns macro facts/checks; `combiner` owns source membership/checks.
+ `familiars` owns call, supplier, sibling and consumer resolution. Keep identity
+ and metadata in `domain`, compiler selection in `build`, and index storage in
+ `analysis`. Target manifests declare game-code residency; the EMI catalog
+ owner verifies original payloads and reviewed context. `docs` owns Markdown
+ operations, not the facts described there.
 - `opportunities.py` discovers/describes leads; `cli.py` adapts arguments. Discovery
-  is not ranking, evidence closure or edit authority. Cross-domain queries dispatch
-  to owners. One concern skill owns its modes; route references separate authority.
-  Candidate ranking and screening live in `analysis/candidates.py`; `commands/next_lift.py`
-  and `commands/lift_batch.py` only adapt arguments, so no command imports another.
+ is not ranking, evidence closure or edit authority. Cross-domain queries dispatch
+ to owners. One concern skill owns its modes; route references separate authority.
+ Candidate ranking and screening live in `analysis/candidates.py`; `commands/next_lift.py`
+ and `commands/lift_batch.py` only adapt arguments, so no command imports another.
 - Dependencies flow toward owners. No cycles hidden by facades, compatibility
-  re-exports, `x as x` or `# noqa: F401` shims. Package initializers stay inert.
+ re-exports, `x as x` or `# noqa: F401` shims. Package initializers stay inert.
 - Replace superseded behavior and migrate its callers. Remove legacy parsers,
-  aliases and fallback routes rather than preserving backward compatibility.
+ aliases and fallback routes rather than preserving backward compatibility.
 - Header order: accurate one-line module docstring, `from __future__ import
-  annotations`, stdlib imports, local imports. Run `ruff format` on touched Python.
+ annotations`, stdlib imports, local imports. Run `ruff format` on touched Python.
 
 ## Commands and shared mechanisms
 

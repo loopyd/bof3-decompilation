@@ -1,6 +1,6 @@
-# AGENTS.md — BOF3
+# AGENTS.md: BOF3
 
-## Global Skills Contract
+## Global skills contract
 
 Global skills live in `~/.agents/skills`.  Route each request to its owner below.
 
@@ -8,12 +8,13 @@ Global skills live in `~/.agents/skills`.  Route each request to its owner below
 | --- | --- |
 | Composing / modifying markdown, or document editing | `~/.agents/skills/unslop/SKILL.md` |
 | Technical writing | `~/.agents/skills/technical-writing/SKILL.md` |
+| Creating, updating, packaging, or finding skills | `~/.agents/skills/skill-master/SKILL.md` |
 | Any `SKILL.md`, or `references` markdown edit, request for token compaction, or agent optimization | `~/.agents/skills/caveman/SKILL.md` |
 | Coding or planning | `~/.agents/skills/solid/SKILL.md` + `~/.agents/skills/no-comments/SKILL.md` |
 
 Global skills are READ-ONLY and should not be modified.
 
-## Local Skills Contract
+## Local skills contract
 
 Project skills live in `.agents/skills/`; `.pi/skills/` contains relative symlinks
 for Pi. Keep one authored folder per skill.
@@ -33,6 +34,7 @@ inputs, not standing dependencies.
 | Text corpus extraction, analysis, modification and tool refinement | `.agents/skills/bof3-text/SKILL.md` |
 | Naming, identity, source identifiers | `.agents/skills/bof3-naming/SKILL.md` |
 | Type representation / macro work | `.agents/skills/bof3-types/SKILL.md` / `.agents/skills/bof3-macros/SKILL.md` |
+| Harness CLI/module usage, JSON pipe, cache and logging | `.agents/skills/bof3_harness/SKILL.md` |
 | Source combining and cleanup | `.agents/skills/bof3-combiner/SKILL.md` |
 | Toolchain, Python harness, CLI, skill scripts | `.agents/skills/bof3-re/references/tooling-contract.md` |
 | Target work / contract | `.agents/skills/bof3-re/references/target-contract.md` |
@@ -43,7 +45,7 @@ inputs, not standing dependencies.
 Preserve loader `SKILL.md`, root instruction filenames and exact commands, schemas,
 constants and protocol literals.
 
-## Tool Calling Rules
+## Tool calling rules
 
 - Work directly from user's request.
 - Use repository-relative commands without `cd`.
@@ -59,7 +61,7 @@ constants and protocol literals.
 - directly (a foreground call or `wait` on its PID) rather than polling in sleep loops.
 - A long running process is a profiling and performance optimization opportunity to chase.
 
-## Delivery Focus
+## Delivery focus
 
 Use current supported interfaces and formats. When replacing behavior, migrate its
 callers and remove obsolete implementations, parsers, aliases, and fallback paths.
@@ -77,7 +79,7 @@ request. Prefer one small check over layers of generators, controllers and recei
 Preserve authorization, runtime bounds, rollback obligations and truthful evidence.
 These focus rules take precedence over broader skill workflow suggestions.
 
-## Documentation Contract
+## Documentation contract
 
 Keep README files, guides, and API references focused on current supported behavior,
 setup, usage, contracts, and lasting limitations. Include versions and numeric limits
@@ -91,7 +93,7 @@ in its owning OpenSpec change, and delivery details in commit or PR descriptions
 audit bundles and disposable checks may be removed when authorized. Preserve
 current corpus inputs, requested deliverables and existing release history.
 
-## Key Restraints
+## Key restraints
 
 - DO NOT modify installed Pi extensions, global skills or add or install dependencies
   without specific user authorization. Task execution, troubleshooting, and workflow

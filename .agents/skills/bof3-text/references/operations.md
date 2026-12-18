@@ -175,7 +175,7 @@ output bound. The shared `%d` and three-argument `%d%d%d` formats must retain th
 original text within two and six encoded bytes, respectively. Fallback formats
 refuse percent sequences. Pointer words, padding, adjacent glyphs and unrelated
 bytes stay unchanged. Each `game-keyboard-character` cell requires exactly one
-letter, digit, space or one of `! ? - , .` from the active US keyboard alphabet.
+letter, digit, space or one of `! ? -, .` from the active US keyboard alphabet.
 Empty cells, control cells and the other pages stay protected. Use a separate
 document and output for each archive. Controlled runtime checks cover the English
 keyboard's control labels and one edited cell. Other COMMU02 text, formats and
@@ -327,7 +327,7 @@ byte or halfword arguments, then draw through `0x80150098`. Controlled BATE chec
 verify width-two decimal rendering on one stat panel. Other paths and SHISU
 rendering remain unverified.
 
-BATE and SHISU also expose `%3d/   ` and `   /%3d` through
+BATE and SHISU also expose `%3d/ ` and ` /%3d` through
 `ascii-u16-decimal-field-format`. Keep one unsigned-halfword decimal argument,
 seven encoded bytes plus NUL, and at most nine formatted characters per field.
 Keep separator positions consistent across the separately colored pair. BATE's

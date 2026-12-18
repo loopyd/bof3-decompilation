@@ -33,7 +33,7 @@ Normalize address-independent data before comparing builds: mask relocated absol
 
 ## Type recovery
 
-**Functions** — infer prototype from: caller definitions of a0–a3 · stack arguments · callee reads before overwrite · return-value consumers · signedness in comparisons/division/loads · pointer dereferences + field offsets · runtime values across scenarios · known library/API prototype. Represent uncertainty explicitly:
+**Functions**: infer prototype from: caller definitions of a0 to a3 · stack arguments · callee reads before overwrite · return-value consumers · signedness in comparisons/division/loads · pointer dereferences + field offsets · runtime values across scenarios · known library/API prototype. Represent uncertainty explicitly:
 
 ```text
 int? func_80012340(Context *? a0, int32_t mode, void *buffer, uint32_t size, ...?)
@@ -41,9 +41,9 @@ int? func_80012340(Context *? a0, int32_t mode, void *buffer, uint32_t size, ...
 
 Never force argument count from one caller.
 
-**Structures** — start from an offset ledger; require repeated coherent accesses before defining a field. Separate: pointer field vs embedded object · scalar vs bitfield/flags · array base vs one field · signed vs unsigned narrow loads · volatile/MMIO vs normal memory · union/state-dependent interpretation.
+**Structures**: start from an offset ledger; require repeated coherent accesses before defining a field. Separate: pointer field vs embedded object · scalar vs bitfield/flags · array base vs one field · signed vs unsigned narrow loads · volatile/MMIO vs normal memory · union/state-dependent interpretation.
 
-**Enums/flags** — switch cases + bit tests are evidence for constrained values; name based on behavior only after replay scenarios exercise them.
+**Enums/flags**: switch cases + bit tests are evidence for constrained values; name based on behavior only after replay scenarios exercise them.
 
 ## Reviewed replay types
 

@@ -1,6 +1,6 @@
 ---
 name: bof3-naming
-description: Investigate and refine evidence-backed BOF3 symbols, source filenames, arguments and locals. Use for naming debt, identity audits, already-exact rename lanes, source relocation and retained-lift cosmetics; representation and extraction belong to types and macros.
+description: Refine evidence-backed BOF3 symbols, filenames, arguments, locals. Naming debt, identity audits, rename lanes, relocation, retained-lift cosmetics; representation/extraction use types/macros.
 ---
 
 # BOF3 naming

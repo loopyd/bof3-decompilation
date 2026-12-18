@@ -45,7 +45,7 @@ relevant object/global snapshots
 
 At return capture `v0`, `v1`, mutated memory, return path. Nested/recursive calls: maintain a call-depth or invocation ID.
 
-## PCSX-Redux Agentic breakpoint pattern
+## PCSX-Redux agentic breakpoint pattern
 
 Exec breakpoints for entry/return; read/write watchpoints for fields or overlay load destinations. Lua callbacks → structured JSONL/CSV with frame + address context. No unbounded logging; filter by frame range, caller/RA, argument value, overlay ID, object pointer range, invocation count.
 
@@ -67,7 +67,7 @@ Write watchpoints on candidate destination pages/ranges. Log: first/last write �
 
 ## Coverage model
 
-Track at least: function hit coverage · overlay load/entry coverage · branch/state coverage for the target subsystem · replay/scenario status · argument value diversity · field read/write coverage. Coverage is evidence-specific — never claim whole-program coverage from a function hit list.
+Track at least: function hit coverage · overlay load/entry coverage · branch/state coverage for the target subsystem · replay/scenario status · argument value diversity · field read/write coverage. Coverage is evidence-specific: never claim whole-program coverage from a function hit list.
 
 ## Determinism failures
 

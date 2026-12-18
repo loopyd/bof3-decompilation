@@ -18,25 +18,25 @@ Documentation is source material, not a runtime reading dependency.
 ## Reference inspection
 
 1. Inspect named files; walk named directories in sorted Markdown order without
-   following symlinks/special files. Empty directory yields empty inventory.
+ following symlinks/special files. Empty directory yields empty inventory.
 2. Report containing file, one-based line/column, kind, raw destination and status
-   for each link. Resolve relative paths from containing Markdown directory;
-   leading `/` means repository root. Decode URL escapes/entities; ignore query
-   tokens for filesystem lookup. Traversal may not escape repository. Directories
-   are valid targets.
+ for each link. Resolve relative paths from containing Markdown directory;
+ leading `/` means repository root. Decode URL escapes/entities; ignore query
+ tokens for filesystem lookup. Traversal may not escape repository. Directories
+ are valid targets.
 3. Check target existence and fragments. ATX/setext slugs use lowercase,
-   punctuation removal, space-to-hyphen conversion and duplicate suffixes. Accept
-   explicit HTML IDs/anchor names; confirm renderer-specific anchors manually.
-   Read linked authored Markdown only for needed anchors.
+ punctuation removal, space-to-hyphen conversion and duplicate suffixes. Accept
+ explicit HTML IDs/anchor names; confirm renderer-specific anchors manually.
+ Read linked authored Markdown only for needed anchors.
 4. Include inline links/images, linked images, balanced parentheses, angle
-   destinations/titles, reference definitions, full/collapsed/defined-shortcut
-   references, angle autolinks and HTML `href`/`src`. Exclude fenced/indented code,
-   code spans and HTML comments. Inspect undefined explicit pairs before repair;
-   bracketed byte notation may be literal. Bare paths/URLs, wiki links and
-   footnotes are not inferred.
+ destinations/titles, reference definitions, full/collapsed/defined-shortcut
+ references, angle autolinks and HTML `href`/`src`. Exclude fenced/indented code,
+ code spans and HTML comments. Inspect undefined explicit pairs before repair;
+ bracketed byte notation may be literal. Bare paths/URLs, wiki links and
+ footnotes are not inferred.
 5. Count references, broken and unchecked targets separately. Broken links fail.
-   Report external URLs without fetching or declaring them healthy. Unchecked
-   means no proof. Inspection never rewrites links or grants repair authority.
+ Report external URLs without fetching or declaring them healthy. Unchecked
+ means no proof. Inspection never rewrites links or grants repair authority.
 
 ## Placement and compaction
 

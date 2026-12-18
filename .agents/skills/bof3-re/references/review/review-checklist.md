@@ -47,7 +47,7 @@ Include optional experiments/proposals only when the verdict requires them.
 | Unknown type/symbol/layout/ABI/CFG/lifetime | focused target-qualified Rizin first |
 | Historical profile searches | Carry as history only; require no rerun or broader catalog |
 | Coherent partial, nothing left | `pass` + empty experiments + explicit ladder attestation, only under the exhaustion gate |
-| Rejected semantics/types, invalid ownership/boundary, approval/safety, external tool blocker | `block` — never ordinary non-exactness |
+| Rejected semantics/types, invalid ownership/boundary, approval/safety, external tool blocker | `block`: never ordinary non-exactness |
 
 No evidence-free repeat or reviewer-required restoration. Separate coherent partial
 retention from exact acceptance. Review range proofs and new conversion/flow effects

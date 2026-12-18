@@ -1,14 +1,14 @@
 ---
 name: bof3-test
-description: Resolve BOF3 pytest ownership, run scoped/unit/full gates, or apply reviewed test-suite optimizations. Owns tests, test recipes and pytest configuration; no production behavior changes.
+description: Resolve BOF3 pytest ownership, run scoped/unit/full gates, apply reviewed test-suite optimizations. Owns tests/recipes/pytest config; no production changes.
 ---
 
 # BOF3 test units
 
 For file/module ownership or unit selection, read [unit map](references/unit-map.md)
-before resolving scope; use known mappings rather than rescanning. Unmapped files
+before resolving scope; use known mappings than rescanning. Unmapped files
 are gaps, not guessed ownership. `run-check`/`run-all` need recipe inspection,
-not unit-map loading unless diagnosing a file/unit failure.
+not unit-map loading unless diagnosing file/unit failure.
 
 ## Select mode
 
@@ -21,9 +21,9 @@ not unit-map loading unless diagnosing a file/unit failure.
 | `optimize` | Read [optimization protocol](references/optimization.md); reviewed changes, preserved assertions and measured before/after |
 
 `justfile` owns exact gate membership. Inspect recipe when reporting what ran;
-never infer a pass from an earlier stage. Collection:
+never infer pass from earlier stage. Collection:
 `pytest --collect-only -q tools/python/tests`; verify nothing deselected, report
-actual count rather than stale expected totals.
+actual count than stale expected totals.
 
 ## Ownership
 

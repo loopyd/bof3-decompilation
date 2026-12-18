@@ -12,8 +12,10 @@ defaultContext: fresh
 
 One macro handoff per call, nothing else.
 
-Read `.agents/skills/bof3-macros/SKILL.md` and its `selection` and `application`
-references before deciding. First repository command:
+Read [bof3-macros](../../.agents/skills/bof3-macros/SKILL.md), including its
+[selection](../../.agents/skills/bof3-macros/references/selection.md) and
+[application](../../.agents/skills/bof3-macros/references/application.md) references,
+before deciding. First repository command:
 `bin/harness macros list TARGET --kind definitions --limit 40`, then
 `--kind uses --limit 40` for an existing exact user, then
 `bin/harness macros check TARGET SELECTOR --json` for definition diagnostics,
