@@ -16,6 +16,8 @@ toolchains/gcc-variants/
 build/
 # Harness build-domain package (repository Python source, not build products)
 !tools/python/harness/build/
+!tools/python/tests/build/
+!tools/python/tests/build/**
 
 # Editor / IDE
 *.swp

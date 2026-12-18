@@ -289,13 +289,12 @@ run the pinned local Rizin analyzer.
 Owner: `harness.commands.tool` entry `main` kind `fixed` name `rizin`.
 
 Fields:
-- `name` (str, required, choices=maspsx,rizin,spimdisasm)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded to fixed tool)
 
 Request:
 
 ```json
-[{"analysis rizin":{"name":"maspsx","arguments":"value"}}]
+[{"analysis rizin":{"arguments":["--help"]}}]
 ```
 
 ## spimdisasm
@@ -305,13 +304,12 @@ run the pinned spimdisasm disassembler.
 Owner: `harness.commands.tool` entry `main` kind `fixed` name `spimdisasm`.
 
 Fields:
-- `name` (str, required, choices=maspsx,rizin,spimdisasm)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded to fixed tool)
 
 Request:
 
 ```json
-[{"analysis spimdisasm":{"name":"maspsx","arguments":"value"}}]
+[{"analysis spimdisasm":{"arguments":["--help"]}}]
 ```
 
 ## machinecode

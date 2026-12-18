@@ -74,6 +74,8 @@ def _contract_lines() -> list[str]:
 
 
 def _fields(domain: str, action_name: str | None, action) -> list[str]:
+    if action.kind == "fixed" and action.name:
+        return ["Fields:", "- `arguments` (list[str], forwarded to fixed tool)"]
     parser = common_fields.parser_for(domain, action_name, action)
     return common_fields.field_lines(parser)
 
@@ -98,7 +100,11 @@ def _node(domain: str, action_name: str | None, action, level: int) -> str:
             "Request:",
             "",
             "```json",
-            common_fields.example_json(node, parser),
+            (
+                json.dumps([{node: {"arguments": ["--help"]}}], separators=(",", ":"))
+                if action.kind == "fixed" and action.name
+                else common_fields.example_json(node, parser)
+            ),
             "```",
         ]
     )
