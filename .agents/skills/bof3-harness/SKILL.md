@@ -28,6 +28,7 @@ Use this skill for JSON `ActionInput` and `ActionOutput` calls to active harness
   - `stderr: str | None = None`
   - `result: Any = None`
 - Invalid batch input, unknown nodes or invalid field values return `exit_code: 2` with `status: "error"` and diagnostics. Action failures keep nonzero exits and stderr diagnostics.
+- For nodes with `Subcommands`, set `command` to the selected subcommand and supply its fields. Opaque external CLI nodes use an `arguments` list forwarded to the owner.
 - Owner `kind`: `label` runs the handler; `passthrough` forwards action token and remaining args; `fixed` forwards fixed tool `name`. Owner output is captured on stdout/stderr; JSON-pipe handlers leave `result` null.
 
 ## Active registry nodes

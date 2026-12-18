@@ -9,7 +9,7 @@ Cargo build; optionally run a Rust audio operation.
 Owner: `harness.commands.audio` entry `build_main` kind `label`.
 
 Fields:
-- `arguments`
+- `arguments` (str, required)
 
 Request:
 
@@ -24,12 +24,12 @@ package Rust sources, local crates, lockfiles and licenses.
 Owner: `harness.commands.audio` entry `package_main` kind `label`.
 
 Fields:
-- `output`
+- `output` (Path)
 
 Request:
 
 ```json
-[{"audio package":{"output":"out/example"}}]
+[{"audio package":{"output":"out/text-export"}}]
 ```
 
 ## index
@@ -39,8 +39,8 @@ run Rust audio index.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
+- `arguments` (str, required)
 
 Request:
 
@@ -55,8 +55,8 @@ run Rust audio query.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
+- `arguments` (str, required)
 
 Request:
 
@@ -71,8 +71,8 @@ run Rust audio map.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
+- `arguments` (str, required)
 
 Request:
 
@@ -87,8 +87,8 @@ run Rust audio extract.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
+- `arguments` (str, required)
 
 Request:
 
@@ -103,8 +103,8 @@ run Rust audio render.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
+- `arguments` (str, required)
 
 Request:
 
@@ -119,8 +119,8 @@ run Rust audio pack.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
+- `arguments` (str, required)
 
 Request:
 
@@ -135,8 +135,8 @@ run Rust audio compile.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
+- `arguments` (str, required)
 
 Request:
 
@@ -151,8 +151,8 @@ run Rust audio verify.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
+- `arguments` (str, required)
 
 Request:
 

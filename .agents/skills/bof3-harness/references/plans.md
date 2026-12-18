@@ -7,13 +7,19 @@ persistent repository plan management.
 Owner: `harness.commands.plans` entry `main` kind `passthrough`.
 
 Fields:
-- `plan`
-- `review`
-- `apply`
-- `backup_dir`
+- `command` (str, required, choices=list,status,consolidate)
+Subcommands:
+- `list`:
+  - no fields
+- `status`:
+  - `plan` (str)
+- `consolidate`:
+  - `review` (Path, required)
+  - `apply` (flag)
+  - `backup_dir` (Path)
 
 Request:
 
 ```json
-[{"plans":{}}]
+[{"plans":{"command":"list"}}]
 ```

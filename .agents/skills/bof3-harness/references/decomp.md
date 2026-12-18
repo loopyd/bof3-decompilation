@@ -9,19 +9,24 @@ diagnose one parent lift request.
 Owner: `harness.commands.agent_run` entry `main` kind `passthrough`.
 
 Fields:
-- `request`
-- `expected_request_digest`
-- `output`
-- `diagnosis`
-- `proposal`
-- `expected_diagnosis_digest`
-- `expected_proposal_sha256`
-- `proposal_format`
+- `command` (str, required, choices=diagnose,audit)
+Subcommands:
+- `diagnose`:
+  - `request` (str, required)
+  - `expected_request_digest` (str, required)
+  - `output` (str, required)
+- `audit`:
+  - `diagnosis` (str, required)
+  - `proposal` (str, required)
+  - `expected_diagnosis_digest` (str, required)
+  - `expected_proposal_sha256` (str, required)
+  - `output` (str, required)
+  - `proposal_format` (str, choices=mission,unmeasured, default='mission')
 
 Request:
 
 ```json
-[{"decomp diagnose":{}}]
+[{"decomp diagnose":{"command":"diagnose","request":"value","expected_request_digest":"value","output":"out/text-export"}}]
 ```
 
 ## audit
@@ -31,17 +36,22 @@ audit retained lift candidates.
 Owner: `harness.commands.agent_run` entry `main` kind `passthrough`.
 
 Fields:
-- `request`
-- `expected_request_digest`
-- `output`
-- `diagnosis`
-- `proposal`
-- `expected_diagnosis_digest`
-- `expected_proposal_sha256`
-- `proposal_format`
+- `command` (str, required, choices=diagnose,audit)
+Subcommands:
+- `diagnose`:
+  - `request` (str, required)
+  - `expected_request_digest` (str, required)
+  - `output` (str, required)
+- `audit`:
+  - `diagnosis` (str, required)
+  - `proposal` (str, required)
+  - `expected_diagnosis_digest` (str, required)
+  - `expected_proposal_sha256` (str, required)
+  - `output` (str, required)
+  - `proposal_format` (str, choices=mission,unmeasured, default='mission')
 
 Request:
 
 ```json
-[{"decomp audit":{}}]
+[{"decomp audit":{"command":"diagnose","request":"value","expected_request_digest":"value","output":"out/text-export"}}]
 ```

@@ -9,13 +9,13 @@ preview or create one EMI target.
 Owner: `harness.commands.emi_target` entry `main` kind `label`.
 
 Fields:
-- `entry`
-- `apply`
+- `entry` (str, required)
+- `apply` (flag)
 
 Request:
 
 ```json
-[{"emi target":{"entry":"value"}}]
+[{"emi target":{"entry":"BIN/BATTLE/BATL_END.EMI#0"}}]
 ```
 
 ## archive
@@ -25,9 +25,10 @@ list, extract or repack EMI archives.
 Owner: `harness.emi.archive` entry `main` kind `label`.
 
 Fields:
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"emi archive":{}}]
+[{"emi archive":{"arguments":["list","archive.EMI"]}}]
 ```

@@ -9,15 +9,21 @@ list authored function claims or check current native measurements.
 Owner: `harness.commands.metadata` entry `main` kind `label`.
 
 Fields:
-- `target`
-- `limit`
-- `json`
-- `selectors`
+- `command` (str, required, choices=list,check)
+Subcommands:
+- `list`:
+  - `target` (str, required)
+  - `limit` (int)
+  - `json` (flag)
+- `check`:
+  - `target` (str, required)
+  - `selectors` (str)
+  - `json` (flag)
 
 Request:
 
 ```json
-[{"source metadata":{}}]
+[{"source metadata":{"command":"list","target":"exe/logo"}}]
 ```
 
 ## splat
@@ -27,8 +33,8 @@ regenerate reviewed segment output.
 Owner: `harness.commands.splat` entry `main` kind `label`.
 
 Fields:
-- `target`
-- `verbose`
+- `target` (str, required)
+- `verbose` (flag)
 
 Request:
 
@@ -43,16 +49,33 @@ map check/normalize, bindings and PsyQ import.
 Owner: `harness.commands.symbols` entry `main` kind `label`.
 
 Fields:
-- `target`
-- `write`
-- `proposal`
-- `selectors`
-- `all_qualified`
+- `command` (str, required, choices=normalize,check,baseline,bindings,psyq-bindings,psyq-report,import-psyq)
+Subcommands:
+- `normalize`:
+  - `target` (str)
+  - `write` (flag)
+- `check`:
+  - `target` (str)
+- `baseline`:
+  - `write` (flag)
+- `bindings`:
+  - `target` (str)
+  - `write` (flag)
+- `psyq-bindings`:
+  - `target` (str)
+  - `write` (flag)
+- `psyq-report`:
+  - `target` (str)
+- `import-psyq`:
+  - `proposal` (Path, required)
+  - `selectors` (str)
+  - `all_qualified` (flag)
+  - `write` (flag)
 
 Request:
 
 ```json
-[{"source symbols":{}}]
+[{"source symbols":{"command":"normalize","target":"exe/logo"}}]
 ```
 
 ## validate
@@ -62,7 +85,7 @@ validate source ownership and generated snapshots.
 Owner: `harness.commands.validate_sources` entry `main` kind `label`.
 
 Fields:
-- `out`
+- `out` (Path)
 
 Request:
 

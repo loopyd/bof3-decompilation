@@ -7,13 +7,19 @@ source membership, relationships and native checks.
 Owner: `harness.combiner.cli` entry `main` kind `passthrough`.
 
 Fields:
-- `target`
-- `json`
-- `limit`
-- `selectors`
+- `command` (str, required, choices=list,check)
+Subcommands:
+- `list`:
+  - `target` (str, required)
+  - `json` (flag)
+  - `limit` (int)
+- `check`:
+  - `target` (str, required)
+  - `json` (flag)
+  - `selectors` (str)
 
 Request:
 
 ```json
-[{"combiner":{}}]
+[{"combiner":{"command":"list","target":"exe/logo"}}]
 ```

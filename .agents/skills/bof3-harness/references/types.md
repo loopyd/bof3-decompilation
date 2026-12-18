@@ -7,14 +7,20 @@ current type declarations, uses and representation checks.
 Owner: `harness.types.cli` entry `main` kind `passthrough`.
 
 Fields:
-- `target`
-- `json`
-- `kind`
-- `limit`
-- `selectors`
+- `command` (str, required, choices=list,check)
+Subcommands:
+- `list`:
+  - `target` (str, required)
+  - `json` (flag)
+  - `kind` (str, choices=declarations,uses,storage,all, default='declarations')
+  - `limit` (int)
+- `check`:
+  - `target` (str, required)
+  - `json` (flag)
+  - `selectors` (str)
 
 Request:
 
 ```json
-[{"types":{}}]
+[{"types":{"command":"list","target":"exe/logo"}}]
 ```

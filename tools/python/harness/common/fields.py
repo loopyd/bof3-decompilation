@@ -40,17 +40,58 @@ def _actions(parser: argparse.ArgumentParser):
         yield action
 
 
-def field_names(parser: argparse.ArgumentParser | None) -> list[str]:
+def _type_name(action) -> str:
+    if action.nargs == 0:
+        return "flag"
+    tp = action.type
+    if tp is int:
+        return "int"
+    if tp is float:
+        return "float"
+    if tp is not None and tp is not str:
+        return getattr(tp, "__name__", "str")
+    return "str"
+
+
+def _meta(action) -> str:
+    parts = [_type_name(action)]
+    if action.option_strings and action.required:
+        parts.append("required")
+    if not action.option_strings and action.nargs not in ("?", "*"):
+        parts.append("required")
+    choices = getattr(action, "choices", None)
+    if choices and not isinstance(choices, argparse._SubParsersAction):
+        values = list(choices)
+        parts.append("choices=" + ",".join(str(v) for v in values))
+    default = action.default
+    if default not in (None, argparse.SUPPRESS) and action.nargs != 0:
+        parts.append(f"default={default!r}")
+    return ", ".join(parts)
+
+
+def _field_line(action) -> str:
+    return f"- `{action.dest}` ({_meta(action)})"
+
+
+def field_lines(parser: argparse.ArgumentParser | None) -> list[str]:
     if parser is None:
-        return []
-    names = [action.dest for action in _actions(parser)]
-    for action in parser._actions:
-        if isinstance(action, argparse._SubParsersAction):
-            for subparser in action.choices.values():
-                for name in field_names(subparser):
-                    if name not in names:
-                        names.append(name)
-    return names
+        return ["Fields:", "- `arguments` (list[str], forwarded CLI arguments)"]
+    lines = ["Fields:"]
+    for action in _actions(parser):
+        lines.append(_field_line(action))
+    subparsers = next(
+        (a for a in parser._actions if isinstance(a, argparse._SubParsersAction)),
+        None,
+    )
+    if subparsers is not None:
+        names = ",".join(subparsers.choices)
+        lines.append(f"- `command` (str, required, choices={names})")
+        lines.append("Subcommands:")
+        for name, subparser in subparsers.choices.items():
+            subfields = [_field_line(action) for action in _actions(subparser)]
+            lines.append(f"- `{name}`:")
+            lines.extend(f"  {field}" for field in (subfields or ["- no fields"]))
+    return lines
 
 
 def _sample(action) -> str:
@@ -66,10 +107,12 @@ def _sample(action) -> str:
         "old": "old_name",
         "new": "new_name",
         "path": "out/example",
-        "output": "out/example",
+        "output": "out/text-export",
         "output_dir": "out/example",
-        "root": ".",
+        "root": "out/extracted",
         "candidate": "out/candidate.c",
+        "entry": "BIN/BATTLE/BATL_END.EMI#0",
+        "archive": "archive.EMI",
     }
     if name in preferred:
         return preferred[name]
@@ -80,24 +123,37 @@ def _sample(action) -> str:
     return "value"
 
 
-def example_fields(parser: argparse.ArgumentParser | None) -> dict[str, str]:
-    if parser is None:
-        return {}
+def _example_fields(parser: argparse.ArgumentParser) -> dict[str, str]:
     actions = list(_actions(parser))
     required = [
         action
         for action in actions
-        if action.option_strings
-        and action.required
-        or not action.option_strings
-        and action.nargs not in ("?", "*")
+        if (action.option_strings and action.required)
+        or (not action.option_strings and action.nargs not in ("?", "*"))
     ]
     selected = required or actions[:1]
-    return {action.dest: _sample(action) for action in selected}
+    result = {action.dest: _sample(action) for action in selected}
+    subparsers = next(
+        (a for a in parser._actions if isinstance(a, argparse._SubParsersAction)),
+        None,
+    )
+    if subparsers is not None:
+        name = next(iter(subparsers.choices))
+        result = {"command": name, **_example_fields(subparsers.choices[name])}
+    return result
 
 
 def example_json(node: str, parser: argparse.ArgumentParser | None) -> str:
-    return json.dumps([{node: example_fields(parser)}], separators=(",", ":"))
+    if parser is None:
+        from harness.commands.fallback_examples import EXAMPLE_ARGUMENTS
+
+        args = list(EXAMPLE_ARGUMENTS.get(node, [])) or ["--help"]
+        fields = {"arguments": args}
+    else:
+        fields = _example_fields(parser)
+    if not fields:
+        fields = {"json": "true"}
+    return json.dumps([{node: fields}], separators=(",", ":"))
 
 
 def _truth(value) -> bool:
@@ -114,9 +170,9 @@ def _option(action) -> str:
 def _field_argv(parser: argparse.ArgumentParser, fields: dict) -> list[str]:
     remaining = dict(fields)
     argv: list[str] = []
-    actions = list(parser._actions)
     subparsers = next(
-        (a for a in actions if isinstance(a, argparse._SubParsersAction)), None
+        (a for a in parser._actions if isinstance(a, argparse._SubParsersAction)),
+        None,
     )
     if subparsers is not None:
         choice = None
@@ -125,11 +181,6 @@ def _field_argv(parser: argparse.ArgumentParser, fields: dict) -> list[str]:
             if value in subparsers.choices:
                 choice = str(value)
                 break
-        if choice is None:
-            for value in remaining.values():
-                if isinstance(value, str) and value in subparsers.choices:
-                    choice = value
-                    break
         if choice is not None:
             argv.append(choice)
             return argv + _field_argv(subparsers.choices[choice], remaining)

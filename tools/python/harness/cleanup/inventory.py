@@ -155,11 +155,16 @@ def read_activity(root: Path) -> Activity:
 
 
 def has_recovery_material(path: str) -> bool:
+    parts = [
+        part
+        for part in Path(path).parts
+        if part != "__pycache__" and not part.endswith((".pyc", ".pyo"))
+    ]
     return any(
         part.lower() in {"pre", "post", "restore"}
         or "recovery" in part.lower()
         or "rollback" in part.lower()
-        for part in Path(path).parts
+        for part in parts
     )
 
 
@@ -364,8 +369,9 @@ def assess(
             add(path, "dump", "generated compiler pass dump")
     for current, dirs, files in os.walk(root, followlinks=False):
         base_path = Path(current)
-        if ".git" in dirs:
-            dirs.remove(".git")
+        for skipped_dir in (".git", ".venv", "third_party", "out", "node_modules"):
+            if skipped_dir in dirs:
+                dirs.remove(skipped_dir)
         for name in list(dirs):
             if name == "__pycache__":
                 add(base_path / name, "pycache", "Python bytecode cache", 0)

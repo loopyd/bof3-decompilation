@@ -47,9 +47,8 @@ Implement `main()` as `return run_main(build_parser, argv)`. Put domain CLI in
 `cli.py` and cross-domain commands in `harness.commands`. Dispatch from `bin/` and
 skill scripts without duplicating parsing, validation, mutation or recovery policy.
 
-Use `harness.common.cli` helpers `add_root_argument(parser)` and
-`add_example_argument(parser, text)`. No raw argv scans or hand-rolled
-`--root`/`--example` parsing.
+Use the `harness.common.cli` helper `add_root_argument(parser)`. No raw argv
+scans or hand-rolled `--root` parsing.
 
 Keep helpers in `harness.common` only when current callers share their semantics
 and trust boundaries. Domain adapters supply policy; common must not import them.

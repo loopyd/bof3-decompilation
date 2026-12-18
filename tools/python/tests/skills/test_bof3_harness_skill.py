@@ -119,9 +119,13 @@ def test_skill_contract_derives_from_pydantic_models() -> None:
 
 def test_skill_fields_are_canonical_json_names() -> None:
     text = (REFERENCES / "text.md").read_text()
-    assert "`payloads`" in text and "`no_color`" in text
-    lift = (REFERENCES / "lift.md").read_text()
-    assert "`image_evidence`" in lift and "`context`" in lift
+    assert "`arguments`" in text and "extract-corpus" in text
+    naming = (REFERENCES / "naming.md").read_text()
+    assert "`command`" in naming and "Subcommands:" in naming and "`list`:" in naming
     media = (REFERENCES / "media.md").read_text()
-    assert "`path`" in media
-    assert "->" not in text + lift + media
+    assert "`arguments`" in media
+    assert "`command`" in media and "Subcommands:" in media
+    emi = (REFERENCES / "emi.md").read_text()
+    assert "`arguments`" in emi and "archive.EMI" in emi
+    for body in (text, naming, media, emi):
+        assert "->" not in body

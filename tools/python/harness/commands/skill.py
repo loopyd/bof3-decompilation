@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import argparse
-import importlib
 import json
 import pathlib
-import re
 import types
 import typing
 
@@ -75,31 +73,9 @@ def _contract_lines() -> list[str]:
     ]
 
 
-def _fallback_fields(action_name: str | None, action) -> list[str]:
-    text = None
-    if action.module == "harness.commands.text":
-        from harness.commands.text_help import HELP_BY_ACTION
-
-        text = HELP_BY_ACTION.get(action_name or "")
-    else:
-        text = getattr(importlib.import_module(action.module), "HELP", None)
-    if not isinstance(text, str):
-        return []
-    names = []
-    for match in re.finditer(r"--([a-z0-9][a-z0-9-]*)", text):
-        name = match.group(1).replace("-", "_")
-        if name not in names and name not in {"help", "example"}:
-            names.append(name)
-    return names
-
-
 def _fields(domain: str, action_name: str | None, action) -> list[str]:
     parser = common_fields.parser_for(domain, action_name, action)
-    if parser is not None:
-        names = common_fields.field_names(parser)
-        return ["Fields:", *[f"- `{name}`" for name in names]]
-    names = _fallback_fields(action_name, action)
-    return ["Fields:", *[f"- `{name}`" for name in names]] if names else ["Fields:"]
+    return common_fields.field_lines(parser)
 
 
 def _node(domain: str, action_name: str | None, action, level: int) -> str:
@@ -178,6 +154,7 @@ def _render(root: pathlib.Path) -> dict[pathlib.Path, str]:
         "- References: one file per active domain in `references/`; link a node as `references/<domain>.md#<action>`.",
         *_contract_lines(),
         '- Invalid batch input, unknown nodes or invalid field values return `exit_code: 2` with `status: "error"` and diagnostics. Action failures keep nonzero exits and stderr diagnostics.',
+        "- For nodes with `Subcommands`, set `command` to the selected subcommand and supply its fields. Opaque external CLI nodes use an `arguments` list forwarded to the owner.",
         "- Owner `kind`: `label` runs the handler; `passthrough` forwards action token and remaining args; `fixed` forwards fixed tool `name`. Owner output is captured on stdout/stderr; JSON-pipe handlers leave `result` null.",
         "",
         "## Active registry nodes",

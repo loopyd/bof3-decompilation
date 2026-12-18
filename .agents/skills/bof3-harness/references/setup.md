@@ -7,10 +7,10 @@ prepare repository toolchains.
 Owner: `harness.commands.setup` entry `main` kind `passthrough`.
 
 Fields:
-- `component`
-- `psyq_archive`
-- `psyq_url`
-- `force`
+- `component` (str, choices=all,bios,pcsx-redux,psyqo,rz-psxdec,decomp-permuter,textures,audio, default='all')
+- `psyq_archive` (Path)
+- `psyq_url` (str)
+- `force` (flag)
 
 Request:
 

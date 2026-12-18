@@ -9,7 +9,7 @@ generate or check the bof3-harness skill from live registry metadata.
 Owner: `harness.commands.skill` entry `main` kind `label`.
 
 Fields:
-- `check`
+- `check` (flag)
 
 Request:
 

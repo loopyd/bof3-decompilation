@@ -7,23 +7,32 @@ inspect or execute an emulator mission.
 Owner: `harness.runtime.cli` entry `main` kind `passthrough`.
 
 Fields:
-- `bios`
-- `output`
-- `script`
-- `mission`
-- `executable`
-- `audio_cold_capture`
-- `audio_cooperative_capture`
-- `origin`
-- `disc`
-- `replacement`
-- `module`
-- `input`
-- `argument`
-- `output_limit`
+- `command` (str, required, choices=status,missions,catalog,run)
+Subcommands:
+- `status`:
+  - no fields
+- `missions`:
+  - no fields
+- `catalog`:
+  - no fields
+- `run`:
+  - `bios` (Path, required)
+  - `output` (Path, required)
+  - `script` (Path)
+  - `mission` (str)
+  - `executable` (Path)
+  - `audio_cold_capture` (str)
+  - `audio_cooperative_capture` (str)
+  - `origin` (Path)
+  - `disc` (Path)
+  - `replacement` (str, default=[])
+  - `module` (str, default=[])
+  - `input` (str, default=[])
+  - `argument` (str, default=[])
+  - `output_limit` (int, default=2097152)
 
 Request:
 
 ```json
-[{"runtime":{}}]
+[{"runtime":{"command":"status"}}]
 ```

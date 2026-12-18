@@ -9,8 +9,8 @@ build the texture component.
 Owner: `harness.commands.textures` entry `build_main` kind `label`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -25,8 +25,8 @@ list graphics categories.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -41,8 +41,8 @@ report qualified physical graphics fields.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -57,8 +57,8 @@ index original US graphics.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -73,8 +73,8 @@ query a fresh graphics catalog.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -89,8 +89,8 @@ export a self-contained editable asset package.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -105,8 +105,8 @@ reconstruct archives from an asset package.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -121,8 +121,8 @@ publish a rectangle source-frame derivative.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -137,8 +137,8 @@ report independent graphics verification properties.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -153,8 +153,8 @@ report complete-source and logical graphics coverage.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 
@@ -169,8 +169,8 @@ export Rust sources and build instructions.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation`
-- `arguments`
+- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (str, required)
 
 Request:
 

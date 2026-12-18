@@ -9,21 +9,12 @@ account for complete extracted inputs and unresolved text coverage.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `root`
-- `no_payloads`
-- `strict`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text coverage":{}}]
+[{"text coverage":{"arguments":["--root","out/extracted","--strict"]}}]
 ```
 
 ## extract-corpus
@@ -33,21 +24,12 @@ export supported text layouts into a new destination tree.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `output`
-- `payloads`
-- `root`
-- `no_payloads`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text extract-corpus":{}}]
+[{"text extract-corpus":{"arguments":["--root","out/extracted","-o","out/text-export"]}}]
 ```
 
 ## analyze
@@ -57,19 +39,12 @@ describe original text allocations, commands and shared references.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `no_payloads`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text analyze":{}}]
+[{"text analyze":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI"]}}]
 ```
 
 ## prepare
@@ -79,22 +54,12 @@ prepare corpus search artifacts from extracted US archives.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `root`
-- `no_payloads`
-- `targets`
-- `no_readable`
-- `out_dir`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text prepare":{}}]
+[{"text prepare":{"arguments":["--root","out/extracted/BIN"]}}]
 ```
 
 ## index
@@ -104,21 +69,12 @@ list the text subfiles of an EMI archive and their classes.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `class`
-- `payloads`
-- `entry`
-- `no_payloads`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text index":{}}]
+[{"text index":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI"]}}]
 ```
 
 ## extract
@@ -128,24 +84,12 @@ write one text block or raw-text instance as an editable JSON document.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `output`
-- `payloads`
-- `entry`
-- `no_payloads`
-- `layout`
-- `no_readable`
-- `class`
-- `vocabulary`
-- `latch`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text extract":{}}]
+[{"text extract":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","-o","out/text/AREA000.json"]}}]
 ```
 
 ## validate
@@ -155,20 +99,12 @@ check an edited dialogue text document.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `commands`
-- `payloads`
-- `no_payloads`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text validate":{}}]
+[{"text validate":{"arguments":["out/text/AREA000.json"]}}]
 ```
 
 ## scan
@@ -178,24 +114,12 @@ latch candidate raw-text runs in every subfile (heuristic leads).
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `min_run`
-- `payloads`
-- `class`
-- `no_payloads`
-- `entry`
-- `no_readable`
-- `vocabulary`
-- `windows`
-- `no_vocabulary`
-- `no_windows`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text scan":{}}]
+[{"text scan":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","--json"]}}]
 ```
 
 ## probe
@@ -205,20 +129,12 @@ probe every subfile for text-bank structure.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `round_trip`
-- `no_payloads`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text probe":{}}]
+[{"text probe":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","--round-trip"]}}]
 ```
 
 ## windows
@@ -228,22 +144,12 @@ build the classified-window registry.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `root`
-- `no_payloads`
-- `targets`
-- `no_readable`
-- `out`
-- `json`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text windows":{}}]
+[{"text windows":{"arguments":["--root","out/extracted/BIN"]}}]
 ```
 
 ## vocabulary
@@ -253,21 +159,12 @@ derive the readability vocabulary from the verified rows.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `index`
-- `payloads`
-- `no_payloads`
-- `out`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text vocabulary":{}}]
+[{"text vocabulary":{"arguments":["--help"]}}]
 ```
 
 ## readability
@@ -277,21 +174,12 @@ apply the readability rule to text (a calibration diagnostic).
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `text`
-- `index`
-- `no_payloads`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text readability":{}}]
+[{"text readability":{"arguments":["--text","Worker CTTTT"]}}]
 ```
 
 ## payloads
@@ -301,20 +189,12 @@ list the payloads the inventory identifies, per archive.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `root`
-- `no_payloads`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text payloads":{}}]
+[{"text payloads":{"arguments":["--root","out/extracted/BIN"]}}]
 ```
 
 ## verify
@@ -324,20 +204,12 @@ round-trip every text subfile of a known class.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `root`
-- `no_payloads`
-- `no_readable`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text verify":{}}]
+[{"text verify":{"arguments":["--help"]}}]
 ```
 
 ## map
@@ -347,23 +219,12 @@ map text-versus-data roles across every archive (read-only).
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `root`
-- `no_payloads`
-- `out`
-- `no_readable`
-- `windows`
-- `no_windows`
-- `vocabulary`
-- `no_vocabulary`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text map":{}}]
+[{"text map":{"arguments":["--help"]}}]
 ```
 
 ## build-index
@@ -373,25 +234,12 @@ build or check the retained corpus text index.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `payloads`
-- `root`
-- `no_payloads`
-- `out`
-- `check`
-- `no_readable`
-- `force`
-- `vocabulary`
-- `no_vocabulary`
-- `windows`
-- `no_windows`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text build-index":{}}]
+[{"text build-index":{"arguments":["--help"]}}]
 ```
 
 ## search
@@ -401,33 +249,12 @@ search the retained corpus text index.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `index`
-- `payloads`
-- `no_payloads`
-- `root`
-- `grep`
-- `no_readable`
-- `ignore_case`
-- `vocabulary`
-- `class`
-- `no_vocabulary`
-- `script`
-- `verbose`
-- `language`
-- `no_color`
-- `entry`
-- `json`
-- `archive`
-- `limit`
-- `match_offset`
-- `windows`
-- `no_windows`
-- `verify_entries`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text search":{}}]
+[{"text search":{"arguments":["--grep","spring"]}}]
 ```
 
 ## pack
@@ -437,25 +264,12 @@ repack an edited JSON document into a separate EMI output.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `original`
-- `text`
-- `output`
-- `payloads`
-- `no_payloads`
-- `no_readable`
-- `entry`
-- `vocabulary`
-- `class`
-- `no_vocabulary`
-- `latch`
-- `verbose`
-- `no_color`
-- `json`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text pack":{}}]
+[{"text pack":{"arguments":["--original","out/extracted/BIN/WORLD00/AREA000.EMI","--text","out/text/AREA000.json","-o","out/text/AREA000.EMI"]}}]
 ```
 
 ## query
@@ -465,25 +279,10 @@ list, search or scan text; --class heuristic searches raw-text instances.
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 Fields:
-- `entry`
-- `payloads`
-- `class`
-- `no_payloads`
-- `grep`
-- `no_readable`
-- `ignore_case`
-- `vocabulary`
-- `commands`
-- `no_vocabulary`
-- `match_offset`
-- `verbose`
-- `no_color`
-- `windows`
-- `json`
-- `no_windows`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"text query":{}}]
+[{"text query":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","--grep","McNeil"]}}]
 ```

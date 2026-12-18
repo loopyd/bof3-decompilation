@@ -9,10 +9,10 @@ compare one authored lift's assembly.
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
 Fields:
-- `function`
-- `json`
-- `image_evidence`
-- `detail`
+- `function` (str)
+- `json` (flag)
+- `image_evidence` (flag)
+- `detail` (str, choices=minimal,normal,full)
 
 Request:
 
@@ -27,8 +27,8 @@ print aligned original and current assembly.
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
 Fields:
-- `function`
-- `context`
+- `function` (str)
+- `context` (int)
 
 Request:
 
@@ -43,9 +43,9 @@ compare one authored lift's bytes.
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
 Fields:
-- `function`
-- `json`
-- `image_evidence`
+- `function` (str)
+- `json` (flag)
+- `image_evidence` (flag)
 
 Request:
 
@@ -60,10 +60,10 @@ emit a C seed for one function.
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
 Fields:
-- `function`
-- `void`
-- `out`
-- `context`
+- `function` (str)
+- `void` (flag)
+- `out` (str)
+- `context` (str, default=[])
 
 Request:
 
@@ -78,9 +78,9 @@ emit the target context for one function.
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
 Fields:
-- `function`
-- `out`
-- `json`
+- `function` (str)
+- `out` (str)
+- `json` (flag)
 
 Request:
 
@@ -95,10 +95,10 @@ validate a canonical candidate.
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
 Fields:
-- `function`
-- `candidate`
-- `json`
-- `detail`
+- `function` (str)
+- `candidate` (str)
+- `json` (flag)
+- `detail` (str, choices=minimal,normal,full)
 
 Request:
 
@@ -113,10 +113,10 @@ rank known compiler flag profiles.
 Owner: `harness.commands.flag_search` entry `main` kind `label`.
 
 Fields:
-- `function`
-- `catalog`
-- `compiler`
-- `out`
+- `function` (str, required)
+- `catalog` (Path)
+- `compiler` (str)
+- `out` (Path)
 
 Request:
 
@@ -131,32 +131,32 @@ source-shape search.
 Owner: `harness.commands.permute` entry `main` kind `label`.
 
 Fields:
-- `source`
-- `function`
-- `directory`
-- `prepare_only`
-- `prepared`
-- `show_errors`
-- `show_timings`
-- `print_diffs`
-- `abort_exceptions`
-- `better_only`
-- `best_only`
-- `best_only`
-- `stop_on_zero`
-- `stop_on_zero`
-- `quiet`
-- `quiet`
-- `stack_diffs`
-- `no_context_output`
-- `no_ignore_branch_targets`
-- `algorithm`
-- `keep_prob`
-- `only_if_below`
-- `speed`
-- `seed`
-- `jobs`
-- `debug`
+- `source` (Path)
+- `function` (str)
+- `directory` (Path)
+- `prepare_only` (flag)
+- `prepared` (flag)
+- `show_errors` (flag)
+- `show_timings` (flag)
+- `print_diffs` (flag)
+- `abort_exceptions` (flag)
+- `better_only` (flag)
+- `best_only` (flag)
+- `best_only` (flag)
+- `stop_on_zero` (flag)
+- `stop_on_zero` (flag)
+- `quiet` (flag)
+- `quiet` (flag)
+- `stack_diffs` (flag)
+- `no_context_output` (flag)
+- `no_ignore_branch_targets` (flag)
+- `algorithm` (str, choices=difflib,levenshtein)
+- `keep_prob` (str)
+- `only_if_below` (int)
+- `speed` (int)
+- `seed` (str)
+- `jobs` (int)
+- `debug` (flag)
 
 Request:
 
@@ -171,12 +171,12 @@ audit exact/partial/invalid lifts.
 Owner: `harness.commands.decomp_status` entry `main` kind `label`.
 
 Fields:
-- `json`
-- `detail`
-- `no_cache`
-- `coverage_only`
-- `out`
-- `targets`
+- `json` (flag)
+- `detail` (str, choices=minimal,normal,full)
+- `no_cache` (flag)
+- `coverage_only` (flag)
+- `out` (Path)
+- `targets` (str)
 
 Request:
 
@@ -191,7 +191,7 @@ gate a lift through a declared EMI companion call.
 Owner: `harness.commands.companion_check` entry `main` kind `label`.
 
 Fields:
-- `function`
+- `function` (str, required)
 
 Request:
 
@@ -206,9 +206,9 @@ run the combined per-selector native gates.
 Owner: `harness.commands.gate` entry `main` kind `label`.
 
 Fields:
-- `selectors`
-- `target_id`
-- `naming_check`
+- `selectors` (str)
+- `target_id` (str)
+- `naming_check` (Path)
 
 Request:
 
@@ -223,12 +223,12 @@ generate a self-contained clone of a byte-identical duplicate lift.
 Owner: `harness.commands.clone` entry `main` kind `label`.
 
 Fields:
-- `selector`
-- `source`
-- `name`
-- `apply`
-- `json`
-- `output`
+- `selector` (str, required)
+- `source` (str, required)
+- `name` (str)
+- `apply` (flag)
+- `json` (flag)
+- `output` (str)
 
 Request:
 
@@ -243,11 +243,11 @@ measure many clean-C candidate shapes in one call.
 Owner: `harness.commands.sweep` entry `main` kind `label`.
 
 Fields:
-- `selector`
-- `source`
-- `variants`
-- `keep_best`
-- `subprocess`
+- `selector` (str, required)
+- `source` (Path, required)
+- `variants` (str, required)
+- `keep_best` (flag)
+- `subprocess` (flag)
 
 Request:
 
@@ -262,9 +262,9 @@ select the next easiest lift candidate.
 Owner: `harness.commands.next_lift` entry `main` kind `label`.
 
 Fields:
-- `target`
-- `limit`
-- `json`
+- `target` (str, required)
+- `limit` (int, default=12)
+- `json` (flag)
 
 Request:
 
@@ -279,10 +279,10 @@ select disjoint lift lanes with the data-head and SDK screens.
 Owner: `harness.commands.lift_batch` entry `main` kind `label`.
 
 Fields:
-- `limit`
-- `pool`
-- `exclude`
-- `json`
+- `limit` (int, default=10)
+- `pool` (int, default=400)
+- `exclude` (str, default=[])
+- `json` (flag)
 
 Request:
 
@@ -297,8 +297,8 @@ delta-based lift campaign bookkeeping.
 Owner: `harness.commands.campaign` entry `main` kind `label`.
 
 Fields:
-- `action`
-- `items`
+- `action` (str, choices=add,sync, default='sync')
+- `items` (str)
 
 Request:
 

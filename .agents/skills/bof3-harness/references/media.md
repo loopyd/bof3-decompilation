@@ -9,13 +9,12 @@ inspect and extract original disc files.
 Owner: `harness.media.disc` entry `main` kind `label`.
 
 Fields:
-- `path`
-- `replacement`
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"media disc":{}}]
+[{"media disc":{"arguments":["extract","-i","inputs/external/disc.cue","-o","out/extracted"]}}]
 ```
 
 ## str
@@ -25,15 +24,26 @@ inspect, validate or convert STR media.
 Owner: `harness.commands.str_media` entry `main` kind `label`.
 
 Fields:
-- `source`
-- `output_dir`
-- `json`
-- `expected_fps`
-- `fps`
-- `out`
+- `command` (str, required, choices=inspect,validate,convert)
+Subcommands:
+- `inspect`:
+  - `source` (Path, required)
+  - `output_dir` (Path)
+  - `json` (flag)
+- `validate`:
+  - `source` (Path, required)
+  - `output_dir` (Path)
+  - `json` (flag)
+  - `expected_fps` (float)
+- `convert`:
+  - `source` (Path, required)
+  - `output_dir` (Path)
+  - `json` (flag)
+  - `fps` (float, required)
+  - `out` (Path)
 
 Request:
 
 ```json
-[{"media str":{}}]
+[{"media str":{"command":"inspect","source":"exe/logo"}}]
 ```

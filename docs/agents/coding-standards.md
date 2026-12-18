@@ -56,9 +56,8 @@ Read after `SOUL.md` and `AGENTS.md`; lift-side C rules stay in `AGENTS.md`.
 - Domain commands live in their package's `cli.py`; `harness.commands` owns
   cross-domain commands. `bin/` and skill invocation scripts only dispatch; they
   must not duplicate parsing, validation, mutation or recovery policy.
-- Shared flags come from `harness.common.cli`: `add_root_argument(parser)` and
-  `add_example_argument(parser, text)`. No per-command parse boilerplate, no
-  raw argv scans, no hand-rolled `--root`/`--example`.
+- Shared flags come from `harness.common.cli`: `add_root_argument(parser)`.
+  No per-command parse boilerplate and no raw argv scans.
 
 ## DRY and simplicity
 

@@ -7,30 +7,43 @@ list naming facts or check current identities and consumers.
 Owner: `harness.naming.cli` entry `main` kind `passthrough`.
 
 Fields:
-- `plan`
-- `jobs`
-- `json`
-- `output`
-- `apply`
-- `capture_pre`
-- `preview`
-- `target`
-- `kind`
-- `limit`
-- `selectors`
-- `preserve_from`
-- `all`
-- `targets_file`
-- `summary`
-- `old`
-- `new`
-- `with_target`
-- `dry_run`
-- `max_files`
-- `max_targets`
+- `command` (str, required, choices=batch,list,check,rename)
+Subcommands:
+- `batch`:
+  - `plan` (str, required)
+  - `jobs` (int, default=4)
+  - `json` (flag)
+  - `output` (Path)
+  - `apply` (flag)
+  - `capture_pre` (Path)
+  - `preview` (Path)
+- `list`:
+  - `target` (str, required)
+  - `json` (flag)
+  - `output` (Path)
+  - `kind` (str, choices=debt,symbols,identifiers,references,files,all, default='debt')
+  - `limit` (int)
+- `check`:
+  - `target` (str)
+  - `json` (flag)
+  - `output` (Path)
+  - `selectors` (str)
+  - `preserve_from` (Path)
+  - `all` (flag)
+  - `targets_file` (str)
+  - `summary` (flag)
+  - `jobs` (int)
+- `rename`:
+  - `target` (str, required)
+  - `old` (str, required)
+  - `new` (str, required)
+  - `with_target` (str, default=[])
+  - `dry_run` (flag)
+  - `max_files` (int)
+  - `max_targets` (int)
 
 Request:
 
 ```json
-[{"naming":{}}]
+[{"naming":{"command":"batch","plan":"value"}}]
 ```
