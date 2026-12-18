@@ -18,6 +18,16 @@ sources = [
     "src/bof3/world/stampShapeCellTexture.c",
     "src/bof3/world/renderWarpSeededDepth.c",
     "src/bof3/world/stepTintRearmCeiling.c",
+    "src/bof3/world/clearShapeCellTexture.c",
+    "src/bof3/world/armTintLevelTriple.c",
+    "src/bof3/world/stateFrontMarkerRuns.c",
+    "src/bof3/world/stateProgressScript.c",
+    "src/bof3/world/dispatchRecordMode.c",
+    "src/bof3/world/queueMarkerRun.c",
+    "src/bof3/world/claimActivateBothResources.c",
+    "src/bof3/world/claimActivateBothEntries.c",
+    "src/bof3/world/claimActivateBothRows.c",
+    "src/bof3/world/claimActivateSlotRow.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area141_13_symbols.c",
@@ -39,6 +49,17 @@ function = 0x801F2F14
 section = ".rodata"
 address = 0x801F2C04
 size = 0x14
+
+# The compiler-emitted 52-entry switch jump table of stateProgressScript
+# (0x801F3D28) sits at 0x801F2C18 in the same leading tabledata header, starting
+# where the five-word dispatch table above ends and running to the first code
+# address 0x801F2CE8. Each word is one case arm or the shared epilogue word, so
+# the reviewed size is the 52 words the switch bound names.
+[[matching.section_placements]]
+function = 0x801F3D28
+section = ".rodata"
+address = 0x801F2C18
+size = 0xD0
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA141.EMI#13", payload_sha256 = "d77a035559397fc7bde1fb9394f6901c868bf24e00ffbddf7c5ae00de71ced47", load_address = 0x801f2c00, size = 8801 }

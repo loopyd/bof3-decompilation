@@ -33,8 +33,10 @@ segments:
     - callStateStepTable
     - '@source: src/bof3/world/area14113DispatchTables.c'
   - - 300
-    - asm
-    - func_801F2D2C
+    - c
+    - clearShapeCellTexture
+    - '@source: src/bof3/world/clearShapeCellTexture.c'
+    - '@behavior: Handler index 0 of the work-record state-byte-2 dispatch run of this overlay: the payload handler table at 0x801F47E8 holds this address at word 0, so the body has no jal caller. It zeroes byte +9 of the work record published through the scratchpad pointer cell 0x1F800044 and walks the shape table at 0x801F47D4 with the stride-four index of the record signed halfword at +0x36, rows outer and columns inner. For each cell it clears bits 19 to 23 of the command word of the resident map block at 0x80104000 leaving every other bit intact, resolves the cell record with 0x801558F0 and, when that record is nonzero, hands the command word and the record 0x50-byte entry of 0x8012D880 to the texture helper 0x80155560 with mode 2. After the walk it increments the record dispatch byte at +2 through the cell pointer the loop test left loaded. Takes no arguments and returns nothing; its 0x28-byte frame keeps ra and the four saved registers.'
   - - 788
     - c
     - stateGateSatisfied
@@ -77,8 +79,10 @@ segments:
     - callStateStepTable3
     - '@source: src/bof3/world/area14113DispatchTables.c'
   - - 3196
-    - asm
-    - func_801F387C
+    - c
+    - armTintLevelTriple
+    - '@source: src/bof3/world/armTintLevelTriple.c'
+    - '@behavior: Handler index 0 of the shorter work-record state-byte-4 handler run based at 0x801F4DCC and word 2 of the run based at 0x801F4DC4, so the body has no jal caller. It sets flag bit 0x20 of byte 0 of the scratchpad work record published through the pointer cell 0x1F800044, clears flag bit 0x40 after a fresh cell load, writes 1 into the 0x5C marker byte after a third load and writes -0x80 into the signed level bytes 0x5F, 0x5E and 0x5D in that order after a fourth. It then calls stepTintRearmCeiling and, after a fifth fresh cell load, writes 1 into the dispatch byte at offset 0x04 so the following frame steps the record through handler index 1 of that run. Takes no arguments and returns nothing; its 0x18-byte frame keeps ra and s0 and the first record-pointer load precedes the frame creation.'
   - - 3340
     - c
     - stepTintRearmCeiling
@@ -93,37 +97,53 @@ segments:
     - '@source: src/bof3/world/setProgress5GateClear2.c'
     - '@behavior: stores 0xFFFF into the shared status halfword at 0x801490A8 on every path and, when the shared gate byte at 0x801490C7 is zero, writes the shared state-entry tuple 0x801448EB = 0x0A, 0x801448EC = 5 and 0x801448ED = 0xFF; takes no arguments and returns nothing.'
   - - 3844
-    - asm
-    - func_801F3B04
+    - c
+    - stateFrontMarkerRuns
+    - '@source: src/bof3/world/stateFrontMarkerRuns.c'
+    - '@behavior: Overlay handler that enables or disables the marker runs of this overlay from the shared front-side byte 0x80143F03. While that byte reads zero it queues the first two runs at record base 0x801F4D94 and 0x801F4D94 + 5 with mode 1. When the byte reads 1 it tests flag 0x7A of the main-RAM flag bank 0x80144F28 through the shared flag tester 0x8015B5D4 and walks records 2 and 3 with mode 1 when the flag is clear or mode 0 when it is set, then repeats for records 4 and 5 against flag 0x7B and for records 6 and 7 against flag 0x7C. When the byte reads 2 it queues the record at 0x801F4DBC with mode 1. Takes no arguments and returns nothing; its 0x20-byte frame keeps ra, s1 and s0.'
   - - 4392
-    - asm
-    - func_801F3D28
+    - c
+    - stateProgressScript
+    - '@source: src/bof3/world/stateProgressScript.c'
+    - '@behavior: Front-end progress script of this overlay: it switches on the signed shared state byte 0x801448EC guarded by an unsigned sltiu bound of 0x34, with its 52-word jump table in the leading table data at 0x801F2C18. The arms step the shared progress tuple 0x801448EB, 0x801448EC and 0x801448EE through the front-end helpers 0x8015C058, 0x801BE1B0, 0x80150224, 0x801C601C, 0x8015B580 and 0x8015B5D4, queue the marker runs at 0x801F4D9E, 0x801F4DA8 and 0x801F4DB2, and write the shared flag, status and word cells 0x80143BB0, 0x80146258, 0x801490A4, 0x80149308, 0x8014930C, 0x80149332, 0x8014933B, 0x80145AA8 and g_ScenarioProgress. Takes no arguments and returns nothing; its 0x18-byte frame holds ra and s0 only.'
   - - 5464
     - asm
     - requestMatchedRowState
   - - 5680
-    - asm
-    - func_801F4230
+    - c
+    - dispatchRecordMode
+    - '@source: src/bof3/world/dispatchRecordMode.c'
+    - '@behavior: Overlay handler that switches on the unsigned halfword at offset 0x7C of its first argument. Value 0xC000 queues the two marker runs at 0x801F4D94 and 0x801F4D94 + 5 with mode 0. Value 0xC001 runs the shared startup helper 0x8015C088 and the shared reinitializer 0x801C16B8, stores 0x34 into the shared progress byte 0x801448EB and zeroes the shared state byte 0x801448EC. Value 0xC002 runs the same startup helper, stores 0x34 into 0x801448EB and 0x0A into 0x801448EC. Every other value returns untouched. Takes one structural argument and returns nothing; its 0x18-byte frame keeps ra and s0.'
   - - 5888
-    - asm
-    - func_801F4300
+    - c
+    - queueMarkerRun
+    - '@source: src/bof3/world/queueMarkerRun.c'
+    - '@behavior: Queues one run of shared map markers from a five-byte record pointer and a mode byte. It splits record byte 2 into the low-seven-bit count and the high direction bit 0x80: with the direction bit set it walks the row calling func_801A4BC0 with x equal to record byte 0 plus the index and y equal to record byte 1, otherwise it walks the column with x equal to record byte 0 and y equal to record byte 1 plus the index. The attribute argument of each call is record byte 3 when the mode byte is nonzero and record byte 4 when it is zero. Takes a record pointer and a mode byte and returns nothing; its 0x28-byte frame keeps ra and the four saved registers.'
   - - 6144
-    - asm
-    - func_801F4400
+    - c
+    - claimActivateBothResources
+    - '@source: src/bof3/world/claimActivateBothResources.c'
+    - '@behavior: Claims a pair of shared 0x98-byte work records and activates both: it asks the shared allocator 0x8015CA48 for a free record identifier, returns when that masked identifier is 0xFF, sets the flag byte of the 0x80146888 record it indexes, asks the allocator for a second identifier and rolls the first flag byte back to zero when that one is 0xFF. With two identifiers it sets the second flag byte, publishes each identifier as the halfword at 0x1F800000 and hands the payload entries 0x801F4DDC and 0x801F4DDC + 0x10 to the shared activator 0x801A65A0, requesting resource 0x6B with mode 0 after the first activation and resource 0x58 with mode 0 after the second through 0x8014D6DC. Takes no arguments and returns nothing; its 0x28-byte frame keeps ra and the five saved registers.'
   - - 6408
     - c
     - claimFlagIndexActivate
     - '@source: src/bof3/world/claimFlagIndexActivate.c'
     - '@behavior: Claims one shared 0x98-byte work record and activates it: asks the shared allocator 0x8015CA48 for a free record identifier, returns when the masked identifier is 0xFF, otherwise sets the flag byte of the 0x80146888 record it indexes, publishes the identifier as the halfword at 0x1F800000, hands the payload activation entry 0x801F4DFC to the shared activator 0x801A65A0 and requests resource 3 with mode 0 through 0x8014D6DC. No jal in the payload and no word of it names this address, so it takes no arguments and returns nothing; the 0x18-byte frame holds only ra at 0x10.'
   - - 6532
-    - asm
-    - func_801F4584
+    - c
+    - claimActivateBothEntries
+    - '@source: src/bof3/world/claimActivateBothEntries.c'
+    - '@behavior: Claims a pair of shared 0x98-byte work records and activates both: it asks the shared allocator 0x8015CA48 for a free record identifier, returns when that masked identifier is 0xFF, sets the flag byte of the 0x80146888 record it indexes, asks the allocator for a second identifier and rolls the first flag byte back to zero when that one is 0xFF. With two identifiers it sets the second flag byte, publishes each identifier as the halfword at 0x1F800000 and hands the payload entries 0x801F4E0C and 0x801F4E0C + 0x10 to the shared activator 0x801A65A0. Takes no arguments and returns nothing; its 0x28-byte frame keeps ra and the five saved registers.'
   - - 6772
-    - asm
-    - func_801F4674
+    - c
+    - claimActivateBothRows
+    - '@source: src/bof3/world/claimActivateBothRows.c'
+    - '@behavior: Claims a pair of shared 0x98-byte work records and activates both through the shared row activator: it asks the shared allocator 0x8015CA48 for a free record identifier, returns when that masked identifier is 0xFF, sets the flag byte of the 0x80146888 record it indexes, asks the allocator for a second identifier and rolls the first flag byte back to zero when that one is 0xFF. With two identifiers it sets the second flag byte, publishes each identifier as the halfword at 0x1F800000 and hands the 0x11-byte payload rows 0x801F4E2C and 0x801F4E2C + 0x11 to 0x801A4D54. Takes no arguments and returns nothing; its 0x28-byte frame keeps ra and the five saved registers.'
   - - 7012
-    - asm
-    - func_801F4764
+    - c
+    - claimActivateSlotRow
+    - '@source: src/bof3/world/claimActivateSlotRow.c'
+    - '@behavior: Claims one shared 0x98-byte work record and activates it through the shared row activator: it asks the shared allocator 0x8015CA48 for a free record identifier, returns when the masked identifier is 0xFF, sets the flag byte of the 0x80146888 record it indexes, publishes that masked identifier as the halfword at 0x1F800000 and hands the 0x11-byte payload row 0x801F4E50 to 0x801A4D54. Takes no arguments and returns nothing; its 0x18-byte frame holds only ra at 0x10.'
   - - 7124
     - textbin
     - stateShapeRectTable
