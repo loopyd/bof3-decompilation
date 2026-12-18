@@ -11,7 +11,7 @@
 2. Hash disc tracks, executables, overlays, BIOS, symbols, replays, sibling revisions.
 3. Record extraction tools/commands.
 4. Keep originals read-only.
-5. Use `out/`: snapshots `out/reverse/snapshots/<encoded-target>.json` ([bof3-harness `analysis rz-project`](../../bof3-harness/references/analysis.md#rz-project)), index `out/index/`, matching `out/matching/`, `out/permuter/`, `out/asm-diff/`; else use `.agent-work/psx-rizin/<case-id>/`.
+5. Use `out/`: snapshots `out/reverse/snapshots/<encoded-target>.json` ([$bof3-harness `analysis rz-project`](../../bof3-harness/references/analysis.md#rz-project)), index `out/index/`, matching `out/matching/`, `out/permuter/`, `out/asm-diff/`; else use `.agent-work/psx-rizin/<case-id>/`.
 
 Manifest fields: `templates/case-manifest.yaml`.
 

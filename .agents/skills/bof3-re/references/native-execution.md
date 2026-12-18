@@ -39,7 +39,7 @@ These fields identify the observed event, not its writer or a historical cause.
 
 If `PathWatch` initialization fails with `OSError: [Errno 24]` during a parallel
 build, confirm owned children have stopped, then lower CMake concurrency with
-[bof3-harness `build`](../../bof3-harness/references/build.md#build). Keep observer guards,
+[$bof3-harness `build`](../../bof3-harness/references/build.md#build). Keep observer guards,
 compiler settings and host limits unchanged.
 
 CLI adapters, lift gates and decompilation comparisons propagate
@@ -89,7 +89,7 @@ unsupported optimization settings disable ordinary cache reuse.
 
 ## Payload delivery
 
-Use [bof3-harness `build payload`](../../bof3-harness/references/build.md#payload)
+Use [$bof3-harness `build payload`](../../bof3-harness/references/build.md#payload)
 for an original-based game file. The output directory must be new. This builds
 the target's claims and captures fresh exact code and reviewed initialized data
 through the native comparison owner. Stored progress alone never qualifies bytes.

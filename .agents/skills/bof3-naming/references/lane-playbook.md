@@ -20,9 +20,9 @@ Read [rules](rules.md) before evidence or edits, plus the shared
 
 | Request | First repository command and next step |
 | --- | --- |
-| Worker `audit-target TARGET` | Run [bof3-harness `agent context`](../../bof3-harness/references/agent.md#context) once, then follow [audit](#audit-and-investigate). |
-| Worker `apply TARGET SELECTOR...`, or an already-exact naming lane | Run [bof3-harness `agent context`](../../bof3-harness/references/agent.md#context) once, then follow [exact lane](#apply-an-already-exact-lane). |
-| Direct naming investigation | Run [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), then follow [investigation](#audit-and-investigate). |
+| Worker `audit-target TARGET` | Run [$bof3-harness `agent context`](../../bof3-harness/references/agent.md#context) once, then follow [audit](#audit-and-investigate). |
+| Worker `apply TARGET SELECTOR...`, or an already-exact naming lane | Run [$bof3-harness `agent context`](../../bof3-harness/references/agent.md#context) once, then follow [exact lane](#apply-an-already-exact-lane). |
+| Direct naming investigation | Run [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), then follow [investigation](#audit-and-investigate). |
 | Authorized symbol, type-name or repair transaction | Use its canonical cleanup request, then [rename identities](#rename-identities). Representation changes belong to types. |
 | Argument or local rename | Follow [arguments and locals](#arguments-and-locals). |
 | Explicit source move | Follow [source relocation](#source-relocation). |
@@ -42,10 +42,10 @@ evidence that repository files are damaged and does not call for directory probe
 ## Audit and investigate
 
 1. For an audit, require exactly one selected skill, `bof3-naming`, in audit mode.
-   Run [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming) with the target and report tokens
+   Run [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming) with the target and report tokens
    from the frozen request. Check freshness before reusing completed evidence.
    Keep row limits, full-report validation and unresolved shards explicit.
-2. Inspect [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming). `--limit` limits display only.
+2. Inspect [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming). `--limit` limits display only.
    Use `--kind symbols`, `references`, `identifiers`, `files` or `all` for the
    selected question. Unsupported syntax and missing inputs remain blockers.
 3. Resolve target-qualified metadata and reviewed boundaries. Trace original
@@ -61,7 +61,7 @@ evidence that repository files are damaged and does not call for directory probe
    An audit reports audited/no-change/blocked, evidence paths/hashes, actual
    validation, changed evidence files and gaps. It applies no identities.
 
-Use [bof3-harness `analysis query`](../../bof3-harness/references/analysis.md#query) only for a named evidence gap with fresh inputs.
+Use [$bof3-harness `analysis query`](../../bof3-harness/references/analysis.md#query) only for a named evidence gap with fresh inputs.
 Refresh an index only when authorized; a stale recipe is a blocker, not an implicit
 refresh request.
 
@@ -71,7 +71,7 @@ refresh request.
    canonical sibling as `--lead SELECTOR`; the workflow field is `namingLeads`.
    Save the packet to the caller's new path, for example:
 
-   Use [bof3-harness `agent context`](../../bof3-harness/references/agent.md#context).
+   Use [$bof3-harness `agent context`](../../bof3-harness/references/agent.md#context).
 
 2. Read the packet once in bounded sections. It supplies selected sources,
    ownership/member facts, own-byte words, direct references, shape pairs and
@@ -122,12 +122,12 @@ Reads required by an explicitly authorized continuation still apply.
    Inspect that finite plan before proposing any wider coverage. Do not search
    source or header trees to prepare a second consumer census. A missing edge
    stops the row for parent disposition. For a generic direct transaction,
-   capture [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming) and the
+   capture [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming) and the
    selected/consumer checks. An exact lane reuses its supplied PRE instead.
 2. Inspect a fresh dry run of the row. It prints the complete plan and writes
    nothing:
 
-   Use [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming).
+   Use [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming).
 
 3. Inspect `foreign`, `refused_foreign`, `refusals`, `inserts`, `renames` and the
    complete `edits` list. Account for identifiers, filenames, callers, declarations,
@@ -139,7 +139,7 @@ Reads required by an explicitly authorized continuation still apply.
 4. Run the same row as one combined operation. It captures the full planned PRE
    bytes into `out/naming/TARGET/OLD-to-NEW/` before writing the owned surface:
 
-   Use [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming).
+   Use [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming).
 
 5. Inspect the operation result, which the bundle keeps as `result.json`: proof,
    `owned_spelling_check` and every planned path's `files` entry under
@@ -152,7 +152,7 @@ already carrying the spelling is an anchor with no write. Inspect every member's
 ownership. `--max-files N --max-targets N` changes size limits for single/`--with`
 transactions only, not authority. Batch commands retain default limits.
 
-For an authorized batch, [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming) previews
+For an authorized batch, [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming) previews
 `TARGET<TAB>OLD<TAB>NEW` rows or JSON `{target, old, new}` rows. Shared rows can carry
 `new` and `members`. Use `{"target": "TARGET", "anchor": "NAME"}` to verify a
 name without writing it. Save the preview with the exclusive output option.
@@ -170,14 +170,14 @@ headers, forced inputs, assembler reads and support storage. Inspect
 
 1. After all safe lane edits, save one combined selected check:
 
-   Use [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming).
+   Use [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming).
 
 2. Inspect actual affected consumers and top-level status. Resolve transitive
    translation units for header edits and foreign consumers through their owners.
    Require complete, untruncated coverage before the gate.
 3. Run the text-only gate from that check, with no positional selectors:
 
-   Use [bof3-harness `lift gate`](../../bof3-harness/references/lift.md#gate).
+   Use [$bof3-harness `lift gate`](../../bof3-harness/references/lift.md#gate).
 
    The gate takes all function records, including discovered callers. It accepts
    neither `--json` nor `--output`. Check printed membership, unchanged bytes,
@@ -239,7 +239,7 @@ successful combined-rename receipt in execution order:
 
 Run the supported check with all authorized selectors:
 
-Use [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming).
+Use [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming).
 For shared-header consumers, add a `consumers` array to the same plan. Each entry
 has a canonical `target` and an explicit list of target-qualified `selectors`.
 Targets and selectors cannot repeat. An entry for the primary target must match
@@ -270,7 +270,7 @@ each target's check and in `delivery.blockers`. For shared-header checks, a
 foreign naming lead blocks delivery only if its source was pinned by discovery,
 is unchanged by the transaction and contains neither a transaction spelling nor
 its raw function alias. The native consumer roster remains required.
-Use [bof3-harness `analysis query`](../../bof3-harness/references/analysis.md#query) or `symbol-tree SELECTOR`
+Use [$bof3-harness `analysis query`](../../bof3-harness/references/analysis.md#query) or `symbol-tree SELECTOR`
 for Familiars evidence when the scope permits foreign reads. Naming context
 reports bounded owned call leads. Check omitted and unresolved edges before
 using a report. Foreign spelling propagation requires reviewed `all-loads`
@@ -288,16 +288,16 @@ functions, including directly edited support units, report companion builds for
 the affected phases. Build raw assembly in a fresh output tree or prove the object
 was regenerated. An incremental target run that reuses the object does not count.
 Pending builds block delivery. Evidence binds absolute checkout paths and
-the sandbox executable and is not portable across checkouts. `lift gate` remains
+the sandbox executable and is not portable across checkouts. [$bof3-harness `lift gate`](../../bof3-harness/references/lift.md#gate) remains
 exact-only and is not claimed by this receipt. Target-wide symbols, layout and
 existing delivery checks remain required separately.
 
-After a config rename, refresh [bof3-harness `analysis index`](../../bof3-harness/references/analysis.md#index) before another authorized
+After a config rename, refresh [$bof3-harness `analysis index`](../../bof3-harness/references/analysis.md#index) before another authorized
 readiness/analysis query consumes that target. Report stale recipes explicitly.
 
 ## Arguments and locals
 
-1. Run [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming) for qualified
+1. Run [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming) for qualified
    declarations and use counts. Inspect unsupported declarators directly; report
    coverage gaps instead of treating lexical counts as proof.
 2. Prove the identity from its definition, every use and original instructions.
@@ -311,16 +311,16 @@ readiness/analysis query consumes that target. Report stale recipes explicitly.
 ## Source relocation
 
 1. Select an explicit batch. Stop on modified candidate overlap unless the parent
-   adopted it. Inspect [bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), claims,
+   adopted it. Inspect [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), claims,
    includes and compiler keys; capture owned PRE through shared recovery rules.
 2. Validate metadata identity and destination subsystem. Move the complete set of
    sources/support/headers, claims, Splat C-boundary `@source`, include edges and
    compiler keys, preserving addresses and effective compiler/ordered flags.
-3. Run [bof3-harness `build`](../../bof3-harness/references/build.md#build). Verify the regenerated graph omits old paths and
+3. Run [$bof3-harness `build`](../../bof3-harness/references/build.md#build). Verify the regenerated graph omits old paths and
    includes every manifest source. Run symbol checks, Splat and fresh asm-diff/
    byte-match for every touched selector, then obtain independent review.
-4. Run [bof3-harness `analysis readiness`](../../bof3-harness/references/analysis.md#readiness); if stale, run one authorized
-   [bof3-harness `analysis index`](../../bof3-harness/references/analysis.md#index) and require fresh readiness. Refresh per batch,
+4. Run [$bof3-harness `analysis readiness`](../../bof3-harness/references/analysis.md#readiness); if stale, run one authorized
+   [$bof3-harness `analysis index`](../../bof3-harness/references/analysis.md#index) and require fresh readiness. Refresh per batch,
    not per file. Remove obsolete paths only after all consumers migrate; prune
    confirmed empty, unclaimed directories, not unrelated ownership.
 5. On failure, keep the batch applied and follow shared recovery before a successor.
@@ -337,8 +337,8 @@ readiness/analysis query consumes that target. Report stale recipes explicitly.
    declaration consolidation into its owning `internal.h`, or removal of a proven
    unused macro. Never simplify a surviving macro or remove a binding.
 4. For these last three rungs, run live
-   [bof3-harness `lift asm-diff`](../../bof3-harness/references/lift.md#asm-diff) and
-   [bof3-harness `lift byte-match`](../../bof3-harness/references/lift.md#byte-match) for every affected selector.
+   [$bof3-harness `lift asm-diff`](../../bof3-harness/references/lift.md#asm-diff) and
+   [$bof3-harness `lift byte-match`](../../bof3-harness/references/lift.md#byte-match) for every affected selector.
    Exact results need no first difference and byte-match exit zero. Retained
    partial spelling uses its separately approved unchanged-metric exception.
    A lift-body cosmetic failure reverts through the owning recovery procedure,
@@ -374,6 +374,6 @@ inside its target or retaining fewer than two content words. Review may replace
 a draft freely; the draft is never the naming decision.
 
 For an explicitly authorized whole-tree check, use
-[bof3-harness `naming`](../../bof3-harness/references/naming.md#naming); `--targets-file FILE` limits
+[$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming); `--targets-file FILE` limits
 targets. It uses one manifest generation across worker processes. This command is
 not a discovery prerequisite for a selected naming lane.

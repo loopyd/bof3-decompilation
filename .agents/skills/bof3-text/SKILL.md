@@ -11,17 +11,15 @@ metadata:
 
 # BOF3 text
 
-Own the Rust tool at `tools/rust/bof3-text` and its [bof3-harness](../bof3-harness/SKILL.md) interface.
-Complete US coverage first; record other builds separately.
+Own the Rust text tool at `tools/rust/bof3-text` and its harness interface. Complete US coverage first and report other builds separately.
 
-Read [operations](references/operations.md) before extraction, analysis or edits.
-Read [refinement](references/refinement.md) before investigating unknown sources or
-changing the tool. Runtime observations use [psx-emulator](../psx-emulator/SKILL.md);
-consumer tracing uses [psx-rizin](../psx-rizin/SKILL.md).
+## Task delegation
 
-Select the source build and requested scope before acting. Retain input hashes and
-write edits to new outputs. Report which sources and consumers were verified, the
-checks performed, and the gaps that remain. A known-bank round trip proves byte
-preservation for that bank; full completion also requires the complete source
-inventory, original consumer evidence and byte verification. Rendering observations
-are optional; report their limits separately.
+| Task | Read first |
+| --- | --- |
+| Extract, pack, search, analyze, or validate text | [Operations](references/operations.md) |
+| Investigate unknown sources, codecs, coverage, or tool changes | [Refinement](references/refinement.md) |
+| Harness text commands | [bof3-harness skill](../bof3-harness/SKILL.md) |
+| Runtime observation or consumer tracing | [psx-emulator](../psx-emulator/SKILL.md), [psx-rizin](../psx-rizin/SKILL.md) |
+
+Select source build and requested scope before acting. Retain input hashes and write edits to separate outputs. Preserve byte identity for verified banks; distinguish heuristic leads and runtime evidence. Report verified sources/consumers, checks performed, and remaining gaps.

@@ -11,28 +11,23 @@ metadata:
 
 # BOF3 macros
 
-1. Bind the caller's target, functions, paths and mission bounds. Inspect current
-   [bof3-harness `macros`](../bof3-harness/references/macros.md#macros) facts and existing definitions. Read
-   [selection](references/selection.md) before choosing an extraction.
-2. Explain the useful operation, meaningful parameters and clearer call sites.
-   Inspect every selected member. Retain rejection, deferral and failed-attempt
-   reasons in the owning task. A justified no-op is a valid result.
-3. Before edits, read [application](references/application.md) and the shared
-   [editing and recovery](../bof3-re/references/editing-recovery.md) rules.
-   Edit authorized source, headers and manifests directly. The harness only
-   lists facts and checks mechanical results.
-4. Review parameter mapping, every use site and all semantic hazards. Run
-   [bof3-harness `macros`](../bof3-harness/references/macros.md#macros) for the mechanical facts:
-   definition diagnostics, parameter shape, consumer identity and which other
-   targets consume a definition this one owns. It deliberately compiles nothing,
-   so byte evidence comes from one [bof3-harness `lift gate`](../bof3-harness/references/lift.md#gate) per affected target
-   covering every affected selector. Obtain independent review. Missing coverage
-   blocks acceptance.
-5. Report selected scope, edits or no-op rationale, actual checks, review and
-   remaining obligations. Preserve frozen campaign membership and attempt limits.
-   A bounded extraction does not close a campaign.
+Find, apply, or review useful BOF3 macro extractions with direct edits and complete native consumer checks.
 
-Use [existing abstractions](references/existing-abstractions.md) when the useful
-macro already exists. Route source grouping to its owning skill and lifting to
-[BOF3 RE](../bof3-re/SKILL.md). Before native execution, read
-[native execution](../bof3-re/references/native-execution.md).
+## Task delegation
+
+| Task | Read first |
+| --- | --- |
+| Choose an extraction and explain value | [Selection](references/selection.md) |
+| Apply edits and recover failed writes | [Application](references/application.md), [editing recovery](../bof3-re/references/editing-recovery.md) |
+| Review an already-existing macro | [Existing abstractions](references/existing-abstractions.md) |
+| Native build and compiler execution | [Native execution](../bof3-re/references/native-execution.md) |
+| Source grouping, naming, or representation changes | `$bof3-combiner`, `$bof3-naming`, `$bof3-types` |
+| Lifting or match repair | [BOF3 RE](../bof3-re/SKILL.md) |
+
+## Workflow
+
+1. Bind target, functions, paths, and mission bounds. Inspect [$bof3-harness `macros`](../bof3-harness/references/macros.md#macros) facts and existing definitions. Read [selection](references/selection.md) before choosing an extraction; justify no-ops and retain rejection/deferral/failure reasons in the owning task.
+2. Explain the useful operation, meaningful parameters, and clearer call sites. Inspect every selected member. Require the instruction floor/top-N, at least three uses, size-first ranking, and human value.
+3. Read [application](references/application.md) and [editing recovery](../bof3-re/references/editing-recovery.md) before edits. Edit authorized source, headers, and manifests directly.
+4. Review parameter mapping, every use site, evaluation count, side effects, precedence, conversions, aliasing, volatility, and all consumers. Run [$bof3-harness `macros`](../bof3-harness/references/macros.md#macros) for mechanical facts, then one [$bof3-harness `lift gate`](../bof3-harness/references/lift.md#gate) per affected target covering every affected selector. Obtain independent review; missing coverage blocks acceptance.
+5. Report scope, edits or no-op rationale, checks, review, and remaining obligations. Preserve frozen campaign membership and attempt limits; one extraction does not close a campaign.

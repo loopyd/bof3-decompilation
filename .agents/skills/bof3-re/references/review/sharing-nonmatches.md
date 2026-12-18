@@ -1,11 +1,11 @@
 # Sharing non-matches
 
 One-selector non-exact escalation policy. No publication authority here;
-parent owns [bof3-harness `analysis scratchpad`](../../../bof3-harness/references/analysis.md#scratchpad).
+parent owns [$bof3-harness `analysis scratchpad`](../../../bof3-harness/references/analysis.md#scratchpad).
 
 | Decision | Conditions |
 |---|---|
-| Shareable restored partial | Reviewed Splat `c` or `asm` function boundary; restored authored metadata-resolved lift source exists; payload passes local [bof3-harness `analysis scratchpad`](../../../bof3-harness/references/analysis.md#scratchpad) checks. |
+| Shareable restored partial | Reviewed Splat `c` or `asm` function boundary; restored authored metadata-resolved lift source exists; payload passes local [$bof3-harness `analysis scratchpad`](../../../bof3-harness/references/analysis.md#scratchpad) checks. |
 | Not shareable | Boundary is data-leading/non-function, unreviewed, or mismatched; or source is absent. |
 
 Missing ABI/call ownership/analyzer confidence/Rizin evidence/clean-C solution

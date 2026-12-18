@@ -5,7 +5,7 @@
 subsegment claims a function where a header declares a global. Preserve error;
 never weaken index validation, rename away conflict or edit generated output.
 
-1. Run [bof3-harness `analysis boundary`](../../bof3-harness/references/analysis.md#boundary).
+1. Run [$bof3-harness `analysis boundary`](../../bof3-harness/references/analysis.md#boundary).
    Reads manifests, headers, claims, Splat and original bytes directly; never opens
    or repairs index.
 2. Classify complete original range: text, pointer/jump table, numeric table or
@@ -20,7 +20,7 @@ never weaken index validation, rename away conflict or edit generated output.
    identical extraction, unchanged offsets and linker script unchanged except
    selected object path. `supported` probe is candidate evidence, not acceptance.
 4. Apply only justified target-local `asm` -> `textbin` through `$bof3-re` ownership
-   gates. Regenerate Splat, run [bof3-harness `analysis index`](../../bof3-harness/references/analysis.md#index) and `just index`.
+   gates. Regenerate Splat, run [$bof3-harness `analysis index`](../../bof3-harness/references/analysis.md#index) and `just index`.
 5. Require both distinct review of classification/byte/layout preservation against
    original bytes and successful index commands. Neither substitutes for the other.
 6. Retain original range hashes, probe workspace and resulting index rows. Splat

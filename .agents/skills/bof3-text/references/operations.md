@@ -6,8 +6,8 @@ an alternate binary; record an override when it affects verification.
 
 ## Establish coverage
 
-Run [bof3-harness `text prepare`](../../bof3-harness/references/text.md#prepare) after disc extraction to prepare search artifacts.
-Then run [bof3-harness `text coverage`](../../bof3-harness/references/text.md#coverage). Keep its JSON
+Run [$bof3-harness `text prepare`](../../bof3-harness/references/text.md#prepare) after disc extraction to prepare search artifacts.
+Then run [$bof3-harness `text coverage`](../../bof3-harness/references/text.md#coverage). Keep its JSON
 and exit status together. The report accounts for every file and EMI payload,
 pins content hashes, distinguishes verified derivatives, and retains unresolved
 ranges. Strict failure is expected while full coverage remains open. The source
@@ -23,7 +23,7 @@ A missing heuristic hit does not prove that a range contains no text.
 
 ## Extract and analyze
 
-[bof3-harness `text extract-corpus`](../../bof3-harness/references/text.md#extract-corpus) exports
+[$bof3-harness `text extract-corpus`](../../bof3-harness/references/text.md#extract-corpus) exports
 verified banks, inline strings, supported record names and US executable ASCII into a new
 tree with `manifest.json`. Use an existing parent and a new destination outside
 the source tree. Each exported document must parse back and
@@ -36,7 +36,7 @@ covers strings or names for literal layouts; bank-only counts are null. Use
 `--entry` for an EMI entry and `--class` for a bank class. Executables refuse EMI
 selectors. For example:
 
-Use [bof3-harness `text analyze`](../../bof3-harness/references/text.md#analyze), [bof3-harness `text extract`](../../bof3-harness/references/text.md#extract).
+Use [$bof3-harness `text analyze`](../../bof3-harness/references/text.md#analyze), [$bof3-harness `text extract`](../../bof3-harness/references/text.md#extract).
 `analyze` emits diagnostic `bof3.text-analysis/v1` reports. Literal allocations
 include encoded size, spare capacity, required terminator bytes and the original
 allocation bytes. Use `extract` for documents accepted by `pack`.
@@ -68,7 +68,7 @@ requires three ordered hex conversions with optional width 1..2 and zero padding
 literal ASCII is allowed within 17 encoded bytes and 11 formatted bytes.
 Other percent sequences and output expansion are refused. Pack to a new executable:
 
-Use [bof3-harness `text pack`](../../bof3-harness/references/text.md#pack).
+Use [$bof3-harness `text pack`](../../bof3-harness/references/text.md#pack).
 Omit EMI selectors. Support covers the exception screen, `FILE NOT FOUND`, CD
 interrupt and command names, fixed BIOS diagnostics and BIOS formats. `analyze`
 reports their capacities, including NUL, and output paths. The shared CD `?` holds
@@ -476,7 +476,7 @@ fit the entire encoded row, including its trailing strings, into its original
 capacity. Empty slots have no allocation. Unsupported bytes remain `{byte(0xNN)}`;
 unknown characters must not be approximated.
 
-Use [bof3-harness `text validate`](../../bof3-harness/references/text.md#validate), [bof3-harness `text pack`](../../bof3-harness/references/text.md#pack).
+Use [$bof3-harness `text validate`](../../bof3-harness/references/text.md#validate), [$bof3-harness `text pack`](../../bof3-harness/references/text.md#pack).
 Outputs are create-new. A raw `--latch ENTRY:OFFSET+LENGTH` document is heuristic
 and supports only an exact-length patch. Bank edits retain the original pointer
 tables and allocations. Relocation requires a separately evidenced layout and
