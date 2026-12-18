@@ -18,4 +18,4 @@ def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
     layout = repo_layout()
     executable = os.environ.get("PSX_BOF3_DISK") or str(layout.harness_disk_bin)
-    exec_tool(executable, args)
+    return exec_tool(executable, args)

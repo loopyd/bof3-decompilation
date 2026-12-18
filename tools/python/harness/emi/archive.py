@@ -19,4 +19,4 @@ def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
     layout = repo_layout()
     executable = os.environ.get("PSX_EMI_EX") or str(layout.emi_ex_bin)
-    exec_tool(executable, args)
+    return exec_tool(executable, args)

@@ -26,4 +26,4 @@ def main(argv: list[str] | None = None) -> int:
     if not compatibility and not naming_lane:
         command.append(_ISOLATED)
     command += ["-m", "harness.commands.agent_context", *args]
-    exec_tool(sys.executable, command)
+    return exec_tool(sys.executable, command)

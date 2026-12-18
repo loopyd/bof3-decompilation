@@ -13,7 +13,7 @@ import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import NoReturn, IO, Any
+from typing import IO, Any
 
 from harness.common.children import adopt_children, open_child_exit, reap_children
 
@@ -644,18 +644,27 @@ if __name__ == "__main__":
     os._exit(return_code)
 
 
-def exec_tool(executable: str, argv: Sequence[str]) -> NoReturn:
-    """Replace this process with ``executable`` and never return.
+def exec_tool(executable: str, argv: Sequence[str]) -> int:
+    """Run one tool and forward its captured streams through Python output.
 
-    Mirrors POSIX ``exec``: a PATH search applies to names without a slash, a
-    missing executable exits 127, and an existing-but-not-executable target
-    exits 126.  The shell convention is preserved so migrated native commands
-    keep the retired wrappers' launch-failure statuses.
+    Running through captured subprocess output keeps JSON pipe callers in one
+    Python process so their ActionOutput envelope remains valid, while
+    interactive CLI output keeps the child's bytes and exit status.
     """
-
     try:
-        os.execvp(executable, [executable, *argv])
+        result = subprocess.run([executable, *argv], capture_output=True, check=False)
     except OSError as error:
         status = 127 if error.errno == errno.ENOENT else 126
         emit_error(f"{executable}: {error.strerror}")
-        raise SystemExit(status) from error
+        return status
+    for data, stream in ((result.stdout, sys.stdout), (result.stderr, sys.stderr)):
+        if not data:
+            continue
+        buffer = getattr(stream, "buffer", None)
+        if buffer is not None:
+            buffer.write(data)
+            buffer.flush()
+        else:
+            stream.write(data.decode(errors="replace"))
+            stream.flush()
+    return result.returncode

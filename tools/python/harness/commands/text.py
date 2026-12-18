@@ -101,4 +101,4 @@ def main(argv: list[str] | None = None) -> int:
     executable = tool_binary()
     if executable is None:
         return 2
-    exec_tool(executable, args)
+    return exec_tool(executable, args)
