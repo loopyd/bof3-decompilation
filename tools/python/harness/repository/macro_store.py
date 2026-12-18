@@ -200,11 +200,15 @@ class MacroRepositoryMixin:
         owner_column: str = "owner_target",
         path_column: str = "source_path",
     ) -> tuple[str, list[str]]:
-        clauses, params = [], []
-        for owner, path in files:
-            clauses.append(f"({owner_column} = ? AND {path_column} = ?)")
-            params.extend((owner, path))
-        return "(" + " OR ".join(clauses) + ")", params
+        if len(files) == 1:
+            owner, path = files[0]
+            return f"({owner_column} = ? AND {path_column} = ?)", [owner, path]
+        placeholders = ", ".join("(?, ?)" for _ in files)
+        params = [value for pair in files for value in pair]
+        return (
+            f"({owner_column}, {path_column}) IN (VALUES {placeholders})",
+            params,
+        )
 
     def macros_in_files_rows(
         self, files: list[tuple[str, str]]
