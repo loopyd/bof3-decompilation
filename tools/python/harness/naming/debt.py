@@ -14,7 +14,7 @@ import re
 
 from harness.domain.symbols import map_path
 from harness.naming.schema import size_words, is_raw_name, position_spelling
-from harness.domain.layout import parse_splat_layout
+from harness.domain.layout import parse_asm_directory, parse_splat_layout
 import yaml
 from harness.domain.manifests import TargetManifest
 from harness.domain.splat_evidence import boundary_kind_evidence
@@ -96,14 +96,20 @@ def _inventory_paths(
 
 
 def source_file_debt(
-    root: Path, path: Path, manifests: dict[str, TargetManifest]
+    root: Path,
+    path: Path,
+    manifests: dict[str, TargetManifest],
+    *,
+    support_parents: set[Path] | None = None,
 ) -> str | None:
     """Classify one authored C filename using the configured inventory rules."""
     if path.suffix != ".c":
         return None
     if _RAW_FUNCTION.fullmatch(path.stem):
         return "raw_function_file"
-    if path.parent not in _support_parents(root, manifests) and (
+    if support_parents is None:
+        support_parents = _support_parents(root, manifests)
+    if path.parent not in support_parents and (
         not _SEMANTIC_FILE.fullmatch(path.name)
         or position_spelling(path.stem) is not None
         or size_words(path.stem)
@@ -119,10 +125,13 @@ def collect_naming_debt(
     invalid_semantic_files: set[str] = set()
 
     paths = _inventory_paths(root, manifests, claimed_only=claimed_only)
+    support_parents = _support_parents(root, manifests)
     for path in paths:
         if claimed_only and not path.is_file():
             continue
-        kind = source_file_debt(root, path, manifests)
+        kind = source_file_debt(
+            root, path, manifests, support_parents=support_parents
+        )
         if kind == "raw_function_file":
             raw_function_files.add(path.relative_to(root).as_posix())
         elif kind == "invalid_semantic_file":
@@ -150,6 +159,10 @@ def collect_symbol_debt(
         path = map_path(root, target)
         if not path.is_file():
             continue
+        splat = root / manifests[target].splat
+        asm_directory = (
+            parse_asm_directory(root, splat) if splat.is_file() else None
+        )
         for match in _MAP_ROW.finditer(path.read_text(encoding="utf-8")):
             name = match.group("name")
             row = f"{target}:{name}"
@@ -165,7 +178,13 @@ def collect_symbol_debt(
             # The row's wrong spelling is a separate defect corrected by the
             # naming/data owners; this only stops the kind from being inherited
             # from a name that the target's own artifact contradicts.
-            proven = boundary_kind_evidence(root, target, name)
+            proven = (
+                boundary_kind_evidence(
+                    root, target, name, asm_directory=asm_directory
+                )
+                if asm_directory is not None
+                else None
+            )
             if proven == "data" and kind == "function":
                 kind = "data"
             elif proven == "code" and kind == "data":

@@ -40,7 +40,9 @@ _CODE_DIRECTIVE = re.compile(r"(?m)^\s*glabel\s")
 _DATA_DIRECTIVE = re.compile(r"(?m)^\s*(?:dlabel|enddlabel)\s")
 
 
-def listing_path(root: Path, target: str, name: str) -> Path | None:
+def listing_path(
+    root: Path, target: str, name: str, *, asm_directory: Path | None = None
+) -> Path | None:
     """Return the generated listing for one boundary name, or ``None``.
 
     Splat writes the listing under the boundary's own symbol name, so the name's
@@ -49,12 +51,15 @@ def listing_path(root: Path, target: str, name: str) -> Path | None:
     forms are tried.
     """
 
-    from harness.common.paths import target_splat_path
+    if asm_directory is None:
+        from harness.common.paths import target_splat_path
 
-    splat = target_splat_path(root, target)
-    if not splat.is_file():
-        return None
-    directory = parse_asm_directory(root, splat)
+        splat = target_splat_path(root, target)
+        if not splat.is_file():
+            return None
+        directory = parse_asm_directory(root, splat)
+    else:
+        directory = asm_directory
     candidates = [directory / f"{name}.s"]
     address = _address_of_name(name)
     if address is not None:
@@ -87,14 +92,16 @@ def _address_of_name(name: str) -> int | None:
         return None
 
 
-def boundary_kind_evidence(root: Path, target: str, name: str) -> str | None:
+def boundary_kind_evidence(
+    root: Path, target: str, name: str, *, asm_directory: Path | None = None
+) -> str | None:
     """Return ``"code"``, ``"data"`` or ``None`` for one boundary name.
 
     ``None`` means no listing was found or it carried no decisive directive, so
     the caller must keep its existing fallback rather than guessing.
     """
 
-    path = listing_path(root, target, name)
+    path = listing_path(root, target, name, asm_directory=asm_directory)
     if path is None:
         return None
     text = path.read_text(encoding="utf-8", errors="ignore")
