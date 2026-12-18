@@ -21,7 +21,7 @@ from harness.common.logging import emit_json, emit_text
 _ROOT = Path(__file__).resolve().parents[4]
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness lift batch", description=__doc__)
     parser.add_argument(
         "--limit", type=int, default=10, help="lanes to return (default: 10)"
@@ -39,6 +39,11 @@ def main(argv: list[str] | None = None) -> int:
         help="selector to skip; repeat for several",
     )
     parser.add_argument("--json", action="store_true")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
     action_input = ActionInput.model_validate(vars(args))
 

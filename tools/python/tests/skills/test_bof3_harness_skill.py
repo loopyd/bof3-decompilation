@@ -68,7 +68,7 @@ def test_combined_references_cover_every_active_registry_node() -> None:
         if action.name:
             owner += f" name `{action.name}`"
         assert owner + "." in section
-        assert "Fields:" in section
+        assert "Usage:" in section and "Fields:" in section
         match = re.search(r"Request:\n\n```json\n(.*?)\n```", section, re.S)
         assert match is not None
         request = json.loads(match.group(1))
@@ -101,3 +101,21 @@ def test_skill_generator_check_passes() -> None:
     from harness.commands import skill
 
     assert skill.main(["--check"]) == 0
+
+
+def test_skill_contract_derives_from_pydantic_models() -> None:
+    from harness.commands import skill
+
+    contract = "\n".join(skill._contract_lines())
+    for model in (ActionInput, ActionOutput):
+        for line in skill._model_field_lines(model):
+            assert line.strip() in contract
+
+
+def test_skill_parser_literals_cover_non_python_clis() -> None:
+    text = (REFERENCES / "text.md").read_text()
+    assert "--payloads" in text and "--no-color" in text
+    lift = (REFERENCES / "lift.md").read_text()
+    assert "--image-evidence" in lift and "--context" in lift
+    assert "emi-ex" in (REFERENCES / "emi.md").read_text()
+    assert "bof3-disk" in (REFERENCES / "media.md").read_text()

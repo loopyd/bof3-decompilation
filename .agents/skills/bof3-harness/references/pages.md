@@ -6,6 +6,12 @@ build progress pages or install the main-push hook.
 
 Owner: `harness.pages.cli` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness pages [-h] [--example]
+                         {build,preview,publish,pre-push,install-hook} ...
+```
+
 Fields:
 Subcommands:
 - `build`: `--revision` -> `revision` (str required); `--output` -> `output` (Path required); `--cache` -> `cache` (Path)

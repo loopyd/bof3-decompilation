@@ -6,6 +6,11 @@ list naming facts or check current identities and consumers.
 
 Owner: `harness.naming.cli` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness naming [-h] [--example] {batch,list,check,rename} ...
+```
+
 Fields:
 Subcommands:
 - `batch`: `--plan` -> `plan` (str required); `--jobs` -> `jobs` (int default=4); `--json` -> `json` (flag default=False); `--output` -> `output` (Path); `--apply` -> `apply` (flag default=False); `--capture-pre` -> `capture_pre` (Path); `--preview` -> `preview` (Path)

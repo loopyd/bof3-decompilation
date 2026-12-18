@@ -6,6 +6,11 @@ current type declarations, uses and representation checks.
 
 Owner: `harness.types.cli` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness types [-h] [--example] {list,check} ...
+```
+
 Fields:
 Subcommands:
 - `list`: `target` (positional required); `--json` -> `json` (flag default=False); `--kind` -> `kind` (str choices=declarations,uses,storage,all default="declarations"); `--limit` -> `limit` (int)

@@ -18,7 +18,7 @@ from harness.common.logging import emit_json, emit_text
 _ROOT = Path(__file__).resolve().parents[4]
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness lift next", description=__doc__)
     parser.add_argument("target", help="target id, e.g. emi/battle/battle/15")
     parser.add_argument(
@@ -28,6 +28,11 @@ def main(argv: list[str] | None = None) -> int:
         help="initial rows to screen; the pool doubles while nothing survives",
     )
     parser.add_argument("--json", action="store_true")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
     action_input = ActionInput.model_validate(vars(args))
 

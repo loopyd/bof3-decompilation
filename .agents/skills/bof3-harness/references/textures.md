@@ -8,6 +8,13 @@ build the texture component.
 
 Owner: `harness.commands.textures` entry `build_main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
+
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
 - `arguments` (positional required)
@@ -23,6 +30,13 @@ Request:
 list graphics categories.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
+
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
 
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
@@ -40,6 +54,13 @@ report qualified physical graphics fields.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
+
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
 - `arguments` (positional required)
@@ -55,6 +76,13 @@ Request:
 index original US graphics.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
+
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
 
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
@@ -72,6 +100,13 @@ query a fresh graphics catalog.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
+
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
 - `arguments` (positional required)
@@ -87,6 +122,13 @@ Request:
 export a self-contained editable asset package.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
+
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
 
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
@@ -104,6 +146,13 @@ reconstruct archives from an asset package.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
+
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
 - `arguments` (positional required)
@@ -119,6 +168,13 @@ Request:
 publish a rectangle source-frame derivative.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
+
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
 
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
@@ -136,6 +192,13 @@ report independent graphics verification properties.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
+
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
 - `arguments` (positional required)
@@ -152,6 +215,13 @@ report complete-source and logical graphics coverage.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
+
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
 - `arguments` (positional required)
@@ -167,6 +237,13 @@ Request:
 export Rust sources and build instructions.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
+
+Usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
 
 Fields:
 - `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)

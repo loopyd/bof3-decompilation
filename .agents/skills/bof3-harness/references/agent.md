@@ -8,6 +8,14 @@ assemble bounded worker/cleanup/reverse/review context.
 
 Owner: `harness.commands.agent` entry `main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness agent context [-h] [--lead SELECTOR] [-> NEW]
+                                 [--mode {stable,compatibility}] [--root ROOT]
+                                 [{agents,classifier,cleanup,oracle,planner,researcher,reverse,review,reviewer,scout,worker}]
+                                 [SCOPE ...]
+```
+
 Fields:
 - `role` (positional optional choices=agents,classifier,cleanup,oracle,planner,researcher,reverse,review,reviewer,scout,worker default="agents")
 - `scope` (positional optional) - cleanup request tokens or TARGET@0xADDRESS; EMI targets may use BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS

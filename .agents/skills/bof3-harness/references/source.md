@@ -8,6 +8,11 @@ list authored function claims or check current native measurements.
 
 Owner: `harness.commands.metadata` entry `main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness source metadata [-h] {list,check} ...
+```
+
 Fields:
 Subcommands:
 - `list`: `target` (positional required); `--limit` -> `limit` (int); `--json` -> `json` (flag default=False)
@@ -25,6 +30,12 @@ regenerate reviewed segment output.
 
 Owner: `harness.commands.splat` entry `main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness source splat [-h] [--root ROOT] [--example] [--verbose]
+                                target
+```
+
 Fields:
 - `target` (positional required) - target id, for example exe/logo
 - `--verbose` -> `verbose` (flag default=False) - show full Splat output
@@ -40,6 +51,13 @@ Request:
 map check/normalize, bindings and PsyQ import.
 
 Owner: `harness.commands.symbols` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness source symbols [-h] [--root ROOT] [--example]
+                                  {normalize,check,baseline,bindings,psyq-bindings,psyq-report,import-psyq}
+                                  ...
+```
 
 Fields:
 Subcommands:
@@ -62,6 +80,11 @@ Request:
 validate source ownership and generated snapshots.
 
 Owner: `harness.commands.validate_sources` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness source validate [-h] [--root ROOT] [-o OUT]
+```
 
 Fields:
 - `-o/--out` -> `out` (Path) - write a JSON audit report

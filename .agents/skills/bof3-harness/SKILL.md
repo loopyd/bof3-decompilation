@@ -17,8 +17,16 @@ Use this skill for JSON `ActionInput` and `ActionOutput` calls to active harness
 
 - JSON pipe: send one `ActionInput` object to `bin/harness --json-stdin` or stdin; receive one `ActionOutput` object.
 - References: one file per active domain in `references/`; link a node as `references/<domain>.md#<action>`.
-- `ActionInput` (`harness.common.config.ActionInput`, Pydantic v2): `argv: list[str]` required command words; `json: bool = False` parser JSON flag; extra parser fields from the node `Fields` list are allowed.
-- `ActionOutput` (`harness.common.config.ActionOutput`, frozen Pydantic v2): `exit_code: int | None = 0`, `status: str = "ok"`, `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
+- `ActionInput` (`harness.common.config.ActionInput`, Pydantic v2): parser-defined extras from node `Fields` are allowed.
+  - `json: bool = False`
+  - `argv: list[str] = []`
+- `ActionOutput` (`harness.common.config.ActionOutput`, frozen Pydantic v2):
+  - `exit_code: int | NoneType = 0`
+  - `status: str = "ok"`
+  - `detail: str | NoneType = None`
+  - `stdout: str | NoneType = None`
+  - `stderr: str | NoneType = None`
+  - `result: Any = None`
 - Invalid input or parser refusal returns `exit_code: 2` with `status: "error"` and diagnostics on stderr/stdout. Action failures keep nonzero exits and stderr diagnostics.
 - Common parser fields: every argparse node supports `-h/--help` and `--example`; nodes whose usage lists `--root` accept it with repo-root default.
 - Owner `kind`: `label` runs the handler; `passthrough` forwards action token and remaining args; `fixed` forwards fixed tool `name`. Owner output is captured on stdout/stderr; JSON-pipe handlers leave `result` null.

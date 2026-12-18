@@ -47,7 +47,7 @@ file(GLOB_RECURSE BOF3_COMPILER_INPUTS CONFIGURE_DEPENDS
      "${CMAKE_SOURCE_DIR}/config/targets/*/symbols.txt")
 list(APPEND BOF3_COMPILER_INPUTS
      "${BOF3_CC}" "${BOF3_AS}" "${CMAKE_SOURCE_DIR}/bin/python-env"
-     "${CMAKE_SOURCE_DIR}/tools/python/harness/io.py")
+     "${CMAKE_SOURCE_DIR}/tools/python/harness/common/io.py")
 
 set(BOF3_LIFT_TARGETS)
 set(BOF3_SOURCE_DIRECTORIES)

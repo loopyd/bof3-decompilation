@@ -6,6 +6,12 @@ inspect or execute an emulator mission.
 
 Owner: `harness.runtime.cli` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness runtime [-h] [--root ROOT] [--example]
+                           {status,missions,catalog,run} ...
+```
+
 Fields:
 Subcommands:
 - `status`: no options

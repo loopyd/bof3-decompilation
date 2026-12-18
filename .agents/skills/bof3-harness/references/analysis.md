@@ -8,6 +8,11 @@ rebuild or recover the fresh cross-target query cache.
 
 Owner: `harness.commands.index` entry `main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness analysis index [-h] [--root ROOT]
+```
+
 Fields:
 
 Request:
@@ -21,6 +26,14 @@ Request:
 query fresh indexed evidence.
 
 Owner: `harness.commands.rev_query` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness analysis query [-h] [--root ROOT] [--example] [--json]
+                                  [--allow-stale] [--limit LIMIT]
+                                  {describe,symbols,xrefs,owners,calls,call-graph,symbol-tree,variables,types,type-uses,macros,macro-uses,metrics,quick-wins,hotspots,leafs,pareto,duplicates,analyzer-candidates,status,mission}
+                                  ...
+```
 
 Fields:
 - `--json` -> `json` (flag default=False)
@@ -61,6 +74,13 @@ bounded aggregate readiness over fresh evidence.
 
 Owner: `harness.commands.analysis_readiness` entry `main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness analysis readiness [-h] [--root ROOT]
+                                      [--detail {summary,full}]
+                                      [target]
+```
+
 Fields:
 - `target` (positional optional)
 - `--detail` -> `detail` (str choices=summary,full default="summary")
@@ -76,6 +96,13 @@ Request:
 research function/global conflicts without the reverse index.
 
 Owner: `harness.commands.boundary` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness analysis boundary [-h] [--root ROOT] [--probe-textbin]
+                                     [--json] [-o OUTPUT] [--example]
+                                     [selectors ...]
+```
 
 Fields:
 - `selectors` (positional optional) - TARGET conflicts or TARGET@0xADDRESS evidence; default: all targets
@@ -95,6 +122,12 @@ scan an image for structured data.
 
 Owner: `harness.commands.data_scan` entry `main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness analysis scan [-h] [--root ROOT] [--json] [--all]
+                                 [targets ...]
+```
+
 Fields:
 - `targets` (positional optional)
 - `--json` -> `json` (flag default=False)
@@ -111,6 +144,13 @@ Request:
 flag asm subsegments whose bytes are decisively data.
 
 Owner: `harness.analysis.datalabels` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness analysis data-labels [-h] [--root ROOT] [--example]
+                                        [--json] [--check]
+                                        [targets ...]
+```
 
 Fields:
 - `targets` (positional optional) - target ids; default is every target
@@ -129,6 +169,13 @@ rank unlifted asm ranges that look like data, not functions.
 
 Owner: `harness.analysis.datacandidates` entry `main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness analysis data-candidates [-h] [--json] [--limit LIMIT]
+                                            [--root ROOT] [--example]
+                                            [targets ...]
+```
+
 Fields:
 - `targets` (positional optional) - target ids (default: all)
 - `--json` -> `json` (flag default=False)
@@ -145,6 +192,13 @@ Request:
 probe a bin->asm carve in isolation (evidence only).
 
 Owner: `harness.analysis.carve` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness analysis carve [-h] [--name NAME] [--json] [-o OUTPUT]
+                                  [--root ROOT] [--example]
+                                  selector range
+```
 
 Fields:
 - `selector` (positional required) - TARGET@0xADDRESS (target-qualified)
@@ -165,6 +219,11 @@ manage decomp.me scratchpad artifacts.
 
 Owner: `harness.commands.scratchpad` entry `main` kind `label`.
 
+Usage:
+```text
+usage: bin/harness analysis scratchpad [-h] {share,preview} ...
+```
+
 Fields:
 Subcommands:
 - `share`: `function` (positional required); `--compiler` -> `compiler` (str default="gcc-2.7.2-psx")
@@ -181,6 +240,12 @@ Request:
 isolated Rizin analyze/status/open.
 
 Owner: `harness.commands.rz_project` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness analysis rz-project [-h] [--root ROOT] [--example]
+                                       {open,status,analyze,query} ...
+```
 
 Fields:
 Subcommands:
@@ -201,6 +266,11 @@ run the pinned local Rizin analyzer.
 
 Owner: `harness.commands.tool` entry `main` kind `fixed` name `rizin`.
 
+Usage:
+```text
+usage: bin/harness analysis [-h] [--root ROOT] {maspsx,rizin,spimdisasm} ...
+```
+
 Fields:
 - `name` (positional required choices=maspsx,rizin,spimdisasm)
 - `arguments` (positional required)
@@ -217,6 +287,11 @@ run the pinned spimdisasm disassembler.
 
 Owner: `harness.commands.tool` entry `main` kind `fixed` name `spimdisasm`.
 
+Usage:
+```text
+usage: bin/harness analysis [-h] [--root ROOT] {maspsx,rizin,spimdisasm} ...
+```
+
 Fields:
 - `name` (positional required choices=maspsx,rizin,spimdisasm)
 - `arguments` (positional required)
@@ -232,6 +307,16 @@ Request:
 derive bounded MIPS-I leaf schedules from function bytes.
 
 Owner: `harness.commands.analysis_machinecode` entry `main` kind `label`.
+
+Usage:
+```text
+usage: bin/harness analysis machinecode [-h] --address ADDRESS
+                                        [--offset OFFSET] [--length LENGTH]
+                                        [--member MEMBER]
+                                        [--kind {zero-return,empty-return,byte-comparison,all}]
+                                        [--json] [--example]
+                                        source
+```
 
 Fields:
 - `source` (positional required)

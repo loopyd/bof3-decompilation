@@ -228,19 +228,9 @@ def run_promote(args: argparse.Namespace) -> int:
     return result
 
 
-def _parser(command: str) -> argparse.ArgumentParser:
+def build_parser(command: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=f"bin/harness lift {command}")
     add_example_argument(parser, _example(command))
-    return parser
-
-
-def main(argv: list[str] | None = None) -> int:
-    """Run one lift command from ``[command, *args]``."""
-    args = sys.argv[1:] if argv is None else list(argv)
-    if not args:
-        raise SystemExit("bin/harness lift: action is required")
-    command, *arguments = args
-    parser = _parser(command)
     if command == "m2ctx":
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
         parser.add_argument("-o", "--out")
@@ -282,6 +272,16 @@ def main(argv: list[str] | None = None) -> int:
         parser.set_defaults(handler=run_promote)
     else:
         raise ValueError(f"unknown lift command: {command}")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run one lift command from ``[command, *args]``."""
+    args = sys.argv[1:] if argv is None else list(argv)
+    if not args:
+        raise SystemExit("bin/harness lift: action is required")
+    command, *arguments = args
+    parser = build_parser(command)
     args = parser.parse_args(arguments)
     if args.example:
         emit_text(args.example_text)

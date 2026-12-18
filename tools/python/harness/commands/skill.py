@@ -7,6 +7,8 @@ import importlib
 import json
 import pathlib
 import shlex
+import types
+import typing
 
 from harness.common.cli import add_example_argument, run_main
 from harness.common.io import repository_root
@@ -105,8 +107,14 @@ def _parser_fields(parser: argparse.ArgumentParser) -> list[str]:
     return result
 
 
-def _parser_for(action):
+def _parser_for(domain: str, action_name: str | None, action):
     module = importlib.import_module(action.module)
+    if action.module == "harness.commands.lift":
+        return module.build_parser(action_name)
+    if action.module == "harness.commands.text":
+        return None
+    if action.module in {"harness.emi.archive", "harness.media.disc"}:
+        return None
     if action.module == "harness.commands.agent":
         return importlib.import_module("harness.commands.agent_context").build_parser()
     if action.module == "harness.commands.audio":
@@ -121,9 +129,67 @@ def _parser_for(action):
     return None
 
 
+def _fallback_help(action_name: str | None, action) -> str | None:
+    if action.module == "harness.commands.text":
+        from harness.commands.text_help import HELP_BY_ACTION
+
+        return HELP_BY_ACTION[action_name or ""]
+    module = importlib.import_module(action.module)
+    value = getattr(module, "HELP", None)
+    return value if isinstance(value, str) else None
+
+
+def _type_text(annotation) -> str:
+    if annotation is typing.Any or annotation is None:
+        return "Any"
+    if isinstance(annotation, types.UnionType):
+        return " | ".join(_type_text(item) for item in annotation.__args__)
+    origin = typing.get_origin(annotation)
+    if origin is list:
+        args = typing.get_args(annotation)
+        return f"list[{_type_text(args[0]) if args else 'Any'}]"
+    if origin is dict:
+        args = typing.get_args(annotation)
+        return f"dict[{_type_text(args[0]) if args else 'Any'}, {_type_text(args[1]) if len(args) > 1 else 'Any'}]"
+    if isinstance(annotation, type):
+        return annotation.__name__
+    return str(annotation).replace("typing.", "")
+
+
+def _default_text(field) -> str:
+    if field.is_required():
+        return ""
+    if field.default_factory is not None:
+        value = field.default_factory()
+    else:
+        value = field.default
+    if isinstance(value, str):
+        return f" = {json.dumps(value)}"
+    return f" = {value!r}"
+
+
+def _model_field_lines(model) -> list[str]:
+    return [
+        f"  - `{name}: {_type_text(field.annotation)}{_default_text(field)}`"
+        for name, field in model.model_fields.items()
+    ]
+
+
+def _contract_lines() -> list[str]:
+    from harness.common.config import ActionInput, ActionOutput
+
+    return [
+        "- `ActionInput` (`harness.common.config.ActionInput`, Pydantic v2): parser-defined extras from node `Fields` are allowed.",
+        *_model_field_lines(ActionInput),
+        "- `ActionOutput` (`harness.common.config.ActionOutput`, frozen Pydantic v2):",
+        *_model_field_lines(ActionOutput),
+    ]
+
+
 def _node(domain: str, action_name: str | None, action, level: int) -> str:
     heading = action_name or domain
-    parser = _parser_for(action)
+    parser = _parser_for(domain, action_name, action)
+    help_text = None if parser is not None else _fallback_help(action_name, action)
     fields = (
         _parser_fields(parser)
         if parser is not None
@@ -145,6 +211,13 @@ def _node(domain: str, action_name: str | None, action, level: int) -> str:
             f"Owner: `{action.module}` entry `{action.entry}` kind `{action.kind}`"
             + (f" name `{action.name}`" if action.name else "")
             + ".",
+            "",
+            "Usage:",
+            "```text",
+            parser.format_usage().strip()
+            if parser is not None
+            else (help_text or example).strip(),
+            "```",
             "",
             *fields,
             "",
@@ -206,8 +279,7 @@ def _render(root: pathlib.Path) -> dict[pathlib.Path, str]:
         "",
         "- JSON pipe: send one `ActionInput` object to `bin/harness --json-stdin` or stdin; receive one `ActionOutput` object.",
         "- References: one file per active domain in `references/`; link a node as `references/<domain>.md#<action>`.",
-        "- `ActionInput` (`harness.common.config.ActionInput`, Pydantic v2): `argv: list[str]` required command words; `json: bool = False` parser JSON flag; extra parser fields from the node `Fields` list are allowed.",
-        '- `ActionOutput` (`harness.common.config.ActionOutput`, frozen Pydantic v2): `exit_code: int | None = 0`, `status: str = "ok"`, `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.',
+        *_contract_lines(),
         '- Invalid input or parser refusal returns `exit_code: 2` with `status: "error"` and diagnostics on stderr/stdout. Action failures keep nonzero exits and stderr diagnostics.',
         "- Common parser fields: every argparse node supports `-h/--help` and `--example`; nodes whose usage lists `--root` accept it with repo-root default.",
         "- Owner `kind`: `label` runs the handler; `passthrough` forwards action token and remaining args; `fixed` forwards fixed tool `name`. Owner output is captured on stdout/stderr; JSON-pipe handlers leave `result` null.",

@@ -11,6 +11,12 @@ from harness.common.logging import emit_text
 EXAMPLE = "bin/harness media disc extract -i inputs/external/disc.cue -o out/extracted"
 
 
+HELP = """Usage: bof3-disk <extract|rebuild|replace|lba-json|checksum|verify> [options]
+  -i input  -o output  -x extract-dir  -p project.xml  -r raw-root
+  -c cue    -l log     -q quiet        -v verbose
+  replace: -i image -o new-image --path ISO-file --replacement file"""
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
     if args == ["--example"]:

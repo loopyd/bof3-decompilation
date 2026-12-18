@@ -8,6 +8,11 @@ diagnose one parent lift request.
 
 Owner: `harness.commands.agent_run` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness decomp [-h] [--root ROOT] [--example] {diagnose,audit} ...
+```
+
 Fields:
 Subcommands:
 - `diagnose`: `request` (positional required); `--expected-request-digest` -> `expected_request_digest` (str required); `--output` -> `output` (str required)
@@ -24,6 +29,11 @@ Request:
 audit retained lift candidates.
 
 Owner: `harness.commands.agent_run` entry `main` kind `passthrough`.
+
+Usage:
+```text
+usage: bin/harness decomp [-h] [--root ROOT] [--example] {diagnose,audit} ...
+```
 
 Fields:
 Subcommands:

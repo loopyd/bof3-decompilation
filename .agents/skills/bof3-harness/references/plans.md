@@ -6,6 +6,11 @@ persistent repository plan management.
 
 Owner: `harness.commands.plans` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness plans [-h] [--root ROOT] {list,status,consolidate} ...
+```
+
 Fields:
 Subcommands:
 - `list`: no options

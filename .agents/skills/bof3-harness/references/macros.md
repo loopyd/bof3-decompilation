@@ -6,6 +6,11 @@ macro facts and native consumer checks.
 
 Owner: `harness.macros.cli` entry `main` kind `passthrough`.
 
+Usage:
+```text
+usage: bin/harness macros [-h] [--example] {list,check} ...
+```
+
 Fields:
 Subcommands:
 - `list`: `target` (positional required); `--json` -> `json` (flag default=False); `--kind` -> `kind` (str choices=definitions,uses,repetitions,byte-repeats,all default="definitions"); `--limit` -> `limit` (int)
