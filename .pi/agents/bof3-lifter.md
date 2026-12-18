@@ -25,13 +25,17 @@ Lift one target-qualified BOF3 function with live byte evidence.
 | Task | Use |
 | --- | --- |
 | Load base context; load selector evidence once | [$bof3-harness `agent context bof3-lifter`](../../.agents/skills/bof3-harness/references/agent.md#context) (with SELECTOR when supplied) |
+| Batch selector brief | `python3 .agents/skills/bof3-lift-loop/scripts/lane-brief.py SELECTOR...` once per lane |
 | C source seed or context for a named gap | [$bof3-harness `lift m2c`](../../.agents/skills/bof3-harness/references/lift.md#m2c), [$bof3-harness `lift m2ctx`](../../.agents/skills/bof3-harness/references/lift.md#m2ctx) |
+| MIPS disassembly and aligned diff | `bin/objdump` (wraps the PsyQo MIPS objdump; never host `objdump`), [$bof3-harness `lift asm-diff`](../../.agents/skills/bof3-harness/references/lift.md#asm-diff), [$bof3-harness `lift asm-compare`](../../.agents/skills/bof3-harness/references/lift.md#asm-compare) |
+| Shape variants, data/carve, duplicate clone | [$bof3-harness `lift sweep`](../../.agents/skills/bof3-harness/references/lift.md#sweep), [$bof3-harness `analysis data-candidates`](../../.agents/skills/bof3-harness/references/analysis.md#data-candidates), [$bof3-harness `analysis carve`](../../.agents/skills/bof3-harness/references/analysis.md#carve), [$bof3-harness `lift clone`](../../.agents/skills/bof3-harness/references/lift.md#clone) |
 | Live comparison and acceptance gate | [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match), [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate) |
 
 ## Rules
 
 - Lift only the supplied `TARGET@0xADDRESS` or shipped EMI selector. First instruction loads base context; for a supplied selector load `context bof3-lifter SELECTOR` once and reuse emitted evidence without rerunning either prefill.
 - Use `m2c`/`m2ctx` only for a named gap; search owned paths before bounded siblings, never repository-root generated/session trees. Classify applicable data, carve, and clone levers before editing.
+- Use `bin/objdump` for PSX/EMI disassembly; host `objdump` cannot decode MIPS ELF and `find /` or home/tmp-wide searches are prohibited. Use bounded repo-relative paths only; harness source, for a named harness defect, lives under `tools/python/harness/`. Report missing tools or paths to the supervisor instead of searching the filesystem.
 - Edit mission source, target declarations/bindings, map, Splat boundary, and shared config when boundary, residency, compiler-flag, or naming-gap evidence requires it; use `edit` for existing files and `write` for new source. Report every shared-config change. Preserve dirty work; no installs, Git writes, publication, or children. Ordinary lifting does not authorize naming audits or identity transactions.
 - Clean C89 only: no register pins, clobbers, artificial barriers, or handwritten asm. Historical matches grant no exception. Three attempts is a ceiling, not a quota; a budget stop is not proof of exhaustion; never restore a non-exact best candidate before review.
 - Choose evidenced naming before the first gate and confirm after PASS without rewriting already-correct source. A new child is not a reset; carry the attempt ledger and sweep consumption through repairs. Diagnose one live mismatch at a time and retain the best coherent candidate for review.

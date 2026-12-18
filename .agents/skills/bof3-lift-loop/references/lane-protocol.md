@@ -136,7 +136,12 @@ lane and `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...`
 per naming lane (`--no-check` reuses a supplied packet PRE). Use
 `bin/harness lift gate --target TARGET SELECTORS...` for combined rechecks and
 `bin/harness lift asm-compare TARGET@ADDRESS --context 3` for aligned mismatch rows.
-Do not author ad hoc objdump/difflib or receipt JSON parser scripts.
+Do not author ad hoc objdump/difflib or receipt JSON parser scripts. Use
+`bin/objdump` for PSX/EMI disassembly; host `objdump` cannot decode MIPS ELF.
+Bounded repo-relative paths only: `find /`, home/tmp-wide scans, and searches
+outside owned paths are prohibited. For a named harness defect, inspect
+`tools/python/harness/`; report missing tools or paths to the parent instead of
+searching the filesystem.
 
 Harness resolves registry refs. Freeze supplied membership; report data/no-op/blocked
 instead of substituting selectors. Parent chooses follow-up with `lift next TARGET`.

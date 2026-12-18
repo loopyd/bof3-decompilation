@@ -52,12 +52,13 @@ Companion record proves catalog identity and original `jal`, not ABI/ownership/r
 | Need | Command / limit |
 | --- | --- |
 | Missing brief | `python3 .agents/skills/bof3-lift-loop/scripts/lane-brief.py SELECTOR...` once per lane, or `function-brief.py TARGET@0xADDRESS` for one selector; no repeated constituent queries |
+| MIPS disassembly | `bin/objdump` (wraps the PsyQo MIPS objdump); host `objdump` cannot decode PSX ELF; never run unbounded `find /` or home/tmp scans |
 | Existing-C diagnosis | [$bof3-harness `lift asm-diff`](../bof3-harness/references/lift.md#asm-diff); use `lift asm-compare --context 3` for aligned mismatch rows instead of ad hoc objdump/difflib scripts; no broad status per edit |
 | First/ambiguous hunk | `asm-diff --detail full` once per changed candidate; no repeated full diffs |
 | Accept/review | [$bof3-harness `lift byte-match`](../bof3-harness/references/lift.md#byte-match), live not cached |
 | Relevant declared companion | [$bof3-harness `lift companion-check`](../bof3-harness/references/lift.md#companion-check); no global catalog scan |
 
-Prefer repository `bin`. Use `source splat`/`m2ctx`/`m2c` only for missing evidence. Reserve `lift status` for parent disposable audits. Keep ordinary lift/match/review/pipeline contexts free of naming-evidence bodies. No lift behavior tests; tooling tests only when explicitly requested.
+Prefer repository `bin`. For a named harness defect, inspect `tools/python/harness/`; do not search the repository root or filesystem for harness files. Use `bin/objdump` for MIPS disassembly; host `objdump` cannot decode PSX ELF, and `find /` or home/tmp-wide scans are prohibited. Use `source splat`/`m2ctx`/`m2c` only for missing evidence. Reserve `lift status` for parent disposable audits. Keep ordinary lift/match/review/pipeline contexts free of naming-evidence bodies. No lift behavior tests; tooling tests only when explicitly requested.
 
 ## Selection and evidence rules
 

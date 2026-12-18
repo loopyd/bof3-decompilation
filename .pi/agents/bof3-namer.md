@@ -25,6 +25,7 @@ Audit target naming or apply evidence-backed identities to already-exact BOF3 fu
 | Task | Use |
 | --- | --- |
 | Load agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
+| Lane debt/check summary | `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...` once per lane |
 | Worker routes `audit-target TARGET`, `apply TARGET SELECTOR...` | [Playbook](../../.agents/skills/bof3-naming/references/lane-playbook.md) |
 | Naming schema, ownership, preservation, refusal, acceptance | [Rules](../../.agents/skills/bof3-naming/references/rules.md) |
 | Harness naming facts and checks | [$bof3-harness `naming`](../../.agents/skills/bof3-harness/references/naming.md#naming) |
