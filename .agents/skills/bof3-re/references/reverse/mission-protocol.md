@@ -3,6 +3,12 @@
 Selector: `TARGET@0xADDRESS` or shipped EMI `BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS`.
 [$bof3-harness `agent context`](../../../bof3-harness/references/agent.md#context) preloads this file + tracked target evidence once; never reread bundled paths.
 
+For PSX/MIPS object or section disassembly use `bin/objdump`; it wraps the managed
+PsyQo MIPS objdump and accepts PSX ELF. Bare `objdump` is the host tool and
+reports `architecture UNKNOWN` on PSX objects. Normal harness use goes through
+`bin/harness`; source for a named harness defect is under `tools/python/harness/`,
+not the repository-root `harness/` path.
+
 Before regional research read [regional leads](../regional-leads.md). Supplied EU
 facts are hypotheses, not US address/behavior proof; verify against original bytes.
 Return regional annotation evidence to parent; no unrelated browsing or edits.

@@ -73,6 +73,10 @@ approval. Prefer smallest working diff and deletion over speculative abstraction
 Toolchain wrappers declare class attributes/minimal overrides on `toolchain/base.py`.
 Managed toolchain owns installation, executable path, invocation environment and
 verification; wrappers dispatch only. Harness never launches model processes.
+Use `bin/objdump` for PSX/MIPS object disassembly; it selects the managed PsyQo
+MIPS objdump, while host `objdump` cannot decode PSX ELF. Harness source lives
+under `tools/python/harness/`; invoke it through `bin/harness` rather than searching
+for harness modules at the repository root.
 
 ## Cleanup commands and skill ownership
 

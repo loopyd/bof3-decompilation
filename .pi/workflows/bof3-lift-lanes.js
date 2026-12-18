@@ -933,7 +933,6 @@ const stagePreamble = (key, request) => {
     `- Read the assigned skills (${skills}); start with .agents/skills/bof3-lift-loop/SKILL.md and its references/lane-protocol.md routing.`,
     `- Run \`mkdir -p out/lift-batches && bin/harness agent context ${role} > ${output}\` once, read the prefill in bounded slices, and reuse it. Do not skip this base-context prefill or replace it with ad-hoc discovery.`,
     `- Follow AGENTS.md and the assigned skill contracts; the stage checklist below supplements them and cannot override them.`,
-    `- Use \`bin/objdump\` for PSX/EMI disassembly; host \`objdump\` cannot decode MIPS ELF. Never run unbounded filesystem searches (\`find /\`, \`find ~\`, home/tmp-wide scans); use bounded repo-relative paths and report missing tools or paths to the supervisor. Harness source for a named defect lives under \`tools/python/harness/\`.`,
     ``,
     String(request.task || ""),
   ].join("\n");

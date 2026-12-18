@@ -51,7 +51,9 @@ failed.
 Reach for `asm-compare` when the score or a patch hunk does not explain the
 difference: saved-register, insertion and scheduling drift read as a shifted
 block in a patch, while the aligned rows show which side gained the instruction
-and what stayed equal around it. Discovery of further actions: [bof3-harness](../../bof3-harness/SKILL.md).
+and what stayed equal around it. For raw object or section disassembly use
+`bin/objdump`; bare host `objdump` cannot decode PSX ELF. Do not replace harness
+comparison views with ad hoc objdump/difflib scripts. Discovery of further actions: [bof3-harness](../../bof3-harness/SKILL.md).
 
 ## First source
 

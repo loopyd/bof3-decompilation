@@ -49,6 +49,7 @@ constants and protocol literals.
 
 - Work directly from user's request.
 - Use repository-relative commands without `cd`.
+- **No unbounded filesystem searches.** Never run `find /`, `find ~`, `/tmp` or home-wide scans, or recursive discovery from the repository root outside owned paths. Use bounded repo-relative paths; report missing tools or paths instead of searching the system.
 - Inspect starting dirty work and preserve unrelated changes.
 - Run applicable existing checks and resolve failures or unresolved blockers autonomously
 - Domain-specific evidence remains intact.
