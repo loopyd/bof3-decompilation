@@ -252,8 +252,8 @@ const liftBrief = (lane) =>
     `Selection: only the supplied refs. Report data/no-op/blocked rows instead`,
     `of silently substituting candidates; the parent selects any follow-up lane.`,
     ``,
-    `Per selector:`,
-    `1. Run this exact command once, redirecting its stdout to that file:`,
+    `After the base-context prefill, per selector:`,
+    `1. Run this selector-context command once, redirecting its stdout to that file:`,
     `     bin/harness agent context reverse '${lane.refs[0]}' > out/lift-context-${lane.key}.md`,
     `   The argument is the full BIN ref, never the bare target id: the CLI rejects`,
     `   that without emitting any skill output. That rejection is pre-authorized for exactly`,
@@ -399,7 +399,7 @@ const partialBrief = (lane, model) =>
     `Do NOT touch another target, config/splat.yaml, the index, caches,`,
     `config/symbol-naming-baseline.json, or Git.`,
     ``,
-    `Start with this exact command, once, quotes included:`,
+    `After the base-context prefill, start with this selector-context command once, quotes included:`,
     `  bin/harness agent context reverse '${lane.refs[0]}' > out/lift-context-${lane.key}.md`,
     `The argument is the full BIN ref above, never a bare target id: the CLI rejects that`,
     `and emits no skill output.`,
@@ -439,7 +439,7 @@ const namingDebtBrief = (lane, model) =>
     `target's own header if one exists; config/targets/'${lane.target}'/{splat.yaml,symbols.txt,target.toml};`,
     `your report out/lift-batches/${lane.key}-${lane.target.replace(/^emi\//, "").replace(/\//g, "-")}-${String(lane.refs[0] || "").split("@")[1] || "unaddressed"}.md.`,
     ``,
-    `First evidence command, as specified by the playbook:`,
+    `After the base-context prefill, use this naming-lane evidence command as specified by the playbook:`,
     `bin/harness agent context cleanup naming-lane ${lane.target} ${lane.refs.join(" ")} ${lane.namingLeads.map((ref) => `--lead ${ref}`).join(" ")} > out/lift-batches/${lane.key}-naming-context.md`,
     `Use the packet's selected playbook and rules; return their complete lane JSON.`,
     lane.note ? "Parent note for this lane:" : "",
@@ -457,7 +457,7 @@ const namingBrief = (lane, liftText, liftModel) =>
     `Read .agents/skills/bof3-naming/references/lane-playbook.md for operating steps`,
     `and .agents/skills/bof3-naming/references/rules.md for binding rules.`,
     `Write scope: the supplied selectors' target-owned spelling paths only.`,
-    `First evidence command, as specified by the playbook:`,
+    `After the base-context prefill, use this naming-lane evidence command as specified by the playbook:`,
     `bin/harness agent context cleanup naming-lane ${lane.target} ${lane.refs.join(" ")} ${lane.namingLeads.map((ref) => `--lead ${ref}`).join(" ")} > out/lift-batches/${lane.key}-naming-context.md`,
     `Use the packet's selected references and return their complete lane JSON.`,
     ``,
@@ -916,11 +916,32 @@ const saveCheckpoint = () => {
 
 const queuedStages = new Map();
 
+const stageSkills = {
+  "bof3-lifter": "bof3-lift-loop, bof3-harness, bof3-re, bof3-types, bof3-macros",
+  "bof3-namer": "bof3-lift-loop, bof3-harness, bof3-naming",
+  "bof3-macro": "bof3-lift-loop, bof3-harness, bof3-macros, bof3-re",
+  "bof3-reviewer": "bof3-lift-loop, bof3-harness, bof3-re, bof3-naming, bof3-macros",
+};
+
+const stagePreamble = (key, request) => {
+  const role = String(request.agent || "bof3-lifter");
+  const skills = stageSkills[role] || "bof3-lift-loop, bof3-harness";
+  const output = `out/lift-batches/${String(key).replaceAll("/", "-")}-base-context.md`;
+  return [
+    `Before any other command or file inspection:`,
+    `- Read the assigned skills (${skills}); start with .agents/skills/bof3-lift-loop/SKILL.md and its references/lane-protocol.md routing.`,
+    `- Run \`mkdir -p out/lift-batches && bin/harness agent context ${role} > ${output}\` once, read the prefill in bounded slices, and reuse it. Do not skip this base-context prefill or replace it with ad-hoc discovery.`,
+    `- Follow AGENTS.md and the assigned skill contracts; the stage checklist below supplements them and cannot override them.`,
+    ``,
+    String(request.task || ""),
+  ].join("\n");
+};
+
 const runStage = (key, request) => {
   const stage = checkpoint.stages[key];
   if (stage?.status === "complete") return Promise.resolve(stage.result);
   if (stage?.status === "failed") return Promise.reject(new Error(stage.error));
-  queuedStages.set(key, request);
+  queuedStages.set(key, { ...request, task: stagePreamble(key, request) });
   return Promise.reject(new Error(`Stage ${key} awaits the next wave`));
 };
 

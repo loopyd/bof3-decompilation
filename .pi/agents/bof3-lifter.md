@@ -7,11 +7,12 @@ tools: read,grep,find,ls,bash,edit,write,contact_supervisor
 systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
+skills: bof3-lift-loop, bof3-harness, bof3-re, bof3-types, bof3-macros
 defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-$bof3-harness `context bof3-lifter`
+Read the `bof3-lift-loop` and `bof3-re` skills before acting. Run `bin/harness agent context bof3-lifter` once before any other tool action, and reuse the prefill.
 
 [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
@@ -23,7 +24,7 @@ Lift one target-qualified BOF3 function with live byte evidence.
 
 | Task | Use |
 | --- | --- |
-| Load base context; load selector evidence once when supplied | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) (with SELECTOR when supplied) |
+| Load base context; load selector evidence once | [$bof3-harness `agent context bof3-lifter`](../../.agents/skills/bof3-harness/references/agent.md#context) (with SELECTOR when supplied) |
 | C source seed or context for a named gap | [$bof3-harness `lift m2c`](../../.agents/skills/bof3-harness/references/lift.md#m2c), [$bof3-harness `lift m2ctx`](../../.agents/skills/bof3-harness/references/lift.md#m2ctx) |
 | Live comparison and acceptance gate | [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match), [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate) |
 

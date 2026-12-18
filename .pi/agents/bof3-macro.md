@@ -7,11 +7,12 @@ tools: read,grep,find,ls,bash,edit,contact_supervisor
 systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
+skills: bof3-lift-loop, bof3-harness, bof3-macros, bof3-re
 defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-$bof3-harness `context bof3-macro`
+Read the `bof3-lift-loop` and `bof3-macros` skills before acting. Run `bin/harness agent context bof3-macro` once before any other tool action, and reuse the prefill.
 
 [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 

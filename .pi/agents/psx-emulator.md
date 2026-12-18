@@ -7,11 +7,12 @@ tools: read,grep,find,ls,bash,contact_supervisor
 systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
+skills: bof3-harness, psx-emulator, psx-rizin
 defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-$bof3-harness `context psx-emulator`
+Read the `psx-emulator` skill before acting. Run `bin/harness agent context psx-emulator` once before any other tool action, and reuse the prefill.
 
 [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 

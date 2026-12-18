@@ -8,11 +8,12 @@ systemPromptMode: replace
 acceptanceRole: read-only
 inheritProjectContext: true
 inheritSkills: false
+skills: bof3-lift-loop, bof3-harness, bof3-re, bof3-naming, bof3-macros
 defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-$bof3-harness `context bof3-reviewer`
+Read the `bof3-lift-loop`, `bof3-re`, and `bof3-naming` skills before acting. Run `bin/harness agent context bof3-reviewer` once before any other tool action, and reuse the prefill.
 
 [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
 
