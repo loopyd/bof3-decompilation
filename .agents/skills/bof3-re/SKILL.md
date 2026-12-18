@@ -26,10 +26,8 @@ are forbidden. Return proposals for parent acceptance.
 | Function identity, behavior, progress or macro-generated function metadata | [Metadata maintenance](references/metadata.md) |
 | Data/fragment/clone/shape eligibility | [Levers](references/match-loop.md#eligible-condition-levers) |
 | Existing lift diagnosis/audit | [Parent diagnosis and audit](references/parent-diagnosis.md) |
-| Failed edit or rollback recovery | [Editing recovery](references/editing-recovery.md) |
 
-Route explicit cleanup through its selected skill. Keep ordinary lift/match/
-review/pipeline contexts free of naming-evidence/documentation-repair bodies.
+Selected skill routes cleanup; failed edits use [editing recovery](references/editing-recovery.md). Keep lift/match/review/pipeline contexts free of naming-evidence/documentation-repair bodies.
 
 Use `TARGET@0xADDRESS` or `BIN/FAMILY/ARCHIVE.EMI#INDEX@0xADDRESS`. First run
 `bin/harness agent context <reverse|review> SELECTOR` once; reuse its tracked prefill

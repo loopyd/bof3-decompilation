@@ -8,11 +8,11 @@ Global skills live in `~/.agents/skills`.  Route each request to its owner below
 | --- | --- |
 | Composing / modifying markdown, or document editing | `~/.agents/skills/unslop/SKILL.md` |
 | Technical writing | `~/.agents/skills/technical-writing/SKILL.md` |
-| Creating, updating, packaging, or finding skills | `~/.agents/skills/skill-master/SKILL.md` |
+| Skill updates | `~/.agents/skills/skill-master/SKILL.md` |
 | Any `SKILL.md`, or `references` markdown edit, request for token compaction, or agent optimization | `~/.agents/skills/caveman/SKILL.md` |
 | Coding or planning | `~/.agents/skills/solid/SKILL.md` + `~/.agents/skills/no-comments/SKILL.md` |
 
-Global skills are READ-ONLY and should not be modified.
+Global skills are read-only; do not modify them.
 
 ## Local skills contract
 

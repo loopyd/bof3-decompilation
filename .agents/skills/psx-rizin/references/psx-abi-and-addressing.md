@@ -11,7 +11,7 @@ Retail PSX: little-endian MIPS R3000A-family, MIPS I conventions + GTE coprocess
 | `zero` | constant zero | writes discarded |
 | `at` | assembler temporary | macros may use it unexpectedly |
 | `v0`, `v1` | return values | also temporary inside leaf functions |
-| `a0` to `a3` | first four argument words | call delay slot can still define one |
+| `a0` to `a3` | first four args | call delay slot may define one |
 | `t0` to `t9` | caller-saved temporaries | not preserved across calls |
 | `s0` to `s7` | callee-saved | often hold object/context pointers |
 | `k0`, `k1` | kernel-reserved | BIOS/exception paths |
@@ -72,7 +72,7 @@ cached_alias        = physical_candidate | 0x80000000
 uncached_alias      = physical_candidate | 0xa0000000
 ```
 
-Don't normalize arbitrary MMIO/BIOS addresses without checking the memory map. Preserve the original virtual address in traces: cache behavior can matter.
+Don't normalize arbitrary MMIO/BIOS addresses without checking the memory map. Preserve original virtual addresses in traces: cache behavior matters.
 
 ## Jump / call encodings
 
@@ -90,4 +90,4 @@ PsyQ/GCC code may access globals through `gp`. Determine GP from: PS-X EXE initi
 
 ## Signed offsets
 
-MIPS load/store + `addiu` immediates are signed 16-bit. Record offsets in signed decimal AND hex: `0xffe0` is `-32`, not a large positive structure offset.
+MIPS load/store + `addiu` immediates are signed 16-bit. Record offsets in signed decimal and hex: `0xffe0` is `-32`, not a large positive offset.

@@ -7,15 +7,15 @@ inputs, and capture reusable rules in the owning reference. Catalog does not imp
 public access or redistribution rights; link proprietary/confidential mirrors,
 never bundle their contents.
 
-Contents: [tiers](#tiers), [Rizin](#rizin--tier-a),
-[PS1 hardware](#ps1-hardwarespecification--tier-b-provenance-warning),
-[MIPS/ABI](#mips-cpu--abi-manuals--tier-ac),
-[PCSX-Redux Agentic](#pcsx-redux-agentic-runtimedebugging--tier-b),
-[replays](#external-replay-research--tier-bd),
-[Symbols/signatures](#symbols-and-signatures--tier-d),
-[matching tools](#matching-decompilation-tools--tier-d),
-[projects](#representative-ps1-decompreversing-projects--tier-d),
-[PsyQ archive](#public-psyqsony-manual-archive--tier-c-do-not-redistribute),
+Contents: [tiers](#tiers), [Rizin](#rizin-tier-a),
+[PS1 hardware](#ps1-hardwarespecification-tier-b-provenance-warning),
+[MIPS/ABI](#mips-cpu--abi-manuals-tier-ac),
+[PCSX-Redux Agentic](#pcsx-redux-agentic-runtime-and-debugging-tier-b),
+[replays](#external-replay-research-tier-bd),
+[Symbols/signatures](#symbols-and-signatures-tier-d),
+[matching tools](#matching-decompilation-tools-tier-d),
+[projects](#representative-ps1-decompreversing-projects-tier-d),
+[PsyQ archive](#public-psyq-and-sony-manual-archive-tier-c-do-not-redistribute),
 [other tools](#additional-devdebug-tool-references), [citation](#using-manuals-in-a-case).
 
 ## Tiers
