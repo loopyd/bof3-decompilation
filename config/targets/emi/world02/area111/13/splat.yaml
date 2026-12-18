@@ -47,8 +47,10 @@ segments:
     - callWorkReset
     - '@source: src/bof3/world/callWorkReset3.c'
   - - 416
-    - asm
-    - func_801F2DA0
+    - c
+    - renderPartsQuadRing
+    - '@source: src/bof3/world/renderPartsQuadRing.c'
+    - '@behavior: Parts quad ring renderer for the work record published through scratchpad cell 0x1F800044. It arms the 0x380/0x100 texture page draw mode and queues the 0xC-byte draw mode, fills the frame projection scratch, projects the two radius points built from the parts block at offset 0x34 with the signed halfword pair 0x2E and 0x30 at phase zero, then runs 32 translucent gouraud quad passes over a 0x1000-unit turn, each re-arming the draw mode, advancing the phase by 0x80, projecting the two radius points again and linking the 0x24-byte quad at the copied point before returning nothing.'
   - - 1260
     - c
     - callWorkStepTable2
@@ -69,8 +71,10 @@ segments:
     - '@source: src/bof3/world/stateClearFlagsDraw.c'
     - '@behavior: Adds 4 to the halfword at offset 0x30 of the work record published at scratchpad pointer cell 0x1F800044, clears the shared work flags through the exe-resident helper when that stored halfword reads at least 0x100 as a signed value, and then calls the overlay draw routine at 0x801F3244.'
   - - 1604
-    - asm
-    - func_801F3244
+    - c
+    - renderPartsTexturedQuad
+    - '@source: src/bof3/world/renderPartsTexturedQuad.c'
+    - '@behavior: Overlay textured quad drawer for the work record published through scratchpad cell 0x1F800044. It selects the GetGraphType draw-mode depth (0x225 for graph types 1 and 2, 0x95 otherwise), arms SetDrawMode on g_PrimCursor, links a 0xC-byte draw mode at the record position pair 0x34/0x38, seeds a POLY_FT4, fills the scratchpad vector deck at 0x1F800014 from the unsigned work halfword 0x30 with fixed y 0x16C0 and depths 0x140 and 0x280, projects the deck through RotTransPers4, fills the texture state from 0x2378013D and links the 0x28-byte quad at the same position pair before returning nothing.'
   - - 2000
     - c
     - statePublishGatedStatus
@@ -86,8 +90,10 @@ segments:
     - copySharedStateCell
     - '@source: src/bof3/world/copySharedStateCell.c'
   - - 2144
-    - asm
-    - func_801F3460
+    - c
+    - walkRouteDrawCells
+    - '@source: src/bof3/world/walkRouteDrawCells.c'
+    - '@behavior: Route walk and cell draw step for the work record published through scratchpad cell 0x1F800044. It halves the signed work coordinates at 0x36 and 0x3A minus the grid origins 0xB and 0xB1, draws the starting cell at size 0x10, then follows the shared route-step pair 0x80181B00/0x80181B01 selected by the work route byte masked with 0x7 while both coordinates stay below 7 and the packed cell nibble at 0x801F5C18 reads zero, counting four per pass and publishing the count plus one to byte 7 of the record at 0x80148210, clears work word 0x14, draws the reached cell at size 0 and queues cue 0x203 through 0x8015DF18.'
   - - 2548
     - c
     - publishCodeScrollOrdinal
@@ -118,8 +124,10 @@ segments:
     - '@source: src/bof3/world/walkUntilBlockedCount.c'
     - '@behavior: Walks the shared route-step table out of the grid cell of the published work record, stopping at the first out-of-range or 0xF cell code, and publishes the walked step count: stores the counter plus one into byte 7 of the record published at 0x80148210, calls the shared helper at 0x801C5DFC with the record route byte, sets bit 0x40 in that record, clears the shared facing halfword at 0x80149330 and the work record word at +0x14, and stores -0x500 into the work record halfword at +0x3E.'
   - - 4412
-    - asm
-    - func_801F3D3C
+    - c
+    - seedWorkStepVector
+    - '@source: src/bof3/world/seedWorkStepVector.c'
+    - '@behavior: Route target step-vector seed for the work record published through scratchpad cell 0x1F800044. It resolves the 0x98-byte shared work-record cell selected by work word 0x18, advances the first record position pair 0x80147A8C/0x80147A90 by twice the signed route step picked by work byte 8 masked with 0x7, subtracts the work position pair 0x34/0x38, calls the shared distance helper 0x8015477C on the advanced pair and subtracts work halfword 0x3E; while byte 4 of the record published at 0x80148210 reads nonzero it divides both coordinate deltas and the sign-extended distance delta by 0x20, stores 0x20 into work byte 9 and stores the three quotients at work words 0xC, 0x10 and 0x14 before returning nothing.'
   - - 4840
     - c
     - dispatchSharedMode
@@ -136,8 +144,10 @@ segments:
     - '@source: src/bof3/world/selectScrollCellEnter.c'
     - '@behavior: Halves the shared scroll pair at 0x80145EC6 minus 0xB and 0x80145ECA minus 0xB1, reads the packed nibble at 0x801F5C18 indexed by column times four plus row over two (low nibble on an odd row, high nibble on an even row), publishes that nibble minus one to 0x801448ED and 0x11 to 0x801448EB, stores the argument to 0x801448EC and to byte 8 of the 0x98-byte work record at that slot of the shared table 0x80147A58, and calls the shared startup helper at 0x8015C088.'
   - - 6660
-    - asm
-    - func_801F4604
+    - c
+    - queueCellBlock
+    - '@source: src/bof3/world/queueCellBlock.c'
+    - '@behavior: Grid cell block emitter. It doubles the signed row and column arguments and queues the four shared UI elements at the 2x2 corners (2*row+0xB, 2*col+0xB1), (2*row+0xC, 2*col+0xB1), (2*row+0xB, 2*col+0xB2) and (2*row+0xC, 2*col+0xB2) through the shared UI element queue at 0x801A4BC0, all at the caller size truncated to eight bits, then returns nothing.'
   - - 6824
     - c
     - redrawCodesRestoreRects

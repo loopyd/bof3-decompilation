@@ -12,6 +12,11 @@ sources = [
     "src/bof3/world/requestContextOnceZone.c",
     "src/bof3/world/stateGateProgressPair.c",
     "src/bof3/world/stepPhaseWhilePhase.c",
+    "src/bof3/world/raiseTintTripletExpires.c",
+    "src/bof3/world/decrementTintTripletExpires.c",
+    "src/bof3/world/renderFullscreenTintTile.c",
+    "src/bof3/world/renderGouraudFan.c",
+    "src/bof3/world/playScriptCueStep.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area175_13_symbols.c",

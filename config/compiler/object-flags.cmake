@@ -108,3 +108,9 @@ set(BOF3_OBJFLAGS_bof3_ui_renderEntryValueLine_c -O2 -Wa,--expand-div)
 # other signed-division lifts above. /* @source 0x801FD3BC, 0x801FD568 */
 set(BOF3_OBJFLAGS_bof3_scenario_initWorkCursorMotion_c -O2 -Wa,--expand-div)
 set(BOF3_OBJFLAGS_bof3_scenario_advanceWorkCursorMotion_c -O2 -Wa,--expand-div)
+
+# seedWorkStepVector (emi/world02/area111/13 0x801F3D3C) divides two coordinate
+# deltas and a signed distance delta by 0x20, and the original keeps the full
+# MIPS signed-division trap sequences (break 7 / break 6). The canonical maspsx
+# pass omits those checks; --expand-div restores them.
+set(BOF3_OBJFLAGS_bof3_world_seedWorkStepVector_c -O2 -Wa,--expand-div)

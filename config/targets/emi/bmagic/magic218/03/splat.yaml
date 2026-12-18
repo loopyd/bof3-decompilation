@@ -29,8 +29,10 @@ segments:
     - asm
     - dispatchWorkState
   - - 92
-    - asm
-    - func_801EEC5C
+    - c
+    - stateInitWorkSlots
+    - '@source: src/bof3/bmagic/stateInitWorkSlots.c'
+    - '@behavior: Clears the eight-byte overlay flag table at 0x801EF790, copies shared record byte 0x08 and words 0x34, 0x38 and 0x3C from 0x801EB4E0 into the work object through cell 0x1F800044, advances work byte 1, claims an action slot with mode 0x67 at the 0x78-byte stride, stamps its state and tint bytes and work pointer word, counts the claim in work byte 0xB, rewrites 256 halfwords 0x80036C00 into 0x8003AC00 with bit 0x8000 set, raises 0x80145988 to 1 and calls func_8015D71C with 0x100.'
   - - 440
     - c
     - forwardBattleIdleFlag
@@ -44,20 +46,28 @@ segments:
     - asm
     - dispatchWorkSubstep
   - - 740
-    - asm
-    - func_801EEEE4
+    - c
+    - stateResetWorkRecord
+    - '@source: src/bof3/bmagic/stateResetWorkRecord.c'
+    - '@behavior: Decrements work object unsigned byte 9 at byte width through cell 0x1F800044 and, only when it reaches zero, copies record words 0x34, 0x38 and 0x3C from 0x801EB4E0 into the work object, sets tint channel byte 0x5D to 0x10, work bytes 9 and 0xA to 0x10 and 4 and advances work byte 2.'
   - - 900
-    - asm
-    - func_801EEF84
+    - c
+    - stateScanNearbySlots
+    - '@source: src/bof3/bmagic/stateScanNearbySlots.c'
+    - '@behavior: Adds 2 to work byte 9 through cell 0x1F800044, publishes it shifted left four at 0x1F800000, then walks slots 0 through 7: skips nonzero signed flags at 0x801EF790, skips selectors the status helper 0x801DB524 rejects, skips records where recordWithinPositionRadius at 0x801EB630 plus slot times 0x118 fails, and skips a selector matching 0x80146374; otherwise stamps -1 and calls func_800A9610 with the selector and 0x10. Then increments work byte 0xA below 0x20 when bit 0 of 0x80143E6C is set and advances work byte 2 when work byte 9 equals 0x60.'
   - - 1264
-    - asm
-    - func_801EF0F0
+    - c
+    - stateAdvanceTintCountdown
+    - '@source: src/bof3/bmagic/stateAdvanceTintCountdown.c'
+    - '@behavior: When bit 0 of 0x80143E6C is set, increments work byte 0xA while below 0x20 through cell 0x1F800044; increments work byte 9; decrements signed tint channel byte 0x5D and tests the stored byte; when it reaches zero decrements shared record byte 0xB through 0x801EB4E0 and calls clearQueuedSlotState.'
   - - 1440
     - asm
     - renderWorkObjectMatrix
   - - 1616
-    - asm
-    - func_801EF250
+    - c
+    - renderTexturedQuadBands
+    - '@source: src/bof3/bmagic/renderTexturedQuadBands.c'
+    - '@behavior: Draws eight ring bands of 32 semi-transparent textured POLY_FT4 quads each, seeding tint lanes 0x1F800008/0A/0C from signed work byte 0x5D shifted left three and radii at 0x1F800000/002 from work bytes 0xA and 9 shifted left four; per band it copies the band radius down 0x40 and samples both phase rotators into four scratchpad vectors at 0x1F800014, and per step it writes phase 0x1F800006, projects the vectors through RotTransPers4, selects draw page 0x2A5 or 0xB5 from GetGraphType, arms SetDrawMode, calls func_80155A08 with kind 1 and sizes 0xC and 0x28, stamps SetPolyFT4 with SetSemiTrans, GetTPage(1,1,0x340,0x100), GetClut(0,0x1FA), texture coordinates from tables 0x801EF77F and 0x801EF787 indexed by band, and copied tint lanes.'
   - - 2828
     - c
     - recordWithinPositionRadius

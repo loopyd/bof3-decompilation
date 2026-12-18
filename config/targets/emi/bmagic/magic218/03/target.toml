@@ -14,5 +14,10 @@ support_sources = [
     "src/bof3/bmagic/magic21803DispatchTables.c",
     "src/bof3/bmagic/recordWithinPositionRadius2.c",
     "src/bof3/bmagic/forwardBattleIdleFlag6.c",
+    "src/bof3/bmagic/stateInitWorkSlots.c",
+    "src/bof3/bmagic/stateResetWorkRecord.c",
+    "src/bof3/bmagic/stateAdvanceTintCountdown.c",
+    "src/bof3/bmagic/stateScanNearbySlots.c",
+    "src/bof3/bmagic/renderTexturedQuadBands.c",
 ]
 psyq_source = "src/bof3/support/magic218_03_psyq.c"

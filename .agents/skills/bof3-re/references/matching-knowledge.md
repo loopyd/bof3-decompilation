@@ -779,9 +779,14 @@ exit test matched 32 of 32 instructions where the paired clause had matched 31 o
 32, at unchanged size. The loss can land at the loop head instead, with
 the reversed step rotated in there and dropped after the last store, and moving the
 same two steps to trailing `while` statements reproduces it: the order is the lever
-and the loop spelling is not. A walk over one pointer whose last store group also
-feeds a call keeps that group on the cursor: hold the pre-step address in a second
-local for the call, step once more and write the group through `[0]`. Spelled as a
+and the loop spelling is not. Separate statements are not order-safe either: at the
+original size a loop-body pair of independent updates left the counter's `addiu` in a
+later slot and a zeroed call argument's `move` hoisted ahead of it across every
+statement-shape variant that reached the original size, while one comma expression in
+the original order (`phase += 0x80, i++;`) measured byte-exact. A walk over one
+pointer whose last store group also feeds a call keeps that group on the cursor:
+hold the pre-step address in a second local for the call, step once more and write
+the group through `[0]`. Spelled as a
 constant-offset element of the earlier pointer (`p[4]`) the group collapsed to a
 fresh fixed base (`lui $at` plus a store off it) where the original stores off the
 live cursor, and that store was the first difference, two instructions short at the

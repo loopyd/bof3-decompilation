@@ -30,6 +30,11 @@ support_sources = [
     "src/bof3/world/statePublishGatedStatus.c",
     "src/bof3/world/statePartsHalvesArm.c",
     "src/bof3/world/stateHandlerDraw.c",
+    "src/bof3/world/renderPartsQuadRing.c",
+    "src/bof3/world/renderPartsTexturedQuad.c",
+    "src/bof3/world/walkRouteDrawCells.c",
+    "src/bof3/world/seedWorkStepVector.c",
+    "src/bof3/world/queueCellBlock.c",
 ]
 psyq_source = "src/bof3/support/area111_13_psyq.c"
 

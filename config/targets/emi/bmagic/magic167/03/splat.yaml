@@ -32,8 +32,10 @@ segments:
     - asm
     - dispatchWorkStep
   - - 148
-    - asm
-    - func_801EEC94
+    - c
+    - initWorkActionSlots
+    - '@source: src/bof3/bmagic/initWorkActionSlots.c'
+    - '@behavior: Copies record byte 8 and words 34/38/3C into the work object, clears work byte B, sets byte 9 to 0x10 and advances byte 1; claims one slot with mode 0x47 and then eight more with escalating fields before invoking helper 0x100.'
   - - 648
     - c
     - decrementSubmitCellStore
@@ -47,8 +49,10 @@ segments:
     - stateIncrementHandlerIndex
     - '@source: src/bof3/bmagic/stateIncrementHandlerIndex7.c'
   - - 1152
-    - asm
-    - func_801EF080
+    - c
+    - decrementRecordCountersSubmit
+    - '@source: src/bof3/bmagic/decrementRecordCountersSubmit.c'
+    - '@behavior: Decrements the three leading counters of the 12-byte record selected by work byte 0xA; when the signed leading counter is zero, submits record 0x8014638C, forwards byte 0x80146384 and advances work byte 1.'
   - - 1480
     - asm
     - forwardBattleIdleFlag
@@ -78,8 +82,10 @@ segments:
     - '@source: src/bof3/bmagic/renderGradedFanTriangles.c'
     - '@behavior: Draws sixteen translucent Gouraud fan triangles with unsigned phase samples scaled by three over 64 and colors from signed scratch word 0x1F800004.'
   - - 2824
-    - asm
-    - func_801EF708
+    - c
+    - renderGradedQuadRing
+    - '@source: src/bof3/bmagic/renderGradedQuadRing.c'
+    - '@behavior: Draws sixteen semi-transparent Gouraud quads from the scratchpad quad frame and tint word, selecting tpage 0xA5 or 0x35 and closing with 0x25 or 0x15.'
   - - 3512
     - c
     - callInvokePairPop
@@ -102,11 +108,15 @@ segments:
     - asm
     - decrementOnTimer
   - - 4164
-    - asm
-    - func_801EFC44
+    - c
+    - renderGradedQuadRibbon
+    - '@source: src/bof3/bmagic/renderGradedQuadRibbon.c'
+    - '@behavior: Draws a growing ribbon of four translucent Gouraud quads per pass from work bytes 9, 0xA and 0xB, linking draw-mode packets before the outer quads and tinting corners from the work byte 2 branch.'
   - - 6600
-    - asm
-    - func_801F05C8
+    - c
+    - renderSpiralTintPrimitives
+    - '@source: src/bof3/bmagic/renderSpiralTintPrimitives.c'
+    - '@behavior: Steps a spiral of translucent tinted primitives by the given mode from one while below 0x18, with rand jitter and the work byte 2 and 0xA gated variant.'
   - - 7344
     - textbin
     - workStepHandlers
