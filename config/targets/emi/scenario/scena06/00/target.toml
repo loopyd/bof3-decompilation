@@ -29,6 +29,12 @@ sources = [
     "src/bof3/scenario/stateEnterSubstate2.c",
     "src/bof3/scenario/callHelperArgs62Helper.c",
     "src/bof3/scenario/callHelperArg4Pair6.c",
+    "src/bof3/scenario/runPrimaryState4Phases.c",
+    "src/bof3/scenario/runPrimaryState8Phases.c",
+    "src/bof3/scenario/queueSelectionSlotCues.c",
+    "src/bof3/scenario/dispatchSceneHandlerPair.c",
+    "src/bof3/scenario/initWorkCursorMotion.c",
+    "src/bof3/scenario/advanceWorkCursorMotion.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena06_00_symbols.c",
@@ -178,6 +184,24 @@ function = 0x801F7300
 section = ".rodata"
 address = 0x801F6C04
 size = 0x34
+
+[[matching.section_placements]]
+function = 0x801F8B50
+section = ".rodata"
+address = 0x801F6CFC
+size = 0x80
+
+[[matching.section_placements]]
+function = 0x801F9DF4
+section = ".rodata"
+address = 0x801F6F1C
+size = 0xA8
+
+[[matching.section_placements]]
+function = 0x801FCD38
+section = ".rodata"
+address = 0x801F727C
+size = 0x1C
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA06.EMI#0", payload_sha256 = "a3f118a0a9a17aefb50b4cd588c9a152a943591462fc9424ddfe9f5c9e9e705b", load_address = 0x801f6c00, size = 30964 }

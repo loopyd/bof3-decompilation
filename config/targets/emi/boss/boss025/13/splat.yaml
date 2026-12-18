@@ -39,8 +39,10 @@ segments:
     - '@source: src/bof3/boss/callStateTable31Boss.c'
     - '@behavior: Second-level overlay dispatch on the work record byte at offset 2. Loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of the handler run from its word 12 at 0x800C31CC with no arguments; the original does not bound the index before the scaled table load. It reads no other state and writes none, the pointer-cell load precedes frame creation, the 0x18-byte frame only keeps the return address at 0x10 across the indirect call, and the slots after the index byte and after the table load stay nops. The only in-image reference is the pointer word at 0x800C31B4, this address as word 6 of the same 0x800C319C run, and the payload holds no jal naming it, so the overlay stepper that walks the run is its caller. Same body as the exact sibling dispatcher at 0x800C1EC8 of this overlay; their 0x44-byte spans are equal apart from the table word of the scaled load at 0x800C19A0.'
   - - 448
-    - asm
-    - func_800C19C0
+    - c
+    - stateAccumulateFrontAction
+    - '@source: src/bof3/boss/stateAccumulateFrontAction.c'
+    - '@behavior: Entry 4 of this overlay handler run 0x800C31CC. Submits effect id 0xF through the shared helper 0x8014D8D4, clears work byte 0x2A through the scratchpad work pointer cell 0x1F800044, runs the readiness helper 0x8014DAEC and the accumulation pass 0x801E54EC, then clears bit 0x40 of work byte 0 and writes 3, 0, 0 into work bytes 1, 2 and 3. When the shared battle mode byte 0x801462EA reads 0x19 it also latches 2 into 0x8014864C and starts front-end action 0x20 through 0x80150224. Takes no arguments and returns nothing.'
   - - 616
     - c
     - callIndexedHandler20
@@ -60,16 +62,20 @@ segments:
     - callWorkStepTable
     - '@source: src/bof3/boss/callWorkStepTable12.c'
   - - 944
-    - asm
-    - func_800C1BB0
+    - c
+    - publishStepDataStats
+    - '@source: src/bof3/boss/publishStepDataStats.c'
+    - '@behavior: Entry 0 of this overlay handler run 0x800C31F0. Publishes the data row pointer 0x800C3174 into +0xEC of the current enemy work record from 0x801EB4E8, the byte-indexed dispatcher callIndexedHandler21 into +0xE4 and the in-row pointer 0x800C318C into +0xE8, stores 2 into the scratchpad work record state byte at +1 and calls 0x8014D978, then stores 1 into scratchpad work byte +8 and record byte +0x7F and copies the shared stat halfwords 0x80144E00, 0x80144E04 and 0x80144E06 into the record +0x94 and the +0xA0/+0xC0 runs. Takes no arguments and returns nothing.'
   - - 1132
     - c
     - callStateTable3220Boss
     - '@source: src/bof3/boss/callStateTable3220Boss.c'
     - '@behavior: Overlay state dispatch on work-record byte 2. Loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record unsigned byte at offset 2, scales it by four and calls the matching entry of the six-word handler table at 0x800C3220 with no arguments, so no argument register is loaded and the callee value in $v0 is what this function returns. The original does not bound the index before the scaled table load. It reads no other state and writes none, the pointer-cell load precedes frame creation, the 0x18-byte frame only keeps the return address at 0x10 across the indirect call, and the slots after the index byte and after the table load stay nops. The table lies in the reviewed trailing textbin row D_800C3174 and its entries are 0x801E3BAC, 0x801E3BD0, 0x801E3BAC, 0x801E4490, this payload 0x800C1CB0 and the main-executable 0x801E4928, ending where the next run starts at 0x800C3238. The only in-image reference to this span is the pointer word at 0x800C3208, word 6 of the twelve-word run based at 0x800C31F0 that the sibling byte-1 dispatcher 0x800C1B6C indexes, and the payload holds no jal naming it, so the overlay stepper that walks that run reaches it as entry 6 of the byte-1 dispatch. Same body as the exact sibling dispatchers 0x800C197C, 0x800C1EC8 and 0x800C2030 of this overlay, which read the same record byte: their 0x44-byte spans are word-identical apart from the table address in the scaled load word, which occupies the single percent-lo slot those spans share.'
   - - 1200
-    - asm
-    - func_800C1CB0
+    - c
+    - stateAccumulateRearm
+    - '@source: src/bof3/boss/stateAccumulateRearm.c'
+    - '@behavior: Word 0x800C3230, entry 16 of this overlay handler run 0x800C31F0 and entry 4 of the run 0x800C3220. Submits effect id 0xF through the shared helper 0x8014D8D4, clears work byte 0x2A through the scratchpad work pointer cell 0x1F800044, runs the readiness helper 0x8014DAEC and the accumulation pass 0x801E54EC, then clears bit 0x40 of work byte 0 and writes 3, 0, 0 into work bytes 1, 2 and 3. Takes no arguments and returns nothing. Same shape as the exact sibling 0x800C2074, which passes effect id 0xD.'
   - - 1324
     - c
     - callIndexedHandler21
@@ -92,8 +98,10 @@ segments:
     - '@source: src/bof3/boss/publishStepDataCall.c'
     - '@behavior: Step setup of this overlay work state machine at 0x800C1DCC. Publishes this payload data row pointer 0x800C3180 into +0xEC of the current enemy work record from 0x801EB4E8, the byte-indexed dispatcher 0x800C20F0 into +0xE4 and the in-row pointer 0x800C3194 into +0xE8, stores 3 into that record byte at +8 and 2 into its state byte at +1 through the scratchpad pointer cell 0x1F800044, then calls the shared main-program helper 0x8014D978. Prologue and return path both place the boundary.'
   - - 1588
-    - asm
-    - func_800C1E34
+    - c
+    - stateDeriveScriptAdvance
+    - '@source: src/bof3/boss/stateDeriveScriptAdvance.c'
+    - '@behavior: Entry 2 of this overlay handler run 0x800C3244. Tests the shared word 0x801462EC mask 0x2800 against 0x800 and submits effect id 0xC through 0x8014D8D4 when equal; otherwise it reads word +0x100 of the current enemy work record from 0x801EB4E8 and derives script byte 8 through 0x801E2314 while bit 0x2 is set, or script byte 0 when clear. Every path calls the readiness helper 0x801E30F8 and increments work byte 1 through the scratchpad pointer cell 0x1F800044. Takes no arguments and returns nothing.'
   - - 1736
     - c
     - callStateTable3274Boss
@@ -113,8 +121,10 @@ segments:
     - callStateTable327Boss
     - '@source: src/bof3/boss/callStateTable327Boss.c'
   - - 2164
-    - asm
-    - func_800C2074
+    - c
+    - stateAccumulateRearm2
+    - '@source: src/bof3/boss/stateAccumulateRearm2.c'
+    - '@behavior: Word 0x800C328C, entry 6 of this overlay handler run 0x800C3274 and entry 4 of the run 0x800C327C. Submits effect id 0xD through the shared helper 0x8014D8D4, clears work byte 0x2A through the scratchpad work pointer cell 0x1F800044, runs the readiness helper 0x8014DAEC and the accumulation pass 0x801E54EC, then clears bit 0x40 of work byte 0 and writes 3, 0, 0 into work bytes 1, 2 and 3. Takes no arguments and returns nothing. Same shape as the exact sibling 0x800C1CB0, which passes effect id 0xF.'
   - - 2288
     - c
     - callIndexedHandler22
@@ -131,10 +141,12 @@ segments:
     - c
     - publishBattleHooksBackup
     - '@source: src/bof3/boss/publishBattleHooksBackup.c'
-    - '@behavior: Overlay installer of this archive family. Publishes the step handler 0x800C2634 into the shared battle hook slot 0x801463A4, the front-end handoff handler 0x800C2680 into 0x801463A8 and the hook-mode dispatcher func_800C2208 into 0x801463AC; then loads the local work record halfword pair 0x80145F18/0x80145F1A and its 0x80145F20/0x80145F22 re-seed pair, saves the low byte of each record halfword into the overlay cells 0x800C32B4 and 0x800C32B8, re-seeds 0x80145F18/0x80145F1A from the re-seed pair, and stores 3 into the global actor-phase byte 0x80146324.'
+    - '@behavior: Overlay installer of this archive family. Publishes the step handler 0x800C2634 into the shared battle hook slot 0x801463A4, the front-end handoff handler 0x800C2680 into 0x801463A8 and the hook-mode dispatcher stateBattlePhaseHook into 0x801463AC; then loads the local work record halfword pair 0x80145F18/0x80145F1A and its 0x80145F20/0x80145F22 re-seed pair, saves the low byte of each record halfword into the overlay cells 0x800C32B4 and 0x800C32B8, re-seeds 0x80145F18/0x80145F1A from the re-seed pair, and stores 3 into the global actor-phase byte 0x80146324.'
   - - 2568
-    - asm
-    - func_800C2208
+    - c
+    - stateBattlePhaseHook
+    - '@source: src/bof3/boss/stateBattlePhaseHook.c'
+    - '@behavior: Overlay hook-mode dispatcher the installer 0x800C2184 publishes into the shared battle hook slot 0x801463AC. Masks its byte argument with 0xFF, rejects modes of six and above and switches through the six-entry jump table at 0x800C1804. Mode 3 runs the battle phase flag sequence on 0x801462ED and 0x801462E0, the escalation gates that start front-end actions 0x19, 0x1A or derive script byte 8, and the ranked-cursor checks on 0x80146322 that clear 0x80145FAC/0x80145FAE and stamp 0x80146375 or raise bit 0x40 of 0x801462E8. Mode 0 derives 0x801463D0 as (cursor >> 1) + 1 and runs the ranked-cursor front-end action sequence for cursor values 1 through 6. Every path returns zero.'
   - - 3636
     - c
     - stateRestoreSavedRecord

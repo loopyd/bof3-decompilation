@@ -76,22 +76,30 @@ segments:
     - '@source: src/bof3/world/setupWorkRecordSeeds.c'
     - '@behavior: Overlay step-0 bootstrap of the shared work table: seeds bytes 0x14 through 0x19 of each of the six 0x1C-byte-stride records of the main-RAM work table at 0x800E4800 with the fixed pattern 0x00, 0xF0, 0x00, 0x03, 0x01, 0x1E, walking the block with an unsigned 16-bit counter in a bottom-tested loop; it takes no arguments, returns nothing, calls nothing and reserves 0x10 bytes of stack it never uses.'
   - - 1316
-    - asm
-    - func_801F3124
+    - c
+    - renderWorkRecordFan
+    - '@source: src/bof3/world/renderWorkRecordFan.c'
+    - '@behavior: Overlay triangle-fan drawer called by stepWorkRecordHandlers with one work record of the six-record 0x1C-byte-stride table at 0x800E4800: it arms the draw mode for GetTPage(0, 1, 0x380, 0x100) on g_PrimCursor, appends a 0xC-byte draw-mode packet with the ordering class in record byte 0x1B, then emits four semi-transparent POLY_G3 packets at that same class, each using the projected screen pair at record offset 0x10 as vertex 0 and two of the other four projected pairs as vertices 1 and 2 in the sequence (0, 4), (4, 0xC), (0xC, 8) and (8, 0), with the record colour triplet from offsets 0x14 through 0x16 on vertex 0 and its halves on both rim vertices; each 0x1C-byte packet is seeded through func_8017A97C and SetSemiTrans and appended through GpuAppendPrim.'
   - - 2300
-    - asm
-    - func_801F34FC
+    - c
+    - stepWorkRecordHandlers
+    - '@source: src/bof3/world/stepWorkRecordHandlers.c'
+    - '@behavior: Overlay record-walk helper called by the overlay step-1 and step-2 handlers: it fills two 0x20-byte projection scratches through func_801AFE18, projects the fourteen rows of the overlay point table at 0x801F3D80 into the cells based at 0x800E48A8 through func_801AFF04, then walks the six 0x1C-byte-stride work records at 0x800E4800; a record whose byte 0x18 is zero is skipped, any other record sets the returned flag to 1 and switches on state byte 0x17 through the countdown and cue dispatch of state 0, the fade, scratchpad swap and render of state 1, and the fade, countdown and render of states 2 and 3, with the walk returning 1 once any record was active and 0 otherwise.'
   - - 2924
     - c
     - mathPointRowMidpoint
     - '@source: src/bof3/world/mathPointRowMidpoint.c'
     - '@behavior: Componentwise midpoint of three point rows of this overlay''s own table at 0x801F3D80: masks the three byte arguments, scales each by the 0x10-byte row stride and, for each of the row''s first three words, adds the signed word of the row named by arg0 to the word of the row named by arg1 and stores the arithmetic half of the sum into the same word of the row named by arg2; the fourth word of every row is left alone.'
   - - 3096
-    - asm
-    - func_801F3818
+    - c
+    - stateFrontScriptGate
+    - '@source: src/bof3/world/stateFrontScriptGate.c'
+    - '@behavior: Overlay handler word at 0x801F48F8, entry 1 of the local pointer run based at 0x801F48F4: it walks flag bits 0x17 through 0x1B of the shared work context 0x8014686C through the flag tester func_8015B5D4 and acts on the first clear bit, writing the per-state script index into byte 3 of the shared front record at 0x80148210 from the shared class byte 0x80145F09, setting the bit through func_8015B580 when the class byte selects it, and finally storing 0xFFFE into the front record halfword 0x0A.'
   - - 3616
-    - asm
-    - func_801F3A20
+    - c
+    - stateScaledViewBand
+    - '@source: src/bof3/world/stateScaledViewBand.c'
+    - '@behavior: Overlay handler word at 0x801F48FC, entry 2 of the local pointer run based at 0x801F48F4: it forms (0x1D8000 minus the work record coordinate word 0x38) shifted right by 15, returns untouched when that scale is zero, otherwise stores its absolute value into byte 7 of the front record at 0x80148210, stores level 1 when the scale is negative or level 5 when nonnegative into work record byte 8 and arms func_801ABBA8 with the published record and that level.'
   - - 3764
     - c
     - advanceWorkCounter
@@ -103,8 +111,10 @@ segments:
     - '@source: src/bof3/world/advanceWorkCounter2.c'
     - '@behavior: Overlay handler reached from the handler table word at 0x801F4904: when the shared main-RAM byte at 0x80146189 reads 2, advances the halfword at offset 0x0A of the work record published through the global pointer cell 0x80148210 by 3.'
   - - 3876
-    - asm
-    - func_801F3B24
+    - c
+    - stateScaledViewMode
+    - '@source: src/bof3/world/stateScaledViewMode.c'
+    - '@behavior: Overlay handler word at 0x801F4908, entry 5 of the local pointer run based at 0x801F48F4: it forms (0x1C0000 minus the work record coordinate word 0x38) shifted right by 15, and when that scale is nonzero stores level 1 into work record byte 8, stores the absolute scale into byte 7 of the front record at 0x80148210, re-reads the work record level byte and arms func_801ABBA8 with the published record and that level; on every path it sets bit 3 (0x08) of the shared mode halfword 0x80146258.'
   - - 4012
     - c
     - claimStoreIndexLower

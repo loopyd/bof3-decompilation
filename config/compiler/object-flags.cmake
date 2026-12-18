@@ -71,6 +71,11 @@ set(BOF3_OBJFLAGS_bof3_world_stateMotionStepMode_c -O2 -Wa,--expand-div)
 # The selector-specific expansion check verified the complete function.
 set(BOF3_OBJFLAGS_bof3_world_stateComputeScrollStep_c -O2 -Wa,--expand-div)
 
+# Renderer and state selectors retain the original signed-division trap expansions.
+set(BOF3_OBJFLAGS_bof3_world_renderLevelBandQuads_c -O2 -Wa,--expand-div)
+set(BOF3_OBJFLAGS_bof3_world_renderLevelSteppedQuads_c -O2 -Wa,--expand-div)
+set(BOF3_OBJFLAGS_bof3_world_stateSeedSlotRate_c -O2 -Wa,--expand-div)
+
 # copyCurrentBattlerQueued reloads the scratchpad work-pointer cell per access as a fresh
 # lui+lw pair; the canonical -G0 build CSEs the cell address into one
 # lui+addiu register. With -G4 the small-data threshold keeps the access
@@ -95,3 +100,11 @@ set(BOF3_OBJCOMPILER_bof3_audio_dispatchSoundCue_c gcc-2.6.3-psx)
 # --expand-div restores the exact expansion. /* @source 0x801D1B28 */
 # Verified by bin/harness lift flag-search (see lane w1-l4).
 set(BOF3_OBJFLAGS_bof3_ui_renderEntryValueLine_c -O2 -Wa,--expand-div)
+
+# initWorkCursorMotion and advanceWorkCursorMotion keep the original signed
+# division-trap sequences (break 7 / break 6) in the three staged divisions of
+# 0x801FD3BC and the 0x10 division of 0x801FD568. The canonical maspsx pass
+# omits those checks; --expand-div restores the same expansion used by the
+# other signed-division lifts above. /* @source 0x801FD3BC, 0x801FD568 */
+set(BOF3_OBJFLAGS_bof3_scenario_initWorkCursorMotion_c -O2 -Wa,--expand-div)
+set(BOF3_OBJFLAGS_bof3_scenario_advanceWorkCursorMotion_c -O2 -Wa,--expand-div)

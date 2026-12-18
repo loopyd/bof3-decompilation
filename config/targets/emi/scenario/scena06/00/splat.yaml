@@ -168,8 +168,36 @@ segments:
       keeps $ra alone, and the sixteen-word case table sits in the overlay
       rodata slot at 0x801F6CBC.'
   - - 8016
-    - asm
-    - func_801F8B50
+    - c
+    - runPrimaryState4Phases
+    - '@source: src/bof3/scenario/runPrimaryState4Phases.c'
+    - '@behavior: Word 4 (0-based) of the 18-word primary state table at
+      0x801FE3E4, which dispatchPrimaryStateTable indexes with the shared
+      primary scene state byte D_80146874. It steps the shared secondary scene
+      state byte D_80146875 through a 32-entry case table, so every value at
+      or above 0x20 falls to the epilogue, as do the unclaimed states 8, 9,
+      13 to 19 and 23 to 29. State 0 queues front-end action 0x0D, latches
+      D_80143BB0 to 2 and arms state 1; state 1 unless that byte reads 2 runs
+      func_801BE1B0 mode 0 and arms state 2; state 2 at progress 1 stores
+      0x350000 in D_80149308, 0x20 in D_8014932E, arms state 3 and copies
+      D_80145EC8 into D_8014930C; state 3 arms progress 2 and state 4 while
+      D_80149332 reads zero; state 4 at progress 0x0A runs func_8014ECAC mode
+      0x0D and arms state 5; state 5 while D_80143C40 reads zero clears
+      D_8014832E, queues action 0x1A, latches D_80143BB0 to 2 and arms state
+      6; state 6 unless that byte reads 2 raises D_80146866 to 1, arms state
+      7, hands D_8014686C and mode 0x0D to func_8015B580 and runs
+      resolveFrontSelection with 0x5E, 0x330000, 0x210000 and 0x81; state 7
+      at progress 0x0D hands D_8014686C and mode 0x0F to func_8015B580,
+      releases the overlay and clears the shared state bytes. States 10, 20
+      and 30 queue actions 0x29, 0x29 and 0x13, latch the phase byte to 2 and
+      arm states 0x0B, 0x15 and 0x1F; state 11 on the phase test runs
+      func_801BE1B0 mode 2 and arms 0x0C; states 12 and 22 on their progress
+      tests hand D_8014686C to func_8015B580 with modes 0x0E and 0x10 and
+      join the state 7 release-clear tail; state 21 on the phase test runs
+      func_801BE1B0 mode 0 and arms 0x16; state 31 on that test runs
+      func_8015C058 and clears both scene state bytes. The 0x18-byte frame
+      keeps $ra alone, and the 32-word case table sits in the overlay table
+      data at 0x801F6CFC.'
   - - 8984
     - c
     - runPrimaryState5Phases
@@ -310,8 +338,46 @@ segments:
       progress byte address of state 0x13, and the sixty-three-word case table
       sits in the overlay rodata slot at 0x801F6E1C.'
   - - 12788
-    - asm
-    - func_801F9DF4
+    - c
+    - runPrimaryState8Phases
+    - '@source: src/bof3/scenario/runPrimaryState8Phases.c'
+    - '@behavior: Word 8 (0-based) of the 18-word primary state table at
+      0x801FE3E4, which dispatchPrimaryStateTable indexes with the shared
+      primary scene state byte D_80146874. It steps the shared secondary scene
+      state byte D_80146875 through a 42-entry case table, so every value at
+      or above 0x2A falls to the epilogue, as do the unclaimed states 3, 6 to
+      9, 19, 23 to 29 and 33 to 39 and 41. State 0 runs func_801C16B8 and
+      func_801C601C mode 1, sorts the first three 0x140-byte local work
+      records by their party byte at D_80145F09, copies D_80146254 entries of
+      D_80144F5D into D_801FE4EC, clears D_80144F5D, writes 0xFF to
+      D_80144F5E and D_80144F5F, sets D_80146254 to 1 and arms state 1 while
+      publishing the previous count in D_801FE4E4. State 1 runs func_801BFE34
+      with 0x190000, 0x410000 and 0x19 and arms state 2; state 2 runs
+      func_801C7A54 mode 0x19 and arms state 3; state 4 runs func_801C16B8,
+      raises D_80146866 to 2, arms state 5 and runs resolveFrontSelection
+      with 0x5C, 0x190000, 0x3C0000 and 0x85; state 5 at progress 4 runs
+      func_8015C058 and clears D_80146865 to D_80146867 and both scene state
+      bytes. State 10 unless D_80143BB0 reads 2 runs func_801BE1B0 mode 6 and
+      func_801C601C mode 2 and arms 0x0B; state 11 at progress 2 runs
+      func_801BFE34 with 0x190000, 0x410000 and 0x1A and arms 0x0C; state 12
+      at progress 3 runs func_801C7A54 mode 0x1A and arms 0x0D; state 13 at
+      progress 4 raises D_80146866 to 2, arms 0x0E and runs
+      resolveFrontSelection with 0x5C, 0x190000, 0x3C0000 and 0x87. State 14
+      at progress 0x0A latches D_80143BB0 to 7, sets D_8018E244 to 1 and arms
+      0x0F; state 15 arms 0x10 while D_80143BB0 reads zero; state 16 queues
+      action 0x23, latches the phase byte to 2 and arms 0x11; state 17 unless
+      the phase byte reads 2 arms 0x12, runs func_801C16B8, toggles bit 0 of
+      D_80146871, hands D_8014686C and mode 0x1C to func_8015B580 and runs
+      resolveFrontSelection with 0x57, 0x310000, 0x2D0000 and 4. States 18,
+      22, 32 and 41 release the overlay through func_8015C058 and clear
+      progress and the shared state bytes. State 20 unless the phase byte
+      reads 2 latches it to 6 and arms 0x15; state 21 arms 0x16 while it reads
+      zero; state 30 on that test latches it to 7, clears D_8018E244 and arms
+      0x1F; state 31 arms 0x20 while the phase byte reads zero; state 40 on
+      that test arms 0x29, runs func_801C16B8, toggles bit 0 of D_80146871
+      and runs resolveFrontSelection with 0x57, 0x310000, 0x2D0000 and 4. The
+      0x158-byte frame keeps $ra and the 0x140-byte swap temporary, and the
+      42-word case table sits in the overlay table data at 0x801F6F1C.'
   - - 14288
     - c
     - runPrimaryState9Phases
@@ -487,8 +553,17 @@ segments:
       test are hoisted above the frame setup, and the 36-word case table sits in
       the overlay table data at 0x801F70E4.'
   - - 20616
-    - asm
-    - func_801FBC88
+    - c
+    - queueSelectionSlotCues
+    - '@source: src/bof3/scenario/queueSelectionSlotCues.c'
+    - '@behavior: Overlay subsegment reached by the single in-image jal of
+      runPrimaryState14Phases at 0x801FB9E0. It walks the three-byte shared
+      selection array D_80144F5A three times, queueing front-end action 0x16
+      for each slot holding 2, action 0x15 for each slot holding 1 and action
+      0x14 for each slot holding 5 through func_80150224, then latches the
+      shared phase byte D_80143BB0 to 2 and arms secondary state 0x0C in
+      D_80146875. The 0x20-byte frame keeps $ra, $s1 and $s0 across the three
+      calls.'
   - - 20872
     - c
     - runPrimaryState15Phases
@@ -578,8 +653,20 @@ segments:
     - c
     - publishWorkBaseFront2
   - - 24888
-    - asm
-    - func_801FCD38
+    - c
+    - dispatchSceneHandlerPair
+    - '@source: src/bof3/scenario/dispatchSceneHandlerPair.c'
+    - '@behavior: Overlay phase handler reached by the jal of
+      statePendingIdSetup in worlds 0x35 and 0x5E. It switches on the low
+      seven bits of the shared phase byte D_80145024 through a seven-word case
+      table: phase 0 runs runSceneHandler with 3 and dispatchSceneHandler with
+      1; phase 2 runs runSceneHandler with 4 and dispatchSceneHandler with 1;
+      phase 3 runs runSceneHandler with 3 and dispatchSceneHandler with 2;
+      phase 4 runs runSceneHandler with 5 and dispatchSceneHandler with 3;
+      phase 6 runs runSceneHandler with 4 and dispatchSceneHandler with 2;
+      phases 1 and 5 and every value at or above 7 fall to the epilogue. The
+      0x18-byte frame keeps $ra alone, and the seven-word case table sits in
+      the overlay table data at 0x801F727C.'
   - - 25040
     - c
     - dispatchRecordCallback
@@ -666,11 +753,41 @@ segments:
       main executable names 0x801FD34C, so the overlay loader that steps the run
       is its caller and the argument roles stay address-anchored.'
   - - 26556
-    - asm
-    - func_801FD3BC
+    - c
+    - initWorkCursorMotion
+    - '@source: src/bof3/scenario/initWorkCursorMotion.c'
+    - '@behavior: Handler 0 of the three-word handler table at 0x801FE46C,
+      which forwardArgsHandler indexes with work byte 0x04 of the work record
+      that scratchpad pointer cell 0x1F800044 publishes. It returns 0 when the
+      factor byte D_80181BD4[record byte 4] is zero; otherwise it takes the
+      absolute signed bytes of arguments 1 and 2, keeps their larger value,
+      clears work byte 9, arms work byte 0xB with that maximum less one or
+      zero, stores 0x10 divided by the factor into work byte 0xA and installs
+      the signed halfword argument 3 shifted left eight into work word 0x14.
+      When the maximum is non-zero it also divides both shifted arguments by
+      the product of work byte 0xA and that maximum, storing the signed
+      quotients in work words 0x0C and 0x10; otherwise both words are cleared.
+      Every arm sets work byte 4 to 1 and returns 1.'
   - - 26984
-    - asm
-    - func_801FD568
+    - c
+    - advanceWorkCursorMotion
+    - '@source: src/bof3/scenario/advanceWorkCursorMotion.c'
+    - '@behavior: Handler 1 of the three-word handler table at 0x801FE46C,
+      which forwardArgsHandler indexes with work byte 0x04 of the work record
+      that scratchpad pointer cell 0x1F800044 publishes. It advances work word
+      0x34 by word 0x0C and work word 0x38 by word 0x10, decrements work byte
+      0xA, folds work word 0x14 shifted right eight into depth halfword 0x3E
+      and adds the signed halfword argument 4 to work word 0x14, then calls
+      func_8015477C on the updated coordinate pair and resnaps the depth
+      halfword to the answer plus 0x240 when work word 0x14 is negative and
+      that answer exceeds it. When work word 0x14 is non-positive, the old
+      value it replaced was non-negative and the unsigned byte of argument 5
+      is not 0xFF, it stores whether argument 6 is non-zero into work byte 0x2A
+      and runs func_8014D8D4 with argument 5. Once work byte 0xA reads zero it
+      either reloads that byte to 0x10 divided by D_80181BD4[record byte 4]
+      and decrements work byte 0xB, or runs func_8015C9CC and sets work byte 4
+      to 2; every path returns 1. The 0x28-byte frame keeps $ra and four saved
+      registers.'
   - - 27464
     - c
     - stateCursorDepthResnap

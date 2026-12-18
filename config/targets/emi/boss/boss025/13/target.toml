@@ -16,6 +16,12 @@ sources = [
     "src/bof3/boss/refreshActivePartyBits.c",
     "src/bof3/boss/callStateTable31Boss.c",
     "src/bof3/boss/callStateTable3220Boss.c",
+    "src/bof3/boss/stateAccumulateFrontAction.c",
+    "src/bof3/boss/publishStepDataStats.c",
+    "src/bof3/boss/stateAccumulateRearm.c",
+    "src/bof3/boss/stateDeriveScriptAdvance.c",
+    "src/bof3/boss/stateAccumulateRearm2.c",
+    "src/bof3/boss/stateBattlePhaseHook.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss025_13_symbols.c",
@@ -56,6 +62,12 @@ psyq_source = "src/bof3/support/boss025_13_psyq.c"
 # splat map reads as the D_800C1804 textbin row: that address is 4-mod-8 while
 # the compiler's `.align 3` asks for 8, so the placement route lowers only this
 # section's alignment. The table's entries are the function's own case labels.
+[[matching.section_placements]]
+function = 0x800C2208
+section = ".rodata"
+address = 0x800C1804
+size = 0x18
+
 [[matching.section_placements]]
 function = 0x800C2760
 section = ".rodata"

@@ -17,6 +17,11 @@ sources = [
     "src/bof3/world/statePointersTailDerive.c",
     "src/bof3/world/stateClearWorkCountdown.c",
     "src/bof3/world/statePlayNoRan.c",
+    "src/bof3/world/renderWorkRecordFan.c",
+    "src/bof3/world/stepWorkRecordHandlers.c",
+    "src/bof3/world/stateFrontScriptGate.c",
+    "src/bof3/world/stateScaledViewBand.c",
+    "src/bof3/world/stateScaledViewMode.c",
 ]
 support_sources = [
     "src/bof3/world/copyWorkIncrementWork.c",
