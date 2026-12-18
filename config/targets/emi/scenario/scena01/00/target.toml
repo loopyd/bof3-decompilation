@@ -21,6 +21,12 @@ sources = [
     "src/bof3/scenario/runCompletionStateSeeding.c",
     "src/bof3/scenario/runCue205SelectorSequence.c",
     "src/bof3/scenario/runRecordSeedSelectorSequence.c",
+    "src/bof3/scenario/runShadowRampSelector.c",
+    "src/bof3/scenario/runWorkPointerSelector.c",
+    "src/bof3/scenario/runStageTimerSelector.c",
+    "src/bof3/scenario/runModeBitSelector.c",
+    "src/bof3/scenario/runRecordCueSelector.c",
+    "src/bof3/scenario/runSeedEndSelector.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena01_00_symbols.c",
@@ -118,6 +124,55 @@ function = 0x801FBB1C
 section = ".rodata"
 address = 0x801F7034
 size = 0x2C
+
+# runShadowRampSelector (0x801F8F34) carries its twenty-three-word switch table
+# on D_80146875 in the leading table data at 0x801F6CAC (payload offset 0xAC).
+[[matching.section_placements]]
+function = 0x801F8F34
+section = ".rodata"
+address = 0x801F6CAC
+size = 0x5C
+
+# runWorkPointerSelector (0x801F9AA0) carries its twenty-seven-word switch
+# table on D_80146875 in the leading table data at 0x801F6D44 (payload offset
+# 0x144).
+[[matching.section_placements]]
+function = 0x801F9AA0
+section = ".rodata"
+address = 0x801F6D44
+size = 0x6C
+
+# runStageTimerSelector (0x801FA24C) carries its sixty-one-word switch table on
+# D_80146875 in the leading table data at 0x801F6DB4 (payload offset 0x1B4).
+[[matching.section_placements]]
+function = 0x801FA24C
+section = ".rodata"
+address = 0x801F6DB4
+size = 0xF4
+
+# runModeBitSelector (0x801FA844) carries its forty-six-word switch table on
+# D_80146875 in the leading table data at 0x801F6EAC (payload offset 0x2AC).
+[[matching.section_placements]]
+function = 0x801FA844
+section = ".rodata"
+address = 0x801F6EAC
+size = 0xB8
+
+# runRecordCueSelector (0x801FB5BC) carries its twenty-word switch table on
+# D_80146875 in the leading table data at 0x801F6FE4 (payload offset 0x3E4).
+[[matching.section_placements]]
+function = 0x801FB5BC
+section = ".rodata"
+address = 0x801F6FE4
+size = 0x50
+
+# runSeedEndSelector (0x801FBF30) carries its nineteen-word switch table on
+# D_80146875 in the leading table data at 0x801F7064 (payload offset 0x464).
+[[matching.section_placements]]
+function = 0x801FBF30
+section = ".rodata"
+address = 0x801F7064
+size = 0x4C
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA01.EMI#0", payload_sha256 = "289b2b95706371c76f70e49226525ef995b33b57f4a2dd653eb5678801324b48", load_address = 0x801f6c00, size = 30580 }

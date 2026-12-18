@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_801F30B0(u8* record);
-void func_801F31A0(u8* record);
+void projectRingPoints(u8* record);
+void renderRingQuadBands(u8* record);
 void renderFacingAroundPoint(
     u8* record);
 void func_801F3870(void);
@@ -56,8 +56,10 @@ extern u8* D_801F44A0;
  * same triplet from the shared state and both caches it in the scratch work
  * record and publishes the D_801F44A0 base the later entries seed; the countdown
  * re-arm and state-byte increment come from the byte cells this body writes.
- * The roles of the three record helpers stay described by address: none of them
- * is lifted, and their own bodies are needed before any semantic claim.
+ * The three record helpers it calls are the ring projector projectRingPoints
+ * at 0x801F30B0, the ring band drawer renderRingQuadBands at 0x801F31A0 and
+ * the fan drawer renderFacingAroundPoint at 0x801F33DC, whose roles come from
+ * their own lifted bodies.
  *
  * Shape evidence: statement order, operand forms and the reload point of the
  * record base follow the exact sibling
@@ -85,8 +87,8 @@ void seedPublishedRecord(
   *(s32*)(record + 0x10) = D_80146954;
   *(s32*)(record + 0x14) = D_80146958;
   *(s32*)(record + 0x18) = D_8014695C;
-  func_801F30B0(record);
-  func_801F31A0(D_801F44A0);
+  projectRingPoints(record);
+  renderRingQuadBands(D_801F44A0);
   renderFacingAroundPoint(
       D_801F44A0);
   func_801F3870();

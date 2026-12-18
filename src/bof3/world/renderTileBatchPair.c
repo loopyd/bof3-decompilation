@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
-/* Unlifted eight-quad tile emitter in this overlay: its own bytes take a
- * halfword position, a texture-page value and an index byte, project eight
- * textured quads and submit them through the shared append helper.
+/* Projected tile-quad emitter of this overlay, lifted in this target as
+ * renderProjectedTileQuads: projects eight textured quads from the packed
+ * vertex table and links them through the shared packet linker.
  */
-void func_801F3AE4(s16 position, u32 texturePage, s16 index);
+void renderProjectedTileQuads(s16 position, s32 texturePage, s32 index);
 
 /* @source 0x801F3AA4
  * @behavior Emits two batches of eight textured tiles by invoking the tile
@@ -16,6 +16,6 @@ void func_801F3AE4(s16 position, u32 texturePage, s16 index);
  * @residual none
  */
 void renderTileBatchPair(void) {
-  func_801F3AE4(0x400, 0x848000, 0x10);
-  func_801F3AE4(0xC00, 0x888000, 0x11);
+  renderProjectedTileQuads(0x400, 0x848000, 0x10);
+  renderProjectedTileQuads(0xC00, 0x888000, 0x11);
 }

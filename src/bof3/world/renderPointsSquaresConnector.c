@@ -62,22 +62,20 @@ extern void func_8017AA80(void* arg0);
  * emitters of this overlay; takes the size class and the allocated size. */
 extern void appendRenderPrim(u32 sizeClass, u32 primitiveSize); /* @source 0x8014E5A0 @kind data */
 
-/* Rotated end-square emitter at 0x801F3274, unlifted in this overlay. Its own
- * bytes stamp a four-corner packet through the shared stamper at 0x8017A97C,
- * mark it semi-transparent, write the passed centre into the packet halfwords
- * +0x08/+0x0A and lay the four corners on the sine and cosine of the passed
- * phase stepped by 0x100 times the sign-extended radius shifted right 12, so
- * the roles below follow that arithmetic: centre pair, signed radius, phase. */
-extern void func_801F3274(s16 centre_x, s16 centre_y, s16 radius, u16 phase);
+/* Tinted Gouraud fan emitter at 0x801F3274, lifted in this target as
+ * renderTintedGouraudFan: eight semi-transparent POLY_G3 triangles spanning a
+ * half turn around the passed centre with the signed radius and unsigned
+ * phase, tinted from the tableLineColors record work byte +0x06 selects. */
+extern void renderTintedGouraudFan(s16 centre_x, s16 centre_y, s16 radius,
+                                   u16 phase);
 
-/* Connector emitter at 0x801F3434, unlifted in this overlay. Its own bytes
- * stamp a POLY_G4 through SetPolyG4, mark it semi-transparent, write the two
- * passed centres into the packet vertex halfwords and read the last argument
- * back as an unsigned halfword, so it takes both centres with their radii and
- * phases in the order this body passes them. */
-extern void func_801F3434(s16 centre_x0, s16 centre_y0, s16 radius0, u16 phase0,
-                          s16 centre_x1, s16 centre_y1, s16 radius1,
-                          u16 phase1);
+/* Gouraud connector emitter at 0x801F3434, lifted in this target as
+ * renderBeamBetweenWidths: emits the two 0x24-byte POLY_G4 connector quads
+ * between the two centres with their signed half widths and unsigned phases,
+ * tinted from tableLineColors. */
+extern void renderBeamBetweenWidths(s16 centre_x0, s16 centre_y0, s16 radius0,
+                                    u16 phase0, s16 centre_x1, s16 centre_y1,
+                                    s16 radius1, u16 phase1);
 
 /* @source 0x801F302C
  * @behavior Line emitter of this overlay's map-panel group, taking the two
@@ -139,10 +137,10 @@ void renderPointsSquaresConnector(
   size.y = 0;
   func_801AFFD8(point0, &size, &converted);
   radius0 = converted.x + (D_80143E6C & 1);
-  func_801F3274(line->x0, line->y0, radius0, heading + 0x400);
+  renderTintedGouraudFan(line->x0, line->y0, radius0, heading + 0x400);
   func_801AFFD8(point1, &size, &converted);
   radius1 = converted.x + (D_80143E6C & 1);
-  func_801F3274(line->x1, line->y1, radius1, heading + 0xC00);
-  func_801F3434(line->x0, line->y0, radius0, heading + 0x400, line->x1,
-                line->y1, radius1, heading + 0xC00);
+  renderTintedGouraudFan(line->x1, line->y1, radius1, heading + 0xC00);
+  renderBeamBetweenWidths(line->x0, line->y0, radius0, heading + 0x400, line->x1,
+                          line->y1, radius1, heading + 0xC00);
 }

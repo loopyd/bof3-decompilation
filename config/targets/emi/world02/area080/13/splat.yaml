@@ -35,14 +35,20 @@ segments:
     - '@source: src/bof3/world/stateInitWorkRecord.c'
     - '@behavior: area initializer, entry 0 of the six-word handler run based at 0x801F3DAC that this target dispatcher callWorkStepTable indexes with the state byte at +1 of the work record published at scratchpad cell 0x1F800044; copies the shared saved triplet D_80146954, D_80146958 and D_8014695C into the words at +0x34, +0x38 and +0x3C of that scratch work record, primes the fixed work area at 0x800E4800 from those same three words with the height words at +0x08 and +0x18 biased by 0x08000000, publishes 0x800E4800 as the record base D_801F44A0, writes 0x20 at +0x22 and zero at +0x23, rewinds the 0x800E486C record cursor through 0x801F3834, then arms the countdown byte at +0x09 of the scratch work record with 0x10 and advances its state byte at +0x01; no arguments, no return value, 0x18-byte frame holding $ra at 0x10 across the call'
   - - 308
-    - asm
-    - func_801F2D34
+    - c
+    - stateFadeRingBand
+    - '@source: src/bof3/world/stateFadeRingBand.c'
+    - '@behavior: overlay state handler, entry 1 of the six-word handler run based at 0x801F3DAC that this target dispatcher callWorkStepTable indexes with the state byte at +1 of the work record published at scratchpad cell 0x1F800044; loads the record base published in D_801F44A0 and advances the band shade byte at +0x23 by 3, calls the ring projector at 0x801F30B0 and the ring band drawer at 0x801F31A0 with the reloaded base, then decrements the countdown byte at +0x09 of the scratch work record and, when it reads zero, calls the base record clear at 0x801F3834, re-arms that byte with 0x78 and increments the state byte at +0x01; no arguments, no return value, 0x18-byte frame holding $ra at 0x10 across the calls'
   - - 480
-    - asm
-    - func_801F2DE0
+    - c
+    - stateSpawnRingTrail
+    - '@source: src/bof3/world/stateSpawnRingTrail.c'
+    - '@behavior: overlay state handler, entry 2 of the six-word handler run based at 0x801F3DAC that this target dispatcher callWorkStepTable indexes with the state byte at +1 of the work record published at scratchpad cell 0x1F800044; reloads the record base published in D_801F44A0 for the ring projector at 0x801F30B0 and the ring band drawer at 0x801F31A0, calls the eight-record table step loop at 0x801F3870 and the trail spawner at 0x801F395C with no arguments, decrements the countdown byte at +0x09 of the scratch work record and, when it reads zero, re-arms that byte with 0x1E and increments the state byte at +0x01; no arguments, no return value, 0x18-byte frame holding $ra at 0x10 across the calls'
   - - 636
-    - asm
-    - func_801F2E7C
+    - c
+    - stateExpandRingRadius
+    - '@source: src/bof3/world/stateExpandRingRadius.c'
+    - '@behavior: overlay state handler, entry 3 of the six-word handler run based at 0x801F3DAC that this target dispatcher callWorkStepTable indexes with the state byte at +1 of the work record published at scratchpad cell 0x1F800044; loads the record base published in D_801F44A0, adds 0x30 to the halfword at +0x20 and clamps the signed 16-bit sum to 0x180 when it reaches or passes 0x181, calls the ring projector at 0x801F30B0, the ring band drawer at 0x801F31A0 and the fan drawer at 0x801F33DC with the reloaded base, calls the eight-record table step loop at 0x801F3870, decrements the countdown byte at +0x09 of the scratch work record and, when it reads zero, re-arms that byte with 0x78 and increments the state byte at +0x01; no arguments, no return value, 0x18-byte frame holding $ra at 0x10 across the calls'
   - - 848
     - c
     - seedPublishedRecord
@@ -52,19 +58,25 @@ segments:
     - asm
     - decreaseWorkCountdown
   - - 1200
-    - asm
-    - func_801F30B0
+    - c
+    - projectRingPoints
+    - '@source: src/bof3/world/projectRingPoints.c'
+    - '@behavior: work-record ring projector called by every state handler of this overlay with the record base published in D_801F44A0; fills the 0x20-byte projection scratch through 0x801AFE18, projects the point at +0x00 into +0x24 and the point at +0x10 into +0x28 through 0x801AFF04, then for sixteen ring steps at phases 0x0000, 0x0100 and on to 0x0F00 builds each point from the +0x10/+0x14/+0x18 words plus the signed halfword at +0x20 multiplied by the shared angular pair 0x801783C8/0x801782FC and shifted right four, and projects it into the ring pair at +0x2C plus four times the ring index; one argument, no return value, 0x58-byte frame'
   - - 1440
-    - asm
-    - func_801F31A0
+    - c
+    - renderRingQuadBands
+    - '@source: src/bof3/world/renderRingQuadBands.c'
+    - '@behavior: work-record ring band drawer called by every state handler of this overlay with the record base published in D_801F44A0; opens the drawing environment with the texture page from GetTPage(0, 2, 0x3C0, 0) through SetDrawMode and appends a twelve-byte primitive, tracks the running minimum and maximum ring y halfword across sixteen ring steps at +0x2C while emitting one semi-transparent flat quad per step through the setter at 0x8017A9A4 with the two ring points as two vertices and the two opposite vertices on x 0x140 or zero from the signed average test against the record halfword at +0x28, all coloured by the record byte at +0x23, then draws two tiles through SetTile spanning x 0 to 0x140 between the tracked extents and the 0 and 0xF0 screen bounds in the same colour; one argument, no return value, 0x40-byte frame'
   - - 2012
     - c
     - renderFacingAroundPoint
     - '@source: src/bof3/world/renderFacingAroundPoint.c'
     - '@behavior: overlay record render step, called with the work record base published in D_801F44A0 by the exact step handler at 0x801F2F50; opens the drawing environment with the texture page from GetTPage(0, 1, 0x3C0, 0) through SetDrawMode and appends a twelve-byte primitive, then for each of sixteen ring points stored at +0x2C of that record passes the record point at +0x24 and the ring points at index i and index (i + 1) masked with 0xF to the shared cross-product test at 0x801AFF90 and, while that test reads positive, fills a semi-transparent POLY_F3 from the shared primitive cursor through the setter at 0x8017A954 with the record point as its first vertex, the two ring points as its second and third vertices and the record byte at +0x22 as its three colour bytes, appending it as a twenty-byte primitive; one argument, no return value, 0x30-byte frame holding $ra at 0x2C'
   - - 2348
-    - asm
-    - func_801F352C
+    - c
+    - renderProjectedTrail
+    - '@source: src/bof3/world/renderProjectedTrail.c'
+    - '@behavior: per-record trail drawer called by the eight-record table step loop at 0x801F3870 with the current active record of the 0x800E486C table; opens the drawing environment with the texture page from GetTPage(0, 1, 0x3C0, 0) through SetDrawMode and appends a twelve-byte primitive, fills the 0x20-byte projection scratch through 0x801AFE18, shifts each of the two four-slot projected trail groups at +0x40 and +0x50 one step toward its tail over indices 2, 1 and 0, reprojects the record position at +0x18 into +0x40 and the rotated point at +0x28 into +0x50 through 0x801AFF04, draws a semi-transparent flat line through 0x8017AA80 between the two new head pairs with the record colour word at +0x04, then emits three semi-transparent Gouraud quads through SetPolyG4 over consecutive trail slots with that colour fading by one quarter of itself per quad; one argument, no return value, 0x58-byte frame'
   - - 3124
     - c
     - stateClearBaseRecord

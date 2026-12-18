@@ -17,6 +17,12 @@ sources = [
     "src/bof3/world/claimRotationHeadingTrail.c",
     "src/bof3/world/advanceCounter26.c",
     "src/bof3/world/stateInitWorkRecord.c",
+    "src/bof3/world/stateFadeRingBand.c",
+    "src/bof3/world/stateSpawnRingTrail.c",
+    "src/bof3/world/stateExpandRingRadius.c",
+    "src/bof3/world/projectRingPoints.c",
+    "src/bof3/world/renderRingQuadBands.c",
+    "src/bof3/world/renderProjectedTrail.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area080_13_symbols.c",

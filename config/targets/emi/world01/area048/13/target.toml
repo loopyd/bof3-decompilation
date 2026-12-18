@@ -18,6 +18,12 @@ sources = [
     "src/bof3/world/stateScaledViewLevel.c",
     "src/bof3/world/queueSelectorReleaseSelectors.c",
     "src/bof3/world/renderPointsSquaresConnector.c",
+    "src/bof3/world/probeRowFoundOctants.c",
+    "src/bof3/world/renderTintedGouraudFan.c",
+    "src/bof3/world/renderBeamBetweenWidths3.c",
+    "src/bof3/world/renderTileBatchesCycle.c",
+    "src/bof3/world/renderTilePagesScroll.c",
+    "src/bof3/world/renderProjectedTileQuads.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area048_13_symbols.c",

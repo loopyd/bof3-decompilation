@@ -1,12 +1,10 @@
 #include "bof3/bof3.h"
 
-/* Unlifted eight-quad tile emitter in this overlay: its own bytes take a
- * halfword position, a texture-page value and an index byte, project eight
- * textured quads and submit them through the shared append helper. It stores
- * the incoming position straight into a halfword slot, so callers pass it
- * without truncation.
+/* Projected tile-quad emitter of this overlay, lifted in this target as
+ * renderProjectedTileQuads: projects eight textured quads from the packed
+ * vertex table and links them through the shared packet linker.
  */
-void func_801F3AE4(s32 position, u32 texturePage, s16 index);
+void renderProjectedTileQuads(s32 position, u32 texturePage, s16 index);
 
 /* @source 0x801F3874
  * @behavior Overlay step handler, entry 1 of the five-handler work-byte-+0x02
@@ -32,10 +30,11 @@ void renderBatchesColumnWrap(
 
   slots = SPAD_PTR_TABLE(u8);
   column = slots[0x11][0x09];
-  func_801F3AE4(column << 4, 0x858000, column < 0x31 ? 0 : 0x10);
+  renderProjectedTileQuads(column << 4, 0x858000, column < 0x31 ? 0 : 0x10);
   slots = SPAD_PTR_TABLE(u8);
   column = slots[0x11][0x09];
-  func_801F3AE4((column + 0x80) << 4, 0x878000, column >= 0x31 ? 0x11 : 1);
+  renderProjectedTileQuads((column + 0x80) << 4, 0x878000,
+                           column >= 0x31 ? 0x11 : 1);
   slots = SPAD_PTR_TABLE(u8);
   slots[0x11][0x09]++;
   slots = SPAD_PTR_TABLE(u8);
