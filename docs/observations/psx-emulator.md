@@ -16,7 +16,7 @@ The 4,171-run metadata snapshot contains **zero explicit selections** of
 generic workers remain to be attributed. The reviewed case below measures
 reference/inventory quality, not emulator run performance. Workers compacting
 this ledger are documentation operations, not emulator invocations. The
-[four-child editorial audit](bof3-docs.md#small-editorial-child-review) includes
+four-child editorial audit includes
 both emulator-ledger rewrites: six calls and 183.796 summed lifecycle seconds,
 with no runtime execution. It verifies surrounding-byte preservation while
 showing that the unproved reachability claim survived both rewrites.

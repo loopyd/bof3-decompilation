@@ -114,7 +114,7 @@ Proposed planning acceptance measure: compare every revised criterion with its
 task, allowed edit scope and required proof; count lost obligations, contradictory
 boundaries and unresolved interpretation gaps separately from removed tasks.
 Dropping one requested feature should not silently create a wider routing rewrite.
-The [documentation defect](bof3-docs.md#ownership-reference-edit-validation) and
+The documentation defect and
 [capability-design limits](bof3-naming.md#source-identifier-capability-discovery)
 remain distinct from the valid scope revision.
 
@@ -124,7 +124,7 @@ Parent `01a0c062`, records **155–217**, continues the same goal. Source hash a
 phase timings: `tmp/observation-ingest/older-guidance-diagnosis-metrics.json`.
 The whole interval contains **28 calls/1,682.922 observed seconds**, including
 aborted operations, user steering and confirmation; it is not productive execution
-time or a new skill-run cohort. The [docs ledger](bof3-docs.md#capability-guidance-and-premature-closure)
+time or a new skill-run cohort. The docs ledger
 owns the 15-call/58.256-second guidance phase; the [test ledger](bof3-test.md#early-validation-bottleneck-diagnosis)
 owns the eleven-call timing/source investigation. Shared phases are not added again
 when aggregating by skill.

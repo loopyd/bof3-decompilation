@@ -104,7 +104,7 @@ and joins: `tmp/observation-ingest/older-baseline-bitfield-metrics.json`.
 
 ## Editorial provenance and recovered witness
 
-The [editorial audit](bof3-docs.md#rizin-and-type-editorial-child-review) covers
+The editorial audit covers
 both rewrites of this ledger: six calls/246.454 summed lifecycle seconds. The
 first worker received the full 120-bullet ledger; its exported transcript was
 clipped, and the missing tail is now recovered from its retained native session.

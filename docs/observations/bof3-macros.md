@@ -13,7 +13,7 @@ generic workers and parent operations still require attribution. The 14 findings
 below are historical code-generation cases, not 14 skill missions or accepted
 macro transactions. Their source-level reconciliation remains pending.
 
-The [editorial audit](bof3-docs.md#macro-and-docs-editorial-child-review) fully
+The editorial audit fully
 reviews both rewrites of this ledger: five calls/241.177 summed lifecycle seconds,
 not macro missions. It recovered a dropped [transaction-test timing baseline](bof3-test.md#recovered-transaction-test-timing):
 the two macro cases reported 159.84 and 154.59 seconds. These measurements justify

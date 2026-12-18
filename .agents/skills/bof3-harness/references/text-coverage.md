@@ -1,37 +1,45 @@
 # text coverage
 
-`bin/harness text coverage --root out/extracted --strict`: account for complete extracted inputs and unresolved text coverage
+account for complete extracted inputs and unresolved text coverage.
 
 Owner: `harness.commands.text` entry `main` kind `passthrough`.
 
 ## ActionInput
 
-Pydantic v2 model `harness.config.ActionInput`:
+`harness.config.ActionInput` (Pydantic v2) accepts `argv: list[str]` command words, `json: bool = False`, and parser-defined extra fields.
 
-- `argv: list[str]` required command words for JSON pipe invocation.
-- `json: bool = False` parser JSON flag field.
-- Extra parser fields allowed by the action input model.
+Parser help:
+```text
+Account for every extracted file and EMI payload, preserving unresolved coverage
 
-JSON request:
+Usage: bof3-text coverage [OPTIONS]
+
+Options:
+      --payloads <PAYLOADS>      Payload inventory: families known not to be text, skipped before they are parsed [default: out/text-payloads/inventory.json]
+      --root <ROOT>              Complete extracted disc tree, including executable and non-EMI files [default: out/extracted]
+      --no-payloads              Search without the payload exclusion (for comparison only)
+      --strict                   Fail after reporting if any source or range remains unresolved
+      --no-readable              Report every candidate the scanner forms, without the readability floor (comparison only)
+      --vocabulary <VOCABULARY>  Vocabulary the readability rule checks its words against [default: out/text-vocabulary/vocabulary.json]
+      --no-vocabulary            Report words without checking them against the vocabulary (comparison only)
+  -v, --verbose...               Increase log verbosity: -v info, -vv debug, -vvv/-vvvv trace
+  -n, --no-color                 Disable coloured output (also honours NO_COLOR)
+      --json                     Emit JSON for command output and for log records
+  -h, --help                     Print help
+```
+
+Request example:
 
 ```json
 {"argv":["text","coverage","--root","out/extracted","--strict"]}
 ```
 
-Parser usage:
-
-```text
-Usage: bof3-text coverage [OPTIONS]
-```
-
 ## ActionOutput
 
-Frozen Pydantic v2 model `harness.config.ActionOutput` fields: `exit_code: int | None = 0`, `status: str = "ok"`, `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
+Frozen Pydantic v2 `harness.config.ActionOutput` envelope:
 
-JSON response:
+- `exit_code: int | None = 0`; `status: str = "ok"` (`error` on nonzero exit).
+- `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
 
-```json
-{"exit_code":0,"status":"ok","detail":null,"stdout":"","stderr":"","result":null}
-```
-
-Invalid input returns `exit_code: 2` and `status: "error"`; action failures keep nonzero exit and stderr diagnostics.
+Invocation forwards the action token and remaining arguments to this owner; owner output is captured on stdout/stderr.
+Invalid input or parser refusal returns `exit_code: 2` with `status: "error"` and diagnostics on stderr/stdout.

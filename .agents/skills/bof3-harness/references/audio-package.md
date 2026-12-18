@@ -1,37 +1,34 @@
 # audio package
 
-`bin/harness audio package out/bof3-audio-source.zip`: package Rust sources, local crates, lockfiles and licenses
+package Rust sources, local crates, lockfiles and licenses.
 
 Owner: `harness.commands.audio` entry `package_main` kind `label`.
 
 ## ActionInput
 
-Pydantic v2 model `harness.config.ActionInput`:
+`harness.config.ActionInput` (Pydantic v2) accepts `argv: list[str]` command words, `json: bool = False`, and parser-defined extra fields.
 
-- `argv: list[str]` required command words for JSON pipe invocation.
-- `json: bool = False` parser JSON flag field.
-- Extra parser fields allowed by the action input model.
+Parser usage:
+```text
+usage: bin/harness audio package [-h] [--example] [output]
+```
+Parsed arguments:
+- `-h/--help` -> `help` (flag) - show this help message and exit
+- `--example` -> `example` (flag default=False) - print a minimal invocation
+- `output` (positional optional)
 
-JSON request:
+Request example:
 
 ```json
 {"argv":["audio","package","out/bof3-audio-source.zip"]}
 ```
 
-Parser usage:
-
-```text
-usage: bin/harness audio package [-h] [--example] [output]
-```
-
 ## ActionOutput
 
-Frozen Pydantic v2 model `harness.config.ActionOutput` fields: `exit_code: int | None = 0`, `status: str = "ok"`, `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
+Frozen Pydantic v2 `harness.config.ActionOutput` envelope:
 
-JSON response:
+- `exit_code: int | None = 0`; `status: str = "ok"` (`error` on nonzero exit).
+- `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
 
-```json
-{"exit_code":0,"status":"ok","detail":null,"stdout":"","stderr":"","result":null}
-```
-
-Invalid input returns `exit_code: 2` and `status: "error"`; action failures keep nonzero exit and stderr diagnostics.
+Invocation runs this owner handler; command output is captured on stdout/stderr, `result` is null in the JSON pipe envelope.
+Invalid input or parser refusal returns `exit_code: 2` with `status: "error"` and diagnostics on stderr/stdout.

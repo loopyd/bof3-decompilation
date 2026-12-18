@@ -100,7 +100,7 @@ class Relocation(HarnessRecord):
 
 
 @dataclass(frozen=True)
-class FunctionImage(HarnessRecord):
+class RelocatableFunctionImage(HarnessRecord):
     """Complete actual symbol bytes, with whole-object relocation inventory.
 
     ``value`` is section-relative for this relocatable object, never an original
@@ -119,7 +119,7 @@ class FunctionImage(HarnessRecord):
 
 
 @dataclass(frozen=True)
-class ObjectSection(HarnessRecord):
+class RelocatableSection(HarnessRecord):
     """Actual section metadata; allocation flags do not prove runtime placement."""
 
     index: int
@@ -441,7 +441,7 @@ class RelocatableObjectInspector:
     @staticmethod
     def extract_function(
         data: bytes, entry_symbol: str, *, limit: int
-    ) -> FunctionImage:
+    ) -> RelocatableFunctionImage:
         """Extract a whole actual ELF symbol with bounded relocation inventory.
 
         The caller supplies an artifact-size ceiling, never a desired function size.
@@ -469,7 +469,7 @@ class RelocatableObjectInspector:
         start = section["offset"] + entry["value"]
         body = data[start : start + entry["size"]]
         _require(len(body) == entry["size"], "actual function extent is incomplete")
-        return FunctionImage(
+        return RelocatableFunctionImage(
             symbol=entry_symbol,
             object_sha256=hashlib.sha256(data).hexdigest(),
             section_index=entry["section"],
@@ -485,8 +485,8 @@ class RelocatableObjectInspector:
 
     @staticmethod
     def verify_extraction(
-        record: FunctionImage, data: bytes, entry_symbol: str, *, limit: int
-    ) -> FunctionImage:
+        record: RelocatableFunctionImage, data: bytes, entry_symbol: str, *, limit: int
+    ) -> RelocatableFunctionImage:
         """Re-derive complete extraction from raw ELF and reject changed copied records.
 
         No claimed extent or digest controls the independent extraction. Equality
@@ -494,11 +494,14 @@ class RelocatableObjectInspector:
         This checks correspondence to the object, never original-byte acceptance.
         """
 
-        _require(type(record) is FunctionImage, "extraction must be a FunctionImage")
+        _require(
+            type(record) is RelocatableFunctionImage,
+            "extraction must be a RelocatableFunctionImage",
+        )
         expected = RelocatableObjectInspector.extract_function(
             data, entry_symbol, limit=limit
         )
-        for field in fields(FunctionImage):
+        for field in fields(RelocatableFunctionImage):
             actual_value = getattr(record, field.name)
             expected_value = getattr(expected, field.name)
             _require(
@@ -532,7 +535,7 @@ class RelocatableObjectInspector:
     @staticmethod
     def inspect_sections(
         data: bytes, entry_symbol: str, *, limit: int
-    ) -> tuple[ObjectSection, ...]:
+    ) -> tuple[RelocatableSection, ...]:
         """Expose bounded ELF sections after validating the actual object and entry.
 
         This supports relocation target classification. No section name, allocation
@@ -547,7 +550,7 @@ class RelocatableObjectInspector:
             data, entry_symbol, limit=limit
         )
         return tuple(
-            ObjectSection(
+            RelocatableSection(
                 index=index,
                 kind=section["type"],
                 flags=section["flags"],

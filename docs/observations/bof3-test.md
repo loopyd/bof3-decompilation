@@ -11,7 +11,7 @@ One skill-grounded parent recipe-scoping operation is attributed below; no stand
 operational child mission has yet been attributed. Creation-time wrapper smokes and
 supporting test evidence from other skills remain separate from that denominator.
 
-The [editorial child audit](bof3-docs.md#small-editorial-child-review) covers two
+The editorial child audit covers two
 rewrites of this ledger: five calls and 153.952 summed lifecycle seconds, with
 no test execution. Removing two unmeasured fragments and later rewording an empty
 section did not establish that test-operation history contained no useful lessons.
@@ -733,7 +733,7 @@ This audit neither implements optimization nor authorizes additional tests.
 
 ## Recovered framing and status benchmark leads
 
-The [first loop compactor](bof3-docs.md#first-loop-editorial-review) discarded two
+The first loop compactor discarded two
 test-operation leads from its native input. They are historical claims requiring
 original-run recovery, not new test executions or `bof3-test` invocations. Pinned
 native source: `6df96477-0dbc-44c9-a939-49b2a0289e4d/run-0/session.jsonl` beneath

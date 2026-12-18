@@ -1,37 +1,37 @@
 # decomp audit
 
-`bin/harness decomp audit`: audit retained lift candidates
+audit retained lift candidates.
 
 Owner: `harness.commands.agent_run` entry `main` kind `passthrough`.
 
 ## ActionInput
 
-Pydantic v2 model `harness.config.ActionInput`:
+`harness.config.ActionInput` (Pydantic v2) accepts `argv: list[str]` command words, `json: bool = False`, and parser-defined extra fields.
 
-- `argv: list[str]` required command words for JSON pipe invocation.
-- `json: bool = False` parser JSON flag field.
-- Extra parser fields allowed by the action input model.
+Parser usage:
+```text
+usage: bin/harness decomp [-h] [--root ROOT] [--example] {diagnose,audit} ...
+```
+Parsed arguments:
+- `-h/--help` -> `help` (flag) - show this help message and exit
+- `--root` -> `root` (Path default=PosixPath('/mnt/PROJECTS/repos/rebof3-simple'))
+- `--example` -> `example` (flag default=False) - print a minimal invocation
+Subcommands:
+- `diagnose`: `-h/--help` -> `help` (flag); `request` (positional required); `--expected-request-digest` -> `expected_request_digest` (str required); `--output` -> `output` (str required)
+- `audit`: `-h/--help` -> `help` (flag); `diagnosis` (positional required); `proposal` (positional required); `--expected-diagnosis-digest` -> `expected_diagnosis_digest` (str required); `--expected-proposal-sha256` -> `expected_proposal_sha256` (str required); `--output` -> `output` (str required); `--proposal-format` -> `proposal_format` (str choices=mission,unmeasured default="mission")
 
-JSON request:
+Request example:
 
 ```json
 {"argv":["decomp","audit"]}
 ```
 
-Parser usage:
-
-```text
-usage: bin/harness decomp audit [-h] --expected-diagnosis-digest EXPECTED_DIAGNOSIS_DIGEST --expected-proposal-sha256 EXPECTED_PROPOSAL_SHA256 --output OUTPUT [--proposal-format {mission,unmeasured}] diagnosis proposal
-```
-
 ## ActionOutput
 
-Frozen Pydantic v2 model `harness.config.ActionOutput` fields: `exit_code: int | None = 0`, `status: str = "ok"`, `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
+Frozen Pydantic v2 `harness.config.ActionOutput` envelope:
 
-JSON response:
+- `exit_code: int | None = 0`; `status: str = "ok"` (`error` on nonzero exit).
+- `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
 
-```json
-{"exit_code":0,"status":"ok","detail":null,"stdout":"","stderr":"","result":null}
-```
-
-Invalid input returns `exit_code: 2` and `status: "error"`; action failures keep nonzero exit and stderr diagnostics.
+Invocation forwards the action token and remaining arguments to this owner; owner output is captured on stdout/stderr.
+Invalid input or parser refusal returns `exit_code: 2` with `status: "error"` and diagnostics on stderr/stdout.

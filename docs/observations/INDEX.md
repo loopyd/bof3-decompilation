@@ -261,7 +261,7 @@ A separate run-metadata refresh generated at **2026-09-27 17:01:35 UTC** scanned
 zero metadata parse errors and zero conflicting copies. Attribution is **261
 explicit skill selections**, **3,228 historical-role candidates** (unverified),
 and **1,038 unattributed runs**. The explicit selections are 260 `bof3-re` and
-one `bof3-docs`; the other 20 skills have no explicit metadata selection in this
+one retired docs skill; the other 20 skills have no explicit metadata selection in this
 scan. This does not rule out parent-level skill work or prove absence from a
 skill's history. Tool-call and duration fields are each present for 3,186 runs;
 **218 child-report parses failed**.
@@ -270,7 +270,7 @@ For `bof3-re`, 188/260 explicit runs have recorded tool counts and durations:
 5,011 calls total (median 23, p90 44, max 128) and 32,248.660 summed seconds
 (median 138.050, p90 332.056, max 837.702). Run metadata labels 68 checked,
 35 rejected, 15 attested and 142 not-required; these are not accepted task units.
-The single explicit `bof3-docs` run exited 1 after four failed generations and
+The single explicit retired docs-skill run exited 1 after four failed generations and
 recorded zero tool calls, so it cannot establish a normal performance rate. For
 skill optimization, repair the missing run fields and report parser errors, then
 pair run cost with task-unit outcomes; the current metadata alone cannot support
@@ -467,7 +467,7 @@ Raw child transcripts and the wider history remain pending. The broad extractor
 has now been reconciled for this parent: its startup error is classified separately,
 and eight repeated LSP summary occurrences are duplicate diagnostic evidence.
 All eighteen editorial children are fully reviewed in the
-[docs ledger](bof3-docs.md#first-re-editorial-review-and-cohort-closure); older domain
+docs ledger; older domain
 children and the wider corpus remain pending. Fifty-five of their 65 exported
 result bodies exactly match native records; all ten clipped exports are recovered.
 All native read continuations are reviewed. Operational leads
@@ -689,7 +689,7 @@ explicit gate-scoping correction: fourteen correction calls, a 9-second no-pytes
 check, and 88 focused tests in 15.95 seconds. Full/unit wrapper execution was not
 shown. This changes gate scope rather than speeding up the same suite. The enclosing
 sixteen-call slice includes a resumed lift's 728.914-second wait. Records **1369–1406**
-add twenty calls/1,631.504 observed seconds. The [documentation migration](bof3-docs.md#routing-migration-after-provider-failure)
+add twenty calls/1,631.504 observed seconds. The documentation migration
 used fourteen calls/245.774 seconds: eight sections moved and eighteen incoming
 references rewritten, but three outgoing links acquired incorrect resolutions.
 The failed explicit child is the previously inventoried zero-tool provider failure.
@@ -705,7 +705,7 @@ four raw rows admitted and existing suites passed, but global admission was not
 bound to selected reviewed changes. The [next lift](bof3-re.md#separate-pointer-lifetimes-and-a-qualified-exact-review)
 used 156 child calls/1,381.566 summed seconds and independently matched 80/80;
 representation causality and search-budget accounting remain qualified. Records
-**1443–1471** add the [annotation-retirement case](bof3-docs.md#annotation-retirement-without-transfer-evidence):
+**1443–1471** add the annotation-retirement case:
 15 parent calls/184.019 seconds, twenty removed comment blocks and six changed
 reference files. Complete knowledge transfer remained unproved; native checks
 covered six of twenty affected sources, while strict and aggregate validators
@@ -850,7 +850,6 @@ checks and accepted outcomes; no single score substitutes for those measures.
 
 | Skill | File | Curated content |
 | --- | --- | --- |
-| `bof3-docs` | [bof3-docs.md](bof3-docs.md) | documentation workflow and coverage integrity |
 | `bof3-lift-loop` | [bof3-lift-loop.md](bof3-lift-loop.md) | mission economics, fan-out and serialized writers |
 | `bof3-macros` | [bof3-macros.md](bof3-macros.md) | macro workflow |
 | `bof3-naming` | [bof3-naming.md](bof3-naming.md) | capability ceiling, evidence and transaction cost |

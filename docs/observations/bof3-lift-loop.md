@@ -1293,7 +1293,7 @@ Three one-hour worker timeouts consumed **10,800.086 seconds / 269 calls**, with
 ## Important observations
 
 Four operational leads recovered from the complete inputs to the
-[second loop/RE rewrite](bof3-docs.md#second-loop-and-re-editorial-review).
+second loop/RE rewrite.
 Those inputs prove what compaction discarded; original run identities and event
 logs remain pending. Treat these reported measurements as investigation baselines,
 not verified campaign rates. The former `dispatchSoundCue` and `drawTexturedFrame`
@@ -1326,7 +1326,7 @@ considering another eight, exposing ambiguity between per-sweep and per-mission
 budgets. That intention does not prove the additional sweep ran. No harness changes
 or expanded tests are claimed here.
 
-The [first RE input](bof3-docs.md#first-re-editorial-review-and-cohort-closure)
+The first RE input
 adds a reported execution lead: **five `bin/shape-sweep` calls, each at most eight
 variants, totaling 36 measured variants** for `emi/world00/area030/04@0x801DA92C`
 (native result 13, line 59). Original execution remains unverified. Unlike the
@@ -1335,7 +1335,7 @@ proves mission authorization. Proposed budget metric: total eligible variants an
 cost per target mission across all batches, with exceptions tied to explicit
 authorization. Per-call limits alone cannot establish compliance with a mission cap.
 
-The [first rewrite audit](bof3-docs.md#first-loop-editorial-review) confirms that
+The first rewrite audit confirms that
 the profile/permuter leads survived 461→35 compaction before the second rewrite
 discarded them. Its input also recorded target-selection confusion: one report
 tested `0x801E60DC` for a source tagged `0x801E5824`, then recognized the mismatch;

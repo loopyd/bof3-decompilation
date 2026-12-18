@@ -227,8 +227,7 @@ rebuild, disc-image mastering or runtime acceptance.
 
 ## Validation gates
 
-Run focused existing tests for changed owners, Ruff, documentation drift and
-`just check`. `just check-all` also runs all Python units. Tests assert behavior
+Run focused existing tests for changed owners, Ruff and `just check`. `just check-all` also runs all Python units. Tests assert behavior
 or parsed structure rather than literal skill prose. Report failed, skipped and
 unavailable checks separately.
 

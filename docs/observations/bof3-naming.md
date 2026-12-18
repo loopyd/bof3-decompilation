@@ -1382,7 +1382,7 @@ review remains pending.
 Two documentation workers compacted this ledger's observation section, using six
 calls and 235.429 summed lifecycle seconds for **136→31** and **36→29** bullets.
 They are not naming missions and add nothing to the 13-run namer denominator.
-The [docs review](bof3-docs.md#naming-editorial-child-review) records complete source
+The docs review records complete source
 reads, recovered export clipping, verified byte preservation and rejected metadata
 acceptance. Both briefs protected the old denominator and universal capability
 claim from edits; byte preservation kept those errors until the source audit above

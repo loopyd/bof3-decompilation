@@ -2115,7 +2115,7 @@ staged-file/evidence checks; its domain verdict is separately **repair**. The
 reviewer's 2,081.457 seconds is about 35 minutes, not the parent's claimed 14-minute
 runtime: **14m32s was only the final wait**. The two parent waits total 2,072.264
 seconds and overlap child execution. Writer delivery to review dispatch took
-193.230 seconds during the [annotation-retirement request](bof3-docs.md#annotation-retirement-without-transfer-evidence);
+193.230 seconds during the annotation-retirement request;
 review dispatch to delivery took 2,091.711 seconds. A finalize steer preceded the
 report by 882.075 seconds, without a phase trace establishing where that time went.
 
@@ -2303,7 +2303,7 @@ No installed extension or harness change is made by this audit.
 
 ## Curated findings from mission reports
 
-The [initial harvest audit](bof3-docs.md#initial-history-harvest) qualifies this
+The initial harvest audit qualifies this
 material's provenance. Parent records 1606–1632 selected 47 truncated excerpts
 from 790 report files using phrase/numeric filters; this was not complete review
 or 47 independently accepted experiments. Per-row source IDs were not retained
@@ -2319,7 +2319,7 @@ duration threshold could not measure lifter timeouts because all 678 lacked
 recorded duration. Use the attributed cohorts and independent transcript costs
 above; a larger metadata sample does not repair missing outcome evidence.
 
-The [editorial-pass audit](bof3-docs.md#selective-filtering-and-semantic-summary-claims)
+The editorial-pass audit
 found 21 RE findings, not the claimed 18, synthesized from shortened previews.
 Retain them as case-specific leads pending complete source reconciliation; they
 do not establish comparative technique yields or new acceptance rules.
@@ -2378,7 +2378,7 @@ do not establish comparative technique yields or new acceptance rules.
     dispatch branch delay slot as the last residual.
 18. **Boundary rules need precision/recall, not plausibility.** Against the marker proxy (502 code slots) the
     current rule selected 513 → 502 TP / 11 FP (precision 0.979); signal-only selected 508 → 502 TP / 6 FP.
-    Ten `AREA176–185` payloads have 29 `jr $ra` **and** 29 analyzer starts inside `[4,0x6E0)`; all 12
+    Ten `AREA176–185` payloads have 29 `jr $ra` **and** 29 analyzer starts inside `4,0x6E0)`; all 12
     unconfigured payloads lacked `target.toml`, so the rule was applied to 35 payloads excluding every
     payload its own pilot validated. Splat layout: 365/365 splats start at offset 0, 193 use code start 4.
 
@@ -2394,7 +2394,7 @@ do not establish comparative technique yields or new acceptance rules.
 
 The second RE rewrite used **three calls/121.153 lifecycle seconds** to compact
 49 bullets to 27. Its native input and complete transcript are reviewed in the
-[docs ledger](bof3-docs.md#second-loop-and-re-editorial-review); this is editorial
+[docs ledger; this is editorial
 cost, not another reverse-engineering mission. Three merged rows retained their
 witnesses, while nineteen rows were discarded, including two operational hazards.
 
@@ -2410,7 +2410,7 @@ clarification, not evidence that current sweep tooling has been fixed.
 
 ### Recovered measurement and screening leads
 
-The [first RE editorial review](bof3-docs.md#first-re-editorial-review-and-cohort-closure)
+The first RE editorial review
 recovered the following from native session
 `.pi/sessions/2026-09-25T23-10-21-878Z_01a0dad5-86b6-74b4-97f0-9382ab99ade4/2dc53811-1df1-4511-80da-c30105d245a6/run-0/session.jsonl`.
 Record/line locations below refer to native result bodies. These are historical

@@ -18,7 +18,7 @@ Pick the active node, read its reference, then invoke it.
 - JSON pipe: send one `ActionInput` JSON object to `bin/harness --json-stdin` or stdin; receive one `ActionOutput` JSON object.
 - `ActionInput` fields: `argv: list[str]`, `json: bool = False`; extra parser fields are allowed.
 - `ActionOutput` fields: `exit_code`, `status`, `detail`, `stdout`, `stderr`, `result`.
-- Each reference details one active registry node: command example, owner, parser usage, ActionInput request, and ActionOutput response.
+- Each reference details one active registry node: command example, owner, parser usage, parsed arguments, ActionInput request, and ActionOutput response.
 - Invalid input returns `exit_code: 2` with `status: "error"`; action failures keep nonzero exits and stderr diagnostics.
 
 ## Active registry nodes
@@ -44,6 +44,7 @@ Pick the active node, read its reference, then invoke it.
 | `analysis rz-project` | [analysis-rz-project.md](references/analysis-rz-project.md) | isolated Rizin analyze/status/open |
 | `analysis rizin` | [analysis-rizin.md](references/analysis-rizin.md) | run the pinned local Rizin analyzer |
 | `analysis spimdisasm` | [analysis-spimdisasm.md](references/analysis-spimdisasm.md) | run the pinned spimdisasm disassembler |
+| `analysis machinecode` | [analysis-machinecode.md](references/analysis-machinecode.md) | derive bounded MIPS-I leaf schedules from function bytes |
 | `audio build` | [audio-build.md](references/audio-build.md) | Cargo build; optionally run a Rust audio operation |
 | `audio package` | [audio-package.md](references/audio-package.md) | package Rust sources, local crates, lockfiles and licenses |
 | `audio index` | [audio-index.md](references/audio-index.md) | run Rust audio index |
@@ -57,6 +58,8 @@ Pick the active node, read its reference, then invoke it.
 | `build` | [build.md](references/build.md) | build all lifts, one TARGET, or one TARGET@0xADDRESS |
 | `build payload` | [build-payload.md](references/build-payload.md) | build a verified hybrid executable or resident EMI payload |
 | `build variants` | [build-variants.md](references/build-variants.md) | resolve and stage per-object compiler variants |
+| `build object` | [build-object.md](references/build-object.md) | inspect or extract one ELF32 MIPS relocatable object |
+| `build prelude` | [build-prelude.md](references/build-prelude.md) | emit or stage the explicit C89 typedef prelude |
 | `combiner` | [combiner.md](references/combiner.md) | source membership, relationships and native checks |
 | `decomp diagnose` | [decomp-diagnose.md](references/decomp-diagnose.md) | diagnose one parent lift request |
 | `decomp audit` | [decomp-audit.md](references/decomp-audit.md) | audit retained lift candidates |

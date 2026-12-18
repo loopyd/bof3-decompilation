@@ -170,6 +170,11 @@ DOMAINS: Mapping[str, Domain] = {
                 name="spimdisasm",
                 example="bin/harness analysis spimdisasm --help",
             ),
+            "machinecode": Action(
+                "derive bounded MIPS-I leaf schedules from function bytes",
+                "harness.commands.analysis_machinecode",
+                example="bin/harness analysis machinecode out/unit.bin --address 0x80010000 --length 8 --json",
+            ),
         },
     ),
     "audio": Domain(
@@ -219,6 +224,16 @@ DOMAINS: Mapping[str, Domain] = {
                 "resolve and stage per-object compiler variants",
                 "harness.commands.compiler_variants",
                 example="bin/harness build variants path gcc-2.7.2-psx",
+            ),
+            "object": Action(
+                "inspect or extract one ELF32 MIPS relocatable object",
+                "harness.commands.build_object",
+                example="bin/harness build object build/out/unit.o main --mode extract --json",
+            ),
+            "prelude": Action(
+                "emit or stage the explicit C89 typedef prelude",
+                "harness.commands.build_prelude",
+                example="bin/harness build prelude --output out/include/stdint.h",
             ),
         },
         passthrough=Action(

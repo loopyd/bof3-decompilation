@@ -472,8 +472,7 @@ git diff --check
 `build` compiles authored objects; it does not reconstruct a complete image.
 `bin/harness lift status --detail minimal` prints totals, `normal` adds target
 totals and invalid details, and `full` prints every function. `just check` runs
-lint, documentation drift, text-tool tests and corpus checks, symbol validation
-and source validation. `just check-all` adds the full Python suite. Neither
+lint, text-tool tests and corpus checks, symbol validation and source validation. `just check-all` adds the full Python suite. Neither
 command supplies live acceptance evidence for an individual lift.
 
 On a cold or partially invalidated cache, `bin/harness lift status` batch-builds all

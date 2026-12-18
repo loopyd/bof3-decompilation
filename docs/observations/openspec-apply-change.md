@@ -434,7 +434,7 @@ zero invalid lifts. The symbol check retained 89 findings and exit 2.
   are inadequate substitutes for a structured result.
 - **Keep negative search and behavior claims bounded.** A no-match `grep` joined
   with `&&` skipped later discovery queries (553); a fresh import read recovered
-  the alias. Help's one `docs` occurrence belonged to retained `source docs`, not
+  the alias. Help's one `docs` occurrence belonged to a removed documentation command, not
   the removed domain. Later dotted-import grep plus module import success did not
   exercise `agent context cleanup docs` path validation, although the final report
   claimed that consumer still behaved identically. Surviving negative results and
@@ -445,7 +445,7 @@ closure; documentation references should provide a scoped replacement verificati
 procedure with explicit unsupported forms; harness result helpers should preserve
 exit/stdout/stderr once for reuse. Measure missing required reads, unmatched
 obligations, invalid checker invocations, repeated probe cost and unsupported
-behavior claims on comparable retirements. The [documentation ledger](bof3-docs.md)
+behavior claims on comparable retirements. The documentation ledger
 retains migration-specific implications; no tool restoration or new tests are
 authorized by these observations.
 

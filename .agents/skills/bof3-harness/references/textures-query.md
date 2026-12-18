@@ -1,37 +1,36 @@
 # textures query
 
-`bin/harness textures query out/textures/index.json --category font --json`: query a fresh graphics catalog
+query a fresh graphics catalog.
 
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 ## ActionInput
 
-Pydantic v2 model `harness.config.ActionInput`:
+`harness.config.ActionInput` (Pydantic v2) accepts `argv: list[str]` command words, `json: bool = False`, and parser-defined extra fields.
 
-- `argv: list[str]` required command words for JSON pipe invocation.
-- `json: bool = False` parser JSON flag field.
-- Extra parser fields allowed by the action input model.
+Parser usage:
+```text
+usage: bin/harness textures [--example]
+                            {categories,index,query,unpack,pack,frame,verify,coverage,ranges,package}
+                            ...
+```
+Parsed arguments:
+- `--example` -> `example` (flag default=False) - print a minimal invocation
+- `operation` (positional required choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
+- `arguments` (positional required)
 
-JSON request:
+Request example:
 
 ```json
 {"argv":["textures","query","out/textures/index.json","--category","font","--json"]}
 ```
 
-Parser usage:
-
-```text
-Usage: bof3-textures query [OPTIONS] <INDEX>
-```
-
 ## ActionOutput
 
-Frozen Pydantic v2 model `harness.config.ActionOutput` fields: `exit_code: int | None = 0`, `status: str = "ok"`, `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
+Frozen Pydantic v2 `harness.config.ActionOutput` envelope:
 
-JSON response:
+- `exit_code: int | None = 0`; `status: str = "ok"` (`error` on nonzero exit).
+- `detail: str | None`, `stdout: str | None`, `stderr: str | None`, `result: Any`.
 
-```json
-{"exit_code":0,"status":"ok","detail":null,"stdout":"","stderr":"","result":null}
-```
-
-Invalid input returns `exit_code: 2` and `status: "error"`; action failures keep nonzero exit and stderr diagnostics.
+Invocation forwards the action token and remaining arguments to this owner; owner output is captured on stdout/stderr.
+Invalid input or parser refusal returns `exit_code: 2` with `status: "error"` and diagnostics on stderr/stdout.

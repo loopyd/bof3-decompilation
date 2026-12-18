@@ -12,7 +12,7 @@ The maintained forks have their own source and documentation owners:
 | --- | --- | --- |
 | [pcsx-redux-agentic](pcsx-redux-agentic/README.md) | Linux emulator, embedded Lua missions and native capture APIs | [Emulator harness](../docs/agents/pcsx-redux-agentic.md) |
 | [rz-psxdec](rz-psxdec/README.md) | Rizin plugin, overlay mounts and original-only generation | [Native build](../tools/retdec-psx/README.md) |
-| [retdec-psx](retdec-psx/README.md) | PS1 decoder, analysis and C output backend | [Reconstruction](../tools/retdec-psx/reconstruction.md) |
+| [retdec-psx](retdec-psx/README.md) | PS1 decoder, analysis and C output backend | [Toolchain](../tools/retdec-psx/README.md) |
 
 Commit fork changes in their repositories, then update this project's gitlinks.
 Compare dependency changes with the canonical upstream and document their reason.

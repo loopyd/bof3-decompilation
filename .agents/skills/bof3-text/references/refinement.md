@@ -35,7 +35,7 @@ superseded parsers and paths.
 
 ## Verify and report
 
-Run the existing Rust checks, affected harness checks, documentation drift and the
+Run the existing Rust checks, affected harness checks and the
 repository's shared gate. Use disposable outputs to check deterministic coverage,
 mutation detection, full known-bank round trips, capacity refusal, shared-row
 consistency, stale provenance and source preservation. New regression tests require

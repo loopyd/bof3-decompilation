@@ -201,7 +201,7 @@ with explicit presets and percussion aliases. Empty presets use a separate
 nonlooping zero sample. A compatible consumer can allocate a short silent voice;
 the original US game allocates none. This is a documented approximation, not
 GM timbre substitution. The channel defaults and note-on result are established
-by the [game runtime evidence](../specs/formats/audio.md#initial-channel-programs-and-editable-empty-programs).
+by the [game runtime evidence](../specs/formats/audio.md#initial-channel-programs-and-editable-program-layers).
 
 An empty preset can be populated by assigning existing VAB tone instruments,
 with matching percussion-alias assignments. The Rust inverse validates layers,

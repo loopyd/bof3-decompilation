@@ -71,7 +71,7 @@ calculate addresses mechanically, and require original evidence before promotion
 
 ## Editorial provenance and source gaps
 
-The [editorial audit](bof3-docs.md#rizin-and-type-editorial-child-review) fully
+The editorial audit fully
 reviews both ledger rewrites: seven calls/274.734 summed lifecycle seconds, with
 no analyzer execution. The retained twenty legacy bullets remain summaries of
 mixed prompts/reports; their original missions are still pending. In particular,
