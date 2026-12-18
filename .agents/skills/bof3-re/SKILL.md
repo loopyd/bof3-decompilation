@@ -58,3 +58,9 @@ Companion record proves catalog identity and original `jal`, not ABI/ownership/r
 | Relevant declared companion | [$bof3-harness `lift companion-check`](../bof3-harness/references/lift.md#companion-check); no global catalog scan |
 
 Prefer repository `bin`. Use `source splat`/`m2ctx`/`m2c` only for missing evidence. Reserve `lift status` for parent disposable audits. Keep ordinary lift/match/review/pipeline contexts free of naming-evidence bodies. No lift behavior tests; tooling tests only when explicitly requested.
+
+## Selection and evidence rules
+
+Honor selected function/group. None supplied: use [$bof3-harness `lift batch`](../bof3-harness/references/lift.md#batch) for disjoint screened lanes or [$bof3-harness `analysis query`](../bof3-harness/references/analysis.md#query) to rank one target; either way, wait for the parent to choose. Query `calls`/`duplicates` only for missing ABI/duplicate evidence. Read generated asm/index for concrete tasks and invoke `$psx-rizin` for concrete questions. Report map/Splat-caused Rizin/index staleness to the parent.
+
+Signatures come from callers/callees, not m2c stubs. Edit owned C and only evidence-required header/map/Splat.

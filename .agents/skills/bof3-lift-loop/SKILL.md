@@ -50,3 +50,5 @@ Run or resume bounded BOF3 lift, naming, type, macro, and cleanup campaigns in t
 ## Campaign safeguards
 
 Each stage must return an evidence-bound disposition before its successor starts. Freeze both kinds of opportunity: fresh target-qualified boundaries and existing partials that still carry a named residual. Exclude duplicates, accepted/owned work and unresolved shared effects; read independent inputs in parallel. Bulk template/carve/clean-C-requeue levers are measured exhausted. Allocation/ordering residuals mark measured clean-C ceiling, not spelling debt. Do not invent worker IDs/parallelism. Select `bof3-naming` or `psx-rizin` when relevant without repeated skill approval; domain, sandbox, evidence, independent-review and rollback gates remain binding.
+
+If delegation is unavailable, inspect or run safe local tools. Evidence-backed naming/type/macro no-ops only. Route docs repair to the active owning skill.
