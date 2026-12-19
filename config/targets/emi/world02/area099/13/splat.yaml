@@ -53,11 +53,15 @@ segments:
     - '@source: src/bof3/world/callWorkStepTable28.c'
     - '@behavior: Calls the local handler selected by byte +4 of the work record published at scratchpad pointer cell 0x1F800044, indexing the overlay''s second unchecked handler table at 0x801F49A0, whose entries are the routines at 0x801F2E9C and 0x801F2FD4.'
   - - 668
-    - asm
-    - func_801F2E9C
+    - c
+    - armWorkMotionPhase
+    - '@source: src/bof3/world/armWorkMotionPhase.c'
+    - '@behavior: Entry 0 of the work-byte-4 handler table at 0x801F49A0 that the dispatcher at 0x801F2E58 reaches; entry 1 is 0x801F2FD4. It reads the shared page byte D_80181BD7 unsigned, computes 16 / page and stores 0, 3 and that quotient in the work record bytes at +0x09, +0x0B and +0x0A, then loads the record published at the scratchpad pointer cell 0x1F800044 and writes 0x4200 at +0x14, -0x18000 / (phase * 4) at +0x10 and 0x20000 / (phase * 4) at +0x0C. It stores 0x0E in the phase byte at +0x0A and 1 in the handler byte at +0x04, then lowers the unsigned halfword at +0x122 of the record published through 0x80146250 by 2.'
   - - 980
-    - asm
-    - func_801F2FD4
+    - c
+    - stepWorkMotionPhase
+    - '@source: src/bof3/world/stepWorkMotionPhase.c'
+    - '@behavior: Entry 1 of the work-byte-4 handler table at 0x801F49A0 that the dispatcher at 0x801F2E58 reaches; entry 0 is 0x801F2E9C. It loads the work record published at the scratchpad pointer cell 0x1F800044: adds the word at +0x0C into +0x34, adds the word at +0x10 into +0x38, decrements the phase byte at +0x0A, adds the signed word at +0x14 shifted right by 8 into the unsigned halfword at +0x3E, saves the word at +0x14, subtracts 0x700 and stores it back. When the saved word is positive it reloads the cell and 0x14 and, if negative, requests the shared sequence 0x51 through func_8014D8D4. It then tests byte +0x0A: zero clears handler byte +0x04, otherwise it lowers the unsigned halfword at +0x122 of the record published through 0x80146250 by 2.'
   - - 1192
     - c
     - stateFlagBit1

@@ -121,3 +121,10 @@ set(BOF3_OBJFLAGS_bof3_scenario_advanceWorkCursorMotion_c -O2 -Wa,--expand-div)
 # MIPS signed-division trap sequences (break 7 / break 6). The canonical maspsx
 # pass omits those checks; --expand-div restores them.
 set(BOF3_OBJFLAGS_bof3_world_seedWorkStepVector_c -O2 -Wa,--expand-div)
+
+# armWorkMotionPhase (emi/world02/area099/13 0x801F2E9C) divides 16 by the shared
+# page byte and two scaled speeds by four times the record phase byte; the
+# original keeps the full MIPS signed-division trap sequences (break 7 / break 6)
+# around all three divisions. The canonical maspsx pass omits those checks;
+# --expand-div restores them. /* @source 0x801F2E9C */
+set(BOF3_OBJFLAGS_bof3_world_armWorkMotionPhase_c -O2 -Wa,--expand-div)

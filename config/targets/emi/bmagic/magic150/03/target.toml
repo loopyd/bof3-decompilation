@@ -17,6 +17,8 @@ sources = [
     "src/bof3/bmagic/audioBurstIdleExpires.c",
     "src/bof3/bmagic/shrinkRingBurstRadii.c",
     "src/bof3/bmagic/stateRaiseFlagCall14.c",
+    "src/bof3/bmagic/renderTrailSegment.c",
+    "src/bof3/bmagic/renderBurstTrail.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic150_03_symbols.c",

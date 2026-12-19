@@ -21,6 +21,8 @@ sources = [
     "src/bof3/world/stateSharedFlagBank.c",
     "src/bof3/world/stateClearFieldSubmit3.c",
     "src/bof3/world/stateSeedCursorTriple.c",
+    "src/bof3/world/renderOffsetQuadRing.c",
+    "src/bof3/world/publishModeStatusFlags.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area100_13_symbols.c",
@@ -42,8 +44,28 @@ psyq_source = "src/bof3/support/area100_13_psyq.c"
 # alignment so the table lands exactly and the emitted lui/lw relocation
 # matches.
 
+# The reviewed switch in stateModeStepAdvance
+# dispatches the shared mode byte 0x801448EC through the five-entry table the
+# original placed in this payload's leading table data at 0x801F2C1C (0x14
+# bytes). psyq gcc emits the jump table after .rdata + .align 3, so the section
+# carries 8-byte alignment while that address is 4-mod-8; the placement route
+# lowers only the affected section's alignment to the reviewed address's own
+# alignment so the table lands exactly and the emitted lui/lw relocation
+# matches.
+
 [[matching.section_placements]]
 function = 0x801F38D8
 section = ".rodata"
 address = 0x801F2C1C
+size = 0x14
+
+# The reviewed switch in publishModeStatusFlags dispatches the shared mode byte
+# 0x801490C7 through the five-entry table the original placed in this payload's
+# leading table data at 0x801F2C04 (0x14 bytes); the same alignment route
+# lowers the emitted .rodata alignment to the reviewed address's own alignment.
+
+[[matching.section_placements]]
+function = 0x801F37AC
+section = ".rodata"
+address = 0x801F2C04
 size = 0x14

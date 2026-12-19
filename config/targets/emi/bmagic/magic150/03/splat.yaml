@@ -78,11 +78,15 @@ segments:
     - asm
     - callWithShiftedOffsets
   - - 1828
-    - asm
-    - func_801EF324
+    - c
+    - renderTrailSegment
+    - '@source: src/bof3/bmagic/renderTrailSegment.c'
+    - '@behavior: Draws one segment of the overlay burst trail from the two consecutive projected samples at 0x801EFAF8: a translucent POLY_G4 quad linking the previous and current centre and left projections, a second POLY_G4 copied from it whose vertex 1 and 3 are replaced by the right projections, and a translucent LINE_F2 along the two centre projections, each queued at ordering table index 1 through 0x8014E5A0; one pointer argument, returns nothing.'
   - - 2272
-    - asm
-    - func_801EF4E0
+    - c
+    - renderBurstTrail
+    - '@source: src/bof3/bmagic/renderBurstTrail.c'
+    - '@behavior: Draws the overlay burst trail pass: primes the shared projector through 0x801AFE18, computes and projects an initial sample from the effect transform origin words, signed burst radius 0x801EFAAE and fan angle 0x801EFAB0, then runs 128 iterations that shift the previous sample, advance the angle by 0x80 and the drifting x step from 0x1000 by 0x40, add rand jitter, project the fresh point through 0x801EF2C0 and draw the segment through 0x801EF324; takes no arguments, returns nothing.'
   - - 2736
     - c
     - stateSlotCursorStates

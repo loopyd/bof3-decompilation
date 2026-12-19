@@ -70,8 +70,10 @@ segments:
     - '@source: src/bof3/world/renderQuadFixedOffset.c'
     - '@behavior: overlay step handler, entry 2 of the handler table based at 0x801F4084 that callWorkStepTable3 indexes with the work record byte at +1. It loads the work record published at the scratchpad cell 0x1F800044, copies the record words at +0x34, +0x38 and +0x3C into a three-word local array, and calls the overlay draw routine at 0x801F31E8 with that array and the fixed word 0x08000000, which that routine adds to the array third word before projecting it, so this handler draws the record quad at the fixed offset 0x08000000. It advances no state byte and returns nothing.'
   - - 1512
-    - asm
-    - func_801F31E8
+    - c
+    - renderOffsetQuadRing
+    - '@source: src/bof3/world/renderOffsetQuadRing.c'
+    - '@behavior: Overlay quad ring renderer that fills the 0x50-byte projection scratch through func_801AFE18, projects the three-word cursor point handed as arg0 twice (at its own depth and at that depth plus the offset argument) after cosine and sine x and y offsets scaled by 0x200 and shifted right four, then runs sixteen 0x100-phase steps that each copy the previous screen pair into the first entries, project the fresh pair at both depths, publish texture page (0, 1, 0x3C0, 0) with dither on through GetTPage and SetDrawMode, link the 0x0C-byte draw mode through func_80155A08, fill a semi-transparent POLY_G4 at g_PrimCursor whose shared grey level starts at 0x20 biased by four times the low bit of D_80143E6C and ramps by four outside the 4..0x0B quad window, link the 0x24-byte quad, and republish the draw mode with dither off; takes the cursor point pointer and the depth offset and returns nothing.'
   - - 2300
     - asm
     - selectFlagPairRequest
@@ -103,8 +105,10 @@ segments:
     - '@source: src/bof3/world/stateSeedFixedPosition.c'
     - '@behavior: raises the shared overlay state byte 0x8014933B to 1, passes the pair 0x4A and 0x2F to the shared request helper func_8015507C, then seeds the row the front-end allocator func_8019601C returns with handler selector 0xB7, occupancy flag 1 and the fixed position words 0x460000 and 0x340000.'
   - - 2988
-    - asm
-    - func_801F37AC
+    - c
+    - publishModeStatusFlags
+    - '@source: src/bof3/world/publishModeStatusFlags.c'
+    - '@behavior: Overlay mode status and flag handler that loads the shared mode byte 0x801490C7 signed, indexes this payload halfword status table at 0x801F4F5C by twice the mode and publishes the selected halfword into the shared status halfword 0x801490A8, then switches on modes 0 to 4: the merged mode-0 and default arm sets flag 0x93, clears 0x94 and sets 0x33 of the shared flag bank 0x80144F28; mode 1 clears 0x93, sets 0x94 and sets 0x33; mode 2 clears 0x93, clears 0x94 and sets 0x33; mode 3 sets all three when the shared query func_80166140(6) is nonzero, otherwise stores 9 into 0x801490A8 and clears 0x33; mode 4 returns untouched.'
   - - 3288
     - c
     - stateModeStepAdvance
