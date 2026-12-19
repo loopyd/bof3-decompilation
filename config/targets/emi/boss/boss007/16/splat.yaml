@@ -79,10 +79,12 @@ segments:
     - c
     - publishBattleHooks13
     - '@source: src/bof3/boss/publishBattleHooks13.c'
-    - '@behavior: Hook installer of this overlay: stores the battle-flag state switch 0x800C1CB4 into the shared battle hook slot 0x801463A4, the two-call wrapper 0x800C1D50 into 0x801463A8 and this payload handler entry 0x800C1A44 into 0x801463AC, all three as void handlers; the body has no frame, makes no call and returns immediately.'
+    - '@behavior: Hook installer of this overlay: stores the battle-flag state switch 0x800C1CB4 into the shared battle hook slot 0x801463A4, the two-call wrapper 0x800C1D50 into 0x801463A8 and the hook-mode dispatcher dispatchHookMode (this payload handler entry 0x800C1A44) into 0x801463AC, all three as void handlers; the body has no frame, makes no call and returns immediately.'
   - - 580
-    - asm
-    - func_800C1A44
+    - c
+    - dispatchHookMode
+    - '@source: src/bof3/boss/dispatchHookMode5.c'
+    - '@behavior: Overlay hook-mode dispatcher and third member of this overlay hook trio: masks the byte argument with 0xFF, rejects modes from 7 upward and jumps through the seven-entry table at 0x800C1804; modes 0, 3, 5 and 6 raise, clear or store the shared battle flag and setup bytes, mode 1 runs the effect setup sequence (descriptor copy, event row, work-pointer publish, resource request and mode tuple), mode 2 decrements the countdown byte 0x801462E5 and returns 0xFF while it stays non-zero, and every other arm returns zero.'
   - - 1204
     - c
     - setupBitEffectBank

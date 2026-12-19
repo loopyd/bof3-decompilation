@@ -1,6 +1,6 @@
 clearOwnerRecordHead = 0x800AC934;
 callWorkStepTable = 0x800C1804;
-func_800C1848 = 0x800C1848;
+publishWorkStepState = 0x800C1848;
 callIndexedHandler16 = 0x800C1934;
 noopHandler = 0x800C196C;
 noopHandler2 = 0x800C1974;
@@ -10,3 +10,4 @@ noopStub = 0x800C19BC;
 initProgressFlagBit = 0x800C19C4;
 stateOwnerRecordHeads = 0x800C1A10;
 D_800C1A40 = 0x800C1A40;
+advanceFrontWorkSequence = 0x8014D978;

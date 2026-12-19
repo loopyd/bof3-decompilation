@@ -41,8 +41,10 @@ segments:
     - '@source: src/bof3/boss/callSecondaryHandler9.c'
     - '@behavior: Overlay state dispatch on work-record byte 2: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044 before it creates its frame, takes that record byte at offset 0x02 as the index, scales it by four and calls the matching entry of the six-word code-pointer run based at 0x800C1AFC with no arguments, so the selected handler result stays in the return register.'
   - - 228
-    - asm
-    - func_800C18E4
+    - c
+    - stateAccumulateEnemyRearm
+    - '@source: src/bof3/boss/stateAccumulateEnemyRearm.c'
+    - '@behavior: Overlay state handler that submits effect id 1, marks work byte 0x2A with 1, runs the readiness helper and enemy accumulation pass, raises bit 0x1000 of word 0x100 of the enemy work record at 0x801EB4E8, clears bit 0x40 of work byte 0 and writes 3, 0, 0 into work bytes 1 through 3.'
   - - 376
     - c
     - callIndexedHandler

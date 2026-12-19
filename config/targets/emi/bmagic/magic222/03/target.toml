@@ -23,6 +23,7 @@ sources = [
     "src/bof3/bmagic/renderFanTriangleRing.c",
     "src/bof3/bmagic/renderFanQuadRing.c",
     "src/bof3/bmagic/projectAngleCountdownRelease.c",
+    "src/bof3/bmagic/renderFixedTexturedQuad.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic222_03_symbols.c",

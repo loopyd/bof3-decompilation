@@ -22,12 +22,25 @@ support_sources = [
     "src/bof3/boss/noopHandler414.c",
     "src/bof3/boss/noopHandler315.c",
     "src/bof3/boss/publishBattleHooks13.c",
+    "src/bof3/boss/dispatchHookMode5.c",
     "src/bof3/boss/noopHandler22.c",
     "src/bof3/boss/noopHandler14.c",
     "src/bof3/boss/callWorkStepTable.c",
     "src/bof3/support/boss007_16_psyq.c",
 ]
 psyq_source = "src/bof3/support/boss007_16_psyq.c"
+
+# dispatchHookMode lowers its seven-case switch into a `.rodata` jump table the
+# original build linked at 0x800C1804 inside this payload's leading table data,
+# which the splat map reads as the seven-word selectorCaseTargets textbin row.
+# The table is 0x1C bytes and 4-mod-8 while the compiler's `.align 3` asks for
+# 8, so the placement route lowers only that section's alignment. The table's
+# entries are the function's own case labels.
+[[matching.section_placements]]
+function = 0x800C1A44
+section = ".rodata"
+address = 0x800C1804
+size = 0x1C
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS007.EMI#16", payload_sha256 = "6139d942e2540f8e900ff56ca2a553ac5a985d660c5e6f6c58397a632b599326", load_address = 0x800c1800, size = 1560 }

@@ -11,6 +11,7 @@ sources = [
     "src/bof3/boss/callWorkStepTable7.c",
     "src/bof3/boss/callSecondaryHandler6.c",
     "src/bof3/boss/callWorkStepTable24.c",
+    "src/bof3/boss/raiseActiveBattlerFlag.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss021_16_symbols.c",
@@ -30,6 +31,18 @@ support_sources = [
     "src/bof3/boss/publishOwnerRequestOwner.c",
 ]
 psyq_source = "src/bof3/support/boss021_16_psyq.c"
+
+# raiseActiveBattlerFlag emits a six-entry `.rodata` jump table that the
+# original overlay links inside its leading table data at 0x800C1804, which the
+# splat map reads as the selectorCaseTargets textbin row: that address is
+# 4-mod-8 while the compiler's `.align 3` asks for 8, so the placement route
+# lowers only that section's alignment. The table's entries are the function's
+# own case labels.
+[[matching.section_placements]]
+function = 0x800C1B08
+section = ".rodata"
+address = 0x800C1804
+size = 0x18
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS021.EMI#16", payload_sha256 = "3e732781a7ede63cd3ba73ffdb84976509bd1b7c3d887af6f3b80ddb6aa4b0a4", load_address = 0x800c1800, size = 1384 }

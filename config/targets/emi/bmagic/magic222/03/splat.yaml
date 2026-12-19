@@ -119,7 +119,7 @@ segments:
     - c
     - callDrawTransformedPop
     - '@source: src/bof3/bmagic/callDrawTransformedPop.c'
-    - '@behavior: Per-frame work-handler step, entry 2 of the sixteen-word code pointer run at 0x801F0D54 whose word at 0x801F0D5C holds this function address, so the byte-1 dispatcher callWorkStepTable selects it while work object byte 1 is 2 and no jal in this payload targets this address. It reads the scratchpad work object through the pointer cell at 0x1F800044 before it creates its frame, takes work byte 2, scales it by four and calls that entry of the eight-entry handler table based at 0x801F0D8C (0x801EFE74, 0x801EFF7C, 0x801F0070, 0x801F0584, 0x801F061C, 0x801F066C, 0x801F06C8, 0x801F0730) with no arguments. When that handler returns it re-reads the cell once for both gate bytes, and when work byte 0 and work byte 2 are both non-zero it calls this overlay matrix-setup routine renderWorkObjectMatrix2, which pushes the GTE matrix stack and installs the object transform, then this overlay drawing routine func_801F0218, then PopMatrix. The 0x18-byte frame keeps only $ra at 0x10; it takes no arguments, returns nothing, makes no object stores and reads or writes no other state.'
+    - '@behavior: Per-frame work-handler step, entry 2 of the sixteen-word code pointer run at 0x801F0D54 whose word at 0x801F0D5C holds this function address, so the byte-1 dispatcher callWorkStepTable selects it while work object byte 1 is 2 and no jal in this payload targets this address. It reads the scratchpad work object through the pointer cell at 0x1F800044 before it creates its frame, takes work byte 2, scales it by four and calls that entry of the eight-entry handler table based at 0x801F0D8C (0x801EFE74, 0x801EFF7C, 0x801F0070, 0x801F0584, 0x801F061C, 0x801F066C, 0x801F06C8, 0x801F0730) with no arguments. When that handler returns it re-reads the cell once for both gate bytes, and when work byte 0 and work byte 2 are both non-zero it calls this overlay matrix-setup routine renderWorkObjectMatrix2, which pushes the GTE matrix stack and installs the object transform, then this overlay drawing routine renderFixedTexturedQuad, then PopMatrix. The 0x18-byte frame keeps only $ra at 0x10; it takes no arguments, returns nothing, makes no object stores and reads or writes no other state.'
   - - 4724
     - c
     - stateSeedRandomScale
@@ -139,8 +139,10 @@ segments:
     - asm
     - renderWorkObjectMatrix2
   - - 5656
-    - asm
-    - func_801F0218
+    - c
+    - renderFixedTexturedQuad
+    - '@source: src/bof3/bmagic/renderFixedTexturedQuad.c'
+    - '@behavior: Overlay textured-quad drawing routine with no pointer word naming it, reached only by the call site of callDrawTransformedPop inside that routine matrix stack. It selects the draw-mode texture page 0xA5 when GetGraphType returns 1 or 2 and 0x35 otherwise, seeds SetDrawMode on g_PrimCursor with dfe 0 and dtd 1 and links a 0xC-byte packet at work words 0x34 and 0x38 with kind 2 through func_80155A08. It takes g_PrimCursor as a POLY_FT4, seeds it with SetPolyFT4 and marks it semi-transparent, publishes 0x100 into scratchpad halfword 0x1F800000 and work byte 0xA shifted left three into halfword 0x1F80000A, and fills the four scratchpad vectors at 0x1F800014 with the 0x801783C8 and 0x801782FC samples of angles 0x200, 0x600, 0xE00 and 0xA00 scaled by that radius and shifted right twelve, each depth zero. It sets tpage GetTPage(0, 1, 0x340, 0x100), clut GetClut(0, 0x1E2), the 0x20-by-0x20 uv window at (0, 0x80), colour bytes r0, g0 and b0 from the halfword at 0x1F80000A with a fresh load per store, projects the four vectors with RotTransPers4, and links the 0x28-byte polygon at the same work words with kind 2. It takes no arguments, returns nothing and keeps a 0x40-byte frame with $ra, $s2, $s1 and $s0.'
   - - 6404
     - c
     - callDrawTwiceActive

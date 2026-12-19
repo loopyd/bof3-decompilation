@@ -1556,7 +1556,12 @@ arithmetic off that pointer (`*(u16 *)base`, `*(u16 *)((u8 *)base + 8)`), while
 spelling one of them as its own fixed address gives that store a separate `lui $at`
 pair and shifts the whole block out of the original's order. Which pointer a later
 member casts from is part of the spelling, the far one taking the neighbouring vertex
-pointer rather than the base. Order is not the lever here: eight further permutations
+pointer rather than the base. Where the original forms that base only after earlier
+calls, no pointer local carries it: one assigned before the group folds the
+displacements into the symbol, while a declaration initializer or a per-arm
+assignment hoists the base load above the group's first call, and writing each store through
+the cast lvalue on the named cell kept both the displacements and the original
+base-load point. Order is not the lever here: eight further permutations
 of the block measured the same count. Permuting statements is not the only order lever: a store the build issues ahead of its predecessor at the original size, with the count short and each store's own base already right, is the feeding computed local's definition site, and moving that assignment into the gap between the two stores emitted them in the original's order and closed the last six instructions, while re-spelling the whole group on one base with constant offsets left the same first difference. Read each store's own base before choosing: adjacent byte-cell stores whose page pair (`lui $at`, then the `%lo` displacement) is opened at every store stay one named cell each, and one shared base is the miss there, while a group the original drives from one live base plus constant offsets takes the cast form above. Test the pointer type as well as each cast. A word-pointer element form measured
 39 of 48 instructions, four bytes short; a shared word temporary measured 33 of 48
 at the original size. A `u8 *` working pointer with `*(u32 *)(p + offset)` at each
@@ -1958,7 +1963,9 @@ call result: when a masked call result is compared against a loaded table byte a
 the two trade registers mid-body at equal size and frame, write the mask as its own
 statement on the same local (`v = draw(); v &= MASK;`). The folded
 `v = draw() & MASK` put the result in `$a0` and the byte in `$v1`, the reverse of the
-original's `.greg` order, and the split statement restored the pair. Width, cast and
+original's `.greg` order, and the split statement restored the pair; the same split on
+a table-read mask (`flag = table[i]; flag &= K;`) restored a switch-arm temporary
+swap against a sibling operand at equal size. Width, cast and
 declaration-order spellings of that local measured identical there, so the statement
 count is the lever and the type is not.
 

@@ -142,3 +142,11 @@ set(BOF3_OBJFLAGS_bof3_ui_computeWorkRampValues_c -O2 -Wa,--expand-div)
 # the original keeps the full MIPS signed-division trap sequences (break 7 / break
 # 6). The canonical maspsx pass omits those checks; --expand-div restores them.
 set(BOF3_OBJFLAGS_bof3_bmagic_publishAverageEligibleDistance_c -O2 -Wa,--expand-div)
+
+# computeLevelExpProgress (emi/etc/bate/00 0x801D504C) closes with an unsigned
+# division whose original keeps the MIPS division-trap expansion (divu, bnez,
+# nop, break 7) at 0x801D50B0..0x801D50BC. The canonical maspsx pass omits that
+# check and measures 140 bytes against the original 156, exactly the four
+# missing trap instructions; --expand-div restores the expansion used by the
+# other division lifts above. /* @source 0x801D504C */
+set(BOF3_OBJFLAGS_bof3_ui_computeLevelExpProgress_c -O2 -Wa,--expand-div)

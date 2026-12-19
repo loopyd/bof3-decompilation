@@ -50,8 +50,10 @@ segments:
     - '@source: src/bof3/ui/renderSlidingStartUnless.c'
     - '@behavior: Advances the panel step byte at 0x801D1774 while it is below 4, then paints one framed panel at that step through func_801AE3F0 (0x118 by 0x13 at x 0x14) and func_801AED54 (0x113 by 0xF at x 0x16), both at y 0x12 minus twelve times the step, and, while the shared UI work block head byte at 0x80148333 reads zero, begins one shared front-end frame/update slice through func_80158E50, starts action 0x5F, latches the shared frontend mode byte at 0x80143BB0 to 2 and advances the overlay step byte at 0x801F294C by one without returning a value. Word 5 of this overlay''s handler run based at 0x801D1758.'
   - - 1736
-    - asm
-    - func_801D12C8
+    - c
+    - renderSlidingFairyAction
+    - '@source: src/bof3/ui/renderSlidingFairyAction.c'
+    - '@behavior: Advances the overlay panel step byte at 0x801D1774 while it is below 4, then paints one framed panel at that step through func_801AE3F0 (0x118 by 0x13 at x 0x14 with shade 0xF2 and the CLUT bank byte at 0x80144952) and func_801AED54 (0x113 by 0xF at x 0x16), both at y 0x12 minus twelve times the step, and, while the shared UI work block head byte at 0x80148333 reads zero, begins one shared front-end frame/update slice through func_80158E50 and resolves the stride-8 active-record selected by the fairy slot index byte at 0x801448ED. The low nibble of that record state byte at 0x801455CB selects one of the four per-kind flag tables at 0x801C8970, 0x801C90E9, 0x801C98B1 and 0x801C9E89 indexed by the record kind byte at 0x801455CA; when bit 3 of that entry is set it starts action 0xEB through func_80150224 and sets the overlay step byte at 0x801F294D to 6, otherwise it resolves the record twelve-byte item name through func_80165D48, copies it into the shared buffer at 0x801490D8, clears the terminator byte at 0x801490E4, starts action 0x61 through func_80150224, resets 0x801D1774 to zero and steps 0x801F294D by one. Every completed path latches the shared frontend mode byte at 0x80143BB0 to 2 without returning a value. Entry 4 of this overlay handler run based at 0x801D1758.'
   - - 2408
     - c
     - audioFairyUnlessFrontend

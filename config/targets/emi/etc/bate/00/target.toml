@@ -36,6 +36,7 @@ sources = [
     "src/bof3/ui/renderStatusRowPanel.c",
     "src/bof3/ui/renderEquipCategoryPanel.c",
     "src/bof3/ui/setupSlotRampLimits.c",
+    "src/bof3/ui/computeLevelExpProgress.c",
 ]
 support_sources = [
     "src/bof3/ui/sumLevelExp.c",

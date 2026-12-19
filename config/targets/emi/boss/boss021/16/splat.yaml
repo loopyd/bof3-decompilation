@@ -86,8 +86,10 @@ segments:
     - '@source: src/bof3/boss/publishBattleHooks16.c'
     - '@behavior: Publishes this overlay handler trio into the shared hook slots: the mode-transition handler 0x800C1C18 into 0x801463A4, the owner-zero battle entry 0x800C1C64 into 0x801463A8, and the index dispatcher 0x800C1B08 into 0x801463AC. It takes no arguments and returns nothing, and no in-payload word names it, so the main program reaches it through its overlay entry point.'
   - - 776
-    - asm
-    - func_800C1B08
+    - c
+    - raiseActiveBattlerFlag
+    - '@source: src/bof3/boss/raiseActiveBattlerFlag.c'
+    - '@behavior: Overlay index dispatcher published by publishBattleHooks16 into the shared hook slot 0x801463AC: masks its argument with 0xFF and switches through the six-entry jump table at 0x800C1804, returning zero; mode 3 walks the three party selectors 0 through 2 and the eight enemy selectors 3 through 10 and, for each selector the 0x801DB524 availability test answers zero for, sets bit 0x10 of that battler status halfword at 0x80145F10 plus 0x140 times the selector or at 0x801EB6B2 plus 0x118 times the selector minus three.'
   - - 1048
     - c
     - setupTupleFlagProgress

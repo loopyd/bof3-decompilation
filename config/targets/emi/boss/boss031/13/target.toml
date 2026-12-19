@@ -12,6 +12,7 @@ sources = [
     "src/bof3/boss/callWorkStepTable14.c",
     "src/bof3/boss/callSecondaryHandler9.c",
     "src/bof3/boss/publishWorkStepHandler.c",
+    "src/bof3/boss/stateAccumulateEnemyRearm.c",
 ]
 support_sources = [
     "src/bof3/boss/noopStub16.c",

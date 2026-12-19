@@ -25,11 +25,12 @@ extern void (*D_801F0D8C[])(void); /* @source 0x801F0D8C @kind data */
  * arguments, no result. */
 void renderWorkObjectMatrix2(void);
 
-/* This overlay's 0x2EC-byte drawing routine at 0x801F0218, still unlifted in its
- * own asm subsegment, which owns the symbol. It branches on GetGraphType, sets
- * the draw mode and emits this step's primitives from the work-object fields
- * through the shared helper at 0x80155A08. No arguments, no result. */
-void func_801F0218(void);
+/* This overlay's 0x2EC-byte textured-quad drawing routine at 0x801F0218. It
+ * branches on GetGraphType, sets the draw mode, publishes the scratchpad radius
+ * and tint and one fixed 0x20-square POLY_FT4 diamond, projects it through
+ * RotTransPers4, and links its draw-mode and polygon packets at work words 0x34
+ * and 0x38 through the shared helper at 0x80155A08. No arguments, no result. */
+void renderFixedTexturedQuad(void);
 
 /* @source 0x801EFDEC
  * @behavior Per-frame work-handler step, entry 2 of the sixteen-word code
@@ -48,7 +49,7 @@ void func_801F0218(void);
  *           and work byte 2 are both non-zero it runs the active arm: it calls
  *           this overlay's matrix-setup routine renderWorkObjectMatrix2, which pushes the
  *           GTE matrix stack and installs the object's transform, then this
- *           overlay's drawing routine func_801F0218, then pops the matrix stack
+ *           overlay's drawing routine renderFixedTexturedQuad, then pops the matrix stack
  *           with PopMatrix. The 0x18-byte frame only keeps $ra at 0x10, the
  *           indirect call and each of the four remaining calls leaves its delay
  *           slot a nop, and it takes no arguments, returns nothing, makes no
@@ -71,7 +72,7 @@ void callDrawTransformedPop(void) {
     gate_record = g_battle_work;
     if (gate_record[0] != 0 && gate_record[2] != 0) {
         renderWorkObjectMatrix2();
-        func_801F0218();
+        renderFixedTexturedQuad();
         PopMatrix();
     }
 }

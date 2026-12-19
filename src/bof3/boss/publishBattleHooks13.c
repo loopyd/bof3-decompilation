@@ -8,12 +8,14 @@ typedef void (*Boss00716Handler)(void);
  * is set, and otherwise stores 2 into 0x80146255, clears the effect-bank byte
  * 0x8014832E, raises bit 0x8 of the flag byte, advances 0x80146875 and stores 4
  * into 0x80145029. The second calls func_800AC844 with zero and then with one.
- * The third is this payload's other handler entry at 0x800C1A44, still an `asm`
- * boundary of this target. */
+ * The third is the overlay hook-mode dispatcher dispatchHookMode at
+ * 0x800C1A44: it masks its byte argument to 0xFF and switches through the
+ * seven-entry jump table at 0x800C1804, returning zero on every arm except its
+ * mode-2 decrement result, which the void slot type drops. */
 void setupBitEffectBank(
     void);
 void stateClearOwnerFlag(void);
-void func_800C1A44(void);
+s32 dispatchHookMode(u8 mode);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -27,8 +29,9 @@ extern Boss00716Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * slots: setupBitEffectBank
  * (the battle-flag state switch) into 0x801463A4,
  * stateClearOwnerFlag (calls func_800AC844 with 0
- * and then with 1) into 0x801463A8, and func_800C1A44, this payload's 0x270-byte
- * handler entry, into 0x801463AC. All three slots take a void handler; the
+ * and then with 1) into 0x801463A8, and the overlay hook-mode dispatcher
+ * dispatchHookMode (0x800C1A44, this payload's 0x270-byte handler entry) into
+ * 0x801463AC. All three slots take a void handler; the
  * original materialises each installed address in $v0 and stores it through
  * $at, and the body has no frame and no call of its own. No jal names
  * 0x800C1A0C and no other word of this payload holds its address, so the
@@ -47,5 +50,5 @@ void publishBattleHooks13(void) {
   D_801463A4 =
       setupBitEffectBank;
   D_801463A8 = stateClearOwnerFlag;
-  D_801463AC = func_800C1A44;
+  D_801463AC = (Boss00716Handler)dispatchHookMode;
 }

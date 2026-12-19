@@ -15,7 +15,7 @@ typedef void (*Boss02116Handler)(void);
 void setupTupleFlagProgress(void);
 void publishOwnerRequestOwner(
     void);
-s32  func_800C1B08(s32 arg0);
+s32 raiseActiveBattlerFlag(u8 mode);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -35,9 +35,9 @@ extern Boss02116Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * (publishes the owner-0 work record to the scratchpad work cursor 0x1F800044,
  * clears record byte 0x2A, requests resource 4, then clears the owner-record
  * heads for ids 1 and 2) into 0x801463A8, and the index dispatcher
- * func_800C1B08 (masks its argument with 0xFF and, while the index is below 6,
- * jumps through the six-word table at 0x800C1804, returning zero) into
- * 0x801463AC; the dispatcher result is dropped by the void slot type. Same trio
+ * raiseActiveBattlerFlag (masks its argument with 0xFF, switches through the
+ * six-word table at 0x800C1804 and returns zero) into 0x801463AC; the
+ * dispatcher result is dropped by the void slot type. Same trio
  * shape as the sibling installers of this archive family, which write the same
  * three slots in the same order; this body is the 0x38-byte form the family
  * shares and differs from the exact sibling at 0x800C1AB0 of the boss024/16
@@ -55,5 +55,5 @@ void publishBattleHooks16(void) {
       setupTupleFlagProgress;
   D_801463A8 =
       publishOwnerRequestOwner;
-  D_801463AC = (Boss02116Handler)func_800C1B08;
+  D_801463AC = (Boss02116Handler)raiseActiveBattlerFlag;
 }

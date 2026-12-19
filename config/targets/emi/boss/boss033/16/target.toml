@@ -9,6 +9,7 @@ load_address = 0x800C1800
 
 sources = [
     "src/bof3/boss/publishStepDataBoss.c",
+    "src/bof3/boss/copyEnemySlotRecord.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss033_16_symbols.c",

@@ -165,8 +165,22 @@ segments:
     - '@source: src/bof3/ui/sumLevelExp.c'
     - '@behavior: sums character level experience entries, rejecting counts of 100 or greater'
   - - 17484
+    - c
+    - computeLevelExpProgress
+    - '@source: src/bof3/ui/computeLevelExpProgress.c'
+    - '@behavior: experience progress helper of the BATE overlay: sums the level and level+1 thresholds of a character row through sumLevelExp, returns 0 when both sums are equal, and otherwise returns the low byte of (exp - base) * 24 / (next - base)'
+  - - 17640
     - asm
-    - func_801D504C
+    - func_801D50E8
+  - - 18996
+    - asm
+    - func_801D5634
+  - - 21136
+    - asm
+    - func_801D5E90
+  - - 21320
+    - asm
+    - func_801D5F48
   - - 22140
     - asm
     - renderSpriteGrid
