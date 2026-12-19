@@ -1,8 +1,6 @@
 ---
 name: bof3-macro
 description: Merge one exact BOF3 lift into an existing macro, or report the measured candidate
-model: ninerouter/ds-combo
-thinking: high
 tools: read,grep,find,ls,bash,edit,contact_supervisor
 systemPromptMode: replace
 inheritProjectContext: true

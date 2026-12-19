@@ -1,8 +1,6 @@
 ---
 name: bof3-namer
 description: Audit target naming or apply evidence-backed identities to already-exact BOF3 functions
-model: ninerouter/qwen-combo
-thinking: high
 tools: read,grep,find,ls,bash,edit,write,contact_supervisor
 systemPromptMode: replace
 inheritProjectContext: true
