@@ -1,9 +1,22 @@
-"""Stdlib-only read access for agent-context bootstrap paths."""
+"""Read-only SQLite access shared by index readers and isolated agent startup."""
 
 from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+
+
+def open_reader(path: Path, *, shared: bool = False) -> sqlite3.Connection:
+    """Open an existing file without creating a database on a missing path."""
+    uri = path.absolute().as_uri() + "?mode=ro"
+    connection = sqlite3.connect(uri, uri=True, check_same_thread=not shared)
+    try:
+        connection.execute("PRAGMA query_only = ON")
+        connection.execute("PRAGMA foreign_keys = ON")
+        return connection
+    except BaseException:
+        connection.close()
+        raise
 
 
 def read_unlabeled_references(
@@ -20,7 +33,7 @@ def read_unlabeled_references(
         raise ValueError("function_id must be a nonempty string")
     if not isinstance(target, str) or not target:
         raise ValueError("target must be a nonempty string")
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    connection = open_reader(path)
     try:
         own = [
             int(row[0])

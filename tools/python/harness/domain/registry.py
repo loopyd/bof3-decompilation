@@ -15,7 +15,7 @@ from harness.common.paths import (
 )
 
 import hashlib
-from harness.common.cache import InMemoryCache
+from harness.repository.memory import InMemoryCache
 from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 

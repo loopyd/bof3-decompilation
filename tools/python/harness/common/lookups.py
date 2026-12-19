@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from harness.common.cache import InMemoryCache
+from harness.repository.memory import InMemoryCache
 import hashlib
 import os
 import stat

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 
-from .common.cache import InMemoryCache
+from .repository.memory import InMemoryCache
 from .common.dispatch import Action, Domain
 
 _LIFT = "harness.commands.lift"

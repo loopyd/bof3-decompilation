@@ -83,7 +83,8 @@ class InMemoryCache(Generic[K, V]):
         self._clock = clock
         self._lock = threading.RLock()
         self._condition = threading.Condition(self._lock)
-        self._inflight: set[K] = set()
+        self._inflight: dict[K, int] = {}
+        self._cancelled: set[K] = set()
         self._entries: OrderedDict[K, _CacheEntry] = OrderedDict()
         self._hits = 0
         self._misses = 0
@@ -120,16 +121,21 @@ class InMemoryCache(Generic[K, V]):
 
     def set(self, key: K, value: V, *, fingerprint: Any = None) -> None:
         with self._lock:
-            expires_at = (
-                None if self.ttl_seconds is None else self._clock() + self.ttl_seconds
-            )
-            self._entries[key] = _CacheEntry(
-                value=value, fingerprint=fingerprint, expires_at=expires_at
-            )
-            self._entries.move_to_end(key)
-            while len(self._entries) > self.maxsize:
-                self._entries.popitem(last=False)
-                self._evictions += 1
+            self._store(key, value, fingerprint)
+            if key in self._inflight:
+                self._cancelled.add(key)
+
+    def _store(self, key: K, value: V, fingerprint: Any) -> None:
+        expires_at = (
+            None if self.ttl_seconds is None else self._clock() + self.ttl_seconds
+        )
+        self._entries[key] = _CacheEntry(
+            value=value, fingerprint=fingerprint, expires_at=expires_at
+        )
+        self._entries.move_to_end(key)
+        while len(self._entries) > self.maxsize:
+            self._entries.popitem(last=False)
+            self._evictions += 1
 
     def get_or_load(
         self,
@@ -139,49 +145,46 @@ class InMemoryCache(Generic[K, V]):
         fingerprint: Any = None,
     ) -> V:
         """Return a validated cached value or load and store it exactly once."""
-        hit, value = self.lookup(key, fingerprint=fingerprint)
-        if hit:
-            return value
         with self._condition:
             while key in self._inflight:
+                if self._inflight[key] == threading.get_ident():
+                    raise RuntimeError(f"recursive load in {self.name}")
                 self._condition.wait()
             hit, value = self.lookup(key, fingerprint=fingerprint)
             if hit:
                 return value
-            self._inflight.add(key)
+            self._inflight[key] = threading.get_ident()
         try:
             loaded = loader()
-        except BaseException:
+            with self._lock:
+                if key not in self._cancelled:
+                    self._store(key, loaded, fingerprint)
+                self._loads += 1
+            return loaded
+        finally:
             with self._condition:
-                self._inflight.discard(key)
+                del self._inflight[key]
+                self._cancelled.discard(key)
                 self._condition.notify_all()
-            raise
-        with self._condition:
-            expires_at = (
-                None if self.ttl_seconds is None else self._clock() + self.ttl_seconds
-            )
-            self._entries[key] = _CacheEntry(
-                value=loaded, fingerprint=fingerprint, expires_at=expires_at
-            )
-            self._entries.move_to_end(key)
-            while len(self._entries) > self.maxsize:
-                self._entries.popitem(last=False)
-                self._evictions += 1
-            self._loads += 1
-            self._inflight.discard(key)
-            self._condition.notify_all()
-        return loaded
 
     def invalidate(self, key: K) -> bool:
         with self._lock:
             removed = self._drop(key)
+            if key in self._inflight:
+                self._cancelled.add(key)
+                removed = True
             if removed:
                 self._invalidations += 1
             return removed
 
     def invalidate_where(self, predicate: Callable[[K], bool]) -> int:
         with self._lock:
-            doomed = [key for key in self._entries if predicate(key)]
+            doomed = [
+                key
+                for key in self._entries.keys() | self._inflight.keys()
+                if predicate(key)
+            ]
+            self._cancelled.update(key for key in doomed if key in self._inflight)
             for key in doomed:
                 self._drop(key)
             self._invalidations += len(doomed)
@@ -194,7 +197,8 @@ class InMemoryCache(Generic[K, V]):
 
     def clear(self) -> None:
         with self._lock:
-            count = len(self._entries)
+            count = len(self._entries.keys() | self._inflight.keys())
+            self._cancelled.update(self._inflight)
             self._entries.clear()
             self._invalidations += count
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from harness.common.paths import INCLUDE_ROOT
 
-from harness.common.cache import InMemoryCache
+from harness.repository.memory import InMemoryCache
 import re
 from collections.abc import Callable
 from functools import lru_cache
@@ -17,14 +17,7 @@ _LOCAL_INCLUDE_RE = re.compile(
 _COMMENTS_AND_LITERALS = re.compile(
     r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
 )
-_RESOLVE_CACHE = InMemoryCache("harness.domain.includes.resolve", maxsize=8192)
 _DIRECTIVES_CACHE = InMemoryCache("harness.domain.includes.directives", maxsize=512)
-
-
-def _resolve(path: Path) -> Path:
-    """Memoize symlink resolution; the filesystem layout is stable per command."""
-    key = str(path)
-    return _RESOLVE_CACHE.get_or_load(key, path.resolve)
 
 
 def _strip_comments(text: str) -> str:
@@ -127,10 +120,6 @@ def _parse_directives(text: str, source: str) -> tuple[tuple[str, bool], ...]:
     return tuple(result)
 
 
-# Cache only syntax. Each include search still checks current files and missing paths.
-_cached_directives = lru_cache(maxsize=512)(_parse_directives)
-
-
 def local_include_files(
     root: Path,
     seeds: list[Path],
@@ -156,6 +145,13 @@ def local_include_files(
     # visited set cheap; building Path parents for every candidate dominated
     # whole-tree validation.
     base = root.as_posix().rstrip("/") + "/"
+    resolved_paths: dict[Path, Path] = {}
+
+    def resolve(path: Path) -> Path:
+        if path not in resolved_paths:
+            resolved_paths[path] = path.resolve()
+        return resolved_paths[path]
+
     found: list[Path] = []
     pending = list(seeds)
     seen = {path.as_posix() for path in pending}
@@ -189,7 +185,7 @@ def local_include_files(
             resolved = next(
                 (
                     candidate
-                    for candidate in (_resolve(path) for path in candidates)
+                    for candidate in (resolve(path) for path in candidates)
                     if candidate in replacements or candidate.is_file()
                 ),
                 None,

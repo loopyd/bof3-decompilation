@@ -408,13 +408,16 @@ def test_selected_maps_all_targets(tmp_path, monkeypatch, selection, problem):
     monkeypatch.setattr(CoverageInputs, "read", checked_read)
     monkeypatch.setattr(coverage_index.sqlite3, "connect", connect)
 
-    def freshness(connection, root):
+    def freshness(connection, root, *, targets):
+        assert targets is None
         reached.append(True)
         assert "custom/maps.txt" in observed_inputs[0].files
         if problem == "change":
             put(root, "custom/maps.txt", "changed")
 
-    monkeypatch.setattr(coverage_index, "validate_status_index", freshness)
+    monkeypatch.setattr(
+        "harness.repository.validation.validate_status_index", freshness
+    )
     inputs = CoverageInputs(tmp_path)
     result = read_index(inputs, [])
     expected = (

@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
 from typing import Any
 
-from pydantic import ConfigDict, create_model
+from pydantic import ConfigDict, TypeAdapter, create_model
 from sqlalchemy import Integer, Text
 
 from harness.common.models import HarnessModel
 from harness.repository import models as orm
 from harness.repository import rename_models as rename_orm
+from harness.repository.memory import InMemoryCache
 
 
 class RepositorySchema(HarnessModel):
@@ -27,11 +27,23 @@ def _python_type(column) -> type[Any]:
     raise TypeError(f"unsupported repository column type: {column.type!r}")
 
 
-@lru_cache(maxsize=None)
+_SCHEMAS = InMemoryCache("repository.schemas", maxsize=128)
+_BATCHES = InMemoryCache("repository.batches", maxsize=128)
+
+
+def batch_adapter(model: type) -> TypeAdapter:
+    schema = schema_for(model)
+    return _BATCHES.get_or_load(schema, lambda: TypeAdapter(list[schema]))
+
+
 def schema_for(model: type) -> type[RepositorySchema]:
     """Derive a Pydantic v2 schema from one SQLAlchemy ORM model's columns."""
     if not isinstance(model, type) or not hasattr(model, "__table__"):
         raise TypeError("repository schema requires a declarative SQLAlchemy model")
+    return _SCHEMAS.get_or_load(model, lambda: _build_schema(model))
+
+
+def _build_schema(model: type) -> type[RepositorySchema]:
     fields: dict[str, Any] = {}
     for column in model.__table__.columns:
         annotation = _python_type(column)

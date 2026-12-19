@@ -15,6 +15,7 @@ from harness.macros.similarity import near_duplicates_payload
 
 
 def _repo(connection):
+    connection.commit()
     return ReverseIndexRepository.from_sqlite(connection)
 
 

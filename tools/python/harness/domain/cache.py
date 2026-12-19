@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from harness.common.cache import InMemoryCache
+from harness.repository.memory import InMemoryCache
 import hashlib
 import os
 import stat
@@ -33,22 +33,21 @@ class ClaimFiles(HarnessRecord):
 
 
 _CACHE = InMemoryCache("harness.domain.cache.manifests", maxsize=8)
-_VALIDATED: tuple[Path, ManifestFingerprint, ValidationFingerprint] | None = None
+_VALIDATED = InMemoryCache("harness.domain.cache.validation", maxsize=8)
 
 
 def has_validation(
     root: Path, manifests: ManifestFingerprint, claims: ValidationFingerprint
 ) -> bool:
     """Return whether these exact freshly sampled inputs passed validation."""
-    return _VALIDATED == (root, manifests, claims)
+    return _VALIDATED.get(root) == (manifests, claims)
 
 
 def store_validation(
     root: Path, manifests: ManifestFingerprint, claims: ValidationFingerprint
 ) -> None:
     """Retain only the latest successful validation generation."""
-    global _VALIDATED
-    _VALIDATED = (root, manifests, claims)
+    _VALIDATED.set(root, (manifests, claims))
 
 
 def collect_manifest_paths(root: Path) -> list[str]:
@@ -149,10 +148,9 @@ def read_manifest_inputs(
             and not stat.S_ISLNK(status.st_mode)
         )
         if memoizable:
-            entry = _MANIFEST_MEMO.get(name)
-            if entry is not None and entry[0] == stamp:
-                contents[path] = entry[2]
-                digests[path] = entry[1]
+            entry = _MANIFEST_MEMO.get(path, fingerprint=stamp)
+            if entry is not None:
+                digests[path], contents[path] = entry
                 continue
         content = (
             read_linked_input(root, name)
@@ -169,7 +167,7 @@ def read_manifest_inputs(
             except OSError:
                 settled = None
             if settled is not None and _manifest_stamp(settled) == stamp:
-                _MANIFEST_MEMO.set(name, (stamp, digests[path], content))
+                _MANIFEST_MEMO.set(path, (digests[path], content), fingerprint=stamp)
     fingerprint = tuple((path.as_posix(), digests[path]) for path in contents)
     return fingerprint, contents
 
@@ -287,7 +285,7 @@ def collect_claim_files(
 def get_manifests(
     root: Path, fingerprint: ManifestFingerprint
 ) -> dict[str, TargetManifest] | None:
-    hit, cached = _CACHE.lookup((root, fingerprint))
+    hit, cached = _CACHE.lookup(root, fingerprint=fingerprint)
     if not hit:
         cached = None
     if cached is None:
@@ -300,8 +298,8 @@ def store_manifests(
     fingerprint: ManifestFingerprint,
     manifests: dict[str, TargetManifest],
 ) -> None:
-    _CACHE.clear()
     _CACHE.set(
-        (root, fingerprint),
+        root,
         {key: clone_manifest(value) for key, value in manifests.items()},
+        fingerprint=fingerprint,
     )

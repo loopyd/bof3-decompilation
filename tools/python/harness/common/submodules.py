@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from harness.common.cache import InMemoryCache
+from harness.repository.memory import InMemoryCache
 from functools import wraps
 from pathlib import Path
 

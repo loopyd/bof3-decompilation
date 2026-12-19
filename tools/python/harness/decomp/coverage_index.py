@@ -15,9 +15,8 @@ import sqlite3
 
 from ..repository.reverse_index import (
     REVERSE_INDEX_RELATIVE,
-    open_read_only_repository,
+    open_index_repository,
 )
-from ..repository.validation import validate_status_index
 from .coverage_inputs import (
     CoverageInputs,
     checked_path,
@@ -55,9 +54,9 @@ def read_index(inputs: CoverageInputs, targets: list[str]) -> dict:
                 inputs.read(path)
         for manifest in read_manifests(inputs).values():
             read_layout_document(inputs, manifest.splat)
-        uri = checked_path(inputs.root, relative).as_uri() + "?mode=ro"
+        path = checked_path(inputs.root, relative)
         with closing(
-            open_read_only_repository(uri, inputs.root, validator=validate_status_index)
+            open_index_repository(path, inputs.root, validate_status=True)
         ) as repository:
             # Snapshot locators are untrusted database input, not filesystem authority.
             for binary, snapshot in repository.coverage_target_locators():

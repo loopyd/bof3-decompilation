@@ -33,6 +33,10 @@ class SqliteRepository:
     ) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("repository connection must be a sqlite3.Connection")
+        if connection.in_transaction:
+            raise ValueError(
+                "finish the caller's SQLite transaction before attaching a repository"
+            )
         self.connection = connection
         self.root = root
         self.read_only = read_only
@@ -60,9 +64,6 @@ class SqliteRepository:
         owned: bool = False,
         read_only: bool = False,
     ) -> "SqliteRepository":
-        # SQLAlchemy's first-connect probe rolls back any open DBAPI transaction.
-        if connection.in_transaction:
-            connection.commit()
         return cls(connection, root=root, owned=owned, read_only=read_only)
 
     @property
@@ -83,7 +84,7 @@ class SqliteRepository:
         try:
             self._session.close()
         finally:
-            self._engine.dispose()
+            self._engine.dispose(close=self._owned)
             if self._owned:
                 self.connection.close()
 
@@ -91,9 +92,11 @@ class SqliteRepository:
         return self
 
     def __exit__(self, exc_type: object, *_exc: object) -> None:
-        if exc_type is not None:
-            self.rollback()
-        self.close()
+        try:
+            if exc_type is not None:
+                self.rollback()
+        finally:
+            self.close()
 
     @contextmanager
     def transaction(self):
@@ -119,9 +122,19 @@ class SqliteRepository:
         except DBAPIError as error:
             raise _native_error(error) from None
 
-    def row(self, sql: str, params: Iterable[object] = ()) -> dict[str, Any] | None:
-        found = self.rows(sql, params)
-        return found[0] if found else None
+    def row(
+        self, sql: str, params: Iterable[object] | Mapping[str, object] = ()
+    ) -> dict[str, Any] | None:
+        try:
+            result = self._session.connection().exec_driver_sql(
+                sql, params if isinstance(params, Mapping) else tuple(params)
+            )
+            if not result.returns_rows:
+                return None
+            first = result.mappings().first()
+            return None if first is None else dict(first)
+        except DBAPIError as error:
+            raise _native_error(error) from None
 
     def scalar(
         self, sql: str, params: Iterable[object] = (), default: Any = None
@@ -192,12 +205,9 @@ class SqliteRepository:
         ]
 
     def validated_many(self, model: type, rows: Iterable[Any]) -> list[Any]:
-        from pydantic import TypeAdapter
+        from harness.repository.schemas import batch_adapter
 
-        from harness.repository.schemas import schema_for
-
-        schema = schema_for(model)
-        return TypeAdapter(list[schema]).validate_python(list(rows))
+        return batch_adapter(model).validate_python(rows)
 
     def write_schemas(self, model: type, schemas: Iterable[Any]) -> None:
         values = [schema.model_dump() for schema in schemas]

@@ -133,6 +133,7 @@ def _snapshot(root: Path, binary: Path) -> None:
 def _repo(connection):
     if isinstance(connection, ReverseIndexRepository):
         return connection
+    connection.commit()
     return ReverseIndexRepository.from_sqlite(connection)
 
 

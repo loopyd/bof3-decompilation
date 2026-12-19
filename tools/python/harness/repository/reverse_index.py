@@ -33,6 +33,7 @@ from harness.repository.models import (
     Xref,
 )
 from harness.repository.schema import create_schema
+from harness.repository.sqlite_reader import open_reader
 from harness.repository.paths import REVERSE_INDEX_RELATIVE, reverse_index_path
 
 
@@ -71,8 +72,12 @@ class ReverseIndexRepository(
             raise ValueError("reverse index path must not be a directory")
         path.parent.mkdir(parents=True, exist_ok=True)
         connection = sqlite3.connect(path)
-        create_schema(connection, atomic=True)
-        return cls(connection, root=root, owned=True)
+        try:
+            create_schema(connection, atomic=True)
+            return cls(connection, root=root, owned=True)
+        except BaseException:
+            connection.close()
+            raise
 
     def set_metadata(self, key: str, value: str) -> None:
         self.write_model(MetadataRow, {"key": key, "value": value})
@@ -1040,11 +1045,6 @@ class ReverseIndexRepository(
             )
         )
 
-    def structure_counts(self) -> tuple[int | None, int]:
-        quick = self.row("PRAGMA quick_check(1)")
-        foreign = len(self.rows("PRAGMA foreign_key_check"))
-        return (None if quick is None else int(quick is not None), foreign)
-
 
 def open_index_repository(
     path: Path,
@@ -1062,17 +1062,18 @@ def open_index_repository(
         raise FileNotFoundError(
             f"reverse index not found: {path.relative_to(root)}; run just index"
         )
-    connection = sqlite3.connect(path, check_same_thread=not shared)
-    connection.row_factory = sqlite3.Row
-    if not validate_status:
-        connection.execute("PRAGMA foreign_keys = ON")
-    repository = ReverseIndexRepository(connection, root=root, owned=True)
-    if allow_stale:
-        return repository
-    from harness.repository.validation import validate_index, validate_status_index
+    from harness.repository.validation import (
+        validate_index,
+        validate_status_index,
+        validate_structure,
+    )
 
+    connection = open_reader(path, shared=shared)
     try:
-        if validate_status:
+        connection.row_factory = sqlite3.Row
+        if allow_stale:
+            validate_structure(connection)
+        elif validate_status:
             validate_status_index(connection, root, targets=targets)
         else:
             if manifest_loader is None:
@@ -1086,35 +1087,10 @@ def open_index_repository(
                 manifest_loader=manifest_loader,
                 targets=targets,
             )
-    except BaseException:
-        repository.close()
-        raise
-    return repository
-
-
-def open_read_only_repository(
-    uri: str, root: Path, *, validator=None
-) -> ReverseIndexRepository:
-    """Open a read-only URI reverse index with query-only enforcement."""
-    connection = sqlite3.connect(uri, uri=True)
-    connection.row_factory = sqlite3.Row
-    try:
-        connection.execute("PRAGMA query_only=ON")
+        return ReverseIndexRepository(connection, root=root, owned=True, read_only=True)
     except BaseException:
         connection.close()
         raise
-    repository = ReverseIndexRepository(
-        connection, root=root, owned=True, read_only=True
-    )
-    if validator is None:
-        from harness.repository.validation import validate_status_index as validator
-
-    try:
-        validator(connection, root)
-    except BaseException:
-        repository.close()
-        raise
-    return repository
 
 
 __all__ = [
@@ -1122,6 +1098,5 @@ __all__ = [
     "ReverseIndexRepository",
     "create_temporary_index",
     "open_index_repository",
-    "open_read_only_repository",
     "reverse_index_path",
 ]

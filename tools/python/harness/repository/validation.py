@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Mapping, Sequence
 
 from harness.common.inputs import InputBoundaryError
 from harness.common.paths import is_path_within
+from harness.repository.sqlite_reader import open_reader
 
 if TYPE_CHECKING:
     from ..domain.manifests import TargetManifest
@@ -422,8 +423,7 @@ def validate_candidate_index(
     layout_repository=None,
 ) -> None:
     """Reject an incomplete or corrupt candidate before atomic publication."""
-    connection = sqlite3.connect(path)
-    _require_connection(connection)
+    connection = open_reader(path)
     try:
         integrity = connection.execute("PRAGMA integrity_check").fetchone()
         if integrity != ("ok",):

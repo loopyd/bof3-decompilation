@@ -13,6 +13,7 @@ from harness.repository.schema import create_schema
 
 
 def _repository(connection):
+    connection.commit()
     return ReverseIndexRepository.from_sqlite(connection)
 
 

@@ -102,6 +102,7 @@ def test_analysis_readiness_summary_filters_all_counts_to_target(
     database.execute("INSERT INTO macro_definitions VALUES ('__shared__')")
     database.execute("INSERT INTO macro_templates VALUES ('__shared__')")
     database.execute("UPDATE type_declarations SET diagnostic='x' WHERE rowid=1")
+    database.commit()
     monkeypatch.setattr(
         analysis_readiness,
         "connect",

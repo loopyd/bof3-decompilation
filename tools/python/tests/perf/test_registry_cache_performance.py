@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from harness.common.cache import InMemoryCache
+from harness.repository.memory import InMemoryCache
 from harness.registry import COMMANDS, DOMAINS
 
 HIT_LOOKUPS = 50_000

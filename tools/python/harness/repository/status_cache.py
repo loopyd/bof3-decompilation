@@ -14,6 +14,7 @@ from sqlalchemy import Integer, Text
 
 from harness.repository.core import SqliteRepository
 from harness.repository.paths import status_cache_path
+from harness.repository.sqlite_reader import open_reader
 
 STATUS_CACHE_SCHEMA = "harness.decomp-status-cache/v12"
 
@@ -67,7 +68,7 @@ class StatusCacheRepository(SqliteRepository):
         self._pending_inspections: dict[str, str] = {}
         self.path = status_cache_path(root)
         if read_only:
-            connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
+            connection = open_reader(self.path)
             connection.row_factory = sqlite3.Row
             super().__init__(connection, root=root, owned=True, read_only=True)
             try:
@@ -82,6 +83,13 @@ class StatusCacheRepository(SqliteRepository):
         connection = sqlite3.connect(self.path)
         connection.row_factory = sqlite3.Row
         super().__init__(connection, root=root, owned=True)
+        try:
+            self._initialize_schema()
+        except BaseException:
+            self.close()
+            raise
+
+    def _initialize_schema(self) -> None:
         StatusCacheBase.metadata.create_all(self._engine)
         value = self._schema_value()
         if value != STATUS_CACHE_SCHEMA:
@@ -119,6 +127,8 @@ class StatusCacheRepository(SqliteRepository):
         return value if isinstance(value, dict) else None
 
     def put_inspection(self, key: str, value: dict[str, Any]) -> None:
+        if self.read_only:
+            return
         self._pending_inspections[key] = json.dumps(value, sort_keys=True)
         if len(self._pending_inspections) >= 64:
             self._flush_inspections()

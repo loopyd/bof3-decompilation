@@ -13,6 +13,7 @@ from sqlalchemy import delete, select
 
 from harness.repository.core import SqliteRepository
 from harness.repository.paths import rename_receipts_path
+from harness.repository.sqlite_reader import open_reader
 from harness.repository.rename_models import (
     RenameBase,
     RenameMetadataRow,
@@ -40,7 +41,7 @@ class RenameReceiptRepository(SqliteRepository):
         self.read_only = read_only
         self.path = rename_receipts_path(root)
         if read_only:
-            connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
+            connection = open_reader(self.path)
             connection.row_factory = sqlite3.Row
             super().__init__(connection, root=root, owned=True, read_only=True)
             try:
@@ -55,6 +56,13 @@ class RenameReceiptRepository(SqliteRepository):
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         super().__init__(connection, root=root, owned=True)
+        try:
+            self._initialize_schema()
+        except BaseException:
+            self.close()
+            raise
+
+    def _initialize_schema(self) -> None:
         RenameBase.metadata.create_all(self._engine)
         value = self._schema_value()
         if value != RENAME_RECEIPTS_SCHEMA:

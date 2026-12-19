@@ -11,7 +11,7 @@ import yaml
 from pydantic import ValidationError
 
 from harness.commands import agent_context
-from harness.common.cache import InMemoryCache
+from harness.repository.memory import InMemoryCache
 from harness.context.base import ContextRequest, profile_names, render_context
 from harness.repository.core import SqliteRepository
 from harness.repository.schemas import schema_for

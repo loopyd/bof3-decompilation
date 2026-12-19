@@ -21,6 +21,7 @@ TARGET = "exe/test"
 
 
 def _repo(connection):
+    connection.commit()
     return ReverseIndexRepository.from_sqlite(connection)
 
 

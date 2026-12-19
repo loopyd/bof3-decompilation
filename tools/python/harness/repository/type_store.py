@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 
+from harness.repository.sqlite_reader import open_reader
 from harness.repository.models import (
     TypeCandidate,
     TypeConflict,
@@ -748,15 +751,13 @@ class TypeRepositoryMixin:
         ]
 
 
-def read_metadata_schema(path: Any) -> str | None:
+def read_metadata_schema(path: Path) -> str | None:
     """Read the stored schema version without validation; None if unreadable."""
-    connection = sqlite3.connect(path)
     try:
-        row = connection.execute(
-            "SELECT value FROM metadata WHERE key = 'schema'"
-        ).fetchone()
+        with closing(open_reader(path)) as connection:
+            row = connection.execute(
+                "SELECT value FROM metadata WHERE key = 'schema'"
+            ).fetchone()
     except sqlite3.Error:
         return None
-    finally:
-        connection.close()
     return None if row is None else str(row[0])
