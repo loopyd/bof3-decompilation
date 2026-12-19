@@ -14,3 +14,4 @@ WEAK_SYMBOL_AT(setupRotatorMotionFields, 0x801ef174);
 WEAK_SYMBOL_AT(stateOscillateCountdown, 0x801ef5c0);
 WEAK_SYMBOL_AT(stateRampRotatorAdvance, 0x801eff24);
 WEAK_SYMBOL_AT(stateRampRotatorRelease, 0x801f0018);
+WEAK_SYMBOL_AT(workStepHandlers, 0x801f0548);

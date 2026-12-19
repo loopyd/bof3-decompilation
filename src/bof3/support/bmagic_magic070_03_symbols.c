@@ -10,3 +10,4 @@ WEAK_SYMBOL_AT(statePhaseCountdownExpire, 0x801ef72c);
 WEAK_SYMBOL_AT(renderPhaseFanTriangles, 0x801efcdc);
 WEAK_SYMBOL_AT(claimFreeRecord, 0x801f0000);
 WEAK_SYMBOL_AT(forwardBattleIdleFlag, 0x801ef2dc);
+WEAK_SYMBOL_AT(motionOffsetPairTable, 0x801f00bc);

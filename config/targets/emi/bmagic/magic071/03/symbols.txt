@@ -15,4 +15,4 @@ renderRotatedCenterFull = 0x801EFA44;
 renderPhaseFanTriangles = 0x801EFCDC;
 claimFreeRecord = 0x801F0000;
 stateClearRecordHead = 0x801F006C;
-D_801F00BC = 0x801F00BC;
+motionOffsetPairTable = 0x801F00BC;

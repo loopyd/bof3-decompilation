@@ -15,3 +15,4 @@ WEAK_SYMBOL_AT(claimFreeRecord, 0x801f0000);
 WEAK_SYMBOL_AT(forwardBattleIdleFlag, 0x801ef2dc);
 WEAK_SYMBOL_AT(stateCountersSubmitRecord, 0x801ef1a4);
 WEAK_SYMBOL_AT(seedLinkedEffectPool, 0x801eed38);
+WEAK_SYMBOL_AT(motionOffsetPairTable, 0x801f00bc);

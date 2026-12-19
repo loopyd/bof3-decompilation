@@ -19,6 +19,6 @@ renderPhaseLinePrim = 0x801EFE18;
 renderPublishedCenterPlus = 0x801F00B0;
 resourceReserveWideStride = 0x801F03D4;
 stateClearRecordHead = 0x801F0440;
-D_801F0490 = 0x801F0490;
+tableMotionDeltaPairs = 0x801F0490;
 tableStageHandlers = 0x801F0558;
 stateWorkRecordPointer = 0x801F20DC;

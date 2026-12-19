@@ -15,5 +15,5 @@ dispatchRecordStepHandler = 0x801EFA40;
 renderRotatedPublishedCenter = 0x801EFCD8;
 reserveFreeRecord = 0x801EFFFC;
 stateClearRecordHead = 0x801F0068;
-D_801F00B8 = 0x801F00B8;
+motionOffsetPairTable = 0x801F00B8;
 stateRecordFlags = 0x801F01B0;

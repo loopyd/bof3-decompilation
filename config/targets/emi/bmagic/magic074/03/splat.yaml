@@ -108,5 +108,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearRecordHead8.c'
   - - 6288
     - textbin
-    - D_801F0490
+    - tableMotionDeltaPairs
 - - 13536

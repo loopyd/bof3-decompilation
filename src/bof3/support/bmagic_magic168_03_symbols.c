@@ -13,3 +13,4 @@ WEAK_SYMBOL_AT(mathAccumulatePhaseSample, 0x801ef728);
 WEAK_SYMBOL_AT(forwardBattleIdleFlag, 0x801ef2d8);
 WEAK_SYMBOL_AT(stateCountersSubmitRecord, 0x801ef1a0);
 WEAK_SYMBOL_AT(seedLinkedEffectPool, 0x801eed38);
+WEAK_SYMBOL_AT(motionOffsetPairTable, 0x801f00b8);

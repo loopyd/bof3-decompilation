@@ -88,5 +88,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearRecordHead5.c'
   - - 5308
     - textbin
-    - D_801F00BC
+    - motionOffsetPairTable
 - - 11192
