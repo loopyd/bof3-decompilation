@@ -21,7 +21,7 @@ extern u8* g_PrimCursor;
  * record points.
  * @source 0x801F442C @kind data
  */
-extern u8 D_801F442C[];
+extern u8 shadeTripleTable[];
 /* @source 0x801F442D @kind data */
 extern u8 D_801F442D[];
 /* @source 0x801F442E @kind data */
@@ -113,7 +113,7 @@ void renderLineQuadsBetween(
   SetSemiTrans(prim, 0);
   func_801AFF04(point0, &prim->x0);
   func_801AFF04(point1, &prim->x1);
-  prim->r0 = D_801F442C[D_1F800044[6] * 3];
+  prim->r0 = shadeTripleTable[D_1F800044[6] * 3];
   prim->g0 = D_801F442D[D_1F800044[6] * 3];
   prim->b0 = D_801F442E[D_1F800044[6] * 3];
   func_80155A08(FIELD_REF(s32, D_1F800044, 0x34u),

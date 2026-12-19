@@ -43,7 +43,7 @@ u8 func_8019601C(void);
 
 /* @source 0x801F319C
  * @behavior Handler entry 5 of the thirteen-word code-pointer run at
- *           0x801F4268 inside the reviewed textbin row D_801F3F10, so no jal in
+ *           0x801F4268 inside the reviewed textbin row stateHandlerData, so no jal in
  *           this payload names it. It asks the shared front-end record
  *           allocator func_8019601C for a free 0x74-byte row of the table at
  *           0x80143FC8 three times in succession. Each time the returned index

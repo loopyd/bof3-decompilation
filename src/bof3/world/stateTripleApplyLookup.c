@@ -33,7 +33,7 @@ extern Area198RecordPosition D_801468BC[];
  * +0x02 that it hands to the shared resource request 0x8014D6B8. The bytes at
  * 0x801F43D8 are 0x030C/0x01 for entry 0 and 0x030D/0x00 for entry 1; the five
  * bytes after +0x02 are not read by this body. Bound at the entry base; the
- * review row the Splat file places is the pointer run D_801F3F10 that this
+ * review row the Splat file places is the pointer run stateHandlerData that this
  * interior address sits inside.
  * @source 0x801F43D8 @kind table
  */

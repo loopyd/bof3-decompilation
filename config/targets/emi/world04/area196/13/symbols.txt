@@ -14,5 +14,5 @@ renderOverlayPanelLayers = 0x801F38C0;
 stateCallPartyMatch1 = 0x801F3F90;
 stateCallPartyMatch2 = 0x801F4054;
 stateSharedMode1 = 0x801F4118;
-D_801F412C = 0x801F412C;
+panelColourTable = 0x801F412C;
 statePublishedSharedIs = 0x801F4304;

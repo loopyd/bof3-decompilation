@@ -16,7 +16,7 @@ extern u8* scratchpadWorkPointer;
  */
 extern u8* D_80148210;
 
-/* Four-byte table inside this payload's textbin row D_801F3F10, indexed by
+/* Four-byte table inside this payload's textbin row stateHandlerData, indexed by
  * bits 2-3 of the front record's byte 0x02 to supply the resource id passed to
  * the shared request helper. Its role is not established inside the payload,
  * so the table stays address-anchored and is bound at the word the scaled
@@ -42,7 +42,7 @@ extern void func_8014D6DC(s32 resource, s32 mode);
 
 /* @source 0x801F2FFC
  * @behavior Handler entry 4 of the thirteen-word code-pointer run at
- *           0x801F4268 inside the reviewed textbin row D_801F3F10, so no jal in
+ *           0x801F4268 inside the reviewed textbin row stateHandlerData, so no jal in
  *           this payload names it. It lowers the scratch work record's halfword
  *           0x3E by 0x10, then reads the shared front record's byte 0x02 into a
  *           byte local: while that byte is below 0x80 and divisible by 4 it

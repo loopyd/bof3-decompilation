@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * are the unsigned panel colour values this handler walks in overlapping
  * four-byte windows, and entry 8 at 0x801F4134 is the zero marker that
  * restarts the overlay cycle. */
-extern u8 D_801F412C[]; /* @source 0x801F412C @kind table */
+extern u8 panelColourTable[]; /* @source 0x801F412C @kind table */
 
 /* Overlay rotated panel grid draw routine at 0x801F3030, lifted in this
  * target. It takes one signed mode argument used as the panel tint. */
@@ -48,22 +48,22 @@ void stateStepPhaseDraw(void) {
 
   D_1F800044[9]++;
   for (i = 0; i < 9; i++) {
-    if (D_801F412C[i] == 0) {
+    if (panelColourTable[i] == 0) {
       continue;
     }
-    D_801F412C[i] = D_801F412C[i] - 2;
-    if (D_801F412C[i] >= 0x61) {
+    panelColourTable[i] = panelColourTable[i] - 2;
+    if (panelColourTable[i] >= 0x61) {
       break;
     }
-    D_801F412C[i + 1] = D_801F412C[i + 1] - 2;
-    if (D_801F412C[i + 1] >= 0x61) {
+    panelColourTable[i + 1] = panelColourTable[i + 1] - 2;
+    if (panelColourTable[i + 1] >= 0x61) {
       break;
     }
-    D_801F412C[i + 2] = D_801F412C[i + 2] - 2;
-    if (D_801F412C[i + 2] >= 0x61) {
+    panelColourTable[i + 2] = panelColourTable[i + 2] - 2;
+    if (panelColourTable[i + 2] >= 0x61) {
       break;
     }
-    D_801F412C[i + 3] = D_801F412C[i + 3] - 2;
+    panelColourTable[i + 3] = panelColourTable[i + 3] - 2;
     break;
   }
   v = D_1F800044[9];
@@ -75,7 +75,7 @@ void stateStepPhaseDraw(void) {
   D_1F800044[0xA] += 4;
   D_1F800044[0xA] &= 0x3F;
   emitMoveOffsetHalf();
-  if (D_801F412C[8] == 0) {
+  if (panelColourTable[8] == 0) {
     D_1F800044[9] = 0x60;
     D_1F800044[2]++;
   }

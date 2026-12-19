@@ -10,4 +10,4 @@ stateAdvanceModeCounter = 0x801F307C;
 releaseFrontendSetProgress = 0x801F30BC;
 stateEntry38AdvanceWork = 0x801F3184;
 switchFlagPairPoints = 0x801F31D0;
-D_801F32E0 = 0x801F32E0;
+renderRibbonPointTable = 0x801F32E0;

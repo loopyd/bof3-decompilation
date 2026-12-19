@@ -23,7 +23,7 @@ extern u8* g_PrimCursor;
  * stay black.
  * @source 0x801F442C @kind data
  */
-extern u8 D_801F442C[];
+extern u8 shadeTripleTable[];
 /* @source 0x801F442D @kind data */
 extern u8 D_801F442D[];
 /* @source 0x801F442E @kind data */
@@ -91,7 +91,7 @@ void renderTriangleAroundTinted(
     arg3 += 0x100;
     prim->x2 = arg0 + ((amp * func_801783C8(arg3 & 0xFFFF)) >> 12);
     prim->y2 = arg1 + ((amp * func_801782FC(arg3 & 0xFFFF)) >> 12);
-    prim->r0 = D_801F442C[D_1F800044[6] * 3];
+    prim->r0 = shadeTripleTable[D_1F800044[6] * 3];
     prim->g0 = D_801F442D[D_1F800044[6] * 3];
     prim->b0 = D_801F442E[D_1F800044[6] * 3];
     FIELD_REF(volatile u8, prim, 0xCu) = 0;

@@ -12,3 +12,4 @@ WEAK_SYMBOL_AT(clearBlockAndPair, 0x801f4aac);
 WEAK_SYMBOL_AT(selectScenarioProgressPath, 0x801f46cc);
 WEAK_SYMBOL_AT(loadPairGateScene, 0x801f477c);
 WEAK_SYMBOL_AT(submitBlackQuad, 0x801f2c3c);
+WEAK_SYMBOL_AT(shadeCycleTable, 0x801f4df0);

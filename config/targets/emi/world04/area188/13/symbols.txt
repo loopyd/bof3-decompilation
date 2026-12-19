@@ -47,4 +47,4 @@ clearBlockAndPair = 0x801F4AAC;
 claimFrontEndRecord = 0x801F4B24;
 dispatchEntryMode = 0x801F4B80;
 selectCrossedFrontSide = 0x801F4D88;
-D_801F4DF0 = 0x801F4DF0;
+shadeCycleTable = 0x801F4DF0;

@@ -24,7 +24,7 @@ void func_8014E4BC(void* work);
 
 /* @source 0x801F35A4
  * @behavior Handler entry 8 of the thirteen-word code-pointer run at 0x801F4268
- *           inside the reviewed textbin row D_801F3F10, so no jal in this
+ *           inside the reviewed textbin row stateHandlerData, so no jal in this
  *           payload names it. When the shared front-end phase byte at
  *           0x80143BB0 reads 5 it passes the work record held by the scratchpad
  *           pointer cell at byte offset 0x44 - cell 0x11 of the scratchpad

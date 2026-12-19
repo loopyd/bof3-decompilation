@@ -8,7 +8,7 @@
 extern u8* scratchpadWorkPointer;
 
 /* Signed 16-entry phase table of this overlay's own image, the interior word
- * 0x801F43B0 of the pointer run the Splat row D_801F3F10 places. Its bytes
+ * 0x801F43B0 of the pointer run the Splat row stateHandlerData places. Its bytes
  * repeat -1, 0, 1, 0 four times, so the low nibble of the work phase byte
  * selects one of four equal quadrants of the step. Bound at the word the scaled
  * index adds to; the run keeps its single reviewed row.
@@ -107,7 +107,7 @@ u8 func_8019601C(void);
  *           the third. Nothing in this payload reads selector 0xAC back, so the
  *           value stays described by number. No `jal` in the payload names
  *           0x801F3388; the only in-image reference is the word 0x801F4280,
- *           entry 220 of the pointer run the Splat row D_801F3F10 places, so the
+ *           entry 220 of the pointer run the Splat row stateHandlerData places, so the
  *           body is reached from outside its own code spans rather than by call.
  * @status exact
  * @match 100.00

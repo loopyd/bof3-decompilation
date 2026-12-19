@@ -19,7 +19,7 @@ void func_8014E4BC(void* work);
  *           epilogue restores the frame ahead of the return. No jal in this
  *           payload names it; its address is entry 3 of the thirteen-word
  *           in-image code-pointer run at 0x801F4268, inside the reviewed
- *           textbin row D_801F3F10, so the overlay loader that steps that run
+ *           textbin row stateHandlerData, so the overlay loader that steps that run
  *           is the demonstrated route to this body. It follows the
  *           byte-identical sibling invokeHelperWithWorkWorld02Area08513_801F3BA4
  *           of emi/world02/area085/13, whose 0x28-byte span compared equal to

@@ -19,7 +19,7 @@ typedef struct World03Area128RibbonEdge {
   u16 height;
 } World03Area128RibbonEdge;
 
-extern World03Area128RibbonPoint D_801F32E0[]; /* @source 0x801F32E0 @kind table */
+extern World03Area128RibbonPoint renderRibbonPointTable[]; /* @source 0x801F32E0 @kind table */
 extern World03Area128RibbonEdge D_801F3328[]; /* @source 0x801F3328 @kind table */
 extern u8 D_801F334C[]; /* @source 0x801F334C @kind table */
 extern u8 D_801F3352[]; /* @source 0x801F3352 @kind data */
@@ -85,18 +85,18 @@ void renderIndexedRibbonQuads(void) {
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
     for (i = 0; i < 2; i++) {
-      D_1F800014[i].vx = D_801F32E0[*p + i].x;
-      D_1F800014[i].vy = D_801F32E0[*p + i].y;
-      D_1F800014[i].vz = D_801F32E0[*p + i].z;
+      D_1F800014[i].vx = renderRibbonPointTable[*p + i].x;
+      D_1F800014[i].vy = renderRibbonPointTable[*p + i].y;
+      D_1F800014[i].vz = renderRibbonPointTable[*p + i].z;
     }
     for (i = 0; i < 2; i++) {
       D_1F800014[i + 2].vx =
-          D_801F32E0[*p + i].x +
+          renderRibbonPointTable[*p + i].x +
           (D_801F3328[*p + i].radius *
                func_801782FC(*angle + 0x200)) /
               4096;
       D_1F800014[i + 2].vy =
-          D_801F32E0[*p + i].y +
+          renderRibbonPointTable[*p + i].y +
           (D_801F3328[*p + i].radius *
                func_801783C8(*angle + 0x200)) /
               4096;
@@ -105,8 +105,8 @@ void renderIndexedRibbonQuads(void) {
     RotTransPers4(v, v + 1, v + 2, v + 3,
                   (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                   (long*)&prim->x3, &depth, &flag);
-    prim->r0 = prim->g0 = prim->b0 = D_801F32E0[*p].color;
-    prim->r1 = prim->g1 = prim->b1 = D_801F32E0[*p + 1].color;
+    prim->r0 = prim->g0 = prim->b0 = renderRibbonPointTable[*p].color;
+    prim->r1 = prim->g1 = prim->b1 = renderRibbonPointTable[*p + 1].color;
     prim->b2 = prim->b3 = 0;
     prim->g2 = prim->g3 = 0;
     prim->r2 = prim->r3 = 0;

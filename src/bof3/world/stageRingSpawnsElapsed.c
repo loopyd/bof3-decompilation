@@ -16,7 +16,7 @@ s32 rampIntensityIntegrateRender(
  * 0x801F3834: the first five bytes are how many ring records the stage spawns
  * and the five bytes 8 higher are how many frames the stage waits after that
  * batch before it spawns the next one. Both sit inside the single data blob
- * claimed by the textbin row at D_801F364C, so they stay bound by address. */
+ * claimed by the textbin row at ringPositionTable, so they stay bound by address. */
 extern u8 D_801F36F0[];
 extern u8 D_801F36F8[];
 extern u8 D_801F3834;

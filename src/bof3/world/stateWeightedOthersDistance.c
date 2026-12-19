@@ -11,7 +11,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
 /* The weight table this entry walks to pick its record: eight byte weights that
  * sum to 0x40, the range of the rand() draw taken below, so the walk always
  * stops on an entry below 8. It sits in the single data blob claimed by the
- * textbin row at D_801F364C. */
+ * textbin row at ringPositionTable. */
 extern u8 D_801F37E8[];
 
 /* The position-pair table the picked record is seeded from: eight entries of an

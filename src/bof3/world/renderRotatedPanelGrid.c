@@ -29,7 +29,7 @@ extern s16 D_8014932C; /* @source 0x8014932C @kind data */
 /* Overlay panel colour table at 0x801F412C: twelve unsigned animation bytes
  * walked by stateStepPhaseDraw and read here in adjacent pairs for the panel
  * and highlight colours. */
-extern u8 D_801F412C[]; /* @source 0x801F412C @kind table */
+extern u8 panelColourTable[]; /* @source 0x801F412C @kind table */
 
 /* Overlay scale table at 0x801F4150: ten unsigned cumulative values read in
  * adjacent pairs for the two projected quad rings. */
@@ -86,7 +86,7 @@ s32 GetGraphType(void);
  *           to the fixed 0xB0/0x20, 0xCF/0x20, 0xB0/0x3F and 0xCF/0x3F
  *           rectangle, picks tpage 0x325 for graphics types 1 and 2 and 0xD5
  *           otherwise, installs clut 0x7940, fills the four vertex colours
- *           from the adjacent colour bytes of D_801F412C, and links the packet
+ *           from the adjacent colour bytes of panelColourTable, and links the packet
  *           with func_80155A08 passing the work projection words and the signed
  *           band kind of D_801F4168 at the current layer. It then takes a second
  *           fresh POLY_GT4, seeds it with func_8017A9E0, clears its shade
@@ -94,7 +94,7 @@ s32 GetGraphType(void);
  *           vertex pairs from the first packet, sets the same UV pairs, picks
  *           tpage 0x2A5 for graphic types 1 and 2 and 0xB5 otherwise, installs
  *           clut 0x7900, fills the four vertex colours from the same adjacent
- *           D_801F412C bytes, and links it the same way. After the eight panel
+ *           panelColourTable bytes, and links it the same way. After the eight panel
  *           iterations it walks two rotated quad layers: it builds the scratch
  *           vector at 0x1F800024 from the first accumulated phase plus the
  *           layer shifted left seven, scales the sine and cosine samples by
@@ -196,18 +196,18 @@ void renderRotatedPanelGrid(s32 mode) {
       }
       prim->tpage = tpage;
       prim->clut = 0x7940;
-      prim->r0 = D_801F412C[j];
-      prim->g0 = D_801F412C[j];
-      prim->b0 = D_801F412C[j];
-      prim->r1 = D_801F412C[j];
-      prim->g1 = D_801F412C[j];
-      prim->b1 = D_801F412C[j];
-      prim->r2 = D_801F412C[j + 1];
-      prim->g2 = D_801F412C[j + 1];
-      prim->b2 = D_801F412C[j + 1];
-      prim->r3 = D_801F412C[j + 1];
-      prim->g3 = D_801F412C[j + 1];
-      prim->b3 = D_801F412C[j + 1];
+      prim->r0 = panelColourTable[j];
+      prim->g0 = panelColourTable[j];
+      prim->b0 = panelColourTable[j];
+      prim->r1 = panelColourTable[j];
+      prim->g1 = panelColourTable[j];
+      prim->b1 = panelColourTable[j];
+      prim->r2 = panelColourTable[j + 1];
+      prim->g2 = panelColourTable[j + 1];
+      prim->b2 = panelColourTable[j + 1];
+      prim->r3 = panelColourTable[j + 1];
+      prim->g3 = panelColourTable[j + 1];
+      prim->b3 = panelColourTable[j + 1];
       func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
                     FIELD_REF(s32, D_1F800044, 0x38),
                     (s8)D_801F4168[i], 0x34);
@@ -234,18 +234,18 @@ void renderRotatedPanelGrid(s32 mode) {
       }
       next->tpage = tpage;
       next->clut = 0x7900;
-      next->r0 = D_801F412C[j];
-      next->g0 = D_801F412C[j];
-      next->b0 = D_801F412C[j];
-      next->r1 = D_801F412C[j];
-      next->g1 = D_801F412C[j];
-      next->b1 = D_801F412C[j];
-      next->r2 = D_801F412C[j + 1];
-      next->g2 = D_801F412C[j + 1];
-      next->b2 = D_801F412C[j + 1];
-      next->r3 = D_801F412C[j + 1];
-      next->g3 = D_801F412C[j + 1];
-      next->b3 = D_801F412C[j + 1];
+      next->r0 = panelColourTable[j];
+      next->g0 = panelColourTable[j];
+      next->b0 = panelColourTable[j];
+      next->r1 = panelColourTable[j];
+      next->g1 = panelColourTable[j];
+      next->b1 = panelColourTable[j];
+      next->r2 = panelColourTable[j + 1];
+      next->g2 = panelColourTable[j + 1];
+      next->b2 = panelColourTable[j + 1];
+      next->r3 = panelColourTable[j + 1];
+      next->g3 = panelColourTable[j + 1];
+      next->b3 = panelColourTable[j + 1];
       func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
                     FIELD_REF(s32, D_1F800044, 0x38),
                     (s8)D_801F4168[i], 0x34);

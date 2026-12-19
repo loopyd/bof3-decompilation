@@ -8,7 +8,7 @@
  */
 extern u8* scratchpadWorkPointer;
 
-/* Pointer run inside this payload's textbin row D_801F3F10, passed as the
+/* Pointer run inside this payload's textbin row stateHandlerData, passed as the
  * single argument of the shared activation helper func_801A4D54. Its role
  * inside the payload is not established, so it stays address-anchored at the
  * word whose address the helper receives.

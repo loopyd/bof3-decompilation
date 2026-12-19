@@ -3,7 +3,7 @@
 
 extern u8 D_801F68A0;
 extern u8 D_801F689C;
-extern u8 D_801F4DF0[];
+extern u8 shadeCycleTable[];
 
 /* Shared scenario progress byte the world overlays branch on. */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 */
@@ -38,7 +38,7 @@ extern void stateClearWorkHead(void); /* @source 0x80196070 @kind function */
  *           bytes are word-identical to the exact sibling toggleShadeExpiryShade
  *           at 0x801F2F6C (lui/lw of the 0x1F800044 pointer cell, lbu 0x9,
  *           addiu 1, sltiu 0x10, bnez with the post-increment sb in its delay
- *           slot; lbu 0x801F689C feeding addu of %lo(D_801F4DF0); sb $zero,0x9
+ *           slot; lbu 0x801F689C feeding addu of %lo(shadeCycleTable); sb $zero,0x9
  *           of the reloaded cell; lbu/addiu/sb of 0x801F689C with beqz and a
  *           store of zero; then the GetTPage/SetDrawMode/GpuAppendPrim/SetPolyG4
  *           sequence with the two chained shade pairs and the closing
@@ -58,7 +58,7 @@ void toggleShadeProgressClear(
 
   slots = SPAD_PTR_TABLE(u8);
   if (slots[0x11][9]++ >= 0x10) {
-    D_801F68A0 = D_801F4DF0[D_801F689C];
+    D_801F68A0 = shadeCycleTable[D_801F689C];
     slots[0x11][9] = 0;
     if (D_801F689C++ != 0) {
       D_801F689C = 0;

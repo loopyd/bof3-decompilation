@@ -23,7 +23,7 @@ extern u8* g_PrimCursor;
  * of a quad stay black.
  * @source 0x801F442C @kind data
  */
-extern u8 D_801F442C[];
+extern u8 shadeTripleTable[];
 /* @source 0x801F442D @kind data */
 extern u8 D_801F442D[];
 /* @source 0x801F442E @kind data */
@@ -63,7 +63,7 @@ extern s32 func_801783C8(s32 arg0);
  *           Shape evidence: a little-endian word compare of this 0x3A0-byte
  *           span against the payloads under out/binaries finds the same body at
  *           0x801F3040 of World04/Area168/13, differing in exactly the shade run
- *           addresses (D_801F442C/2D/2E here, 0x801F4B2C/2D/2E there) and the
+ *           addresses (shadeTripleTable/2D/2E here, 0x801F4B2C/2D/2E there) and the
  *           draw-pair word offsets (+0x34/+0x38 here, +0x0C/+0x10 there), so
  *           the spans are not byte-identical and clone was declined; that
  *           target's exact lift renderBeamBetweenWidths supplied the statement
@@ -88,10 +88,10 @@ void renderBeamBetweenWidths(
   prim->y2 = y0 + ((width0 * func_801782FC(ang0)) >> 12);
   prim->x3 = x1 + ((width1 * func_801783C8(ang1 + 0x800)) >> 12);
   prim->y3 = y1 + ((width1 * func_801782FC(ang1 + 0x800)) >> 12);
-  prim->r0 = D_801F442C[(u16)(D_1F800044[6] * 3)];
+  prim->r0 = shadeTripleTable[(u16)(D_1F800044[6] * 3)];
   prim->g0 = D_801F442D[(u16)(D_1F800044[6] * 3)];
   prim->b0 = D_801F442E[(u16)(D_1F800044[6] * 3)];
-  prim->r1 = D_801F442C[(u16)(D_1F800044[6] * 3)];
+  prim->r1 = shadeTripleTable[(u16)(D_1F800044[6] * 3)];
   prim->g1 = D_801F442D[(u16)(D_1F800044[6] * 3)];
   prim->b1 = D_801F442E[(u16)(D_1F800044[6] * 3)];
   prim->r2 = 0;

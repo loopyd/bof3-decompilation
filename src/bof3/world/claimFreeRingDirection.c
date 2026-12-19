@@ -5,8 +5,8 @@ u8* queryFreeWorkSlot(void);
 /* The overlay's per-slot spawn tables, 16 entries of two signed halfwords each:
  * the ring positions at 0x801F364C and the direction vectors they are the fixed
  * center 0x1980,0x1680 plus, 0x40 bytes later at 0x801F368C. Both live in the
- * single data blob claimed by the textbin row at D_801F364C. */
-extern s16 D_801F364C[16][2];
+ * single data blob claimed by the textbin row at ringPositionTable. */
+extern s16 ringPositionTable[16][2]; /* @source 0x801F364C @kind data */
 extern s16 D_801F368C[16][2];
 
 /* @source 0x801F31B0
@@ -72,8 +72,8 @@ void claimFreeRingDirection(s32 slot) {
   record[2] = 0;
   record[3] = 0x20;
   *(u16*)(record + 4) = 0x80;
-  *(s32*)(record + 0x08) = D_801F364C[index][0] << 8;
-  *(s32*)(record + 0x0C) = D_801F364C[index][1] << 8;
+  *(s32*)(record + 0x08) = ringPositionTable[index][0] << 8;
+  *(s32*)(record + 0x0C) = ringPositionTable[index][1] << 8;
   *(u32*)(record + 0x10) = 0;
   *(s32*)(record + 0x18) = D_801F368C[index][0] << 5;
   *(s32*)(record + 0x1C) = D_801F368C[index][1] << 5;

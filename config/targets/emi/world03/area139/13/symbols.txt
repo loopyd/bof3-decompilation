@@ -17,4 +17,4 @@ advancePairCue = 0x801F3F14;
 renderRecordTexturedQuad = 0x801F3F84;
 setFlag77ClearWork = 0x801F42F4;
 setTriggerRecordFlag = 0x801F4364;
-D_801F442C = 0x801F442C;
+shadeTripleTable = 0x801F442C;

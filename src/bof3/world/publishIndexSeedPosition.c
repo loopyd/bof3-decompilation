@@ -71,7 +71,7 @@ u8 func_8019601C(void);
  * supply the statement order and the family vocabulary; the value 0xA7 has no
  * consumer inside this payload, so it stays described by value. The only
  * in-image reference to 0x801F3854 is the word 0x801F3854 at 0x801F4290,
- * entry 224 of the pointer run the Splat row D_801F3F10 places, so the body is
+ * entry 224 of the pointer run the Splat row stateHandlerData places, so the body is
  * reached from outside its own code spans rather than by jal.
  * @status exact
  * @match 100.00

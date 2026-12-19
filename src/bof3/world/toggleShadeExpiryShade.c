@@ -3,7 +3,7 @@
 
 extern u8 D_801F68A0;
 extern u8 D_801F689C;
-extern u8 D_801F4DF0[];
+extern u8 shadeCycleTable[];
 
 /* @source 0x801F2F6C
  * @behavior Overlay shade pass, entry 1 of the two-entry handler run at
@@ -31,7 +31,7 @@ extern u8 D_801F4DF0[];
  *           Evidence from the original bytes at 0x801F2F6C: lui 0x1F800044 with
  *           lw of the pointer cell, lbu 0x9, addiu 1, sltiu 0x10 and bnez with
  *           the post-increment sb in its delay slot; the lbu of 0x801F689C
- *           feeding addu of %lo(D_801F4DF0) before the second lw of the pointer
+ *           feeding addu of %lo(shadeCycleTable) before the second lw of the pointer
  *           cell; sb $zero,0x9 of that reloaded cell; and lbu/addiu/sb of
  *           0x801F689C with beqz and a store of zero. The payload is a copy of
  *           0x801F3148 up to its closing 0x8014E5A0(2, 0x24): that sibling adds
@@ -56,7 +56,7 @@ void toggleShadeExpiryShade(
 
   slots = SPAD_PTR_TABLE(u8);
   if (slots[0x11][9]++ >= 0x10) {
-    D_801F68A0 = D_801F4DF0[D_801F689C];
+    D_801F68A0 = shadeCycleTable[D_801F689C];
     slots[0x11][9] = 0;
     if (D_801F689C++ != 0) {
       D_801F689C = 0;
