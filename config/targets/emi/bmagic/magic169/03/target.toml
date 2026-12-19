@@ -13,6 +13,10 @@ sources = [
     "src/bof3/bmagic/stateCountdownWorkStep.c",
     "src/bof3/bmagic/resourceReserveFreeRecord4.c",
     "src/bof3/bmagic/stateRaiseFlagCall16.c",
+    "src/bof3/bmagic/queueBattlerActionSlots.c",
+    "src/bof3/bmagic/renderShadedTexturedQuad.c",
+    "src/bof3/bmagic/decrementCountersSubmitRecord.c",
+    "src/bof3/bmagic/stateSeedRandomMotion.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic169_03_symbols.c",

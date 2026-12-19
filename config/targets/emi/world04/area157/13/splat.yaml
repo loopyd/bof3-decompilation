@@ -30,8 +30,10 @@ segments:
     - dispatchStateRun1
     - '@source: src/bof3/world/area15713DispatchTables.c'
   - - 72
-    - asm
-    - func_801F2C48
+    - c
+    - stateSeedPoseInside
+    - '@source: src/bof3/world/stateSeedPoseInside.c'
+    - '@behavior: Byte-2 state handler entry 0 of the local handler table based at 0x801F38CC: seeds record pose halfwords from local tables, selects state 3 and work halfword 0x30 value 0x100 while the record lies inside the camera window, then calls the overlay record draw routine renderRecordQuad.'
   - - 492
     - asm
     - statePlayCameraInside
@@ -42,20 +44,24 @@ segments:
     - c
     - advanceRecordCoordinateWindow
     - '@source: src/bof3/world/advanceRecordCoordinateWindow2.c'
-    - '@behavior: Advance work byte 2 when the camera is outside the record coordinate window, then run the overlay routine at 0x801F3108.'
+    - '@behavior: Advance work byte 2 when the camera is outside the record coordinate window, then run the overlay record draw routine renderRecordQuad.'
   - - 1176
     - asm
     - stateRewindCueDraw
   - - 1288
-    - asm
-    - func_801F3108
+    - c
+    - renderRecordQuad
+    - '@source: src/bof3/world/renderRecordQuad.c'
+    - '@behavior: Draw the overlay record quad from work record fields; selects draw mode depth from GetGraphType, links the 0xC and 0x28 packets through func_80155A08, projects the scratchpad deck with RotTransPers4 and fills its texture state through func_80155560.'
   - - 2112
     - c
     - dispatchStateRun2
     - '@source: src/bof3/world/area15713DispatchTables.c'
   - - 2180
-    - asm
-    - func_801F3484
+    - c
+    - stateSeedPairInside
+    - '@source: src/bof3/world/stateSeedPairInside.c'
+    - '@behavior: Byte-2 state handler entry 0 of the local handler table based at 0x801F3924: seeds record halfwords 0x36 and 0x3A from local byte table 0x801F3938 and selects state 3 and halfword 0x30 value 0x100 while the record lies inside the camera window.'
   - - 2528
     - asm
     - advanceOffsetProximityCue
@@ -65,8 +71,10 @@ segments:
     - '@source: src/bof3/world/stateAdvanceOnThreshold.c'
     - '@behavior: Byte-2 state handler 2 of the local handler table based at 0x801F3924, the word that table stores at 0x801F392C, for the work record published at the scratchpad pointer cell 0x1F800044: it adds 0x20 to the record halfword at 0x30 and, once that stored signed halfword reaches 0x100, advances the record state byte at 0x02 by one, loading the cell once for both.'
   - - 2912
-    - asm
-    - func_801F3760
+    - c
+    - stateAdvanceOutsideWindow
+    - '@source: src/bof3/world/stateAdvanceOutsideWindow.c'
+    - '@behavior: Byte-2 state handler entry 3 of the local handler table based at 0x801F3924: advances record state byte 0x02 when the record lies outside the camera window.'
   - - 3172
     - c
     - stateCountdownCue

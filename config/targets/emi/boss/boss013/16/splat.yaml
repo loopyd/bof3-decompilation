@@ -42,8 +42,10 @@ segments:
     - '@source: src/bof3/boss/callIndexedHandler6.c'
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the run interior word 0x800C2650, so the selected handler result stays in the return register. The index is bounded only to a byte and never checked against the run length; the slot after the scaled table load and the indirect call delay slot both stay nops, and no argument is passed. The 0x18-byte frame only keeps the return address across the call, the epilogue leaves the return value untouched, and no jal or word of this payload names 0x800C18FC, so the overlay entry reaches it.'
   - - 308
-    - asm
-    - func_800C1934
+    - c
+    - stateBattleActionGate
+    - '@source: src/bof3/boss/stateBattleActionGate.c'
+    - '@behavior: Entry 0 of the handler run at 0x800C2650 (word 30 of the D_800C25D8 data row) that the byte-indexed dispatcher callIndexedHandler6 selects from. Only while the shared battle mode byte 0x801462EA reads 0x10 does it gate two front-end action starts on the shared battle flag byte 0x801462ED: when bit 0x1 is set and bit 0x2 clear it stores 0 into 0x80146375, latches 2 into 0x8014864C, starts front-end action 0x26 through 0x80150224 and raises bit 0x2; then when bit 0x10 is set and bit 0x20 clear it stores 3 into 0x80146375, latches 2 into 0x8014864C, starts front-end action 0x29 and raises bit 0x20. It takes no arguments and returns nothing; the 0x18-byte frame keeps $ra at 0x14 and $s0 at 0x10, and no jal in the payload names it.'
   - - 516
     - c
     - raiseWorkExpiry
@@ -66,8 +68,10 @@ segments:
     - '@source: src/bof3/boss/callIndexedTable268c.c'
     - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the run word 0x800C268C of the reviewed 0x800C25D8 row, so the selected handler result stays in the return register. Word 27 of that run, it holds 0x800C1B4C at entry 0, the step handler 0x800C1C4C at entry 1, the inert handler 0x800C1CBC at entry 2 and 0x800C1D08, the entry 0 of the run at 0x800C2698, at entry 3, then shared main-executable handlers. The index is bounded only to a byte and never checked against the run length, so the zero word 0x800C26E0 that ends the run is reachable; the slot after the scaled table load and the indirect call delay slot both stay nops, and the call passes no argument. The 0x18-byte frame only keeps the return address at 0x10 across that call, and the epilogue leaves the return value untouched. No jal and no word of this payload names 0x800C1B14, so the overlay entry is what reaches it.'
   - - 844
-    - asm
-    - func_800C1B4C
+    - c
+    - stateBattleActionChain
+    - '@source: src/bof3/boss/stateBattleActionChain.c'
+    - '@behavior: Entry 0 of the handler run at 0x800C268C (word 45 of the D_800C25D8 data row) that the byte-indexed dispatcher callIndexedTable268c selects from. While the shared battle mode byte 0x801462EA reads 0x10 and bit 0x1 of the shared battle flag byte 0x801462ED is set, it chains up to three front-end action starts: while bit 0x4 is clear it stores 0 into 0x80146375, latches 2 into 0x8014864C, starts action 0x25 through 0x80150224 and raises bit 0x4; then while bit 0x8 is set and bit 0x10 clear it stores 0 into 0x80146375, latches 2 into 0x8014864C, starts action 0x28 and raises bit 0x10; finally, while bit 0x20 is set, it stores 3 into 0x80146375, latches 2 into 0x8014864C and starts action 0x2A without changing the flag byte. It takes no arguments and returns nothing; the 0x18-byte frame keeps only $ra at 0x10, and no jal in the payload names it.'
   - - 1100
     - c
     - raiseActingBattlerExpiry
@@ -135,18 +139,22 @@ segments:
     - c
     - publishHooksSeedCountdown
     - '@source: src/bof3/boss/publishHooksSeedCountdown.c'
-    - '@behavior: Publishes this overlay handler trio into the shared battle hook slots 0x801463A4, 0x801463A8 and 0x801463AC (0x800C2348, func_800C243C and func_800C2138), then seeds the overlay step countdown byte at 0x800C26E0 with 8 plus the low two bits of rand(), so 8, 9 or 10: the dispatched handler stateStepCountdownFire decrements that byte and fires when it reaches zero, and the published hook func_800C2138 tests it as a guard and clears it. The 0x18 byte frame keeps the return address across the rand call and no jal in the payload names this function.'
+    - '@behavior: Publishes this overlay handler trio into the shared battle hook slots 0x801463A4, 0x801463A8 and 0x801463AC (0x800C2348, setupBattleOwnerRecords and dispatchBattleHookMode), then seeds the overlay step countdown byte at 0x800C26E0 with 8 plus the low two bits of rand(), so 8, 9 or 10: the dispatched handler stateStepCountdownFire decrements that byte and fires when it reaches zero, and the published hook dispatchBattleHookMode tests it as a guard and clears it. The 0x18 byte frame keeps the return address across the rand call and no jal in the payload names this function.'
   - - 2360
-    - asm
-    - func_800C2138
+    - c
+    - dispatchBattleHookMode
+    - '@source: src/bof3/boss/dispatchBattleHookMode.c'
+    - '@behavior: Third member of the battle hook trio publishHooksSeedCountdown installs into the shared battle hook slot 0x801463AC. It masks its byte argument with 0xFF, rejects modes 6 and above and switches through the six-entry jump table at 0x800C1804 (tableJumpTargets: cases 0, 1 and 2 at 0x800C216C, 0x800C21B8 and 0x800C2220, cases 3 to 5 at the shared return 0x800C2330), returning zero on every path. Mode 0 raises bit 0x8 of the shared flag byte 0x801462ED while bit 0x2000 of the enemy presence halfword 0x801EB6B2 or 0x801EB7CA is set, the first halfword short-circuiting the second. Mode 1, only while the acting battler byte 0x80146374 is zero, bit 0x40 of 0x80146384 is set and bit 0x1 of 0x801462ED is clear, stores 0 into 0x80146375, latches 2 into 0x8014864C and starts front-end action 0x27 through 0x80150224. Mode 2, only while bit 0x40 of 0x801462ED is clear and the overlay step countdown byte 0x800C26E0 is zero, runs the UI battler-name setup sequence with the 0x801EB860 publication, clears 0x800C26E0 and raises bit 0x40 of 0x801462ED. The 0x20-byte frame keeps $ra at 0x1C and $s0 at 0x18, no jal in the payload names it, and target.toml places the emitted .rodata jump table at 0x800C1804 with size 0x18.'
   - - 2888
     - c
     - setupBattleSumApply
     - '@source: src/bof3/boss/setupBattleSumApply.c'
     - '@behavior: First member of the battle handler trio publishHooksSeedCountdown installs into the shared battle hook slot 0x801463A4. Tests bit 0x2 of the shared battle flag byte 0x80146328: while set it stores 0x14 into the shared scenario progress byte 0x80146864, stores the sum of the shared halfwords 0x801EB6B6 and 0x801EB7CE into the shared word 0x8014632C, and runs initModeTuple510 (0x801DDED8); while clear it tests bit 0x40 of the shared flag byte 0x801462ED and, when set, publishes the shared record 0x801EB860 into the scratchpad pointer cell 0x1F800044, applies main lookup record 0xF9 through 0x8014DD3C, clears bit 0 of that record byte 0x24, stores 1 into its byte 0x2A and requests resource 1 through 0x8014D6B8, after which both clear-path outcomes store 0x50 into 0x80146864 and run initModeTuple530 (0x801DDF28). The shared tail stores 0x31 into the shared byte 0x80145029 and clears bit 0x0080 of the shared halfword 0x80146258. No jal in the payload names this function; the installer stores its address with lui and addiu.'
   - - 3132
-    - asm
-    - func_800C243C
+    - c
+    - setupBattleOwnerRecords
+    - '@source: src/bof3/boss/setupBattleOwnerRecords.c'
+    - '@behavior: Second member of this overlay battle hook trio, published into the shared battle hook slot 0x801463A8 by publishHooksSeedCountdown. While bit 0x2 of the shared battle flag byte 0x80146328 is clear it runs the owner records in turn: when bit 0x1 of the shared battle flag byte 0x801462ED is also clear it clears owner record 2 through clearOwnerRecordFlag40(2), publishes the record func_800AC754(2) returns into the scratchpad pointer cell 0x1F800044, applies main lookup record 0xF9, clears bit 0 of its byte +0x24, chooses resource request 1 through 0x8014D6B8 or func_8014D6DC(5, 4) by bit 0x40 of 0x801462ED and stores 1 into its byte +0x2A; then clears owner record 1, publishes func_800AC754(1), applies lookup 0xEF, requests resource 0 and copies the halfword pair 0x801EB7A0/0x801EB7A2 into its +0x58 and +0x5A; then clears owner record 0, publishes func_800AC754(0), applies lookup 0xEE, requests resource 0 and copies 0x801EB688/0x801EB68A into its +0x58 and +0x5A. Every path then calls func_801C1DF0(1), raises bit 0x40 of 0x80145FD0 and stores 6 into battleModeState 0x80146255 when g_ScenarioProgress reads 0x14 or 7 otherwise. It takes no arguments and returns nothing; the 0x18-byte frame keeps $ra at 0x10, and no jal in the payload names it.'
   - - 3544
     - textbin
     - D_800C25D8

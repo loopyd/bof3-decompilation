@@ -132,6 +132,8 @@ Branches: [first diff](#first-diff-decisions), [control flow](#control-flow),
 | Body short with the first difference at the point the loop's running value is established | When that value arrives as a parameter and the body only advances it, advance the parameter in place (`phase += K;`) instead of copying it into a local. Four local forms measured the same two instructions short at that same first difference, over both widths (`s32`, `u32`) and either declaration position, with chained and with separate stores, so the copy, not the local's width or position, is the lever. The mirror is a body that stores the incoming value and that value plus a constant: do not advance the parameter there, because the write-back keeps both values live and buys a saved register and frame bytes, while a local holding only the advanced value fuses original's copy and `addiu` into one add. Write each store from the untouched parameter (`p->x0 = x; p->x1 = x + K;`), which matched at original size; original's own copy word tells the two cases apart |
 | A run of fixed-offset cell stores original makes once before a loop, spelled through the loop's indexed object | Put them at literal addresses before the loop. Written with the induction subscript each store's address stays loop-relative and costs its own address instruction, so three halfword clears cost three instructions, while the same three written before the loop at literal addresses matched at original size |
 | A strided-record loop gains a second address register and loses original's unused frame reservation | Test a cursor anchored at the containing table base, with explicit field offsets. In the measured body, anchoring at the first stored byte kept the base induction variable live and `loop.c` created another address register, as shown in the `-da` dump. The table-base form kept one register and restored original frame. Changing only the fixed-address spelling did not help |
+| Body eight bytes over at two extra instructions, first difference a drifted branch target, where the source wraps a `for` loop in an `if` retesting the same bound cell | Drop the outer `if (count != 0)` and leave the count test to the `for` head. The guard emits a second test and branch on the same cell (72 of 76 at 304->312 bytes); the loop alone matched 76 of 76 at the original size |
+| A byte counter scaled by a power of two for a byte store comes four bytes short at a branch target, and the build's `sll` has lost the `andi` that masks the counter | Write the stride as a product (`(i * 4) + 1`, `(i & 0xFF) * 4 + 1`), not a shift (`i << 2`, `(u8)i << 2`, `(u16)i << 2`). GCC folded the byte mask away under the shift spellings, while the product spellings kept the `andi` and matched 125 of 125 at the original size |
 
 Named extern-array indexing can emit folded `lw table(index)` and assembler
 `lui $at; addu $at,$at,index`; fixed-address arithmetic may emit compiler's opposite
@@ -235,7 +237,10 @@ original before choosing that: the cross-jump applies where the original stores 
 per arm, while an original that stores once after the branch keeps the store there and
 selects in the arms. This also applies when both arms choose the same constant. A literal at the join
 left one instruction different; separate arm stores added twelve bytes. Assigning
-the constant to a local in each arm, then storing it once after the branch, matched.
+the constant to a local in each arm, then storing it once after the branch, matched,
+and a join that only tests that constant takes the same arm-local bound: leaving the
+literal in the shared tail measured 62 of 65 at the original size with the first
+difference on the constant's register, while the arm-local form matched 65 of 65.
 For a three-way chain over one loaded byte, storing a constant in each arm merged
 into the original's single post-branch store and matched. Selecting into a local
 instead mismatched at the original size. Reusing the loaded byte's local for the

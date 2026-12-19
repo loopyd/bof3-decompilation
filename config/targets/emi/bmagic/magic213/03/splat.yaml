@@ -29,8 +29,10 @@ segments:
     - asm
     - dispatchWorkState
   - - 260
-    - asm
-    - func_801EED04
+    - c
+    - statePerEligibleOrdinal
+    - '@source: src/bof3/bmagic/statePerEligibleOrdinal2.c'
+    - '@behavior: Init stage 0 handler that clears the stateRecordFlags pool and claims action slots for the eligible party or enemy selectors.'
   - - 884
     - asm
     - stateRaiseFlagInvoke
@@ -43,15 +45,19 @@ segments:
     - callSubstepHandler
     - '@source: src/bof3/bmagic/magic21303DispatchTables.c'
   - - 1096
-    - asm
-    - func_801EF048
+    - c
+    - decrementClearingStampingPublishing
+    - '@source: src/bof3/bmagic/decrementClearingStampingPublishing2.c'
+    - '@behavior: Work-byte-1 handler that decrements work byte 9, refreshes the work word triplet from the selected battler record, stamps reserved pool records and submits the record.'
   - - 1596
     - c
     - incrementRecordCountersCountdown
     - '@source: src/bof3/bmagic/incrementRecordCountersCountdown.c'
   - - 1864
-    - asm
-    - func_801EF348
+    - c
+    - decrementRecordCountersExpire
+    - '@source: src/bof3/bmagic/decrementRecordCountersExpire.c'
+    - '@behavior: Work-byte-1 handler that decrements the three selected record counters and invokes helpers with work byte 4 and advances work byte 2 when the leading counter reaches zero.'
   - - 2192
     - c
     - checkCountdownGlobalStep
@@ -65,8 +71,10 @@ segments:
     - asm
     - dispatchSubstepSwapBase
   - - 2492
-    - asm
-    - func_801EF5BC
+    - c
+    - decrementEffectAngularSamples
+    - '@source: src/bof3/bmagic/decrementEffectAngularSamples2.c'
+    - '@behavior: Work-byte-1 handler that decrements work byte 9, pulses angular samples into the shared record words, seeds effect fields and requests the modulo-three resource.'
   - - 2976
     - asm
     - tickGatedCountdown

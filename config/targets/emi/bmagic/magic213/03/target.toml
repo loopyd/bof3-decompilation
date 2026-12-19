@@ -9,6 +9,10 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/checkCountdownGlobalStep4.c",
+    "src/bof3/bmagic/statePerEligibleOrdinal2.c",
+    "src/bof3/bmagic/decrementClearingStampingPublishing2.c",
+    "src/bof3/bmagic/decrementRecordCountersExpire.c",
+    "src/bof3/bmagic/decrementEffectAngularSamples2.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic213_03_symbols.c",

@@ -15,5 +15,9 @@ support_sources = [
     "src/bof3/world/stateAdvanceOnThreshold.c",
     "src/bof3/world/advanceRecordCoordinateWindow2.c",
     "src/bof3/world/stateCountdownCue.c",
+    "src/bof3/world/stateSeedPoseInside.c",
+    "src/bof3/world/renderRecordQuad.c",
+    "src/bof3/world/stateSeedPairInside.c",
+    "src/bof3/world/stateAdvanceOutsideWindow.c",
 ]
 psyq_source = "src/bof3/support/area157_13_psyq.c"
