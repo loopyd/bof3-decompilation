@@ -8,7 +8,7 @@
  */
 extern u8* D_1F800044;
 
-void func_801F3268(s32 count);
+void spawnShuffledRingRecords(s32 count);
 s32 rampIntensityIntegrateRender(
     void);
 
@@ -86,7 +86,7 @@ void stageRingSpawnsElapsed(void) {
     }
     work = D_1F800044;
     if (*(s16*)(work + 0x30) == 0) {
-      func_801F3268(D_801F36F0[D_801F3834]);
+      spawnShuffledRingRecords(D_801F36F0[D_801F3834]);
       *(u16*)(D_1F800044 + 0x30) = D_801F36F8[D_801F3834];
     } else {
       *(s16*)(work + 0x30) -= 1;

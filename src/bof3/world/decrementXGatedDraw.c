@@ -5,9 +5,9 @@ extern u8 D_801454F2;
 extern u8 D_80143BB0;
 extern u16 D_80146258;
 
-/* The local emitter at 0x801F40C8 narrows both arguments with `sll`/`sra 16`
- * in its own body and the call site consumes no result. */
-void func_801F40C8(s16 arg0, s16 arg1);
+/* The local drawer renderSpriteMainRam at 0x801F40C8 narrows both arguments
+ * with `sll`/`sra 16` in its own body and the call site consumes no result. */
+void renderSpriteMainRam(s16 arg0, s16 arg1);
 
 /* @source 0x801F3754
  * @behavior Handler 5 of the eight-entry state-byte-2 handler table based at
@@ -20,7 +20,7 @@ void func_801F40C8(s16 arg0, s16 arg1);
  *           0x801454F2 is set and record byte 0x0B is nonzero, or the phase byte
  *           0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set. Finally
  *           it reads the cell again and passes 0x5C and the signed halfword at
- *           0x30 to the local emitter at 0x801F40C8. Takes no arguments and
+ *           0x30 to the local renderSpriteMainRam at 0x801F40C8. Takes no arguments and
  *           returns nothing. The 0xD8 bytes are byte-identical to the exact
  *           decrementHalfword30By0aAndAdvanceState3Below0xC9OrTo3WhenGatedThenDrawHalfword30World03Area12114_801F3768
  *           in emi/world03/area121/14 apart from the low byte of the internal
@@ -48,5 +48,5 @@ void decrementXGatedDraw(
     scratchpadWorkPointer[3] = 3;
   }
   emitter = scratchpadWorkPointer;
-  func_801F40C8(0x5C, FIELD_REF(s16, emitter, 0x30));
+  renderSpriteMainRam(0x5C, FIELD_REF(s16, emitter, 0x30));
 }

@@ -26,8 +26,10 @@ segments:
   vram: 2149526532
   subsegments:
   - - 4
-    - asm
-    - func_801F2C04
+    - c
+    - applyFlagTripleMap
+    - '@source: src/bof3/world/applyFlagTripleMap.c'
+    - '@behavior: compares the work record byte 2 read through the scratchpad pointer cell 0x1F800044 with the value 0x801F2D04 returns, and when they differ stores the packed value back, writes the signed halfword of 0x801F2E92 indexed by it into work halfword 0x3E, fills the map cells of rows 3 to 6 and columns 0x42 to 0x44 of the cell array based at 0x8014931C with 0x10 unless that halfword is -0x80 (then 0), then stores the byte of 0x801F2E9F indexed by work byte 2 into the shared state byte 0x8014933B, with that final load left in the return register by the epilogue; declared void, no arguments.'
   - - 260
     - asm
     - packFlagTripleOffset

@@ -41,8 +41,10 @@ segments:
     - asm
     - toggleFlag79Cue
   - - 332
-    - asm
-    - func_801F2D4C
+    - c
+    - stateCountdownTableStep
+    - '@source: src/bof3/world/stateCountdownTableStep.c'
+    - '@behavior: Entry 3 of the overlay work-step handler run at 0x801F2E44, the run the dispatcher at 0x801F2C04 indexes with work-record byte 0x01 scaled by four, entered after the cue toggle at 0x801F2CF0 armed the countdown with 0x3C. It decrements the countdown byte 0x09 of the work record published at scratchpad pointer cell 0x1F800044 and reloads that cell on each path. While the countdown is nonzero it reads the four-byte step table at 0x801F2E58 with the countdown masked to two bits, publishes mode 2 in the shared status byte 0x80149333 and adds four times the signed byte to the shared halfword 0x8014932A, wrapping modulo 65536. On the frame the countdown reaches zero it calls the main executable front-end action dispatcher 0x80150224 with argument 1, stores the mode constant 2 into the shared mode byte 0x80143BB0 and advances the reloaded record byte 0x01 to 4, handing the run on to entry 4 at 0x801F2DFC. Takes no arguments, returns nothing, and its 0x18-byte frame keeps only the return address.'
   - - 508
     - asm
     - resetGatedCue

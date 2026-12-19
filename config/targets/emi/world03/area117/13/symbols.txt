@@ -24,6 +24,6 @@ publishModeStatusProgress = 0x801F3FF0;
 publishModeStatusFrom = 0x801F4048;
 setProgress5GateClear = 0x801F40CC;
 queryPositionBoundsIndex = 0x801F4110;
-func_801F41D8 = 0x801F41D8;
+syncAgainstBoundsMirror = 0x801F41D8;
 matchFacingFlagCue = 0x801F4534;
 countdownDrawSteps = 0x801F4624;

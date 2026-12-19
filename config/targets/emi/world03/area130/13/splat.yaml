@@ -76,8 +76,10 @@ segments:
     - '@source: src/bof3/world/publishSeedClearFlags.c'
     - '@behavior: Copies the work record halfword at +0x32 into the shared seed halfword at 0x801469EA, then calls the reset helper at 0x80196070.'
   - - 2048
-    - asm
-    - func_801F3400
+    - c
+    - renderStripedEllipseFan
+    - '@source: src/bof3/world/renderStripedEllipseFan.c'
+    - '@behavior: Draws the 32-wedge striped ellipse fan of the overlay ring effect: takes the centre coordinates as arg0 and arg1 and the x and y extents as arg2 and arg3, precomputes the phase-zero rim offsets from the cosine sample 0x801783C8 and sine sample 0x801782FC scaled by the signed extents and shifted right twelve, then for each of 32 iterations advancing the phase by 0x80 seeds the primitive cursor g_PrimCursor as a POLY_F3 through 0x8017A954, writes the centre and the previous rim point as vertices 0 and 1, computes the next rim point from the advanced phase, fills the colour bytes with 0xFF, 0xFF and 0xFF when bit two of the shared frame counter 0x80143E6C equals the low bit of the iteration index and with 0xFF, 0 and 0 otherwise, and links the 0x14-byte primitive at the shared cell coordinates 0x801469EC and 0x801469F0 with kind 0xC through 0x80155A08 until the unsigned index reaches 0x20.'
   - - 2480
     - c
     - publishSubstateProgress

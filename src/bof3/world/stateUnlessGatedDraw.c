@@ -5,9 +5,9 @@ extern u8 D_801454F2;
 extern u8 D_80143BB0;
 extern u16 D_80146258;
 
-/* The local emitter at 0x801F40C8 narrows both arguments with `sll`/`sra 16`
- * in its own body and the call site consumes no result. */
-void func_801F40C8(s16 arg0, s16 arg1);
+/* The local drawer renderSpriteMainRam at 0x801F40C8 narrows both arguments
+ * with `sll`/`sra 16` in its own body and the call site consumes no result. */
+void renderSpriteMainRam(s16 arg0, s16 arg1);
 
 /* @source 0x801F392C
  * @behavior Adds 0xA to the halfword at offset 0x30 of the work record
@@ -18,7 +18,7 @@ void func_801F40C8(s16 arg0, s16 arg1);
  *           halfword 0x80146258 is set, it writes 1 to state byte 0x03 through
  *           a second read of the pointer cell. Finally it reads the cell again
  *           and passes 0x5C and the signed halfword at 0x30 to the local
- *           emitter at 0x801F40C8. Takes no arguments and returns nothing.
+ *           renderSpriteMainRam at 0x801F40C8. Takes no arguments and returns nothing.
  *           Reached as word 7 of the eight-word handler run based at
  *           0x801F4F64, which the state-byte-2 dispatcher 0x801F34CC indexes by
  *           state byte 0x02, and as word 3 of the run from 0x801F4F74 that the
@@ -47,5 +47,5 @@ void stateUnlessGatedDraw(
     scratchpadWorkPointer[3] = 1;
   }
   emitter = scratchpadWorkPointer;
-  func_801F40C8(0x5C, FIELD_REF(s16, emitter, 0x30));
+  renderSpriteMainRam(0x5C, FIELD_REF(s16, emitter, 0x30));
 }

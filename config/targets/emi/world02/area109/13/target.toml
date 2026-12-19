@@ -7,7 +7,9 @@ binary = "out/binaries/emi/world02/area109/13.bin"
 splat = "config/targets/emi/world02/area109/13/splat.yaml"
 load_address = 0x801F2C00
 
-sources = []
+sources = [
+    "src/bof3/world/applyFlagTripleMap.c",
+]
 support_sources = [
     "src/bof3/support/world02_area109_13_symbols.c",
     "src/bof3/support/area109_13_psyq.c",

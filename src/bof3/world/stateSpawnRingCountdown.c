@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F3268(s32 count);
+void spawnShuffledRingRecords(s32 count);
 
 s32 rampIntensityIntegrateRender(
     void);
@@ -46,7 +46,7 @@ void stateSpawnRingCountdown(
   slot_offset = 0x44u;
   phase = PSX_REF(u8*, SPAD_BASE + slot_offset)[9] % 0x0F;
   if (phase == 0) {
-    func_801F3268(2);
+    spawnShuffledRingRecords(2);
   }
   rampIntensityIntegrateRender();
   if (--PSX_REF(u8*, SPAD_BASE + slot_offset)[9] == 0) {

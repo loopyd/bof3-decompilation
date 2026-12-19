@@ -5,7 +5,8 @@ extern u8* workRecordCursor1F800044;
 /* @source 0x801469EA @kind unknown */
 extern u16 ringTickAccumulator;
 /* @source 0x801F3400 @kind function */
-extern void func_801F3400(s32 value2e, s32 value30, s32 value0c, s32 value10);
+extern void renderStripedEllipseFan(s16 value2e, s16 value30, s16 value0c,
+                                    s16 value10);
 
 /* @source 0x801F333C
  * @behavior Adds 0xF00 to the shared seed halfword at 0x801469EA, then
@@ -27,8 +28,8 @@ void stateTickCountdown(void) {
   seed = &ringTickAccumulator;
   *seed += 0xF00;
   work = workRecordCursor1F800044;
-  func_801F3400(*(s16*)(work + 0x2E), *(s16*)(work + 0x30),
-                *(s16*)(work + 0x0C), *(s16*)(work + 0x10));
+  renderStripedEllipseFan(*(s16*)(work + 0x2E), *(s16*)(work + 0x30),
+                          *(s16*)(work + 0x0C), *(s16*)(work + 0x10));
   countdown = workRecordCursor1F800044;
   if (--countdown[9] == 0) {
     state = workRecordCursor1F800044;

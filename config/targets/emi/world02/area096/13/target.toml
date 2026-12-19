@@ -11,6 +11,7 @@ sources = [
     "src/bof3/world/selectCoordinateMask2.c",
     "src/bof3/world/publishPairDistanceEqual.c",
     "src/bof3/world/stateFixedPendingBump.c",
+    "src/bof3/world/stateApplySelection.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area096_13_symbols.c",

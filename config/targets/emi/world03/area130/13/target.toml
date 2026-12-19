@@ -9,6 +9,7 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateEquipmentNameSelector.c",
+    "src/bof3/world/renderStripedEllipseFan.c",
     "src/bof3/world/publishSubstateProgress.c",
     "src/bof3/world/stateEffectEntriesPosition.c",
     "src/bof3/world/stateTickReset.c",

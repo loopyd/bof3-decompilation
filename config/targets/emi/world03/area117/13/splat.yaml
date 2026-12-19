@@ -144,8 +144,10 @@ segments:
     - '@source: src/bof3/world/queryPositionBoundsIndex.c'
     - '@behavior: reads the two position words at +0x34 and +0x38 of the 0x140-byte work record the byte argument selects, walks the six-byte bounds records at 0x801F558C once, and returns the index of the record whose byte bounds contain both words or 0xFF when none does; takes one byte argument, uses no stack frame and makes no calls.'
   - - 5592
-    - asm
-    - func_801F41D8
+    - c
+    - syncAgainstBoundsMirror
+    - '@source: src/bof3/world/syncAgainstBoundsMirror2.c'
+    - '@behavior: per-frame work-record sync: clears bit 0x2000 of D_80146258, walks the D_80146254 records at D_80145E90, publishes each record to D_80146250 and scratchpad 0x1F800044, queries queryPositionBoundsIndex at 0x801F4110 for its six-byte bounds record at 0x801F558C, activates records with kind byte 0x801F5590 and flag id 0x801F5591 through func_8015B5D4 and func_8014D8D4, runs func_801C2538, func_801C2710, func_801B0DFC and func_8014D978 on active paths, restores the saved cursor and clears bit 0x2000 again when D_80143BB0 holds 5.'
   - - 6452
     - asm
     - matchFacingFlagCue

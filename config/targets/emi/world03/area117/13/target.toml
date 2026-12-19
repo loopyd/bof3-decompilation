@@ -15,6 +15,7 @@ sources = [
     "src/bof3/world/decrementSemiTransFlat2.c",
     "src/bof3/world/renderCellTexturedQuad2.c",
     "src/bof3/world/renderPhasedFlatLine.c",
+    "src/bof3/world/syncAgainstBoundsMirror2.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area117_13_symbols.c",

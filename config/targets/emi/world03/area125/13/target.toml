@@ -12,6 +12,7 @@ sources = [
     "src/bof3/world/stateSweepCountdown.c",
     "src/bof3/world/stateSpawnRingCountdown.c",
     "src/bof3/world/stateFlagsNoActive.c",
+    "src/bof3/world/spawnShuffledRingRecords.c",
 ]
 support_sources = [
     "src/bof3/world/stateWorkTableAdvance.c",

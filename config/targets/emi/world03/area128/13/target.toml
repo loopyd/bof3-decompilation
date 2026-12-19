@@ -9,6 +9,7 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateAdvanceModeCounter.c",
+    "src/bof3/world/renderIndexedRibbonQuads.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area128_13_symbols.c",

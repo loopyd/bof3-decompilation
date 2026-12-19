@@ -55,8 +55,10 @@ segments:
     - asm
     - setupApproachStep
   - - 2016
-    - asm
-    - func_801F33E0
+    - c
+    - stateApplySelection
+    - '@source: src/bof3/world/stateApplySelection.c'
+    - '@behavior: Step handler that arms the shared record at 0x80148210, raises record bit 0x40, requests the masked work level with bit 0x08, toggles work byte 8 between 3 and 7 and arms the shared record with that selection.'
   - - 2220
     - asm
     - selectStepByCoordinates

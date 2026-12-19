@@ -137,8 +137,10 @@ segments:
     - '@source: src/bof3/world/renderAnchorQuadPanel3.c'
     - '@behavior: pushes the GTE matrix stack, composes a rotation-only matrix from the shared angle triplet 0x801492D8 with its translation field cleared and installs it through SetRotMatrix/SetTransMatrix; seeds the four eight-byte scratchpad vertices at 0x1F800014 with the cross offsets (-10,0,0), (0,-4,0), (0,4,0) and (10,0,0); opens the four-corner Gouraud quad on the primitive cursor cell 0x8014598C and projects those vertices into its corners with RotTransPers4, homing the depth and flag words in the frame; paints corner 0 (0xFF,0,0), corners 1 and 2 (0x80,0,0x80) and corner 3 (0,0,0xFF); then shifts every projected coordinate by minus 0x9E horizontally and 0x76 vertically and adds the two signed arguments, queues the 0x24-byte primitive through the shared append helper under ordering-table index 1 and pops the matrix stack.'
   - - 5320
-    - asm
-    - func_801F40C8
+    - c
+    - renderSpriteMainRam
+    - '@source: src/bof3/world/renderSpriteMainRam4.c'
+    - '@behavior: Draws the two-entry sprite frame unless the shared display-enable byte 0x8014832E holds none of bits 0x1B: entry 4 of the local semi-transparent sprite emitter 0x801F39DC at the two signed coordinates and entry 5 at x + 0x80 with the same y, then the texture whose handle is the 0x80010000 main-RAM base plus offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800. The three work-byte-3 handlers 0x801F3754, 0x801F382C and 0x801F392C pass mode 0x5C and the signed work halfword 0x30 as the two arguments. Takes x and y and returns nothing.'
   - - 5496
     - c
     - dispatchWorkStepHandler4

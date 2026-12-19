@@ -9,6 +9,7 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/prepareWorkRecordArm.c",
+    "src/bof3/world/renderSpriteMainRam4.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area115_13_symbols.c",

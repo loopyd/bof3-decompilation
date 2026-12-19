@@ -9,6 +9,7 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateSetScratchMode.c",
+    "src/bof3/world/stateCountdownTableStep.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area107_13_symbols.c",
