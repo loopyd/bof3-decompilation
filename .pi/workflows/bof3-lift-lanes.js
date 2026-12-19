@@ -14,7 +14,7 @@ if (rawLanes.length === 0) {
 const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
 
 const DEFAULT_LADDER = [
-  { provider: "ninerouter", model: "ds-combo", thinking: "xhigh" },
+  { provider: "ninerouter", model: "ds-combo", thinking: "medium" },
   { provider: "ninerouter", model: "gpt-combo", thinking: "high" },
 ];
 
