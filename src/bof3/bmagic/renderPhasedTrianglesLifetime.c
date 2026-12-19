@@ -4,7 +4,7 @@
 /* Work-record pointer cell at 0x801F05F8, the last word of the overlay data
  * run labelled 0x801EF9C0 and the word just past the 96-record pool at
  * 0x801EF9F8. The cell is read once per call-free region: the opening
- * func_80155A08 reads it once for both cell words, the three colour products
+ * linkGridPrimitive reads it once for both cell words, the three colour products
  * share one read, and each loop iteration reads it again after the primitives
  * it feeds have been emitted, so it is bound by name rather than kept in a
  * local. */
@@ -39,7 +39,7 @@ extern u8 D_801EF9F4[];  /* @source 0x801EF9F4 @kind data */
  * primitive at g_PrimCursor with the given kind and advances the cursor by the
  * given size class, which is why this body links a 0xC-byte packet once and
  * then one 0x1C-byte packet per triangle. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared primitive seed helper: it sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
@@ -48,8 +48,8 @@ void func_8017A97C(void *arg0);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -71,9 +71,9 @@ s32 GetGraphType(void);
  *           0x1F800014 is cleared. The body runs four iterations; each takes a
  *           fresh g_PrimCursor primitive, seeds it through func_8017A97C and
  *           marks it semi-transparent, fills the two later vertices from the
- *           func_801782FC and func_801783C8 samples of the angle cells scaled
+ *           mathSineFixed and mathCosineFixed samples of the angle cells scaled
  *           by the radius cells and shifted right 12, with the shared z of the
- *           func_801782FC sample of the phase cell shifted right 7, projects
+ *           mathSineFixed sample of the phase cell shifted right 7, projects
  *           the three vertices through RotTransPers3 into the primitive vertex
  *           pairs at 0x08/0x10/0x18, writes the colour bytes so that the first
  *           vertex takes the triplet in b/g/r order and the two later ones in
@@ -113,7 +113,7 @@ void renderPhasedTrianglesLifetime(
     graph_value = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph_value, 0);
-  func_80155A08(*(s32 *)(D_801F05F8 + 0x10), *(s32 *)(D_801F05F8 + 0x14), 2,
+  linkGridPrimitive(*(s32 *)(D_801F05F8 + 0x10), *(s32 *)(D_801F05F8 + 0x14), 2,
                 0xC);
 
   tint = &D_1F80000A;
@@ -140,11 +140,11 @@ void renderPhasedTrianglesLifetime(
     func_8017A97C(prim);
     SetSemiTrans(prim, 1);
 
-    mid->vx = (func_801782FC(work[2]) * work[0]) >> 12;
-    mid->vy = (func_801783C8(work[2]) * work[0]) >> 12;
-    (mid + 1)->vx = (func_801782FC(work[3]) * work[1]) >> 12;
-    (mid + 1)->vy = (func_801783C8(work[3]) * work[1]) >> 12;
-    z = (u32)func_801782FC(work[4]) >> 7;
+    mid->vx = (mathSineFixed(work[2]) * work[0]) >> 12;
+    mid->vy = (mathCosineFixed(work[2]) * work[0]) >> 12;
+    (mid + 1)->vx = (mathSineFixed(work[3]) * work[1]) >> 12;
+    (mid + 1)->vy = (mathCosineFixed(work[3]) * work[1]) >> 12;
+    z = (u32)mathSineFixed(work[4]) >> 7;
     (mid + 1)->vz = mid->vz = z;
 
     RotTransPers3(mid - 1, mid, mid + 1, (long *)&prim->x0, (long *)&prim->x1,
@@ -160,7 +160,7 @@ void renderPhasedTrianglesLifetime(
     prim->g2 = ((u16 *)work)[6];
     prim->b2 = ((u16 *)work)[7];
 
-    func_80155A08(*(s32 *)(D_801F05F8 + 0x10), *(s32 *)(D_801F05F8 + 0x14), 2,
+    linkGridPrimitive(*(s32 *)(D_801F05F8 + 0x10), *(s32 *)(D_801F05F8 + 0x14), 2,
                   0x1C);
     i++;
   } while (i < 4);

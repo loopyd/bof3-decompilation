@@ -25,8 +25,8 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 
 /* Shared rotation pair of the main executable: 12-bit angle samples in the
  * fixed-point scale the >> 12 products below divide out. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Shared primitive opener of the main executable: seeds the cursor primitive
  * as a POLY_G3 before this body fills its three vertices. */
@@ -46,8 +46,8 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           each pass seeds the primitive through func_8017A97C, turns
  *           semi-transparency on, writes the projected centre as vertex 0,
  *           turns the phase by 0x80, takes vertex 1 at the current phase and
- *           vertex 2 at the already advanced phase through func_801783C8 for x
- *           and func_801782FC for y with all products shifted down by twelve and
+ *           vertex 2 at the already advanced phase through mathCosineFixed for x
+ *           and mathSineFixed for y with all products shifted down by twelve and
  *           added to the projected centre, writes arg2 as the first colour
  *           triplet and arg3 as the other two, and queues the 0x1C-byte packet
  *           under ordering-table slot 1. The loop ends once the unsigned 16-bit
@@ -96,13 +96,13 @@ void renderRadialTriangleFan(
 
       prim->x0 = screen[0].x;
       prim->y0 = screen[0].y;
-      prim->x1 = screen[0].x + ((radius * func_801783C8(current)) >> 12);
-      prim->y1 = screen[0].y + ((radius * func_801782FC(current)) >> 12);
+      prim->x1 = screen[0].x + ((radius * mathCosineFixed(current)) >> 12);
+      prim->y1 = screen[0].y + ((radius * mathSineFixed(current)) >> 12);
     }
-    temp_lo_1 = radius * func_801783C8((u16)wrapped);
+    temp_lo_1 = radius * mathCosineFixed((u16)wrapped);
     angle = next;
     prim->x2 = screen[0].x + (temp_lo_1 >> 12);
-    temp_lo_2 = radius * func_801782FC((u16)wrapped);
+    temp_lo_2 = radius * mathSineFixed((u16)wrapped);
     prim->y2 = screen[0].y + (temp_lo_2 >> 12);
     prim->r0 = centre_colour;
     prim->g0 = centre_colour;

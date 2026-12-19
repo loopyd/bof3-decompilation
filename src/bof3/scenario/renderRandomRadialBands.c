@@ -6,7 +6,7 @@
  * @behavior Seeds the scratchpad cells at 0x1F800000/0x1F800004/0x1F800008/
  * 0x1F80000C (block size 0x40, angular phase from work byte 0x0B plus two,
  * primitive count from work byte 0x0A, random colour seed), samples the first
- * radial vertex at 0x1F800014 through the local rotation helper func_801782FC
+ * radial vertex at 0x1F800014 through the local rotation helper mathSineFixed
  * scaled by the block size and shifted right 12, then repeatedly emits one
  * semi-transparent two-vertex Gouraud primitive: seeds the draw mode from
  * GetGraphType (0x2A5 for graphics types 1 and 2, 0xB5 otherwise), projects the
@@ -41,7 +41,7 @@ void renderRandomRadialBands(void) {
   *(s32*)&D_1F800008 = rand() & 0x3f;
   i = 1;
   D_1F800014.vx = 0;
-  rotation_or_product = func_801782FC(D_1F800004) * *base;
+  rotation_or_product = mathSineFixed(D_1F800004) * *base;
   D_1F800014.vz = 0;
   stage = (s32*)(base + 1);
   count_or_ready = stage[2];
@@ -74,7 +74,7 @@ void renderRandomRadialBands(void) {
     phase = (s32)((s32)(((((u8*)scratchpadWorkPointer)[0x0b]) + i + 2) & 0x0fu) << 8);
     D_1F800014.vx = 0;
     stage[0] = phase;
-    rotation_or_product = func_801782FC(phase);
+    rotation_or_product = mathSineFixed(phase);
     sample_or_scale = stage[-1];
     D_1F800014.vy = (s16)((rotation_or_product * sample_or_scale) >> 12);
     D_1F800014.vz = (s16)(-(i << 6));

@@ -13,7 +13,7 @@ extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
 
 /* Shared rotator sample at 0x801782FC; its unsigned sample shifted right by
  * three yields the rotation element value in the 0x1000-per-turn scale. */
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* @source 0x801EEFD4
  * @behavior Pushes the GTE matrix stack and reads the scratchpad work-object
@@ -55,10 +55,10 @@ void projectAxisSampleTransform(
   work = g_battle_work;
   if (work[0x08] & 1) {
     rotation[0] = 0;
-    rotation[1] = (s16)((u32)func_801782FC((work[0x09] & 0x3F) << 6) >> 3);
+    rotation[1] = (s16)((u32)mathSineFixed((work[0x09] & 0x3F) << 6) >> 3);
     rotation[2] = 0;
   } else {
-    rotation[0] = (s16)((u32)func_801782FC((work[0x09] & 0x3F) << 6) >> 3);
+    rotation[0] = (s16)((u32)mathSineFixed((work[0x09] & 0x3F) << 6) >> 3);
     rotation[1] = 0;
     rotation[2] = 0;
   }

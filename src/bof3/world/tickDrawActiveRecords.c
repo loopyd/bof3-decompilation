@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 void func_801AFE18(void* arg0); /* @source 0x801AFE18 */
-s32 func_801783C8(s32 arg0);   /* @source 0x801783C8 */
-s32 func_801782FC(s32 arg0);   /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0);   /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0);   /* @source 0x801782FC */
 void renderProjectedRecordSprite(u8* record); /* @source 0x801F3560 */
 
 /* Scratch work pointer cell: the original materialises the cell address and
@@ -25,9 +25,9 @@ extern u8* D_801F4A88; /* @source 0x801F4A88 @kind data */
  *           0x1F800044 has a zero state byte at +1 the record's word at +0x04
  *           advances by 0x2000, its halfword at +0x14 grows by 8 and its byte
  *           at +3 drops by 2; otherwise the word at +0x04 advances by 0x2000
- *           and then by the angle helper func_801783C8 result of its byte at
+ *           and then by the angle helper mathCosineFixed result of its byte at
  *           +0x17 shifted left 8, the word at +0x0C advances by the second
- *           angle helper func_801782FC result of the same shifted byte, itself
+ *           angle helper mathSineFixed result of the same shifted byte, itself
  *           shifted left 8, and the byte at +3 again drops by 2. The countdown
  *           byte at +2 then counts down and releases the claim byte at 0 when
  *           it reaches zero, the record is drawn through renderProjectedRecordSprite, and one
@@ -75,8 +75,8 @@ u32 tickDrawActiveRecords(void) {
         D_801F4A88[3] -= 2;
       } else {
         *(s32*)(D_801F4A88 + 0x4) += 0x2000;
-        *(s32*)(D_801F4A88 + 0x4) += func_801783C8(D_801F4A88[0x17] << 8);
-        *(s32*)(D_801F4A88 + 0xC) += func_801782FC(D_801F4A88[0x17] << 8) << 8;
+        *(s32*)(D_801F4A88 + 0x4) += mathCosineFixed(D_801F4A88[0x17] << 8);
+        *(s32*)(D_801F4A88 + 0xC) += mathSineFixed(D_801F4A88[0x17] << 8) << 8;
         D_801F4A88[3] -= 2;
       }
       countdown = D_801F4A88[2] - 1;

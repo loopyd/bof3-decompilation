@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-extern void func_8017AA30(TILE_1* arg0); /* @source 0x8017AA30 @kind function */
+extern void prepareCursorPrimitive(TILE_1* arg0); /* @source 0x8017AA30 @kind function */
 extern void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 @kind function */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
 
 typedef struct Area14313WorkRecord {
   u8 unk_00;
@@ -23,10 +23,10 @@ typedef struct Area14313WorkRecord {
  *           0x800E4800, receiving that record pointer and returning nothing.
  *           It runs only while record byte +3 is nonzero. It takes the shared
  *           primitive cursor g_PrimCursor, stamps a one-pixel TILE_1 through
- *           func_8017AA30, projects the three-word point at record +4 through
+ *           prepareCursorPrimitive, projects the three-word point at record +4 through
  *           func_801AFF04 into the packet position pair, clears the packet red,
  *           green and blue bytes and links the 0xC-byte packet through
- *           func_80155A08 with the record words at +4 and +8 and kind 0. It
+ *           linkGridPrimitive with the record words at +4 and +8 and kind 0. It
  *           then arms SetDrawMode at the cursor with
  *           GetTPage(0, 2, 0x3C0, 0), links that 0xC-byte draw-mode packet with
  *           the same record pair and kind 0, takes a TILE at the cursor, stamps
@@ -54,14 +54,14 @@ void renderWorkRecordTile(Area14313WorkRecord* record) {
 
   if (record->unk_03 != 0) {
     dot = (TILE_1*)g_PrimCursor;
-    func_8017AA30(dot);
+    prepareCursorPrimitive(dot);
     func_801AFF04(&record->unk_04, &dot->x0);
     dot->b0 = 0;
     dot->g0 = 0;
     dot->r0 = 0;
-    func_80155A08(record->unk_04, record->unk_08, 0, 0xC);
+    linkGridPrimitive(record->unk_04, record->unk_08, 0, 0xC);
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 2, 0x3C0, 0), 0);
-    func_80155A08(record->unk_04, record->unk_08, 0, 0xC);
+    linkGridPrimitive(record->unk_04, record->unk_08, 0, 0xC);
     tile = (TILE*)g_PrimCursor;
     SetTile(tile);
     SetSemiTrans(tile, 1);
@@ -73,6 +73,6 @@ void renderWorkRecordTile(Area14313WorkRecord* record) {
     tile->r0 = 8;
     tile->x0 = tile->x0 - 1;
     tile->y0 = tile->y0 - 1;
-    func_80155A08(record->unk_04, record->unk_08, 0, 0x10);
+    linkGridPrimitive(record->unk_04, record->unk_08, 0, 0x10);
   }
 }

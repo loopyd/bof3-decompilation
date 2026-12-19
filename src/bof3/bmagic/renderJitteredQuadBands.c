@@ -29,13 +29,13 @@ extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
 
 /* Shared phase sampler: it returns the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 
 /* Shared grid-cell primitive linker: it resolves the record cell word pair,
  * links a primitive at g_PrimCursor with the given kind and advances the
  * cursor by the given size class, which is why this body links a 0xC-byte
  * packet once and then one 0x24-byte POLY_G4 packet per quad. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query used for the draw-mode texture page argument. */
 s32 GetGraphType(void); /* @source 0x8017B2B4 */
@@ -101,7 +101,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
   D_1F800004 = (g_battle_work[0xB] & 0xF) << 8;
   D_1F800008 = g_battle_work[0xA] << 3;
   D_1F80000C = g_battle_work[0xA] * 13;
-  sample = func_801782FC(D_1F800004);
+  sample = mathSineFixed(D_1F800004);
   D_1F800018 = 0;
   D_1F800016 = (sample * *vertical) >> 12;
 
@@ -116,7 +116,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
   band = &D_1F800024;
   shape = (SVECTOR *)(band - 8);
   cell = &D_1F800004;
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
   z = -0x30;
   pair = cell + 2;
@@ -142,7 +142,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     band[5] = old_top - arg0;
     band[6] = old_depth;
 
-    sample = func_801782FC(cell[0]);
+    sample = mathSineFixed(cell[0]);
     prim = (POLY_G4 *)g_PrimCursor;
     band[-6] = z;
     band[-4] = 0;
@@ -177,7 +177,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -213,7 +213,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -249,7 +249,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -285,7 +285,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
     z -= 0x30;
     i++;

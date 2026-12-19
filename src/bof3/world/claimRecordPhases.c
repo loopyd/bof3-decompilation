@@ -3,9 +3,9 @@
 /* @source 0x801F3158 */
 extern u8 *queryFreeWorkRecord(void);
 /* @source 0x801782FC */
-extern s32 func_801782FC(u16 phase);
+extern s32 mathSineFixed(u16 phase);
 /* @source 0x801783C8 */
-extern s32 func_801783C8(u16 phase);
+extern s32 mathCosineFixed(u16 phase);
 
 /* Scratch work object the shared phase samplers scale and this overlay reads as
  * three position words. The cell is outside this payload, and this target's map
@@ -25,8 +25,8 @@ extern s32 *D_1F800044; /* @source 0x1F800044 @kind data */
  *           then seeds the three
  *           position words from the scratch work object published at cell
  *           0x1F800044: word 0x00 takes that object's word 0x34 plus the table
- *           offset func_801783C8 yields for the phase, word 0x04 takes its word
- *           0x38 plus the offset func_801782FC yields for the same phase, and
+ *           offset mathCosineFixed yields for the phase, word 0x04 takes its word
+ *           0x38 plus the offset mathSineFixed yields for the same phase, and
  *           word 0x08 copies its word 0x3C. Word 0x10 becomes 0x1800 and byte
  *           0x14 becomes 0xC0. The phase and the byte counter advance in a
  *           bottom-tested loop that runs while the counter is below 4, and the
@@ -49,8 +49,8 @@ void claimRecordPhases(void) {
     if (record != 0) {
       record[0x15] = 1;
       record[0x16] = 8;
-      *(s32 *)(record + 0x00) = D_1F800044[0xD] + func_801783C8(phase) * 16;
-      *(s32 *)(record + 0x04) = D_1F800044[0xE] + func_801782FC(phase) * 16;
+      *(s32 *)(record + 0x00) = D_1F800044[0xD] + mathCosineFixed(phase) * 16;
+      *(s32 *)(record + 0x04) = D_1F800044[0xE] + mathSineFixed(phase) * 16;
       *(s32 *)(record + 0x08) = D_1F800044[0xF];
       *(s32 *)(record + 0x10) = 0x1800;
       record[0x14] = 0xC0;

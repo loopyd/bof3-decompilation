@@ -6,7 +6,7 @@
  * object published at 0x1F800044 has its words at 0x64/0x68/0x6C/0x70 saved into
  * a local 16-byte vector, the three origin arguments then replace the words at
  * 0x64/0x68/0x6C, and the three-vertex shape (0, 0, 0), (arg0 << 4, 0, 0) and
- * ((arg0 * func_801783C8(0x4F)) >> 8, (arg0 * func_801782FC(0x4F)) >> 8, 0) is
+ * ((arg0 * mathCosineFixed(0x4F)) >> 8, (arg0 * mathSineFixed(0x4F)) >> 8, 0) is
  * built from the first argument, which the callers grow from 0 toward 0x60 as
  * the flare's radius. The primitive published at g_PrimCursor is then stamped
  * through func_8017A97C inside a PushMatrix/PopMatrix pair with the view matrix
@@ -46,8 +46,8 @@ void renderEntryFlare(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
   *(s32*)(scratchpadWorkPointer + 0x68) = arg2;
   *(s32*)(scratchpadWorkPointer + 0x6C) = arg3;
 
-  tip_x = (u32)(arg0 * func_801783C8(0x4F)) >> 8;
-  tip_y = (u32)(arg0 * func_801782FC(0x4F)) >> 8;
+  tip_x = (u32)(arg0 * mathCosineFixed(0x4F)) >> 8;
+  tip_y = (u32)(arg0 * mathSineFixed(0x4F)) >> 8;
 
   shape[0].vx = 0;
   shape[0].vy = 0;

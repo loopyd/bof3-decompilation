@@ -23,8 +23,8 @@ extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
  * fixed-point sample in the scale the `>> 12` products below divide by; the
  * bmagic fan siblings declare the same pair with the same prototypes. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -113,15 +113,15 @@ void renderGouraudOuterTint(void) {
     SetSemiTrans(prim, 1);
 
     i++;
-    prim->x0 = centreX + ((func_801782FC(*phase) * phase[-2]) >> 12);
-    prim->y0 = centreY + ((func_801783C8(*phase) * phase[-2]) >> 12);
-    prim->x2 = centreX + ((func_801782FC(*phase) * ((s16 *)cells)[1]) >> 12);
-    prim->y2 = centreY + ((func_801783C8(*phase) * ((s16 *)cells)[1]) >> 12);
+    prim->x0 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
+    prim->y0 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
+    prim->x2 = centreX + ((mathSineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
+    prim->y2 = centreY + ((mathCosineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
     *phase = i << 8;
-    prim->x1 = centreX + ((func_801782FC(*phase) * phase[-2]) >> 12);
-    prim->y1 = centreY + ((func_801783C8(*phase) * phase[-2]) >> 12);
-    prim->x3 = centreX + ((func_801782FC(*phase) * ((s16 *)cells)[1]) >> 12);
-    prim->y3 = centreY + ((func_801783C8(*phase) * ((s16 *)cells)[1]) >> 12);
+    prim->x1 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
+    prim->y1 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
+    prim->x3 = centreX + ((mathSineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
+    prim->y3 = centreY + ((mathCosineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
 
     prim->r0 = 1;
     prim->g0 = 1;

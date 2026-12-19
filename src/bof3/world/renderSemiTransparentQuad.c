@@ -4,11 +4,11 @@
 /* Resident helpers this overlay calls, declared the way its exact siblings
  * declare them: func_801AFF04 projects the three-word point handed as arg0 into
  * the screen halfword pair written at arg1, func_801AFFD8 converts the pair
- * handed at arg1 in place into arg2 for the same point, and func_80155A08 links
+ * handed at arg1 in place into arg2 for the same point, and linkGridPrimitive links
  * one primitive at the passed coordinate pair with its kind and size class. */
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* One 8-byte projected screen entry: func_801AFF04 and func_801AFFD8 write the
  * halfword pair at +0x00/+0x02 and the trailing four bytes stay unwritten. The
@@ -62,7 +62,7 @@ typedef struct Area12513QuadRecord {
  *           GetTPage(0, 1, 0x2C0, 0x100), and the three colour bytes come from
  *           the ramp byte at +0x03: red is that byte, green three quarters of
  *           it and blue half of it. It closes by queueing the primitive through
- *           func_80155A08 with the record position pair, kind 3 and size 0x28.
+ *           linkGridPrimitive with the record position pair, kind 3 and size 0x28.
  *           Takes the record pointer as its only argument, returns nothing, and
  *           keeps a 0x40-byte frame for $ra and $s0..$s2 over the screen-point
  *           workspace at 0x10..0x2F.
@@ -111,5 +111,5 @@ void renderSemiTransparentQuad(void* arg0) {
   ((volatile u8*)prim)[5] = (record->intensity_03 >> 2) * 3;
   ((volatile u8*)prim)[6] = record->intensity_03 >> 1;
 
-  func_80155A08(record->position_08, record->position_0c, 3, 0x28);
+  linkGridPrimitive(record->position_08, record->position_0c, 3, 0x28);
 }

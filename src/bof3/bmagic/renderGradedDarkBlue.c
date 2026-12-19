@@ -49,11 +49,11 @@ extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
  * overall allocation of the body changes. */
 extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
 
-/* Shared 12-bit angular helpers: func_801782FC supplies the x term of a
- * rotated offset and func_801783C8 the y term, both in the same fixed-point
+/* Shared 12-bit angular helpers: mathSineFixed supplies the x term of a
+ * rotated offset and mathCosineFixed the y term, both in the same fixed-point
  * scale as the `>> 12` products below. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -90,8 +90,8 @@ s32 GetGraphType(void);
  *           The body then emits two translucent gouraud quads. Each one takes
  *           a fresh g_PrimCursor primitive, tags it through SetPolyG4, marks it
  *           semi-transparent, and fills four vertices. A vertex at radius r and
- *           phase p is the published centre plus the func_801782FC sample of p
- *           scaled by r for x and the func_801783C8 sample of p scaled by r for
+ *           phase p is the published centre plus the mathSineFixed sample of p
+ *           scaled by r for x and the mathCosineFixed sample of p scaled by r for
  *           y, both shifted right twelve; the radius and phase are written into
  *           the cells 0x1F800006 and 0x1F800008 first and read back inside the
  *           products. Every phase is the work object's word 0x14 plus a fixed
@@ -158,16 +158,16 @@ void renderGradedDarkBlue(
   D_1F800006 = 0x40;
   D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x200) & 0xFFF;
   *(u16 *)(primitive + 0x08) =
-      D_1F800000 + ((func_801782FC(D_1F800008) * D_1F800006) >> 12);
+      D_1F800000 + ((mathSineFixed(D_1F800008) * D_1F800006) >> 12);
   *(u16 *)(primitive + 0x0A) =
-      D_1F800002 + ((func_801783C8(D_1F800008) * D_1F800006) >> 12);
+      D_1F800002 + ((mathCosineFixed(D_1F800008) * D_1F800006) >> 12);
 
   D_1F800006 = 0x38;
   D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x230) & 0xFFF;
   *(u16 *)(primitive + 0x10) =
-      D_1F800000 + ((func_801782FC(D_1F800008) * D_1F800006) >> 12);
+      D_1F800000 + ((mathSineFixed(D_1F800008) * D_1F800006) >> 12);
   *(u16 *)(primitive + 0x12) =
-      D_1F800002 + ((func_801783C8(D_1F800008) * D_1F800006) >> 12);
+      D_1F800002 + ((mathCosineFixed(D_1F800008) * D_1F800006) >> 12);
 
   *(u16 *)(primitive + 0x18) = D_1F800000;
   *(u16 *)(primitive + 0x1A) = D_1F800002;
@@ -175,9 +175,9 @@ void renderGradedDarkBlue(
   SPAD_REF(volatile u16, 0x08) = 0x400;
   D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x400) & 0xFFF;
   *(u16 *)(primitive + 0x20) =
-      D_1F800000 + ((func_801782FC(D_1F800008) * *tip) >> 12);
+      D_1F800000 + ((mathSineFixed(D_1F800008) * *tip) >> 12);
   *(u16 *)(primitive + 0x22) =
-      D_1F800002 + ((func_801783C8(D_1F800008) * *tip) >> 12);
+      D_1F800002 + ((mathCosineFixed(D_1F800008) * *tip) >> 12);
 
   primitive[0x04] = 0x10;
   primitive[0x05] = 0x10;
@@ -201,25 +201,25 @@ void renderGradedDarkBlue(
   D_1F800006 = 0x40;
   D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x200) & 0xFFF;
   *(u16 *)(primitive + 0x08) =
-      D_1F800000 + ((func_801782FC(D_1F800008) * D_1F800006) >> 12);
+      D_1F800000 + ((mathSineFixed(D_1F800008) * D_1F800006) >> 12);
   *(u16 *)(primitive + 0x0A) =
-      D_1F800002 + ((func_801783C8(D_1F800008) * D_1F800006) >> 12);
+      D_1F800002 + ((mathCosineFixed(D_1F800008) * D_1F800006) >> 12);
 
   D_1F800006 = 0x38;
   D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x1D0) & 0xFFF;
   *(u16 *)(primitive + 0x10) =
-      D_1F800000 + ((func_801782FC(D_1F800008) * D_1F800006) >> 12);
+      D_1F800000 + ((mathSineFixed(D_1F800008) * D_1F800006) >> 12);
   *(u16 *)(primitive + 0x12) =
-      D_1F800002 + ((func_801783C8(D_1F800008) * D_1F800006) >> 12);
+      D_1F800002 + ((mathCosineFixed(D_1F800008) * D_1F800006) >> 12);
 
   *(u16 *)(primitive + 0x18) = D_1F800000;
   *(u16 *)(primitive + 0x1A) = D_1F800002;
 
   D_1F800008 = *(u32 *)(g_battle_work + 0x14) & 0xFFF;
   *(u16 *)(primitive + 0x20) =
-      D_1F800000 + ((func_801782FC(D_1F800008) * *tip) >> 12);
+      D_1F800000 + ((mathSineFixed(D_1F800008) * *tip) >> 12);
   *(u16 *)(primitive + 0x22) =
-      D_1F800002 + ((func_801783C8(D_1F800008) * *tip) >> 12);
+      D_1F800002 + ((mathCosineFixed(D_1F800008) * *tip) >> 12);
 
   primitive[0x04] = 0x10;
   primitive[0x05] = 0x10;

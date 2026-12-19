@@ -67,7 +67,7 @@ extern void func_80155560(u32 command, void* primitive, s32 mode);
 extern void* func_801559AC(s32 column, s32 row);
 /* Shared cell queue taking both grid coordinates shifted left by sixteen. */
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 column, s32 row, s32 mode, s32 size);
+extern void linkGridPrimitive(s32 column, s32 row, s32 mode, s32 size);
 
 /* Shared graphics-mode probe that selects the cell tpage value. */
 /* @source 0x8017B2B4 */
@@ -267,7 +267,7 @@ void renderPulsingPanel(
            (D_801F5354[layer] *
             FIELD_REF(u16, stateWorkCursor, 0x38u)) / 0x10000);
 
-      func_80155A08(
+      linkGridPrimitive(
           (FIELD_REF(s16, stateWorkCursor, 0x36u) - 2 + layer +
            column) << 16,
           (FIELD_REF(s16, stateWorkCursor, 0x3au) - 2 + layer +

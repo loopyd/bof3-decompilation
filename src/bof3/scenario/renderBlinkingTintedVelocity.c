@@ -30,7 +30,7 @@ extern u16 D_801D40A8; /* @source 0x801D40A8 @kind data */
 /* Primitive preparation helper of the shared main executable at 0x8017AA30: the
  * sibling lifts of the bmagic and world overlay families declare the same word
  * argument and pass the cursor taken from g_PrimCursor. */
-void func_8017AA30(void* arg0);
+void prepareCursorPrimitive(void* arg0);
 
 /* Primitive submit helper of the shared main executable at 0x8014E5A0: it takes
  * the OT slot and the primitive size as its two byte arguments, and the exact
@@ -47,7 +47,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           life byte is nonzero it subtracts the signed velocity bytes 8 and 9
  *           from the position halfwords 4 and 6 and decrements that life, then
  *           takes the cursor cell at 0x8014598C, prepares the primitive through
- *           func_8017AA30, stores the record position into cursor halfwords 8
+ *           prepareCursorPrimitive, stores the record position into cursor halfwords 8
  *           and 10, expands the packed colour halfword 2 into cursor bytes 4, 5
  *           and 6 by shifting each five-bit channel left by three (mask 0x1F,
  *           0x3E0 and 0x7C00) and submits the 0xC-byte primitive under OT slot 2
@@ -99,7 +99,7 @@ void renderBlinkingTintedVelocity(void) {
         *(u16*)(record + 6) = *(u16*)(record + 6) - (s8)record[9];
       }
       prim = g_PrimCursor;
-      func_8017AA30(prim);
+      prepareCursorPrimitive(prim);
       *(u16*)(prim + 8) = *(u16*)(record + 4);
       *(u16*)(prim + 0xA) = *(u16*)(record + 6);
       prim[4] = (record[2] & 0x1F) << 3;

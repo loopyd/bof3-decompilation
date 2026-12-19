@@ -18,7 +18,7 @@ extern u8 *D_801F17B4; /* @source 0x801F17B4 @kind data */
  * direct assignment to a fixed-cell symbol. */
 extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
 
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* @source 0x801EF67C
  * @behavior Step handler holding word 7 of this overlay's entry stage table:
@@ -30,7 +30,7 @@ s32 func_801782FC(s32 arg0);
  *           six bits of the incremented value shifted left 6 are stored in the
  *           scratchpad halfword cell at 0x1F800006, the overlay family's
  *           phase-index publishing idiom. The same shifted value is passed to
- *           func_801782FC, and that call's result, scaled by 0x18 and shifted
+ *           mathSineFixed, and that call's result, scaled by 0x18 and shifted
  *           right 12 with an arithmetic shift, is added to the record halfword
  *           at 0x8 and stored in the record halfword at 0x20. The cell is then
  *           re-read and the record halfword at 0xA is added into the record
@@ -56,7 +56,7 @@ void mathAccumulateSampleLimit(
   counter = ((u16 *)D_801F17B4)[6] + 1;
   ((u16 *)D_801F17B4)[6] = counter;
   D_1F800006 = (counter & 0x3F) << 6;
-  sample = func_801782FC((counter & 0x3F) << 6);
+  sample = mathSineFixed((counter & 0x3F) << 6);
   ((u16 *)D_801F17B4)[0x10] = ((u16 *)D_801F17B4)[4] + ((sample * 0x18) >> 12);
   ((u16 *)D_801F17B4)[0x11] += ((u16 *)D_801F17B4)[5];
   count = ((u8 *)D_801F17B4)[6] + 1;

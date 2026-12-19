@@ -52,7 +52,7 @@ extern void func_80155560(u32 command, void* primitive, s32 mode);
 /* @source 0x801559AC */
 extern void* func_801559AC(s32 column, s32 row);
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 column, s32 row, s32 mode, s32 size);
+extern void linkGridPrimitive(s32 column, s32 row, s32 mode, s32 size);
 
 /* @source 0x801F4628
  * @behavior Initializes work byte 0x02 and adds the low nibble of the shared
@@ -242,7 +242,7 @@ void drawPulsingTexturedPanel(void) {
             FIELD_REF(u16, workRecordCursor1F800044, 0x38u)) /
                0x10000);
 
-      func_80155A08(
+      linkGridPrimitive(
           (FIELD_REF(s16, workRecordCursor1F800044, 0x36u) - 2 + layer +
            column)
               << 16,

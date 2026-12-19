@@ -84,7 +84,7 @@ segments:
     - c
     - renderRotatedQuadBand
     - '@source: src/bof3/world/renderRotatedQuadBand.c'
-    - '@behavior: Rotated textured quad band drawer: builds a rotation triplet from the negated argument and a translation triplet from work record words 0x34 and 0x38 and halfword 0x3E, pushes the GTE matrix stack, runs RotTrans, RotMatrix, MulMatrix2 under the shared matrix at 0x801492E8, SetRotMatrix and SetTransMatrix, then over two band steps fills the scratchpad vectors at 0x1F800014 with the rotated band corners, projects them through RotTransPers4 into a POLY_FT4 at g_PrimCursor, fills its texture state from D_801F42D4[i] through func_80155560 with mode 1 and queues it through func_80155A08 with ordering kind 2 and size 0x28 before popping the matrix stack.'
+    - '@behavior: Rotated textured quad band drawer: builds a rotation triplet from the negated argument and a translation triplet from work record words 0x34 and 0x38 and halfword 0x3E, pushes the GTE matrix stack, runs RotTrans, RotMatrix, MulMatrix2 under the shared matrix at 0x801492E8, SetRotMatrix and SetTransMatrix, then over two band steps fills the scratchpad vectors at 0x1F800014 with the rotated band corners, projects them through RotTransPers4 into a POLY_FT4 at g_PrimCursor, fills its texture state from D_801F42D4[i] through func_80155560 with mode 1 and queues it through linkGridPrimitive with ordering kind 2 and size 0x28 before popping the matrix stack.'
   - - 3656
     - c
     - stateGateStepStatus

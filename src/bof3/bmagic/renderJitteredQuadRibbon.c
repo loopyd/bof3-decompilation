@@ -39,11 +39,11 @@ extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
  * links a primitive at g_PrimCursor with the given kind and advances the
  * cursor by the given size class, which is why this body links a 0xC-byte
  * packet once and then one 0x24-byte POLY_G4 packet per quad. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared phase sampler: it returns the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -57,7 +57,7 @@ s32 GetGraphType(void);
  *           eight, the colour cells 0x1F800004 and 0x1F800006 with fifteen and
  *           two times work byte 0x0A, and the thickness cell 0x1F80000C with
  *           arg0 minus the low two bits of rand. It then samples the seed
- *           phase through func_801782FC, clears 0x1F800018 and stores the
+ *           phase through mathSineFixed, clears 0x1F800018 and stores the
  *           product with the vertical cell shifted right twelve into
  *           0x1F800016 as the first band top, picks the draw-mode tpage
  *           argument 0xA5 when GetGraphType returns 1 or 2 and 0x35 otherwise,
@@ -110,7 +110,7 @@ void renderJitteredQuadRibbon(
   D_1F800004 = g_battle_work[0xA] * 15;
   D_1F800006 = g_battle_work[0xA] * 2;
   D_1F80000C = arg0 - (rand() & 3);
-  sample = func_801782FC(*(s16 *)&D_1F800002);
+  sample = mathSineFixed(*(s16 *)&D_1F800002);
   D_1F800018 = 0;
   D_1F800016 = (sample * *(s16 *)vertical) >> 12;
 
@@ -126,7 +126,7 @@ void renderJitteredQuadRibbon(
   top = band - 7;
   z = -0x40;
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
   do {
@@ -148,7 +148,7 @@ void renderJitteredQuadRibbon(
     band[5] = old_top - pair[0];
     band[6] = old_depth;
 
-    sample = func_801782FC(*(s16 *)(pair - 4));
+    sample = mathSineFixed(*(s16 *)(pair - 4));
     prim = (POLY_G4 *)g_PrimCursor;
     band[-6] = z;
     band[-4] = 0;
@@ -185,7 +185,7 @@ void renderJitteredQuadRibbon(
                   (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -223,7 +223,7 @@ void renderJitteredQuadRibbon(
                   (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -261,7 +261,7 @@ void renderJitteredQuadRibbon(
                   (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -299,7 +299,7 @@ void renderJitteredQuadRibbon(
                   (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     z -= 0x40;

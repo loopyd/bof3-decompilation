@@ -28,8 +28,8 @@ extern s16 D_801492DC; /* @source 0x801492DC @kind data */
 extern u8 D_8014933B; /* @source 0x8014933B @kind data */
 
 extern s32 GetGraphType(void);
-extern s32 func_801782FC(s32 arg0);
-extern s32 func_801783C8(s32 arg0);
+extern s32 mathSineFixed(s32 arg0);
+extern s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F2C04
  * @behavior Arms the shared overlay state byte D_8014933B to 1, brackets the
@@ -46,7 +46,7 @@ extern s32 func_801783C8(s32 arg0);
  *           scratchpad vectors at 0x1F800014 take the record x, y and z lanes
  *           directly, while the two trailing vectors take record x and y plus
  *           the record signed radius rotated by the shared angle D_801492DC +
- *           0x200 through func_801782FC for x and func_801783C8 for y, divided
+ *           0x200 through mathSineFixed for x and mathCosineFixed for y, divided
  *           by 4096, and take the edge record height for z. RotTransPers4
  *           projects the four vectors into the packet x0 to x3 slots, the
  *           leading colour triplet takes the first record colour, the second
@@ -93,12 +93,12 @@ void renderIndexedRibbonQuads(void) {
       D_1F800014[i + 2].vx =
           renderRibbonPointTable[*p + i].x +
           (D_801F3328[*p + i].radius *
-               func_801782FC(*angle + 0x200)) /
+               mathSineFixed(*angle + 0x200)) /
               4096;
       D_1F800014[i + 2].vy =
           renderRibbonPointTable[*p + i].y +
           (D_801F3328[*p + i].radius *
-               func_801783C8(*angle + 0x200)) /
+               mathCosineFixed(*angle + 0x200)) /
               4096;
       D_1F800014[i + 2].vz = D_801F3328[*p + i].height;
     }

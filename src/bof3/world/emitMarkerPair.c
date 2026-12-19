@@ -19,11 +19,11 @@ void emitMarkerPair(void) {
   point[1] = (s16)0xe3c0u;
   point[2] = 0;
   emitMarkerQuad(point, 0, 0x13500126u);
-  func_80155A08(0x468000, 0x478000, 0, 0x28);
+  linkGridPrimitive(0x468000, 0x478000, 0, 0x28);
 
   point[0] = (s16)0xe340u;
   point[1] = (s16)0xe4c0u;
   point[2] = 0;
   emitMarkerQuad(point, 0x800, 0x13510125u);
-  func_80155A08(0x468000, 0x498000, -1, 0x28);
+  linkGridPrimitive(0x468000, 0x498000, -1, 0x28);
 }

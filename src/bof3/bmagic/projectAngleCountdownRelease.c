@@ -20,8 +20,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * take a 12-bit angle and return the fixed-point sample the `>> 12` products
  * below divide by; the addresses are outside this payload and already bound by
  * the target's generated undefined_funcs_auto.txt. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared main-executable helper that releases the queued slot state. */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
@@ -32,10 +32,10 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
  *           advances the work word at 0xC by one, writes the work byte 0xB
  *           shifted left nine into the scratchpad angle halfword at 0x1F800004
  *           and takes the signed halfword form of that angle into the shared
- *           rotation sampler func_801782FC. It re-reads the cell and publishes
+ *           rotation sampler mathSineFixed. It re-reads the cell and publishes
  *           the sample product of that angle and work word 0xC on top of the
  *           shared record word 0x34 into work word 0x34. The cosine twin
- *           func_801783C8 samples the angle cell and, after one more read of the
+ *           mathCosineFixed samples the angle cell and, after one more read of the
  *           cell, its product on top of record word 0x38 is published into work
  *           word 0x38 before that same cell supplies the countdown byte 0xA: the
  *           byte is then decremented with a byte-width read-modify-write and
@@ -67,10 +67,10 @@ void projectAngleCountdownRelease(void) {
   direction = work[0xB];
   *(s32 *)(work + 0x0C) += 1;
   *angle = direction << 9;
-  sample = func_801782FC((s16)(direction << 9));
+  sample = mathSineFixed((s16)(direction << 9));
   work2 = g_battle_work;
   *(s32 *)(work2 + 0x34) = *(s32 *)(D_801EB4E0 + 0x34) + sample * *(s32 *)(work2 + 0x0C);
-  sample = func_801783C8(*angle);
+  sample = mathCosineFixed(*angle);
   work3 = g_battle_work;
   *(s32 *)(work3 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + sample * *(s32 *)(work3 + 0x0C);
   counter = work3[0xA] - 1;

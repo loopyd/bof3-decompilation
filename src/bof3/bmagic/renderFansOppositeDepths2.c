@@ -12,10 +12,10 @@ extern u8 D_801F0EA4[]; /* @source 0x801F0EA4 @kind data */
 extern u8 D_801F0EA5[]; /* @source 0x801F0EA5 @kind data */
 extern u8 D_801F0EA6[]; /* @source 0x801F0EA6 @kind data */
 extern s32 GetGraphType(void);
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern void renderLinkCellPackets(u32 x, u32 y, s32 *keys, u8 *packets,
                          u8 count, u8 stride, u8 extra); /* @source 0x800AF0F8 */
 
@@ -55,7 +55,7 @@ void renderFansOppositeDepths(void) {
     tpage = 0x15;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 0, 0xC);
   packets = g_PrimCursor;
   phase = g_battle_work[9];
@@ -72,13 +72,13 @@ void renderFansOppositeDepths(void) {
     D_1F800014[0].vy = 0;
     D_1F800014[0].vz = 80;
     D_1F800002[1] = (phase & 31) << 7;
-    D_1F800014[1].vx = (func_801782FC(D_1F800002[1]) * *radius) >> 12;
-    D_1F800014[1].vy = (func_801783C8(D_1F800002[1]) * *radius) >> 12;
+    D_1F800014[1].vx = (mathSineFixed(D_1F800002[1]) * *radius) >> 12;
+    D_1F800014[1].vy = (mathCosineFixed(D_1F800002[1]) * *radius) >> 12;
     next_phase = phase + 8;
     D_1F800014[1].vz = 0;
     D_1F800002[1] = (next_phase & 31) << 7;
-    D_1F800014[2].vx = (func_801782FC(D_1F800002[1]) * *radius) >> 12;
-    D_1F800014[2].vy = (func_801783C8(D_1F800002[1]) * *radius) >> 12;
+    D_1F800014[2].vx = (mathSineFixed(D_1F800002[1]) * *radius) >> 12;
+    D_1F800014[2].vy = (mathCosineFixed(D_1F800002[1]) * *radius) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
     D_1F800014[2].vz = 0;
     func_8017A97C(primitive);
@@ -116,13 +116,13 @@ void renderFansOppositeDepths(void) {
     D_1F800014[0].vy = 0;
     D_1F800014[0].vz = -(u16)D_1F80000E[-6];
     D_1F80000E[-5] = (phase & 31) << 7;
-    D_1F800014[1].vx = (func_801782FC(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
-    D_1F800014[1].vy = (func_801783C8(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
+    D_1F800014[1].vx = (mathSineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
+    D_1F800014[1].vy = (mathCosineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
     next_phase = phase + 8;
     D_1F800014[1].vz = 0;
     D_1F80000E[-5] = (next_phase & 31) << 7;
-    D_1F800014[2].vx = (func_801782FC(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
-    D_1F800014[2].vy = (func_801783C8(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
+    D_1F800014[2].vx = (mathSineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
+    D_1F800014[2].vy = (mathCosineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
     D_1F800014[2].vz = 0;
     func_8017A97C(primitive);

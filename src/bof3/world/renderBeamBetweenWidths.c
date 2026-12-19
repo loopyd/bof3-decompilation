@@ -31,12 +31,12 @@ extern u8 D_801F4B2E[];
 /* Shared primitive linker of the main executable at 0x80155A08: the record's
  * fixed-point position pair, the ordering kind and the primitive size class.
  */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared rotator pair at 0x801782FC and 0x801783C8. This body takes the
  * 0x801783C8 sample for the x displacement and the 0x801782FC sample for the y
  * displacement of every spoke of both quads. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F3040
  * @behavior Overlay gouraud quad emitter of the payload. Its only in-image
@@ -55,14 +55,14 @@ s32 func_801783C8(s32 arg0);
  *           with the first half width, the second leaves the second screen pair
  *           along the second angle plus a half turn with the second half width.
  *           The two near vertices take the shade triple at 0x801F4B2C + 3 * work
- *           byte 6 and the four far vertex shades are black. func_80155A08 then
+ *           byte 6 and the four far vertex shades are black. linkGridPrimitive then
  *           links the record fixed-point position pair at 0xC/0x10 with kind 1
  *           and the 0x24 size class. The 0x24-byte primitive is copied one size
  *           class further on and its two far vertices are rewritten as the same
  *           pair of spokes turned half a turn round - the first screen pair
  *           along the first angle plus 0x800 with the first half width, the
  *           second screen pair along the bare second angle with the second half
- *           width - and the copy is linked by a second func_80155A08 call with
+ *           width - and the copy is linked by a second linkGridPrimitive call with
  *           the same position pair, kind 1 and 0x24 size class.
  *
  * Name evidence: the scenario lift drawTranslucentBeamBodyQuadsBetweenTwoProjectedPointsWithHalfWidths
@@ -105,10 +105,10 @@ void renderBeamBetweenWidths(
   prim->y0 = y0;
   prim->x1 = x1;
   prim->y1 = y1;
-  prim->x2 = x0 + ((width0 * func_801783C8(ang0)) >> 12);
-  prim->y2 = y0 + ((width0 * func_801782FC(ang0)) >> 12);
-  prim->x3 = x1 + ((width1 * func_801783C8(ang1 + 0x800)) >> 12);
-  prim->y3 = y1 + ((width1 * func_801782FC(ang1 + 0x800)) >> 12);
+  prim->x2 = x0 + ((width0 * mathCosineFixed(ang0)) >> 12);
+  prim->y2 = y0 + ((width0 * mathSineFixed(ang0)) >> 12);
+  prim->x3 = x1 + ((width1 * mathCosineFixed(ang1 + 0x800)) >> 12);
+  prim->y3 = y1 + ((width1 * mathSineFixed(ang1 + 0x800)) >> 12);
   prim->r0 = shadeTripleTable[(u16)(D_1F800044[6] * 3)];
   prim->g0 = D_801F4B2D[(u16)(D_1F800044[6] * 3)];
   prim->b0 = D_801F4B2E[(u16)(D_1F800044[6] * 3)];
@@ -121,14 +121,14 @@ void renderBeamBetweenWidths(
   prim->r3 = 0;
   prim->g3 = 0;
   prim->b3 = 0;
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0xCu),
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0xCu),
                 FIELD_REF(s32, D_1F800044, 0x10u), 1, 0x24);
   prim++;
   *prim = prim[-1];
-  prim->x2 = x0 + ((width0 * func_801783C8(ang0 + 0x800)) >> 12);
-  prim->y2 = y0 + ((width0 * func_801782FC(ang0 + 0x800)) >> 12);
-  prim->x3 = x1 + ((width1 * func_801783C8(ang1)) >> 12);
-  prim->y3 = y1 + ((width1 * func_801782FC(ang1)) >> 12);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0xCu),
+  prim->x2 = x0 + ((width0 * mathCosineFixed(ang0 + 0x800)) >> 12);
+  prim->y2 = y0 + ((width0 * mathSineFixed(ang0 + 0x800)) >> 12);
+  prim->x3 = x1 + ((width1 * mathCosineFixed(ang1)) >> 12);
+  prim->y3 = y1 + ((width1 * mathSineFixed(ang1)) >> 12);
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0xCu),
                 FIELD_REF(s32, D_1F800044, 0x10u), 1, 0x24);
 }

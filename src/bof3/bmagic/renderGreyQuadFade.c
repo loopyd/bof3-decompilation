@@ -12,8 +12,8 @@ extern QuadParams D_1F800000; /* @source 0x1F800000 @kind data */
 extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_801F0D0C[]; /* @source 0x801F0D0C @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* @source 0x801F04B0
  * @behavior Draw up to six semi-transparent grey textured quads under the
@@ -50,17 +50,17 @@ void renderGreyQuadFade(void) {
       SetSemiTrans(prim, 1);
       params->width = *counter * 4 + 0x32;
       depth = *counter * 15;
-      vec[0].vx = (func_801783C8(0x200) * params->width) >> 12;
-      vec[0].vy = (func_801782FC(0x200) * params->width) >> 12;
+      vec[0].vx = (mathCosineFixed(0x200) * params->width) >> 12;
+      vec[0].vy = (mathSineFixed(0x200) * params->width) >> 12;
       vec[0].vz = depth;
-      vec[1].vx = (func_801783C8(0x600) * params->width) >> 12;
-      vec[1].vy = (func_801782FC(0x600) * params->width) >> 12;
+      vec[1].vx = (mathCosineFixed(0x600) * params->width) >> 12;
+      vec[1].vy = (mathSineFixed(0x600) * params->width) >> 12;
       vec[1].vz = depth;
-      vec[2].vx = (func_801783C8(0xE00) * params->width) >> 12;
-      vec[2].vy = (func_801782FC(0xE00) * params->width) >> 12;
+      vec[2].vx = (mathCosineFixed(0xE00) * params->width) >> 12;
+      vec[2].vy = (mathSineFixed(0xE00) * params->width) >> 12;
       vec[2].vz = depth;
-      vec[3].vx = (func_801783C8(0xA00) * params->width) >> 12;
-      vec[3].vy = (func_801782FC(0xA00) * params->width) >> 12;
+      vec[3].vx = (mathCosineFixed(0xA00) * params->width) >> 12;
+      vec[3].vy = (mathSineFixed(0xA00) * params->width) >> 12;
       vec[3].vz = depth;
 
       prim->tpage = GetTPage(0, 1, 0x340, 0x100);

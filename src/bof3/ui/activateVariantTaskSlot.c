@@ -58,7 +58,7 @@ void activateVariantTaskSlot(u8 source_index, u8 task_index) {
   commu00ScratchTask->resource_id = variantRecords[v_idx + 2];
   commu00ScratchTask->reset_flag = 0;
 
-  func_8014DD3C(mainLookupRecordIds[commu00ScratchTask->source_index % 6]);
+  applyMainLookupRecord(mainLookupRecordIds[commu00ScratchTask->source_index % 6]);
   func_8015BAC4(commu00ScratchTask->resource_id);
 
   record_kind = D_801457A8[record_index * 8];

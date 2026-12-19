@@ -21,10 +21,10 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
-extern s32 func_801782FC(s32 arg0);
+extern s32 mathSineFixed(s32 arg0);
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
-extern s32 func_801783C8(s32 arg0);
+extern s32 mathCosineFixed(s32 arg0);
 
 /* Clears bytes 0x0 through 0x4 of the work record, one pointer-cell read per
  * store, ending the effect. */
@@ -32,11 +32,11 @@ extern void stateClearRecordHead(void);
 
 /* @source 0x801EF418
  * @behavior Advances the work record's halfword angle at offset 0x0E by 0x40
- *           within 0x1000 and passes that value to func_801782FC. It then
+ *           within 0x1000 and passes that value to mathSineFixed. It then
  *           re-reads the pointer cell, stores the rotator result multiplied by
  *           the record's signed halfword 0x0C onto the shared battle word at
  *           D_801EB4E0 offset 0x34, and stores that sum in the record word at
- *           offset 0x10. func_801783C8 receives the record's signed halfword
+ *           offset 0x10. mathCosineFixed receives the record's signed halfword
  *           0x0E, and the third pointer-cell read caches the shared battle word
  *           at offset 0x38, adds byte 0x0A onto the record halfword 0x1A and
  *           increments the record byte 0x0B. The original loads the shared
@@ -73,11 +73,11 @@ void stepAngleDownParity(void) {
   record = D_801F05F8;
   angle = (FIELD_REF(u16, record, 0x0E) + 0x40) & 0xFFF;
   FIELD_REF(u16, record, 0x0E) = angle;
-  step = func_801782FC(angle);
+  step = mathSineFixed(angle);
   record2 = D_801F05F8;
   FIELD_REF(u32, record2, 0x10) =
       FIELD_REF(u32, D_801EB4E0, 0x34) + step * (s32)FIELD_REF(s16, record2, 0x0C);
-  step = func_801783C8((s32)FIELD_REF(s16, record2, 0x0E));
+  step = mathCosineFixed((s32)FIELD_REF(s16, record2, 0x0E));
   record3 = D_801F05F8;
   position = FIELD_REF(u32, D_801EB4E0, 0x38);
   FIELD_REF(u16, record3, 0x1A) += FIELD_REF(u8, record3, 0x0A);

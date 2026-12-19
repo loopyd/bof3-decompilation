@@ -5,8 +5,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
 extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 s32 GetGraphType(void);
 
 /* @source 0x801EF294
@@ -52,8 +52,8 @@ void renderOriginTimesCapped(
 
   cells = &D_1F800000;
   *cells = 0x180;
-  PSX_REF(u16, 0x1F800024u) = (func_801782FC(0) * *(s16 *)cells) >> 12;
-  PSX_REF(u16, 0x1F800026u) = (func_801783C8(0) * *(s16 *)cells) >> 12;
+  PSX_REF(u16, 0x1F800024u) = (mathSineFixed(0) * *(s16 *)cells) >> 12;
+  PSX_REF(u16, 0x1F800026u) = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
   shade = g_battle_work[9];
   shade = shade < 0x10 ? shade << 3 : 0x80;
   PSX_REF(u16, 0x1F80000Eu) = shade;
@@ -72,8 +72,8 @@ void renderOriginTimesCapped(
     shape[1].vy = shape[2].vy;
 
     phase = i << 9;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)tint) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)tint) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)tint) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)tint) >> 12;
     shape[2].vz = 0;
     shape[1].vz = 0;
     shape[0].vz = 0;

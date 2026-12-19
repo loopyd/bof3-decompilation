@@ -5,8 +5,8 @@
  * 0x8017A97C and the sampler pair 0x801782FC and 0x801783C8 that the running
  * phase feeds. They live outside this EMI payload, so this source only declares
  * their prototypes. */
-extern s32  func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32  func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern s32  mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32  mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 extern void func_8017A97C(void* prim); /* @source 0x8017A97C @kind function */
 
 /* @source 0x801F3600
@@ -17,7 +17,7 @@ extern void func_8017A97C(void* prim); /* @source 0x8017A97C @kind function */
  *           halfwords through the first argument pointer) into the first vertex
  *           at +0x08 and +0x0A. The second vertex pair at +0x10 and +0x12 is
  *           that centre offset by the radius-scaled samples of the running
- *           phase: x takes func_801783C8 and y takes func_801782FC, each
+ *           phase: x takes mathCosineFixed and y takes mathSineFixed, each
  *           product with the signed halfword scale shifted right 12, and the
  *           third pair at +0x18 and +0x1A repeats it with the phase advanced by
  *           0x100, so the triangles of neighbouring iterations meet at the
@@ -66,12 +66,12 @@ void renderGivenFadingBlack(
     angle = phase;
     prim->x0 = center[0];
     prim->y0 = center[1];
-    prim->x1 = center[0] + ((radius * func_801783C8(angle)) >> 12);
-    prim->y1 = center[1] + ((radius * func_801782FC(angle)) >> 12);
+    prim->x1 = center[0] + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y1 = center[1] + ((radius * mathSineFixed(angle)) >> 12);
     phase += 0x100;
     angle = phase;
-    prim->x2 = center[0] + ((radius * func_801783C8(angle)) >> 12);
-    prim->y2 = center[1] + ((radius * func_801782FC(angle)) >> 12);
+    prim->x2 = center[0] + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y2 = center[1] + ((radius * mathSineFixed(angle)) >> 12);
     prim->r0 = prim->g0 = prim->b0 = tint;
     prim->r2 = prim->g2 = prim->b2 = 0;
     prim->r1 = prim->g1 = prim->b1 = 0;

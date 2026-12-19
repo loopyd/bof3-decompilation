@@ -44,7 +44,7 @@ extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
  * with the given kind and advances the cursor by the given size. This body
  * links a 0xC-byte draw-mode packet before the quad and a 0x28-byte packet
  * after it, both at the work object's projection words 0x34 and 0x38. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared rotator pair. Both return the sample of the 12-bit angle in the same
  * fixed-point scale as the `>> 12` products below; this body takes the
@@ -52,8 +52,8 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * same split the exact same-target sibling advanceWorkByteAStepWorkPositionPair
  * ByAngleWord0CAddWord20ToWord14AccumulateIntoHalfword3ECountdownWorkByte9
  * AdvanceWorkByte2OnZeroAndDrawSpriteMode1BmagicMagic01200_801EF3C4 uses. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -70,7 +70,7 @@ s32 GetGraphType(void);
  *           0xC-byte draw-mode packet through SetDrawMode at g_PrimCursor with
  *           dfe 0 and dtd 1. The packet is anchored at the work object's
  *           projection words 0x34 and 0x38 together with kind 2 through
- *           func_80155A08.
+ *           linkGridPrimitive.
  *           It then publishes three scratchpad cells: the fixed radius 0x24 in
  *           scratchpad 0x1F800000, work byte 9 shifted left 3 in the word cell
  *           at 0x1F800004, and per vertex the phase angle (work byte 0xA plus a
@@ -79,9 +79,9 @@ s32 GetGraphType(void);
  *           seeds it with SetPolyFT4 and marks it semi-transparent with the
  *           selector's low byte, then writes the four rotated corners: each
  *           corner x is the work object's unsigned halfword 0x2E plus the
- *           func_801783C8 sample of the published angle scaled by the published
+ *           mathCosineFixed sample of the published angle scaled by the published
  *           radius and shifted right 12, and each corner y is the halfword 0x30
- *           plus the same product over func_801782FC. The per-corner phase
+ *           plus the same product over mathSineFixed. The per-corner phase
  *           constants are 0xD, 0xB, 0x3 and 0x5, which place the corners a
  *           quarter turn apart in the order 3, 5, 0xD, 0xB of the object's
  *           phase byte.
@@ -136,7 +136,7 @@ void renderRotatedTexturedPhased(
     graph = ((mode & 3) << 5) | 0x15;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
   scale = &D_1F800000;
@@ -150,34 +150,34 @@ void renderRotatedTexturedPhased(
   D_1F800008 = ((g_battle_work[0xA] + 0xD) & 0xF) << 8;
   primitive->x0 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(D_1F800008) * *scale) >> 12);
+      ((mathCosineFixed(D_1F800008) * *scale) >> 12);
   primitive->y0 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(D_1F800008) * *scale) >> 12);
+      ((mathSineFixed(D_1F800008) * *scale) >> 12);
 
   D_1F800008 = ((g_battle_work[0xA] + 0xB) & 0xF) << 8;
   primitive->x1 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(D_1F800008) * *scale) >> 12);
+      ((mathCosineFixed(D_1F800008) * *scale) >> 12);
   primitive->y1 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(D_1F800008) * *scale) >> 12);
+      ((mathSineFixed(D_1F800008) * *scale) >> 12);
 
   D_1F800008 = ((g_battle_work[0xA] + 0x3) & 0xF) << 8;
   primitive->x2 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(D_1F800008) * *scale) >> 12);
+      ((mathCosineFixed(D_1F800008) * *scale) >> 12);
   primitive->y2 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(D_1F800008) * *scale) >> 12);
+      ((mathSineFixed(D_1F800008) * *scale) >> 12);
 
   D_1F800008 = ((g_battle_work[0xA] + 0x5) & 0xF) << 8;
   primitive->x3 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(D_1F800008) * *scale) >> 12);
+      ((mathCosineFixed(D_1F800008) * *scale) >> 12);
   primitive->y3 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(D_1F800008) * *scale) >> 12);
+      ((mathSineFixed(D_1F800008) * *scale) >> 12);
 
   primitive->tpage = GetTPage(1, (u8)mode, 0x340, 0x100);
   primitive->clut = GetClut(0, 0x1FA);
@@ -195,6 +195,6 @@ void renderRotatedTexturedPhased(
   primitive->g0 = D_1F800004;
   primitive->b0 = D_1F800004;
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 2, 0x28);
 }

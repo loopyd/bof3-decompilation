@@ -67,7 +67,7 @@ segments:
     - c
     - renderTexturedQuadBands
     - '@source: src/bof3/bmagic/renderTexturedQuadBands.c'
-    - '@behavior: Draws eight ring bands of 32 semi-transparent textured POLY_FT4 quads each, seeding tint lanes 0x1F800008/0A/0C from signed work byte 0x5D shifted left three and radii at 0x1F800000/002 from work bytes 0xA and 9 shifted left four; per band it copies the band radius down 0x40 and samples both phase rotators into four scratchpad vectors at 0x1F800014, and per step it writes phase 0x1F800006, projects the vectors through RotTransPers4, selects draw page 0x2A5 or 0xB5 from GetGraphType, arms SetDrawMode, calls func_80155A08 with kind 1 and sizes 0xC and 0x28, stamps SetPolyFT4 with SetSemiTrans, GetTPage(1,1,0x340,0x100), GetClut(0,0x1FA), texture coordinates from tables 0x801EF77F and 0x801EF787 indexed by band, and copied tint lanes.'
+    - '@behavior: Draws eight ring bands of 32 semi-transparent textured POLY_FT4 quads each, seeding tint lanes 0x1F800008/0A/0C from signed work byte 0x5D shifted left three and radii at 0x1F800000/002 from work bytes 0xA and 9 shifted left four; per band it copies the band radius down 0x40 and samples both phase rotators into four scratchpad vectors at 0x1F800014, and per step it writes phase 0x1F800006, projects the vectors through RotTransPers4, selects draw page 0x2A5 or 0xB5 from GetGraphType, arms SetDrawMode, calls linkGridPrimitive with kind 1 and sizes 0xC and 0x28, stamps SetPolyFT4 with SetSemiTrans, GetTPage(1,1,0x340,0x100), GetClut(0,0x1FA), texture coordinates from tables 0x801EF77F and 0x801EF787 indexed by band, and copied tint lanes.'
   - - 2828
     - c
     - recordWithinPositionRadius

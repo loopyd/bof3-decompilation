@@ -12,7 +12,7 @@
  * halfwidth plus or minus a random fraction of the caller's jitter, copies the
  * previous radial sample into the two far vertices of the eight-halfword band
  * shifted down by the caller's thickness, samples the new radial pair (depth
- * -(index << 6)) through func_801782FC scaled by the block size, and builds a
+ * -(index << 6)) through mathSineFixed scaled by the block size, and builds a
  * four-vertex Gouraud quad with SetPolyG4/SetSemiTrans whose colours are the
  * thick-rim shade, the random colour cell and white. After projecting it with
  * RotTransPers4, while its second vertex keeps a positive screen y it emits
@@ -30,7 +30,7 @@
  * (the original uses $a1) and leaves the halfwidth un-homed, so the prologue
  * inset order and the arm addends still differ. The rest is the allocator
  * class: the work pointer lands in $a0 rather than $a1, so the angular phase
- * reaches the func_801782FC argument through an extra move, and one band-setup
+ * reaches the mathSineFixed argument through an extra move, and one band-setup
  * store group is ordered differently. Clean-C levers measured and rejected: the
  * raw 0x1F8000xx halfword macros (they hoist a base register instead of folding
  * per access -> 52.57%), volatile views of the same cells (53.02%), a promoted
@@ -88,7 +88,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
   D_1F800008 = scratch[0x0a] * 7;
   shade = scratch[0x0a] * 13;
   D_1F800014.vz = 0;
-  D_1F800014.vy = (func_801782FC(phase) * *size) >> 12;
+  D_1F800014.vy = (mathSineFixed(phase) * *size) >> 12;
 
   if (GetGraphType() == 1) {
     graph_value = 0xa5;
@@ -129,7 +129,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
     band[-4] = 0;
     band[-6] = (u16)(-(i << 6));
     band[-2] = (u16)(-(i << 6));
-    band[-7] = (u16)((func_801782FC(stage[0]) * stage[-1]) >> 12);
+    band[-7] = (u16)((mathSineFixed(stage[0]) * stage[-1]) >> 12);
     band[-3] = band[-7] - arg0;
 
     prim = (POLY_G4*)g_PrimCursor;

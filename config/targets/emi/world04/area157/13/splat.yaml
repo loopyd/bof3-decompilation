@@ -52,7 +52,7 @@ segments:
     - c
     - renderRecordQuad
     - '@source: src/bof3/world/renderRecordQuad.c'
-    - '@behavior: Draw the overlay record quad from work record fields; selects draw mode depth from GetGraphType, links the 0xC and 0x28 packets through func_80155A08, projects the scratchpad deck with RotTransPers4 and fills its texture state through func_80155560.'
+    - '@behavior: Draw the overlay record quad from work record fields; selects draw mode depth from GetGraphType, links the 0xC and 0x28 packets through linkGridPrimitive, projects the scratchpad deck with RotTransPers4 and fills its texture state through func_80155560.'
   - - 2112
     - c
     - dispatchStateRun2

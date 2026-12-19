@@ -3,9 +3,9 @@
 /* Quad emitter of this overlay. The lifted span at 0x801F3060 hands it the
  * three-word triple of the work record, and its body loads 0x0($a0), 0x4($a0)
  * and 0x8($a0), jitters the first two words with the shared random helpers
- * func_801782FC and func_801783C8, converts them with func_801AFF04, and emits
+ * mathSineFixed and mathCosineFixed, converts them with func_801AFF04, and emits
  * sixteen semi-transparent textured quads through GetTPage, SetDrawMode,
- * func_80155A08, SetPolyG4 and SetSemiTrans while growing a radius byte four at
+ * linkGridPrimitive, SetPolyG4 and SetSemiTrans while growing a radius byte four at
  * a time and wrapping it at 0x10. The triple therefore reaches it as a position
  * pair plus the radius those quads spread by.
  * @source 0x801F30A8 @kind function

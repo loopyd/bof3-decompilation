@@ -24,7 +24,7 @@ void func_8017A97C(void *arg0);
  * primitive kind and the packet size, links the primitive at g_PrimCursor and
  * advances the cursor by that size. This body links a 0xC-byte draw-mode packet
  * and then one 0x1C-byte POLY_G3 packet per triangle, both with kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the >> 12 products below. This body takes the 0x801782FC
@@ -32,8 +32,8 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * sums, the split its eight-triangle sibling
  * drawTranslucentGouraudFanOfEightTrianglesAroundWorkScreenPairTintedByWorkByteAWithJitteredRadiusBmagicMagic09703_801F083C
  * also takes. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -83,9 +83,9 @@ extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
  *           stamps it through func_8017A97C, marks it semi-transparent, writes
  *           the work record screen halfwords 0x2E and 0x30 into the primitive
  *           halfwords 0x08 and 0x0A as the shared centre vertex, and adds the
- *           func_801782FC sample of the counter shifted left 9, scaled by the
+ *           mathSineFixed sample of the counter shifted left 9, scaled by the
  *           signed radius cell and shifted right 12, into halfword 0x10, with
- *           the func_801783C8 sample of the same phase into halfword 0x12;
+ *           the mathCosineFixed sample of the same phase into halfword 0x12;
  *           increments the counter; and adds the same two samples of the
  *           incremented counter into halfwords 0x18 and 0x1A, so neighbouring
  *           triangles meet at the shared sample and the eight of them span the
@@ -136,7 +136,7 @@ void renderJitteredScreenFan(
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
     primitive = (POLY_G3 *)g_PrimCursor;
@@ -147,18 +147,18 @@ void renderJitteredScreenFan(
     phase = i << 9;
     primitive->x1 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y1 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
     i++;
     phase = i << 9;
     primitive->x2 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y2 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
 
     primitive->r0 = ((u16 *)radius)[7];
     primitive->g0 = (s16)((u16 *)radius)[7] / 5;
@@ -170,7 +170,7 @@ void renderJitteredScreenFan(
     primitive->g2 = 1;
     primitive->b2 = 1;
 
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x1C);
   } while (i < 8);
 }

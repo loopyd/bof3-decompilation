@@ -24,8 +24,8 @@ extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  * 0x801782FC sample for its x vertices and the 0x801783C8 sample for its y
  * vertices, and the phase steps by 0x200 per triangle, so eight triangles close
  * the 0x1000 circle. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode page argument. */
 s32 GetGraphType(void);
@@ -109,15 +109,15 @@ void renderShadedCircleFan(void) {
     *(u16 *)(primitive + 0xA) = *(u16 *)(g_battle_work + 0x30);
     phase = i << 9;
     *(u16 *)(primitive + 0x10) = *(u16 *)(g_battle_work + 0x2E) +
-        ((func_801782FC(phase) * *(s16 *)cells) >> 12);
+        ((mathSineFixed(phase) * *(s16 *)cells) >> 12);
     *(u16 *)(primitive + 0x12) = *(u16 *)(g_battle_work + 0x30) +
-        ((func_801783C8(phase) * *(s16 *)cells) >> 12);
+        ((mathCosineFixed(phase) * *(s16 *)cells) >> 12);
     i++;
     phase = i << 9;
     *(u16 *)(primitive + 0x18) = *(u16 *)(g_battle_work + 0x2E) +
-        ((func_801782FC(phase) * *(s16 *)cells) >> 12);
+        ((mathSineFixed(phase) * *(s16 *)cells) >> 12);
     *(u16 *)(primitive + 0x1A) = *(u16 *)(g_battle_work + 0x30) +
-        ((func_801783C8(phase) * *(s16 *)cells) >> 12);
+        ((mathCosineFixed(phase) * *(s16 *)cells) >> 12);
     primitive[4] = cells[3];
     primitive[5] = cells[3];
     primitive[6] = cells[3];

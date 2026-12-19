@@ -49,7 +49,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
  * advances the cursor by the given size.
  * @source 0x80155A08
  */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F3F5C
  * @behavior Two-pass textured-quad drawer of the world03/area120 byte-2
@@ -66,7 +66,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           high halfword and 0xBF009111 in the low one.
  *           Each of the two passes emits one 0x0C-byte DR_MODE and one
  *           0x28-byte POLY_FT4 on the shared primitive cursor, both linked
- *           through func_80155A08 with kind 1; the draw mode takes texture page
+ *           through linkGridPrimitive with kind 1; the draw mode takes texture page
  *           0x225 for graph types 1 and 2 and 0x95 otherwise, with both flags
  *           clear and no texture window.
  *           The quad's x column comes from the signed work halfword 0x36 and
@@ -154,7 +154,7 @@ void renderPassTexturedSpread(
       tpage = 0x95;
     }
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-    func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+    linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                   FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xC);
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
@@ -191,7 +191,7 @@ void renderPassTexturedSpread(
                   (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &depth,
                   &flag);
     func_80155560(tex[i], (void*)prim, 1);
-    func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+    linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                   FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0x28);
   }
 }

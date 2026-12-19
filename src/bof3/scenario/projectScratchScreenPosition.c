@@ -22,7 +22,7 @@ void projectScratchScreenPosition(void) {
       (s16)(-((s16)scratchpadWorkPointer->unk_3e / 2));
 
   prim = g_PrimCursor;
-  func_8017AA30(prim);
+  prepareCursorPrimitive(prim);
   RotTransPers(&position, (long*)(prim + 8), (long*)&position, (long*)&position.vz);
 
   scratchpadWorkPointer->screen_x_2e =

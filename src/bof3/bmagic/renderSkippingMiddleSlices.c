@@ -43,8 +43,8 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * body takes the 0x801782FC sample for the x halfword and the 0x801783C8
  * sample for the y halfword of both the pre-loop seed and every pass. Both the
  * pre-loop call and the per-pass calls pass the phase as their only argument. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker at 0x80155A08: it resolves the (x, y) screen cell
  * through the shared cell-size pair, links the primitive at g_PrimCursor with
@@ -52,7 +52,7 @@ s32 func_801783C8(s32 arg0);
  * the 0xC-byte packet at the work object projection words 0x34 and 0x38
  * before the fan and the 0x14-byte flat triangle after each pass, both with
  * kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared libgpu POLY_F3 setter, the four-word flat-triangle packet the `addiu
  * $a1` of the packet link sizes at 0x14. It sits between the cursor read and
@@ -94,8 +94,8 @@ s32 GetGraphType(void);
  *           words 0x34 and 0x38 with kind 2.
  *           It then publishes the numbers the fan runs on: 0x20 into the
  *           scratchpad radius word 0x1F800000, and a phase-zero seed sample -
- *           func_801782FC(0) times the radius shifted right twelve into the x
- *           halfword 0x1F800024, func_801783C8(0) times the same radius shifted
+ *           mathSineFixed(0) times the radius shifted right twelve into the x
+ *           halfword 0x1F800024, mathCosineFixed(0) times the same radius shifted
  *           right twelve into its y neighbour 0x1F800026, and 0x1C0 into the
  *           third halfword 0x1F800028. The radius is reloaded from the cell
  *           after each sampler call, so every product is the same published
@@ -122,7 +122,7 @@ s32 GetGraphType(void);
  *           0xC0 and the blue byte 0x10 while the green byte is the published
  *           0x1F80000C word - 0x91 minus sixteen times the pass index below
  *           index eight, and the running cell that starts at -0x5F and advances
- *           0x10 per pass from index eight on. func_80155A08 then links the
+ *           0x10 per pass from index eight on. linkGridPrimitive then links the
  *           0x14-byte flat triangle at the same record words with kind 2.
  *           The 0x48-byte frame keeps $ra, $s5, $s4, $s3, $s2, $s1 and $s0 plus
  *           the fifth SetDrawMode argument at 0x10, the four RotTransPers3 stack
@@ -159,14 +159,14 @@ void renderSkippingMiddleSlices(
     graph = (semi << 5) | 0x15;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
   cells = &D_1F800000;
   *cells = 0x20;
   next = &D_1F800024;
-  *next = (func_801782FC(0) * *cells) >> 12;
-  *(u16 *)0x1F800026 = (func_801783C8(0) * *cells) >> 12;
+  *next = (mathSineFixed(0) * *cells) >> 12;
+  *(u16 *)0x1F800026 = (mathCosineFixed(0) * *cells) >> 12;
   *(u16 *)0x1F800028 = 0x1C0;
   i = 1;
   shape = (SVECTOR *)(next - 8);
@@ -180,8 +180,8 @@ void renderSkippingMiddleSlices(
     shape[1].vx = shape[2].vx;
     shape[1].vy = shape[2].vy;
     shape[1].vz = shape[2].vz;
-    shape[2].vx = (func_801782FC(phase) * *radius) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *radius) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *radius) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *radius) >> 12;
     shape[2].vz = 0x1C0;
 
     if ((u32)(i - 8) >= 5) {
@@ -207,7 +207,7 @@ void renderSkippingMiddleSlices(
         prim->b0 = 0x10;
       }
 
-      func_80155A08(*(s32 *)(g_battle_work + 0x34),
+      linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                     *(s32 *)(g_battle_work + 0x38), 2, 0x14);
     }
     i++;

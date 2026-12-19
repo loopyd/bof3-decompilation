@@ -18,14 +18,14 @@ typedef struct World01Area047ScreenPoint {
 /* Shared resident helpers. func_801AFF04 projects the three-word world
  * descriptor handed as arg0 into the screen pair at arg1, func_801AFFD8
  * converts the extent pair at arg1 into the scaled signed pair at arg2, and
- * func_801782FC/func_801783C8 return the sine and the cosine of a 12-bit phase
+ * mathSineFixed/mathCosineFixed return the sine and the cosine of a 12-bit phase
  * in the same fixed-point scale as the >> 12 products below. The prototypes
  * follow the exact siblings that call these helpers from the same resident
  * addresses. */
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F2F60
  * @behavior Per-frame effect step for one 0x18-byte work record of this
@@ -81,14 +81,14 @@ void renderFadingGouraudRing(u8* record) {
       SetPolyG4(prim);
       SetSemiTrans(prim, 1);
       next = (phase + 0x80) & 0xFFF;
-      prim->x0 = point[0].x + (((s16)point[2].x * func_801783C8(phase)) >> 12);
-      prim->y0 = point[0].y + (((s16)point[2].x * func_801782FC(phase)) >> 12);
-      prim->x1 = point[0].x + (((s16)point[2].x * func_801783C8(next)) >> 12);
-      prim->y1 = point[0].y + (((s16)point[2].x * func_801782FC(next)) >> 12);
-      prim->x2 = point[0].x + (((s16)point[2].y * func_801783C8(phase)) >> 12);
-      prim->y2 = point[0].y + (((s16)point[2].y * func_801782FC(phase)) >> 12);
-      prim->x3 = point[0].x + (((s16)point[2].y * func_801783C8(next)) >> 12);
-      prim->y3 = point[0].y + (((s16)point[2].y * func_801782FC(next)) >> 12);
+      prim->x0 = point[0].x + (((s16)point[2].x * mathCosineFixed(phase)) >> 12);
+      prim->y0 = point[0].y + (((s16)point[2].x * mathSineFixed(phase)) >> 12);
+      prim->x1 = point[0].x + (((s16)point[2].x * mathCosineFixed(next)) >> 12);
+      prim->y1 = point[0].y + (((s16)point[2].x * mathSineFixed(next)) >> 12);
+      prim->x2 = point[0].x + (((s16)point[2].y * mathCosineFixed(phase)) >> 12);
+      prim->y2 = point[0].y + (((s16)point[2].y * mathSineFixed(phase)) >> 12);
+      prim->x3 = point[0].x + (((s16)point[2].y * mathCosineFixed(next)) >> 12);
+      prim->y3 = point[0].y + (((s16)point[2].y * mathSineFixed(next)) >> 12);
       prim->r0 = 0;
       prim->g0 = 0;
       prim->b0 = 0;

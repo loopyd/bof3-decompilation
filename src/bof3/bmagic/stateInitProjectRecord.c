@@ -38,8 +38,8 @@ extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
  * selector 0, and 0x8017A138 is the angle helper whose answer becomes work word
  * 0x18. */
 extern void func_801DD350(u8 *arg0); /* @source 0x801DD350 */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 extern void func_8014D6B8(s32 arg0); /* @source 0x8014D6B8 */
 extern s32 func_8017A138(s32 arg0, s32 arg1); /* @source 0x8017A138 */
 
@@ -55,10 +55,10 @@ extern s32 func_8017A138(s32 arg0, s32 arg1); /* @source 0x8017A138 */
  *           0x800000, into work words 0x34, 0x38 and 0x3C. From work byte 0xB it
  *           publishes `((b >> 3) << 4) + 0x20` at the scratchpad word 0x1F800000
  *           and `((((b & 7) << 1) + (b >> 3)) & 0xF) << 8` at the scratchpad
- *           word 0x1F800004, then calls func_801782FC with that second value and
+ *           word 0x1F800004, then calls mathSineFixed with that second value and
  *           stores the shared battle record word 0x34 plus the product of the
  *           sampler answer and the 0x1F800000 word into work word 0xC. It
- *           repeats that form with func_801783C8 fed from the scratchpad word
+ *           repeats that form with mathCosineFixed fed from the scratchpad word
  *           0x1F800004 and record word 0x38, then copies record word 0x3C into
  *           work word 0x14 and stores 0x1D into work byte 0x25. It finally
  *           stores 0xC0 at work byte 0x26, two 0x10000 words at work words 0x40
@@ -113,10 +113,10 @@ void stateInitProjectRecord(void) {
     *scale = ((motionWork[0xB] >> 3) << 4) + 0x20;
     kind = ((((motionWork[0xB] & 7) << 1) + (motionWork[0xB] >> 3)) & 0xF) << 8;
     D_1F800004 = kind;
-    value = func_801782FC(kind) * *scale;
+    value = mathSineFixed(kind) * *scale;
     workC = g_battle_work;
     *(u32 *)(workC + 0xC) = *(u32 *)(D_801EB4E0 + 0x34) + value;
-    value = func_801783C8(D_1F800004) * *scale;
+    value = mathCosineFixed(D_1F800004) * *scale;
     workD = g_battle_work;
     *(u32 *)(workD + 0x10) = *(u32 *)(D_801EB4E0 + 0x38) + value;
     *(u32 *)(workD + 0x14) = *(u32 *)(D_801EB4E0 + 0x3C);

@@ -23,14 +23,14 @@ extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
  * holds; it takes the band origin's x and y, the output list and the primitive
  * size. Its arguments are the only reason this step reads the work record's
  * word fields 0x34 and 0x38. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
 
 /* Shared radial sample helper: turns the scaled phase into the amplitude the
  * band's y halfword keeps. */
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Shared primitive header helper: stamps the code, length and tpage words of
  * the primitive the shared cursor holds. */
@@ -126,7 +126,7 @@ void renderGouraudBandOver(
   *(s32*)&D_1F800008 = rand() & 0x3f;
   i = 1;
   D_1F800014.vx = 0;
-  rotation_or_product = func_801782FC(D_1F800004) * *base;
+  rotation_or_product = mathSineFixed(D_1F800004) * *base;
   D_1F800014.vz = 0;
   stage = (s32*)(base + 1);
   count_or_ready = stage[2];
@@ -143,7 +143,7 @@ void renderGouraudBandOver(
     }
 
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, graph_value, 0);
-    func_80155A08(origin_x, origin_y, 2, 0x0c);
+    linkGridPrimitive(origin_x, origin_y, 2, 0x0c);
 
     prim = g_PrimCursor;
     func_8017AA94(prim);
@@ -161,7 +161,7 @@ void renderGouraudBandOver(
     phase = (s32)((s32)(((((u8*)g_battle_work)[0x0b]) + i + 2) & 0x0fu) << 8);
     D_1F800014.vx = 0;
     stage[0] = phase;
-    rotation_or_product = func_801782FC(phase);
+    rotation_or_product = mathSineFixed(phase);
     sample_or_scale = stage[-1];
     D_1F800014.vy = (s16)((rotation_or_product * sample_or_scale) >> 12);
     D_1F800014.vz = (s16)(-(i << 6));
@@ -178,7 +178,7 @@ void renderGouraudBandOver(
     prim[0xd] = stage[1];
     prim[0xe] = 0x20;
 
-    func_80155A08(origin_x, origin_y, 2, 0x14);
+    linkGridPrimitive(origin_x, origin_y, 2, 0x14);
 
     i++;
     count_or_ready = stage[2];

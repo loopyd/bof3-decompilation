@@ -13,9 +13,9 @@ void func_8017A9A4(void *arg0); /* @source 0x8017A9A4 */
  * 12-bit phase in the scale of the tables they index, which is why the cosine
  * product below is shifted right four and the sine product left four, the same
  * pairing the overlay's burst draw 0x801EF4E0 applies to the same two words. */
-s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
-s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Shared projector of the three-word point at 0x801AFF04: it converts the
  * point handed as arg0 into the screen halfword pair written at arg1. */
@@ -125,8 +125,8 @@ void renderRedSideNegative(
     SetSemiTrans(prim, 1);
     angle = phase;
     point.vx = transform->x;
-    point.vy = transform->y + ((transform->radius * func_801783C8(angle)) >> 4);
-    point.vz = transform->z + ((transform->radius * func_801782FC(angle)) << 4);
+    point.vy = transform->y + ((transform->radius * mathCosineFixed(angle)) >> 4);
+    point.vz = transform->z + ((transform->radius * mathSineFixed(angle)) << 4);
     func_801AFF04(&point, &screen);
     prim->x0 = screen.x;
     prim->y0 = screen.y;
@@ -137,8 +137,8 @@ void renderRedSideNegative(
     phase += 0x100;
     angle = phase;
     point.vx = transform->x;
-    point.vy = transform->y + ((transform->radius * func_801783C8(angle)) >> 4);
-    point.vz = transform->z + ((transform->radius * func_801782FC(angle)) << 4);
+    point.vy = transform->y + ((transform->radius * mathCosineFixed(angle)) >> 4);
+    point.vz = transform->z + ((transform->radius * mathSineFixed(angle)) << 4);
     func_801AFF04(&point, &screen);
     prim->x2 = screen.x;
     prim->y2 = screen.y;

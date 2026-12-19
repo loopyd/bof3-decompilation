@@ -38,15 +38,15 @@ extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
  * draw-mode packet at the work object projection words 0x34 and 0x38 before the
  * quad and the finished 0x34-byte quad at the same words after it, both with
  * kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, both returning the
  * fixed-point sample of the 12-bit angle this body shifts right 12 over the
  * published radius. Unlike the family sibling whose corners take the 0x801783C8
  * sample for x, this body takes the 0x801782FC sample for every corner x and the
  * 0x801783C8 sample for every corner y. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed at 0x8017A9E0, sitting in the SDK library slot between
  * SetPolyG4 at 0x8017A9CC and SetSprt8 at 0x8017A9F4. The object this body
@@ -71,7 +71,7 @@ void func_8017A9E0(POLY_GT4 *arg0);
  *           texture page 0x125 when either answer is 1 or 2, else 0x55, then
  *           links a 0xC-byte draw-mode packet through SetDrawMode at
  *           g_PrimCursor with dfe 0 and dtd 1, anchored at the work object
- *           projection words 0x34 and 0x38 with kind 2 through func_80155A08.
+ *           projection words 0x34 and 0x38 with kind 2 through linkGridPrimitive.
  *           It takes the next g_PrimCursor POLY_GT4, seeds it through the
  *           shared seeder at 0x8017A9E0, and publishes three scratchpad cells
  *           from the work object: the signed halfword at 0x1F800000 takes
@@ -87,10 +87,10 @@ void func_8017A9E0(POLY_GT4 *arg0);
  *           measured 221 of 224 instructions with the cell pointer and the byte
  *           sharing one register.
  *           It writes four corners around the published screen pair: each
- *           corner x is the 0x1F800004 halfword plus the func_801782FC sample of
+ *           corner x is the 0x1F800004 halfword plus the mathSineFixed sample of
  *           the corner angle scaled by the published radius and shifted right
  *           12, and each corner y is the 0x1F800006 halfword plus the
- *           func_801783C8 sample of the same angle. The corner angles are 0xC00,
+ *           mathCosineFixed sample of the same angle. The corner angles are 0xC00,
  *           0x800, 0 and 0x400, three-quarter, half and quarter turns of the
  *           12-bit circle with the zero angle third, which places the four
  *           corners of a half-diagonal-equals-radius diamond around the screen
@@ -132,7 +132,7 @@ void renderTranslucentRadiusRamping(
     graph = 0x55;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
   primitive = (POLY_GT4 *)g_PrimCursor;
@@ -149,14 +149,14 @@ void renderTranslucentRadiusRamping(
   D_1F800004 = *(u16 *)(work + 0x2E);
   D_1F800006 = *(u16 *)(work + 0x30);
 
-  primitive->x0 = D_1F800004 + ((func_801782FC(0xC00) * D_1F800000) >> 12);
-  primitive->y0 = D_1F800006 + ((func_801783C8(0xC00) * D_1F800000) >> 12);
-  primitive->x1 = D_1F800004 + ((func_801782FC(0x800) * D_1F800000) >> 12);
-  primitive->y1 = D_1F800006 + ((func_801783C8(0x800) * D_1F800000) >> 12);
-  primitive->x2 = D_1F800004 + ((func_801782FC(0) * D_1F800000) >> 12);
-  primitive->y2 = D_1F800006 + ((func_801783C8(0) * D_1F800000) >> 12);
-  primitive->x3 = D_1F800004 + ((func_801782FC(0x400) * D_1F800000) >> 12);
-  primitive->y3 = D_1F800006 + ((func_801783C8(0x400) * D_1F800000) >> 12);
+  primitive->x0 = D_1F800004 + ((mathSineFixed(0xC00) * D_1F800000) >> 12);
+  primitive->y0 = D_1F800006 + ((mathCosineFixed(0xC00) * D_1F800000) >> 12);
+  primitive->x1 = D_1F800004 + ((mathSineFixed(0x800) * D_1F800000) >> 12);
+  primitive->y1 = D_1F800006 + ((mathCosineFixed(0x800) * D_1F800000) >> 12);
+  primitive->x2 = D_1F800004 + ((mathSineFixed(0) * D_1F800000) >> 12);
+  primitive->y2 = D_1F800006 + ((mathCosineFixed(0) * D_1F800000) >> 12);
+  primitive->x3 = D_1F800004 + ((mathSineFixed(0x400) * D_1F800000) >> 12);
+  primitive->y3 = D_1F800006 + ((mathCosineFixed(0x400) * D_1F800000) >> 12);
 
   primitive->tpage = GetTPage(0, 2, 0x340, 0x100);
   primitive->clut = GetClut(0, 0x1FA);
@@ -185,6 +185,6 @@ void renderTranslucentRadiusRamping(
 
   SetSemiTrans(primitive, 1);
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0x34);
 }

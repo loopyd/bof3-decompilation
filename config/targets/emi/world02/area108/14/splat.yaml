@@ -47,7 +47,7 @@ segments:
     - c
     - renderProjectedRecordQuad
     - '@source: src/bof3/world/renderProjectedRecordQuad.c'
-    - '@behavior: Draws one translucent textured quad from the work record argument: projects the record word +0x04 through func_801AFF04, writes the +0x24 size pair twice and converts it through func_801AFFD8, centres the four vertices on the projected point, textures them with setUVWH(0xE0, 0x30, 0x1F, 0x1F), GetClut(0xA0, 0x1E3) and GetTPage(0, 2, 0x2C0, 0x100), colours the quad from record byte +0x03 and submits the 0x28-byte packet through func_80155A08 with the record words +0x04 and +0x08.'
+    - '@behavior: Draws one translucent textured quad from the work record argument: projects the record word +0x04 through func_801AFF04, writes the +0x24 size pair twice and converts it through func_801AFFD8, centres the four vertices on the projected point, textures them with setUVWH(0xE0, 0x30, 0x1F, 0x1F), GetClut(0xA0, 0x1E3) and GetTPage(0, 2, 0x2C0, 0x100), colours the quad from record byte +0x03 and submits the 0x28-byte packet through linkGridPrimitive with the record words +0x04 and +0x08.'
   - - 796
     - asm
     - initWorkEntry

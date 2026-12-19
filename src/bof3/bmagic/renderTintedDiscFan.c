@@ -28,14 +28,14 @@ extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
  * 12-bit phase in the fixed-point scale that the `>> 12` products below undo.
  * This body takes the 0x801782FC sample for every corner x and the 0x801783C8
  * sample for every corner y. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Shared packet linker at 0x80155A08: it resolves the (x, y) cell through the
  * shared cell-size pair, links the primitive at g_PrimCursor with the given
  * kind and advances the cursor by the given size, which is why the body
  * re-reads g_PrimCursor at the top of every step. */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Naming and shape evidence: the span at 0x801EFE3C is byte-identical to the
  * still-unlifted asm row func_801EFEA8 of emi/bmagic/magic076/03 (one `cmp` of
@@ -47,7 +47,7 @@ extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A
  * bytes 0x5D, 0x5E and 0x5F as the rim tint source, the scratchpad tint cells
  * 0x1F800006, 0x1F800008 and 0x1F80000A read back as colour bytes, the
  * func_8017A97C seed plus SetSemiTrans on each fresh POLY_G3, and the
- * func_80155A08 link with kind 2 and size 0x1C. Every literal, cell, work
+ * linkGridPrimitive link with kind 2 and size 0x1C. Every literal, cell, work
  * offset, phase count and tint form here comes from this span's own bytes. */
 /* @source 0x801EFE3C
  * @behavior Drawing step of this overlay with no in-image caller: no `jal`
@@ -73,7 +73,7 @@ extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A
  *           0x1F80000A and 0x1F80000C cells as their red, green and blue bytes,
  *           read back from the scratchpad through the live base pointer.
  *           Every step links its packet at the work object words 0x34 and 0x38
- *           with kind 2 through func_80155A08. The body writes no state outside
+ *           with kind 2 through linkGridPrimitive. The body writes no state outside
  *           the scratchpad cells, the cursor and the primitives it emits.
  * @status exact
  * @match 100.00
@@ -110,11 +110,11 @@ void renderTintedDiscFan(
         phase = i << 9;
         primitive->x0 = centre_x;
         primitive->y0 = centre_y;
-        primitive->x1 = centre_x + ((func_801782FC(phase) * *(s16 *)colours) >> 12);
-        primitive->y1 = centre_y + ((func_801783C8(phase) * *(s16 *)colours) >> 12);
+        primitive->x1 = centre_x + ((mathSineFixed(phase) * *(s16 *)colours) >> 12);
+        primitive->y1 = centre_y + ((mathCosineFixed(phase) * *(s16 *)colours) >> 12);
         next = (i + 1) << 9;
-        primitive->x2 = centre_x + ((func_801782FC(next) * *(s16 *)colours) >> 12);
-        primitive->y2 = centre_y + ((func_801783C8(next) * *(s16 *)colours) >> 12);
+        primitive->x2 = centre_x + ((mathSineFixed(next) * *(s16 *)colours) >> 12);
+        primitive->y2 = centre_y + ((mathCosineFixed(next) * *(s16 *)colours) >> 12);
         primitive->r0 = colours[3];
         primitive->g0 = colours[3];
         primitive->b0 = colours[3];
@@ -124,7 +124,7 @@ void renderTintedDiscFan(
         primitive->r2 = colours[4];
         primitive->g2 = colours[5];
         primitive->b2 = colours[6];
-        func_80155A08(*(s32 *)(g_battle_work + 0x34),
+        linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                       *(s32 *)(g_battle_work + 0x38), 2, 0x1C);
         i++;
     } while (i < 8);

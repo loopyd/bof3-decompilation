@@ -22,7 +22,7 @@ extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
  * with the given kind and advances the cursor by the given size. This body links
  * a 0xC-byte draw-mode packet at the work object projection words 0x34 and 0x38
  * before the quad and the 0x28-byte quad itself after it, both with kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, both returning the sample of
  * the 12-bit angle in the fixed-point scale this body shifts right 12 over the
@@ -32,8 +32,8 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * WorkByteATimesBytes5d5e5fBmagicMagic04403_801F06D8 and drawRotatedTextured
  * QuadAtWorkHalfwords2EAnd30ScaledByWorkByte9TintedByWorkByteATimes8AtTopCor
  * nersBmagicMagic15903_801EF08C use. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801EF3B8
  * @behavior Quad emitter of this overlay's work-byte-2 handler group. Its only
@@ -46,14 +46,14 @@ s32 func_801783C8(s32 arg0);
  *           value 0xA5 when either answer is 1 or 2, else 0x35, then links a
  *           0xC-byte draw-mode packet through SetDrawMode at g_PrimCursor with
  *           dfe 0 and dtd 1 anchored at the work object projection words 0x34
- *           and 0x38 with kind 2 through func_80155A08.
+ *           and 0x38 with kind 2 through linkGridPrimitive.
  *           It then publishes work byte 9 shifted left 1 into the signed word
  *           cell at 0x1F800000, takes a fresh g_PrimCursor POLY_FT4, seeds it
  *           through SetPolyFT4, marks it semi-transparent and writes four corners
  *           around the work object screen halfwords 0x2E (x) and 0x30 (y): each
- *           corner x is that halfword plus the func_801783C8 sample of the corner
+ *           corner x is that halfword plus the mathCosineFixed sample of the corner
  *           angle scaled by the published radius and shifted right 12, and each
- *           corner y is the halfword 0x30 plus the func_801782FC sample of the
+ *           corner y is the halfword 0x30 plus the mathSineFixed sample of the
  *           same angle. The corner angles are 0x200, 0x600, 0xE00 and 0xA00,
  *           eighth turns of the 12-bit circle, so each corner x alternates
  *           between the halfword and the halfword offset by the radius sample
@@ -98,7 +98,7 @@ void renderTexturedScaledTinted(
     graph = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
   scale = &D_1F800000;
@@ -109,28 +109,28 @@ void renderTexturedScaledTinted(
 
   primitive->x0 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0x200) * *scale) >> 12);
+      ((mathCosineFixed(0x200) * *scale) >> 12);
   primitive->y0 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0x200) * *scale) >> 12);
+      ((mathSineFixed(0x200) * *scale) >> 12);
   primitive->x1 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0x600) * *scale) >> 12);
+      ((mathCosineFixed(0x600) * *scale) >> 12);
   primitive->y1 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0x600) * *scale) >> 12);
+      ((mathSineFixed(0x600) * *scale) >> 12);
   primitive->x2 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0xE00) * *scale) >> 12);
+      ((mathCosineFixed(0xE00) * *scale) >> 12);
   primitive->y2 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0xE00) * *scale) >> 12);
+      ((mathSineFixed(0xE00) * *scale) >> 12);
   primitive->x3 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0xA00) * *scale) >> 12);
+      ((mathCosineFixed(0xA00) * *scale) >> 12);
   primitive->y3 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0xA00) * *scale) >> 12);
+      ((mathSineFixed(0xA00) * *scale) >> 12);
 
   primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
   primitive->clut = GetClut(0x20, 0x1FA);
@@ -148,6 +148,6 @@ void renderTexturedScaledTinted(
   primitive->g0 = 0;
   primitive->b0 = g_battle_work[0xA] * 9;
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0x28);
 }

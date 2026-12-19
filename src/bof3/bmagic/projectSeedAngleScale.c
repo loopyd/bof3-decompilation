@@ -4,8 +4,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
 extern s32 D_801F0C68[]; /* @source 0x801F0C68 @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* @source 0x801EFE48
  * @behavior Work-byte-2 handler of this overlay, entry zero of the handler
@@ -46,11 +46,11 @@ void projectSeedAngleScale(void) {
     angle = &D_1F800004;
     direction = (g_battle_work[0xB] - 2) & 0xF;
     *angle = (u8)direction << 8;
-    sample = func_801782FC(direction << 8);
+    sample = mathSineFixed(direction << 8);
     record = D_801EB4E0;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + sample * 24;
-    sample = func_801783C8(*angle);
+    sample = mathCosineFixed(*angle);
     record2 = D_801EB4E0;
     work2 = g_battle_work;
     *(s32 *)(work2 + 0x38) = *(s32 *)(record2 + 0x38) + sample * 24;

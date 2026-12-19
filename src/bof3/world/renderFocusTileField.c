@@ -26,10 +26,10 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable helpers of the tile field. */
 s32 GetGraphType(void);
-void func_8017AA30(TILE_1* arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void prepareCursorPrimitive(TILE_1* arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F31B0
  * @behavior Overlay tile-field emitter gated by bit 2 of the shared effect byte
@@ -90,7 +90,7 @@ void renderFocusTileField(
         tpage = 0xB5;
       }
       SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-      func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                     FIELD_REF(s32, scratchpadWorkPointer, 0x38),
                     (row >> 3) == 0, 0xC);
     }
@@ -98,7 +98,7 @@ void renderFocusTileField(
     phase = angle;
     do {
       prim = (TILE_1*)g_PrimCursor;
-      func_8017AA30(prim);
+      prepareCursorPrimitive(prim);
       SetSemiTrans(prim, 1);
       shade = (u32)(0x17F - ((col << 3) + (D_80143E6C & 7))) >> 1;
       prim->r0 = shade / 4;
@@ -106,18 +106,18 @@ void renderFocusTileField(
       prim->b0 = shade;
       scratchpadVectors[0].vx =
           focusTileOrigin[0] +
-          (((u32)(func_801782FC(phase) *
+          (((u32)(mathSineFixed(phase) *
                   ((col << 4) + (D_80143E6C & 0xF))) * 5u) >> 16);
       scratchpadVectors[0].vy =
           focusTileOrigin[1] +
-          (((u32)(func_801783C8(phase) *
+          (((u32)(mathCosineFixed(phase) *
                   ((col << 4) + (D_80143E6C & 0xF))) * 5u) >> 16);
       scratchpadVectors[0].vz =
-          -0x140 - (func_801782FC(((col << 4) + (D_80143E6C & 0xF)) * 5) >> 5);
+          -0x140 - (mathSineFixed(((col << 4) + (D_80143E6C & 0xF)) * 5) >> 5);
       gte_ldv0(&scratchpadVectors[0]);
       gte_rtps();
       gte_stsxy(&prim->x0);
-      func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                     FIELD_REF(s32, scratchpadWorkPointer, 0x38),
                     (row >> 3) == 0, 0xC);
       col++;

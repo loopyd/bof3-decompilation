@@ -17,8 +17,8 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
  * companion of the rotation pair the sibling fan drawer
  * drawTranslucentSectorFanOfThirtyTwoGouraudTrianglesAroundProjectedCenterAtConvertedExtentScenarioSce15ef000_801D1A20
  * of overlay sce15ef1 also calls for every ring angle. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* 0x8017A97C - packet opener: the sibling fan drawer of the same family calls
  * it on the primitive cursor before it fills a POLY_G3, and the resident
@@ -56,8 +56,8 @@ typedef struct Area18813ScreenPoint {
  * primitive cursor, its phase advancing by 0x80 over the 0x1000-unit turn, so
  * the last pass closes the disc exactly one turn after the first. Each pass
  * takes the projected centre as vertex 0, the centre plus the converted extent
- * rotated by the phase as vertex 1 through func_801783C8 for x and
- * func_801782FC for y with both products shifted down by twelve, and the same
+ * rotated by the phase as vertex 1 through mathCosineFixed for x and
+ * mathSineFixed for y with both products shifted down by twelve, and the same
  * centre plus the extent rotated by the already advanced phase as vertex 2, so
  * consecutive triangles share an arc edge. The first colour triplet takes the
  * record byte 0x16 in red and green with blue clear, and the second and third
@@ -148,12 +148,12 @@ void renderConvertedCentreRim(
     prim->x0 = screen[2].x;
     prim->y0 = screen[2].y;
     phase = (u16)turn;
-    prim->x1 = (u16)(screen[2].x + ((radius * func_801783C8(phase)) >> 12));
-    prim->y1 = (u16)(screen[2].y + ((radius * func_801782FC(phase)) >> 12));
+    prim->x1 = (u16)(screen[2].x + ((radius * mathCosineFixed(phase)) >> 12));
+    prim->y1 = (u16)(screen[2].y + ((radius * mathSineFixed(phase)) >> 12));
     turn += 0x80;
     phase = (u16)turn;
-    prim->x2 = (u16)(screen[2].x + ((radius * func_801783C8(phase)) >> 12));
-    prim->y2 = (u16)(screen[2].y + ((radius * func_801782FC(phase)) >> 12));
+    prim->x2 = (u16)(screen[2].x + ((radius * mathCosineFixed(phase)) >> 12));
+    prim->y2 = (u16)(screen[2].y + ((radius * mathSineFixed(phase)) >> 12));
     centre = FIELD_REF(u8, record, 0x16u);
     prim->b0 = 0;
     prim->g0 = centre;

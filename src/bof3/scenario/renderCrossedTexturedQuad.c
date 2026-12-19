@@ -5,7 +5,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_801FE5E8[]; /* @source 0x801FE5E8 @kind data */
 
 void func_801AFF04(const void* arg0, void* arg1);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F9500
  * @behavior Draws one semi-transparent textured quad from the two three-word
@@ -19,7 +19,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * 0x18 to the horizontal and 0x10 to the vertical members on the later
  * vertices, takes its texture page from GetTPage(1, 1, table halfword 0, table
  * halfword 2), its CLUT from GetClut(0xA0, 0x1F0), sets the colour bytes to
- * 0x20 and links the primitive through func_80155A08 with the first vector
+ * 0x20 and links the primitive through linkGridPrimitive with the first vector
  * words, kind 0 and the 0x28-byte POLY_FT4 size. It takes the two input
  * vectors, returns nothing and its 0x48-byte frame keeps $ra and $s0-$s3 across
  * the calls plus a 0x10-byte unused local region.
@@ -93,5 +93,5 @@ void renderCrossedTexturedQuad(u8* arg0, u8* arg1) {
   prim->r0 = 0x20;
   prim->g0 = 0x20;
   prim->b0 = 0x20;
-  func_80155A08(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0x28);
+  linkGridPrimitive(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0x28);
 }

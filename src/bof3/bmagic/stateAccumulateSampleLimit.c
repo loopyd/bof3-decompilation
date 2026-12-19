@@ -20,7 +20,7 @@ extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
 
 /* Shared phase sampler: it returns the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` product below. */
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* @source 0x801EFA64
  * @behavior Step handler of this overlay's stage walk: the nine-word pointer
@@ -34,7 +34,7 @@ s32 func_801782FC(s32 arg0);
  *           unmasked, and the low six bits of the incremented value shifted
  *           left 6 are stored in the scratchpad halfword cell at 0x1F800006,
  *           the overlay family's phase-index publishing idiom. The same shifted
- *           value is passed to func_801782FC, and that call's result, scaled by
+ *           value is passed to mathSineFixed, and that call's result, scaled by
  *           0x18 and shifted right 12 with an arithmetic shift, is added to the
  *           record halfword at 0x8 and stored in the record halfword at 0x20.
  *           The cell is then re-read and the record halfword at 0xA is added
@@ -64,7 +64,7 @@ void stateAccumulateSampleLimit(
   counter = ((u16 *)D_801F21F0)[6] + 1;
   ((u16 *)D_801F21F0)[6] = counter;
   D_1F800006 = (counter & 0x3F) << 6;
-  sample = func_801782FC((counter & 0x3F) << 6);
+  sample = mathSineFixed((counter & 0x3F) << 6);
   ((u16 *)D_801F21F0)[0x10] = ((u16 *)D_801F21F0)[4] + ((sample * 0x18) >> 12);
   ((u16 *)D_801F21F0)[0x11] += ((u16 *)D_801F21F0)[5];
   count = ((u8 *)D_801F21F0)[6] + 1;

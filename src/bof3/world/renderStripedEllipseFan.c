@@ -15,8 +15,8 @@ extern s32 D_801469F0;
 /* Shared angular helpers of the resident main executable: the cosine sample at
  * 0x801783C8 and the sine sample at 0x801782FC of a 12-bit phase, in the same
  * fixed-point scale as the >> 12 products below. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Shared libgpu POLY_F3 setter at 0x8017A954: it writes the four-word packet
  * header and the flat-triangle primitive code before the body fills the
@@ -26,7 +26,7 @@ void func_8017A954(void* arg0);
 /* Shared grid-cell primitive linker at 0x80155A08: it links the primitive at
  * g_PrimCursor into the cell list for the two passed coordinate words and kind
  * and advances the cursor by the passed size class. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F3400
  * @behavior Overlay ring drawing routine called by the exact step handlers
@@ -96,8 +96,8 @@ void renderStripedEllipseFan(s16 centerX, s16 centerY, s16 radiusX,
   u16 angle;
   u16 index;
 
-  offsets[0] = (radiusX * func_801783C8(0)) >> 12;
-  offsets[1] = (radiusY * func_801782FC(0)) >> 12;
+  offsets[0] = (radiusX * mathCosineFixed(0)) >> 12;
+  offsets[1] = (radiusY * mathSineFixed(0)) >> 12;
   angle = 0;
   index = 0;
   do {
@@ -108,8 +108,8 @@ void renderStripedEllipseFan(s16 centerX, s16 centerY, s16 radiusX,
     primitive->y0 = centerY;
     primitive->x1 = centerX + offsets[0];
     primitive->y1 = centerY + offsets[1];
-    offsets[0] = (radiusX * func_801783C8(angle)) >> 12;
-    offsets[1] = (radiusY * func_801782FC(angle)) >> 12;
+    offsets[0] = (radiusX * mathCosineFixed(angle)) >> 12;
+    offsets[1] = (radiusY * mathSineFixed(angle)) >> 12;
     primitive->x2 = centerX + offsets[0];
     primitive->y2 = centerY + offsets[1];
     if (((D_80143E6C >> 2) & 1u) != (index & 1u)) {
@@ -122,6 +122,6 @@ void renderStripedEllipseFan(s16 centerX, s16 centerY, s16 radiusX,
       primitive->b0 = 0xFF;
     }
     index += 1u;
-    func_80155A08(D_801469EC, D_801469F0, 0xC, 0x14);
+    linkGridPrimitive(D_801469EC, D_801469F0, 0xC, 0x14);
   } while (index < 0x20u);
 }

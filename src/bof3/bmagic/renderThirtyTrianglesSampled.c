@@ -5,10 +5,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 extern s32 GetGraphType(void);
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C @kind function */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
 
 /* @source 0x801EFB2C
  * @behavior Draw thirty-two semi-transparent Gouraud fan triangles. Seed the
@@ -47,11 +47,11 @@ void renderThirtyTrianglesSampled(void)
     s32 sample;
 
     radius = &D_1F800000;
-    sample = func_801783C8(0x800) * 30;
+    sample = mathCosineFixed(0x800) * 30;
     *radius = (sample * g_battle_work[9]) >> 12;
     next = &D_1F800024;
-    *next = (func_801782FC(0) * *(s16 *)radius) >> 12;
-    SPAD_REF(u16, 0x26u) = (func_801783C8(0) * *(s16 *)radius) >> 12;
+    *next = (mathSineFixed(0) * *(s16 *)radius) >> 12;
+    SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *(s16 *)radius) >> 12;
     i = 1;
     shape = (SVECTOR *)(next - 8);
     cells = radius;
@@ -64,8 +64,8 @@ void renderThirtyTrianglesSampled(void)
         shape[1].vz = 0;
         shape[1].vx = shape[2].vx;
         shape[1].vy = shape[2].vy;
-        shape[2].vx = (func_801782FC(phase) * *(s16 *)cells) >> 12;
-        shape[2].vy = (func_801783C8(phase) * *(s16 *)cells) >> 12;
+        shape[2].vx = (mathSineFixed(phase) * *(s16 *)cells) >> 12;
+        shape[2].vy = (mathCosineFixed(phase) * *(s16 *)cells) >> 12;
         shape[2].vz = 0;
         work = g_battle_work;
         x = (shape[2].vx >> 9) + FIELD_REF(s32, work, 0x34);
@@ -76,7 +76,7 @@ void renderThirtyTrianglesSampled(void)
             graph = 0x35;
         }
         SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-        func_80155A08(x, y, 2, 0xC);
+        linkGridPrimitive(x, y, 2, 0xC);
         prim = (POLY_G3 *)g_PrimCursor;
         func_8017A97C(prim);
         SetSemiTrans(prim, 1);
@@ -99,7 +99,7 @@ void renderThirtyTrianglesSampled(void)
         prim->b2 = 1;
         RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                      (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);
-        func_80155A08(x, y, 2, 0x1C);
+        linkGridPrimitive(x, y, 2, 0x1C);
         i++;
     } while (i < 0x21);
     if (GetGraphType() == 1 || GetGraphType() == 2) {

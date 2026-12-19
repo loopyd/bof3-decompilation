@@ -33,7 +33,7 @@ void renderWorkObjectMatrix(
 
 /* This overlay's own draw pass: it takes a draw mode from GetGraphType,
  * installs it with SetDrawMode, refreshes the scratchpad screen scale through
- * func_801782FC and func_801783C8 and emits the work-record effect with
+ * mathSineFixed and mathCosineFixed and emits the work-record effect with
  * SetSemiTrans, SetPolyG4 and RotTransPers4 under a second draw mode, with rand
  * and the record byte 0x9 picking the shade. It draws under the matrix
  * installed by

@@ -38,7 +38,7 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
  * pair and 0x801AFFD8 converts the size pair in place. */
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F2D40
  * @behavior Overlay quad drawer called by this target's work-record
@@ -56,7 +56,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           edges repeat those sums. setUVWH textures the quad with one 32x32
  *           texel cell at (0xE0, 0x30), clut comes from GetClut(0xA0, 0x1E3),
  *           tpage from GetTPage(0, 2, 0x2C0, 0x100), the r0/g0/b0 bytes each
- *           reload the record's +0x03 byte, and func_80155A08 submits the
+ *           reload the record's +0x03 byte, and linkGridPrimitive submits the
  *           0x28-byte packet with the record's +0x04 and +0x08 words as kind
  *           2. Its 0x40-byte frame holds the four 8-byte screen points at
  *           +0x10..+0x2F and the saved $s0 to $s2 plus $ra.
@@ -125,5 +125,5 @@ void renderProjectedRecordQuad(const void* arg0) {
   color = work->field_03;
   ((volatile u8*)prim)[6] = color;
 
-  func_80155A08(work->field_04, work->field_08, 2, 0x28);
+  linkGridPrimitive(work->field_04, work->field_08, 2, 0x28);
 }

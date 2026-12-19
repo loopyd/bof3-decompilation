@@ -23,11 +23,11 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
 /* Shared fixed-point phase rotator of the main executable: returns the signed
  * sine sample of a 12-bit phase. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Shared primitive linker at 0x80155A08: links the primitive at the shared
  * cursor and advances it by the given size. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query used for the texture page selection. */
 s32 GetGraphType(void);
@@ -42,7 +42,7 @@ s32 GetGraphType(void);
  *           POLY_FT4 at g_PrimCursor, seeds it with SetPolyFT4, clears
  *           SetShadeTex and sets SetSemiTrans, computes the quad half size
  *           2*(frame & 7) + 16*i + 0x18 and the row index (frame & 7) + 8*i,
- *           calls the shared phase rotator func_801782FC on that row index
+ *           calls the shared phase rotator mathSineFixed on that row index
  *           shifted left four and keeps its arithmetic shift right five as the
  *           tilt sample. The four scratchpad vectors at 0x1F800014 take the
  *           corners x spanning -0x1F40 +- half size and y spanning the layer
@@ -64,7 +64,7 @@ s32 GetGraphType(void);
  *           the same UV rectangle, texture page 0xAB/0x3B selection and clut
  *           0x78CA, sets red and blue to (3 * arg << 5) / 128 and green to
  *           (3 * arg << 4) / 128, and links the 0x28-byte primitive with
- *           func_80155A08 passing 0x3F0000, 0x3D0000 and kind 1. Takes the
+ *           linkGridPrimitive passing 0x3F0000, 0x3D0000 and kind 1. Takes the
  *           signed ramp value and returns nothing; its 0x70-byte frame holds
  *           the two projection longs at +0x28/+0x2C and the argument at +0x30.
  *
@@ -129,7 +129,7 @@ void renderRampQuadLayers(s32 arg0) {
       SetSemiTrans(prim, 1);
       half = (i << 4) + 0x18 + (sel << 1);
       row = sel + (i << 3);
-      sample = func_801782FC(row << 4) >> 5;
+      sample = mathSineFixed(row << 4) >> 5;
       x0 = c - half + sample;
       x1 = c + half + sample;
       v[0].vx = x0;
@@ -216,7 +216,7 @@ void renderRampQuadLayers(s32 arg0) {
     prim->r0 = r;
     prim->g0 = g;
     prim->b0 = r;
-    func_80155A08(0x3F0000, 0x3D0000, 1, 0x28);
+    linkGridPrimitive(0x3F0000, 0x3D0000, 1, 0x28);
     base += 0x60;
   }
 }

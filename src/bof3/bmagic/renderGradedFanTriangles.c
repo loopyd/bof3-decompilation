@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-extern u32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern u32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern u32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern u32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 extern void func_8017A97C(void *prim); /* @source 0x8017A97C @kind function */
 extern s32 GetGraphType(void);
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
@@ -44,8 +44,8 @@ void renderGradedFanTriangles(void) {
     GpuAppendPrim(5, 0xC);
 
     next = &D_1F800024;
-    *next = (func_801782FC(0) * 3) >> 6;
-    SPAD_REF(u16, 0x26u) = (func_801783C8(0) * 3) >> 6;
+    *next = (mathSineFixed(0) * 3) >> 6;
+    SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * 3) >> 6;
 
     i = 1;
     shape = (SVECTOR *)(next - 8);
@@ -56,8 +56,8 @@ void renderGradedFanTriangles(void) {
         shape[0].vy = 0;
         shape[1].vx = shape[2].vx;
         shape[1].vy = shape[2].vy;
-        shape[2].vx = (func_801782FC(phase) * 3) >> 6;
-        shape[2].vy = (func_801783C8(phase) * 3) >> 6;
+        shape[2].vx = (mathSineFixed(phase) * 3) >> 6;
+        shape[2].vy = (mathCosineFixed(phase) * 3) >> 6;
         prim = (POLY_G3 *)g_PrimCursor;
         shape[2].vz = 0;
         shape[1].vz = 0;

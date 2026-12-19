@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 void func_8017A97C(void* arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F8F90
  * @behavior Eight-iteration translucent Gouraud fan emitter. Each iteration
@@ -11,8 +11,8 @@ s32 func_801783C8(s32 arg0);
  * func_8017A97C, marks it semi-transparent through SetSemiTrans with one, and
  * writes the caller center pair into the first vertex at +0x08 and +0x0A. The
  * second vertex pair at +0x10 and +0x12 is that center offset by the
- * radius-scaled samples of the running phase: x takes func_801783C8 and y takes
- * func_801782FC, each product with the signed halfword scale shifted right 12,
+ * radius-scaled samples of the running phase: x takes mathCosineFixed and y takes
+ * mathSineFixed, each product with the signed halfword scale shifted right 12,
  * and the third pair at +0x18 and +0x1A repeats it with the phase advanced by
  * 0x100. The first vertex carries the tint byte in all three channels and both
  * arc vertices carry black. The packet is appended through GpuAppendPrim
@@ -38,12 +38,12 @@ void renderGivenFadingBlack(u16* center, s32 scale, s32 phase, u8 tint) {
     angle = phase;
     prim->x0 = center[0];
     prim->y0 = center[1];
-    prim->x1 = center[0] + ((radius * func_801783C8(angle)) >> 12);
-    prim->y1 = center[1] + ((radius * func_801782FC(angle)) >> 12);
+    prim->x1 = center[0] + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y1 = center[1] + ((radius * mathSineFixed(angle)) >> 12);
     phase += 0x100;
     angle = phase;
-    prim->x2 = center[0] + ((radius * func_801783C8(angle)) >> 12);
-    prim->y2 = center[1] + ((radius * func_801782FC(angle)) >> 12);
+    prim->x2 = center[0] + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y2 = center[1] + ((radius * mathSineFixed(angle)) >> 12);
     prim->r0 = prim->g0 = prim->b0 = tint;
     prim->r2 = prim->g2 = prim->b2 = 0;
     prim->r1 = prim->g1 = prim->b1 = 0;

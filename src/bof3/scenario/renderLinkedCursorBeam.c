@@ -7,7 +7,7 @@
  * object's word at 0x0C indexes the first record, whose cursor words at
  * 0x34/0x38/0x3C are copied into the work object at the same offsets, and the
  * work object's word at 0x18 indexes the second. The first record's cursor pair
- * is linked through the shared grid-cell primitive linker func_80155A08 with
+ * is linked through the shared grid-cell primitive linker linkGridPrimitive with
  * kind 0x11 and size class 0x0C after an 8-byte (x, y, w, h) rect of
  * (0, 240, 16, 16) is written at the primitive cursor g_PrimCursor, the cursor
  * advanced by 8 and the 12-byte texture-window packet that follows the rect
@@ -60,7 +60,7 @@ void renderLinkedCursorBeam(void) {
   *(s16*)(prim + 4) = 16;
   *(s16*)(prim + 6) = 16;
   func_8017C1A8((DR_TWIN*)(prim + 8), (RECT*)prim);
-  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
+  linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x0C);
 
   poly = (POLY_FT4*)g_PrimCursor;
@@ -113,7 +113,7 @@ void renderLinkedCursorBeam(void) {
 
   SetShadeTex(poly, 1);
 
-  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
+  linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x28);
 
   prim = g_PrimCursor;
@@ -124,6 +124,6 @@ void renderLinkedCursorBeam(void) {
   *(s16*)(prim + 6) = 256;
   func_8017C1A8((DR_TWIN*)(prim + 8), (RECT*)prim);
 
-  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
+  linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x0C);
 }

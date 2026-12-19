@@ -41,15 +41,15 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
  * for its seed, one pair per band at the band phase, and the longitude walk
  * takes a pair per band vertex at the phase cell. None of the samples is
  * cached: every halfword the body writes is its own call. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker at 0x80155A08: it resolves the (x, y) screen cell
  * through the shared cell-size pair, links the primitive the cursor holds with
  * the given output list and advances the cursor by the given size. This body
  * links the 0xC-byte draw-mode packet and the 0x18-byte flat quad of every pass
  * into output list 1, both from the projected packet origin. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared libgpu POLY_F4 initialiser, the 0x18-byte flat-quad packet the closing
  * link sizes. It sits between the cursor read and SetSemiTrans, the position
@@ -170,31 +170,31 @@ void renderHemisphereLatitudeLongitude(
   ring = (s16 *)(tint_cell + 2);
   next = (SVECTOR *)&D_1F80001C;
   shape = next - 1;
-  cells[-1] = (func_801782FC(0x400) * D_1F800000) >> 12;
-  cells[1] = (func_801783C8(0x400) * D_1F800000) >> 12;
+  cells[-1] = (mathSineFixed(0x400) * D_1F800000) >> 12;
+  cells[1] = (mathCosineFixed(0x400) * D_1F800000) >> 12;
   do {
     angle = band << 7;
     cells[0] = cells[-1];
     cells[2] = cells[1];
-    cells[-1] = (func_801782FC(angle) * cells[-2]) >> 12;
-    cells[1] = (func_801783C8(angle) * cells[-2]) >> 12;
-    next[0].vx = (func_801782FC(0) * cells[-1]) >> 12;
-    next[0].vy = (func_801783C8(0) * cells[-1]) >> 12;
+    cells[-1] = (mathSineFixed(angle) * cells[-2]) >> 12;
+    cells[1] = (mathCosineFixed(angle) * cells[-2]) >> 12;
+    next[0].vx = (mathSineFixed(0) * cells[-1]) >> 12;
+    next[0].vy = (mathCosineFixed(0) * cells[-1]) >> 12;
     next[0].vz = next[-1].vz = cells[1];
-    next[2].vx = (func_801782FC(0) * cells[0]) >> 12;
-    next[2].vy = (func_801783C8(0) * cells[0]) >> 12;
+    next[2].vx = (mathSineFixed(0) * cells[0]) >> 12;
+    next[2].vy = (mathCosineFixed(0) * cells[0]) >> 12;
     next[2].vz = next[1].vz = cells[2];
     i = 1;
     do {
       ring[0] = (i & 0xF) << 8;
       shape[0].vx = shape[1].vx;
       shape[0].vy = shape[1].vy;
-      shape[1].vx = (func_801782FC((i & 0xF) << 8) * ring[-6]) >> 12;
-      shape[1].vy = (func_801783C8(ring[0]) * ring[-6]) >> 12;
+      shape[1].vx = (mathSineFixed((i & 0xF) << 8) * ring[-6]) >> 12;
+      shape[1].vy = (mathCosineFixed(ring[0]) * ring[-6]) >> 12;
       shape[2].vx = shape[3].vx;
       shape[2].vy = shape[3].vy;
-      shape[3].vx = (func_801782FC(ring[0]) * ring[-5]) >> 12;
-      shape[3].vy = (func_801783C8(ring[0]) * ring[-5]) >> 12;
+      shape[3].vx = (mathSineFixed(ring[0]) * ring[-5]) >> 12;
+      shape[3].vy = (mathCosineFixed(ring[0]) * ring[-5]) >> 12;
       x = ((s32)shape[3].vx << 9) + FIELD_REF(s32, g_battle_work, 0x34);
       y = ((s32)shape[3].vy << 9) + FIELD_REF(s32, g_battle_work, 0x38);
       if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -203,7 +203,7 @@ void renderHemisphereLatitudeLongitude(
         tpage = 0x55;
       }
       SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-      func_80155A08(x, y, 1, 0xC);
+      linkGridPrimitive(x, y, 1, 0xC);
       prim = (POLY_F4 *)g_PrimCursor;
       i++;
       func_8017A9A4(prim);
@@ -215,7 +215,7 @@ void renderHemisphereLatitudeLongitude(
       prim->r0 = (u8)*tint_cell;
       prim->g0 = (u8)*tint_cell;
       prim->b0 = (u8)*tint_cell;
-      func_80155A08(x, y, 1, 0x18);
+      linkGridPrimitive(x, y, 1, 0x18);
     } while (i < 0x11);
     band++;
   } while (band < 0x11);

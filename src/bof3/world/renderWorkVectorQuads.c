@@ -17,8 +17,8 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Shared main-executable helpers of the record drawer. */
 s32 GetGraphType(void);
 void func_8017A9E0(POLY_GT4* arg0);
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* @source 0x801F2D44
  * @behavior Record drawer called by stateVectorRunsFocus when the shared focus
@@ -117,7 +117,7 @@ void renderWorkVectorQuads(
     if (i != 0) {
       phase0 += (i - 1) << 9;
     }
-    c = func_801783C8(phase0 & 0xFFF);
+    c = mathCosineFixed(phase0 & 0xFFF);
     if (i == 0) {
       c = 0x80;
     } else {
@@ -126,14 +126,14 @@ void renderWorkVectorQuads(
     prim->b0 = c;
     prim->g0 = prim->b0;
     prim->r0 = prim->b0;
-    c = ((func_801783C8(((D_80143E6C + i) << 9) & 0xE00) * i) >> 11) - 0x80;
+    c = ((mathCosineFixed(((D_80143E6C + i) << 9) & 0xE00) * i) >> 11) - 0x80;
     prim->b2 = c;
     prim->g2 = c;
     prim->r2 = c;
     prim->b1 = c;
     prim->g1 = c;
     prim->r1 = c;
-    c3 = ((func_801783C8(((D_80143E6C + i + 1) << 9) & 0xE00) * (i + 1)) >>
+    c3 = ((mathCosineFixed(((D_80143E6C + i + 1) << 9) & 0xE00) * (i + 1)) >>
           11) - 0x80;
     prim->b3 = c3;
     prim->g3 = c3;
@@ -146,14 +146,14 @@ void renderWorkVectorQuads(
       *y0 = 0;
     } else {
       *y0 =
-          (func_801782FC(((D_80143E6C << 9) - ((i - 1) << 9)) & 0xFFF) *
+          (mathSineFixed(((D_80143E6C << 9) - ((i - 1) << 9)) & 0xFFF) *
               (i - 1)) >> 13;
     }
-    c = (func_801782FC(((D_80143E6C - i) << 9) & 0xE00) * i);
+    c = (mathSineFixed(((D_80143E6C - i) << 9) & 0xE00) * i);
     y1[4] = (u32)c >> 13;
     y1[0] = (u32)c >> 13;
     y1[8] =
-        (func_801782FC(((D_80143E6C - (i + 1)) << 9) & 0xE00) * (i + 1)) >>
+        (mathSineFixed(((D_80143E6C - (i + 1)) << 9) & 0xE00) * (i + 1)) >>
         13;
     y1[1] = -0x90;
     y1[-3] = -0x90;

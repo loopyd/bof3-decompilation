@@ -9,8 +9,8 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
  * point projector 0x801AFF04, declared with the prototypes this payload's other
  * lifts use. */
 void appendRenderPrim(u8 arg0, u8 arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
@@ -120,11 +120,11 @@ void renderRadiiOrangeBlack(
     prim->y1 = screen[1].y;
     turn += 0x80;
     angle = turn;
-    vertex.vx = point[0] + ((orangeRadius * func_801783C8(angle)) >> 8);
-    vertex.vy = point[1] + ((orangeRadius * func_801782FC(angle)) >> 8);
+    vertex.vx = point[0] + ((orangeRadius * mathCosineFixed(angle)) >> 8);
+    vertex.vy = point[1] + ((orangeRadius * mathSineFixed(angle)) >> 8);
     func_801AFF04(&vertex, &screen[0]);
-    vertex.vx = point[0] + ((blackRadius * func_801783C8(angle)) >> 8);
-    vertex.vy = point[1] + ((blackRadius * func_801782FC(angle)) >> 8);
+    vertex.vx = point[0] + ((blackRadius * mathCosineFixed(angle)) >> 8);
+    vertex.vy = point[1] + ((blackRadius * mathSineFixed(angle)) >> 8);
     func_801AFF04(&vertex, &screen[1]);
     prim->x2 = screen[0].x;
     prim->y2 = screen[0].y;

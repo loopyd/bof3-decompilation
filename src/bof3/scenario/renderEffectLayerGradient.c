@@ -8,8 +8,8 @@ typedef struct ScenarioScena0700ScreenWord {
 
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 s32 func_801786E8(void);
 
 /* @source 0x801F9330
@@ -64,10 +64,10 @@ void renderEffectLayerGradient(u8* block) {
   next = 0;
   do {
     prod[0] =
-        (func_801782FC(*(u16*)(block + 0x510)) * func_801783C8(next)) >> 12;
+        (mathSineFixed(*(u16*)(block + 0x510)) * mathCosineFixed(next)) >> 12;
     prod[1] =
-        (func_801782FC(*(u16*)(block + 0x510)) * func_801782FC(next)) >> 12;
-    prod[2] = func_801783C8(*(u16*)(block + 0x510));
+        (mathSineFixed(*(u16*)(block + 0x510)) * mathSineFixed(next)) >> 12;
+    prod[2] = mathCosineFixed(*(u16*)(block + 0x510));
     rowOffset = *(s32*)(block + 0x514) * prod[0] +
                 *(s32*)(block + 0x518) * prod[1] +
                 *(s32*)(block + 0x51C) * prod[2];

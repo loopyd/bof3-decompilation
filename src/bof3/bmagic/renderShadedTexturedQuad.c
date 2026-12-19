@@ -15,7 +15,7 @@ extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
 
 /* Shared primitive linker at 0x80155A08, called with the work object's
  * projection words 0x34 and 0x38, kind 1 and packet sizes 0xC and 0x28. */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. The
  * original calls it once unconditionally and a second time only when the
@@ -29,7 +29,7 @@ s32 GetGraphType(void);
  *           texture page 0x2A5 when either answer is 1 or 2, else 0xB5; it
  *           arms SetDrawMode on the shared primitive cursor at 0x8014598C with
  *           dfe 0, dtd 1 and a null texture window, then links a 0xC-byte
- *           draw-mode packet through func_80155A08 at the work object words
+ *           draw-mode packet through linkGridPrimitive at the work object words
  *           0x34 and 0x38 with kind 1. It takes a fresh g_PrimCursor POLY_FT4,
  *           publishes work byte 9 shifted left three into scratchpad halfword
  *           0x1F800006, reads the work object's screen halfwords 0x2E and 0x30,
@@ -40,7 +40,7 @@ s32 GetGraphType(void);
  *           and clut GetClut(0, 0x1FA), the uv rectangle is u 8 through 0x78
  *           and v 8 through 0x68, and the flat colour reads scratchpad halfword
  *           0x1F800006 back for each of red, green and blue. It closes with a
- *           0x28-byte quad link through func_80155A08 at the same work words
+ *           0x28-byte quad link through linkGridPrimitive at the same work words
  *           with kind 1. Takes no arguments and returns nothing; the 0x30-byte
  *           frame keeps $ra at 0x28 and $s3 through $s0 at 0x24 through 0x18.
  *           Shape evidence: the statement order follows the exact family
@@ -67,7 +67,7 @@ void renderShadedTexturedQuad(void) {
         graph = 0xB5;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 1, 0xC);
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 1, 0xC);
 
     shade = &D_1F800006;
     primitive = (POLY_FT4 *)g_PrimCursor;
@@ -102,5 +102,5 @@ void renderShadedTexturedQuad(void) {
     primitive->g0 = *shade;
     primitive->b0 = *shade;
 
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 1, 0x28);
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 1, 0x28);
 }

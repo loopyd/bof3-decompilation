@@ -14,7 +14,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
  * the shared cursor with the given kind and advances the cursor by the given
  * size, which is why the body re-reads g_PrimCursor after every append. */
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* The scratchpad vector deck the four corners are built in and handed to
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014. */
@@ -38,7 +38,7 @@ extern u32 D_801F58C8[];
  *           and pass the rendering variant flag. It emits one 0x0C-byte
  *           DR_MODE and then, in a two-pass loop over the overlay's per-pass
  *           texture state table at 0x801F58C8, one 0x28-byte POLY_FT4, both
- *           linked through func_80155A08 with kind 2.
+ *           linked through linkGridPrimitive with kind 2.
  *           The quad is the scratchpad vector deck at 0x1F800014, whose two x
  *           columns come from the unsigned halfword 0x30 of the work record
  *           published at the pointer cell 0x1F800044: corners 0 and 2 take that
@@ -61,7 +61,7 @@ extern u32 D_801F58C8[];
  *           the shared cursor before the packet is built: dfe 0, dtd 0, the
  *           texture depth chosen by GetGraphType (0x225 for graph types 1 and
  *           2, 0x95 otherwise) and a fifth argument of zero on the stack; the
- *           first func_80155A08 call of each pass links that 0x0C-byte draw
+ *           first linkGridPrimitive call of each pass links that 0x0C-byte draw
  *           mode with kind 2 and the second links the 0x28-byte quad.
  *           Takes the variant flag by value and returns nothing; the 0x60-byte
  *           frame keeps $ra at 0x5C, $fp at 0x58 and $s0 through $s7 below it,
@@ -125,7 +125,7 @@ void renderPassTexturedDepth(
       tpage = 0x95;
     }
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-    func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+    linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                   FIELD_REF(s32, scratchpadWorkPointer, 0x38), 2, 0xC);
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
@@ -164,7 +164,7 @@ void renderPassTexturedDepth(
     RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     func_80155560(D_801F58C8[i], (void*)prim, 1);
-    func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+    linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                   FIELD_REF(s32, scratchpadWorkPointer, 0x38), 2, 0x28);
   }
 }

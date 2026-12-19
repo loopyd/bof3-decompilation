@@ -29,7 +29,7 @@ void func_8017A9E0(void* x); /* @source 0x8017A9E0 */
  *
  * Name evidence: the shape is the same rotating emitted ring the exact sibling
  * renderRotatingCircleStrips lifts for the fixed-radius case - identical
- * call pair func_801783C8/func_801782FC, identical GetTPage(2, 0, 0x340,
+ * call pair mathCosineFixed/mathSineFixed, identical GetTPage(2, 0, 0x340,
  * 0x100) and appendRenderPrim(2, 0x34), and the same grey/blue and grey/red
  * vertex tints - here driven by the pass angle rather than by a row. The
  * statement order and offset spelling follow the original's own bytes.
@@ -60,27 +60,27 @@ void renderRotatingRingQuads(s32 arg0, s32 arg1, s32 arg2) {
     SetSemiTrans(prim, 0);
     a = phase;
     next = phase + 0x80;
-    t = x - ((r * func_801783C8(a)) >> 12);
+    t = x - ((r * mathCosineFixed(a)) >> 12);
     prim->x1 = x;
     prim->x0 = t;
     b = next;
-    t = y + ((r * func_801782FC(a)) >> 12);
+    t = y + ((r * mathSineFixed(a)) >> 12);
     prim->y1 = t;
     prim->y0 = t;
-    t = x - ((r * func_801783C8(b)) >> 12);
+    t = x - ((r * mathCosineFixed(b)) >> 12);
     prim->x3 = x;
     prim->x2 = t;
-    t = y + ((r * func_801782FC(b)) >> 12);
+    t = y + ((r * mathSineFixed(b)) >> 12);
     prim->y3 = t;
     prim->y2 = t;
-    prim->u0 = 0x3F - ((func_801783C8(a) * 0x20) >> 12);
+    prim->u0 = 0x3F - ((mathCosineFixed(a) * 0x20) >> 12);
     prim->u1 = 0x3F;
-    t = ((func_801782FC(a) * 0x20) >> 12) + 0x40;
+    t = ((mathSineFixed(a) * 0x20) >> 12) + 0x40;
     prim->v1 = t;
     prim->v0 = t;
-    prim->u2 = 0x3F - ((func_801783C8(b) * 0x20) >> 12);
+    prim->u2 = 0x3F - ((mathCosineFixed(b) * 0x20) >> 12);
     prim->u3 = 0x3F;
-    t = ((func_801782FC(b) * 0x20) >> 12) + 0x40;
+    t = ((mathSineFixed(b) * 0x20) >> 12) + 0x40;
     prim->v3 = t;
     prim->v2 = t;
     prim->r0 = prim->g0 = 0x40;
@@ -95,24 +95,24 @@ void renderRotatingRingQuads(s32 arg0, s32 arg1, s32 arg2) {
     func_8017A9E0(prim);
     SetSemiTrans(prim, 0);
     prim->x0 = x;
-    prim->x1 = x + ((r * func_801783C8(a)) >> 12);
-    t = y + ((r * func_801782FC(a)) >> 12);
+    prim->x1 = x + ((r * mathCosineFixed(a)) >> 12);
+    t = y + ((r * mathSineFixed(a)) >> 12);
     prim->x2 = x;
     prim->y1 = t;
     prim->y0 = t;
-    prim->x3 = x + ((r * func_801783C8(b)) >> 12);
-    t = y + ((r * func_801782FC(b)) >> 12);
+    prim->x3 = x + ((r * mathCosineFixed(b)) >> 12);
+    t = y + ((r * mathSineFixed(b)) >> 12);
     i++;
     prim->y3 = t;
     prim->y2 = t;
     prim->u0 = 0;
-    prim->u1 = (u8)((u32)func_801783C8(a) >> 7);
-    t = ((func_801782FC(a) * 0x20) >> 12) - 0x40;
+    prim->u1 = (u8)((u32)mathCosineFixed(a) >> 7);
+    t = ((mathSineFixed(a) * 0x20) >> 12) - 0x40;
     prim->v1 = t;
     prim->v0 = t;
     prim->u2 = 0;
-    prim->u3 = (u8)((u32)func_801783C8(b) >> 7);
-    t = ((func_801782FC(b) * 0x20) >> 12) - 0x40;
+    prim->u3 = (u8)((u32)mathCosineFixed(b) >> 7);
+    t = ((mathSineFixed(b) * 0x20) >> 12) - 0x40;
     prim->v3 = t;
     prim->v2 = t;
     prim->r0 = prim->g0 = prim->b0 = 0x60;

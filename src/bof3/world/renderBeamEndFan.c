@@ -6,8 +6,8 @@
  * out. The first sample feeds the vertex y offset and the second the vertex x
  * offset, which is the same assignment the exact sibling renderTintedDiscRing
  * keeps for its ring of wedges. */
-s32 func_801782FC(s32 angle);
-s32 func_801783C8(s32 angle);
+s32 mathSineFixed(s32 angle);
+s32 mathCosineFixed(s32 angle);
 
 /* Shared three-vertex primitive seed helper at 0x8017A97C, called on the fresh
  * cursor primitive of every wedge before the semi-transparency arm. */
@@ -48,11 +48,11 @@ void renderBeamEndFan(s16 arg0, s16 arg1, s16 arg2, u16 arg3) {
     SetSemiTrans(prim, 1);
     prim->x0 = arg0;
     prim->y0 = arg1;
-    prim->x1 = arg0 + ((arg2 * func_801783C8(phase)) >> 12);
-    prim->y1 = arg1 + ((arg2 * func_801782FC(phase)) >> 12);
+    prim->x1 = arg0 + ((arg2 * mathCosineFixed(phase)) >> 12);
+    prim->y1 = arg1 + ((arg2 * mathSineFixed(phase)) >> 12);
     phase += 0x100;
-    prim->x2 = arg0 + ((arg2 * func_801783C8(phase)) >> 12);
-    prim->y2 = arg1 + ((arg2 * func_801782FC(phase)) >> 12);
+    prim->x2 = arg0 + ((arg2 * mathCosineFixed(phase)) >> 12);
+    prim->y2 = arg1 + ((arg2 * mathSineFixed(phase)) >> 12);
     prim->r0 = 0x80;
     prim->g0 = 0x80;
     prim->b0 = 0;

@@ -26,7 +26,7 @@ extern u16 D_801FE9EC[];
  * of the scratchpad work object reached through the pointer slot 0x1F800044 and
  * pass the running total here. The table is read back only by func_801F823C,
  * which loads (&D_801FE9EC)[byte & 0xFF] (at 0x801F82E4) and hands the entry to
- * the shared rotation helper func_801782FC that the exact lift func_801F2E3C
+ * the shared rotation helper mathSineFixed that the exact lift func_801F2E3C
  * also applies; both this address and the table have no other reference in the
  * image.
  * @status exact

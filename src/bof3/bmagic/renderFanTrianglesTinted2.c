@@ -4,8 +4,8 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u16 D_1F800006[]; /* @source 0x1F800006 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
-extern u32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern u32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern u32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern u32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C @kind function */
 extern s32 GetGraphType(void);
 
@@ -54,8 +54,8 @@ void renderFanTrianglesTinted(void) {
   SPAD_REF(u16, 0xCu) = ((rand() & 3) + 3) * g_battle_work[9];
 
   next = &D_1F800024;
-  *next = func_801782FC(0) >> 5;
-  SPAD_REF(u16, 0x26u) = func_801783C8(0) >> 5;
+  *next = mathSineFixed(0) >> 5;
+  SPAD_REF(u16, 0x26u) = mathCosineFixed(0) >> 5;
 
   i = 1;
   shape = (SVECTOR *)(next - 8);
@@ -65,8 +65,8 @@ void renderFanTrianglesTinted(void) {
     shape[0].vy = 0;
     shape[1].vx = shape[2].vx;
     shape[1].vy = shape[2].vy;
-    shape[2].vx = func_801782FC(phase) >> 5;
-    shape[2].vy = func_801783C8(phase) >> 5;
+    shape[2].vx = mathSineFixed(phase) >> 5;
+    shape[2].vy = mathCosineFixed(phase) >> 5;
     primitive = (POLY_G3 *)g_PrimCursor;
     shape[2].vz = 0;
     shape[1].vz = 0;

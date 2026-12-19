@@ -19,7 +19,7 @@ extern void (*D_801F0BCC[])(void); /* @source 0x801F0BCC @kind data */
 /* Overlay drawing routine this dispatcher invokes once the work object is
  * active: it calls GetGraphType, then SetDrawMode and func_8014E5A0, builds a
  * polygon with SetPolyG4 and SetSemiTrans, and walks four paint passes through
- * func_801782FC and func_801783C8. Its own body is lifted at that name and
+ * mathSineFixed and mathCosineFixed. Its own body is lifted at that name and
  * measured 224 of the original 240 instructions at the lane that seeded it. */
 extern void renderRotatedCenterScaled(void);
 

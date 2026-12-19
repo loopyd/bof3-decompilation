@@ -13,8 +13,8 @@ typedef struct ScratchScreenPoint {
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 void func_8017A97C(void* arg0);
 
 /* @source 0x801F36C0
@@ -75,9 +75,9 @@ void renderScratchWedgeFan(u8* position, s16 extent, s32 flags) {
     phase += 0x80;
     angle = (u16)phase;
     screen[1].x = (u16)(screen[0].x +
-                        (((s16)screen[3].x * func_801783C8(angle)) >> 12));
+                        (((s16)screen[3].x * mathCosineFixed(angle)) >> 12));
     screen[1].y = (u16)(screen[0].y +
-                        (((s16)screen[3].x * func_801782FC(angle)) >> 12));
+                        (((s16)screen[3].x * mathSineFixed(angle)) >> 12));
     prim->x2 = screen[1].x;
     prim->y2 = screen[1].y;
     prim->r0 = red;

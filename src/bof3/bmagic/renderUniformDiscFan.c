@@ -28,8 +28,8 @@ extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
  * of a 12-bit turn in the fixed-point scale the `>> 12` products below divide
  * out. Both are called with the phase argument only, seeded with zero in the
  * entry block and with the pass phase shifted left six in the loop. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared three-vertex primitive seed helper at 0x8017A97C, called on the fresh
  * cursor primitive of every pass before the semi-transparency arm, the position
@@ -127,8 +127,8 @@ void renderUniformDiscFan(void) {
   D_1F80000A = shade << 2;
 
   mid = (SVECTOR *)&D_1F800024;
-  mid->vx = (func_801782FC(0) * *near) >> 12;
-  D_1F800026 = (func_801783C8(0) * *near) >> 12;
+  mid->vx = (mathSineFixed(0) * *near) >> 12;
+  D_1F800026 = (mathCosineFixed(0) * *near) >> 12;
 
   step = 1;
   shape = mid - 2;
@@ -146,8 +146,8 @@ void renderUniformDiscFan(void) {
     shape[1].vy = shape[2].vy;
     shape[0].vx = 0;
     shape[0].vy = 0;
-    shape[2].vx = (func_801782FC(phase) * *tint) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *tint) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *tint) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *tint) >> 12;
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);
     prim->r0 = ((u16 *)tint)[5];

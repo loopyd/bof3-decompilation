@@ -128,7 +128,7 @@ segments:
     - c
     - setupOwner6PairRecord
     - '@source: src/bof3/boss/setupOwner6PairRecord.c'
-    - '@behavior: Battle setup hook of this overlay at 0x800C2060: clears the owner flags of records 6 and 7, starts their 0x118-byte-strided record bands from 0x801EB630, publishes each func_800AC754 work record into the scratchpad cursor 0x1F800044, applies main lookup record 0x5F through func_8014DD3C, clears record bytes 0x2A and 0x48, requests resource 1 then 0, and copies the halfword pairs 0x801EB688/0x801EB68A and 0x801EB7A0/0x801EB7A2 into record +0x58 and +0x5A.'
+    - '@behavior: Battle setup hook of this overlay at 0x800C2060: clears the owner flags of records 6 and 7, starts their 0x118-byte-strided record bands from 0x801EB630, publishes each func_800AC754 work record into the scratchpad cursor 0x1F800044, applies main lookup record 0x5F through applyMainLookupRecord, clears record bytes 0x2A and 0x48, requests resource 1 then 0, and copies the halfword pairs 0x801EB688/0x801EB68A and 0x801EB7A0/0x801EB7A2 into record +0x58 and +0x5A.'
   - - 2428
     - textbin
     - stateStepDataTable

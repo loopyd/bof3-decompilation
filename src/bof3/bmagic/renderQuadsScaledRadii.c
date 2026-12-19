@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* @source 0x801F05B4
  * @behavior Emits eight semi-transparent Gouraud quads around the work screen
@@ -43,23 +43,23 @@ void renderQuadsScaledRadii(void) {
         SetSemiTrans(primitive, 1);
         phase = i << 9;
         primitive->x0 = FIELD_REF(u16, g_battle_work, 0x2Eu) +
-            ((func_801782FC(phase) * outerRadius) >> 12);
+            ((mathSineFixed(phase) * outerRadius) >> 12);
         primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30u) +
-            ((func_801783C8(phase) * outerRadius) >> 12);
+            ((mathCosineFixed(phase) * outerRadius) >> 12);
         nextPhase = (i + 1) << 9;
         primitive->x1 = FIELD_REF(u16, g_battle_work, 0x2Eu) +
-            ((func_801782FC(nextPhase) * outerRadius) >> 12);
+            ((mathSineFixed(nextPhase) * outerRadius) >> 12);
         primitive->y1 = FIELD_REF(u16, g_battle_work, 0x30u) +
-            ((func_801783C8(nextPhase) * outerRadius) >> 12);
+            ((mathCosineFixed(nextPhase) * outerRadius) >> 12);
         primitive->x2 = FIELD_REF(u16, g_battle_work, 0x2Eu) +
-            ((func_801782FC(phase) * innerRadius) >> 12);
+            ((mathSineFixed(phase) * innerRadius) >> 12);
         primitive->y2 = FIELD_REF(u16, g_battle_work, 0x30u) +
-            ((func_801783C8(phase) * innerRadius) >> 12);
+            ((mathCosineFixed(phase) * innerRadius) >> 12);
         primitive->x3 = FIELD_REF(u16, g_battle_work, 0x2Eu) +
-            ((func_801782FC(nextPhase) * innerRadius) >> 12);
+            ((mathSineFixed(nextPhase) * innerRadius) >> 12);
         i++;
         primitive->y3 = FIELD_REF(u16, g_battle_work, 0x30u) +
-            ((func_801783C8(nextPhase) * innerRadius) >> 12);
+            ((mathCosineFixed(nextPhase) * innerRadius) >> 12);
         primitive->r0 = edge;
         primitive->g0 = edge;
         primitive->b0 = edge;

@@ -38,7 +38,7 @@ extern void func_80155560(u32 command, void* primitive, s32 mode);
 /* @source 0x801559AC */
 extern void* func_801559AC(s32 column, s32 row);
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 column, s32 row, s32 mode, s32 size);
+extern void linkGridPrimitive(s32 column, s32 row, s32 mode, s32 size);
 
 /* @source 0x801F46D4
  * @behavior Initializes work byte 2 and offsets the work halfword at 0x3A by
@@ -216,7 +216,7 @@ void renderPulsingScrollingFocus(
           (D_801F5508[layer] + row * D_801F550C[layer] -
            (D_801F550C[layer] * FIELD_REF(u16, scratchpadWorkRecord, 0x38u)) / 0x10000);
 
-      func_80155A08(
+      linkGridPrimitive(
           (FIELD_REF(s16, scratchpadWorkRecord, 0x36u) - 2 + layer + column) << 16,
           (FIELD_REF(s16, scratchpadWorkRecord, 0x3au) - 2 + layer + row) << 16, 1, 0x28);
     }

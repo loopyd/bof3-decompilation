@@ -24,15 +24,15 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine samples
  * of a 12-bit turn in the fixed-point scale the shift-right-twelve products
  * divide out. Every vertex component is its own call. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive linker at 0x80155A08: it resolves the screen cell through
  * the shared cell-size pair, links the primitive at g_PrimCursor with the
  * given output list and advances the cursor by the given size. This body links
  * the 0xC-byte draw-mode packet and the 0x18-byte flat quad of every pass into
  * output list 2 from the pass origin. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared libgpu POLY_F4 initialiser at 0x8017A9A4, sitting between the cursor
  * read and SetSemiTrans as the draw-group siblings place their seed helper. */
@@ -110,15 +110,15 @@ void renderFadedQuadBands(
   outer = 0x400;
   do {
     next[0].vx =
-        (func_801782FC(0) * ((func_801783C8(outer) * *cells) >> 12)) >> 12;
+        (mathSineFixed(0) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
     next[0].vy =
-        (func_801783C8(0) * ((func_801783C8(outer) * *cells) >> 12)) >> 12;
-    next[0].vz = (func_801782FC(outer) * *cells) >> 12;
+        (mathCosineFixed(0) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
+    next[0].vz = (mathSineFixed(outer) * *cells) >> 12;
     next[2].vx =
-        (func_801782FC(0) * ((func_801783C8(band) * *cells) >> 12)) >> 12;
+        (mathSineFixed(0) * ((mathCosineFixed(band) * *cells) >> 12)) >> 12;
     next[2].vy =
-        (func_801783C8(0) * ((func_801783C8(band) * *cells) >> 12)) >> 12;
-    next[2].vz = (func_801782FC(band) * *cells) >> 12;
+        (mathCosineFixed(0) * ((mathCosineFixed(band) * *cells) >> 12)) >> 12;
+    next[2].vz = (mathSineFixed(band) * *cells) >> 12;
     i = 1;
     do {
       phase = i << 8;
@@ -126,20 +126,20 @@ void renderFadedQuadBands(
       shape[0].vy = *(u16 *)&shape[1].vy;
       shape[0].vz = *(u16 *)&shape[1].vz;
       shape[1].vx =
-          (func_801782FC(phase) * ((func_801783C8(outer) * *cells) >> 12)) >>
+          (mathSineFixed(phase) * ((mathCosineFixed(outer) * *cells) >> 12)) >>
           12;
       shape[1].vy =
-          (func_801783C8(phase) * ((func_801783C8(outer) * *cells) >> 12)) >>
+          (mathCosineFixed(phase) * ((mathCosineFixed(outer) * *cells) >> 12)) >>
           12;
-      shape[1].vz = (func_801782FC(outer) * *cells) >> 12;
+      shape[1].vz = (mathSineFixed(outer) * *cells) >> 12;
       shape[2].vx = *(u16 *)&shape[3].vx;
       shape[2].vy = *(u16 *)&shape[3].vy;
       shape[2].vz = *(u16 *)&shape[3].vz;
       shape[3].vx =
-          (func_801782FC(phase) * ((func_801783C8(band) * *cells) >> 12)) >> 12;
+          (mathSineFixed(phase) * ((mathCosineFixed(band) * *cells) >> 12)) >> 12;
       shape[3].vy =
-          (func_801783C8(phase) * ((func_801783C8(band) * *cells) >> 12)) >> 12;
-      shape[3].vz = (func_801782FC(band) * *cells) >> 12;
+          (mathCosineFixed(phase) * ((mathCosineFixed(band) * *cells) >> 12)) >> 12;
+      shape[3].vz = (mathSineFixed(band) * *cells) >> 12;
       x = (shape[3].vx << 9) + FIELD_REF(s32, g_battle_work, 0x34u);
       y = (shape[3].vy << 9) + FIELD_REF(s32, g_battle_work, 0x38u);
       if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -148,7 +148,7 @@ void renderFadedQuadBands(
         tpage = 0xB5;
       }
       SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-      func_80155A08(x, y, 2, 0xC);
+      linkGridPrimitive(x, y, 2, 0xC);
       prim = (POLY_F4 *)g_PrimCursor;
       func_8017A9A4(prim);
       SetSemiTrans(prim, 1);
@@ -166,7 +166,7 @@ void renderFadedQuadBands(
         } while (0);
         prim->b0 = 0x11 - (g_battle_work[0xA] << 1);
       }
-      func_80155A08(x, y, 2, 0x18);
+      linkGridPrimitive(x, y, 2, 0x18);
       i++;
     } while (i < 0x11);
     band += 0x100;

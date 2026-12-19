@@ -20,8 +20,8 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
 /* Shared phase samplers of the main executable, bound by this target's
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
  * fixed-point sample in the scale the `>> 12` products below divide by. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper called on the fresh cursor primitive before this
  * body writes its fields. */
@@ -105,8 +105,8 @@ void renderSpokesLeastFine(
     func_8017AA94(prim);
     SetSemiTrans(prim, 1);
 
-    prim->x0 = centreX + ((func_801782FC(phase[0]) * phase[-2]) >> 12);
-    prim->y0 = centreY + ((func_801783C8(phase[0]) * phase[-2]) >> 12);
+    prim->x0 = centreX + ((mathSineFixed(phase[0]) * phase[-2]) >> 12);
+    prim->y0 = centreY + ((mathCosineFixed(phase[0]) * phase[-2]) >> 12);
 
     /* The shade cell and the sampler argument carry the same value, and the
      * original materialises it twice: the cell is written from the record field
@@ -114,13 +114,13 @@ void renderSpokesLeastFine(
      * read is narrowed once and shifted twice. */
     shadeField = i & 0x1F;
     ((u16 *)phase)[-1] = (i & 0x1F) << 7;
-    sample = func_801782FC(shadeField << 7);
+    sample = mathSineFixed(shadeField << 7);
     ((u16 *)phase)[-2] =
         ((u16 *)phase)[-2] + ((sample * (rand() & jitterMask)) >> 12);
     ((u16 *)phase)[0] = (((u16 *)phase)[0] + (rand() & 0x3F)) & 0xFFF;
 
-    prim->x1 = centreX + ((func_801782FC(phase[0]) * phase[-2]) >> 12);
-    prim->y1 = centreY + ((func_801783C8(phase[0]) * phase[-2]) >> 12);
+    prim->x1 = centreX + ((mathSineFixed(phase[0]) * phase[-2]) >> 12);
+    prim->y1 = centreY + ((mathCosineFixed(phase[0]) * phase[-2]) >> 12);
 
     if (g_battle_work[2] < 3) {
       cells[3] = (phase[-2] - 0x8) * 6;

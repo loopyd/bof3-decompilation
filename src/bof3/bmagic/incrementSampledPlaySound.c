@@ -43,8 +43,8 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 
 /* Shared phase samplers in the main executable: both take an angle in the
  * fixed-point scale the products below shift and return its sample. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
 
 /* Shared main-executable sound request helper at 0x8015D71C, invoked with a
  * 0x100 or 0x101 selector. Unlifted and unnamed, so it keeps its raw name. */
@@ -94,13 +94,13 @@ void incrementSampledPlaySound(void) {
   s32 sample;
 
   g_battle_work[0xB]++;
-  sample = func_801782FC((g_battle_work[0xB] & 0x3F) << 6);
+  sample = mathSineFixed((g_battle_work[0xB] & 0x3F) << 6);
   turn_centre = &D_1F800004;
   *turn_centre = *(s32 *)(g_battle_work + 0x14) + ((sample << 7) >> 12);
   D_1F800000 = *(s32 *)(g_battle_work + 0xC);
-  sample = func_801782FC(*turn_centre);
+  sample = mathSineFixed(*turn_centre);
   *(u16 *)(g_battle_work + 0x2E) += (sample * D_1F800000) >> 12;
-  sample = func_801783C8(*turn_centre);
+  sample = mathCosineFixed(*turn_centre);
   *(u16 *)(g_battle_work + 0x30) += (sample * D_1F800000) >> 12;
   D_1F800006 = *(u16 *)(g_battle_work + 0x2E);
   D_1F800008 = *(u16 *)(g_battle_work + 0x30);

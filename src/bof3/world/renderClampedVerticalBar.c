@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 void func_8017A9A4(void* arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F38A0
  * @behavior Draws one work record of the 0xE-stride record table at 0x800E4800
@@ -15,7 +15,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           the bound into both of its point y values), stores 0x80 into the
  *           red, green and blue bytes, clears the semi-transparency bit and
  *           links the 0x18-byte packet as grid kind 4 through the shared
- *           grid-cell linker func_80155A08 with the target-local word pair at
+ *           grid-cell linker linkGridPrimitive with the target-local word pair at
  *           0x801F53A0/0x801F53A4 as its two coordinates. The overlay's ticker
  *           tickRearmExpiredCountdowns
  *           (jal at 0x801F3A10) calls it once per 0xE-stride
@@ -67,5 +67,5 @@ void renderClampedVerticalBar(u8* rec) {
     prim->x3 = right;
     prim->x1 = right;
   } while (0);
-  func_80155A08(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0x18);
+  linkGridPrimitive(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0x18);
 }

@@ -5,7 +5,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 void func_8017A9A4(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F97CC
  * @behavior Draws one flat quad from the two three-word vectors passed in $a0
@@ -16,7 +16,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * added to z into the third vertex and the fourth vertex from the opposite
  * mixed combination with the same z bias. It sets the red byte to 0x80 when
  * bit 1 of work byte 6 is set and the green byte to 0x80 otherwise, zeroes the
- * blue byte and links the primitive through func_80155A08 with the first
+ * blue byte and links the primitive through linkGridPrimitive with the first
  * vector words, kind 0 and the 0x18-byte POLY_F4 size. It takes the two input
  * vectors, returns nothing and its 0x48-byte frame keeps $ra and $s0-$s3 across
  * the calls plus a 0x10-byte unused local region.
@@ -79,5 +79,5 @@ void renderCrossedTintedQuad(u8* arg0, u8* arg1) {
   prim->r0 = (scratchpadWorkPointer[6] & 2) ? 0x80 : 0;
   prim->b0 = 0;
   prim->g0 = (scratchpadWorkPointer[6] & 2) ? 0 : 0x80;
-  func_80155A08(*(s32*)(p1 + 0), *(s32*)(p1 + 4), 0, 0x18);
+  linkGridPrimitive(*(s32*)(p1 + 0), *(s32*)(p1 + 4), 0, 0x18);
 }

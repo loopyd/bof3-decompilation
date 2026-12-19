@@ -9,7 +9,7 @@ typedef void (*Boss00413Handler)(void);
  * calling func_801DDF28. The second is the battle setup routine: it tests the
  * same bit, calls func_800AC844(4) and func_800AC844(5) on the set path, and on
  * the clear path runs func_800AC870(4, D_801EB630, 1), func_800AC754(4),
- * publishes and clears the 0x1F800044 work record through func_8014DD3C(0x5F)
+ * publishes and clears the 0x1F800044 work record through applyMainLookupRecord(0x5F)
  * and func_8014D6B8(1), and copies the D_801EB688/D_801EB68A,
  * D_801EB7A0/D_801EB7A2 and D_801EB77C/D_801EB780/D_801EB784 fields into that
  * record. The third masks its argument with 0xFF, switches on values below 7
@@ -34,7 +34,7 @@ extern Boss00413Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * D_80146875 before calling func_801DDF28) into 0x801463A4, the setup routine
  * setupOwner4PairRecord (calls func_800AC844(4) and func_800AC844(5) on the set
  * path, and on the clear path func_800AC870(4, D_801EB630, 1), func_800AC754(4),
- * the 0x1F800044 work record publication through func_8014DD3C(0x5F) and
+ * the 0x1F800044 work record publication through applyMainLookupRecord(0x5F) and
  * func_8014D6B8(1), and the D_801EB688/D_801EB68A, D_801EB7A0/D_801EB7A2 and
  * D_801EB77C/D_801EB780/D_801EB784 record copies) into 0x801463A8, and the
  * byte-masked step dispatcher dispatchHookMode3 into 0x801463AC; that

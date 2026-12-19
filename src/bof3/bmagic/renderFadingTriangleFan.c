@@ -36,8 +36,8 @@ extern void func_8017A97C(void *primitive); /* @source 0x8017A97C @kind function
  * 12-bit phase in the fixed-point scale the `>> 12` products below divide out.
  * This body takes the 0x801782FC sample for the x halfword and the 0x801783C8
  * sample for the y halfword of both the pre-loop seed and every pass. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 
 extern s32 GetGraphType(void);
 
@@ -82,10 +82,10 @@ extern s32 GetGraphType(void);
  *           so the clone lever is ineligible and this is a clean-C seed.
  *           Representation notes: the byte-2 arm that scales the radius by 0x30
  *           needs its constant attached to the sampler product. Spelled
- *           as `func_801783C8(0x800) * 48`, `* 0x30`, `* 3 * 16`, `* 16 * 3` or
+ *           as `mathCosineFixed(0x800) * 48`, `* 0x30`, `* 3 * 16`, `* 16 * 3` or
  *           through a `scale` local, the compiler moved the constant onto the
  *           record load and scored 165 of 175 instructions at 700 bytes; the
- *           explicit `(func_801783C8(0x800) * 3) << 4` left the factor on the
+ *           explicit `(mathCosineFixed(0x800) * 3) << 4` left the factor on the
  *           sample and closed the diff. The three vector z halfwords are cleared
  *           before the loop through literal scratchpad addresses: written as
  *           `shape[n].vz` inside the loop they stay loop-relative and cost three
@@ -116,17 +116,17 @@ void renderFadingTriangleFan(
   GpuAppendPrim(5, 0xC);
 
   if (g_battle_work[2] >= 2) {
-    D_1F800000 = ((g_battle_work[9] * 4 + 0x210) * func_801783C8(0x800)) >> 12;
+    D_1F800000 = ((g_battle_work[9] * 4 + 0x210) * mathCosineFixed(0x800)) >> 12;
   } else {
-    D_1F800000 = (((func_801783C8(0x800) * 3) << 4) * g_battle_work[9]) >> 12;
+    D_1F800000 = (((mathCosineFixed(0x800) * 3) << 4) * g_battle_work[9]) >> 12;
   }
   tint = &D_1F800006;
   *tint = g_battle_work[0xA] * 8;
   SPAD_REF(u16, 8) = g_battle_work[0xA] * 6;
 
   next = &D_1F800024;
-  *next = (func_801782FC(0) * SPAD_REF(s16, 0x00u)) >> 12;
-  SPAD_REF(u16, 0x26u) = (func_801783C8(0) * *(s16 *)&D_1F800000) >> 12;
+  *next = (mathSineFixed(0) * SPAD_REF(s16, 0x00u)) >> 12;
+  SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *(s16 *)&D_1F800000) >> 12;
 
   SPAD_REF(u16, 0x28u) = 0;
   SPAD_REF(u16, 0x20u) = 0;
@@ -144,8 +144,8 @@ void renderFadingTriangleFan(
     shape[0].vy = 0;
     shape[1].vx = shape[2].vx;
     shape[1].vy = shape[2].vy;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)cells) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)cells) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)cells) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)cells) >> 12;
     primitive->r0 = cells[4];
     primitive->g0 = cells[3];
     primitive->b0 = cells[3];

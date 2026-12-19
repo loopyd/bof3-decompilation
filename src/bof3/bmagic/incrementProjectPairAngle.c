@@ -22,8 +22,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Paired sine/cosine table samplers in the shared main executable, declared at
  * their own addresses as target-local prototypes: they lie outside this
  * payload, so their names stay raw and no map row is owed for them. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801EFF7C
  * @behavior Per-frame work-handler step, entry 1 of the eight-entry handler
@@ -67,10 +67,10 @@ void incrementProjectPairAngle(void) {
     direction = work[0xB];
     *(s32 *)(work + 0x0C) += 1;
     *angle = direction << 9;
-    sample = func_801782FC((s16)(direction << 9));
+    sample = mathSineFixed((s16)(direction << 9));
     work2 = g_battle_work;
     *(s32 *)(work2 + 0x34) = *(s32 *)(D_801EB4E0 + 0x34) + sample * *(s32 *)(work2 + 0x0C);
-    sample = func_801783C8(*angle);
+    sample = mathCosineFixed(*angle);
     work3 = g_battle_work;
     *(s32 *)(work3 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + sample * *(s32 *)(work3 + 0x0C);
     counter = work3[9] - 1;

@@ -12,9 +12,9 @@ extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern SVECTOR D_1F80002C; /* @source 0x1F80002C @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_80155A08(s32 x, s32 y, s32 list, s32 size); /* @source 0x80155A08 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
+extern void linkGridPrimitive(s32 x, s32 y, s32 list, s32 size); /* @source 0x80155A08 @kind function */
 extern void func_8017A9E0(POLY_GT4 *primitive); /* @source 0x8017A9E0 @kind function */
 extern s32 GetGraphType(void);
 
@@ -88,14 +88,14 @@ void renderFadeTexturedQuads(void)
                 shade[0] = 1;
             }
         }
-        radii[0] = (func_801783C8(lower_phase) * radii[-1]) >> 12;
-        radii[1] = (func_801783C8(band << 7) * radii[-1]) >> 12;
-        D_1F80001C.vx = (func_801782FC(0) * radii[0]) >> 12;
-        D_1F80001E = (func_801783C8(0) * radii[0]) >> 12;
-        D_1F800018 = D_1F800020 = (u32)(func_801782FC(lower_phase) * radii[-1]) >> 12;
-        D_1F80002C.vx = (func_801782FC(0) * radii[1]) >> 12;
-        D_1F80002E = (func_801783C8(0) * radii[1]) >> 12;
-        D_1F800028 = D_1F800030 = (u32)(func_801782FC(band << 7) * radii[-1]) >> 12;
+        radii[0] = (mathCosineFixed(lower_phase) * radii[-1]) >> 12;
+        radii[1] = (mathCosineFixed(band << 7) * radii[-1]) >> 12;
+        D_1F80001C.vx = (mathSineFixed(0) * radii[0]) >> 12;
+        D_1F80001E = (mathCosineFixed(0) * radii[0]) >> 12;
+        D_1F800018 = D_1F800020 = (u32)(mathSineFixed(lower_phase) * radii[-1]) >> 12;
+        D_1F80002C.vx = (mathSineFixed(0) * radii[1]) >> 12;
+        D_1F80002E = (mathCosineFixed(0) * radii[1]) >> 12;
+        D_1F800028 = D_1F800030 = (u32)(mathSineFixed(band << 7) * radii[-1]) >> 12;
         saved_row = lower_row;
         i = 1;
         u = 16;
@@ -103,13 +103,13 @@ void renderFadeTexturedQuads(void)
             phase = i << 7;
             shape[0].vx = shape[1].vx;
             shape[0].vy = shape[1].vy;
-            shape[1].vx = (func_801782FC(phase) * radii[0]) >> 12;
-            sample = func_801783C8(phase) * radii[0];
+            shape[1].vx = (mathSineFixed(phase) * radii[0]) >> 12;
+            sample = mathCosineFixed(phase) * radii[0];
             shape[2].vx = shape[3].vx;
             shape[2].vy = shape[3].vy;
             shape[1].vy = sample >> 12;
-            shape[3].vx = (func_801782FC(phase) * radii[1]) >> 12;
-            shape[3].vy = (func_801783C8(phase) * radii[1]) >> 12;
+            shape[3].vx = (mathSineFixed(phase) * radii[1]) >> 12;
+            shape[3].vy = (mathCosineFixed(phase) * radii[1]) >> 12;
             work = g_battle_work;
             x = (shape[3].vx << 9) + FIELD_REF(s32, work, 0x34u);
             y = (shape[3].vy << 9) + FIELD_REF(s32, work, 0x38u);
@@ -119,7 +119,7 @@ void renderFadeTexturedQuads(void)
                 graph = 0x35;
             }
             SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-            func_80155A08(x, y, 2, 0xC);
+            linkGridPrimitive(x, y, 2, 0xC);
             prim = (POLY_GT4 *)g_PrimCursor;
             func_8017A9E0(prim);
             SetSemiTrans(prim, 1);
@@ -150,7 +150,7 @@ void renderFadeTexturedQuads(void)
             prim->b3 = shade[-1];
             i++;
             u += 8;
-            func_80155A08(x, y, 2, 0x34);
+            linkGridPrimitive(x, y, 2, 0x34);
         } while (i < 33);
         row -= 8;
         lower_row -= 8;

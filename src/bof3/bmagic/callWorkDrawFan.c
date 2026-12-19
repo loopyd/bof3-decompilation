@@ -4,7 +4,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F05CC[])(void); /* @source 0x801F05CC @kind data */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern void func_800AF764(void); /* @source 0x800AF764 */
 extern void renderFanTrianglesTinted(void); /* @source 0x801F030C */
 
@@ -33,7 +33,7 @@ void callWorkDrawFan(void) {
             mode = 0x35;
         }
         SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, mode, 0);
-        func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+        linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                      FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
         func_800AF764();
         renderFanTrianglesTinted();
@@ -43,7 +43,7 @@ void callWorkDrawFan(void) {
             mode = 0x15;
         }
         SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, mode, 0);
-        func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+        linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                      FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
     }
 }

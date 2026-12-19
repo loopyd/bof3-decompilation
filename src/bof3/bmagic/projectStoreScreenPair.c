@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
-extern void func_8017AA30(void *primitive); /* @source 0x8017AA30 @kind function */
+extern void prepareCursorPrimitive(void *primitive); /* @source 0x8017AA30 @kind function */
 
 /* @source 0x801F1B14
  * @behavior Projects the work record position through the primitive at the
@@ -37,7 +37,7 @@ void projectStoreScreenPair(void) {
     position.vz = (s16)(-((s16)halves[0xF] / 2));
 
     prim = g_PrimCursor;
-    func_8017AA30(prim);
+    prepareCursorPrimitive(prim);
     RotTransPers(&position, (long *)(prim + 8), (long *)&position, (long *)&position.vz);
 
     halves = (u16 *)workRecord801F24E0;

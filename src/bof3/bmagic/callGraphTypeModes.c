@@ -20,7 +20,7 @@ s32 GetGraphType(void);
 
 /* Shared primitive linker: links a primitive at the primitive cursor from the
  * work object's word pair 0x34/0x38 with the given kind and size class. */
-void func_80155A08(s32 x, s32 y, s32 kind, s32 size);
+void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 
 /* Shared helper called while the work object is active, followed by this
  * overlay's own two draw passes. */
@@ -60,7 +60,7 @@ void callGraphTypeModes(void) {
         mode = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, mode, 0);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                   0xC);
     if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
         func_800AF764();
@@ -73,6 +73,6 @@ void callGraphTypeModes(void) {
         mode = 0x15;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, mode, 0);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                   0xC);
 }

@@ -3,10 +3,10 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* @source 0x801F030C
  * @behavior Draws eight translucent Gouraud fan triangles around work
@@ -34,10 +34,10 @@ void renderFanTrianglesTinted(void) {
     s32 radius;
     u8 i;
 
-    sample = func_801782FC(0);
+    sample = mathSineFixed(0);
     seed = &D_1F800014;
     *seed = FIELD_REF(u16, g_battle_work, 0x2E) + ((sample << 5) >> 12);
-    sample = func_801783C8(0);
+    sample = mathCosineFixed(0);
     work = g_battle_work;
     SPAD_REF(u16, 0x16) = FIELD_REF(u16, work, 0x30) + ((sample << 5) >> 12);
     red = FIELD_REF(s8, work, 0x5D) * work[0xA];
@@ -56,10 +56,10 @@ void renderFanTrianglesTinted(void) {
         primitive->y1 = point[1];
         phase = i << 9;
         point[0] = FIELD_REF(u16, g_battle_work, 0x2E) +
-                   ((func_801782FC(phase) * radius) >> 12);
+                   ((mathSineFixed(phase) * radius) >> 12);
         primitive->x2 = point[0];
         next_y = FIELD_REF(u16, g_battle_work, 0x30) +
-                 ((func_801783C8(phase) * radius) >> 12);
+                 ((mathCosineFixed(phase) * radius) >> 12);
         point[1] = next_y;
         i++;
         primitive->r0 = red;
@@ -72,7 +72,7 @@ void renderFanTrianglesTinted(void) {
         primitive->g2 = 1;
         primitive->b2 = 1;
         primitive->y2 = next_y;
-        func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+        linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                      FIELD_REF(s32, g_battle_work, 0x38), 2, 0x1C);
     } while (i < 9);
 }

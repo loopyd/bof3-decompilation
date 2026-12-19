@@ -14,7 +14,7 @@ u8* func_800AC754(u8 id);                      /* @source 0x800AC754 */
  * whose id matches its argument to the active work record, so the argument
  * here is a record id. The shared executable's own map binds this name at
  * 0x8014DD3C; this target keeps the generated raw spelling. */
-void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Resource request helper of the shared main executable; the two halves below
  * request resource 1 and resource 0 after publishing the work record. */
@@ -46,7 +46,7 @@ extern u16 D_801EB7A2; /* @source 0x801EB7A2 @kind unknown */
  * owners 6 and 7 straight through with no guard. For owner 6 it clears the
  * owner flag with func_800AC844(6), starts the band 0x801EB630 with
  * func_800AC870(6, 0x801EB630, 1), publishes the work record func_800AC754(6)
- * returns into the scratchpad cursor 0x1F800044, calls func_8014DD3C(0x5F),
+ * returns into the scratchpad cursor 0x1F800044, calls applyMainLookupRecord(0x5F),
  * clears record bytes 0x2A and 0x48, requests resource 1 through
  * func_8014D6B8, and copies the halfword pair 0x801EB688/0x801EB68A into
  * record +0x58 and +0x5A. For owner 7 it repeats the same sequence with the
@@ -67,7 +67,7 @@ void setupOwner6PairRecord(void) {
   func_800AC844(6);
   func_800AC870(6, D_801EB630, 1);
   D_1F800044 = func_800AC754(6);
-  func_8014DD3C(0x5F);
+  applyMainLookupRecord(0x5F);
   D_1F800044[0x2A] = 0;
   D_1F800044[0x48] = 0;
   func_8014D6B8(1);
@@ -77,7 +77,7 @@ void setupOwner6PairRecord(void) {
   func_800AC844(7);
   func_800AC870(7, D_801EB630 + 0x118, 1);
   D_1F800044 = func_800AC754(7);
-  func_8014DD3C(0x5F);
+  applyMainLookupRecord(0x5F);
   D_1F800044[0x2A] = 0;
   D_1F800044[0x48] = 0;
   func_8014D6B8(0);

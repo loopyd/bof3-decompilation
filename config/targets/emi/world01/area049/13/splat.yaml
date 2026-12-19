@@ -49,7 +49,7 @@ segments:
     - c
     - seedWorkRecordTable
     - '@source: src/bof3/world/seedWorkRecordTable.c'
-    - '@behavior: Work-table seed of this overlay: publishes the 0x800E4800 record-table base into workRecordCursor and rewrites all sixteen 0x28-byte records from the shared scratchpad work object at 0x1F800044, copying the position triple 0x34/0x38/0x3C to +0x04/+0x08/+0x0C, drawing the +0x14/+0x18 velocity pair through rand() and the angular helpers func_801783C8 and func_801782FC, and setting the claim byte +0 to 1, handler byte +1 to 0, halfword +0x24 to 0, byte +3 to 0x40, byte +0x26 to 7 and byte +2 to 4. Takes no arguments and returns nothing.'
+    - '@behavior: Work-table seed of this overlay: publishes the 0x800E4800 record-table base into workRecordCursor and rewrites all sixteen 0x28-byte records from the shared scratchpad work object at 0x1F800044, copying the position triple 0x34/0x38/0x3C to +0x04/+0x08/+0x0C, drawing the +0x14/+0x18 velocity pair through rand() and the angular helpers mathCosineFixed and mathSineFixed, and setting the claim byte +0 to 1, handler byte +1 to 0, halfword +0x24 to 0, byte +3 to 0x40, byte +0x26 to 7 and byte +2 to 4. Takes no arguments and returns nothing.'
   - - 1040
     - c
     - runClaimedRecordPass

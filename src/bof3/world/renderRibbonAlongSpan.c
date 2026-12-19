@@ -4,14 +4,14 @@
 /* Shared resident helpers, declared the way this overlay's exact siblings
  * declare them: func_801AFE18 fills the projection scratch, the projector
  * func_801AFF04 projects the three-word point handed as arg0 into the screen
- * halfword pair at arg1, func_801782FC/func_801783C8 return the sine and cosine
- * of a phase, and func_80155A08 links one grid-cell primitive at the passed
+ * halfword pair at arg1, mathSineFixed/mathCosineFixed return the sine and cosine
+ * of a phase, and linkGridPrimitive links one grid-cell primitive at the passed
  * packed coordinate pair with its kind and size class. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Scratchpad work-object pointer cell: the original re-materialises the cell
  * address and reloads the published pointer once per access group, so the body
@@ -64,7 +64,7 @@ typedef struct World03Area132ScreenPoint {
  *           of the texture page GetTPage(1, 0, 0x1C0, 0x100) with CLUT
  *           GetClut(0, 0x1E5), the flat 0x80 grey is written to the three
  *           colour bytes, and SetSemiTrans is cleared. The trailing grid cell
- *           is linked through func_80155A08 with the last point pair, kind 2
+ *           is linked through linkGridPrimitive with the last point pair, kind 2
  *           and size 0x28.
  *           Takes no arguments, returns nothing, and keeps a 0x90-byte frame
  *           for $ra and $s5..$s0 over its 0x10..0x6F local span.
@@ -97,8 +97,8 @@ void renderRibbonAlongSpan(void) {
   func_801AFE18(scratch);
   phase = FIELD_REF(u16, D_1F800044, 0x20);
   span = *(const World03Area132WorkSpan*)(D_1F800044 + 0xC);
-  point[0] = span.centreX + (func_801783C8(phase) << 5);
-  point[1] = span.centreY + (func_801782FC(phase) << 5);
+  point[0] = span.centreX + (mathCosineFixed(phase) << 5);
+  point[1] = span.centreY + (mathSineFixed(phase) << 5);
   point[2] = span.span - FIELD_REF(s32, D_1F800044, 0x24);
   if (point[2] < FIELD_REF(s32, D_1F800044, 0x14)) {
     point[2] = FIELD_REF(s32, D_1F800044, 0x14);
@@ -119,8 +119,8 @@ void renderRibbonAlongSpan(void) {
     prim->y1 = rail[1].y;
     phase += 0x100;
     span.span += 0x100000;
-    point[0] = span.centreX + (func_801783C8(phase) << 5);
-    point[1] = span.centreY + (func_801782FC(phase) << 5);
+    point[0] = span.centreX + (mathCosineFixed(phase) << 5);
+    point[1] = span.centreY + (mathSineFixed(phase) << 5);
     point[2] = span.span - FIELD_REF(s32, D_1F800044, 0x24);
     if (point[2] < FIELD_REF(s32, D_1F800044, 0x14)) {
       point[2] = FIELD_REF(s32, D_1F800044, 0x14);
@@ -148,6 +148,6 @@ void renderRibbonAlongSpan(void) {
     prim->b0 = 0x80;
     prim->tpage = GetTPage(1, 0, 0x1C0, 0x100);
     prim->clut = GetClut(0, 0x1E5);
-    func_80155A08(point[0], point[1], 2, 0x28);
+    linkGridPrimitive(point[0], point[1], 2, 0x28);
   }
 }

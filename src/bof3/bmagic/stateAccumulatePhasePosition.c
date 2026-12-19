@@ -27,8 +27,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * Mode1BmagicMagic01200_801EF3C4 calls, and 0x8014DAEC reports the readiness
  * byte the exact lift
  * advanceWorkByte2WhenHelperReadyBmagicMagic00800_801F117C tests. */
-s32 func_801782FC(s32 angle);
-s32 func_801783C8(s32 angle);
+s32 mathSineFixed(s32 angle);
+s32 mathCosineFixed(s32 angle);
 u8 func_8014DAEC(void);
 
 /* @source 0x801EFB68
@@ -69,12 +69,12 @@ void stateAccumulatePhasePosition(
 
   g_battle_work[0xA]++;
 
-  sample = func_801782FC((g_battle_work[0xA] & 0x3F) << 8);
+  sample = mathSineFixed((g_battle_work[0xA] & 0x3F) << 8);
 
   phase = (g_battle_work[0xA] & 0x3F) << 8;
   *(s32 *)(g_battle_work + 0x34) += (sample * 8) >> 3;
 
-  sample = func_801783C8(phase);
+  sample = mathCosineFixed(phase);
 
   work = g_battle_work;
   *(s32 *)(work + 0x38) += (sample * 8) >> 3;

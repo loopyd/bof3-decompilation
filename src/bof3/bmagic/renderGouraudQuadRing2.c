@@ -8,8 +8,8 @@ extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
 extern u16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
-s32 func_801782FC(s32 phase);
-s32 func_801783C8(s32 phase);
+s32 mathSineFixed(s32 phase);
+s32 mathCosineFixed(s32 phase);
 int rand(void);
 
 /* @source 0x801EF730
@@ -41,10 +41,10 @@ void renderGouraudQuadRing(void) {
     *radii = *(s32 *)(g_battle_work + 0x14);
     D_1F800002 = (*(s32 *)(g_battle_work + 0x14) * 2) + (rand() & 7);
     seedEdge = &D_1F800014;
-    *seedEdge = *(u16 *)(g_battle_work + 0x2E) + ((func_801782FC(0) * D_1F800002) >> 12);
-    D_1F800016 = *(u16 *)(g_battle_work + 0x30) + ((func_801783C8(0) * D_1F800002) >> 12);
-    D_1F80001C = *(u16 *)(g_battle_work + 0x2E) + ((func_801782FC(0) * radii[0]) >> 12);
-    D_1F80001E = *(u16 *)(g_battle_work + 0x30) + ((func_801783C8(0) * radii[0]) >> 12);
+    *seedEdge = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(0) * D_1F800002) >> 12);
+    D_1F800016 = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(0) * D_1F800002) >> 12);
+    D_1F80001C = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(0) * radii[0]) >> 12);
+    D_1F80001E = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(0) * radii[0]) >> 12);
 
     step = 1;
     edge = seedEdge;
@@ -59,13 +59,13 @@ void renderGouraudQuadRing(void) {
         prim->x2 = edge[4];
         prim->y2 = edge[5];
         phase = step << 9;
-        edge[0] = *(u16 *)(g_battle_work + 0x2E) + ((func_801782FC(phase) * outer[0]) >> 12);
+        edge[0] = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(phase) * outer[0]) >> 12);
         prim->x1 = edge[0];
-        edge[1] = *(u16 *)(g_battle_work + 0x30) + ((func_801783C8(phase) * outer[0]) >> 12);
+        edge[1] = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(phase) * outer[0]) >> 12);
         prim->y1 = edge[1];
-        edge[4] = *(u16 *)(g_battle_work + 0x2E) + ((func_801782FC(phase) * outer[-1]) >> 12);
+        edge[4] = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(phase) * outer[-1]) >> 12);
         prim->x3 = edge[4];
-        edge[5] = *(u16 *)(g_battle_work + 0x30) + ((func_801783C8(phase) * outer[-1]) >> 12);
+        edge[5] = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(phase) * outer[-1]) >> 12);
         prim->y3 = edge[5];
         prim->r0 = 1;
         prim->g0 = 1;

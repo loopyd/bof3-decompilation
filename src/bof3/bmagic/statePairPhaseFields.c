@@ -8,8 +8,8 @@ extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared angular sample helpers, taken as sines of the published phase. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* @source 0x801F11B8
  * @behavior Reads the record pointer cell at 0x801F24E0 and uses the record
@@ -44,9 +44,9 @@ void statePairPhaseFields(
   speed = D_801F1C38[workRecord801F24E0[7]];
   phase = &D_1F800006;
   *phase = speed << 7;
-  sine = func_801782FC(speed << 7);
+  sine = mathSineFixed(speed << 7);
   *(s32 *)(workRecord801F24E0 + 0x14) = primaryMotionBase[0] + ((sine << 6) >> 3);
-  cosine = func_801783C8(*phase);
+  cosine = mathCosineFixed(*phase);
   words = (u32 *)workRecord801F24E0;
   words[6] = D_8014930C[0] + ((cosine << 6) >> 3);
   words[7] = record801EB4E0[15];

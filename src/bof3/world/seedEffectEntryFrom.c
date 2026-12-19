@@ -12,8 +12,8 @@ extern int rand(void);
  * fixed-point scale as the `>> 12` products the drawing passes of this payload
  * form, and this body takes the 0x801783C8 sample for x and the 0x801782FC
  * sample for y. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared GTE matrix helpers of the main executable: 0x801AFF64 seeds the
  * scratch rotation matrix and the three rotation helpers post-multiply one axis
@@ -109,11 +109,11 @@ void seedEffectEntryFrom(
   angle[1] = (s16)((rand() & 0x7ff) - 0x400);
   angle[2] = (s16)(rand() & 0xfff);
 
-  FIELD_REF(s16, entry, 0x10u) = (s16)func_801783C8(0x10);
-  FIELD_REF(s16, entry, 0x12u) = (s16)func_801782FC(0x10);
+  FIELD_REF(s16, entry, 0x10u) = (s16)mathCosineFixed(0x10);
+  FIELD_REF(s16, entry, 0x12u) = (s16)mathSineFixed(0x10);
   FIELD_REF(s16, entry, 0x14u) = 0;
-  FIELD_REF(s16, entry, 0x18u) = (s16)func_801783C8(-0x10);
-  FIELD_REF(s16, entry, 0x1au) = (s16)func_801782FC(-0x10);
+  FIELD_REF(s16, entry, 0x18u) = (s16)mathCosineFixed(-0x10);
+  FIELD_REF(s16, entry, 0x1au) = (s16)mathSineFixed(-0x10);
   FIELD_REF(s16, entry, 0x1cu) = 0;
 
   func_801AFF64(&matrix);

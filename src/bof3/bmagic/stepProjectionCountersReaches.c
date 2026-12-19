@@ -28,10 +28,10 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function
 /* Shared phase sampler of the main executable, outside this overlay's image: it
  * takes the angle published in scratchpad word 0x1F800000 and answers a signed
  * sample the bmagic draw and step bodies scale down by twelve bits. The paired
- * sampler func_801783C8 reads the same angle and answers the quadrature
+ * sampler mathCosineFixed reads the same angle and answers the quadrature
  * sample. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
 
 /* @source 0x801EF3BC
  * @behavior Step handler of this overlay's work-state run. It first runs the
@@ -41,15 +41,15 @@ extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
  *           re-reading the pointer cell for each of the three.
  *           It advances the object's phase word 0x0C by one, publishes
  *           ((word 0x0C) & 0x7F) << 5 as the rotation angle in scratchpad word
- *           0x1F800000, and samples func_801782FC at that angle; the resulting
+ *           0x1F800000, and samples mathSineFixed at that angle; the resulting
  *           signed sample times 0x20000, arithmetically shifted down twelve
  *           bits, offsets shared record word 0x34 and is stored in work word
  *           0x34. It then re-reads the published angle and samples
- *           func_801783C8 at it, and the same scaled sample offsets shared
+ *           mathCosineFixed at it, and the same scaled sample offsets shared
  *           record word 0x38 into work word 0x38. Next it advances the object's
  *           second phase word 0x14 by one, publishes ((word 0x14) & 0x3F) << 6
  *           as the angle, stores 0x800 in scratchpad word 0x1F800004, and
- *           samples func_801782FC at that angle; that sample times the stored
+ *           samples mathSineFixed at that angle; that sample times the stored
  *           0x800, with no shift, offsets shared record word 0x3C into work word
  *           0x3C.
  *           Finally it tests the object's tint channel 0x5D as a signed byte:
@@ -81,16 +81,16 @@ void stepProjectionCountersReaches(void) {
   *(s32 *)(D_1F800044 + 0x0C) += 1;
   angle = &D_1F800000;
   *angle = (*(u32 *)(D_1F800044 + 0x0C) & 0x7F) << 5;
-  sample = func_801782FC(*angle);
+  sample = mathSineFixed(*angle);
   *(s32 *)(D_1F800044 + 0x34) = *(s32 *)(D_801EB4E0 + 0x34) + ((sample * 0x20000) >> 12);
 
-  sample = func_801783C8(*angle);
+  sample = mathCosineFixed(*angle);
   *(s32 *)(D_1F800044 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + ((sample * 0x20000) >> 12);
 
   *(s32 *)(D_1F800044 + 0x14) += 1;
   *angle = (*(u32 *)(D_1F800044 + 0x14) & 0x3F) << 6;
   D_1F800004 = 0x800;
-  sample = func_801782FC(*angle);
+  sample = mathSineFixed(*angle);
   *(s32 *)(D_1F800044 + 0x3C) = *(s32 *)(D_801EB4E0 + 0x3C) + sample * D_1F800004;
 
   if (((s8 *)D_1F800044)[0x5D] == -0x40) {

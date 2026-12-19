@@ -14,14 +14,14 @@ typedef struct World02Area11113ScreenPoint {
 /* Resident helpers this overlay renderer calls, declared the way the exact
  * projection siblings declare them: func_801AFE18 fills the projection scratch
  * handed as arg0, func_801AFF04 projects the three-word point handed as arg0
- * into the screen pair at arg1, func_801782FC and func_801783C8 return the
- * sine and cosine samples of a phase, and func_80155A08 links a primitive at
+ * into the screen pair at arg1, mathSineFixed and mathCosineFixed return the
+ * sine and cosine samples of a phase, and linkGridPrimitive links a primitive at
  * the passed work coordinate pair with its kind and size class. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F2DA0
  * @behavior Parts quad ring renderer of the byte-1 parts animation. It first
@@ -81,11 +81,11 @@ void renderPartsQuadRing(u8* parts, s16 x, s16 y) {
   GpuAppendPrim(2, 0xC);
   func_801AFE18(scratch);
   point.vx = *(s32*)(parts + 0);
-  point.vy = *(s32*)(parts + 4) + ((x * func_801783C8(0)) >> 4);
-  point.vz = *(s32*)(parts + 8) + ((x * func_801782FC(0)) << 4);
+  point.vy = *(s32*)(parts + 4) + ((x * mathCosineFixed(0)) >> 4);
+  point.vz = *(s32*)(parts + 8) + ((x * mathSineFixed(0)) << 4);
   func_801AFF04(&point, &screen[0]);
-  point.vy = *(s32*)(parts + 4) + ((y * func_801783C8(0)) >> 4);
-  point.vz = *(s32*)(parts + 8) + ((y * func_801782FC(0)) << 4);
+  point.vy = *(s32*)(parts + 4) + ((y * mathCosineFixed(0)) >> 4);
+  point.vz = *(s32*)(parts + 8) + ((y * mathSineFixed(0)) << 4);
   func_801AFF04(&point, &screen[1]);
   phase = 0;
   i = 0;
@@ -93,7 +93,7 @@ void renderPartsQuadRing(u8* parts, s16 x, s16 y) {
     saved = point;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1,
                 GetTPage(0, 1, 0x380, 0x100), 0);
-    func_80155A08(saved.vx, saved.vy, 0, 0xC);
+    linkGridPrimitive(saved.vx, saved.vy, 0, 0xC);
     prim = (POLY_G4*)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
@@ -104,11 +104,11 @@ void renderPartsQuadRing(u8* parts, s16 x, s16 y) {
     phase += 0x80, i++;
     angle = (u16)phase;
     point.vx = *(s32*)(parts + 0);
-    point.vy = *(s32*)(parts + 4) + ((x * func_801783C8(angle)) >> 4);
-    point.vz = *(s32*)(parts + 8) + ((x * func_801782FC(angle)) << 4);
+    point.vy = *(s32*)(parts + 4) + ((x * mathCosineFixed(angle)) >> 4);
+    point.vz = *(s32*)(parts + 8) + ((x * mathSineFixed(angle)) << 4);
     func_801AFF04(&point, &screen[0]);
-    point.vy = *(s32*)(parts + 4) + ((y * func_801783C8(angle)) >> 4);
-    point.vz = *(s32*)(parts + 8) + ((y * func_801782FC(angle)) << 4);
+    point.vy = *(s32*)(parts + 4) + ((y * mathCosineFixed(angle)) >> 4);
+    point.vz = *(s32*)(parts + 8) + ((y * mathSineFixed(angle)) << 4);
     func_801AFF04(&point, &screen[1]);
     do {
       } while (0);
@@ -128,6 +128,6 @@ void renderPartsQuadRing(u8* parts, s16 x, s16 y) {
     prim->r3 = 0;
     prim->g3 = 0;
     prim->b3 = 0;
-    func_80155A08(saved.vx, saved.vy, 0, 0x24);
+    linkGridPrimitive(saved.vx, saved.vy, 0, 0x24);
   } while (i < 0x20);
 }

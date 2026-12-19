@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 void func_8017A97C(void* arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F36DC
  * @behavior Emits a semi-transparent Gouraud fan of 32 POLY_G3 triangles
@@ -14,7 +14,7 @@ s32 func_801783C8(s32 arg0);
  * through GpuAppendPrim at ordering-table index 1. At each pass it loads
  * g_PrimCursor, seeds the primitive through func_8017A97C, turns
  * semi-transparency on, writes the centre vertex and the two arc vertices
- * sampled through func_801783C8 and func_801782FC at the current angle and the
+ * sampled through mathCosineFixed and mathSineFixed at the current angle and the
  * angle advanced by 0x80 with a 16-bit wrap and a signed multiply shifted by
  * 12, fills the centre vertex with 0x80 in all three channels and the arc
  * vertices with zero, queues the 0x1C-byte primitive through GpuAppendPrim at
@@ -45,16 +45,16 @@ void renderGouraudFan(s16 arg0, s16 arg1, s16 arg2) {
       *(s16*)(primitive + 8) = arg0;
       *(s16*)(primitive + 0x0a) = arg1;
       *(s16*)(primitive + 0x10) =
-          arg0 + ((arg2 * func_801783C8(current)) >> 12);
+          arg0 + ((arg2 * mathCosineFixed(current)) >> 12);
       *(s16*)(primitive + 0x12) =
-          arg1 + ((arg2 * func_801782FC(current)) >> 12);
+          arg1 + ((arg2 * mathSineFixed(current)) >> 12);
     }
     next = angle + 0x80;
     wrapped = next & 0xffff;
-    temp_lo_1 = arg2 * func_801783C8(wrapped);
+    temp_lo_1 = arg2 * mathCosineFixed(wrapped);
     angle = next;
     *(s16*)(primitive + 0x18) = arg0 + (temp_lo_1 >> 12);
-    next = func_801782FC(wrapped);
+    next = mathSineFixed(wrapped);
     temp_lo_2 = arg2 * next;
     primitive[4] = 0x80;
     primitive[5] = 0x80;

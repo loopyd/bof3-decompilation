@@ -42,15 +42,15 @@ extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
  * opening sample takes the starting phase shifted left six; every later call
  * in this body takes the phase cell read back, the cosine sample feeding the y
  * halfwords and the sine sample the z halfwords. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
  * cell-size pair, links the primitive at g_PrimCursor with the given kind and
  * advances the cursor by the given size class, which is why this body links a
  * 0xC-byte packet at the work record words 0x34 and 0x38 and then one
  * 0x24-byte POLY_G4 packet at those same words per pass, both with kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -126,31 +126,31 @@ void renderSteppingSixtyFading(
   step = g_battle_work[0x9] & 0x3F;
   steps = (g_battle_work[0xA] >> 1) + 1;
 
-  D_1F800008 = ((func_801782FC(step << 6) << 9) >> 12) + 0x400;
+  D_1F800008 = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
   shape = &D_1F800014;
   shape[4] = 0;
-  D_1F80001E = (func_801783C8(D_1F800008) * D_1F800000) >> 12;
-  D_1F800020 = (func_801782FC(D_1F800008) * D_1F800000) >> 12;
+  D_1F80001E = (mathCosineFixed(D_1F800008) * D_1F800000) >> 12;
+  D_1F800020 = (mathSineFixed(D_1F800008) * D_1F800000) >> 12;
   D_1F80002C = 0;
-  D_1F80002E = (func_801783C8(D_1F800008) * D_1F800004) >> 12;
-  D_1F800030 = (func_801782FC(D_1F800008) * D_1F800004) >> 12;
+  D_1F80002E = (mathCosineFixed(D_1F800008) * D_1F800004) >> 12;
+  D_1F800030 = (mathSineFixed(D_1F800008) * D_1F800004) >> 12;
 
   phase = tint - 1;
   while ((step = (step - 1) & 0x3F) != ((g_battle_work[0x9] - steps) & 0x3F)) {
-    phase_value = ((func_801782FC(step << 6) << 9) >> 12) + 0x400;
+    phase_value = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
     *phase = phase_value;
     shape[0] = 0;
     shape[4] = 0;
     shape[1] = shape[5];
     shape[2] = shape[6];
-    shape[5] = (func_801783C8(phase_value) * *(phase - 2)) >> 12;
-    shape[6] = (func_801782FC(*phase) * *(phase - 2)) >> 12;
+    shape[5] = (mathCosineFixed(phase_value) * *(phase - 2)) >> 12;
+    shape[6] = (mathSineFixed(*phase) * *(phase - 2)) >> 12;
     shape[8] = 0;
     shape[0xC] = 0;
     shape[9] = shape[0xD];
     shape[0xA] = shape[0xE];
-    shape[0xD] = (func_801783C8(*phase) * *(phase - 1)) >> 12;
-    shape[0xE] = (func_801782FC(*phase) * *(phase - 1)) >> 12;
+    shape[0xD] = (mathCosineFixed(*phase) * *(phase - 1)) >> 12;
+    shape[0xE] = (mathSineFixed(*phase) * *(phase - 1)) >> 12;
 
     if (GetGraphType() == 1 || GetGraphType() == 2) {
       tpage = 0xA5;
@@ -158,7 +158,7 @@ void renderSteppingSixtyFading(
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -182,7 +182,7 @@ void renderSteppingSixtyFading(
     prim->g3 = 1;
     prim->b3 = 1;
 
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
   }
 }

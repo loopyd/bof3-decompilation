@@ -45,24 +45,24 @@ extern s16 func_8015477C(s32 coord_x, s32 coord_y);
  * by the given size.
  * @source 0x80155A08
  */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Primitive helper of the main executable: it prepares the 0xC-class cell the
  * body just took from g_PrimCursor.
  * @source 0x8017AA30
  */
-extern void func_8017AA30(void* arg0);
+extern void prepareCursorPrimitive(void* arg0);
 
 /* Shared rotator pair of the main executable: the samples of a 12-bit turn in
  * the fixed-point scale the >> 14 and >> 15 products below divide out. Both are
  * called with the pass phase shifted left seven.
  * @source 0x801782FC
  */
-extern s32 func_801782FC(s32 arg0);
+extern s32 mathSineFixed(s32 arg0);
 
 /* @source 0x801783C8
  */
-extern s32 func_801783C8(s32 arg0);
+extern s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument.
  * @source 0x8017B2B4
@@ -80,10 +80,10 @@ extern s32 GetGraphType(void);
  *           into the scratchpad pair at 0x1F800034.
  *           It then emits the pass draw mode at g_PrimCursor with dfe 0 and dtd
  *           0, taking tpage 0x2A5 when GetGraphType reads 1 or 2 and 0xB5
- *           otherwise, links that packet through func_80155A08 with kind 1 and
+ *           otherwise, links that packet through linkGridPrimitive with kind 1 and
  *           size 0xC, and runs 64 passes over a counter-controlled loop whose
  *           phase is the counter shifted left seven. Each pass takes a fresh
- *           primitive from g_PrimCursor, prepares it with func_8017AA30, marks
+ *           primitive from g_PrimCursor, prepares it with prepareCursorPrimitive, marks
  *           it semi-transparent, and writes its x and y halfwords 0x08 and 0x0A
  *           as the projected centre plus the first and second rotator samples
  *           of the phase scaled by four times the argument and shifted right 14
@@ -91,7 +91,7 @@ extern s32 GetGraphType(void);
  *           0x06 take four times the argument flipped about 0x3F, that value
  *           doubled, and those two gated by the low bit of the shared frame
  *           counter 0x80143E6C, so the tint alternates with the frame. Each
- *           pass then links the cell through func_80155A08 with kind 2 and size
+ *           pass then links the cell through linkGridPrimitive with kind 2 and size
  *           0xC after re-reading the record's position pair. Takes one argument
  *           and returns nothing.
  * @status partial
@@ -154,21 +154,21 @@ void renderRadialCellsArgument(
   }
   scale = arg0 << 2;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 1, 0xC);
+  linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 1, 0xC);
   i = 0;
   do {
     prim = g_PrimCursor;
-    func_8017AA30(prim);
+    prepareCursorPrimitive(prim);
     SetSemiTrans(prim, 1);
     phase = i << 7;
     *(u16*)(prim + 8) =
-        D_1F800034[0] + ((func_801782FC(phase) * scale) >> 14);
-    cy = func_801783C8(phase);
+        D_1F800034[0] + ((mathSineFixed(phase) * scale) >> 14);
+    cy = mathCosineFixed(phase);
     prim[4] = (scale ^ 0x3F) << 1;
     prim[5] = ((scale ^ 0x3F) << 1) * (D_80143E6C & 1);
     prim[6] = (scale ^ 0x3F) * (D_80143E6C & 1);
     *(u16*)(prim + 0xA) = D_1F800034[1] + (((cy * scale) >> 15) + 8);
-    func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 2,
+    linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 2,
                   0xC);
     i++;
   } while (i < 0x40);

@@ -3,7 +3,7 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017A9A4(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
@@ -18,7 +18,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * from GetTPage(0, 1, 0x3C0, 0) and writes it into a draw-mode packet at
  * g_PrimCursor through SetDrawMode with dfe 0, dtd 1 and no texture window,
  * links that 0xC-byte packet at the first point's x and y through the shared
- * grid-cell linker func_80155A08 with kind 0, re-seeds the cursor as a flat quad
+ * grid-cell linker linkGridPrimitive with kind 0, re-seeds the cursor as a flat quad
  * through func_8017A9A4, sets that quad semi-transparent, projects the two points
  * into its first corner pair and its second corner pair through the shared
  * projector func_801AFF04, advances both points by 0x10000 in x and projects them
@@ -90,7 +90,7 @@ void renderFlatGreyFill(
   i = 0;
   do {
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-    func_80155A08(near_point.vx, near_point.vy, 0, 0xC);
+    linkGridPrimitive(near_point.vx, near_point.vy, 0, 0xC);
     prim = (POLY_F4*)g_PrimCursor;
     func_8017A9A4(prim);
     SetSemiTrans(prim, 1);

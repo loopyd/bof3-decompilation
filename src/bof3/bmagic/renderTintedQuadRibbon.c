@@ -45,11 +45,11 @@ extern u16 D_1F800018; /* @source 0x1F800018 @kind data */
  * links a primitive at g_PrimCursor with the given kind and advances the cursor
  * by the given size class, which is why this body links one 0xC-byte packet
  * before the pass loop and then one 0x24-byte POLY_G4 packet per quad. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared phase sampler: it returns the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -65,7 +65,7 @@ s32 GetGraphType(void);
  *           arg1 in 0x1F800000, the low nibble of work byte 0x0B shifted left
  *           eight in the phase cell 0x1F80000E, fifteen and thirteen times work
  *           byte 0x0A in the tint pair 0x1F80000A and 0x1F80000C, clears
- *           0x1F800018 and samples the seed phase through func_801782FC times
+ *           0x1F800018 and samples the seed phase through mathSineFixed times
  *           the vertical cell shifted right twelve into 0x1F800016 as the first
  *           band top. The draw-mode tpage argument is 0xA5 when GetGraphType
  *           returns 1 or 2, the second call made only when the first answers
@@ -128,7 +128,7 @@ void renderTintedQuadRibbon(
   D_1F80000E = shade;
   D_1F80000A = g_battle_work[0xA] * 15;
   D_1F80000C = g_battle_work[0xA] * 13;
-  D_1F800016 = (u16)((func_801782FC(shade) * *offset) >> 12);
+  D_1F800016 = (u16)((mathSineFixed(shade) * *offset) >> 12);
   D_1F800018 = 0;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -143,7 +143,7 @@ void renderTintedQuadRibbon(
   i = 1;
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   rim = edge - 1;
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 2, 0xC);
 
   for (i = 1; i < 0x12; i++) {
@@ -171,7 +171,7 @@ void renderTintedQuadRibbon(
     band[-6] = (u16)(-(i << 6));
     band[-2] = (u16)(-(i << 6));
     band[-7] =
-        (u16)((func_801782FC(*(s16 *)edge) * *(s16 *)(edge - 7)) >> 12);
+        (u16)((mathSineFixed(*(s16 *)edge) * *(s16 *)(edge - 7)) >> 12);
     band[-3] = band[-7] - arg0;
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -202,7 +202,7 @@ void renderTintedQuadRibbon(
     RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -237,7 +237,7 @@ void renderTintedQuadRibbon(
     RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -272,7 +272,7 @@ void renderTintedQuadRibbon(
     RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -307,7 +307,7 @@ void renderTintedQuadRibbon(
     RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
 
     D_1F800016 = D_1F800016 - (s16)arg0 * 2;

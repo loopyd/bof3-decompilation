@@ -29,12 +29,12 @@ void renderAnchorMarker(void) {
   }
 
   SetDrawMode((DR_MODE*)WORLD00_AREA027_PRIMITIVE_PTR, 0, 0, graph_value, 0);
-  func_80155A08(anchor_x, anchor_y, -1, 0xc);
+  linkGridPrimitive(anchor_x, anchor_y, -1, 0xc);
 
   point[0] = (s16)(anchor_x >> 9) - 0x4000;
   point[1] = (s16)(anchor_y >> 9) - 0x4000;
   point[2] = 0;
   emitMarkerQuad(point, 0x400, 0x13500126u);
 
-  func_80155A08(anchor_x, anchor_y, -1, 0x28);
+  linkGridPrimitive(anchor_x, anchor_y, -1, 0x28);
 }

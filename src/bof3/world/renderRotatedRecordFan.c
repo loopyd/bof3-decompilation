@@ -2,18 +2,18 @@
 
 extern u32 D_80143E6C;
 extern u8* g_PrimCursor;
-void func_80155A08(s32 x, s32 y, s32 kind, s32 size);
+void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 void func_8017A97C(void* arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F2FEC
  * @behavior Rotated fan emitter of one work record. It installs the 4-bit
  *           texture page GetTPage(0, 1, 0x3C0, 0) on the primitive cursor
  *           through SetDrawMode with dtd 1 and dfe 0, links that 0xC-byte
- *           draw-mode packet through func_80155A08 with the position pair of
+ *           draw-mode packet through linkGridPrimitive with the position pair of
  *           the three-word point passed in $a0 and kind 0, projects the same
  *           point through func_801AFF04 into a local screen pair, converts the
  *           signed extent pair width/height through func_801AFFD8 into a local
@@ -27,7 +27,7 @@ s32 func_801783C8(s32 arg0);
  *           1; it then advances the phase by 0x100, rebuilds the delta pair
  *           and places vertex 2 the same way. The three colour bytes of vertex
  *           0 take the first stack shade byte and those of vertices 1 and 2 the
- *           second, and each 0x1C-byte packet is linked through func_80155A08
+ *           second, and each 0x1C-byte packet is linked through linkGridPrimitive
  *           with the same position pair, kind 0 and size 0x1C. It takes six
  *           arguments - the point pointer, two signed extents, the unsigned
  *           heading and the two shades - returns nothing, and writes no state
@@ -40,7 +40,7 @@ s32 func_801783C8(s32 arg0);
  *        renderRotatedEllipseFan of emi/scenario/sce15ef3/00, while this
  *        body's own bytes carry the record heading as the rotation, the
  *        record extents as its size pair, the constant shades 0x80 and 0 and
- *        the func_80155A08 links at the record position pair; the stepper
+ *        the linkGridPrimitive links at the record position pair; the stepper
  *        0x801F2EC4 calls it once for every occupied record it walks, which
  *        fixes the record-fan role.
  *
@@ -51,7 +51,7 @@ s32 func_801783C8(s32 arg0);
  *        is declined. The statement order, the four array locals and the
  *        sixteen-step do-while follow the exact renderRotatedEllipseFan at
  *        0x801D1FF8 of emi/scenario/sce15ef3/00; the image-settings prefix and
- *        the func_80155A08 links follow the exact renderProjectedDotTile at
+ *        the linkGridPrimitive links follow the exact renderProjectedDotTile at
  *        0x801F3468 of emi/world03/area120/13, and both of those spans differ
  *        in their carried literals, so they are shape evidence only.
  *
@@ -86,7 +86,7 @@ void renderRotatedRecordFan(
   u32 heading;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-  func_80155A08(*(s32*)point, *(s32*)(point + 4), 0, 0xC);
+  linkGridPrimitive(*(s32*)point, *(s32*)(point + 4), 0, 0xC);
   func_801AFF04(point, screen);
   sxy[0] = width;
   sxy[1] = height;
@@ -103,20 +103,20 @@ void renderRotatedRecordFan(
     prim->x0 = screen[0];
     prim->y0 = screen[1];
     angle = phase;
-    offset[0] = ((s16)dxy[0] * func_801783C8(angle)) >> 12;
-    offset[1] = ((s16)dxy[1] * func_801782FC(angle)) >> 12;
-    prim->x1 = screen[0] + ((offset[0] * func_801783C8(heading) -
-        offset[1] * func_801782FC(heading)) >> 12);
-    prim->y1 = screen[1] + ((offset[0] * func_801782FC(heading) +
-        offset[1] * func_801783C8(heading)) >> 12);
+    offset[0] = ((s16)dxy[0] * mathCosineFixed(angle)) >> 12;
+    offset[1] = ((s16)dxy[1] * mathSineFixed(angle)) >> 12;
+    prim->x1 = screen[0] + ((offset[0] * mathCosineFixed(heading) -
+        offset[1] * mathSineFixed(heading)) >> 12);
+    prim->y1 = screen[1] + ((offset[0] * mathSineFixed(heading) +
+        offset[1] * mathCosineFixed(heading)) >> 12);
     phase += 0x100;
     angle = phase;
-    offset[0] = ((s16)dxy[0] * func_801783C8(angle)) >> 12;
-    offset[1] = ((s16)dxy[1] * func_801782FC(angle)) >> 12;
-    prim->x2 = screen[0] + ((offset[0] * func_801783C8(heading) -
-        offset[1] * func_801782FC(heading)) >> 12);
-    prim->y2 = screen[1] + ((offset[0] * func_801782FC(heading) +
-        offset[1] * func_801783C8(heading)) >> 12);
+    offset[0] = ((s16)dxy[0] * mathCosineFixed(angle)) >> 12;
+    offset[1] = ((s16)dxy[1] * mathSineFixed(angle)) >> 12;
+    prim->x2 = screen[0] + ((offset[0] * mathCosineFixed(heading) -
+        offset[1] * mathSineFixed(heading)) >> 12);
+    prim->y2 = screen[1] + ((offset[0] * mathSineFixed(heading) +
+        offset[1] * mathCosineFixed(heading)) >> 12);
     prim->r0 = shade0;
     prim->g0 = shade0;
     prim->b0 = shade0;
@@ -126,7 +126,7 @@ void renderRotatedRecordFan(
     prim->r2 = shade1;
     prim->g2 = shade1;
     prim->b2 = shade1;
-    func_80155A08(*(s32*)point, *(s32*)(point + 4), 0, 0x1C);
+    linkGridPrimitive(*(s32*)point, *(s32*)(point + 4), 0, 0x1C);
     i++;
   } while (i < 16);
 }

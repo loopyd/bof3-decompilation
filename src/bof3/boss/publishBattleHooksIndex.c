@@ -8,7 +8,7 @@ typedef void (*Boss00413Handler)(void);
  * 0x32 into D_80146875, and otherwise increments D_80146875 before calling
  * func_801DDF28. The second is the battle setup routine: it calls
  * func_800AC844(0) and func_800AC844(1), func_800AC870 and func_800AC754,
- * publishes the 0x1F800044 work record through func_8014DD3C(0x5F) and
+ * publishes the 0x1F800044 work record through applyMainLookupRecord(0x5F) and
  * func_8014D6B8(1), and copies the D_801EB688/D_801EB68A and
  * D_801EB7A0/D_801EB7A2 pairs into that record. The third masks its argument
  * with 0xFF, switches on values below 7 through the 0x800C1804 table and
@@ -32,7 +32,7 @@ extern Boss00413Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * increments D_80146875 before calling func_801DDF28) into 0x801463A4, the
  * setup routine setupOwner0PairRecord (calls func_800AC844(0) and
  * func_800AC844(1), func_800AC870 and func_800AC754, publishes the 0x1F800044
- * work record through func_8014DD3C(0x5F) and func_8014D6B8(1), and copies the
+ * work record through applyMainLookupRecord(0x5F) and func_8014D6B8(1), and copies the
  * D_801EB688/D_801EB68A and D_801EB7A0/D_801EB7A2 pairs into that record) into
  * 0x801463A8, and the byte-indexed step dispatcher dispatchHookMode into
  * 0x801463AC; the dispatcher's s32 result is dropped by the void slot type.

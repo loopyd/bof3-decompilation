@@ -58,7 +58,7 @@ extern u8 D_801F4298[]; /* @source 0x801F4298 @kind data */
  * The linker moves the record cell pair through the shared cell-size pair,
  * links the packet at the cursor with the given kind and advances the cursor by
  * the given size; the append service takes the same size with kind 3. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2,
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2,
                           s32 arg3); /* @source 0x80155A08 */
 extern void appendRenderPrim(s32 arg0, s32 arg1); /* @source 0x8014E5A0 */
 
@@ -94,7 +94,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2); /* @source 0x80155560
  *           The record byte 0, doubled and stepped by one when work byte 2 is
  *           2, indexes the signed shade table at 0x801F4240; a negative entry
  *           appends the 0x28-byte primitive through appendRenderPrim with kind 3,
- *           and every other entry links it through func_80155A08 with that
+ *           and every other entry links it through linkGridPrimitive with that
  *           byte as the kind and the record's column and row cells as the
  *           16.16 position pair. Takes no arguments and returns nothing: the
  *           four handlers 0x801F2C5C, 0x801F2D18, 0x801F2DA0 and 0x801F2E14
@@ -165,7 +165,7 @@ corner_loop:
       if (shade < 0) {
         appendRenderPrim(3, 0x28);
       } else {
-        func_80155A08((*(u32*)rec >> 8) & 0xFF0000, *(u32*)rec & 0xFF0000, shade,
+        linkGridPrimitive((*(u32*)rec >> 8) & 0xFF0000, *(u32*)rec & 0xFF0000, shade,
                       0x28);
       }
       index++;

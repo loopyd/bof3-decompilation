@@ -18,8 +18,8 @@ extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
 /* Shared main-executable phase samplers, bound by this target's generated
  * undefined-funcs map; the first samples the published angle and the second
  * the scratchpad halfword itself. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared random generator used for the speed pair and the three signed tint
  * bytes. */
@@ -74,10 +74,10 @@ void stateSeedRandomMotion(void) {
     direction = work2[0xB] & 15;
     *(s32 *)(work2 + 0x0C) = 8;
     *angle = (u8)direction << 8;
-    sample = func_801782FC(direction << 8);
+    sample = mathSineFixed(direction << 8);
     work3 = g_battle_work;
     *(s32 *)(work3 + 0x34) = *(s32 *)(D_801EB4E0 + 0x34) + sample * *(s32 *)(work3 + 0x0C);
-    sample = func_801783C8(*angle);
+    sample = mathCosineFixed(*angle);
     work4 = g_battle_work;
     *(s32 *)(work4 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + sample * *(s32 *)(work4 + 0x0C);
     *(s32 *)(work4 + 0x3C) = *(s32 *)(D_801EB4E0 + 0x3C) + 0x800000;

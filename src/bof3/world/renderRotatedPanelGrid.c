@@ -53,15 +53,15 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
  * and texture state. */
 void func_8017A9E0(POLY_GT4* arg0);
 
-/* Shared fixed-point rotator pair: func_801782FC returns the sine sample and
- * func_801783C8 the cosine sample of a 12-bit phase. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+/* Shared fixed-point rotator pair: mathSineFixed returns the sine sample and
+ * mathCosineFixed the cosine sample of a 12-bit phase. */
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker at 0x80155A08: takes the work record projection
  * words, the band kind and the packet size, links the primitive at the shared
  * cursor and advances it by that size. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared graphic-type query used for the panel texture page selection. */
 s32 GetGraphType(void);
@@ -87,7 +87,7 @@ s32 GetGraphType(void);
  *           rectangle, picks tpage 0x325 for graphics types 1 and 2 and 0xD5
  *           otherwise, installs clut 0x7940, fills the four vertex colours
  *           from the adjacent colour bytes of panelColourTable, and links the packet
- *           with func_80155A08 passing the work projection words and the signed
+ *           with linkGridPrimitive passing the work projection words and the signed
  *           band kind of D_801F4168 at the current layer. It then takes a second
  *           fresh POLY_GT4, seeds it with func_8017A9E0, clears its shade
  *           texture, marks it semi-transparent, copies the four projected
@@ -110,7 +110,7 @@ s32 GetGraphType(void);
  *           0xFF/0x4F rectangle, picks tpage 0xAB for graphics types 1 and 2 and
  *           0x3B otherwise, installs clut 0x78CA, fills r0 and g0 with the low
  *           byte of the mode and b0 with the signed mode halved, and links it
- *           with func_80155A08 passing the work projection words and the signed
+ *           with linkGridPrimitive passing the work projection words and the signed
  *           band kind plus one. At the end of each outer layer it advances both
  *           accumulated phases by 0x100 and the outer layer index by one, then
  *           repeats until the index reaches 0x10. The work pointer cell is
@@ -159,24 +159,24 @@ void renderRotatedPanelGrid(s32 mode) {
       func_8017A9E0(prim);
       SetSemiTrans(prim, 1);
       v[0].vx = (s16)(D_1F800034[0] +
-                      (s16)((func_801782FC(angle1) >> 8) * D_801F4150[j]));
+                      (s16)((mathSineFixed(angle1) >> 8) * D_801F4150[j]));
       v[0].vy = (s16)(D_1F800034[1] +
-                      (s16)((func_801783C8(angle1) >> 8) * D_801F4150[j]));
+                      (s16)((mathCosineFixed(angle1) >> 8) * D_801F4150[j]));
       v[0].vz = (s16)(-(D_801F415C[j] << 5));
       v[1].vx = (s16)(D_1F800034[0] +
-                      (s16)((func_801782FC(angle2) >> 8) * D_801F4150[j]));
+                      (s16)((mathSineFixed(angle2) >> 8) * D_801F4150[j]));
       v[1].vy = (s16)(D_1F800034[1] +
-                      (s16)((func_801783C8(angle2) >> 8) * D_801F4150[j]));
+                      (s16)((mathCosineFixed(angle2) >> 8) * D_801F4150[j]));
       v[1].vz = (s16)(-(D_801F415C[j] << 5));
       v[2].vx = (s16)(D_1F800034[0] +
-                      (s16)((func_801782FC(angle1) >> 8) * D_801F4150[j + 1]));
+                      (s16)((mathSineFixed(angle1) >> 8) * D_801F4150[j + 1]));
       v[2].vy = (s16)(D_1F800034[1] +
-                      (s16)((func_801783C8(angle1) >> 8) * D_801F4150[j + 1]));
+                      (s16)((mathCosineFixed(angle1) >> 8) * D_801F4150[j + 1]));
       v[2].vz = (s16)(-(D_801F415C[j + 1] << 5));
       v[3].vx = (s16)(D_1F800034[0] +
-                      (s16)((func_801782FC(angle2) >> 8) * D_801F4150[j + 1]));
+                      (s16)((mathSineFixed(angle2) >> 8) * D_801F4150[j + 1]));
       v[3].vy = (s16)(D_1F800034[1] +
-                      (s16)((func_801783C8(angle2) >> 8) * D_801F4150[j + 1]));
+                      (s16)((mathCosineFixed(angle2) >> 8) * D_801F4150[j + 1]));
       v[3].vz = (s16)(-(D_801F415C[j + 1] << 5));
       RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0,
                     (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &p,
@@ -208,7 +208,7 @@ void renderRotatedPanelGrid(s32 mode) {
       prim->r3 = panelColourTable[j + 1];
       prim->g3 = panelColourTable[j + 1];
       prim->b3 = panelColourTable[j + 1];
-      func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                     FIELD_REF(s32, D_1F800044, 0x38),
                     (s8)D_801F4168[i], 0x34);
       next = (POLY_GT4*)g_PrimCursor;
@@ -246,7 +246,7 @@ void renderRotatedPanelGrid(s32 mode) {
       next->r3 = panelColourTable[j + 1];
       next->g3 = panelColourTable[j + 1];
       next->b3 = panelColourTable[j + 1];
-      func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                     FIELD_REF(s32, D_1F800044, 0x38),
                     (s8)D_801F4168[i], 0x34);
     }
@@ -255,10 +255,10 @@ void renderRotatedPanelGrid(s32 mode) {
       value += j << 7;
       D_1F800024.vx =
           (s16)(D_1F800034[0] +
-                (s16)((func_801782FC(value) >> 8) * D_801F4150[8]));
+                (s16)((mathSineFixed(value) >> 8) * D_801F4150[8]));
       D_1F800024.vy =
           (s16)(D_1F800034[1] +
-                (s16)((func_801783C8(value) >> 8) * D_801F4150[8]));
+                (s16)((mathCosineFixed(value) >> 8) * D_801F4150[8]));
       D_1F800024.vz = (s16)(-(D_801F415C[8] << 5));
       RotTransPers(&D_1F800024, (long*)((u8*)D_1F800034 + 0xC), &p, &flag);
       size = (abs(3 - ((D_80143E6C + i / 2) & 7)) + 0x10) * 0x1194 /
@@ -294,7 +294,7 @@ void renderRotatedPanelGrid(s32 mode) {
       ((POLY_FT4*)prim)->g0 = mode;
       ((POLY_FT4*)prim)->b0 = mode / 2;
       ((POLY_FT4*)prim)->clut = 0x78CA;
-      func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                     FIELD_REF(s32, D_1F800044, 0x38),
                     (s8)(D_801F4168[i] + 1), 0x28);
     }

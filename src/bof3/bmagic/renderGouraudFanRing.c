@@ -4,9 +4,9 @@
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern s32 GetGraphType(void);
 
 /* The loop uses the triangle and phase-expression shapes of magic097/03 at
@@ -50,7 +50,7 @@ void renderGouraudFanRing(void)
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34u),
                   FIELD_REF(s32, D_1F800044, 0x38u), 2, 0xC);
     primitive = (POLY_G3 *)g_PrimCursor;
     func_8017A97C(primitive);
@@ -59,15 +59,15 @@ void renderGouraudFanRing(void)
     primitive->y0 = FIELD_REF(u16, D_1F800044, 0x30u);
     phase = i << 9;
     primitive->x1 = FIELD_REF(u16, D_1F800044, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y1 = FIELD_REF(u16, D_1F800044, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
     i++;
     phase = i << 9;
     primitive->x2 = FIELD_REF(u16, D_1F800044, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y2 = FIELD_REF(u16, D_1F800044, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
     tint = D_1F800044[9];
     primitive->g0 = 1;
     primitive->b0 = 1;
@@ -78,7 +78,7 @@ void renderGouraudFanRing(void)
     primitive->g2 = 1;
     primitive->b2 = 1;
     primitive->r0 = tint * 10;
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34u),
                   FIELD_REF(s32, D_1F800044, 0x38u), 2, 0x1C);
   } while (i < 8);
 }

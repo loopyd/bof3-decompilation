@@ -46,14 +46,14 @@ extern u8 D_801F0416[]; /* @source 0x801F0416 @kind table */
  * seeded with the profile angle shifted left eight in the entry block and with
  * the pass phase shifted left six in the loop, and the 0x801783C8 sample always
  * feeds the x halfwords while the 0x801782FC sample feeds the y halfwords. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker: links the packet at g_PrimCursor under the ordering
  * table words 0x34 and 0x38 of the work record with the given kind and size.
  * This body links a 0xC-byte packet before and a 0x24-byte POLY_G4 packet after
  * each projection, both with kind 0. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -66,7 +66,7 @@ s32 GetGraphType(void);
  * (palette row selection by work byte 0x04 with the sixteen-step saturation
  * and the graded colour layout), 0x801EFA2C (the `lui $at` publish form for
  * fixed scratchpad cells beside a live pointer base) and 0x801EFAE0 (the four
- * SVECTOR quad, RotTransPers4 projection, func_80155A08 pairing and the
+ * SVECTOR quad, RotTransPers4 projection, linkGridPrimitive pairing and the
  * two-instruction tpage selection). The literals, the sixty-four-pass bound,
  * the 0x80 second ring radius and the palette rows at 0x801F0414 are this
  * span's own. */
@@ -112,7 +112,7 @@ s32 GetGraphType(void);
  *           1 or 2 and 0x35 otherwise, calling the query once per test with no
  *           cached answer, arms SetDrawMode on the primitive cursor g_PrimCursor
  *           with dfe 0, dtd 1 and a null RECT, links the 0xC-byte packet through
- *           func_80155A08 with kind 0, seeds the cursor packet through SetPolyG4,
+ *           linkGridPrimitive with kind 0, seeds the cursor packet through SetPolyG4,
  *           marks it semi-transparent, gives the near vertex pair the constant 1
  *           in every channel and both far vertices the published palette triple,
  *           projects the quad through RotTransPers4 into the primitive vertex
@@ -160,10 +160,10 @@ void renderSteppingRandProfile(
   *amp = g_battle_work[0xA];
   jitter = (rand() & 3) + g_battle_work[9];
   D_1F80000A = (jitter & 0xF) << 8;
-  sample = func_801782FC((jitter << 8) & 0xF00);
+  sample = mathSineFixed((jitter << 8) & 0xF00);
   *SPAD_ADDR(u16, 0x0C) = 0x80;
   *SPAD_ADDR(s16, 0x06) = ((sample << 1) * *amp >> 12) - *amp * 6;
-  sample = func_801782FC(D_1F80000A);
+  sample = mathSineFixed(D_1F80000A);
   delta = ((sample << 2) * *amp >> 12) - 0x80;
   *SPAD_ADDR(s16, 0x0E) = *amp * 8 - delta;
 
@@ -181,11 +181,11 @@ void renderSteppingRandProfile(
   edge = &D_1F80000E;
   shape = &D_1F80001C;
 
-  shape[0] = (func_801783C8(0) * *edge) >> 12;
-  *SPAD_ADDR(u16, 0x1E) = (func_801782FC(0) * *edge) >> 12;
+  shape[0] = (mathCosineFixed(0) * *edge) >> 12;
+  *SPAD_ADDR(u16, 0x1E) = (mathSineFixed(0) * *edge) >> 12;
   *SPAD_ADDR(u16, 0x20) = *SPAD_ADDR(u16, 0x06);
-  *SPAD_ADDR(u16, 0x2C) = (func_801783C8(0) * D_1F80000C) >> 12;
-  *SPAD_ADDR(u16, 0x2E) = (func_801782FC(0) * D_1F80000C) >> 12;
+  *SPAD_ADDR(u16, 0x2C) = (mathCosineFixed(0) * D_1F80000C) >> 12;
+  *SPAD_ADDR(u16, 0x2E) = (mathSineFixed(0) * D_1F80000C) >> 12;
   i = 1;
   cells = edge - 2;
   tint = (u16 *)(edge - 7);
@@ -198,21 +198,21 @@ void renderSteppingRandProfile(
     jitter = ((rand() & 3) + i + g_battle_work[9]) & 0xF;
     phase16 = jitter << 8;
     cells[0] = phase16;
-    sample = func_801782FC(phase16);
+    sample = mathSineFixed(phase16);
     cells[-2] = ((sample << 1) * cells[-1] >> 12) - cells[-1] * 6;
-    delta = ((func_801782FC(cells[0]) << 2) * cells[-1] >> 12) - 0x80;
+    delta = ((mathSineFixed(cells[0]) << 2) * cells[-1] >> 12) - 0x80;
     cells[2] = cells[-1] * 8 - delta;
 
     shape[1] = shape[5];
     shape[2] = shape[6];
     shape[0] = shape[4];
-    shape[4] = (func_801783C8(phase) * cells[2]) >> 12;
-    shape[5] = (func_801782FC(phase) * cells[2]) >> 12;
+    shape[4] = (mathCosineFixed(phase) * cells[2]) >> 12;
+    shape[5] = (mathSineFixed(phase) * cells[2]) >> 12;
     shape[6] = cells[-2];
     shape[8] = shape[0xC];
     shape[9] = shape[0xD];
-    shape[0xC] = (func_801783C8(phase) * cells[1]) >> 12;
-    shape[0xD] = (func_801782FC(phase) * cells[1]) >> 12;
+    shape[0xC] = (mathCosineFixed(phase) * cells[1]) >> 12;
+    shape[0xD] = (mathSineFixed(phase) * cells[1]) >> 12;
 
     offset = *(s16 *)(shape + 0xC) << 9;
     origin_x = offset + *(s32 *)(g_battle_work + 0x34);
@@ -224,7 +224,7 @@ void renderSteppingRandProfile(
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(origin_x, origin_y, 0, 0xC);
+    linkGridPrimitive(origin_x, origin_y, 0, 0xC);
 
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
@@ -249,6 +249,6 @@ void renderSteppingRandProfile(
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
 
-    func_80155A08(origin_x, origin_y, 0, 0x24);
+    linkGridPrimitive(origin_x, origin_y, 0, 0x24);
   } while (i < 0x41);
 }

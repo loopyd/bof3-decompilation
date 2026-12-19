@@ -3,8 +3,8 @@
 
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 extern s32 func_8015477C(s32 x, s32 y);
 
 /* @source 0x801F9E10
@@ -14,8 +14,8 @@ extern s32 func_8015477C(s32 x, s32 y);
  * rand() parity bit shifted left 16 and the low byte of a second rand() shifted
  * left 8, samples a third rand() masked with 0xFC0 as an angle, and scatters the
  * record's position words at offsets 4 and 8 around the scratchpad work object's
- * words at 0x34 and 0x38 by (word * sample) >> 12 using func_801783C8 and
- * func_801782FC. It then computes the shared distance at 0x8015477C of the two
+ * words at 0x34 and 0x38 by (word * sample) >> 12 using mathCosineFixed and
+ * mathSineFixed. It then computes the shared distance at 0x8015477C of the two
  * seed words, shifts it left by 16 and stores that same word at offsets 0x1C
  * and 0x0C. It takes one argument, returns nothing, and its 0x30-byte frame
  * keeps $ra and $s0-$s2.
@@ -39,11 +39,11 @@ void seedEffectEntry(u8* record) {
   *(s32*)(record + 0x14) = 0;
   scale = ((rand() % 2) << 16) | ((rand() & 0xFF) << 8);
   angle = rand() & 0xFC0;
-  offset = (scale * func_801783C8(angle)) >> 12;
+  offset = (scale * mathCosineFixed(angle)) >> 12;
   *(s32*)(record + 4) = *(s32*)(workPointerCell + 0x34) + offset;
   *(s32*)(record + 8) =
       *(s32*)(workPointerCell + 0x38) +
-      ((scale * func_801782FC(angle)) >> 12);
+      ((scale * mathSineFixed(angle)) >> 12);
   distance = func_8015477C(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
   *(s32*)(record + 0x1C) = distance;
   *(s32*)(record + 0x0C) = distance;

@@ -32,7 +32,7 @@ extern u8 D_801F442E[];
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
 /* Shared services of the main executable, outside this overlay's payload. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void func_801AFE18(void* arg0);
 extern void func_8017AA80(void* arg0);
 extern void func_801AFF04(const void* arg0, void* arg1);
@@ -59,7 +59,7 @@ typedef struct World03Area13913ScreenPair {
  * @behavior Tinted pair connector of this overlay, called with the two
  *           three-word record points at +0x0C and +0x18 as its arguments. It
  *           seeds the draw mode with GetTPage(0, 1, 0x3C0, 0), links a 0xC-byte
- *           draw-mode packet through func_80155A08 with the record draw pair
+ *           draw-mode packet through linkGridPrimitive with the record draw pair
  *           +0x34/+0x38 as the position words and size class 1, seeds the
  *           projection scratch through 0x801AFE18, and stamps the shared cursor
  *           through 0x8017AA80 as a flat line packet with semi-transparency
@@ -67,7 +67,7 @@ typedef struct World03Area13913ScreenPair {
  *           pairs through 0x801AFF04, the red, green and blue bytes come from
  *           the three bytes work byte 6 times three selects in the 0x801F442C
  *           shade run, and the line is appended with size 0x10 through
- *           func_80155A08. It then takes the heading of the packet's own vertex
+ *           linkGridPrimitive. It then takes the heading of the packet's own vertex
  *           delta through 0x8017A138, converts the fixed size pair {0x40, 0} at
  *           each point through 0x801AFFD8 to get that end's screen radius plus
  *           the frame-parity bit of 0x80143E6C, and hands both centres, both
@@ -105,7 +105,7 @@ void renderLineQuadsBetween(
   s32 angle;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34u),
                 FIELD_REF(s32, D_1F800044, 0x38u), 1, 0xC);
   func_801AFE18(scratch);
   prim = (LINE_F2*)g_PrimCursor;
@@ -116,7 +116,7 @@ void renderLineQuadsBetween(
   prim->r0 = shadeTripleTable[D_1F800044[6] * 3];
   prim->g0 = D_801F442D[D_1F800044[6] * 3];
   prim->b0 = D_801F442E[D_1F800044[6] * 3];
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34u),
                 FIELD_REF(s32, D_1F800044, 0x38u), 1, 0x10);
   angle = func_8017A138(prim->y1 - prim->y0, prim->x1 - prim->x0);
   size.x = 0x40;
@@ -128,6 +128,6 @@ void renderLineQuadsBetween(
   renderBeamBetweenWidths(prim->x0, prim->y0, amp0, (u16)(angle + 0x400),
                           prim->x1, prim->y1, amp1, (u16)(angle + 0xC00));
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3C0, 0), 0);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34u),
                 FIELD_REF(s32, D_1F800044, 0x38u), 1, 0xC);
 }

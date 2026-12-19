@@ -46,15 +46,15 @@ extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
  * call here takes a phase in the same 4096-step scale: the primed vertices
  * their turn shifted left four, each pass the quarter-turn phase shifted left
  * seven and the warped angle shifted left four again. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
 
 /* Shared helper that queues the primitive held by the shared cursor: it takes
  * the segment origin's x and y, the output list and the primitive size. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared primitive header helper: stamps the code, length and tpage words of
  * the primitive the shared cursor holds. */
@@ -140,11 +140,11 @@ void renderJitteredSteppingCounted(
   tint = (s8)g_battle_work[0x5D] * 12;
   D_1F800000 = 0x200;
   *pass = tint;
-  D_1F800002 = (func_801782FC(page_angle) * D_1F800000) >> 12;
+  D_1F800002 = (mathSineFixed(page_angle) * D_1F800000) >> 12;
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (func_801782FC(shade << 4) * D_1F800002) >> 12;
-  D_1F80001E = (func_801783C8(shade << 4) * D_1F800002) >> 12;
-  D_1F800020 = (func_801783C8(page_angle) * D_1F800000) >> 12;
+  mid->vx = (mathSineFixed(shade << 4) * D_1F800002) >> 12;
+  D_1F80001E = (mathCosineFixed(shade << 4) * D_1F800002) >> 12;
+  D_1F800020 = (mathCosineFixed(page_angle) * D_1F800000) >> 12;
 
   if (g_battle_work[0xA] != 0) {
     i = 0;
@@ -158,15 +158,15 @@ void renderJitteredSteppingCounted(
       pass[0] = (rand() & 3) + 4;
       phase = (FIELD_REF(s32, g_battle_work, 0xC) + i) & 0x1F;
       pass[5] = phase << 7;
-      sample = func_801782FC(phase << 7);
+      sample = mathSineFixed(phase << 7);
       angle = page + ((sample * pass[0]) >> 12);
       pass[5] = angle << 4;
-      pass[-1] = (func_801782FC((s16)(angle << 4)) * pass[-2]) >> 12;
-      shape[1].vz = (func_801783C8(pass[5]) * pass[-2]) >> 12;
+      pass[-1] = (mathSineFixed((s16)(angle << 4)) * pass[-2]) >> 12;
+      shape[1].vz = (mathCosineFixed(pass[5]) * pass[-2]) >> 12;
 
       shade += rand() & 7;
-      shape[1].vx = (func_801782FC(shade << 4) * pass[-1]) >> 12;
-      shape[1].vy = (func_801783C8(shade << 4) * pass[-1]) >> 12;
+      shape[1].vx = (mathSineFixed(shade << 4) * pass[-1]) >> 12;
+      shape[1].vy = (mathCosineFixed(shade << 4) * pass[-1]) >> 12;
       x = ((s32)shape[1].vx << 9) + FIELD_REF(s32, g_battle_work, 0x34);
       y = ((s32)shape[1].vy << 9) + FIELD_REF(s32, g_battle_work, 0x38);
 
@@ -176,7 +176,7 @@ void renderJitteredSteppingCounted(
         tpage = ((g_battle_work[0xB] & 3) << 5) | 0x15;
       }
       SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-      func_80155A08(x, y, 2, 0xC);
+      linkGridPrimitive(x, y, 2, 0xC);
 
       prim = (LINE_F2 *)g_PrimCursor;
       func_8017AA80(prim);
@@ -187,7 +187,7 @@ void renderJitteredSteppingCounted(
       prim->r0 = (u8)*tint_cell;
       prim->g0 = (u8)*tint_cell;
       prim->b0 = (u8)*tint_cell;
-      func_80155A08(x, y, 2, 0x10);
+      linkGridPrimitive(x, y, 2, 0x10);
       i++;
     } while (i < g_battle_work[0xA]);
   }

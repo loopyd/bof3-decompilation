@@ -21,8 +21,8 @@ extern s32 D_800E81D8;
 extern s32 D_800E81DC;
 extern s32 D_800E81E0;
 
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 s32 func_801786E8(void);
 void func_80178818(void* arg0, void* arg1);
 
@@ -71,10 +71,10 @@ void resetSlotAngleState(void) {
     col = 0;
     do {
       slot->f0 =
-          (func_801782FC(row_angle) * func_801783C8(col_angle)) >> 12;
+          (mathSineFixed(row_angle) * mathCosineFixed(col_angle)) >> 12;
       slot->f1 =
-          (func_801782FC(row_angle) * func_801782FC(col_angle)) >> 12;
-      slot->f2 = func_801783C8(row_angle);
+          (mathSineFixed(row_angle) * mathSineFixed(col_angle)) >> 12;
+      slot->f2 = mathCosineFixed(row_angle);
       col_angle += 0x80;
       col++;
       slot++;

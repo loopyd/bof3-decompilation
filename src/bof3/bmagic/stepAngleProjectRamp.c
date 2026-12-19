@@ -19,8 +19,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
 /* Shared rotator pair at 0x801782FC and 0x801783C8, the pair the neighbouring
  * step handler at 0x801F0220 also hands a record angle to. Both addresses keep
  * their generated undefined_funcs_auto.txt rows. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801EF704
  * @behavior Entry 4 of the six-word handler run at 0x801F0404, called with no
@@ -64,12 +64,12 @@ void stepAngleProjectRamp(void) {
   record = D_801F1054;
   angle = (FIELD_REF(u16, record, 0x0E) + 0x40) & 0xFFF;
   FIELD_REF(u16, record, 0x0E) = angle;
-  step = func_801782FC(angle);
+  step = mathSineFixed(angle);
   record2 = D_801F1054;
   FIELD_REF(u32, record2, 0x10) =
       FIELD_REF(u32, D_801EB4E0, 0x34) +
       step * (s32)FIELD_REF(s16, record2, 0x0C);
-  step = func_801783C8((s32)FIELD_REF(s16, record2, 0x0E));
+  step = mathCosineFixed((s32)FIELD_REF(s16, record2, 0x0E));
   record3 = D_801F1054;
   position = FIELD_REF(u32, D_801EB4E0, 0x38);
   FIELD_REF(u8, record3, 0x0B)++;

@@ -38,8 +38,8 @@ void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
  * undo. Both are called with 0 for the phase-zero fan point and with the step
  * phase afterwards. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801EFC48
  * @behavior Translucent radial fan of this overlay's second stage. Its only
@@ -119,8 +119,8 @@ void renderTintedTriangleFan(
   next = &D_1F800024;
   *cells = (g_battle_work[9] + 6) * 10;
   *(u16 *)0x1F800008 = g_battle_work[0xA] * 6;
-  *next = (func_801782FC(0) * *(s16 *)cells) >> 12;
-  *(u16 *)0x1F800026 = (func_801783C8(0) * *(s16 *)cells) >> 12;
+  *next = (mathSineFixed(0) * *(s16 *)cells) >> 12;
+  *(u16 *)0x1F800026 = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
 
   i = 1;
   shape = (SVECTOR *)(next - 8);
@@ -136,8 +136,8 @@ void renderTintedTriangleFan(
     shape[1].vy = shape[2].vy;
 
     phase = i << 9;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)tint) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)tint) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)tint) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)tint) >> 12;
     shape[2].vz = 0;
     shape[1].vz = 0;
     shape[0].vz = 0;

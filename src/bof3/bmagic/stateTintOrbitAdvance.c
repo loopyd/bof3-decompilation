@@ -18,7 +18,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Scratchpad word at 0x1F800000 that carries the 12-bit phase this body
  * publishes and then re-reads for the second sampler. The original builds the
  * address once into $s0 (lui 0x1F80 / addiu 0) because the pointer has to
- * survive the func_801782FC call, stores it with sw and re-reads it with lw, so
+ * survive the mathSineFixed call, stores it with sw and re-reads it with lw, so
  * the body keeps one pointer local instead of naming the cell at each use. The
  * generated undefined_syms_auto.txt already binds the address. */
 extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
@@ -33,8 +33,8 @@ extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * axis sample in the fixed-point scale this body multiplies by 0xC000 and shifts
  * right twelve; the repository documents the pair only as shared angular
  * helpers, so the declarations keep their address-anchored spelling. */
-extern s32 func_801782FC(s32 angle);
-extern s32 func_801783C8(s32 angle);
+extern s32 mathSineFixed(s32 angle);
+extern s32 mathCosineFixed(s32 angle);
 
 /* @source 0x801EF49C
  * @behavior Per-frame work-handler step of this overlay, entry index 2 of the
@@ -53,9 +53,9 @@ extern s32 func_801783C8(s32 angle);
  *           (byte 9 & 0x3F) << 6, the phase the angular pair consumes, into the
  *           scratchpad word 0x1F800000. It then steps the work position pair:
  *           word 0x34 takes the shared record word 0x34 read through the
- *           0x801EB4E0 cell plus twelve times the func_801782FC sample of that
+ *           0x801EB4E0 cell plus twelve times the mathSineFixed sample of that
  *           phase, and word 0x38 takes the record word 0x38 plus twelve times
- *           the func_801783C8 sample of the same phase re-read from 0x1F800000,
+ *           the mathCosineFixed sample of the same phase re-read from 0x1F800000,
  *           each written as the 12-bit fixed-point product (sll 1 / addu / sll 14
  *           / sra 12). Between them it reads the record word 0x38 into its own
  *           local and writes -0x80 into tint byte 0x5D through the signed byte
@@ -67,7 +67,7 @@ extern s32 func_801783C8(s32 angle);
  *           2 after the word 0x38 store, which moves the dispatcher byte-2
  *           handler sequence forward. The 0x18-byte frame keeps $ra at
  *           0x14 and $s0 at 0x10, $s0 holding the 0x1F800000 address across the
- *           func_801782FC call. Takes no arguments, returns nothing through the
+ *           mathSineFixed call. Takes no arguments, returns nothing through the
  *           jr $ra at 0x801EF5BC and reads or writes no other state; the roles of
  *           work bytes 9 and 2 and of the position words stay offset-anchored.
  *           The 296-byte span holds no byte-identical twin anywhere under
@@ -108,12 +108,12 @@ void stateTintOrbitAdvance(
   cell = &D_1F800000;
   angle = (phase & 0x3F) << 6;
   *cell = angle;
-  sample34 = func_801782FC(angle);
+  sample34 = mathSineFixed(angle);
   record = D_801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x34) =
       *(s32 *)(record + 0x34) + ((sample34 * 0xC000) >> 12);
-  sample38 = func_801783C8(*cell);
+  sample38 = mathCosineFixed(*cell);
   record2 = D_801EB4E0;
   work2 = g_battle_work;
   word38 = *(s32 *)(record2 + 0x38);

@@ -11,7 +11,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
  * at the shared cursor under the given 16.16 grid cell and advances the
  * cursor by the given size class. */
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 column, s32 row, s32 mode, s32 size);
+extern void linkGridPrimitive(s32 column, s32 row, s32 mode, s32 size);
 
 /* The scratchpad deck of four 8-byte vectors at 0x1F800014 that
  * RotTransPers4 projects and this body fills. */
@@ -81,5 +81,5 @@ void renderTexturedLinkedGrid(
                 (long*)((u8*)prim + 0x10), (long*)((u8*)prim + 0x18),
                 (long*)((u8*)prim + 0x20), &depth, &flag);
   func_80155560(0x21800133, (void*)prim, 1);
-  func_80155A08(0x5D0000, 0x340000, 0, 0x28);
+  linkGridPrimitive(0x5D0000, 0x340000, 0, 0x28);
 }

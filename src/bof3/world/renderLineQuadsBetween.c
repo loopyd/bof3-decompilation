@@ -45,7 +45,7 @@ extern u32 D_80143E6C;
 
 /* Shared services of the main executable, outside this payload. */
 u32 func_8015B5D4(void* flag_bank, u8 bit_index);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801AFE18();
 void func_8017AA80(void* primitive);
 void func_801AFF04(const void* arg0, void* arg1);
@@ -92,7 +92,7 @@ typedef struct World03Area14813ScreenPoint {
  *           0x400 and 0xC00 turned headings. The body then restores tpage 0x3C0
  *           with dtd 0 and queues a second 0xC-byte draw-mode packet. The
  *           record fixed-point position pair at +0x18/+0x1C is linked with the
- *           line and with the draw-mode packets through func_80155A08. Takes
+ *           line and with the draw-mode packets through linkGridPrimitive. Takes
  *           the two record addresses the callers pass as +0x34 and +0x18,
  *           returns nothing and keeps a 0x78-byte frame whose locals are the
  *           four-entry screen array and the 0x20-byte projection scratch region
@@ -138,7 +138,7 @@ void renderLineQuadsBetween(
   if (D_8014832E != 0) {
     if (func_8015B5D4(&D_80144F28, 0x6A) != 0) {
       SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-      func_80155A08(FIELD_REF(s32, D_1F800044, 0x18u),
+      linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x18u),
                     FIELD_REF(s32, D_1F800044, 0x1Cu), 0, 0xC);
       func_801AFE18();
       prim = (LINE_F2*)g_PrimCursor;
@@ -149,7 +149,7 @@ void renderLineQuadsBetween(
       prim->r0 = D_801F6138[D_1F800044[6] * 3];
       prim->g0 = D_801F6139[D_1F800044[6] * 3];
       prim->b0 = D_801F613A[D_1F800044[6] * 3];
-      func_80155A08(FIELD_REF(s32, D_1F800044, 0x18u),
+      linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x18u),
                     FIELD_REF(s32, D_1F800044, 0x1Cu), 0, 0x10);
       angle = func_8017A138(prim->y1 - prim->y0, prim->x1 - prim->x0);
       screen[0].x = 0x40;
@@ -165,7 +165,7 @@ void renderLineQuadsBetween(
           prim->x0, prim->y0, amp0, (u16)(angle + 0x400), prim->x1, prim->y1,
           amp1, ang1);
       SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3C0, 0), 0);
-      func_80155A08(FIELD_REF(s32, D_1F800044, 0x18u),
+      linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x18u),
                     FIELD_REF(s32, D_1F800044, 0x1Cu), 0, 0xC);
     }
   }

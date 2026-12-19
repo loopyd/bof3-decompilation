@@ -79,7 +79,7 @@ segments:
     - c
     - setupBattleRecordBoss
     - '@source: src/bof3/boss/setupBattleRecordBoss.c'
-    - '@behavior: Battle setup hook of this overlay, published into the shared hook slot 0x801463A8 by the installer at 0x800C1A08: strips the 0x40 flag of owner record 0 through clearOwnerRecordFlag40, looks that same record up through findOwnerRecord and publishes it into the scratchpad work-record cursor 0x1F800044, requests entry 0xAA through the shared func_8014DD3C helper, clears the published record bytes at offsets 0x2A and 0x48, and requests resource 6 through the shared func_8014D6B8 helper.'
+    - '@behavior: Battle setup hook of this overlay, published into the shared hook slot 0x801463A8 by the installer at 0x800C1A08: strips the 0x40 flag of owner record 0 through clearOwnerRecordFlag40, looks that same record up through findOwnerRecord and publishes it into the scratchpad work-record cursor 0x1F800044, requests entry 0xAA through the shared applyMainLookupRecord helper, clears the published record bytes at offsets 0x2A and 0x48, and requests resource 6 through the shared func_8014D6B8 helper.'
   - - 792
     - textbin
     - D_800C1B18

@@ -4,8 +4,8 @@
 extern int rand(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void func_8017A97C(void *primitive);
-extern s32 func_801782FC(s32 phase);
-extern s32 func_801783C8(s32 phase);
+extern s32 mathSineFixed(s32 phase);
+extern s32 mathCosineFixed(s32 phase);
 
 /* @source 0x801EF0B0
  * @behavior Emits eight semi-transparent POLY_G3 triangles around the work
@@ -42,15 +42,15 @@ void renderJitteredTriangleFan(void) {
         primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30u);
         phase = i << 9;
         primitive->x1 = FIELD_REF(u16, g_battle_work, 0x2Eu) +
-            ((func_801782FC(phase) * radius) >> 12);
+            ((mathSineFixed(phase) * radius) >> 12);
         primitive->y1 = FIELD_REF(u16, g_battle_work, 0x30u) +
-            ((func_801783C8(phase) * radius) >> 12);
+            ((mathCosineFixed(phase) * radius) >> 12);
         nextPhase = (i + 1) << 9;
         primitive->x2 = FIELD_REF(u16, g_battle_work, 0x2Eu) +
-            ((func_801782FC(nextPhase) * radius) >> 12);
+            ((mathSineFixed(nextPhase) * radius) >> 12);
         i++;
         primitive->y2 = FIELD_REF(u16, g_battle_work, 0x30u) +
-            ((func_801783C8(nextPhase) * radius) >> 12);
+            ((mathCosineFixed(nextPhase) * radius) >> 12);
         primitive->r0 = red;
         primitive->g0 = green;
         primitive->b0 = blue;

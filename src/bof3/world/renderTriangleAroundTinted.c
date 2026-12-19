@@ -35,12 +35,12 @@ extern u8 D_801F613A[];
 void func_8017A97C(void* arg0);
 /* Shared primitive linker of the main executable at 0x80155A08: the record's
  * fixed-point position pair, the ordering kind and the primitive size class. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared rotator pair at 0x801782FC and 0x801783C8. This body takes the
  * 0x801783C8 sample for the x displacement and the 0x801782FC sample for the y
  * displacement of both spoke vertices. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F4DF0
  * @behavior Overlay gouraud fan emitter of the payload. Its only in-image
@@ -56,7 +56,7 @@ s32 func_801783C8(s32 arg0);
  *           the angle one 0x100 step further on, each sample scaled by the
  *           signed amplitude through a shift of 12. The centre shade is the
  *           table triple at 0x801F6138 + 3 * work byte 6, the two far shades
- *           are black, and func_80155A08 links the record's fixed-point
+ *           are black, and linkGridPrimitive links the record's fixed-point
  *           position pair at 0x18/0x1C with kind 0 and the 0x1C size class. The
  *           angle advances 0x100 per triangle, so the eight triangles span a
  *           half turn. Takes centre x, centre y, amplitude and start angle,
@@ -126,11 +126,11 @@ void renderTriangleAroundTinted(
     SetSemiTrans(prim, 1);
     prim->x0 = arg0;
     prim->y0 = arg1;
-    prim->x1 = arg0 + ((amp * func_801783C8(arg3 & 0xFFFF)) >> 12);
-    prim->y1 = arg1 + ((amp * func_801782FC(arg3 & 0xFFFF)) >> 12);
+    prim->x1 = arg0 + ((amp * mathCosineFixed(arg3 & 0xFFFF)) >> 12);
+    prim->y1 = arg1 + ((amp * mathSineFixed(arg3 & 0xFFFF)) >> 12);
     arg3 += 0x100;
-    prim->x2 = arg0 + ((amp * func_801783C8(arg3 & 0xFFFF)) >> 12);
-    prim->y2 = arg1 + ((amp * func_801782FC(arg3 & 0xFFFF)) >> 12);
+    prim->x2 = arg0 + ((amp * mathCosineFixed(arg3 & 0xFFFF)) >> 12);
+    prim->y2 = arg1 + ((amp * mathSineFixed(arg3 & 0xFFFF)) >> 12);
     prim->r0 = D_801F6138[D_1F800044[6] * 3];
     prim->g0 = D_801F6139[D_1F800044[6] * 3];
     prim->b0 = D_801F613A[D_1F800044[6] * 3];
@@ -140,7 +140,7 @@ void renderTriangleAroundTinted(
     FIELD_REF(volatile u8, prim, 0x14u) = 0;
     FIELD_REF(volatile u8, prim, 0x15u) = 0;
     FIELD_REF(volatile u8, prim, 0x16u) = 0;
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x18u),
+    linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x18u),
                   FIELD_REF(s32, D_1F800044, 0x1Cu), 0, 0x1C);
     i++;
   } while (i < 8);

@@ -9,7 +9,7 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 s32 GetGraphType(void);
 s16 func_8015477C(s32 arg0, s32 arg1);
 void func_8017AA80(void* arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F48E0
  * @behavior Overlay record flat-line emitter called at the end of this
@@ -19,7 +19,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           on the shared primitive cursor g_PrimCursor with the first dither
  *           argument zero and the second one, and links a 0xC-byte draw-mode
  *           packet at the work record position pair 0x34/0x38 through
- *           func_80155A08 with kind 1. It then seeds the cursor as a LINE_F2
+ *           linkGridPrimitive with kind 1. It then seeds the cursor as a LINE_F2
  *           through func_8017AA80, marks the packet semi-transparent, and writes
  *           (D_80143E6C & 1) << 7 into its red, green and blue bytes. It writes
  *           the depth of the first two scratchpad vectors at 0x1F800014 from
@@ -58,7 +58,7 @@ void renderRecordFlatLine(void) {
     mode = 0x95;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, mode, 0);
-  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xC);
 
   prim = (LINE_F2*)g_PrimCursor;
@@ -81,7 +81,7 @@ void renderRecordFlatLine(void) {
 
   RotTransPers3(v, v + 1, v + 2, (long*)&prim->x0, (long*)&prim->x1,
                 (long*)D_1F800034, &depth, &flag);
-  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0x10);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -90,6 +90,6 @@ void renderRecordFlatLine(void) {
     mode = 0x95;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, mode, 0);
-  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xC);
 }

@@ -433,7 +433,7 @@ u8*  func_80165D48(s32 arg0, u8 arg1);
 void initFamilyStreamSlot(u8 index, u8 family);
 
 s16  func_8015477C(s32 coord_x, s32 coord_y);
-void func_8014DD3C(u16 arg0);
+void applyMainLookupRecord(u16 arg0); /* @source 0x8014DD3C */
 void scanNotificationQueue(void);
 void advanceActiveRecordPool(u8 row_index);
 void advanceWeightedCounterTick(u8 active_count);

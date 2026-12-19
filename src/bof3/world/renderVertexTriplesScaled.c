@@ -40,7 +40,7 @@ extern volatile u8 D_801F503C[];
 extern volatile u32 D_801F5080[];
 
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F37B8
  * @behavior Overlay draw routine of the payload, called from three of its
@@ -56,7 +56,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           the record halfword at 0x30 times the signed byte at 0x801F5034 +
  *           (selection & 1). RotTransPers4 projects the four corners into the
  *           primitive's four vertex pairs, func_80155560 fills the texture
- *           state from the row's word in 0x801F5080, and func_80155A08 links
+ *           state from the row's word in 0x801F5080, and linkGridPrimitive links
  *           the record's fixed-point position pair at 0x34/0x38 with the mode
  *           as its kind and 0x28 as its size class. Takes the selection index
  *           and the mode, returns nothing, and keeps a 0x58-byte frame whose
@@ -137,7 +137,7 @@ void renderVertexTriplesScaled(
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     off += 0x18;
     func_80155560(D_801F5080[3 * arg0 + i], (void*)prim, 1);
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+    linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                   FIELD_REF(s32, D_1F800044, 0x38), (s8)arg1, 0x28);
     i++;
   } while (i < 3);

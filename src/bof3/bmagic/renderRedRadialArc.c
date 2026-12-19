@@ -10,9 +10,9 @@ void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
  * undo. Both are called with the arm vertex angle and then with the angle one
  * step further round the turn. */
-s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
-s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801EF790
  * @behavior Draws one closed translucent red disc: sixteen gouraud triangles
@@ -24,7 +24,7 @@ s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
  *   point at the step angle and vertex 2 the arc point one step further. An
  *   arc coordinate is the centre coordinate plus the signed radius times the
  *   sampler of that angle, shifted right twelve; the x coordinate takes
- *   func_801783C8 and the y coordinate func_801782FC, so the step angle is
+ *   mathCosineFixed and the y coordinate mathSineFixed, so the step angle is
  *   sampled twice per arc vertex.
  *   Only the red channel carries the shades: vertex 0 takes the fourth
  *   argument, vertices 1 and 2 take the fifth, and the green and blue byte of
@@ -80,11 +80,11 @@ void renderRedRadialArc(
     next = phase + 0x100;
     prim->x0 = centre_x;
     prim->y0 = centre_y;
-    prim->x1 = centre_x + ((radius * func_801783C8(angle)) >> 12);
-    prim->y1 = centre_y + ((radius * func_801782FC(angle)) >> 12);
+    prim->x1 = centre_x + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y1 = centre_y + ((radius * mathSineFixed(angle)) >> 12);
     phase = next;
-    prim->x2 = centre_x + ((radius * func_801783C8((u16)next)) >> 12);
-    prim->y2 = centre_y + ((radius * func_801782FC((u16)next)) >> 12);
+    prim->x2 = centre_x + ((radius * mathCosineFixed((u16)next)) >> 12);
+    prim->y2 = centre_y + ((radius * mathSineFixed((u16)next)) >> 12);
     prim->r0 = centre_shade;
     prim->g0 = 0;
     prim->b0 = 0;

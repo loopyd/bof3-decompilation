@@ -27,15 +27,15 @@ void renderFlatTriangleRing(VECTOR* center, s32 scale, s32 start_angle, s32 xofs
 
   func_801AFF04(center, &screen[0]);
 
-  point.vx = center->vx + ((scale * func_801783C8((u16)angle)) >> 12);
-  point.vy = center->vy + ((scale * func_801782FC((u16)angle)) >> 12);
+  point.vx = center->vx + ((scale * mathCosineFixed((u16)angle)) >> 12);
+  point.vy = center->vy + ((scale * mathSineFixed((u16)angle)) >> 12);
   point.vz = center->vz;
   func_801AFF04(&point, &screen[1]);
 
   i = 0;
   do {
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 2, 0x380, 0x100), 0);
-    func_80155A08(center->vx + xofs, center->vy + yofs, 0, 0x18);
+    linkGridPrimitive(center->vx + xofs, center->vy + yofs, 0, 0x18);
 
     prim = (POLY_F3*)g_PrimCursor;
     func_8017A954(prim);
@@ -47,8 +47,8 @@ void renderFlatTriangleRing(VECTOR* center, s32 scale, s32 start_angle, s32 xofs
     prim->y1 = screen[1].y;
 
     angle += 0x100;
-    point.vx = center->vx + ((scale * func_801783C8((u16)angle)) >> 12);
-    point.vy = center->vy + ((scale * func_801782FC((u16)angle)) >> 12);
+    point.vx = center->vx + ((scale * mathCosineFixed((u16)angle)) >> 12);
+    point.vy = center->vy + ((scale * mathSineFixed((u16)angle)) >> 12);
     i++;
     func_801AFF04(&point, &screen[1]);
 
@@ -58,6 +58,6 @@ void renderFlatTriangleRing(VECTOR* center, s32 scale, s32 start_angle, s32 xofs
     prim->g0 = 0x80;
     prim->b0 = 0x80;
 
-    func_80155A08(center->vx + xofs, center->vy + yofs, 0, 0x18);
+    linkGridPrimitive(center->vx + xofs, center->vy + yofs, 0, 0x18);
   } while (i < 4);
 }

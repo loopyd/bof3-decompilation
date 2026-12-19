@@ -4,8 +4,8 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_8017A97C(void* arg0);
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
@@ -46,7 +46,7 @@ typedef struct ScenarioSce15ef000ScreenPoint {
  * 1 the phase-zero arc point seeded before the loop, so every triangle is the
  * circular sector from angle zero to its own phase; vertex 2 is rebuilt each
  * pass as the projected point plus the radius rotated by the phase, with
- * func_801783C8 giving the x offset and func_801782FC the y offset and both
+ * mathCosineFixed giving the x offset and mathSineFixed the y offset and both
  * products shifted down by twelve, the 0x1000-unit turn and the fixed-point
  * radius those helpers and the shipped callers imply. The phase advances by
  * 0x80 per pass, so the fan closes exactly one turn at the thirty-second
@@ -146,9 +146,9 @@ void renderTranslucentSectorFan(
     turn += 0x80;
     phase = (u16)turn;
     screen[1].x =
-        (u16)(screen[0].x + (((s16)screen[3].x * func_801783C8(phase)) >> 12));
+        (u16)(screen[0].x + (((s16)screen[3].x * mathCosineFixed(phase)) >> 12));
     screen[1].y =
-        (u16)(screen[0].y + (((s16)screen[3].x * func_801782FC(phase)) >> 12));
+        (u16)(screen[0].y + (((s16)screen[3].x * mathSineFixed(phase)) >> 12));
     prim->x2 = screen[1].x;
     prim->y2 = screen[1].y;
     prim->r0 = red;

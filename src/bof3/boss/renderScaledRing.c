@@ -23,13 +23,13 @@ extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the products below shift
  * right twelve to undo. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* @source 0x800C236C
  * @behavior Overlay renderer at 0x800C236C, called by shrinkScaleHandOff with
  * work byte +9 as the ring scale: it first fills a 64-entry stack pair array by
- * taking func_801782FC and func_801783C8 at phase i << 7, multiplying each
+ * taking mathSineFixed and mathCosineFixed at phase i << 7, multiplying each
  * sample by the unsigned byte argument and shifting the product right twelve.
  * It then takes GetTPage(0, 0, 0x3C0, 0), arms SetDrawMode on g_PrimCursor
  * with dfe 0, dtd 0 and no texture window, queues the 0xC-byte draw-mode
@@ -64,8 +64,8 @@ void renderScaledRing(u8 scale) {
   i = 0;
   do {
     phase = i << 7;
-    vertices[i][0] = (func_801782FC(phase) * scale) >> 12;
-    vertices[i][1] = (func_801783C8(phase) * scale) >> 12;
+    vertices[i][0] = (mathSineFixed(phase) * scale) >> 12;
+    vertices[i][1] = (mathCosineFixed(phase) * scale) >> 12;
     i++;
   } while (i < 0x40);
 

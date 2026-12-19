@@ -17,8 +17,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
 /* Shared rotator pair at 0x801782FC and 0x801783C8, the same pair the step
  * handler at 0x801EFF18 hands the record angle to. Both addresses keep their
  * generated undefined_funcs_auto.txt rows. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Clears work-record bytes 0x00 through 0x04 of the record published through
  * the cell at 0x801F1054; defined in this overlay at 0x801F03B0. */
@@ -77,11 +77,11 @@ void stepSixtyThirtyDown(void) {
   angle &= 0xFFF;
   FIELD_REF(u16, record2, 0x0E) = angle;
   record3 = D_801F1054;
-  step = func_801782FC((s32)FIELD_REF(s16, record3, 0x0E));
+  step = mathSineFixed((s32)FIELD_REF(s16, record3, 0x0E));
   record4 = D_801F1054;
   FIELD_REF(u32, record4, 0x10) =
       FIELD_REF(u32, D_801EB4E0, 0x34) + (step << 5);
-  step = func_801783C8((s32)FIELD_REF(s16, record4, 0x0E));
+  step = mathCosineFixed((s32)FIELD_REF(s16, record4, 0x0E));
   record5 = D_801F1054;
   position = FIELD_REF(u32, D_801EB4E0, 0x38);
   FIELD_REF(u32, record5, 0x14) = position + (step << 5);

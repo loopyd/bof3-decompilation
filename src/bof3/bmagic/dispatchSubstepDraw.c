@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F0A2C[])(void); /* @source 0x801F0A2C @kind data */
 
 /* Overlay quad emitter this dispatcher invokes once the work object is active:
- * it calls GetGraphType, SetDrawMode, func_80155A08, SetPolyFT4 and
+ * it calls GetGraphType, SetDrawMode, linkGridPrimitive, SetPolyFT4 and
  * SetSemiTrans and draws a translucent textured quad. It was still unlifted
  * when this body was seeded and kept its raw name then; it has since been
  * lifted to exact as

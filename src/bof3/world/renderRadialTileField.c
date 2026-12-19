@@ -17,10 +17,10 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable helpers of the tile field. */
 extern s32 GetGraphType(void);
-extern void func_8017AA30(TILE_1* arg0); /* @source 0x8017AA30 @kind function */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 @kind function */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 @kind function */
+extern void prepareCursorPrimitive(TILE_1* arg0); /* @source 0x8017AA30 @kind function */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 @kind function */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 @kind function */
 
 /* @source 0x801F3474
  * @behavior Emits a thirty-two-column by eight-phase field of 0xC-byte TILE_1
@@ -65,7 +65,7 @@ void renderRadialTileField(void) {
     tpage = 0xB5;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xC);
   col = 0;
   do {
@@ -75,7 +75,7 @@ void renderRadialTileField(void) {
     phase = 0x100;
     do {
       prim = (TILE_1*)g_PrimCursor;
-      func_8017AA30(prim);
+      prepareCursorPrimitive(prim);
       SetSemiTrans(prim, 1);
       shade = (u32)(0x17F - (shadeStep + (D_80143E6C & 7))) >> 1;
       prim->r0 = shade / 4;
@@ -83,18 +83,18 @@ void renderRadialTileField(void) {
       prim->b0 = shade;
       scratchpadVectors[0].vx =
           focusTileOrigin[0] +
-          (((u32)(func_801782FC(phase) *
+          (((u32)(mathSineFixed(phase) *
                   (radialStep + (D_80143E6C & 0xF))) * 5u) >> 16);
       scratchpadVectors[0].vy =
           focusTileOrigin[1] +
-          (((u32)(func_801783C8(phase) *
+          (((u32)(mathCosineFixed(phase) *
                   (radialStep + (D_80143E6C & 0xF))) * 5u) >> 16);
       scratchpadVectors[0].vz =
           -0x340 -
-          (func_801782FC((radialStep + (D_80143E6C & 0xF)) * 5) >> 5);
+          (mathSineFixed((radialStep + (D_80143E6C & 0xF)) * 5) >> 5);
       RotTransPers(&scratchpadVectors[0], (long*)((u8*)prim + 8),
                    (long*)&depth, (long*)&flag);
-      func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                     FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xC);
       phase += 0x200;
       row++;
@@ -107,6 +107,6 @@ void renderRadialTileField(void) {
     tpage = 0xB5;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xC);
 }

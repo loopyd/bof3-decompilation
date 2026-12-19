@@ -57,7 +57,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
  * given kind and advances the cursor by the given size.
  * @source 0x80155A08
  */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F313C
  * @behavior Two-pass textured quad drawer of the byte-2 state handler
@@ -81,7 +81,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           through RotTransPers4 into the packet corner pairs, fills the
  *           texture state through func_80155560 from 0x14500000 | (work byte
  *           0x08 << 21) | (work halfword 0x2E + pass), and links the quad
- *           through func_80155A08 at the work words 0x34 and 0x38 with the
+ *           through linkGridPrimitive at the work words 0x34 and 0x38 with the
  *           caller mode and size 0x28.
  *           When the signed work halfword 0x32 is nonzero it emits one further
  *           POLY_FT4 of the same orientation pair, folded as
@@ -192,7 +192,7 @@ void drawLayeredTexturedQuad(
     func_80155560((*(s16*)(rec2 + 0x2E) + i) | 0x14500000 | (rec2[8] << 21),
                   prim, 1);
     rec3 = D_1F800044;
-    func_80155A08(*(s32*)(rec3 + 0x34), *(s32*)(rec3 + 0x38), (s8)arg0, 0x28);
+    linkGridPrimitive(*(s32*)(rec3 + 0x34), *(s32*)(rec3 + 0x38), (s8)arg0, 0x28);
     row++;
     i++;
   } while (i < 2);
@@ -228,6 +228,6 @@ void drawLayeredTexturedQuad(
     rec7 = D_1F800044;
     func_80155560(((u32*)D_801F35D8)[*(s16*)(rec7 + 0x32)], prim, 1);
     rec8 = D_1F800044;
-    func_80155A08(*(s32*)(rec8 + 0x34), *(s32*)(rec8 + 0x38), 0, 0x28);
+    linkGridPrimitive(*(s32*)(rec8 + 0x34), *(s32*)(rec8 + 0x38), 0, 0x28);
   }
 }

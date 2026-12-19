@@ -17,7 +17,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Segment stamper of the shared main executable, called on the fresh cursor
  * primitive before each trail pass writes its own fields. */
-void func_8017AA30(void* arg0);
+void prepareCursorPrimitive(void* arg0);
 
 /* Point projector of the shared main executable: it projects the three-word
  * point handed in arg0 into the screen entry handed in arg1. */
@@ -41,7 +41,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * stepped trail then starts at the trail point plus the work object's origin
  * vector at +0x64/+0x68/+0x6C scaled by the low nibble of the shared frame
  * counter 0x80143E6C and, while the head point's first word stays below the
- * marching x, stamps each pass through func_8017AA30, marks it semi-transparent
+ * marching x, stamps each pass through prepareCursorPrimitive, marks it semi-transparent
  * with one, writes the projected pair at +0x08/+0x0A and the intensity byte at
  * +0x04/+0x05 with blue zero, appends the 0xC-byte segment under OT slot 2 and
  * advances all three marching words by the origin vector shifted left four. It
@@ -64,7 +64,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * screen unit apart, which is why every offset is a plain plus or minus one.
  * The 0xC-byte segment the trail appends is the shape the exact sibling
  * drawTintedPairOfGouraudSliversAndEightSteppedSegmentsBetweenProjectedPointsScenarioSce15ef000_801D1C1C
- * of the same overlay family records for func_8017AA30: projected pair at
+ * of the same overlay family records for prepareCursorPrimitive: projected pair at
  * +0x08/+0x0A and the three colour bytes at +0x04/+0x05/+0x06. The origin words
  * at +0x64/+0x68/+0x6C are the object triple this overlay's exact lifts
  * func_801D0DD8 and func_801D0F10 copy into the step point at +0x34, and the
@@ -160,7 +160,7 @@ void renderSliverSteppedLags(
   while (*(s32*)(from + 0x00) < current.vx) {
     func_801AFF04(&current, projected);
     segment = g_PrimCursor;
-    func_8017AA30(segment);
+    prepareCursorPrimitive(segment);
     SetSemiTrans(segment, 1);
     *(u16*)(segment + 0x08) = projected[0];
     *(u16*)(segment + 0x0A) = projected[1];

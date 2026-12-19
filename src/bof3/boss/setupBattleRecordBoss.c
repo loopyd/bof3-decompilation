@@ -2,7 +2,7 @@
 
 void clearOwnerRecordFlag40(u8 id); /* @source 0x800AC844 */
 u8 *findOwnerRecord(u8 id);         /* @source 0x800AC754 */
-void func_8014DD3C(s32 entry);      /* @source 0x8014DD3C */
+void applyMainLookupRecord(s32 entry);      /* @source 0x8014DD3C */
 void func_8014D6B8(u32 resource);   /* @source 0x8014D6B8 */
 
 /* Scratchpad work-record cursor: the record returned by findOwnerRecord is
@@ -15,7 +15,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * slot 0x801463A8 by the installer at 0x800C1A08. It strips the 0x40 flag of
  * owner record 0 through clearOwnerRecordFlag40, looks that same record up
  * through findOwnerRecord and publishes it into the scratchpad work-record
- * cursor 0x1F800044, requests entry 0xAA through the shared func_8014DD3C
+ * cursor 0x1F800044, requests entry 0xAA through the shared applyMainLookupRecord
  * helper, clears the published record bytes at offsets 0x2A and 0x48, and
  * requests resource 6 through the shared func_8014D6B8 helper. No jal in this
  * payload reaches it: the installer takes its address, so the main program calls
@@ -43,7 +43,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 void setupBattleRecordBoss(void) {
   clearOwnerRecordFlag40(0);
   scratchpadWorkPointer = findOwnerRecord(0);
-  func_8014DD3C(0xAA);
+  applyMainLookupRecord(0xAA);
   scratchpadWorkPointer[0x2A] = 0;
   scratchpadWorkPointer[0x48] = 0;
   func_8014D6B8(6);

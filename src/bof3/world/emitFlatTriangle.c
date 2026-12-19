@@ -25,12 +25,12 @@ void emitFlatTriangle(World00Area024SpinWork* work) {
   SetSemiTrans(primitive, 1);
   func_801AFF04(work, &primitive->x0);
 
-  point.vx = ((func_801783C8(work->field_24) * work->field_10.vx -
-               func_801782FC(work->field_24) * work->field_10.vy) >>
+  point.vx = ((mathCosineFixed(work->field_24) * work->field_10.vx -
+               mathSineFixed(work->field_24) * work->field_10.vy) >>
               8) *
              work->field_28;
-  point.vy = ((func_801782FC(work->field_24) * work->field_10.vx +
-               func_801783C8(work->field_24) * work->field_10.vy) >>
+  point.vy = ((mathSineFixed(work->field_24) * work->field_10.vx +
+               mathCosineFixed(work->field_24) * work->field_10.vy) >>
               8) *
              work->field_28;
   point.vz = (work->field_10.vz << 12) * work->field_28;
@@ -39,12 +39,12 @@ void emitFlatTriangle(World00Area024SpinWork* work) {
   point.vz += work->field_08;
   func_801AFF04(&point, &primitive->x1);
 
-  point.vx = ((func_801783C8(work->field_24) * work->field_18.vx -
-               func_801782FC(work->field_24) * work->field_18.vy) >>
+  point.vx = ((mathCosineFixed(work->field_24) * work->field_18.vx -
+               mathSineFixed(work->field_24) * work->field_18.vy) >>
               8) *
              work->field_28;
-  point.vy = ((func_801782FC(work->field_24) * work->field_18.vx +
-               func_801783C8(work->field_24) * work->field_18.vy) >>
+  point.vy = ((mathSineFixed(work->field_24) * work->field_18.vx +
+               mathCosineFixed(work->field_24) * work->field_18.vy) >>
               8) *
              work->field_28;
   point.vz = (work->field_18.vz << 12) * work->field_28;

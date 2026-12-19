@@ -10,8 +10,8 @@ extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
 extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
 
 /* @source 0x801EF54C
@@ -72,7 +72,7 @@ void renderLayerRibbonAlong(void) {
         segment = i;
         step = segment << 7;
         point[0] = point[1];
-        sample = func_801782FC(step);
+        sample = mathSineFixed(step);
         point[1] = ((sample << 5) >> 12) + 8;
         point[6] = point[4];
         point[7] = point[5];
@@ -80,10 +80,10 @@ void renderLayerRibbonAlong(void) {
         point[4] = FIELD_REF(u16, work, 0x2E) + FIELD_REF(s32, work, 0x0C) * segment;
         point[5] = FIELD_REF(u16, work, 0x30) + FIELD_REF(s32, work, 0x10) * segment;
         phase = (FIELD_REF(s32, work, 0x14) + 0x400) & 0xFFF;
-        radius = (func_801782FC(step) * 48) >> 12;
-        radius = (func_801782FC(((segment + g_battle_work[0xB]) & 0x3F) << 6) * radius) >> 12;
-        point[4] += (func_801782FC(phase) * radius) >> 12;
-        sample = func_801783C8(phase);
+        radius = (mathSineFixed(step) * 48) >> 12;
+        radius = (mathSineFixed(((segment + g_battle_work[0xB]) & 0x3F) << 6) * radius) >> 12;
+        point[4] += (mathSineFixed(phase) * radius) >> 12;
+        sample = mathCosineFixed(phase);
         point[2] = point[3];
         point[5] += (sample * radius) >> 12;
         point[3] = func_8017A138((s16)point[6] - (s16)point[4],
@@ -93,11 +93,11 @@ void renderLayerRibbonAlong(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         edge_phase = (point[2] + 0x400) & 0xFFF;
-        prim->x1 = point[6] + ((func_801782FC(edge_phase) << 3) >> 12);
-        prim->y1 = point[7] + ((func_801783C8(edge_phase) << 3) >> 12);
+        prim->x1 = point[6] + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y1 = point[7] + ((mathCosineFixed(edge_phase) << 3) >> 12);
         edge_phase = (point[3] + 0x400) & 0xFFF;
-        prim->x3 = point[4] + ((func_801782FC(edge_phase) << 3) >> 12);
-        prim->y3 = point[5] + ((func_801783C8(edge_phase) << 3) >> 12);
+        prim->x3 = point[4] + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y3 = point[5] + ((mathCosineFixed(edge_phase) << 3) >> 12);
         prim->x0 = point[6];
         prim->y0 = point[7];
         prim->x2 = point[4];
@@ -136,15 +136,15 @@ void renderLayerRibbonAlong(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         edge_phase = (point[2] + 0x400) & 0xFFF;
-        prim->x1 = D_1F80000C + ((func_801782FC(edge_phase) * (s16)point[0]) >> 12);
-        prim->y1 = D_1F80000E + ((func_801783C8(edge_phase) * (s16)point[0]) >> 12);
-        prim->x0 = D_1F80000C + ((func_801782FC(edge_phase) << 3) >> 12);
-        prim->y0 = D_1F80000E + ((func_801783C8(edge_phase) << 3) >> 12);
+        prim->x1 = D_1F80000C + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->y1 = D_1F80000E + ((mathCosineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->x0 = D_1F80000C + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
         edge_phase = (D_1F800006 + 0x400) & 0xFFF;
-        prim->x3 = D_1F800008 + ((func_801782FC(edge_phase) * (s16)D_1F800002) >> 12);
-        prim->y3 = D_1F80000A + ((func_801783C8(edge_phase) * (s16)D_1F800002) >> 12);
-        prim->x2 = D_1F800008 + ((func_801782FC(edge_phase) << 3) >> 12);
-        prim->y2 = D_1F80000A + ((func_801783C8(edge_phase) << 3) >> 12);
+        prim->x3 = D_1F800008 + ((mathSineFixed(edge_phase) * (s16)D_1F800002) >> 12);
+        prim->y3 = D_1F80000A + ((mathCosineFixed(edge_phase) * (s16)D_1F800002) >> 12);
+        prim->x2 = D_1F800008 + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y2 = D_1F80000A + ((mathCosineFixed(edge_phase) << 3) >> 12);
         prim->r0 = green;
         prim->g0 = blue;
         prim->b0 = blue_edge;
@@ -179,11 +179,11 @@ void renderLayerRibbonAlong(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         edge_phase = (D_1F800004 - 0x400) & 0xFFF;
-        prim->x0 = D_1F80000C + ((func_801782FC(edge_phase) << 3) >> 12);
-        prim->y0 = D_1F80000E + ((func_801783C8(edge_phase) << 3) >> 12);
+        prim->x0 = D_1F80000C + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
         edge_phase = (D_1F800006 - 0x400) & 0xFFF;
-        prim->x2 = D_1F800008 + ((func_801782FC(edge_phase) << 3) >> 12);
-        prim->y2 = D_1F80000A + ((func_801783C8(edge_phase) << 3) >> 12);
+        prim->x2 = D_1F800008 + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y2 = D_1F80000A + ((mathCosineFixed(edge_phase) << 3) >> 12);
         prim->x1 = D_1F80000C;
         prim->y1 = D_1F80000E;
         prim->x3 = D_1F800008;
@@ -222,15 +222,15 @@ void renderLayerRibbonAlong(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         edge_phase = (D_1F800004 - 0x400) & 0xFFF;
-        prim->x0 = D_1F80000C + ((func_801782FC(edge_phase) * (s16)point[0]) >> 12);
-        prim->y0 = D_1F80000E + ((func_801783C8(edge_phase) * (s16)point[0]) >> 12);
-        prim->x1 = D_1F80000C + ((func_801782FC(edge_phase) << 3) >> 12);
-        prim->y1 = D_1F80000E + ((func_801783C8(edge_phase) << 3) >> 12);
+        prim->x0 = D_1F80000C + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->x1 = D_1F80000C + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y1 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
         edge_phase = (D_1F800006 - 0x400) & 0xFFF;
-        prim->x2 = D_1F800008 + ((func_801782FC(edge_phase) * (s16)D_1F800002) >> 12);
-        prim->y2 = D_1F80000A + ((func_801783C8(edge_phase) * (s16)D_1F800002) >> 12);
-        prim->x3 = D_1F800008 + ((func_801782FC(edge_phase) << 3) >> 12);
-        prim->y3 = D_1F80000A + ((func_801783C8(edge_phase) << 3) >> 12);
+        prim->x2 = D_1F800008 + ((mathSineFixed(edge_phase) * (s16)D_1F800002) >> 12);
+        prim->y2 = D_1F80000A + ((mathCosineFixed(edge_phase) * (s16)D_1F800002) >> 12);
+        prim->x3 = D_1F800008 + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y3 = D_1F80000A + ((mathCosineFixed(edge_phase) << 3) >> 12);
         prim->r1 = green;
         prim->g1 = blue;
         prim->b1 = blue_edge;

@@ -5,13 +5,13 @@
  * them: func_801AFE18 fills the 0x20-byte projection scratch, func_801AFF04
  * projects the three-word point handed as arg0 into the screen pair written at
  * arg1, func_8017AA94 stamps the LINE_G2 packet at the address it is handed,
- * and func_801782FC/func_801783C8 are the rotation pair whose products the
+ * and mathSineFixed/mathCosineFixed are the rotation pair whose products the
  * direction components here shift down eight. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 void func_8017AA94(void* arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 /* Shared main-RAM player position triple the projected base point is built
  * from: its three words are the anchor the two record extents are added to.
  * @source 0x80145EC4 @kind data */
@@ -25,9 +25,9 @@ extern s32 D_80145EC4[];
  * g_PrimCursor with dfe 0 and dtd 1, and appendRenderPrim queues the 0xC-byte
  * DR_MODE under OT slot 1. It then derives the running direction from the
  * signed record halfwords at +0x2 and +0x4: the first product of
- * func_801782FC(+0x2) with func_801783C8(+0x4) shifted down eight is the x
- * component, the same func_801782FC(+0x2) with func_801782FC(+0x4) is the y
- * component and func_801783C8(+0x2) shifted up four is the z component, and
+ * mathSineFixed(+0x2) with mathCosineFixed(+0x4) shifted down eight is the x
+ * component, the same mathSineFixed(+0x2) with mathSineFixed(+0x4) is the y
+ * component and mathCosineFixed(+0x2) shifted up four is the z component, and
  * func_801AFE18 fills the 0x20-byte projection scratch in the same 0x80-byte
  * frame. The four passes then each reload g_PrimCursor, stamp that packet with
  * func_8017AA94, mark it semi-transparent, and fill one 0x14-byte LINE_G2: the
@@ -58,11 +58,11 @@ void renderRotatedGouraudLines(u8* arg0) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
   appendRenderPrim(1, 0xC);
   i = 0;
-  dir.vx = (func_801782FC(*(s16*)(arg0 + 2)) *
-      func_801783C8(*(s16*)(arg0 + 4))) >> 8;
-  dir.vy = (func_801782FC(*(s16*)(arg0 + 2)) *
-      func_801782FC(*(s16*)(arg0 + 4))) >> 8;
-  dir.vz = func_801783C8(*(s16*)(arg0 + 2)) << 4;
+  dir.vx = (mathSineFixed(*(s16*)(arg0 + 2)) *
+      mathCosineFixed(*(s16*)(arg0 + 4))) >> 8;
+  dir.vy = (mathSineFixed(*(s16*)(arg0 + 2)) *
+      mathSineFixed(*(s16*)(arg0 + 4))) >> 8;
+  dir.vz = mathCosineFixed(*(s16*)(arg0 + 2)) << 4;
   func_801AFE18(scratch);
   do {
     line = (LINE_G2*)g_PrimCursor;

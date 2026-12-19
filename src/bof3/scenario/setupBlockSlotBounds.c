@@ -9,8 +9,8 @@ void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 s32 func_801786E8(void);
 void func_80178818(void* arg0, void* arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F90F4
  * @behavior Block setup pass for the shared 0x800E4C24 block handed in $a0. It
@@ -51,9 +51,9 @@ void setupBlockSlotBounds(u8* block) {
   angle = 0;
   row = 0;
   do {
-    d[0] = (func_801782FC(*(u16*)(block + 0x510)) * func_801783C8(angle)) >> 12;
-    d[1] = (func_801782FC(*(u16*)(block + 0x510)) * func_801782FC(angle)) >> 12;
-    d[2] = func_801783C8(*(u16*)(block + 0x510));
+    d[0] = (mathSineFixed(*(u16*)(block + 0x510)) * mathCosineFixed(angle)) >> 12;
+    d[1] = (mathSineFixed(*(u16*)(block + 0x510)) * mathSineFixed(angle)) >> 12;
+    d[2] = mathCosineFixed(*(u16*)(block + 0x510));
     dot = *(s32*)(block + 0x514) * d[0] +
           *(s32*)(block + 0x518) * d[1] +
           *(s32*)(block + 0x51C) * d[2];

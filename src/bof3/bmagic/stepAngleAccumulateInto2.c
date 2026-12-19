@@ -9,8 +9,8 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * Each rotates the halfword angle argument and returns the scaled step word.
  * Both addresses are bound by this target's generated undefined_funcs_auto.txt,
  * so neither needs a target-map row. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F0248
  * @behavior Entry 23 of the overlay handler word run that starts at 0x801EEC04,
@@ -48,9 +48,9 @@ void stepAngleAccumulateInto2(void) {
   u8 count;
 
   *(s32 *)(D_1F800044 + 0x34) +=
-      (func_801782FC(*(s32 *)(D_1F800044 + 0xC)) * 0x2000) >> 12;
+      (mathSineFixed(*(s32 *)(D_1F800044 + 0xC)) * 0x2000) >> 12;
 
-  step = (func_801783C8(*(s32 *)(D_1F800044 + 0xC)) * 0x2000) >> 12;
+  step = (mathCosineFixed(*(s32 *)(D_1F800044 + 0xC)) * 0x2000) >> 12;
 
   work = D_1F800044;
   *(s32 *)(work + 0x38) += step;

@@ -9,9 +9,9 @@
  * entries of the pool at 0x801F0454, so the cell holds a live record when this
  * function runs. Splat binds the address through this target generated
  * undefined_syms_auto.txt row, so no map row is needed. The cell is read once by
- * the opening func_80155A08 for both of its cell words, once for the three
+ * the opening linkGridPrimitive for both of its cell words, once for the three
  * colour products, once more inside the loop after the primitives those
- * products feed have been emitted, and once by the closing func_80155A08, so it
+ * products feed have been emitted, and once by the closing linkGridPrimitive, so it
  * is bound by name rather than kept in a local. */
 extern u8 *D_801F1054; /* @source 0x801F1054 @kind data */
 
@@ -47,7 +47,7 @@ extern u8 D_801F043C[];  /* @source 0x801F043C @kind data */
  * primitive at g_PrimCursor with the given kind and advances the cursor by the
  * given size class, which is why this body links a 0xC-byte packet once and
  * then one 0x1C-byte packet per triangle. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared primitive seed helper: it sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
@@ -56,8 +56,8 @@ void func_8017A97C(void *arg0);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -82,9 +82,9 @@ s32 GetGraphType(void);
  *           0x1F800018 are cleared. The body runs four iterations; each takes a
  *           fresh g_PrimCursor primitive, seeds it through func_8017A97C and
  *           marks it semi-transparent, fills the two later vertices from the
- *           func_801782FC and func_801783C8 samples of the phase cells scaled by
+ *           mathSineFixed and mathCosineFixed samples of the phase cells scaled by
  *           the radius cells and shifted right 12, with the shared z of the
- *           func_801782FC sample of the jitter cell shifted right 7, projects the
+ *           mathSineFixed sample of the jitter cell shifted right 7, projects the
  *           three vertices through RotTransPers3 into the primitive vertex pairs
  *           at 0x08/0x10/0x18 with the two result words at $sp+0x20 and
  *           $sp+0x24, writes the colour bytes so that the first vertex takes the
@@ -130,7 +130,7 @@ void renderPhasedOriginLifetime(
     graph_value = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph_value, 0);
-  func_80155A08(*(s32 *)(D_801F1054 + 0x10), *(s32 *)(D_801F1054 + 0x14), 2,
+  linkGridPrimitive(*(s32 *)(D_801F1054 + 0x10), *(s32 *)(D_801F1054 + 0x14), 2,
                 0xC);
 
   tint = &D_1F80000A;
@@ -157,11 +157,11 @@ void renderPhasedOriginLifetime(
     func_8017A97C(prim);
     SetSemiTrans(prim, 1);
 
-    mid->vx = (func_801782FC(work[2]) * work[0]) >> 12;
-    mid->vy = (func_801783C8(work[2]) * work[0]) >> 12;
-    (mid + 1)->vx = (func_801782FC(work[3]) * work[1]) >> 12;
-    (mid + 1)->vy = (func_801783C8(work[3]) * work[1]) >> 12;
-    z = (u32)func_801782FC(work[4]) >> 7;
+    mid->vx = (mathSineFixed(work[2]) * work[0]) >> 12;
+    mid->vy = (mathCosineFixed(work[2]) * work[0]) >> 12;
+    (mid + 1)->vx = (mathSineFixed(work[3]) * work[1]) >> 12;
+    (mid + 1)->vy = (mathCosineFixed(work[3]) * work[1]) >> 12;
+    z = (u32)mathSineFixed(work[4]) >> 7;
     (mid + 1)->vz = mid->vz = z;
 
     RotTransPers3(mid - 1, mid, mid + 1, (long *)&prim->x0, (long *)&prim->x1,
@@ -177,7 +177,7 @@ void renderPhasedOriginLifetime(
     prim->g2 = ((u16 *)work)[6];
     prim->b2 = ((u16 *)work)[7];
 
-    func_80155A08(*(s32 *)(D_801F1054 + 0x10), *(s32 *)(D_801F1054 + 0x14), 2,
+    linkGridPrimitive(*(s32 *)(D_801F1054 + 0x10), *(s32 *)(D_801F1054 + 0x14), 2,
                   0x1C);
     i++;
   } while (i < 4);

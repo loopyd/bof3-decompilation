@@ -37,7 +37,7 @@ extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
  * advances the cursor by that size. This body links one 0xC-byte draw-mode
  * packet and then four 0x34-byte POLY_GT4 packets per iteration, all with kind
  * 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared primitive seed at 0x8017A9E0, sitting in the SDK library slot between
  * SetPolyG4 at 0x8017A9CC and SetSprt8 at 0x8017A9F4. The object this body
@@ -51,7 +51,7 @@ void func_8017A9E0(POLY_GT4 *arg0);
  * whose 0x801783C8 partner this body never calls. It returns the fixed-point
  * sample of a 12-bit phase, which this body multiplies by a scratchpad cell and
  * shifts right 12 at every one of its four calls. */
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -154,14 +154,14 @@ void renderPerSteppingTexels(
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                   2, 0xC);
 
-    cells[0] = (func_801782FC((i + 1) * 64) * *(s16 *)(cells - 4)) >> 12;
-    cells[1] = (func_801782FC(i * 64) * *(s16 *)(cells - 4)) >> 12;
-    sample[7] = (func_801782FC(i * 64) * sample[1]) >> 12;
+    cells[0] = (mathSineFixed((i + 1) * 64) * *(s16 *)(cells - 4)) >> 12;
+    cells[1] = (mathSineFixed(i * 64) * *(s16 *)(cells - 4)) >> 12;
+    sample[7] = (mathSineFixed(i * 64) * sample[1]) >> 12;
     sample[1] = g_battle_work[9] * 3 + (rand() & 0xF);
-    sample[6] = (func_801782FC((i + 1) * 64) * sample[1]) >> 12;
+    sample[6] = (mathSineFixed((i + 1) * 64) * sample[1]) >> 12;
 
     primitive = (POLY_GT4 *)g_PrimCursor;
     func_8017A9E0(primitive);
@@ -198,7 +198,7 @@ void renderPerSteppingTexels(
     primitive->v2 = vrow2 + tint;
     primitive->v3 = vrow2 + tint;
     primitive->u2 = ub;
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                   2, 0x34);
 
     primitive = (POLY_GT4 *)g_PrimCursor;
@@ -234,7 +234,7 @@ void renderPerSteppingTexels(
     ub = *(u8 *)(cells + 1) - 0x80;
     primitive->u3 = ub;
     primitive->v3 = vrow2 + tint;
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                   2, 0x34);
 
     primitive = (POLY_GT4 *)g_PrimCursor;
@@ -274,7 +274,7 @@ void renderPerSteppingTexels(
     primitive->v3 = vrow2;
     ub = -0x80 - *(u8 *)(cells + 1);
     primitive->u3 = ub;
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                   2, 0x34);
 
     primitive = (POLY_GT4 *)g_PrimCursor;
@@ -312,7 +312,7 @@ void renderPerSteppingTexels(
     ub = -0x80 - *(u8 *)(sample + 7);
     primitive->u3 = ub;
     primitive->v3 = vrow2;
-    func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                   2, 0x34);
   }
 }

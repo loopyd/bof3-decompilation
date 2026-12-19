@@ -32,8 +32,8 @@ extern u8 D_801F0B9D[]; /* @source 0x801F0B9D @kind data */
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
  * fixed-point sample in the scale the `>> 12` products below divide by; the
  * exact bmagic fan siblings declare the same pair with the same prototypes. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic fan sibling
@@ -137,11 +137,11 @@ void renderFanCoefficientTint(
     prim->y0 = centreY;
 
     i++;
-    prim->x1 = centreX + ((func_801782FC(*phase) * phase[-2]) >> 12);
-    prim->y1 = centreY + ((func_801783C8(*phase) * phase[-2]) >> 12);
+    prim->x1 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
+    prim->y1 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
     *phase = i << 8;
-    prim->x2 = centreX + ((func_801782FC(*phase) * phase[-2]) >> 12);
-    prim->y2 = centreY + ((func_801783C8(*phase) * phase[-2]) >> 12);
+    prim->x2 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
+    prim->y2 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
 
     prim->r0 = cells[4];
     prim->g0 = cells[5];

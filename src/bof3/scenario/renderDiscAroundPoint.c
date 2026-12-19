@@ -16,7 +16,7 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
  * widens by one unit on alternate frames. The loop then runs sixteen iterations
  * of one semi-transparent POLY_G3 emission at the primitive cursor: vertex 0 is
  * the projected point, vertex 1 is that point offset by the radius rotated
- * through func_801783C8 and func_801782FC at the running phase, and vertex 2
+ * through mathCosineFixed and mathSineFixed at the running phase, and vertex 2
  * repeats it at the phase plus 0x100, both products being shifted down by
  * twelve, the 0x1000-unit turn and the fixed-point radius those helpers carry.
  * The phase advances by 0x100 per pass, so the fan closes exactly one turn at
@@ -81,12 +81,12 @@ void renderDiscAroundPoint(
     angle = phase;
     prim->x0 = screen[0];
     prim->y0 = screen[1];
-    prim->x1 = screen[0] + ((radius * func_801783C8(angle)) >> 12);
-    prim->y1 = screen[1] + ((radius * func_801782FC(angle)) >> 12);
+    prim->x1 = screen[0] + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y1 = screen[1] + ((radius * mathSineFixed(angle)) >> 12);
     phase += 0x100;
     angle = phase;
-    prim->x2 = screen[0] + ((radius * func_801783C8(angle)) >> 12);
-    prim->y2 = screen[1] + ((radius * func_801782FC(angle)) >> 12);
+    prim->x2 = screen[0] + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y2 = screen[1] + ((radius * mathSineFixed(angle)) >> 12);
     prim->r0 = prim->g0 = prim->b0 = record[3];
     prim->r2 = prim->g2 = prim->b2 = 0;
     prim->r1 = prim->g1 = prim->b1 = 0;

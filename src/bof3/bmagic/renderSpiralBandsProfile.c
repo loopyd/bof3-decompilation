@@ -41,8 +41,8 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * offset and the 0x801782FC sample for every y offset, as the exact bmagic
  * sibling drawFourPhasedTrianglesFromOriginTintedByWorkRecordLifetimeBmagicMagic10603_801EF5F4
  * does. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper, called on the fresh cursor primitive before
  * this body writes its colour bytes. */
@@ -52,7 +52,7 @@ void func_8017A97C(void *arg0);
  * and the packet size, links the primitive at g_PrimCursor and advances the
  * cursor by that size, which is why this body links a 0xC-byte packet once per
  * band and one 0x1C-byte packet per triangle. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -174,22 +174,22 @@ void renderSpiralBandsProfile(
       break;
     }
 
-    *(u16 *)0x1F800024 = func_801783C8(0) * D_1F800000.bandRadius >> 12;
-    *(u16 *)0x1F800026 = func_801782FC(0) * D_1F800000.bandRadius >> 12;
+    *(u16 *)0x1F800024 = mathCosineFixed(0) * D_1F800000.bandRadius >> 12;
+    *(u16 *)0x1F800026 = mathSineFixed(0) * D_1F800000.bandRadius >> 12;
     *(u16 *)0x1F800028 = 0;
 
     cell = &D_1F80000C;
     j = 1;
     step = 1;
     do {
-      vertex[0].vx = func_801783C8(step << 8) * *(s32 *)0x1F800004 >> 12;
-      vertex[0].vy = func_801782FC(step << 8) * *(s32 *)0x1F800004 >> 12;
+      vertex[0].vx = mathCosineFixed(step << 8) * *(s32 *)0x1F800004 >> 12;
+      vertex[0].vy = mathSineFixed(step << 8) * *(s32 *)0x1F800004 >> 12;
       vertex[0].vz = *(s32 *)0x1F800008;
       vertex[1].vx = vertex[2].vx;
       vertex[1].vy = vertex[2].vy;
       vertex[1].vz = 0;
-      vertex[2].vx = func_801783C8(j << 9) * D_1F800000.bandRadius >> 12;
-      vertex[2].vy = func_801782FC(j << 9) * D_1F800000.bandRadius >> 12;
+      vertex[2].vx = mathCosineFixed(j << 9) * D_1F800000.bandRadius >> 12;
+      vertex[2].vy = mathSineFixed(j << 9) * D_1F800000.bandRadius >> 12;
       vertex[2].vz = 0;
 
       x = (vertex[2].vx << 9) + *(s32 *)(g_battle_work + 0x34);
@@ -201,7 +201,7 @@ void renderSpiralBandsProfile(
         tpage = 0x35;
       }
       SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-      func_80155A08(x, y, 2, 0xC);
+      linkGridPrimitive(x, y, 2, 0xC);
 
       prim = (POLY_G3 *)g_PrimCursor;
       func_8017A97C(prim);
@@ -239,7 +239,7 @@ void renderSpiralBandsProfile(
 
       RotTransPers3(vertex, vertex + 1, vertex + 2, (long *)&prim->x0,
                     (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);
-      func_80155A08(x, y, 2, 0x1C);
+      linkGridPrimitive(x, y, 2, 0x1C);
       j++;
       step += 2;
     } while (j < 9);

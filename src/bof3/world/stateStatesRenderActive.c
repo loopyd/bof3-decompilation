@@ -40,8 +40,8 @@ void renderProjectedDotTile(
 /* 0x801783C8 and 0x801782FC - the main executable's angle pair. Both take the
  * record angle halfword and return the 0x10000-scaled offset the states scale
  * and add to the emitter origin. */
-s32 func_801783C8(u16 angle);
-s32 func_801782FC(u16 angle);
+s32 mathCosineFixed(u16 angle);
+s32 mathSineFixed(u16 angle);
 
 /* @source 0x801F36B0
  * @behavior Per-frame sweep of the 0x100 entries of the 0x1C-byte-stride effect
@@ -113,10 +113,10 @@ s32 stateStatesRenderActive(void) {
         }
         break;
       case 2:
-        record->pos_x_0c = (func_801783C8(record->angle_08) << 4) +
+        record->pos_x_0c = (mathCosineFixed(record->angle_08) << 4) +
                            FIELD_REF(s32, scratchpadWorkPointer, 0x34u) - 0x58000;
         record->pos_y_10 =
-            (func_801782FC(record->angle_08) << 4) + FIELD_REF(s32, scratchpadWorkPointer, 0x38u);
+            (mathSineFixed(record->angle_08) << 4) + FIELD_REF(s32, scratchpadWorkPointer, 0x38u);
         record->angle_08 = (record->angle_08 + (record->dir_03 != 0 ? 0x80 : -0x80)) &
                            0xFFF;
         if (--record->timer_01 == 0) {
@@ -124,10 +124,10 @@ s32 stateStatesRenderActive(void) {
         }
         break;
       case 3:
-        record->pos_x_0c = (func_801783C8(record->angle_08) << 4) +
+        record->pos_x_0c = (mathCosineFixed(record->angle_08) << 4) +
                            FIELD_REF(s32, scratchpadWorkPointer, 0x34u) - 0x58000;
         record->pos_y_10 =
-            (func_801782FC(record->angle_08) << 4) + FIELD_REF(s32, scratchpadWorkPointer, 0x38u);
+            (mathSineFixed(record->angle_08) << 4) + FIELD_REF(s32, scratchpadWorkPointer, 0x38u);
         record->angle_08 = (record->angle_08 + (record->dir_03 != 0 ? 0x80 : -0x80)) &
                            0xFFF;
         if (FIELD_REF(u8, scratchpadWorkPointer, 0x06u) == 2) {
@@ -137,8 +137,8 @@ s32 stateStatesRenderActive(void) {
         }
         break;
       case 4:
-        record->pos_x_0c += (record->speed_04 * func_801783C8(record->angle_08)) >> 4;
-        record->pos_y_10 += (record->speed_04 * func_801782FC(record->angle_08)) >> 4;
+        record->pos_x_0c += (record->speed_04 * mathCosineFixed(record->angle_08)) >> 4;
+        record->pos_y_10 += (record->speed_04 * mathSineFixed(record->angle_08)) >> 4;
         if (--record->timer_01 == 0) {
           record->flags_00 = 0;
         }

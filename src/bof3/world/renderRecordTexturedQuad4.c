@@ -21,7 +21,7 @@ void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x8015556
 /* Shared primitive linker of the main executable: links the packet at the
  * record position pair 0x34/0x38 with the given kind and advances by the
  * given size. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F3F84
  * @behavior Overlay record draw routine called by the byte-2 state handlers of
@@ -30,7 +30,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           texture depth 0x225 for types 1 and 2 and 0x95 otherwise, arms
  *           SetDrawMode on the shared primitive cursor g_PrimCursor with both
  *           dither arguments zero, and links a 0xC-byte packet at the record
- *           position words 0x34 and 0x38 through func_80155A08 with kind -2.
+ *           position words 0x34 and 0x38 through linkGridPrimitive with kind -2.
  *           It seeds the cursor as a POLY_FT4 through SetPolyFT4 and
  *           SetShadeTex, then fills the four scratchpad vectors at 0x1F800014
  *           from the work record published at scratchpad pointer cell
@@ -48,7 +48,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           the primitive vertex pairs, func_80155560 fills its texture state
  *           from (route byte << 21) | 0x01500000 | (signed halfword 0x2E)
  *           through a reloaded record pointer, and a 0x28-byte packet is linked
- *           at the same record position words through func_80155A08 with kind
+ *           at the same record position words through linkGridPrimitive with kind
  *           -2. Takes no arguments and returns nothing; the 0x48-byte frame
  *           keeps $ra at 0x40 and $s0 through $s3 below it, with the
  *           projection depth and flag results at stack slots 0x28 and 0x2C.
@@ -66,7 +66,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           area158 supplied the standard statement order, the scratchpad deck
  *           fills, the pointer-local reload points and the depth expressions;
  *           the exact sibling renderRecordQuad of area157 supplied the
- *           GetGraphType branch layout, the func_80155A08 append calls with
+ *           GetGraphType branch layout, the linkGridPrimitive append calls with
  *           kind -2 and the reloaded texture-command pointer. Both spans differ
  *           in their helper words and texture command, so they are shape donors
  *           rather than clone sources, and every literal, passed constant and
@@ -99,7 +99,7 @@ void renderRecordTexturedQuad(
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
   setupWork = SPAD_ADDR(u8, 0x44u);
   setupWork = *(u8**)setupWork;
-  func_80155A08(FIELD_REF(s32, setupWork, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, setupWork, 0x34),
                 FIELD_REF(s32, setupWork, 0x38), -2, 0xC);
 
   prim = (POLY_FT4*)g_PrimCursor;
@@ -157,6 +157,6 @@ void renderRecordTexturedQuad(
                 (void*)prim, 1);
   tailWork = SPAD_ADDR(u8, 0x44u);
   tailWork = *(u8**)tailWork;
-  func_80155A08(FIELD_REF(s32, tailWork, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, tailWork, 0x34),
                 FIELD_REF(s32, tailWork, 0x38), -2, 0x28);
 }

@@ -4,8 +4,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 func_801783C8(s32 angle);
-extern s32 func_801782FC(s32 angle);
+extern s32 mathCosineFixed(s32 angle);
+extern s32 mathSineFixed(s32 angle);
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 /* @source 0x801F0314
@@ -41,10 +41,10 @@ void incrementProjectSubtractSource(void) {
     FIELD_REF(s32, work, 0xC) = turn;
     *angle = (turn & 0x7F) << 5;
     D_1F800000 = 0x18;
-    sample = func_801783C8(*angle);
+    sample = mathCosineFixed(*angle);
     FIELD_REF(u32, g_battle_work, 0x34) =
         FIELD_REF(u32, D_801EB4E0, 0x34) + sample * D_1F800000;
-    sample = func_801782FC(*angle);
+    sample = mathSineFixed(*angle);
     step = sample * D_1F800000;
     tail = g_battle_work;
     position = FIELD_REF(u32, D_801EB4E0, 0x38);

@@ -43,8 +43,8 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
  * vertex is scaled by a second pair of samples taken from the latitude phase
  * alone. The body never caches a sample: both are called again for each of the
  * nine halfwords it writes, which is why the payload repeats the pair. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker at 0x80155A08: it resolves the (x, y) screen cell
  * through the shared cell-size pair, links the primitive at g_PrimCursor with
@@ -52,7 +52,7 @@ s32 func_801783C8(s32 arg0);
  * the 0xC-byte draw-mode packet at the work object projection words 0x34 and
  * 0x38 before the bands and one 0x18-byte flat quad after each pass, both with
  * kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared libgpu POLY_F4 initialiser, the six-word flat-quad packet the `addiu
  * $a3` of the closing packet link sizes at 0x18. It sits between the cursor
@@ -114,7 +114,7 @@ s32 GetGraphType(void);
  *           eighth, the ramp that peaks on the eighth step. Both tint arms
  *           write that blue, which this source states once after the arm join
  *           because the payload's repeat of the constant is described in the
- *           residual below. func_80155A08 links each quad at the same record
+ *           residual below. linkGridPrimitive links each quad at the same record
  *           words with kind 2. Frame 0x58 keeps $ra and all nine saved
  *           registers plus the SetDrawMode stack argument and the six
  *           RotTransPers4 stack arguments.
@@ -166,17 +166,17 @@ void renderHemisphereCentredLeading(
   shape = (SVECTOR *)(next - 4);
   band = 0x800;
   outer = 0x700;
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 2, 0xC);
   cells = &D_1F800000;
   *cells = 0x20;
   do {
-    next[0] = (func_801782FC(0) * ((func_801783C8(outer) * *cells) >> 12)) >> 12;
-    next[1] = (func_801783C8(0) * ((func_801783C8(outer) * *cells) >> 12)) >> 12;
-    next[2] = ((func_801782FC(outer) * *cells) >> 12) + 0x1C0;
-    next[8] = (func_801782FC(0) * ((func_801783C8(band) * *cells) >> 12)) >> 12;
-    next[9] = (func_801783C8(0) * ((func_801783C8(band) * *cells) >> 12)) >> 12;
-    next[0xA] = ((func_801782FC(band) * *cells) >> 12) + 0x1C0;
+    next[0] = (mathSineFixed(0) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
+    next[1] = (mathCosineFixed(0) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
+    next[2] = ((mathSineFixed(outer) * *cells) >> 12) + 0x1C0;
+    next[8] = (mathSineFixed(0) * ((mathCosineFixed(band) * *cells) >> 12)) >> 12;
+    next[9] = (mathCosineFixed(0) * ((mathCosineFixed(band) * *cells) >> 12)) >> 12;
+    next[0xA] = ((mathSineFixed(band) * *cells) >> 12) + 0x1C0;
     i = 1;
     do {
       phase = i << 8;
@@ -184,18 +184,18 @@ void renderHemisphereCentredLeading(
       shape[0].vy = shape[1].vy;
       shape[0].vz = shape[1].vz;
       shape[1].vx =
-          (func_801782FC(phase) * ((func_801783C8(outer) * *cells) >> 12)) >> 12;
+          (mathSineFixed(phase) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
       shape[1].vy =
-          (func_801783C8(phase) * ((func_801783C8(outer) * *cells) >> 12)) >> 12;
-      shape[1].vz = ((func_801782FC(outer) * *cells) >> 12) + 0x1C0;
+          (mathCosineFixed(phase) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
+      shape[1].vz = ((mathSineFixed(outer) * *cells) >> 12) + 0x1C0;
       shape[2].vx = shape[3].vx;
       shape[2].vy = shape[3].vy;
       shape[2].vz = shape[3].vz;
       shape[3].vx =
-          (func_801782FC(phase) * ((func_801783C8(band) * *cells) >> 12)) >> 12;
+          (mathSineFixed(phase) * ((mathCosineFixed(band) * *cells) >> 12)) >> 12;
       shape[3].vy =
-          (func_801783C8(phase) * ((func_801783C8(band) * *cells) >> 12)) >> 12;
-      shape[3].vz = ((func_801782FC(band) * *cells) >> 12) + 0x1C0;
+          (mathCosineFixed(phase) * ((mathCosineFixed(band) * *cells) >> 12)) >> 12;
+      shape[3].vz = ((mathSineFixed(band) * *cells) >> 12) + 0x1C0;
 
       if (i >= 5) {
         prim = (POLY_F4 *)g_PrimCursor;
@@ -221,7 +221,7 @@ void renderHemisphereCentredLeading(
         }
         prim->b0 = 1;
 
-        func_80155A08(*(s32 *)(g_battle_work + 0x34),
+        linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                       *(s32 *)(g_battle_work + 0x38), 2, 0x18);
       }
       i++;

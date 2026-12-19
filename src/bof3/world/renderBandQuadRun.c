@@ -53,7 +53,7 @@ extern s8 D_801F3686[]; /* @source 0x801F3686 @kind data */
  * size, and the filler writes the packed texture page, texture window and
  * colour lookup word into the packet at the cursor and starts its texture-state
  * run. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2,
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2,
                           s32 arg3); /* @source 0x80155A08 */
 extern void func_80155560(u32 arg0, void* arg1,
                           s32 arg2); /* @source 0x80155560 */
@@ -87,7 +87,7 @@ extern void func_80155560(u32 arg0, void* arg1,
  *           The record byte 0, doubled and stepped by one when the work record
  *           depth halfword 0x3E differs from -0x200, indexes the signed shade
  *           table at 0x801F3674, and that signed byte is passed to the linker
- *           func_80155A08 as its kind beside the two masked colour words of the
+ *           linkGridPrimitive as its kind beside the two masked colour words of the
  *           record as the 16.16 position pair and 0x28 as the packet size. The
  *           run is walked with one byte offset and one record index, both
  *           advanced by the record step, and one running record pointer for the
@@ -185,7 +185,7 @@ void renderBandQuadRun(void) {
       y = word & 0xFF0000;
       rest = (*(s16*)(D_1F800044 + 0x3E) != -0x200);
       shade = D_801F3674[(word & 0xFF) * 2 + rest];
-      func_80155A08(x, y, shade, 0x28);
+      linkGridPrimitive(x, y, shade, 0x28);
       index++;
       off += 8;
       rec += 8;

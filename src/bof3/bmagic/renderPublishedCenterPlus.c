@@ -46,15 +46,15 @@ extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  * and advances the cursor by the given size, which is why the body re-reads
  * g_PrimCursor at the top of every iteration. This body links a 0xC-byte
  * draw-mode packet and then one 0x1C-byte packet per triangle. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. Each triangle takes the
  * 0x801782FC sample for its x vertices and the 0x801783C8 sample for its y
  * vertices, and the phase steps by 0x200 per triangle, so eight triangles close
  * the 0x1000 circle. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* PsyQ random generator at 0x8017E3D4, bound through this target's generated
  * undefined-funcs row and declared the way the other bmagic sources declare
@@ -137,7 +137,7 @@ void renderPublishedCenterPlus(
   }
 
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
+  linkGridPrimitive(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
                 0xC);
 
   i = 0;
@@ -162,15 +162,15 @@ void renderPublishedCenterPlus(
     *(u16 *)(primitive + 0xA) = center[1];
     phase = i << 9;
     *(u16 *)(primitive + 0x10) =
-        center[0] + ((func_801782FC(phase) * *(s16 *)(center + 2)) >> 12);
+        center[0] + ((mathSineFixed(phase) * *(s16 *)(center + 2)) >> 12);
     *(u16 *)(primitive + 0x12) =
-        center[1] + ((func_801783C8(phase) * *(s16 *)(center + 2)) >> 12);
+        center[1] + ((mathCosineFixed(phase) * *(s16 *)(center + 2)) >> 12);
     i++;
     phase = i << 9;
     *(u16 *)(primitive + 0x18) =
-        center[0] + ((func_801782FC(phase) * *(s16 *)(center + 2)) >> 12);
+        center[0] + ((mathSineFixed(phase) * *(s16 *)(center + 2)) >> 12);
     *(u16 *)(primitive + 0x1A) =
-        center[1] + ((func_801783C8(phase) * *(s16 *)(center + 2)) >> 12);
+        center[1] + ((mathCosineFixed(phase) * *(s16 *)(center + 2)) >> 12);
 
     primitive[4] = center[4];
     primitive[5] = center[5];
@@ -182,7 +182,7 @@ void renderPublishedCenterPlus(
     primitive[0x15] = center[7];
     primitive[0x16] = center[7];
 
-    func_80155A08(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
+    linkGridPrimitive(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
                   0x1C);
   } while (i < 8);
 }

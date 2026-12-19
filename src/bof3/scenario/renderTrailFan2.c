@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void renderGivenFadingBlack(u16* center, s32 scale, s32 phase, u8 tint);
 
 /* @source 0x801F90C8
@@ -67,18 +67,18 @@ void renderTrailFan(u8* buffer) {
       prim->y0 = *(u16*)(cur + 0x12);
       prim->x1 = *(u16*)(cur + 0x10) +
                  ((*(u16*)(cur + 0x16) *
-                   func_801783C8(*(u16*)(cur + 0x14) + 0x400)) >> 12);
+                   mathCosineFixed(*(u16*)(cur + 0x14) + 0x400)) >> 12);
       prim->y1 = *(u16*)(cur + 0x12) +
                  ((*(u16*)(cur + 0x16) *
-                   func_801782FC(*(u16*)(cur + 0x14) + 0x400)) >> 12);
+                   mathSineFixed(*(u16*)(cur + 0x14) + 0x400)) >> 12);
       prim->x2 = *(u16*)(next + 0x10);
       prim->y2 = *(u16*)(next + 0x12);
       prim->x3 = *(u16*)(next + 0x10) +
                  ((*(u16*)(next + 0x16) *
-                   func_801783C8(*(u16*)(next + 0x14) + 0x400)) >> 12);
+                   mathCosineFixed(*(u16*)(next + 0x14) + 0x400)) >> 12);
       prim->y3 = *(u16*)(next + 0x12) +
                  ((*(u16*)(next + 0x16) *
-                   func_801782FC(*(u16*)(next + 0x14) + 0x400)) >> 12);
+                   mathSineFixed(*(u16*)(next + 0x14) + 0x400)) >> 12);
       prim->r0 = prim->g0 = prim->b0 = colorA;
       prim->r1 = prim->g1 = prim->b1 = 0;
       prim->r2 = prim->g2 = prim->b2 = colorB;
@@ -88,16 +88,16 @@ void renderTrailFan(u8* buffer) {
       *copy = *(copy - 1);
       copy->x1 = *(u16*)(cur + 0x10) +
                  ((*(u16*)(cur + 0x16) *
-                   func_801783C8(*(u16*)(cur + 0x14) - 0x400)) >> 12);
+                   mathCosineFixed(*(u16*)(cur + 0x14) - 0x400)) >> 12);
       copy->y1 = *(u16*)(cur + 0x12) +
                  ((*(u16*)(cur + 0x16) *
-                   func_801782FC(*(u16*)(cur + 0x14) - 0x400)) >> 12);
+                   mathSineFixed(*(u16*)(cur + 0x14) - 0x400)) >> 12);
       copy->x3 = *(u16*)(next + 0x10) +
                  ((*(u16*)(next + 0x16) *
-                   func_801783C8(*(u16*)(next + 0x14) - 0x400)) >> 12);
+                   mathCosineFixed(*(u16*)(next + 0x14) - 0x400)) >> 12);
       copy->y3 = *(u16*)(next + 0x12) +
                  ((*(u16*)(next + 0x16) *
-                   func_801782FC(*(u16*)(next + 0x14) - 0x400)) >> 12);
+                   mathSineFixed(*(u16*)(next + 0x14) - 0x400)) >> 12);
       colorA -= 4;
       colorB -= 4;
       GpuAppendPrim(1, 0x24);

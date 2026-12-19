@@ -27,8 +27,8 @@ extern void func_8017A97C(void* arg0); /* @source 0x8017A97C */
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the >> 12 products below
  * undo. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Primitive appender of the main executable, called with size class 3 and the
  * 0x1C-byte POLY_G3 packet these triangles occupy. */
@@ -42,8 +42,8 @@ extern void appendRenderPrim(u32 sizeClass, u32 primitiveSize); /* @source 0x801
  *           centre vertex, and lays the two arc vertices on the sine and
  *           cosine of the running phase advanced by 0x100 per step, each
  *           sample scaled by the signed radius through a shift of twelve: the
- *           x coordinate takes func_801783C8 and the y coordinate
- *           func_801782FC. The centre vertex carries the three-byte tint of
+ *           x coordinate takes mathCosineFixed and the y coordinate
+ *           mathSineFixed. The centre vertex carries the three-byte tint of
  *           0x801F4D5C selected by work byte +0x06 times three and the two arc
  *           vertices stay black. The 0x1C-byte packet is appended through
  *           appendRenderPrim at size class 3; the counter is a byte and the
@@ -68,12 +68,12 @@ void renderTintedGouraudFan(
     prim->x0 = centre_x;
     prim->y0 = centre_y;
     angle = phase;
-    prim->x1 = centre_x + ((radius * func_801783C8(angle)) >> 12);
-    prim->y1 = centre_y + ((radius * func_801782FC(angle)) >> 12);
+    prim->x1 = centre_x + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y1 = centre_y + ((radius * mathSineFixed(angle)) >> 12);
     phase += 0x100;
     angle = phase;
-    prim->x2 = centre_x + ((radius * func_801783C8(angle)) >> 12);
-    prim->y2 = centre_y + ((radius * func_801782FC(angle)) >> 12);
+    prim->x2 = centre_x + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y2 = centre_y + ((radius * mathSineFixed(angle)) >> 12);
     prim->r0 = tableLineColors[workRecordCursor1F800044[6]].r;
     prim->g0 = tableLineColors[workRecordCursor1F800044[6]].g;
     prim->b0 = tableLineColors[workRecordCursor1F800044[6]].b;

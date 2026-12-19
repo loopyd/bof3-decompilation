@@ -10,9 +10,9 @@ extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
 extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
 extern u8 D_801F03D4[]; /* @source 0x801F03D4 @kind data */
 
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern s32 GetGraphType(void);
 
 /* @source 0x801EFAA8
@@ -60,17 +60,17 @@ void renderRadialTranslucentQuads(void) {
     tpage = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
   tint = &D_1F800008;
   *tint = g_battle_work[4] * 12;
-  D_1F800000 = (func_801782FC(0) << 6) >> 12;
+  D_1F800000 = (mathSineFixed(0) << 6) >> 12;
   D_1F800004 = D_801F03D4[g_battle_work[8]] << 7;
   edge = &D_1F80002C;
-  *edge = (u32)func_801782FC(D_1F800004) >> 5;
-  D_1F80002E = (u32)func_801783C8(D_1F800004) >> 5;
-  D_1F800030 = (func_801782FC(0) * D_1F800000) >> 12;
+  *edge = (u32)mathSineFixed(D_1F800004) >> 5;
+  D_1F80002E = (u32)mathCosineFixed(D_1F800004) >> 5;
+  D_1F800030 = (mathSineFixed(0) * D_1F800000) >> 12;
 
   step = 1;
   values = tint - 2;
@@ -79,7 +79,7 @@ void renderRadialTranslucentQuads(void) {
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
-    values[0] = (func_801782FC(step << 7) << 6) >> 12;
+    values[0] = (mathSineFixed(step << 7) << 6) >> 12;
     phase = D_801F03D4[g_battle_work[8]];
     x0 = shape[12];
     y0 = shape[13];
@@ -91,9 +91,9 @@ void renderRadialTranslucentQuads(void) {
     shape[9] = y0;
     shape[10] = z0;
     values[1] = ((phase + step) & 0x1F) << 7;
-    shape[12] = (u32)func_801782FC(values[1]) >> 5;
-    shape[13] = (u32)func_801783C8(values[1]) >> 5;
-    z = (func_801782FC((step & 3) << 10) * values[0]) >> 12;
+    shape[12] = (u32)mathSineFixed(values[1]) >> 5;
+    shape[13] = (u32)mathCosineFixed(values[1]) >> 5;
+    z = (mathSineFixed((step & 3) << 10) * values[0]) >> 12;
     shape[4] = shape[12];
     shape[5] = shape[13];
     shape[14] = z;
@@ -114,7 +114,7 @@ void renderRadialTranslucentQuads(void) {
     prim->r3 = values[2];
     prim->g3 = values[2];
     prim->b3 = values[2];
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
   }
 }

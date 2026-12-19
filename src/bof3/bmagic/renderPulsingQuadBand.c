@@ -42,14 +42,14 @@ extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
  * twelve-bit turn in the fixed-point scale the >> 12 products below divide out.
  * The 0x801782FC sample feeds every x halfword and the 0x801783C8 sample every
  * y halfword. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 
 /* Shared primitive linker: links the packet at g_PrimCursor under the work
  * record words 0x34 and 0x38 with the given kind and size. This body links a
  * 0xC-byte packet before the pass loop and a 0x24-byte packet at the end of each
  * pass, both with kind 2. */
-extern void func_80155A08(s32 x, s32 y, s32 kind,
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind,
                           s32 size); /* @source 0x80155A08 @kind function */
 
 /* Shape evidence, not clone proof: a scan of every extracted binary for this
@@ -141,10 +141,10 @@ void renderPulsingQuadBand(
     tpage = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 2, 0xC);
 
-  sample = func_801782FC(0);
+  sample = mathSineFixed(0);
   work = g_battle_work;
   radius = &D_1F800000;
   field = *(s32 *)(work + 0x1C);
@@ -158,10 +158,10 @@ void renderPulsingQuadBand(
   D_1F80000A = angle;
   D_1F800006 = work[0xA];
   shape = (SVECTOR *)&D_1F80001C;
-  shape->vx = (func_801782FC(angle) * *radius) >> 12;
-  D_1F80001E = (func_801783C8(D_1F80000A) * *radius) >> 12;
-  D_1F80002C = (func_801782FC(D_1F80000A) * radius[1]) >> 12;
-  D_1F80002E = (func_801783C8(D_1F80000A) * radius[1]) >> 12;
+  shape->vx = (mathSineFixed(angle) * *radius) >> 12;
+  D_1F80001E = (mathCosineFixed(D_1F80000A) * *radius) >> 12;
+  D_1F80002C = (mathSineFixed(D_1F80000A) * radius[1]) >> 12;
+  D_1F80002E = (mathCosineFixed(D_1F80000A) * radius[1]) >> 12;
 
   step = 1;
   phase = radius + 5;
@@ -170,21 +170,21 @@ void renderPulsingQuadBand(
   do {
     sample = step + phase[-1];
     *phase = (sample & 0x3F) << 6;
-    sample = func_801782FC(step << 6);
+    sample = mathSineFixed(step << 6);
     field = *(s32 *)(g_battle_work + 0x1C);
     field += (sample * (field / 2)) >> 12;
     shape[0].vx = shape[1].vx;
     shape[0].vz = 0;
     shape[0].vy = shape[1].vy;
     phase[-5] = field;
-    shape[1].vx = (func_801782FC(*phase) * phase[-5]) >> 12;
-    shape[1].vy = (func_801783C8(*phase) * phase[-5]) >> 12;
+    shape[1].vx = (mathSineFixed(*phase) * phase[-5]) >> 12;
+    shape[1].vy = (mathCosineFixed(*phase) * phase[-5]) >> 12;
     shape[1].vz = 0;
     shape[2].vz = 0;
     shape[2].vx = shape[3].vx;
     shape[2].vy = shape[3].vy;
-    shape[3].vx = (func_801782FC(*phase) * radius[1]) >> 12;
-    shape[3].vy = (func_801783C8(*phase) * radius[1]) >> 12;
+    shape[3].vx = (mathSineFixed(*phase) * radius[1]) >> 12;
+    shape[3].vy = (mathCosineFixed(*phase) * radius[1]) >> 12;
     shape[3].vz = 0;
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
@@ -205,7 +205,7 @@ void renderPulsingQuadBand(
                   (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,
                   &depth, &flag);
     step++;
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
   } while (step < 0x20);
 }

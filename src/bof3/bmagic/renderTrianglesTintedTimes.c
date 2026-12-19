@@ -22,14 +22,14 @@ extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
  * of a 12-bit phase in the fixed-point scale that the `>> 12` products below
  * undo. Both are called with phase zero for the seeded rim point and with the
  * step phase afterwards. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Shared packet linker at 0x80155A08: it resolves the (x, y) cell through the
  * shared cell-size pair, links the primitive at g_PrimCursor with the given
  * kind and advances the cursor by the given size, which is why the body
  * re-reads g_PrimCursor at the top of every iteration. */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Naming and shape evidence: no extracted payload holds this 580-byte span
  * (a scan of every out/binaries payload for the body's own 16-byte `0xF0` and
@@ -39,7 +39,7 @@ extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A
  * roles first: the same seed pair of the phase-zero rim point in scratchpad
  * 0x1F800014 and 0x1F800016, the same centre from work halfwords 0x2E and 0x30,
  * the same `do` walk of eight 0x200 phases, the same POLY_G3 member order, and
- * the same func_80155A08 link with kind 2 and size 0x1C. Its statement order,
+ * the same linkGridPrimitive link with kind 2 and size 0x1C. Its statement order,
  * operand forms and declaration style were transcribed; every literal, cell,
  * work offset and tint form here comes from this span's own bytes. */
 /* @source 0x801EFFC8
@@ -108,10 +108,10 @@ void renderTrianglesTintedTimes(
     point = &D_1F800014;
     *point =
         *(u16 *)(g_battle_work + 0x2E) +
-        ((func_801782FC(0) * *(s16 *)cells) >> 12);
+        ((mathSineFixed(0) * *(s16 *)cells) >> 12);
     *(u16 *)0x1F800016 =
         *(u16 *)(g_battle_work + 0x30) +
-        ((func_801783C8(0) * *(s16 *)cells) >> 12);
+        ((mathCosineFixed(0) * *(s16 *)cells) >> 12);
 
     shade = *(s8 *)(g_battle_work + 0x5D);
     *(u16 *)0x1F800006 = shade << 4;
@@ -136,10 +136,10 @@ void renderTrianglesTintedTimes(
 
         phase = i << 9;
         edge[0] = *(u16 *)(g_battle_work + 0x2E) +
-                  ((func_801782FC(phase) * *(s16 *)colours) >> 12);
+                  ((mathSineFixed(phase) * *(s16 *)colours) >> 12);
         primitive->x2 = edge[0];
         edge[1] = *(u16 *)(g_battle_work + 0x30) +
-                  ((func_801783C8(phase) * *(s16 *)colours) >> 12);
+                  ((mathCosineFixed(phase) * *(s16 *)colours) >> 12);
         primitive->y2 = edge[1];
 
         primitive->r0 = 0xF0;
@@ -153,7 +153,7 @@ void renderTrianglesTintedTimes(
         primitive->b2 = colours[5];
 
         i++;
-        func_80155A08(*(s32 *)(g_battle_work + 0x34),
+        linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                       *(s32 *)(g_battle_work + 0x38), 2, 0x1C);
     } while (i < 9);
 }

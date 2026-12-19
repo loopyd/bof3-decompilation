@@ -3,8 +3,8 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801D1690
  * @behavior Draws the two translucent Gouraud quads that fill the body of the
@@ -13,8 +13,8 @@ s32 func_801783C8(s32 arg0);
  * and marks it semi-transparent through SetSemiTrans with one. The first quad
  * puts the caller point pair into vertices 0 and 1 at +0x08/+0x0A and
  * +0x10/+0x12, then fills the far vertices: vertex 2 is the first point offset
- * by the first halfwidth along the first angle, sampled through func_801783C8
- * for x and func_801782FC for y with each product shifted right 12, and vertex
+ * by the first halfwidth along the first angle, sampled through mathCosineFixed
+ * for x and mathSineFixed for y with each product shifted right 12, and vertex
  * 3 is the second point offset by the second halfwidth along the second angle
  * plus 0x800 of the 0x1000 phase circle. The colour triples at +0x04 and +0x0C
  * carry red 0x40 with green and blue zero, and the two offset vertices at
@@ -73,10 +73,10 @@ void renderBodyPointsWidths(
   prim->y0 = y;
   prim->x1 = x1;
   prim->y1 = y1;
-  prim->x2 = x + ((half_width1 * func_801783C8(angle1)) >> 12);
-  prim->y2 = y + ((half_width1 * func_801782FC(angle1)) >> 12);
-  prim->x3 = x1 + ((half_width2 * func_801783C8(angle2 + 0x800)) >> 12);
-  prim->y3 = y1 + ((half_width2 * func_801782FC(angle2 + 0x800)) >> 12);
+  prim->x2 = x + ((half_width1 * mathCosineFixed(angle1)) >> 12);
+  prim->y2 = y + ((half_width1 * mathSineFixed(angle1)) >> 12);
+  prim->x3 = x1 + ((half_width2 * mathCosineFixed(angle2 + 0x800)) >> 12);
+  prim->y3 = y1 + ((half_width2 * mathSineFixed(angle2 + 0x800)) >> 12);
   prim->r0 = 0x40;
   prim->g0 = 0;
   prim->b0 = 0;
@@ -92,9 +92,9 @@ void renderBodyPointsWidths(
   appendRenderPrim(3, 0x24);
   prim++;
   *prim = prim[-1];
-  prim->x2 = x + ((half_width1 * func_801783C8(angle1 + 0x800)) >> 12);
-  prim->y2 = y + ((half_width1 * func_801782FC(angle1 + 0x800)) >> 12);
-  prim->x3 = x1 + ((half_width2 * func_801783C8(angle2)) >> 12);
-  prim->y3 = y1 + ((half_width2 * func_801782FC(angle2)) >> 12);
+  prim->x2 = x + ((half_width1 * mathCosineFixed(angle1 + 0x800)) >> 12);
+  prim->y2 = y + ((half_width1 * mathSineFixed(angle1 + 0x800)) >> 12);
+  prim->x3 = x1 + ((half_width2 * mathCosineFixed(angle2)) >> 12);
+  prim->y3 = y1 + ((half_width2 * mathSineFixed(angle2)) >> 12);
   appendRenderPrim(3, 0x24);
 }

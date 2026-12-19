@@ -41,7 +41,7 @@ void func_80155560(u32 arg0, void* arg1, s32 arg2); /* @source 0x80155560 */
 
 /* Shared primitive linker of the main executable: links the packet at the
  * cursor with the given selector and size. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F49A0
  * @behavior Indexed textured-quad drawing pass, called with a pass selector
@@ -53,7 +53,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A0
  *           the 0x801F5994 table. Each pass picks the draw-mode texture page
  *           from GetGraphType (0x225 for type 1 or 2, 0x95 otherwise), seeds it
  *           on g_PrimCursor through SetDrawMode and links the 0xC-byte packet
- *           through func_80155A08 with selector (i >> 2) + (i & 3) - 1. It then
+ *           through linkGridPrimitive with selector (i >> 2) + (i & 3) - 1. It then
  *           seeds a POLY_FT4 at g_PrimCursor with SetPolyFT4 and SetShadeTex
  *           off, offsets the screen pair by (i & 3) << 7 in x and (i >> 2) <<
  *           7 in y, builds four scratchpad vectors around the screen point at
@@ -65,7 +65,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A0
  *           the texture state through func_80155560 from the pass-selected byte
  *           at table offset 5 + pass packed with 0x2580 (nonzero pass) or
  *           0x2180 shifted left sixteen, and links the 0x28-byte packet through
- *           func_80155A08 with the same selector. Takes the pass selector as
+ *           linkGridPrimitive with the same selector. Takes the pass selector as
  *           its only argument and returns nothing.
  * @status partial
  * @match 88.31
@@ -103,7 +103,7 @@ void renderIndexedQuadPass(
       tpage = 0x95;
     }
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-    func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34),
+    linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34),
                   *(s32*)(scratchpadWorkPointer + 0x38),
                   (s8)((i >> 2) + (i & 3) - 1), 0xC);
     prim = (POLY_FT4*)g_PrimCursor;
@@ -143,7 +143,7 @@ void renderIndexedQuadPass(
       selector = flip | 0x2180;
     }
     func_80155560((selector << 16) | texture, prim, 1);
-    func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34),
+    linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34),
                   *(s32*)(scratchpadWorkPointer + 0x38),
                   (s8)((i >> 2) + (i & 3) - 1), 0x28);
     i++;

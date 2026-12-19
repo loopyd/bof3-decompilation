@@ -13,8 +13,8 @@ typedef struct QuadTrailScreenPoint {
 } QuadTrailScreenPoint;
 
 /* Shared rotation pair of the main executable: 12-bit angle samples. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Shared projector of the main executable: projects the three-word point at
  * arg0 into the halfword pair at arg1. */
@@ -35,7 +35,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           the rotating-quad table at 0x800E4800. It reads the record angle at
  *           0x10, extent at 0x12 and alpha at 0x14, builds the first point from
  *           the record words at 0x00/0x04/0x08 with the extent rotated by that
- *           angle through func_801783C8 and func_801782FC shifted down by four,
+ *           angle through mathCosineFixed and mathSineFixed shifted down by four,
  *           projects it through func_801AFF04 and copies that projected pair to
  *           the second screen entry. Each pass takes a POLY_G4 from
  *           g_PrimCursor, seeds it with SetPolyG4 and semi-transparency on,
@@ -50,7 +50,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           accumulates the returned length. A perpendicular is formed as
  *           (-delta.vy, delta.vx, 0), and the two remaining corners are the new
  *           point offset plus and minus ((accumulated length *
- *           func_801782FC(0x40)) / func_801783C8(0x80)) scaled perpendicular
+ *           mathSineFixed(0x40)) / mathCosineFixed(0x80)) scaled perpendicular
  *           shifted down by twelve, projected through func_801AFF04 into the
  *           two screen entries. The body copies those screen entries into
  *           corners 2 and 3, drops the alpha by four and clamps it to 0..0xFF,
@@ -83,9 +83,9 @@ void renderRotatingQuadTrail(
   angle = *(s16*)(record + 0x10);
   alpha = *(u16*)(record + 0x14);
   point.vx = *(s32*)(record + 0) +
-             (((s16)extent * func_801783C8((s16)angle)) >> 4);
+             (((s16)extent * mathCosineFixed((s16)angle)) >> 4);
   point.vy = *(s32*)(record + 4) +
-             (((s16)extent * func_801782FC((s16)angle)) >> 4);
+             (((s16)extent * mathSineFixed((s16)angle)) >> 4);
   point.vz = *(s32*)(record + 8);
   total = 0;
   i = 0;
@@ -116,9 +116,9 @@ void renderRotatingQuadTrail(
     delta = point;
     extent += 0x18;
     point.vx = *(s32*)(record + 0) +
-               (((s16)extent * func_801783C8((s16)angle)) >> 4);
+               (((s16)extent * mathCosineFixed((s16)angle)) >> 4);
     point.vy = *(s32*)(record + 4) +
-               (((s16)extent * func_801782FC((s16)angle)) >> 4);
+               (((s16)extent * mathSineFixed((s16)angle)) >> 4);
     point.vz = *(s32*)(record + 8);
     delta.vx = point.vx - delta.vx;
     delta.vy = point.vy - delta.vy;
@@ -130,18 +130,18 @@ void renderRotatingQuadTrail(
     delta.vz = 0;
     corner.vx =
         point.vx +
-        ((((total * func_801782FC(0x40)) / func_801783C8(0x80)) * delta.vx) >> 12);
+        ((((total * mathSineFixed(0x40)) / mathCosineFixed(0x80)) * delta.vx) >> 12);
     corner.vy =
         point.vy +
-        ((((total * func_801782FC(0x40)) / func_801783C8(0x80)) * delta.vy) >> 12);
+        ((((total * mathSineFixed(0x40)) / mathCosineFixed(0x80)) * delta.vy) >> 12);
     corner.vz = point.vz;
     func_801AFF04(&corner, &screen[0]);
     corner.vx =
         point.vx -
-        ((((total * func_801782FC(0x40)) / func_801783C8(0x80)) * delta.vx) >> 12);
+        ((((total * mathSineFixed(0x40)) / mathCosineFixed(0x80)) * delta.vx) >> 12);
     corner.vy =
         point.vy -
-        ((((total * func_801782FC(0x40)) / func_801783C8(0x80)) * delta.vy) >> 12);
+        ((((total * mathSineFixed(0x40)) / mathCosineFixed(0x80)) * delta.vy) >> 12);
     corner.vz = point.vz;
     func_801AFF04(&corner, &screen[1]);
     prim->x2 = screen[0].x;

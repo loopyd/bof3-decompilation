@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 void func_801690EC(s32 arg0, s32 arg1, s32 arg2);
 
 /* @source 0x801F9E70
@@ -8,7 +8,7 @@ void func_801690EC(s32 arg0, s32 arg1, s32 arg2);
  * func_801690EC (0x801690EC): the ids 0x11, 0x12 and 0x13 take one magnitude and
  * the id 0x10 takes a second one, each magnitude passed as both the second and
  * the third argument. Both magnitudes come from the shared 12-bit rotation
- * helper func_801782FC (0x801782FC). The first halves the incoming 16-bit angle
+ * helper mathSineFixed (0x801782FC). The first halves the incoming 16-bit angle
  * 0x4C0 lower, takes the helper result as its own positive value (a negative
  * result is negated) and doubles it as a signed 16-bit quantity; the second does
  * the same with the same angle 0xCC0 lower, so the function publishes one signed
@@ -40,12 +40,12 @@ void stateSharedAngleOffsets(s32 arg0) {
   s32 finalMagnitude;
 
   angle = arg0 & 0xFFFF;
-  rotation = func_801782FC((angle - 0x4C0) >> 1);
+  rotation = mathSineFixed((angle - 0x4C0) >> 1);
   tripletMagnitude = (__builtin_abs(rotation) << 17) >> 16;
   func_801690EC(0x11, tripletMagnitude, tripletMagnitude);
   func_801690EC(0x12, tripletMagnitude, tripletMagnitude);
   func_801690EC(0x13, tripletMagnitude, tripletMagnitude);
-  rotation = func_801782FC((angle - 0xCC0) >> 1);
+  rotation = mathSineFixed((angle - 0xCC0) >> 1);
   finalMagnitude = (__builtin_abs(rotation) << 17) >> 16;
   func_801690EC(0x10, finalMagnitude, finalMagnitude);
 }

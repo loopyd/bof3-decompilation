@@ -16,8 +16,8 @@ extern u32 D_80143E6C;
 /* 0x801783C8 and 0x801782FC - the main executable's angle pair. Both take a
  * 16-bit angle and return the 0x10000-scaled offset the entry centre below
  * scales and adds to the entry position. */
-s32 func_801783C8(u16 angle);
-s32 func_801782FC(u16 angle);
+s32 mathCosineFixed(u16 angle);
+s32 mathSineFixed(u16 angle);
 
 /* One 0x34-byte entry of the 64-entry work table at 0x800E4800. The three
  * leading words hold the entry position, the two vertex triples the ribbon
@@ -84,7 +84,7 @@ void mathBuildVertexPairs(void) {
   work = workRecordCursor1F800044;
   record->position_x_00 = *(s32*)(work + 0x34);
   record->position_y_04 = *(s32*)(work + 0x38);
-  angle_offset = func_801782FC((u16)~(D_80143E6C << 7));
+  angle_offset = mathSineFixed((u16)~(D_80143E6C << 7));
   work = workRecordCursor1F800044;
   twist = vertexTwistAngle;
   twist_enabled = vertexTwistAdvancing;
@@ -100,8 +100,8 @@ void mathBuildVertexPairs(void) {
   }
   i = 0;
   do {
-    edge_y_span = func_801783C8(record->angle_30) << 3;
-    edge_z_span = func_801782FC(record->angle_30) << 11;
+    edge_y_span = mathCosineFixed(record->angle_30) << 3;
+    edge_z_span = mathSineFixed(record->angle_30) << 11;
     record->vertex_a_x_10 = record->position_x_00;
     record->vertex_a_y_14 = record->position_y_04 + edge_y_span;
     record->vertex_a_z_18 = record->position_z_08 + edge_z_span;

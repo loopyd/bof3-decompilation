@@ -85,7 +85,7 @@ segments:
     - c
     - reseedScratchRotationPhase
     - '@source: src/bof3/scenario/reseedScratchRotationAndAdvance.c'
-    - '@behavior: Reseeds the scratchpad work object (rand() & 0xF in byte 11, bytes 9 and 10 cleared), derives the rotation counter from its byte 4 as byte4 << 5, publishes the counter''s low seven bits shifted left 5 as the angle offset in the volatile scratchpad cell at 0x1F800004 with the fixed 0x20 block size in the cell at 0x1F800000, scales the local rotation results func_801783C8/func_801782FC by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744, copies that object''s 0x3E halfword into the work object and advances byte 3.'
+    - '@behavior: Reseeds the scratchpad work object (rand() & 0xF in byte 11, bytes 9 and 10 cleared), derives the rotation counter from its byte 4 as byte4 << 5, publishes the counter''s low seven bits shifted left 5 as the angle offset in the volatile scratchpad cell at 0x1F800004 with the fixed 0x20 block size in the cell at 0x1F800000, scales the local rotation results mathCosineFixed/mathSineFixed by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744, copies that object''s 0x3E halfword into the work object and advances byte 3.'
   - - 1984
     - c
     - advanceScratchProgressUntil16
@@ -95,12 +95,12 @@ segments:
     - c
     - advanceOrbitOuterTimer
     - '@source: src/bof3/scenario/advanceOrbitOuterTimer.c'
-    - '@behavior: Advances byte 11 of the scratchpad work object, increments its word counter at offset 0x0C and publishes the counter''s low seven bits shifted left 5 as the angle offset in the volatile scratchpad cell at 0x1F800004 together with the fixed 0x20 block size in the cell at 0x1F800000, then scales the local rotation results func_801783C8/func_801782FC by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744 and stores those sums in the work object, and finally counts down byte 9 and advances byte 3 when that countdown reaches zero.'
+    - '@behavior: Advances byte 11 of the scratchpad work object, increments its word counter at offset 0x0C and publishes the counter''s low seven bits shifted left 5 as the angle offset in the volatile scratchpad cell at 0x1F800004 together with the fixed 0x20 block size in the cell at 0x1F800000, then scales the local rotation results mathCosineFixed/mathSineFixed by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744 and stores those sums in the work object, and finally counts down byte 9 and advances byte 3 when that countdown reaches zero.'
   - - 2372
     - c
     - advanceOrbitOuterProgress
     - '@source: src/bof3/scenario/advanceOrbitOuterProgress.c'
-    - '@behavior: Advances byte 11 of the scratchpad work object, increments its word counter at offset 0x0C and publishes the counter''s low seven bits shifted left 5 as the angle offset in the cell at 0x1F800004 together with the fixed 0x20 block size in the cell at 0x1F800000, then scales the local rotation results func_801783C8/func_801782FC by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744 and stores those sums in the work object, and finally counts down byte 10; when that countdown reaches zero it advances byte 11 of the object cached at 0x801D2744 and calls func_80196070.'
+    - '@behavior: Advances byte 11 of the scratchpad work object, increments its word counter at offset 0x0C and publishes the counter''s low seven bits shifted left 5 as the angle offset in the cell at 0x1F800004 together with the fixed 0x20 block size in the cell at 0x1F800000, then scales the local rotation results mathCosineFixed/mathSineFixed by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744 and stores those sums in the work object, and finally counts down byte 10; when that countdown reaches zero it advances byte 11 of the object cached at 0x801D2744 and calls func_80196070.'
   - - 2652
     - c
     - renderTranslucentRadialBands
@@ -115,7 +115,7 @@ segments:
     - c
     - reseedScratchRotationOffset
     - '@source: src/bof3/scenario/reseedScratchRotationOffset.c'
-    - '@behavior: Reseeds the scratchpad work object (rand() & 0xF in byte 11, bytes 9 and 10 cleared), derives the rotation counter from its byte 4 as (byte4 << 5) + 0x10, publishes the counter''s low seven bits shifted left 5 as the angle offset in the scratchpad cell at 0x1F800004 with the fixed 0x18 block size in the cell at 0x1F800000, scales the local rotation results func_801783C8/func_801782FC by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744, copies that object''s 0x3E halfword into the work object and advances byte 3.'
+    - '@behavior: Reseeds the scratchpad work object (rand() & 0xF in byte 11, bytes 9 and 10 cleared), derives the rotation counter from its byte 4 as (byte4 << 5) + 0x10, publishes the counter''s low seven bits shifted left 5 as the angle offset in the scratchpad cell at 0x1F800004 with the fixed 0x18 block size in the cell at 0x1F800000, scales the local rotation results mathCosineFixed/mathSineFixed by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744, copies that object''s 0x3E halfword into the work object and advances byte 3.'
   - - 4860
     - c
     - advanceScratchProgressHold
@@ -123,17 +123,17 @@ segments:
     - c
     - advanceOrbitInnerTimer
     - '@source: src/bof3/scenario/advanceOrbitInnerTimer.c'
-    - '@behavior: Advances byte 11 of the scratchpad work object, increments its word counter at offset 0x0C and publishes the counter''s low seven bits shifted left 5 as the angle offset in the volatile scratchpad cell at 0x1F800004 together with the fixed 0x10 block size in the cell at 0x1F800000, then scales the local rotation results func_801783C8/func_801782FC by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744 and stores those sums in the work object, and finally counts down byte 9 and advances byte 3 when that countdown reaches zero.'
+    - '@behavior: Advances byte 11 of the scratchpad work object, increments its word counter at offset 0x0C and publishes the counter''s low seven bits shifted left 5 as the angle offset in the volatile scratchpad cell at 0x1F800004 together with the fixed 0x10 block size in the cell at 0x1F800000, then scales the local rotation results mathCosineFixed/mathSineFixed by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744 and stores those sums in the work object, and finally counts down byte 9 and advances byte 3 when that countdown reaches zero.'
   - - 5220
     - c
     - advanceOrbitMiddleProgress
     - '@source: src/bof3/scenario/advanceOrbitMiddleProgress.c'
-    - '@behavior: Advances byte 11 of the scratchpad work object, increments its word counter at offset 0x0C and publishes the counter''s low seven bits shifted left 5 as the angle offset in the scratchpad cell at 0x1F800004 together with the fixed 0x18 block size in the cell at 0x1F800000, then scales the local rotation results func_801783C8/func_801782FC by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744 and stores those sums in the work object, and finally subtracts two from byte 10; when that byte then reads as zero it advances byte 11 of the object cached at 0x801D2744 and calls func_80196070.'
+    - '@behavior: Advances byte 11 of the scratchpad work object, increments its word counter at offset 0x0C and publishes the counter''s low seven bits shifted left 5 as the angle offset in the scratchpad cell at 0x1F800004 together with the fixed 0x18 block size in the cell at 0x1F800000, then scales the local rotation results mathCosineFixed/mathSineFixed by that block size, adds them to the 0x34/0x38 coordinate pair cached in the object at 0x801D2744 and stores those sums in the work object, and finally subtracts two from byte 10; when that byte then reads as zero it advances byte 11 of the object cached at 0x801D2744 and calls func_80196070.'
   - - 5516
     - c
     - renderRandomRadialBands
     - '@source: src/bof3/scenario/renderRandomRadialBands.c'
-    - '@behavior: Initializes the scratchpad cells at 0x1F800000/0x1F800004/0x1F800008/0x1F80000C (block size 0x40, angular phase from work byte 0x0B plus two, primitive count from work byte 0x0A, random colour seed), samples the first radial vertex at 0x1F800014 from the local rotation helper func_801782FC scaled by the block size shifted right 12, then repeatedly emits one semi-transparent two-vertex Gouraud primitive: seeds the draw mode from GetGraphType (0x2A5 for graphics types 1 and 2, 0xB5 otherwise), projects the previous radial vertex through RotTransPers into the primitive vertex at 0x08, re-randomizes the block size to 0x80 plus or minus 0..0x3F, samples the next radial vertex (phase advanced by two from work byte 0x0B, depth -(index << 6)), projects it into the primitive vertex at 0x10, writes the random colour into primitive bytes 0x04/0x05 and 0x0C/0x0D with 0x20 in bytes 0x06/0x0E, and queues each primitive through func_8014E5A0(2, 0x14) until the index reaches the count.'
+    - '@behavior: Initializes the scratchpad cells at 0x1F800000/0x1F800004/0x1F800008/0x1F80000C (block size 0x40, angular phase from work byte 0x0B plus two, primitive count from work byte 0x0A, random colour seed), samples the first radial vertex at 0x1F800014 from the local rotation helper mathSineFixed scaled by the block size shifted right 12, then repeatedly emits one semi-transparent two-vertex Gouraud primitive: seeds the draw mode from GetGraphType (0x2A5 for graphics types 1 and 2, 0xB5 otherwise), projects the previous radial vertex through RotTransPers into the primitive vertex at 0x08, re-randomizes the block size to 0x80 plus or minus 0..0x3F, samples the next radial vertex (phase advanced by two from work byte 0x0B, depth -(index << 6)), projects it into the primitive vertex at 0x10, writes the random colour into primitive bytes 0x04/0x05 and 0x0C/0x0D with 0x20 in bytes 0x06/0x0E, and queues each primitive through func_8014E5A0(2, 0x14) until the index reaches the count.'
   - - 6156
     - c
     - emitRadialTranslucentQuads

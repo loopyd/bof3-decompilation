@@ -10,9 +10,9 @@ extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
 extern s16 D_1F80002C; /* @source 0x1F80002C @kind data */
 extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_80155A08(s32 x, s32 y, s32 bucket, s32 size); /* @source 0x80155A08 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
+extern void linkGridPrimitive(s32 x, s32 y, s32 bucket, s32 size); /* @source 0x80155A08 @kind function */
 
 /* @source 0x801EF88C
  * @behavior Draw thirty-one semi-transparent Gouraud quads at phase increments
@@ -56,10 +56,10 @@ void renderThirtyPulsingBand(void) {
         tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
-    sample = func_801782FC(0);
+    sample = mathSineFixed(0);
     work = g_battle_work;
     radius = &D_1F800000;
     *radius = *(s32 *)(work + 0x10) + ((sample * *(s32 *)(work + 0x14)) >> 12);
@@ -69,10 +69,10 @@ void renderThirtyPulsingBand(void) {
     initial = (angle & 0x3F) << 6;
     D_1F800006 = initial;
     shape = (SVECTOR *)&D_1F80001C;
-    shape->vx = (func_801782FC(initial) * *radius) >> 12;
-    D_1F80001E = (func_801783C8(D_1F800006) * *radius) >> 12;
-    D_1F80002C = (func_801782FC(D_1F800006) * D_1F800002) >> 12;
-    D_1F80002E = (func_801783C8(D_1F800006) * D_1F800002) >> 12;
+    shape->vx = (mathSineFixed(initial) * *radius) >> 12;
+    D_1F80001E = (mathCosineFixed(D_1F800006) * *radius) >> 12;
+    D_1F80002C = (mathSineFixed(D_1F800006) * D_1F800002) >> 12;
+    D_1F80002E = (mathCosineFixed(D_1F800006) * D_1F800002) >> 12;
 
     step = 1;
     phase = radius + 3;
@@ -82,21 +82,21 @@ void renderThirtyPulsingBand(void) {
     do {
         sample = step + phase[-1];
         *phase = (sample & 0x3F) << 6;
-        sample = func_801782FC(step << 6);
+        sample = mathSineFixed(step << 6);
         work = g_battle_work;
         sample = *(s32 *)(work + 0x10) + ((sample * *(s32 *)(work + 0x14)) >> 12);
         shape[0].vx = shape[1].vx;
         shape[0].vz = 0;
         shape[0].vy = shape[1].vy;
         phase[-3] = sample;
-        shape[1].vx = (func_801782FC(*phase) * phase[-3]) >> 12;
-        shape[1].vy = (func_801783C8(*phase) * phase[-3]) >> 12;
+        shape[1].vx = (mathSineFixed(*phase) * phase[-3]) >> 12;
+        shape[1].vy = (mathCosineFixed(*phase) * phase[-3]) >> 12;
         shape[1].vz = 0;
         shape[2].vz = 0;
         shape[2].vx = shape[3].vx;
         shape[2].vy = shape[3].vy;
-        shape[3].vx = (func_801782FC(*phase) * phase[-2]) >> 12;
-        shape[3].vy = (func_801783C8(*phase) * phase[-2]) >> 12;
+        shape[3].vx = (mathSineFixed(*phase) * phase[-2]) >> 12;
+        shape[3].vy = (mathCosineFixed(*phase) * phase[-2]) >> 12;
         shape[3].vz = 0;
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
@@ -124,7 +124,7 @@ void renderThirtyPulsingBand(void) {
                       (long *)&prim->x0, (long *)&prim->x1,
                       (long *)&prim->x2, (long *)&prim->x3, &depth, &flag);
         step++;
-        func_80155A08(*(s32 *)(g_battle_work + 0x34),
+        linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                       *(s32 *)(g_battle_work + 0x38), 2, 0x24);
     } while (step < 0x20);
 }

@@ -7,8 +7,8 @@ extern s32 D_80146954;
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and the cosine
  * of a 12-bit phase. */
-s32 func_801782FC(s32 phase);
-s32 func_801783C8(s32 phase);
+s32 mathSineFixed(s32 phase);
+s32 mathCosineFixed(s32 phase);
 
 u8* queryFreeRecord(void);
 void stepClampHeightDecay(
@@ -29,8 +29,8 @@ void stepClampHeightDecay(
  *           the walk moves on, so the body claims as many records as it can
  *           find up to sixteen. Each claimed record takes the shared saved
  *           triplet at +0x00, +0x04 and +0x08, the last arithmetic-shifted
- *           right by 8, then the sine sampler func_801782FC (jal at 0x801F7C24)
- *           and its cosine companion func_801783C8 (jal at 0x801F7C34), both
+ *           right by 8, then the sine sampler mathSineFixed (jal at 0x801F7C24)
+ *           and its cosine companion mathCosineFixed (jal at 0x801F7C34), both
  *           called with the index scaled by 0x100 on their 12-bit phase unit
  *           and both answers arithmetic-shifted right by 2, which land at
  *           +0x10 and +0x14. Since 0x1000 is one full turn, the sixteen
@@ -90,8 +90,8 @@ void claimUpTo16Free(
       *(s32*)(record + 0x00) = saved[0];
       *(s32*)(record + 0x04) = saved[1];
       *(s32*)(record + 0x08) = saved[2] >> 8;
-      *(s32*)(record + 0x10) = func_801782FC(index << 8) >> 2;
-      *(s32*)(record + 0x14) = func_801783C8(index << 8) >> 2;
+      *(s32*)(record + 0x10) = mathSineFixed(index << 8) >> 2;
+      *(s32*)(record + 0x14) = mathCosineFixed(index << 8) >> 2;
       *(s32*)(record + 0x18) = 0;
       record[0x24] = 0x40;
       *(s32*)(record + 0x20) = 0x800;

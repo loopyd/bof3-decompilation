@@ -45,7 +45,7 @@ typedef struct Area12013ScreenPoint {
  * resolves the passed position word pair through the shared cell-size pair,
  * links the packet at the primitive cursor with the passed kind and advances the
  * cursor by the passed size. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* 0x801AFF04 - shared projector of the main executable: it projects the
  * three-word point it is given into the x/y halfword pair of the passed screen
@@ -57,14 +57,14 @@ extern void func_801AFF04(const void* arg0, void* arg1);
  * at the passed cursor. The SDK map carries no row for it, so it keeps its
  * address-anchored name, and the lifted sibling overlays declare the same
  * single cursor argument. */
-extern void func_8017AA30(TILE_1* arg0);
+extern void prepareCursorPrimitive(TILE_1* arg0);
 
 /* @source 0x801F3468
  * @behavior Per-record emitter of the effect sweep at 0x801F36B0, which calls it
  *           once for every live entry of the 0x1C-byte table at 0x800E4800. It
  *           first writes the draw mode at the shared primitive cursor from
  *           texture page 0x380/0x100 with both flags clear and no texture
- *           window, links that 0x0C-byte packet through func_80155A08 with kind
+ *           window, links that 0x0C-byte packet through linkGridPrimitive with kind
  *           0, then projects the entry position pair at +0x0C/+0x10 into a local
  *           screen point. The first pass stamps the fixed one-pixel tile at the
  *           cursor, tags it translucent, places it on the projected point and
@@ -93,12 +93,12 @@ void renderProjectedDotTile(
   u8 blue;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x380, 0x100), 0);
-  func_80155A08(record->pos_x_0c, record->pos_y_10, 0, 0xC);
+  linkGridPrimitive(record->pos_x_0c, record->pos_y_10, 0, 0xC);
 
   func_801AFF04(&record->pos_x_0c, &screen[0]);
 
   dot = (TILE_1*)g_PrimCursor;
-  func_8017AA30(dot);
+  prepareCursorPrimitive(dot);
   SetSemiTrans(dot, 1);
   dot->x0 = screen[0].x;
   dot->y0 = screen[0].y;
@@ -106,7 +106,7 @@ void renderProjectedDotTile(
   dot->r0 = 0x80;
   blue = (rand() & 1) << 7;
   dot->b0 = blue;
-  func_80155A08(record->pos_x_0c, record->pos_y_10, 0, 0xC);
+  linkGridPrimitive(record->pos_x_0c, record->pos_y_10, 0, 0xC);
 
   tile = (TILE*)g_PrimCursor;
   SetTile(tile);
@@ -119,5 +119,5 @@ void renderProjectedDotTile(
   tile->r0 = 0x20;
   blue = (rand() & 1) << 5;
   tile->b0 = blue;
-  func_80155A08(record->pos_x_0c, record->pos_y_10, 0, 0x10);
+  linkGridPrimitive(record->pos_x_0c, record->pos_y_10, 0, 0x10);
 }

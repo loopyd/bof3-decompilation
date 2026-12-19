@@ -9,8 +9,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared sampler pair of a 12-bit turn. 0x801782FC feeds every x halfword and
  * 0x801783C8 every y halfword of the ring, and the original shifts those
  * results with `srl`, so both keep the unsigned return. */
-extern u32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern u32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern u32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern u32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 
 /* Shared graphic-type query that names the two draw-mode pages. */
 extern s32 GetGraphType(void);
@@ -107,10 +107,10 @@ void renderTranslucentQuadRing(
   SPAD_REF(u16, 0x0Cu) = D_801F0EE2[work[4] * 3] * work[9];
 
   inner = &D_1F80001C;
-  *inner = func_801782FC(0) >> 5;
-  SPAD_REF(u16, 0x1Eu) = func_801783C8(0) >> 5;
-  SPAD_REF(u16, 0x2Cu) = func_801782FC(0) >> 4;
-  SPAD_REF(u16, 0x2Eu) = func_801783C8(0) >> 4;
+  *inner = mathSineFixed(0) >> 5;
+  SPAD_REF(u16, 0x1Eu) = mathCosineFixed(0) >> 5;
+  SPAD_REF(u16, 0x2Cu) = mathSineFixed(0) >> 4;
+  SPAD_REF(u16, 0x2Eu) = mathCosineFixed(0) >> 4;
 
   i = 1;
   ring = (SVECTOR *)(inner - 4);
@@ -121,10 +121,10 @@ void renderTranslucentQuadRing(
     ring[0].vy = ring[1].vy;
     ring[2].vx = ring[3].vx;
     ring[2].vy = ring[3].vy;
-    ring[1].vx = func_801782FC(phase) >> 5;
-    ring[1].vy = func_801783C8(phase) >> 5;
-    ring[3].vx = func_801782FC(phase) >> 4;
-    ring[3].vy = func_801783C8(phase) >> 4;
+    ring[1].vx = mathSineFixed(phase) >> 5;
+    ring[1].vy = mathCosineFixed(phase) >> 5;
+    ring[3].vx = mathSineFixed(phase) >> 4;
+    ring[3].vy = mathCosineFixed(phase) >> 4;
     prim = (POLY_G4 *)g_PrimCursor;
     ring[3].vz = 0;
     ring[2].vz = 0;

@@ -4,8 +4,8 @@
 /* Shared phase samplers reached through this target's generated
  * undefined_funcs_auto.txt rows; both return a 12-bit fixed-point sample of one
  * full turn. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Cursor stamping helper the whole draw family calls before SetSemiTrans, bound
  * by this target's generated undefined_funcs_auto.txt row. */
@@ -89,13 +89,13 @@ void renderRadialSixtyBlack(
       angle = i << 6;
       prim->x0 = x;
       prim->y0 = y;
-      prim->x1 = x + func_801782FC(angle) * radius / 0x1000;
-      prim->y1 = y + func_801783C8(angle) * radius / 0x1000;
+      prim->x1 = x + mathSineFixed(angle) * radius / 0x1000;
+      prim->y1 = y + mathCosineFixed(angle) * radius / 0x1000;
     } while (0);
     i += 1;
     angle = i << 6;
-    prim->x2 = x + func_801782FC(angle) * radius / 0x1000;
-    prim->y2 = y + func_801783C8(angle) * radius / 0x1000;
+    prim->x2 = x + mathSineFixed(angle) * radius / 0x1000;
+    prim->y2 = y + mathCosineFixed(angle) * radius / 0x1000;
     prim->r0 = shade;
     prim->g0 = shade;
     prim->b0 = shade;

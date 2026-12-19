@@ -42,7 +42,7 @@ void func_80155560(u32 arg0, void* arg1, s32 arg2);
  * given size class.
  * @source 0x80155A08 @kind function
  */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F31AC
  * @behavior Overlay draw routine of this payload, called by the three
@@ -66,7 +66,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           0x801F5018[pass] plus 0x40 for vectors 0 and 2 and minus 0x40 for
  *           vectors 1 and 3. RotTransPers4 projects the vectors into the
  *           packet corner pairs, func_80155560 fills the texture state from
- *           (work byte 0x08 << 21) | (work word 0x20 + pass), and func_80155A08
+ *           (work byte 0x08 << 21) | (work word 0x20 + pass), and linkGridPrimitive
  *           links the packet at the record words 0x34 and 0x38 with the signed
  *           byte mode and size 0x28.
  *           When the signed work halfword 0x32 is nonzero it tags one further
@@ -198,7 +198,7 @@ void renderTexturedCellQuads(
     func_80155560((linkWork[8] << 21) | (FIELD_REF(u32, linkWork, 0x20u) + i),
                   (void*)prim, 1);
     quadWork = D_1F800044;
-    func_80155A08(FIELD_REF(s32, quadWork, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, quadWork, 0x34u),
                   FIELD_REF(s32, quadWork, 0x38u), (s8)arg0, 0x28);
     row++;
     i++;
@@ -231,7 +231,7 @@ void renderTexturedCellQuads(
     func_80155560(((u32*)D_801F5018)[FIELD_REF(s16, closeIndexWork, 0x32u)],
                   (void*)prim, 1);
     closeLinkWork = D_1F800044;
-    func_80155A08(FIELD_REF(s32, closeLinkWork, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, closeLinkWork, 0x34u),
                   FIELD_REF(s32, closeLinkWork, 0x38u), 0, 0x28);
   }
 }

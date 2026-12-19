@@ -35,8 +35,8 @@ extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
  * right 12 over the published radius. This body takes the 0x801782FC sample for
  * every corner x and the 0x801783C8 sample for its y. Neither address carries
  * an evidenced name, so both stay address-anchored. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query that selects the draw-mode texture page. */
 s32 GetGraphType(void);
@@ -116,20 +116,20 @@ void renderRotatedCenterScaled(
   *scale = g_battle_work[9] * 3 + 0x12;
 
   D_1F800008 = ((g_battle_work[9] + 6) & 0x1F) << 7;
-  *(u16 *)((u8 *)primitive + 0x08) = 0xA0 + ((func_801782FC(D_1F800008) * *scale) >> 12);
-  primitive->y0 = 0x78 + ((func_801783C8(D_1F800008) * *scale) >> 12);
+  *(u16 *)((u8 *)primitive + 0x08) = 0xA0 + ((mathSineFixed(D_1F800008) * *scale) >> 12);
+  primitive->y0 = 0x78 + ((mathCosineFixed(D_1F800008) * *scale) >> 12);
 
   D_1F800008 = ((g_battle_work[9] + 0xE) & 0x1F) << 7;
-  *(u16 *)((u8 *)primitive + 0x10) = 0xA0 + ((func_801782FC(D_1F800008) * *scale) >> 12);
-  primitive->y1 = 0x78 + ((func_801783C8(D_1F800008) * *scale) >> 12);
+  *(u16 *)((u8 *)primitive + 0x10) = 0xA0 + ((mathSineFixed(D_1F800008) * *scale) >> 12);
+  primitive->y1 = 0x78 + ((mathCosineFixed(D_1F800008) * *scale) >> 12);
 
   D_1F800008 = ((g_battle_work[9] + 0x1E) & 0x1F) << 7;
-  *(u16 *)((u8 *)primitive + 0x18) = 0xA0 + ((func_801782FC(D_1F800008) * *scale) >> 12);
-  primitive->y2 = 0x78 + ((func_801783C8(D_1F800008) * *scale) >> 12);
+  *(u16 *)((u8 *)primitive + 0x18) = 0xA0 + ((mathSineFixed(D_1F800008) * *scale) >> 12);
+  primitive->y2 = 0x78 + ((mathCosineFixed(D_1F800008) * *scale) >> 12);
 
   D_1F800008 = ((g_battle_work[9] + 0x16) & 0x1F) << 7;
-  *(u16 *)((u8 *)primitive + 0x20) = 0xA0 + ((func_801782FC(D_1F800008) * *scale) >> 12);
-  primitive->y3 = 0x78 + ((func_801783C8(D_1F800008) * *scale) >> 12);
+  *(u16 *)((u8 *)primitive + 0x20) = 0xA0 + ((mathSineFixed(D_1F800008) * *scale) >> 12);
+  primitive->y3 = 0x78 + ((mathCosineFixed(D_1F800008) * *scale) >> 12);
 
   D_1F800004 = (u8)((u32)g_battle_work[9] / 3) * 6;
   primitive->r0 = D_1F800004;

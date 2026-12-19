@@ -61,7 +61,7 @@ segments:
     - c
     - renderRotatedPanelGrid
     - '@source: src/bof3/world/renderRotatedPanelGrid.c'
-    - '@behavior: overlay rotated panel grid drawer taking a signed tint mode; it seeds the scratch center from work words +0x34 and +0x38, draws sixteen layers of eight paired POLY_GT4 panels at 0x34 bytes and two rotated POLY_FT4 quads at 0x28 bytes each, and links them through func_80155A08 at the work projection words.'
+    - '@behavior: overlay rotated panel grid drawer taking a signed tint mode; it seeds the scratch center from work words +0x34 and +0x38, draws sixteen layers of eight paired POLY_GT4 panels at 0x34 bytes and two rotated POLY_FT4 quads at 0x28 bytes each, and links them through linkGridPrimitive at the work projection words.'
   - - 3152
     - c
     - emitMoveOffsetHalf

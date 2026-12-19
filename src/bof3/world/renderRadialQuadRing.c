@@ -1,15 +1,15 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F358C
  * @behavior Overlay radial Gouraud quad-ring draw stage: it sets the
  *           0x380/0x100 texture page draw mode at the current primitive cursor
  *           from GetTPage(0, 2, 0x380, 0x100) and links that 0xC-byte packet
- *           through the shared grid-cell linker func_80155A08 with the
+ *           through the shared grid-cell linker linkGridPrimitive with the
  *           target-local word pair at 0x801F53A0/0x801F53A4 as its two
  *           coordinates. It then walks eight radial bands indexed by a byte
  *           counter from 0 through 7. Each band reads the signed record +0x4
@@ -24,9 +24,9 @@ s32 func_801783C8(s32 arg0);
  *           inner and outer radii at the two starting phases and vertices 2
  *           and 3 on those same radii after both phases advance by 0x100.
  *           Every x coordinate adds the record +0x0 halfword to the matching
- *           radius times func_801783C8 of its phase shifted right 12 and every
+ *           radius times mathCosineFixed of its phase shifted right 12 and every
  *           y coordinate adds the record +0x2 halfword to the radius times
- *           func_801782FC of its phase shifted right 13; vertices 0 and 1 take
+ *           mathSineFixed of its phase shifted right 13; vertices 0 and 1 take
  *           zero red, green and blue bytes and vertices 2 and 3 take 0x40.
  *           The 0x24-byte packet is linked at the same word pair as grid kind
  *           4 and the sixteen steps complete the full turn. Finally it
@@ -51,7 +51,7 @@ void renderRadialQuadRing(u8* quad) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 2, 0x380, 0x100), 0);
   i = 0;
-  func_80155A08(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0xC);
+  linkGridPrimitive(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0xC);
   do {
     index = i;
     reach = FIELD_REF(s16, quad, 0x4u);
@@ -66,23 +66,23 @@ void renderRadialQuadRing(u8* quad) {
       SetPolyG4(prim);
       SetSemiTrans(prim, 1);
       FIELD_REF(s16, prim, 0x8u) = FIELD_REF(u16, quad, 0x0u) +
-                 ((innerRadius * func_801783C8(phaseA)) >> 12);
+                 ((innerRadius * mathCosineFixed(phaseA)) >> 12);
       FIELD_REF(s16, prim, 0xAu) = FIELD_REF(u16, quad, 0x2u) +
-                 ((innerRadius * func_801782FC(phaseA)) >> 13);
+                 ((innerRadius * mathSineFixed(phaseA)) >> 13);
       FIELD_REF(s16, prim, 0x10u) = FIELD_REF(u16, quad, 0x0u) +
-                 ((outerRadius * func_801783C8(phaseB)) >> 12);
+                 ((outerRadius * mathCosineFixed(phaseB)) >> 12);
       FIELD_REF(s16, prim, 0x12u) = FIELD_REF(u16, quad, 0x2u) +
-                 ((outerRadius * func_801782FC(phaseB)) >> 13);
+                 ((outerRadius * mathSineFixed(phaseB)) >> 13);
       phaseA += 0x100;
       FIELD_REF(s16, prim, 0x18u) = FIELD_REF(u16, quad, 0x0u) +
-                 ((innerRadius * func_801783C8(phaseA)) >> 12);
+                 ((innerRadius * mathCosineFixed(phaseA)) >> 12);
       FIELD_REF(s16, prim, 0x1Au) = FIELD_REF(u16, quad, 0x2u) +
-                 ((innerRadius * func_801782FC(phaseA)) >> 13);
+                 ((innerRadius * mathSineFixed(phaseA)) >> 13);
       phaseB += 0x100;
       FIELD_REF(s16, prim, 0x20u) = FIELD_REF(u16, quad, 0x0u) +
-                 ((outerRadius * func_801783C8(phaseB)) >> 12);
+                 ((outerRadius * mathCosineFixed(phaseB)) >> 12);
       FIELD_REF(s16, prim, 0x22u) = FIELD_REF(u16, quad, 0x2u) +
-                 ((outerRadius * func_801782FC(phaseB)) >> 13);
+                 ((outerRadius * mathSineFixed(phaseB)) >> 13);
       FIELD_REF(u8, prim, 0x4u) = 0;
       FIELD_REF(u8, prim, 0x5u) = 0;
       FIELD_REF(u8, prim, 0x6u) = 0;
@@ -95,11 +95,11 @@ void renderRadialQuadRing(u8* quad) {
       FIELD_REF(u8, prim, 0x1Cu) = 0x40;
       FIELD_REF(u8, prim, 0x1Du) = 0x40;
       FIELD_REF(u8, prim, 0x1Eu) = 0x40;
-      func_80155A08(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0x24);
+      linkGridPrimitive(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0x24);
       j++;
     } while (j < 16);
     i++;
   } while (i < 8);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x380, 0x100), 0);
-  func_80155A08(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0xC);
+  linkGridPrimitive(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0xC);
 }

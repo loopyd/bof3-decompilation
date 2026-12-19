@@ -7,10 +7,10 @@
  * coordinate halves, so the named cell symbol is the binding. */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
-/* Shared angular helpers: func_801783C8 and func_801782FC return the
+/* Shared angular helpers: mathCosineFixed and mathSineFixed return the
  * 12-bit-scaled sine and cosine of a column angle handed in as $a0. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* @source 0x801F3D54
  * @behavior Seeds one 0xE-byte work record - the record kind the overlay's own
@@ -79,8 +79,8 @@ void stateRandomAroundObject(
   angle = rand() & 0xFC0;
   reach = rand() & 0x38;
   FIELD_REF(u16, record, 0x0u) =
-      FIELD_REF(u16, work, 0xCu) + ((reach * func_801783C8(angle)) >> 12);
-  y = FIELD_REF(u16, work, 0xEu) + ((reach * func_801782FC(angle)) >> 13);
+      FIELD_REF(u16, work, 0xCu) + ((reach * mathCosineFixed(angle)) >> 12);
+  y = FIELD_REF(u16, work, 0xEu) + ((reach * mathSineFixed(angle)) >> 13);
   FIELD_REF(u16, record, 0x8u) = 0;
   FIELD_REF(u16, record, 0x4u) = 0;
   FIELD_REF(u16, record, 0x6u) = 0;

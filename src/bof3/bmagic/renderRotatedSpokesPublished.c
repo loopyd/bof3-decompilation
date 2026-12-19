@@ -31,14 +31,14 @@ extern void func_8017AA94(void *arg0); /* @source 0x8017AA94 */
  * and advances the cursor by the given size, which is why the body re-reads
  * g_PrimCursor at the top of every iteration. This body links a 0xC-byte
  * draw-mode packet and then one 0x20-byte packet per spoke. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below, and this body takes the
  * 0x801783C8 sample for the primitive halfword 0x10 and the 0x801782FC sample
  * for its halfword 0x12. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -75,7 +75,7 @@ s32 GetGraphType(void);
  *           iteration takes a fresh g_PrimCursor primitive, seeds it through
  *           func_8017AA94 and marks it semi-transparent, copies the published
  *           centre into the primitive halfwords 0x08 and 0x0A, adds the
- *           func_801783C8 and func_801782FC samples of the re-read phase cell,
+ *           mathCosineFixed and mathSineFixed samples of the re-read phase cell,
  *           scaled by the second argument and shifted right 12, into the
  *           primitive halfwords 0x10 and 0x12, writes the tint triplet into
  *           primitive bytes 0x04, 0x05 and 0x06, stores 1 into bytes 0x0C, 0x0D
@@ -111,7 +111,7 @@ void renderRotatedSpokesPublished(
   }
 
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
+  linkGridPrimitive(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
                 0xC);
 
   record = D_801F21F0;
@@ -138,9 +138,9 @@ void renderRotatedSpokesPublished(
       *(u16 *)(primitive + 8) = ((u16 *)phase)[-3];
       *(u16 *)(primitive + 0xA) = ((u16 *)phase)[-2];
       *(u16 *)(primitive + 0x10) =
-          ((u16 *)phase)[-3] + ((func_801783C8(*phase) * scale) >> 12);
+          ((u16 *)phase)[-3] + ((mathCosineFixed(*phase) * scale) >> 12);
       *(u16 *)(primitive + 0x12) =
-          ((u16 *)phase)[-2] + ((func_801782FC(*phase) * scale) >> 12);
+          ((u16 *)phase)[-2] + ((mathSineFixed(*phase) * scale) >> 12);
 
       primitive[4] = center[4];
       primitive[5] = center[5];
@@ -149,7 +149,7 @@ void renderRotatedSpokesPublished(
       primitive[0xD] = 1;
       primitive[0xE] = 1;
 
-      func_80155A08(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
+      linkGridPrimitive(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
                     0x20);
       i += 8;
     } while (i < (arg0 & 0xFFFF) + 0x20);

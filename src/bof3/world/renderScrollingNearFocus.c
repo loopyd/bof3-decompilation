@@ -38,7 +38,7 @@ extern void func_80155560(u32 command, void* primitive, s32 mode);
 /* @source 0x801559AC */
 extern void* func_801559AC(s32 column, s32 row);
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 column, s32 row, s32 mode, s32 size);
+extern void linkGridPrimitive(s32 column, s32 row, s32 mode, s32 size);
 
 /* @source 0x801F469C
  * @behavior Initializes work byte 2 and offsets halfword 0x3A by the frame
@@ -195,7 +195,7 @@ void renderScrollingNearFocus(void) {
           (D_801F5040[layer] + row * D_801F5044[layer] -
            (D_801F5044[layer] * FIELD_REF(u16, D_1F800044, 0x38u)) / 0x10000);
 
-      func_80155A08(
+      linkGridPrimitive(
           (FIELD_REF(s16, D_1F800044, 0x36u) - 2 + layer + column) << 16,
           (FIELD_REF(s16, D_1F800044, 0x3au) - 2 + layer + row) << 16, 1, 0x28);
     }

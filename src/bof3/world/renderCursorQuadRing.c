@@ -4,15 +4,15 @@
 /* Shared resident helpers, declared the way this overlay's exact siblings
  * declare them: func_801AFE18 fills the projection scratch handed as arg0,
  * the projector func_801AFF04 converts the three-word point handed as arg0 into
- * the screen halfword pair written at arg1, func_801782FC and func_801783C8
+ * the screen halfword pair written at arg1, mathSineFixed and mathCosineFixed
  * return the sine and cosine of a 12-bit phase in the scale of the tables they
- * index, and func_80155A08 links one grid-cell primitive at the passed packed
+ * index, and linkGridPrimitive links one grid-cell primitive at the passed packed
  * coordinate pair with its kind and size class. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared per-frame flip flag, the same cell the exact sibling
  * renderBeamRotatedBody
@@ -49,7 +49,7 @@ typedef struct World03Area14514ScreenPoint {
  *   array, rebuilds the point at the cosine and sine of the masked phase and
  *   projects both depths again. The step then publishes the draw mode for
  *   texture page (0, 1, 0x3C0, 0) with dither on, links the 0x0C-byte
- *   draw-mode cell through func_80155A08 with kind 0, and fills one
+ *   draw-mode cell through linkGridPrimitive with kind 0, and fills one
  *   semi-transparent POLY_G4 whose first two vertices are the previous pair and
  *   whose last two are the freshly projected pair, so successive quads stitch
  *   into the ring. The four vertices share one grey level that starts at 0x20
@@ -58,7 +58,7 @@ typedef struct World03Area14514ScreenPoint {
  *   the index is masked to 4..0x0B and raises it by four outside that window, so
  *   the level climbs across the first four quads, falls across the next eight
  *   and climbs again across the last four. The quad is linked through
- *   func_80155A08 with the point's own x and y, kind 0 and size 0x24, then the
+ *   linkGridPrimitive with the point's own x and y, kind 0 and size 0x24, then the
  *   draw mode is published once more with dither off and its 0x0C-byte cell
  *   linked for the next step. The loop ends when the masked index reaches
  *   sixteen, and nothing is returned.
@@ -97,8 +97,8 @@ void renderCursorQuadRing(
 
   func_801AFE18(scratch);
   phase = 0;
-  point.vx = cursor[0] + ((func_801783C8(phase) * 0x200) >> 4);
-  point.vy = cursor[1] + ((func_801782FC(phase) * 0x200) >> 4);
+  point.vx = cursor[0] + ((mathCosineFixed(phase) * 0x200) >> 4);
+  point.vy = cursor[1] + ((mathSineFixed(phase) * 0x200) >> 4);
   point.vz = cursor[2];
   func_801AFF04(&point, &screen[2]);
   point.vz = cursor[2] + 0x08000000;
@@ -113,15 +113,15 @@ void renderCursorQuadRing(
         *(World03Area14514ScreenPair*)&screen[3];
     phase += 0x100;
     angle = phase;
-    point.vx = cursor[0] + ((func_801783C8(angle) * 0x200) >> 4);
-    point.vy = cursor[1] + ((func_801782FC(angle) * 0x200) >> 4);
+    point.vx = cursor[0] + ((mathCosineFixed(angle) * 0x200) >> 4);
+    point.vy = cursor[1] + ((mathSineFixed(angle) * 0x200) >> 4);
     point.vz = cursor[2];
     func_801AFF04(&point, &screen[2]);
     point.vz = cursor[2] + 0x08000000;
     func_801AFF04(&point, &screen[3]);
 
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-    func_80155A08(point.vx, point.vy, 0, 0xC);
+    linkGridPrimitive(point.vx, point.vy, 0, 0xC);
 
     prim = (POLY_G4*)g_PrimCursor;
     SetPolyG4(prim);
@@ -151,10 +151,10 @@ void renderCursorQuadRing(
     prim->r3 = color;
     prim->g3 = color;
     prim->b3 = color;
-    func_80155A08(point.vx, point.vy, 0, 0x24);
+    linkGridPrimitive(point.vx, point.vy, 0, 0x24);
 
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3C0, 0), 0);
-    func_80155A08(point.vx, point.vy, 0, 0xC);
+    linkGridPrimitive(point.vx, point.vy, 0, 0xC);
     i++;
   } while ((u8)i < 0x10);
 }

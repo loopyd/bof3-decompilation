@@ -7,7 +7,7 @@
  * the object's word at offset 0x6C. The object's word at 0x10 (an angle in that
  * unit) and word at 0x0C (a radius) then build two three-vertex shapes, each
  * with its second vertex at (radius << 4, 0, 0) and its third vertex at
- * ((radius * func_801783C8(angle)) >> 8, (radius * func_801782FC(angle)) >> 8,
+ * ((radius * mathCosineFixed(angle)) >> 8, (radius * mathSineFixed(angle)) >> 8,
  * 0): the first shape uses the object's angle and the second the fixed angle
  * 0xAC. Twenty-four times (counter < 0x18) the function then re-reads the
  * primitive published at g_PrimCursor, stamps it through func_8017A97C inside a
@@ -51,8 +51,8 @@ void renderEntrySpinShapes(void) {
   angle = *(s32*)(scratchpadWorkPointer + 0x10);
   radius = *(s32*)(scratchpadWorkPointer + 0x0C);
 
-  tip_x = (u32)(radius * func_801783C8(angle)) >> 8;
-  tip_work_y = (u32)(radius * func_801782FC(angle)) >> 8;
+  tip_x = (u32)(radius * mathCosineFixed(angle)) >> 8;
+  tip_work_y = (u32)(radius * mathSineFixed(angle)) >> 8;
 
   shape_work[0].vx = 0;
   shape_work[0].vy = 0;
@@ -64,8 +64,8 @@ void renderEntrySpinShapes(void) {
   shape_work[2].vy = tip_work_y;
   shape_work[2].vz = 0;
 
-  tip_x = (u32)(radius * func_801783C8(0xAC)) >> 8;
-  tip_fixed_y = (u32)(radius * func_801782FC(0xAC)) >> 8;
+  tip_x = (u32)(radius * mathCosineFixed(0xAC)) >> 8;
+  tip_fixed_y = (u32)(radius * mathSineFixed(0xAC)) >> 8;
 
   shape_fixed[0].vx = 0;
   shape_fixed[0].vy = 0;

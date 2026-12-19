@@ -8,8 +8,8 @@ extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared angular sample helpers, taken as sines of the published phase. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Clears the active work record's bytes 0 through 4. */
 extern void stateClearWorkFields(void);
@@ -52,10 +52,10 @@ void stateScaledSampleInto(void) {
   speed = D_801F1C38[workRecord801F24E0[7]];
   phase = &D_1F800006;
   *phase = speed << 7;
-  sine = func_801782FC(speed << 7);
+  sine = mathSineFixed(speed << 7);
   *(s32 *)(workRecord801F24E0 + 0x14) =
       primaryMotionBase[0] + ((sine * *(s16 *)(workRecord801F24E0 + 0xC)) >> 3);
-  cosine = func_801783C8(*phase);
+  cosine = mathCosineFixed(*phase);
   *(s32 *)(workRecord801F24E0 + 0x18) =
       D_8014930C[0] + ((cosine * *(s16 *)(workRecord801F24E0 + 0xC)) >> 3);
   if ((workRecord801F24E0[5] -= 2) == 0) {

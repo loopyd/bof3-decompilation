@@ -25,7 +25,7 @@
  * and the 0x18-byte outgoing-argument area is what puts the first pair at
  * frame offset 0x18.
  *
- * Evidence: x takes func_801783C8 and y takes func_801782FC, the overlay-local
+ * Evidence: x takes mathCosineFixed and y takes mathSineFixed, the overlay-local
  * cosine and sine of a 12-bit phase in 4096 units, exactly as the exact
  * siblings drawTranslucentGouraudDiscOfSixteenTrianglesAroundProjectedRecordPoint
  * in this payload and drawTranslucentGouraudFanOfEightTrianglesAroundGivenCenterFadingFromTintToBlack
@@ -88,10 +88,10 @@ void renderFadingBlackWhite(
     prim->y1 = outer[1];
     phase += 0x100;
     angle = phase;
-    inner[0] = 0xA0 + ((0x50 * func_801783C8(angle)) >> 12);
-    inner[1] = 0x78 + ((0x3C * func_801782FC(angle)) >> 12);
-    outer[0] = 0xA0 + ((0xF0 * func_801783C8(angle)) >> 12);
-    outer[1] = 0x78 + ((0xB4 * func_801782FC(angle)) >> 12);
+    inner[0] = 0xA0 + ((0x50 * mathCosineFixed(angle)) >> 12);
+    inner[1] = 0x78 + ((0x3C * mathSineFixed(angle)) >> 12);
+    outer[0] = 0xA0 + ((0xF0 * mathCosineFixed(angle)) >> 12);
+    outer[1] = 0x78 + ((0xB4 * mathSineFixed(angle)) >> 12);
     prim->x2 = inner[0];
     prim->y2 = inner[1];
     prim->x3 = outer[0];

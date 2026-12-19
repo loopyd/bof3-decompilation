@@ -14,8 +14,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Overlay-family angular samplers at 0x801782FC and 0x801783C8: each takes the
  * twelve-bit phase held in work word 0x14 and answers one axis sample in the
  * fixed-point scale this body multiplies by 0x18 and shifts right twelve. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
 
 /* This overlay's work-head clear at 0x801EFBDC, lifted exact as
  * stateClearWorkHead: it clears work bytes 0x00 through 0x04 through the
@@ -47,10 +47,10 @@ void stateFinishSampledMotion(void) {
   u8 *next;
   s32 sample;
 
-  sample = func_801782FC(*(s32 *)(g_battle_work + 0x14));
+  sample = mathSineFixed(*(s32 *)(g_battle_work + 0x14));
   work = g_battle_work;
   *(u16 *)(work + 0x2E) += (sample * 0x18) >> 12;
-  sample = func_801783C8(*(s32 *)(work + 0x14));
+  sample = mathCosineFixed(*(s32 *)(work + 0x14));
   work2 = g_battle_work;
   work2[9]++;
   next = g_battle_work;

@@ -7,8 +7,8 @@
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 extern int rand(void);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_801AFF64(void* arg0);
 void func_80179C58(s32 arg0, MATRIX* arg1);
 void func_80179DF8(s32 arg0, MATRIX* arg1);
@@ -83,11 +83,11 @@ void stateCornerRotationScale(
   angle[1] = (s16)((rand() & 0x7ff) - 0x400);
   angle[2] = (s16)(rand() & 0xfff);
 
-  FIELD_REF(s16, entry, 0x10u) = (s16)func_801783C8(0x18);
-  FIELD_REF(s16, entry, 0x12u) = (s16)func_801782FC(0x18);
+  FIELD_REF(s16, entry, 0x10u) = (s16)mathCosineFixed(0x18);
+  FIELD_REF(s16, entry, 0x12u) = (s16)mathSineFixed(0x18);
   FIELD_REF(s16, entry, 0x14u) = 0;
-  FIELD_REF(s16, entry, 0x18u) = (s16)func_801783C8(-0x18);
-  FIELD_REF(s16, entry, 0x1au) = (s16)func_801782FC(-0x18);
+  FIELD_REF(s16, entry, 0x18u) = (s16)mathCosineFixed(-0x18);
+  FIELD_REF(s16, entry, 0x1au) = (s16)mathSineFixed(-0x18);
   FIELD_REF(s16, entry, 0x1cu) = 0;
 
   func_801AFF64(&matrix);

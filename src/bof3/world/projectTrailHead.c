@@ -25,9 +25,9 @@ void projectTrailHead(void* arg0) {
   } while (i != 0u);
 
   point.vx = work->unk_00 +
-             (((s32)work->unk_10 * func_801783C8(work->unk_14)) >> 12);
+             (((s32)work->unk_10 * mathCosineFixed(work->unk_14)) >> 12);
   point.vy = work->unk_04 +
-             (((s32)work->unk_10 * func_801782FC(work->unk_14)) >> 12);
+             (((s32)work->unk_10 * mathSineFixed(work->unk_14)) >> 12);
   point.vz = (s32)work->unk_08 << 8;
 
   func_801AFE18(scratch);

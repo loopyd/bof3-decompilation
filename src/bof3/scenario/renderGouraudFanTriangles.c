@@ -8,8 +8,8 @@ extern void func_8017A97C(void* arg0); /* @source 0x8017A97C */
 /* Resident rotation pair: the exact fan emitters of this build multiply each
  * sample by one of these and shift the product down twelve, the 0x1000-unit
  * turn the callers' phase step and radius scale imply. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* @source 0x801F8C04
  * @behavior Emits 32 semi-transparent Gouraud triangles as one closed radial
@@ -22,7 +22,7 @@ extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
  * fills one 0x1C-byte POLY_G3 whose first vertex is the caller's screen pair
  * in the fourth argument's colour and whose other two vertices are the radius
  * samples at the running angle and at that angle plus 0x80, both in the fifth
- * argument's colour: func_801783C8 gives the x offset and func_801782FC the y
+ * argument's colour: mathCosineFixed gives the x offset and mathSineFixed the y
  * offset, each product shifted down twelve. The radius is taken as a signed
  * halfword, the angle advances by 0x80 per pass over a 0x1000-unit turn so the
  * fan closes on the thirty-second triangle, and the wrapped second sample is
@@ -84,13 +84,13 @@ void renderGouraudFanTriangles(
 
       *(s16*)(primitive + 8) = x;
       *(s16*)(primitive + 0xA) = y;
-      *(s16*)(primitive + 0x10) = x + ((radius * func_801783C8(current)) >> 12);
-      *(s16*)(primitive + 0x12) = y + ((radius * func_801782FC(current)) >> 12);
+      *(s16*)(primitive + 0x10) = x + ((radius * mathCosineFixed(current)) >> 12);
+      *(s16*)(primitive + 0x12) = y + ((radius * mathSineFixed(current)) >> 12);
     }
-    temp_lo_1 = radius * func_801783C8((u16)wrapped);
+    temp_lo_1 = radius * mathCosineFixed((u16)wrapped);
     angle = next;
     *(s16*)(primitive + 0x18) = x + (temp_lo_1 >> 12);
-    next = func_801782FC((u16)wrapped);
+    next = mathSineFixed((u16)wrapped);
     temp_lo_2 = radius * next;
     primitive[4] = center;
     primitive[5] = center;

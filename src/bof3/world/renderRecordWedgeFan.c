@@ -12,8 +12,8 @@ typedef struct RecordScreenPoint {
 
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_8017A97C(void* arg0);
 
 /* @source 0x801F3A38
@@ -60,15 +60,15 @@ void renderRecordWedgeFan(u8* record) {
     prim->y0 = screen[2].y;
     phase = (u16)turn;
     prim->x1 = (u16)(screen[2].x +
-                     ((radius * func_801783C8(phase)) >> 12));
+                     ((radius * mathCosineFixed(phase)) >> 12));
     prim->y1 = (u16)(screen[2].y +
-                     ((radius * func_801782FC(phase)) >> 12));
+                     ((radius * mathSineFixed(phase)) >> 12));
     turn += 0x80;
     phase = (u16)turn;
     prim->x2 = (u16)(screen[2].x +
-                     ((radius * func_801783C8(phase)) >> 12));
+                     ((radius * mathCosineFixed(phase)) >> 12));
     prim->y2 = (u16)(screen[2].y +
-                     ((radius * func_801782FC(phase)) >> 12));
+                     ((radius * mathSineFixed(phase)) >> 12));
     centre = FIELD_REF(u8, record, 0x16u);
     prim->b0 = centre;
     prim->g0 = centre;

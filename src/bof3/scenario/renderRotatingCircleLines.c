@@ -10,7 +10,7 @@ s32 func_801786E8(s32 arg0); /* @source 0x801786E8 */
  * in arg2, and starts by arming the sprite draw mode: GetTPage(0, 0, 0x3C0,
  * 0x100) yields the texture page, SetDrawMode takes it at g_PrimCursor with
  * both dfe and dtd zero, and the body links the work cursor words through the
- * shared grid-cell primitive linker func_80155A08 with the sign-extended mode
+ * shared grid-cell primitive linker linkGridPrimitive with the sign-extended mode
  * and size class 0x0C. It passes projection scratch to
  * func_801AFE18, projects the cursor triple through func_801AFF04 into the
  * local screen pair, seeds a local size pair with 0x50 in both halfwords and
@@ -24,7 +24,7 @@ s32 func_801786E8(s32 arg0); /* @source 0x801786E8 */
  * projected y plus the row, x0 is that row's projected x plus the sine sample
  * of the running angle shifted down by 8 plus the alternating offset minus the
  * half chord, and x1 is the half chord plus the same centre x term; the colour
- * bytes are cleared. Each chord is linked through func_80155A08 with the work
+ * bytes are cleared. Each chord is linked through linkGridPrimitive with the work
  * cursor words, the sign-extended mode and size class 0x10, the offset is
  * negated for the next row, the running angle seed advances by (rand() & 0xFF)
  * and the row counter increments. Takes four arguments, returns nothing, and
@@ -34,7 +34,7 @@ s32 func_801786E8(s32 arg0); /* @source 0x801786E8 */
  *
  * Name evidence: the per-row body is the horizontal chord of a circle -
  * func_801786E8 of the radius squared minus the row squared. Both endpoints
- * use func_801782FC at the same angle, and the offset alternates sign each row.
+ * use mathSineFixed at the same angle, and the offset alternates sign each row.
  * @status exact
  * @match 100.00
  * @residual none
@@ -56,7 +56,7 @@ void renderRotatingCircleLines(u8* words, s32 unused, s32 offset, s32 mode) {
   drawMode = mode;
   mode = GetTPage(0, 0, 0x3C0, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, mode, 0);
-  func_80155A08(*(s32*)(words + 0), *(s32*)(words + 4), (s8)drawMode, 0xC);
+  linkGridPrimitive(*(s32*)(words + 0), *(s32*)(words + 4), (s8)drawMode, 0xC);
   func_801AFE18(scratch);
   func_801AFF04(words, screen);
   sizeIn[1] = 0x50;
@@ -73,13 +73,13 @@ void renderRotatingCircleLines(u8* words, s32 unused, s32 offset, s32 mode) {
       func_8017AA80((u32)prim);
       SetSemiTrans(prim, 1);
       angle = seed & 0xFFFF;
-      prim->x0 = (offset + (screen[0] + ((func_801782FC(angle) << 4) >> 12))) - half;
-      prim->x1 = half + (offset + (screen[0] + ((func_801782FC(angle) << 4) >> 12)));
+      prim->x0 = (offset + (screen[0] + ((mathSineFixed(angle) << 4) >> 12))) - half;
+      prim->x1 = half + (offset + (screen[0] + ((mathSineFixed(angle) << 4) >> 12)));
       prim->y0 = prim->y1 = screen[1] + row;
       prim->r0 = 0;
       prim->g0 = 0;
       prim->b0 = 0;
-      func_80155A08(*(s32*)(words + 0), *(s32*)(words + 4), (s8)lineMode, 0x10);
+      linkGridPrimitive(*(s32*)(words + 0), *(s32*)(words + 4), (s8)lineMode, 0x10);
       offset = -offset;
       seed += rand() & 0xFF;
       row++;

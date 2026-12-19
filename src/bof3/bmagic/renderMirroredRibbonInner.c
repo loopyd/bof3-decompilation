@@ -27,7 +27,7 @@ extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
  * divide by, the same role the exact bmagic ribbon siblings give it. The
  * address is outside this payload and this target's generated
  * undefined_funcs_auto.txt already binds it. */
-s32 func_801782FC(s32 angle);
+s32 mathSineFixed(s32 angle);
 
 /* Shared graphic-type query that selects the draw-mode texture page. */
 s32 GetGraphType(void);
@@ -120,11 +120,11 @@ void renderMirroredRibbonInner(
     SetSemiTrans(prim, 1);
 
     prim->x0 = x;
-    prim->y0 = cy + ((func_801782FC((u8)i << 6) * *(s16 *)cells) >> 12);
+    prim->y0 = cy + ((mathSineFixed((u8)i << 6) * *(s16 *)cells) >> 12);
     prim->x2 = x;
     prim->y2 = cy;
     prim->x1 = x + 0x10;
-    prim->y1 = cy + ((func_801782FC(((u8)i + 1) << 6) * *(s16 *)cells) >> 12);
+    prim->y1 = cy + ((mathSineFixed(((u8)i + 1) << 6) * *(s16 *)cells) >> 12);
     prim->x3 = x + 0x10;
     prim->y3 = cy;
     prim->r0 = cells[5];
@@ -146,13 +146,13 @@ void renderMirroredRibbonInner(
     SetSemiTrans(prim, 1);
 
     prim->x0 = x;
-    prim->y0 = cy + ((func_801782FC((u8)i << 6) * *((s16 *)cells + 1)) >> 12);
+    prim->y0 = cy + ((mathSineFixed((u8)i << 6) * *((s16 *)cells + 1)) >> 12);
     prim->x2 = x;
-    prim->y2 = cy + ((func_801782FC((u8)i << 6) * *(s16 *)cells) >> 12);
+    prim->y2 = cy + ((mathSineFixed((u8)i << 6) * *(s16 *)cells) >> 12);
     prim->x1 = x + 0x10;
-    prim->y1 = cy + ((func_801782FC(((u8)i + 1) << 6) * *((s16 *)cells + 1)) >> 12);
+    prim->y1 = cy + ((mathSineFixed(((u8)i + 1) << 6) * *((s16 *)cells + 1)) >> 12);
     prim->x3 = x + 0x10;
-    prim->y3 = cy + ((func_801782FC(((u8)i + 1) << 6) * *(s16 *)cells) >> 12);
+    prim->y3 = cy + ((mathSineFixed(((u8)i + 1) << 6) * *(s16 *)cells) >> 12);
     prim->r0 = 1;
     prim->g0 = 1;
     prim->b0 = 1;
@@ -172,11 +172,11 @@ void renderMirroredRibbonInner(
     SetSemiTrans(prim, 1);
 
     prim->x0 = x;
-    prim->y0 = cy - ((func_801782FC((u8)i << 6) * *(s16 *)cells) >> 12);
+    prim->y0 = cy - ((mathSineFixed((u8)i << 6) * *(s16 *)cells) >> 12);
     prim->x2 = x;
     prim->y2 = cy;
     prim->x1 = x + 0x10;
-    prim->y1 = cy - ((func_801782FC(((u8)i + 1) << 6) * *(s16 *)cells) >> 12);
+    prim->y1 = cy - ((mathSineFixed(((u8)i + 1) << 6) * *(s16 *)cells) >> 12);
     prim->x3 = x + 0x10;
     prim->y3 = cy;
     prim->r0 = cells[5];
@@ -198,13 +198,13 @@ void renderMirroredRibbonInner(
     SetSemiTrans(prim, 1);
 
     prim->x0 = x;
-    prim->y0 = cy - ((func_801782FC((u8)i << 6) * *((s16 *)cells + 1)) >> 12);
+    prim->y0 = cy - ((mathSineFixed((u8)i << 6) * *((s16 *)cells + 1)) >> 12);
     prim->x2 = x;
-    prim->y2 = cy - ((func_801782FC((u8)i << 6) * *(s16 *)cells) >> 12);
+    prim->y2 = cy - ((mathSineFixed((u8)i << 6) * *(s16 *)cells) >> 12);
     prim->x1 = x + 0x10;
-    prim->y1 = cy - ((func_801782FC(((u8)i + 1) << 6) * *((s16 *)cells + 1)) >> 12);
+    prim->y1 = cy - ((mathSineFixed(((u8)i + 1) << 6) * *((s16 *)cells + 1)) >> 12);
     prim->x3 = x + 0x10;
-    prim->y3 = cy - ((func_801782FC(((u8)i + 1) << 6) * *(s16 *)cells) >> 12);
+    prim->y3 = cy - ((mathSineFixed(((u8)i + 1) << 6) * *(s16 *)cells) >> 12);
     prim->r0 = 1;
     prim->g0 = 1;
     prim->b0 = 1;

@@ -28,8 +28,8 @@ extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  * products below divide out: 0x801782FC feeds the x vertices and 0x801783C8
  * the y vertices. Neither sample is cached; each pair takes the phase value
  * for the first and the halfword read back from 0x1F800006 for the second. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F1844
  * @behavior Battle-magic drawing step. Its only in-image routes are the record
@@ -110,14 +110,14 @@ void renderShadedTriangleFan(
     prim->y0 = cell[1];
     phase = (i << 9) & 0xFFF;
     *(s16 *)(cell - 3) = phase;
-    prim->x1 = cell[0] + ((func_801782FC(phase) * *(s16 *)(cell - 6)) >> 12);
+    prim->x1 = cell[0] + ((mathSineFixed(phase) * *(s16 *)(cell - 6)) >> 12);
     prim->y1 =
-        cell[1] + ((func_801783C8(*(s16 *)(cell - 3)) * *(s16 *)(cell - 6)) >> 12);
+        cell[1] + ((mathCosineFixed(*(s16 *)(cell - 3)) * *(s16 *)(cell - 6)) >> 12);
     next = ((i + 1) << 9) & 0xFFF;
     *(s16 *)(cell - 3) = next;
-    prim->x2 = cell[0] + ((func_801782FC(next) * *(s16 *)(cell - 6)) >> 12);
+    prim->x2 = cell[0] + ((mathSineFixed(next) * *(s16 *)(cell - 6)) >> 12);
     prim->y2 =
-        cell[1] + ((func_801783C8(*(s16 *)(cell - 3)) * *(s16 *)(cell - 6)) >> 12);
+        cell[1] + ((mathCosineFixed(*(s16 *)(cell - 3)) * *(s16 *)(cell - 6)) >> 12);
 
     prim->r0 = shade;
     prim->g0 = shade;

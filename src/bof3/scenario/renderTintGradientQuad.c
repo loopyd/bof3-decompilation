@@ -3,7 +3,7 @@
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017A9E0(void* arg0);
 
 /* @source 0x801F81D8
@@ -16,7 +16,7 @@ void func_8017A9E0(void* arg0);
  * work byte 0x5D as their grey colour and vertices 2 and 3 take work byte
  * 0x5E, the texture page comes from GetTPage(2, 1, 0x340, 0x100), the quad
  * is marked semi-transparent with SetSemiTrans and it is linked through
- * func_80155A08 with the work words at 0x34 and 0x38, slot 1 and the 0x34-byte
+ * linkGridPrimitive with the work words at 0x34 and 0x38, slot 1 and the 0x34-byte
  * POLY_GT4 size. It takes two arguments and returns nothing; its 0x28-byte
  * frame keeps $ra and $s0-$s4.
  *
@@ -78,6 +78,6 @@ void renderTintGradientQuad(s16 arg0, s16 arg1) {
   prim->b3 = grey1;
   prim->tpage = GetTPage(2, 1, 0x340, 0x100);
   SetSemiTrans(prim, 1);
-  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34),
+  linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34),
                 *(s32*)(scratchpadWorkPointer + 0x38), 1, 0x34);
 }

@@ -28,7 +28,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
 /* Primitive linker of the main executable: it links the packet at the record
  * position pair 0x34/0x38 with the given kind and advances by the given size. */
 /* @source 0x80155A08 @kind function */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F3108
  * @behavior Overlay record draw routine called by the byte-2 state handlers at
@@ -37,7 +37,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           types 1 and 2 and 0x95 otherwise, arms SetDrawMode on the shared
  *           primitive cursor g_PrimCursor with both dither arguments zero, and
  *           links a 0xC-byte packet at the record position words 0x34 and 0x38
- *           through func_80155A08 with kind -2. It seeds the cursor as a
+ *           through linkGridPrimitive with kind -2. It seeds the cursor as a
  *           POLY_FT4 through SetPolyFT4 and SetShadeTex, then fills the four
  *           scratchpad vectors at 0x1F800014 from the work record published
  *           at scratchpad cell 0x1F800044. Route byte 0x08 selects the shared
@@ -55,7 +55,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           0x01500117 | (route << 21) | (mode << 16) with the record byte
  *           0x0A complemented when the route byte is zero, and a 0x28-byte
  *           packet is linked at the same record position words through
- *           func_80155A08 with kind -2. Takes no arguments and returns nothing;
+ *           linkGridPrimitive with kind -2. Takes no arguments and returns nothing;
  *           the 0x38-byte frame keeps $ra at 0x34 and $s0 at 0x30, with the
  *           RotTransPers4 depth and flag results at stack slots 0x28 and 0x2C.
  * @status exact
@@ -88,7 +88,7 @@ void renderRecordQuad(void) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
   setupWork = SPAD_ADDR(u8, 0x44u);
   setupWork = *(u8**)setupWork;
-  func_80155A08(FIELD_REF(s32, setupWork, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, setupWork, 0x34),
                 FIELD_REF(s32, setupWork, 0x38), -2, 0xC);
 
   prim = (POLY_FT4*)g_PrimCursor;
@@ -142,6 +142,6 @@ void renderRecordQuad(void) {
 
   tailWork = SPAD_ADDR(u8, 0x44u);
   tailWork = *(u8**)tailWork;
-  func_80155A08(FIELD_REF(s32, tailWork, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, tailWork, 0x34),
                 FIELD_REF(s32, tailWork, 0x38), -2, 0x28);
 }

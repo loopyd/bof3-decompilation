@@ -53,9 +53,9 @@ void func_801AFE18(void); /* @source 0x801AFE18 */
 /* Shared phase samplers at 0x801783C8 and 0x801782FC: the cosine and sine of a
  * 12-bit phase in the fixed-point scale the >> 4 and << 4 products below undo,
  * the same pairing this overlay's ring and side passes use. */
-s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
-s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Projection helper of this overlay at 0x801EF2C0: it projects the three point
  * words at arg0 and the same point with 0x8000 subtracted and added to x into
@@ -73,9 +73,9 @@ void renderTrailSegment(BmagicMagic15003TrailSamples *samples); /* @source 0x801
  *   0x801EF040. It primes the shared projector through func_801AFE18, then
  *   computes one projected sample at 0x801EFB14 from the effect transform:
  *   x is the origin word 0x801EFA9C, y is the origin word 0x801EFAA0 plus
- *   the signed burst radius 0x801EFAAE times func_801783C8 of the initial fan
+ *   the signed burst radius 0x801EFAAE times mathCosineFixed of the initial fan
  *   angle 0x801EFAB0 shifted right four, and z is the origin word 0x801EFAA4
- *   plus that radius times func_801782FC of the same angle shifted left four.
+ *   plus that radius times mathSineFixed of the same angle shifted left four.
  *   The helper 0x801EF2C0 projects that point into the three screen pairs of
  *   the current sample.
  *   It then runs 128 iterations, each shifting the current sample into the
@@ -109,9 +109,9 @@ void renderBurstTrail(void) {
   x = effectOriginState.x;
   D_801EFAF8.current.x = x;
   D_801EFAF8.current.y = effectOriginState.y +
-      ((effectOriginState.burstRadius * func_801783C8(angle)) >> 4);
+      ((effectOriginState.burstRadius * mathCosineFixed(angle)) >> 4);
   D_801EFAF8.current.z = effectOriginState.z +
-      ((effectOriginState.burstRadius * func_801782FC(angle)) << 4);
+      ((effectOriginState.burstRadius * mathSineFixed(angle)) << 4);
   callWithShiftedOffsets(&D_801EFAF8.current);
   step = 0x1000;
   count = 0;
@@ -121,9 +121,9 @@ void renderBurstTrail(void) {
     x += step;
     D_801EFAF8.current.x = x + ((rand() & 0xFFF) << 4) - 0x8000;
     D_801EFAF8.current.y = effectOriginState.y +
-        ((effectOriginState.burstRadius * func_801783C8(angle)) >> 4);
+        ((effectOriginState.burstRadius * mathCosineFixed(angle)) >> 4);
     D_801EFAF8.current.z = effectOriginState.z +
-        ((effectOriginState.burstRadius * func_801782FC(angle)) << 4);
+        ((effectOriginState.burstRadius * mathSineFixed(angle)) << 4);
     step += 0x40;
     count++;
     callWithShiftedOffsets(&D_801EFAF8.current);

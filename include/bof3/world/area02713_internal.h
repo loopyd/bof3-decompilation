@@ -84,7 +84,7 @@ extern void (*handlerTable[])(void);
 /* @source 0x801F3ABC @kind table */
 extern void (*handlerTable2[])(void);
 
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8   func_8019601C(void);
 s32  func_80155560(u32 arg0, void* arg1, s32 arg2);
 s32  func_8015B5D4(u32 arg0, s32 arg1);
@@ -97,9 +97,9 @@ s32  GetGraphType(void);
 
 /* @source 0x801783C8 — shared 12-bit angular helper (cosine companion): the
  * trail projector scales the record radius for the projected x component. */
-s32  func_801783C8(s32 arg0);
+s32  mathCosineFixed(s32 arg0);
 /* @source 0x801782FC — companion 12-bit angular helper for the y component. */
-s32  func_801782FC(s32 arg0);
+s32  mathSineFixed(s32 arg0);
 /* @source 0x801AFE18 — shared projection setup consuming a 0x20-byte stack
  * matrix; no argument register other than a0 is live at the call site. */
 void func_801AFE18(void* arg0);

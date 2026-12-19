@@ -9,11 +9,11 @@ extern u8* workRecordCursor1F800044;
 
 extern int rand(void);
 
-/* Shared phase samplers: func_801783C8 and func_801782FC return the angular
+/* Shared phase samplers: mathCosineFixed and mathSineFixed return the angular
  * sample of the handed phase for the x and y components of the entry's corner
  * offset SVECTORs. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared GTE matrix helpers of the main executable: func_801AFF64 seeds the
  * scratch rotation matrix and the three rotation helpers post-multiply one
@@ -29,8 +29,8 @@ void func_80179F98(s32 arg0, MATRIX* arg1);
  *   handler entry 0 seedEffectEntryTable (0x801F3E48). It copies the
  *   scratchpad work object's position words +0x34/+0x38/+0x3C into the entry
  *   words +0x00/+0x04/+0x08, seeds the entry's two corner offset SVECTORs at
- *   +0x10 and +0x18 from the shared angular pair func_801783C8 and
- *   func_801782FC at +0x20 and -0x20 with their third halfwords cleared, takes
+ *   +0x10 and +0x18 from the shared angular pair mathCosineFixed and
+ *   mathSineFixed at +0x20 and -0x20 with their third halfwords cleared, takes
  *   three random angles (rand() & 0xFFF, rand() & 0x3FF and rand() & 0xFFF),
  *   builds the scratch rotation matrix through func_801AFF64 and the three
  *   rotation helpers func_80179C58, func_80179DF8 with the middle angle
@@ -66,11 +66,11 @@ void seedEffectEntryRotation(u8* entry) {
   angle[1] = (s16)(rand() & 0x3ff);
   angle[2] = (s16)(rand() & 0xfff);
 
-  FIELD_REF(s16, entry, 0x10u) = (s16)func_801783C8(0x20);
-  FIELD_REF(s16, entry, 0x12u) = (s16)func_801782FC(0x20);
+  FIELD_REF(s16, entry, 0x10u) = (s16)mathCosineFixed(0x20);
+  FIELD_REF(s16, entry, 0x12u) = (s16)mathSineFixed(0x20);
   FIELD_REF(s16, entry, 0x14u) = 0;
-  FIELD_REF(s16, entry, 0x18u) = (s16)func_801783C8(-0x20);
-  FIELD_REF(s16, entry, 0x1au) = (s16)func_801782FC(-0x20);
+  FIELD_REF(s16, entry, 0x18u) = (s16)mathCosineFixed(-0x20);
+  FIELD_REF(s16, entry, 0x1au) = (s16)mathSineFixed(-0x20);
   FIELD_REF(s16, entry, 0x1cu) = 0;
 
   func_801AFF64(&matrix);

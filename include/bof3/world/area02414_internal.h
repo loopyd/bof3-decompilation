@@ -134,14 +134,14 @@ void func_8017A97C(void* arg0);
 void func_8017A904(void* arg0, s32 arg1);
 void func_8017A9B8(void* arg0);
 void func_8017AAE8(void* arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801782FC — shared angular helper; the spin triangle rotates its
  * local halfwords through it. */
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 /* @source 0x801783C8 — companion helper for the first term of the same two
  * spin-triangle rotations. */
-s32 func_801783C8(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x80179C58 — shared rotation helper applied to the spin-work
  * initializer's scratch matrix with its first masked rand() angle. */

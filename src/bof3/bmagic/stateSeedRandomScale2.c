@@ -34,8 +34,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * this body multiplies by work word 0x0C without any shift. Both callees lie in
  * the shared main executable, so their names stay raw and no map row is owed
  * for them. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801EFE74
  * @behavior Per-frame work-handler step, entry 0 of the eight-entry handler
@@ -51,9 +51,9 @@ extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
  *   shifted left nine and stored to the scratchpad angle halfword at
  *   0x1F800004 at halfword width, keeping only the low seven bits of the byte
  *   and sign-extending bit six into the value handed to the rotator.
- *   The first rotator func_801782FC takes that signed halfword and its result
+ *   The first rotator mathSineFixed takes that signed halfword and its result
  *   times work word 0x0C is added to shared record word 0x34 into work word
- *   0x34 over a second read of the cell. The second rotator func_801783C8 reads
+ *   0x34 over a second read of the cell. The second rotator mathCosineFixed reads
  *   the angle back from the scratchpad cell, and its result times work word 0x0C
  *   is added to shared record word 0x38 into work word 0x38 over a third read of
  *   the cell; the same read copies shared record word 0x3C into work word 0x3C
@@ -90,11 +90,11 @@ void stateSeedRandomScale(
   angle_cell = &D_1F800004;
   angle = work[0xB];
   *angle_cell = angle << 9;
-  sample = func_801782FC((s16)(angle << 9));
+  sample = mathSineFixed((s16)(angle << 9));
   work2 = g_battle_work;
   *(s32 *)(work2 + 0x34) =
       *(s32 *)(D_801EB4E0 + 0x34) + sample * *(s32 *)(work2 + 0x0C);
-  sample = func_801783C8(*angle_cell);
+  sample = mathCosineFixed(*angle_cell);
   work3 = g_battle_work;
   record = D_801EB4E0;
   *(s32 *)(work3 + 0x38) =

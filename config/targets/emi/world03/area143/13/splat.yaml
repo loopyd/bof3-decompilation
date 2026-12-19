@@ -56,7 +56,7 @@ segments:
     - c
     - renderWorkRecordTile
     - '@source: src/bof3/world/renderWorkRecordTile.c'
-    - '@behavior: Draws a gated work record marker: projects record point +4 and emits a one-pixel tile, a draw-mode packet for tpage 0x3C0/2 and a 3x3 tile, linking each through func_80155A08.'
+    - '@behavior: Draws a gated work record marker: projects record point +4 and emits a one-pixel tile, a draw-mode packet for tpage 0x3C0/2 and a 3x3 tile, linking each through linkGridPrimitive.'
   - - 752
     - asm
     - stateUpdateWorkTable

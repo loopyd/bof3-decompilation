@@ -36,7 +36,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
 
 /* Primitive linker of the main executable: it links the 0x28-byte packet at
  * the cursor with the given kind and advances the cursor by the given size. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F2F44
  * @behavior Eight-band textured quad drawer called with a level index by this
@@ -120,6 +120,6 @@ void renderLevelBandQuads(s32 level) {
     func_80155560(0xBA009124 | (((slice << 17) / (8 - level)) & 0xF80000), prim, 1);
     record = D_1F800044;
     acc += level;
-    func_80155A08(*(s32*)(record + 0x34), *(s32*)(record + 0x38), 1, 0x28);
+    linkGridPrimitive(*(s32*)(record + 0x34), *(s32*)(record + 0x38), 1, 0x28);
   }
 }

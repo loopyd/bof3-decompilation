@@ -46,7 +46,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2); /* @source 0x80155560
 
 /* Shared primitive linker of the main executable: the passed position pair,
  * fixed-point second coordinate, ordering kind and 0x28-byte packet size. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F3AE4
  * @behavior Overlay tile-quad emitter of this payload, called with a signed
@@ -70,7 +70,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x
  *           func_80155560 from the same table word, adding
  *           ((((u32)position >> 5) & 0x38) + 0x50) << 16 when bits 0xF80000 of
  *           the word are clear. Each live row is finally linked through
- *           func_80155A08 with the second argument, 0xB8000, the signed byte
+ *           linkGridPrimitive with the second argument, 0xB8000, the signed byte
  *           D_801F4E34[row][index & 1][index >> 4] and size 0x28. After the
  *           loop it pops the GTE matrix stack and returns nothing; the
  *           0x90-byte frame keeps $ra at +0x8C, $fp and $s7..$s0 below it, the
@@ -124,7 +124,7 @@ void renderProjectedTileQuads(
       tex |= (((((u32)position >> 5) & 0x38) + 0x50) << 16);
     }
     func_80155560(tex, prim, 1);
-    func_80155A08(texturePage, 0xB8000,
+    linkGridPrimitive(texturePage, 0xB8000,
                   D_801F4E34[i][index & 1][index >> 4], 0x28);
   }
   PopMatrix();

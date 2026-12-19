@@ -3,7 +3,7 @@
 extern u8 *stateWorkRecordPointer; /* @source 0x801F20DC @kind data */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
 extern void stateClearRecordHead(void); /* @source 0x801F0440 @kind function */
 
 /* @source 0x801EFB00
@@ -30,7 +30,7 @@ void stateSampleCountdownClear(void) {
   phase = ((u16 *)stateWorkRecordPointer)[6] + 1;
   ((u16 *)stateWorkRecordPointer)[6] = phase;
   SPAD_REF(u16, 0x6u) = (phase & 0x3F) << 6;
-  sample = func_801782FC((phase & 0x3F) << 6);
+  sample = mathSineFixed((phase & 0x3F) << 6);
   ((u16 *)stateWorkRecordPointer)[0x10] = ((u16 *)stateWorkRecordPointer)[4] + ((sample * 0x18) >> 12);
   ((u16 *)stateWorkRecordPointer)[0x11] += ((u16 *)stateWorkRecordPointer)[5];
   if ((D_80143E6C & 3u) == 0) {

@@ -48,8 +48,8 @@ extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit turn in the fixed-point scale the `>> 12` products below
  * divide out. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
@@ -57,7 +57,7 @@ s32 GetGraphType(void);
 /* Shared primitive linker at 0x80155A08: it resolves the screen cell from the
  * given pair, links the primitive the shared cursor holds with the given
  * output list and advances the cursor by the given size. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F0648
  * @behavior Sixteen-step translucent Gouraud quad ring of the overlay work
@@ -122,21 +122,21 @@ void renderGouraudTintRing(
   D_1F80000C = (s8)g_battle_work[0x5E] * 8;
   D_1F800000 = g_battle_work[9] << 4;
   i = 1;
-  D_1F800004 = (func_801782FC(0x400) * D_1F800000) >> 12;
-  D_1F800008 = (func_801783C8(0x400) * D_1F800000) >> 12;
+  D_1F800004 = (mathSineFixed(0x400) * D_1F800000) >> 12;
+  D_1F800008 = (mathCosineFixed(0x400) * D_1F800000) >> 12;
   D_1F800000 = g_battle_work[9] * 18;
   phase = ((s8)g_battle_work[0x5F] + (rand() & 3)) << 5;
   D_1F80000E = phase;
-  D_1F800002 = (func_801782FC(D_1F80000E) * D_1F800000) >> 12;
-  D_1F800006 = (func_801783C8(D_1F80000E) * D_1F800000) >> 12;
+  D_1F800002 = (mathSineFixed(D_1F80000E) * D_1F800000) >> 12;
+  D_1F800006 = (mathCosineFixed(D_1F80000E) * D_1F800000) >> 12;
   ring = (s16 *)(tint_cell + 2);
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (func_801782FC(0) * D_1F800002) >> 12;
-  D_1F80001E = (func_801783C8(0) * D_1F800002) >> 12;
+  mid->vx = (mathSineFixed(0) * D_1F800002) >> 12;
+  D_1F80001E = (mathCosineFixed(0) * D_1F800002) >> 12;
   D_1F800020 = D_1F800018 = D_1F800006;
-  D_1F80002C = (func_801782FC(0) * D_1F800004) >> 12;
-  D_1F80002E = (func_801783C8(0) * D_1F800004) >> 12;
+  D_1F80002C = (mathSineFixed(0) * D_1F800004) >> 12;
+  D_1F80002E = (mathCosineFixed(0) * D_1F800004) >> 12;
   D_1F800030 = D_1F800028 = D_1F800008;
 
   shape = mid - 1;
@@ -144,12 +144,12 @@ void renderGouraudTintRing(
     ring[0] = (i & 0xF) << 8;
     shape[0].vx = shape[1].vx;
     shape[0].vy = shape[1].vy;
-    shape[1].vx = (func_801782FC((i & 0xF) << 8) * ring[-6]) >> 12;
-    shape[1].vy = (func_801783C8(ring[0]) * ring[-6]) >> 12;
+    shape[1].vx = (mathSineFixed((i & 0xF) << 8) * ring[-6]) >> 12;
+    shape[1].vy = (mathCosineFixed(ring[0]) * ring[-6]) >> 12;
     shape[2].vx = shape[3].vx;
     shape[2].vy = shape[3].vy;
-    shape[3].vx = (func_801782FC(ring[0]) * ring[-5]) >> 12;
-    shape[3].vy = (func_801783C8(ring[0]) * ring[-5]) >> 12;
+    shape[3].vx = (mathSineFixed(ring[0]) * ring[-5]) >> 12;
+    shape[3].vy = (mathCosineFixed(ring[0]) * ring[-5]) >> 12;
     x = ((s32)shape[3].vx << 9) + FIELD_REF(s32, g_battle_work, 0x34);
     y = ((s32)shape[3].vy << 9) + FIELD_REF(s32, g_battle_work, 0x38);
     if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -158,7 +158,7 @@ void renderGouraudTintRing(
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(x, y, 1, 0xC);
+    linkGridPrimitive(x, y, 1, 0xC);
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
@@ -179,7 +179,7 @@ void renderGouraudTintRing(
     prim->r3 = (u8)colors[0];
     prim->g3 = (u8)colors2[0];
     prim->b3 = (u8)colors[0];
-    func_80155A08(x, y, 1, 0x24);
+    linkGridPrimitive(x, y, 1, 0x24);
     i++;
   } while (i < 0x11);
 }

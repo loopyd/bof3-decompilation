@@ -8,7 +8,7 @@
  * dispatchWorkByte2HandlerThenInvokeUpdateAndDrawWhenActiveBmagicMagic00603_
  * 801F0064 already use. This body reads the cell three times: once into a local
  * for the four publishes that precede the draw-mode call, and once for each
- * func_80155A08 call site, where the two arguments of one call are read through a
+ * linkGridPrimitive call site, where the two arguments of one call are read through a
  * single cell load. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
@@ -43,7 +43,7 @@ extern volatile u16 D_1F800006; /* @source 0x1F800006 @kind data */
  * 0x34 and 0x38 before the quad and the 0x24-byte quad itself after it, both
  * with kind 0. Declared locally because the header chain has no row for it and
  * this target's generated undefined_funcs_auto.txt already binds the address. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 s32 GetGraphType(void);
 
@@ -66,7 +66,7 @@ s32 GetGraphType(void);
  *           graphic type is 1 or 2 and 0x35 otherwise, calling GetGraphType
  *           once per test with no cached result, and links a 0xC-byte draw-mode
  *           packet through SetDrawMode at g_PrimCursor with dfe 0, dtd 1 and a
- *           null RECT. Next func_80155A08 links a 0xC-byte packet at the work
+ *           null RECT. Next linkGridPrimitive links a 0xC-byte packet at the work
  *           object's words 0x34 and 0x38 with kind 0.
  *           The primitive cursor is then loaded once and kept in $s0 across the
  *           quad: SetPolyG4 sets the gouraud-quad tag and SetSemiTrans(prim, 1)
@@ -92,7 +92,7 @@ s32 GetGraphType(void);
  *           only between the g3 and b3 colour stores, so that one corner is read
  *           into a local and stored with the colours; the local is a halfword so
  *           the store needs no truncation mask.
- *           Finally func_80155A08 links the 0x24-byte quad itself at the same
+ *           Finally linkGridPrimitive links the 0x24-byte quad itself at the same
  *           two work words through a second cell load, and the body returns.
  *           The 0x20-byte frame only keeps $ra at 0x1C and $s0 at 0x18, and the
  *           pointer load of the first publish group precedes frame creation as
@@ -129,7 +129,7 @@ void renderExtentsGradedDark(
     graph = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 0, 0xC);
 
   primitive = (volatile POLY_G4 *)g_PrimCursor;
@@ -160,6 +160,6 @@ void renderExtentsGradedDark(
   primitive->y3 = lastY;
   primitive->b3 = 1;
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 0, 0x24);
 }

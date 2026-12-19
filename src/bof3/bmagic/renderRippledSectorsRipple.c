@@ -36,8 +36,8 @@ extern u8 D_801F1C1B[]; /* @source 0x801F1C1B @kind data */
 /* Shared phase rotators of the main executable: the 0x801782FC sample feeds
  * every x halfword and the 0x801783C8 sample every y halfword, in the fixed
  * point scale the `>> 12` products below divide out. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
@@ -131,7 +131,7 @@ void renderRippledSectorsRipple(
   D_1F800000 = work[0xA] << 4;
   D_1F800002 = work[9] << 4;
   depth = &D_1F800020;
-  *depth = -((func_801782FC(0) * D_1F800000) >> 12);
+  *depth = -((mathSineFixed(0) * D_1F800000) >> 12);
   row = 1;
   prev = tint - 2;
   phase = tint - 1;
@@ -141,12 +141,12 @@ void renderRippledSectorsRipple(
     prev[0] = *(u16 *)(prev - 1);
     prev[-1] = prev[0] - 0x40;
     third = rim;
-    third[0].vx = (func_801782FC(0) * prev[0]) >> 12;
-    third[0].vy = (func_801783C8(0) * prev[0]) >> 12;
+    third[0].vx = (mathSineFixed(0) * prev[0]) >> 12;
+    third[0].vy = (mathCosineFixed(0) * prev[0]) >> 12;
     third[0].vz = third[-1].vz = ((u16 *)third)[-6];
-    third[-2].vx = (func_801782FC(0) * prev[-1]) >> 12;
-    third[-2].vy = (func_801783C8(0) * prev[-1]) >> 12;
-    third[-2].vz = third[-3].vz = -((func_801782FC(row << 8) * prev[-2]) >> 12);
+    third[-2].vx = (mathSineFixed(0) * prev[-1]) >> 12;
+    third[-2].vy = (mathCosineFixed(0) * prev[-1]) >> 12;
+    third[-2].vz = third[-3].vz = -((mathSineFixed(row << 8) * prev[-2]) >> 12);
     i = 1;
     third = (SVECTOR *)&D_1F800024;
     band = row;
@@ -156,14 +156,14 @@ void renderRippledSectorsRipple(
       vy = shape[1].vy;
       shape[0].vx = vx;
       shape[0].vy = vy;
-      shape[1].vx = (func_801782FC((i & 0xF) << 8) * phase[-2]) >> 12;
-      shape[1].vy = (func_801783C8(phase[0]) * phase[-2]) >> 12;
+      shape[1].vx = (mathSineFixed((i & 0xF) << 8) * phase[-2]) >> 12;
+      shape[1].vy = (mathCosineFixed(phase[0]) * phase[-2]) >> 12;
       next_vx = shape[3].vx;
       next_vy = shape[3].vy;
       shape[2].vx = next_vx;
       shape[2].vy = next_vy;
-      shape[3].vx = (func_801782FC(phase[0]) * phase[-1]) >> 12;
-      shape[3].vy = (func_801783C8(phase[0]) * phase[-1]) >> 12;
+      shape[3].vx = (mathSineFixed(phase[0]) * phase[-1]) >> 12;
+      shape[3].vy = (mathCosineFixed(phase[0]) * phase[-1]) >> 12;
       prim = (POLY_FT4 *)g_PrimCursor;
       SetPolyFT4(prim);
       SetSemiTrans(prim, 1);

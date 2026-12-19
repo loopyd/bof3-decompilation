@@ -37,10 +37,10 @@ typedef struct Area12013PatternRecord {
   s16 column_0a;
 } Area12013PatternRecord;
 
-/* Shared primitive helpers of the main executable: func_8017AA30 stamps the
+/* Shared primitive helpers of the main executable: prepareCursorPrimitive stamps the
  * fixed 0x0C-byte one-pixel tile packet at the passed cursor and
  * func_8014E5A0 links the packet at the cursor with the given kind and size. */
-extern void func_8017AA30(TILE_1* arg0);
+extern void prepareCursorPrimitive(TILE_1* arg0);
 extern void func_8014E5A0(u32 kind, u32 size);
 
 /* Resident reset helper of the main executable, called with no arguments and
@@ -106,7 +106,7 @@ void stepRenderPatternRecords(
           break;
         }
         tile = (TILE_1*)g_PrimCursor;
-        func_8017AA30(tile);
+        prepareCursorPrimitive(tile);
         tile->x0 = ((s16)record->x_04) >> 4;
         tile->y0 = ((s16)record->y_06) >> 4;
         tile->r0 = (record->color_02 & 0x1F) << 3;

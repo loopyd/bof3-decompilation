@@ -12,9 +12,9 @@ extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern s16 D_1F80002C; /* @source 0x1F80002C @kind data */
 extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern void func_8017A9E0(POLY_GT4 *primitive); /* @source 0x8017A9E0 */
 extern s32 GetGraphType(void);
 
@@ -63,11 +63,11 @@ void renderRingTextureBand(void)
   D_1F800006 = (work[0xA] + 0x10) << 2;
   D_1F800008 = (work[0xB] & 0xF) << 8;
   vectors = &D_1F80001C;
-  vectors->vx = (func_801783C8(0) * *radius) >> 12;
-  D_1F80001E = (func_801782FC(0) * *radius) >> 12;
-  D_1F800020 = ((func_801782FC(D_1F800008) * D_1F800006) >> 12) - D_1F800006;
-  D_1F80002C = (func_801783C8(0) * D_1F800004) >> 12;
-  D_1F80002E = (func_801782FC(0) * D_1F800004) >> 12;
+  vectors->vx = (mathCosineFixed(0) * *radius) >> 12;
+  D_1F80001E = (mathSineFixed(0) * *radius) >> 12;
+  D_1F800020 = ((mathSineFixed(D_1F800008) * D_1F800006) >> 12) - D_1F800006;
+  D_1F80002C = (mathCosineFixed(0) * D_1F800004) >> 12;
+  D_1F80002E = (mathSineFixed(0) * D_1F800004) >> 12;
   D_1F800030 = 0;
   phasecell = radius + 4;
   vectors--;
@@ -80,14 +80,14 @@ void renderRingTextureBand(void)
     vectors[0].vy = vectors[1].vy;
     vectors[0].vz = vectors[1].vz;
     *phasecell = ((i + D_1F800044[0xB]) & 0xF) << 8;
-    vectors[1].vx = (func_801783C8(phase) * phasecell[-4]) >> 12;
-    vectors[1].vy = (func_801782FC(phase) * phasecell[-4]) >> 12;
-    vectors[1].vz = ((func_801782FC(*phasecell) * phasecell[-1]) >> 12) - phasecell[-1];
+    vectors[1].vx = (mathCosineFixed(phase) * phasecell[-4]) >> 12;
+    vectors[1].vy = (mathSineFixed(phase) * phasecell[-4]) >> 12;
+    vectors[1].vz = ((mathSineFixed(*phasecell) * phasecell[-1]) >> 12) - phasecell[-1];
     vectors[2].vz = 0;
     vectors[2].vy = vectors[3].vy;
     vectors[2].vx = vectors[3].vx;
-    vectors[3].vx = (func_801783C8(phase) * phasecell[-2]) >> 12;
-    vectors[3].vy = (func_801782FC(phase) * phasecell[-2]) >> 12;
+    vectors[3].vx = (mathCosineFixed(phase) * phasecell[-2]) >> 12;
+    vectors[3].vy = (mathSineFixed(phase) * phasecell[-2]) >> 12;
     vectors[3].vz = 0;
     work = D_1F800044;
     x = (vectors[1].vx << 9) + FIELD_REF(s32, work, 0x34u);
@@ -98,7 +98,7 @@ void renderRingTextureBand(void)
       tpage = 0x55;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(x, y, 2, 0xC);
+    linkGridPrimitive(x, y, 2, 0xC);
     primitive = (POLY_GT4 *)g_PrimCursor;
     func_8017A9E0(primitive);
     SetSemiTrans(primitive, 1);
@@ -130,6 +130,6 @@ void renderRingTextureBand(void)
     RotTransPers4(vectors, vectors + 1, vectors + 2, vectors + 3,
                   (long *)&primitive->x0, (long *)&primitive->x1,
                   (long *)&primitive->x2, (long *)&primitive->x3, &p, &flag);
-    func_80155A08(x, y, 2, 0x34);
+    linkGridPrimitive(x, y, 2, 0x34);
   } while (i < 0x21);
 }

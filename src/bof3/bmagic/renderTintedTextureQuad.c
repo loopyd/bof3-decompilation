@@ -36,7 +36,7 @@ extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
  * advances the cursor by that size. This body links one 0xC-byte draw-mode
  * packet before the quad and the finished 0x34-byte polygon after it, both with
  * kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared primitive seed at 0x8017A9E0, sitting in the SDK library slot between
  * SetPolyG4 at 0x8017A9CC and SetSprt8 at 0x8017A9F4. The object this body
@@ -50,8 +50,8 @@ void func_8017A9E0(POLY_GT4 *arg0);
  * fixed-point sample of a 12-bit angle that each corner product shifts right by
  * twelve. This body takes the 0x801782FC sample for every corner x and the
  * 0x801783C8 sample for every corner y. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -111,7 +111,7 @@ void renderTintedTextureQuad(
     graph = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
   primitive = (POLY_GT4 *)g_PrimCursor;
@@ -129,14 +129,14 @@ void renderTintedTextureQuad(
   D_1F800004 = *(u16 *)(work + 0x2E);
   D_1F800006 = *(u16 *)(work + 0x30);
 
-  primitive->x0 = D_1F800004 + ((func_801782FC(0xC00) * D_1F800000) >> 12);
-  primitive->y0 = D_1F800006 + ((func_801783C8(0xC00) * D_1F800000) >> 12);
-  primitive->x1 = D_1F800004 + ((func_801782FC(0x800) * D_1F800000) >> 12);
-  primitive->y1 = D_1F800006 + ((func_801783C8(0x800) * D_1F800000) >> 12);
-  primitive->x2 = D_1F800004 + ((func_801782FC(0) * D_1F800000) >> 12);
-  primitive->y2 = D_1F800006 + ((func_801783C8(0) * D_1F800000) >> 12);
-  primitive->x3 = D_1F800004 + ((func_801782FC(0x400) * D_1F800000) >> 12);
-  primitive->y3 = D_1F800006 + ((func_801783C8(0x400) * D_1F800000) >> 12);
+  primitive->x0 = D_1F800004 + ((mathSineFixed(0xC00) * D_1F800000) >> 12);
+  primitive->y0 = D_1F800006 + ((mathCosineFixed(0xC00) * D_1F800000) >> 12);
+  primitive->x1 = D_1F800004 + ((mathSineFixed(0x800) * D_1F800000) >> 12);
+  primitive->y1 = D_1F800006 + ((mathCosineFixed(0x800) * D_1F800000) >> 12);
+  primitive->x2 = D_1F800004 + ((mathSineFixed(0) * D_1F800000) >> 12);
+  primitive->y2 = D_1F800006 + ((mathCosineFixed(0) * D_1F800000) >> 12);
+  primitive->x3 = D_1F800004 + ((mathSineFixed(0x400) * D_1F800000) >> 12);
+  primitive->y3 = D_1F800006 + ((mathCosineFixed(0x400) * D_1F800000) >> 12);
 
   primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
   primitive->clut = GetClut(0, 0x1FA);
@@ -163,6 +163,6 @@ void renderTintedTextureQuad(
   primitive->g3 = *tint;
   primitive->b3 = *tint;
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0x34);
 }

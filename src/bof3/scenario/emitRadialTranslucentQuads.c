@@ -46,16 +46,16 @@ void emitRadialTranslucentQuads(void) {
 
     phase = i << 9;
     *(u16*)(primitive + 16) = scratchpadWorkPointer->screen_x_2e +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     *(u16*)(primitive + 18) = scratchpadWorkPointer->screen_y_30 +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
 
     i++;
     phase = i << 9;
     *(u16*)(primitive + 24) = scratchpadWorkPointer->screen_x_2e +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     *(u16*)(primitive + 26) = scratchpadWorkPointer->screen_y_30 +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
 
     primitive[4] = scratchpadWorkPointer->color_0a << 3;
     primitive[5] = scratchpadWorkPointer->color_0a << 3;

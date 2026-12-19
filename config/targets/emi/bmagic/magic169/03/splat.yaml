@@ -55,7 +55,7 @@ segments:
     - c
     - renderShadedTexturedQuad
     - '@source: src/bof3/bmagic/renderShadedTexturedQuad.c'
-    - '@behavior: Draw-mode and single semi-transparent POLY_FT4 draw called by dispatchWorkState at 0x801EECD8: selects draw-mode texture page 0x2A5 for graph types 1 and 2 else 0xB5, links a 0xC-byte draw-mode packet through func_80155A08 with kind 1, publishes work byte 9 shifted left three to scratchpad halfword 0x1F800006, writes four corners around work halfwords 0x2E and 0x30 with x offsets of 0x38 and y from minus 0x60 to the centre value, sets tpage GetTPage(1, 1, 0x340, 0x100) and clut GetClut(0, 0x1FA), writes the uv window u 8 through 0x78 and v 8 through 0x68, reads the scratchpad shade for red, green and blue, and links the 0x28-byte quad through func_80155A08 with kind 1.'
+    - '@behavior: Draw-mode and single semi-transparent POLY_FT4 draw called by dispatchWorkState at 0x801EECD8: selects draw-mode texture page 0x2A5 for graph types 1 and 2 else 0xB5, links a 0xC-byte draw-mode packet through linkGridPrimitive with kind 1, publishes work byte 9 shifted left three to scratchpad halfword 0x1F800006, writes four corners around work halfwords 0x2E and 0x30 with x offsets of 0x38 and y from minus 0x60 to the centre value, sets tpage GetTPage(1, 1, 0x340, 0x100) and clut GetClut(0, 0x1FA), writes the uv window u 8 through 0x78 and v 8 through 0x68, reads the scratchpad shade for red, green and blue, and links the 0x28-byte quad through linkGridPrimitive with kind 1.'
   - - 1552
     - c
     - callStateTable041

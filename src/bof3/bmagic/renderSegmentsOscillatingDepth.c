@@ -9,9 +9,9 @@ extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
 extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
 extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC @kind function */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC @kind function */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
 extern s32 GetGraphType(void);
 
 /* @source 0x801EF9E0
@@ -71,8 +71,8 @@ void renderSegmentsOscillatingDepth(void) {
   selected = D_80143E6C & 7;
   selectedNext = (D_80143E6C + 1) & 7;
   edge = &D_1F80002C;
-  *edge = (func_801783C8(0) * D_1F800000) >> 12;
-  D_1F80002E = (func_801782FC(0) * D_1F800000) >> 12;
+  *edge = (mathCosineFixed(0) * D_1F800000) >> 12;
+  D_1F80002E = (mathSineFixed(0) * D_1F800000) >> 12;
   step = 1;
   shape = edge - 12;
   values = radius;
@@ -83,26 +83,26 @@ void renderSegmentsOscillatingDepth(void) {
 
   for (; step < 0x41; step++) {
     if ((step & 7) == selected || (step & 7) == selectedNext || g_battle_work[2] == 0) {
-      shape[0] = (func_801783C8(phase) * values[0]) >> 12;
-      shape[1] = (func_801782FC(phase) * values[0]) >> 12;
+      shape[0] = (mathCosineFixed(phase) * values[0]) >> 12;
+      shape[1] = (mathSineFixed(phase) * values[0]) >> 12;
       shape[2] = 0;
-      shape[4] = (func_801783C8(nextPhase) * values[0]) >> 12;
-      shape[5] = (func_801782FC(nextPhase) * values[0]) >> 12;
+      shape[4] = (mathCosineFixed(nextPhase) * values[0]) >> 12;
+      shape[5] = (mathSineFixed(nextPhase) * values[0]) >> 12;
       shape[8] = shape[12];
       shape[9] = shape[13];
       shape[6] = 0;
       shape[10] = 0;
-      shape[12] = (func_801783C8(nextPhase) * values[-1]) >> 12;
-      shape[13] = (func_801782FC(nextPhase) * values[-1]) >> 12;
+      shape[12] = (mathCosineFixed(nextPhase) * values[-1]) >> 12;
+      shape[13] = (mathSineFixed(nextPhase) * values[-1]) >> 12;
       shape[14] = 0;
     } else {
       wobble = ((step + D_80143E6C) & 0x1F) << 7;
-      shape[0] = (func_801783C8(phase) * outer[0]) >> 12;
-      shape[1] = (func_801782FC(phase) * outer[0]) >> 12;
-      shape[2] = -(outer[3] + ((func_801782FC(wobble) << 5) >> 12));
-      shape[4] = (func_801783C8(nextPhase) * outer[0]) >> 12;
-      shape[5] = (func_801782FC(nextPhase) * outer[0]) >> 12;
-      shape[6] = -(outer[3] + ((func_801782FC(wobble) << 5) >> 12));
+      shape[0] = (mathCosineFixed(phase) * outer[0]) >> 12;
+      shape[1] = (mathSineFixed(phase) * outer[0]) >> 12;
+      shape[2] = -(outer[3] + ((mathSineFixed(wobble) << 5) >> 12));
+      shape[4] = (mathCosineFixed(nextPhase) * outer[0]) >> 12;
+      shape[5] = (mathSineFixed(nextPhase) * outer[0]) >> 12;
+      shape[6] = -(outer[3] + ((mathSineFixed(wobble) << 5) >> 12));
       shape[10] = 0;
       shape[14] = 0;
       oldX = shape[12];
@@ -121,7 +121,7 @@ void renderSegmentsOscillatingDepth(void) {
         tpage = 0x35;
       }
       SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-      func_80155A08(x, y, 0, 0xC);
+      linkGridPrimitive(x, y, 0, 0xC);
     }
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
@@ -157,7 +157,7 @@ void renderSegmentsOscillatingDepth(void) {
       prim->r3 = 0x20;
       prim->g3 = 0xC0;
       prim->b3 = 0x20;
-      func_80155A08(x, y, 0, 0x24);
+      linkGridPrimitive(x, y, 0, 0x24);
     }
     nextPhase += 0x40;
     phase += 0x40;

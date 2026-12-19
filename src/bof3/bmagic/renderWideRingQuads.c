@@ -37,8 +37,8 @@ extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
  * samples of a 12-bit turn, which the `>> 12` products below divide out. Every
  * call here takes a phase in the same 4096-step scale, the primed vertices its
  * turn zero and each pass its step shifted left eight. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -101,10 +101,10 @@ void renderWideRingQuads(
   D_1F800000 = *(u32 *)(g_battle_work + 0xC) + 0x40;
   D_1F800002 = *(u32 *)(g_battle_work + 0xC);
 
-  D_1F80001C = (func_801782FC(0) * D_1F800000) >> 12;
-  D_1F80001E = (func_801783C8(0) * D_1F800000) >> 12;
-  D_1F80002C = (func_801782FC(0) * D_1F800002) >> 12;
-  D_1F80002E = (func_801783C8(0) * D_1F800002) >> 12;
+  D_1F80001C = (mathSineFixed(0) * D_1F800000) >> 12;
+  D_1F80001E = (mathCosineFixed(0) * D_1F800000) >> 12;
+  D_1F80002C = (mathSineFixed(0) * D_1F800002) >> 12;
+  D_1F80002E = (mathCosineFixed(0) * D_1F800002) >> 12;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0xA5;
@@ -126,14 +126,14 @@ void renderWideRingQuads(
     shape[0].vx = shape[1].vx;
     shape[0].vy = shape[1].vy;
     shape[0].vz = 0;
-    shape[1].vx = (func_801782FC(phase) * radii[0]) >> 12;
-    shape[1].vy = (func_801783C8(phase) * radii[0]) >> 12;
+    shape[1].vx = (mathSineFixed(phase) * radii[0]) >> 12;
+    shape[1].vy = (mathCosineFixed(phase) * radii[0]) >> 12;
     shape[1].vz = 0;
     shape[2].vx = shape[3].vx;
     shape[2].vy = shape[3].vy;
     shape[2].vz = 0;
-    shape[3].vx = (func_801782FC(phase) * radii[1]) >> 12;
-    shape[3].vy = (func_801783C8(phase) * radii[1]) >> 12;
+    shape[3].vx = (mathSineFixed(phase) * radii[1]) >> 12;
+    shape[3].vy = (mathCosineFixed(phase) * radii[1]) >> 12;
     shape[3].vz = 0;
     prim->r0 = *(u16 *)(radii + 2);
     prim->g0 = *(u16 *)(radii + 2);

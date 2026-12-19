@@ -23,14 +23,14 @@ extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  * of a 12-bit phase in the same fixed-point scale as the `>> 12` products
  * below. This body takes the 0x801782FC sample for both vertex x sums and the
  * 0x801783C8 sample for both vertex y sums. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared grid-cell primitive linker: it takes the record word pair 0x34 and
  * 0x38, the kind and the packet size, links the primitive at g_PrimCursor and
  * advances the cursor by that size, which is why this body links a 0xC-byte
  * draw-mode packet once and then one 0x1C-byte POLY_G3 packet per triangle. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void); /* @source 0x8017B2B4 */
@@ -74,7 +74,7 @@ void renderTintedFanJittered(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   i = 0;
   radius = &D_1F800000;
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
   do {
@@ -86,18 +86,18 @@ void renderTintedFanJittered(void) {
     phase = i << 9;
     primitive->x1 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y1 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
     i++;
     phase = i << 9;
     primitive->x2 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y2 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
 
     primitive->r0 = g_battle_work[0xA] * 8;
     primitive->g0 = g_battle_work[0xA] * 8;
@@ -109,7 +109,7 @@ void renderTintedFanJittered(void) {
     primitive->g2 = 1;
     primitive->b2 = 1;
 
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x1C);
   } while (i < 8);
 }

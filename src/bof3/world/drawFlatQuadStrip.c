@@ -18,7 +18,7 @@ typedef struct QuadStripPoint {
 
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-void func_80155A08(s32 x, s32 y, s32 kind, s32 size);
+void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 void func_8017A9A4(void* arg0);
 
 /* @source 0x801F5050
@@ -93,7 +93,7 @@ void drawFlatQuadStrip(u8 shade) {
   do {
     point.vx += 0x10000;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3C0, 0), 0);
-    func_80155A08(point.vx, point.vy, 0, 0x0C);
+    linkGridPrimitive(point.vx, point.vy, 0, 0x0C);
     prim = (POLY_F4*)g_PrimCursor;
     func_8017A9A4(prim);
     SetSemiTrans(prim, 1);
@@ -113,6 +113,6 @@ void drawFlatQuadStrip(u8 shade) {
     prim->r0 = shade;
     prim->g0 = shade;
     prim->b0 = shade;
-    func_80155A08(point.vx, point.vy, 0, 0x18);
+    linkGridPrimitive(point.vx, point.vy, 0, 0x18);
   } while (count < 4);
 }

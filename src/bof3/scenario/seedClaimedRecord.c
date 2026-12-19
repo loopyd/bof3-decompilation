@@ -3,8 +3,8 @@
 
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 extern s32 func_8015477C(s32 x, s32 y);
 
 /* @source 0x801F8478
@@ -39,10 +39,10 @@ void seedClaimedRecord(u8* record) {
   span = (s16)(((rand() % 2) << 12) | (rand() & 0xFFF));
   *(s32*)(record + 0xC) =
       *(s32*)(workPointerCell + 0x34) +
-      ((span * ((func_801782FC(angleA) * func_801783C8(angleB)) >> 12)) >> 8);
+      ((span * ((mathSineFixed(angleA) * mathCosineFixed(angleB)) >> 12)) >> 8);
   *(s32*)(record + 0x10) =
       *(s32*)(workPointerCell + 0x38) +
-      ((span * ((func_801782FC(angleA) * func_801782FC(angleB)) >> 12)) >> 8);
+      ((span * ((mathSineFixed(angleA) * mathSineFixed(angleB)) >> 12)) >> 8);
   *(s32*)(record + 0x14) = *(s32*)(workPointerCell + 0x3C) +
-                           (span * func_801783C8(angleA)) + 0x2000000;
+                           (span * mathCosineFixed(angleA)) + 0x2000000;
 }

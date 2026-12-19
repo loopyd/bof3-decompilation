@@ -16,8 +16,8 @@ extern volatile s32 D_80147B28;
 /* @source 0x80147B2C @kind data */
 extern volatile s32 D_80147B2C;
 
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_8015DF18(u16 arg0);
 void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2);
 
@@ -32,7 +32,7 @@ void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2);
  * object published at 0x1F800044: the shared main-RAM triple D_80147B24,
  * D_80147B28, D_80147B2C supplies the base coordinates, and each endpoint adds
  * a rotated offset sampled from the work object's word at 0x6C through
- * func_801783C8 (cosine) and func_801782FC (sine), the x offset reading
+ * mathCosineFixed (cosine) and mathSineFixed (sine), the x offset reading
  * (base.vx * cosine - base.vy * sine) >> 12 and the y offset reading
  * (base.vx * sine + base.vy * cosine) >> 12 with local base words -0x6000,
  * 0xFFFEE000 and 0x01000000, the z word copied unchanged. The first point is
@@ -79,11 +79,11 @@ void stateAngleLineAdvance(void) {
   base.vy = 0xFFFEE000;
   base.vz = 0x01000000;
   offset.vx =
-      (base.vx * func_801783C8(*(s32*)(scratchpadWorkPointer + 0x6C)) -
-       base.vy * func_801782FC(*(s32*)(scratchpadWorkPointer + 0x6C))) >> 12;
+      (base.vx * mathCosineFixed(*(s32*)(scratchpadWorkPointer + 0x6C)) -
+       base.vy * mathSineFixed(*(s32*)(scratchpadWorkPointer + 0x6C))) >> 12;
   offset.vy =
-      (base.vx * func_801782FC(*(s32*)(scratchpadWorkPointer + 0x6C)) +
-       base.vy * func_801783C8(*(s32*)(scratchpadWorkPointer + 0x6C))) >> 12;
+      (base.vx * mathSineFixed(*(s32*)(scratchpadWorkPointer + 0x6C)) +
+       base.vy * mathCosineFixed(*(s32*)(scratchpadWorkPointer + 0x6C))) >> 12;
   offset.vz = base.vz;
   px = &D_80147B24;
   *(s32*)(scratchpadWorkPointer + 0x34) = *px + offset.vx;

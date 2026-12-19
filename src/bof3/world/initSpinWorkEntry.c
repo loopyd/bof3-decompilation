@@ -4,7 +4,7 @@
  * @behavior per-entry initializer of the local 16-entry spin-work table called
  * by initSpinWork: copies the scratchpad work object's 0x34/0x38/0x3c words
  * into the record's leading words, seeds its two SVECTOR components from the
- * shared angular helpers func_801783C8/func_801782FC at +0x10 and -0x10, builds
+ * shared angular helpers mathCosineFixed/mathSineFixed at +0x10 and -0x10, builds
  * a scratch rotation matrix from three masked rand() angles (0xfff/0x3ff/0xfff,
  * the second negated) handed to func_801AFF64, func_80179C58, func_80179DF8 and
  * func_80179F98, rotates both SVECTOR components of the record through that
@@ -31,11 +31,11 @@ void initSpinWorkEntry(void* arg0) {
   angle[1] = (s16)(rand() & 0x3ff);
   angle[2] = (s16)(rand() & 0xfff);
 
-  work->field_10.vx = (s16)func_801783C8(0x10);
-  work->field_10.vy = (s16)func_801782FC(0x10);
+  work->field_10.vx = (s16)mathCosineFixed(0x10);
+  work->field_10.vy = (s16)mathSineFixed(0x10);
   work->field_10.vz = 0;
-  work->field_18.vx = (s16)func_801783C8(-0x10);
-  work->field_18.vy = (s16)func_801782FC(-0x10);
+  work->field_18.vx = (s16)mathCosineFixed(-0x10);
+  work->field_18.vy = (s16)mathSineFixed(-0x10);
   work->field_18.vz = 0;
 
   func_801AFF64(&matrix);

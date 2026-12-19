@@ -33,8 +33,8 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 
 /* Shared phase samplers: both return the sine and cosine of a 12-bit phase in
  * the same fixed-point scale as the `>> 12` products below. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic fan siblings give their own seed
@@ -80,8 +80,8 @@ s32 GetGraphType(void);
  *           0x1F800000 and the work object's unsigned byte 0x09 shifted left
  *           three into the scratchpad tint halfword 0x1F800006.
  *           The fan is seeded at phase zero: the x halfword 0x1F800024 takes
- *           func_801782FC(0) times the signed radius shifted right twelve, the
- *           y halfword 0x1F800026 takes func_801783C8(0) times the same radius
+ *           mathSineFixed(0) times the signed radius shifted right twelve, the
+ *           y halfword 0x1F800026 takes mathCosineFixed(0) times the same radius
  *           shifted right twelve, and the three z halfwords 0x1F800028,
  *           0x1F800020 and 0x1F800018 are cleared after it.
  *           The loop runs sixteen passes with the phase advancing by 0x100 each
@@ -90,7 +90,7 @@ s32 GetGraphType(void);
  *           seeds it through func_8017A97C, marks it semi-transparent, clears
  *           the origin vertex pair, carries the previous pass's rim sample pair
  *           into the second vertex, and fills the third vertex pair with the
- *           func_801782FC and func_801783C8 samples of the current phase scaled
+ *           mathSineFixed and mathCosineFixed samples of the current phase scaled
  *           by the signed radius and shifted right twelve. The three vertices
  *           are projected through RotTransPers3 into the primitive vertex pairs
  *           at 0x08, 0x10 and 0x18; the origin vertex takes 1 in its red, green
@@ -114,7 +114,7 @@ s32 GetGraphType(void);
  *           two seed orders. Clearing them between the two product stores, the
  *           order the bmagic fan siblings write, measured 175 of 181
  *           instructions with the scheduler hoisting all three clears above the
- *           func_801783C8(0) call; moving the two pre-loop pointer copies ahead
+ *           mathCosineFixed(0) call; moving the two pre-loop pointer copies ahead
  *           of the clears measured 171 of 181. Clearing them after the y store
  *           measured 181 of 181 and byte-equal.
  * @status exact
@@ -155,8 +155,8 @@ void renderGradedWhiteWeighted(
   *(u16 *)0x1F800006 = work[9] << 3;
 
   next = &D_1F800024;
-  *next = (func_801782FC(0) * *(s16 *)cells) >> 12;
-  *(u16 *)0x1F800026 = (func_801783C8(0) * *(s16 *)cells) >> 12;
+  *next = (mathSineFixed(0) * *(s16 *)cells) >> 12;
+  *(u16 *)0x1F800026 = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
   *(u16 *)0x1F800028 = 0;
   *(u16 *)0x1F800020 = 0;
   *(u16 *)0x1F800018 = 0;
@@ -174,8 +174,8 @@ void renderGradedWhiteWeighted(
     shape[0].vy = 0;
     shape[1].vx = shape[2].vx;
     shape[1].vy = shape[2].vy;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)tint) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)tint) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)tint) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)tint) >> 12;
 
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);

@@ -30,14 +30,14 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
  * of a 12-bit phase in the fixed-point scale the `>> 12` products divide out.
  * The run seed samples phase zero, the profile constants sample the seeded phase
  * cell, and each pass samples its own phase `i << 6` for the vertex products. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker: links the packet now at g_PrimCursor under the
  * ordering-table words 0x34 and 0x38 of the work record with the given kind and
  * length. This body links an empty 0xC-byte packet before each projection and
  * the 0x24-byte POLY_G4 packet after it, both with kind 0. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -48,7 +48,7 @@ s32 GetGraphType(void);
  * JitteredWorkByteAProfileTintedByPaletteRowAtWorkByte4ScaledByWorkByte9 at
  * 0x801EFAA4 of bmagic magic039, which shares the rand jitter read, the
  * `i << 6` phase walk of sixty-four passes, the `i == 0x40` closing-phase test,
- * the four-vertex RotTransPers4 projection and the two func_80155A08 links. That
+ * the four-vertex RotTransPers4 projection and the two linkGridPrimitive links. That
  * sibling is measured partial in its own target, so it supplied shape only. The
  * literals, the scratchpad cells, the fixed 0x80 radius, the two constant vertex
  * colours, the frame size and the span's own store order are this body's. A
@@ -107,7 +107,7 @@ s32 GetGraphType(void);
  *           cell store is the original's second shift of the masked nibble:
  *           0x801EF670 masks the nibble once, shifts it into the seeded local
  *           and shifts it a second time for the cell store, which sits in the
- *           func_801782FC jal delay slot with that fresh shift ahead of it.
+ *           mathSineFixed jal delay slot with that fresh shift ahead of it.
  *           Every spelling that builds the store value from the same masked
  *           nibble is common-subexpression-eliminated into one shift here, so
  *           the store reads the seeded local and the body is one instruction
@@ -147,19 +147,19 @@ void renderRandProfileGraded(
   *SPAD_ADDR(u16, 0x00) = 0x80;
   initial = (jitter & 0xF) << 8;
   cells[0] = (jitter & 0xF) << 8;
-  sample = func_801782FC(initial);
+  sample = mathSineFixed(initial);
   i = 1;
   cells[-1] = g_battle_work[9] + 0xA0 - ((sample << 4) >> 12);
-  sample = func_801782FC(cells[0]);
+  sample = mathSineFixed(cells[0]);
   delta = ((sample << 3) >> 12) - 0x20;
   cells[2] = (g_battle_work[0xA] << 3) - delta;
 
   shape = &D_1F80001C;
-  shape[0] = (func_801783C8(0) * cells[-1]) >> 12;
-  *SPAD_ADDR(u16, 0x1E) = (func_801782FC(0) * cells[-1]) >> 12;
+  shape[0] = (mathCosineFixed(0) * cells[-1]) >> 12;
+  *SPAD_ADDR(u16, 0x1E) = (mathSineFixed(0) * cells[-1]) >> 12;
   *SPAD_ADDR(u16, 0x20) = -*(u16 *)(cells + 2);
-  *SPAD_ADDR(u16, 0x2C) = (func_801783C8(0) * cells[-2]) >> 12;
-  *SPAD_ADDR(u16, 0x2E) = (func_801782FC(0) * cells[-2]) >> 12;
+  *SPAD_ADDR(u16, 0x2C) = (mathCosineFixed(0) * cells[-2]) >> 12;
+  *SPAD_ADDR(u16, 0x2E) = (mathSineFixed(0) * cells[-2]) >> 12;
   *SPAD_ADDR(u16, 0x28) = 0;
   *SPAD_ADDR(u16, 0x30) = 0;
   phases = cells;
@@ -172,22 +172,22 @@ void renderRandProfileGraded(
     if (i == 0x40) {
       phases[0] = initial;
     }
-    sample = func_801782FC(phases[0]);
+    sample = mathSineFixed(phases[0]);
     phases[-1] = g_battle_work[9] + 0xA0 - ((sample << 4) >> 12);
     phase = i << 6;
-    sample = func_801782FC(phases[0]);
+    sample = mathSineFixed(phases[0]);
 
     shape[0] = shape[4];
     shape[1] = shape[5];
     shape[2] = shape[6];
     phases[2] = (g_battle_work[0xA] << 3) - (((sample << 3) >> 12) - 0x20);
-    shape[4] = (func_801783C8(phase) * phases[-1]) >> 12;
-    shape[5] = (func_801782FC(phase) * phases[-1]) >> 12;
+    shape[4] = (mathCosineFixed(phase) * phases[-1]) >> 12;
+    shape[5] = (mathSineFixed(phase) * phases[-1]) >> 12;
     shape[6] = -*(u16 *)(phases + 2);
     shape[8] = shape[0xC];
     shape[9] = shape[0xD];
-    shape[0xC] = (func_801783C8(phase) * phases[-2]) >> 12;
-    shape[0xD] = (func_801782FC(phase) * phases[-2]) >> 12;
+    shape[0xC] = (mathCosineFixed(phase) * phases[-2]) >> 12;
+    shape[0xD] = (mathSineFixed(phase) * phases[-2]) >> 12;
 
     offset = *(s16 *)(shape + 0xC) << 9;
     origin_x = offset + *(s32 *)(g_battle_work + 0x34);
@@ -199,7 +199,7 @@ void renderRandProfileGraded(
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(origin_x, origin_y, 0, 0xC);
+    linkGridPrimitive(origin_x, origin_y, 0, 0xC);
 
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
@@ -223,6 +223,6 @@ void renderRandProfileGraded(
                   (SVECTOR *)(shape + 8), (SVECTOR *)(shape + 0xC),
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, &depth, &flag);
-    func_80155A08(origin_x, origin_y, 0, 0x24);
+    linkGridPrimitive(origin_x, origin_y, 0, 0x24);
   } while (i < 0x41);
 }

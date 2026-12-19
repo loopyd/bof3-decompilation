@@ -25,8 +25,8 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * undefined_funcs_auto.txt. The samplers take a 12-bit angle and return the
  * fixed-point sample the `>> 12` products below divide by. */
 void func_8017A97C(void *primitive); /* @source 0x8017A97C */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared graphic-type query that selects the draw-mode texture page. */
 s32 GetGraphType(void); /* @source 0x8017B2B4 */
@@ -86,8 +86,8 @@ void renderFanTriangleRing(void) {
   next = &D_1F800024;
   *cells = *(s32 *)(g_battle_work + 0x14);
   SPAD_REF(u16, 0xA) = g_battle_work[9] << 2;
-  *next = (func_801782FC(0) * *(s16 *)cells) >> 12;
-  SPAD_REF(u16, 0x26) = (func_801783C8(0) * *(s16 *)cells) >> 12;
+  *next = (mathSineFixed(0) * *(s16 *)cells) >> 12;
+  SPAD_REF(u16, 0x26) = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
   i = 1;
   shape = (SVECTOR *)(next - 8);
   tint = cells;
@@ -105,8 +105,8 @@ void renderFanTriangleRing(void) {
     shape[1].vy = shape[2].vy;
 
     phase = i << 6;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)tint) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)tint) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)tint) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)tint) >> 12;
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&primitive->x0,
                   (long *)&primitive->x1, (long *)&primitive->x2, &depth,
                   &flag);

@@ -32,8 +32,8 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
  * arg0 yields the local sine and cosine result, which the emitters elsewhere
  * scale by a radius and shift right. This body scales by nothing, so it hands
  * each rotator the angle word it published in the scratchpad cell. */
-extern s32 func_801782FC(s32 arg0);
-extern s32 func_801783C8(s32 arg0);
+extern s32 mathSineFixed(s32 arg0);
+extern s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801EFE80
  * @behavior Overlay work-handler step, entry 1 of the three-entry code-pointer
@@ -96,10 +96,10 @@ void checkHalvedRotatorRand(
     angle = (s32)record[0xB] << 7;
     *angle_cell = (u32)angle;
     battle = D_8014638C;
-    step = func_801782FC(angle);
+    step = mathSineFixed(angle);
     FIELD_REF(u32, g_battle_work, 0x34) =
         FIELD_REF(u32, battle, 0x34) + ((step << 8) >> 9);
-    step = func_801783C8((s32)*angle_cell);
+    step = mathCosineFixed((s32)*angle_cell);
     work = g_battle_work;
     FIELD_REF(u32, work, 0x38) = FIELD_REF(u32, battle, 0x38) + ((step << 8) >> 9);
     FIELD_REF(u32, work, 0x3C) = FIELD_REF(u32, battle, 0x3C);

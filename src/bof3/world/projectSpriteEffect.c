@@ -9,7 +9,7 @@
  * place. The translucent FT4 is centered on the projected point with the half size
  * derived from `+0x24` as its offset (the far edges carry the full size), textured
  * with one 32x32 texel cell at (0xe0, 0x30), coloured from the record's `+0x03`
- * byte and handed to func_80155A08 at 0x28 bytes.
+ * byte and handed to linkGridPrimitive at 0x28 bytes.
  * @source 0x801F2DF8
  * @status partial
  * @match 92.44
@@ -55,5 +55,5 @@ void projectSpriteEffect(const void* arg0) {
   color = work->field_03;
   prim->b0 = color;
 
-  func_80155A08(work->field_04, work->field_08, 2, 0x28);
+  linkGridPrimitive(work->field_04, work->field_08, 2, 0x28);
 }

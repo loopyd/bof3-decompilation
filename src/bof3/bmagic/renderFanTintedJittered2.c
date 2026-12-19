@@ -23,14 +23,14 @@ void func_8017A97C(void *arg0);
  * g_PrimCursor under the handed ordering-table pair and kind and advances the
  * cursor by the handed size, which is why each loop iteration reloads
  * g_PrimCursor. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the >> 12 products below
  * undo. This body takes the 0x801782FC sample for the vertex x sums and the
  * 0x801783C8 sample for the vertex y sums. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -57,7 +57,7 @@ s32 GetGraphType(void);
  *           fresh g_PrimCursor primitive, stamps it through func_8017A97C and
  *           marks it semi-transparent, puts the work halfwords 0x2E and 0x30
  *           into primitive halfwords 0x08 and 0x0A as the shared centre vertex,
- *           adds the func_801782FC and func_801783C8 samples of the counter
+ *           adds the mathSineFixed and mathCosineFixed samples of the counter
  *           shifted left 9, scaled by the signed radius cell and shifted right
  *           12, into primitive halfwords 0x10 and 0x12, increments the counter,
  *           adds the same two samples of the incremented counter into primitive
@@ -92,7 +92,7 @@ void renderFanTintedJittered(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   i = 0;
   radius = (s16 *)&D_1F800000;
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
   do {
@@ -104,18 +104,18 @@ void renderFanTintedJittered(void) {
     phase = i << 9;
     primitive->x1 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y1 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
     i++;
     phase = i << 9;
     primitive->x2 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y2 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
 
     primitive->r0 = g_battle_work[0xA] * 15;
     primitive->g0 = g_battle_work[0xA] * 15;
@@ -127,7 +127,7 @@ void renderFanTintedJittered(void) {
     primitive->g2 = 1;
     primitive->b2 = 1;
 
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x1C);
   } while (i < 8);
 }

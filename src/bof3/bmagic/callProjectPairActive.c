@@ -55,8 +55,8 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 /* Shared phase samplers: both take a 12-bit angle and return the sample in the
  * fixed-point scale the products below shift, the same two helpers the exact
  * bmagic siblings call. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared main-executable helper called once the work object is active and its
  * position pair has been projected. Unlifted and unnamed, so it keeps its raw
@@ -122,16 +122,16 @@ void callProjectPairActive(
   if (gate_record[0] != 0 && gate_record[2] != 0) {
     phase = (s16 *)&D_1F80000E;
     *phase = ((gate_record[9] * 3) & 0x3F) << 6;
-    sample = func_801782FC((D_80143E6C & 0xF) << 6);
+    sample = mathSineFixed((D_80143E6C & 0xF) << 6);
     D_1F800000 = *(s32 *)(g_battle_work + 0xC) + ((sample << 4) >> 12);
-    sample = func_801783C8(*phase);
+    sample = mathCosineFixed(*phase);
     *(s32 *)(g_battle_work + 0x34) =
         *(s32 *)(D_801EB4E0 + 0x34) + ((sample * D_1F800000) >> 3);
-    sample = func_801782FC(*phase);
+    sample = mathSineFixed(*phase);
     angle = (D_80143E6C & 0x3F) << 6;
     *(s32 *)(g_battle_work + 0x38) =
         *(s32 *)(D_801EB4E0 + 0x38) + ((sample * D_1F800000) >> 3);
-    *(s32 *)(g_battle_work + 0x38) += (func_801783C8(angle) << 7) >> 3;
+    *(s32 *)(g_battle_work + 0x38) += (mathCosineFixed(angle) << 7) >> 3;
     func_800AF764();
     renderTintedTextureQuad();
   }

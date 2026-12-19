@@ -32,8 +32,8 @@ extern void func_800AF764(void); /* @source 0x800AF764 */
 /* Overlay-family angular samplers at 0x801782FC and 0x801783C8: each takes a
  * twelve-bit phase and answers one axis sample in the fixed-point scale this
  * body multiplies by 0x48 and shifts right twelve. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
 
 /* @source 0x801EF47C
  * @behavior Work-byte-2 step handler, entry 0 of the three-entry code-pointer
@@ -91,10 +91,10 @@ void stateSeedRecordMotion(void) {
     angle = angle + 0x400;
     angle = angle + D_801EFC50[angleWork[8]];
     *cell = angle;
-    sample = func_801782FC(*cell);
+    sample = mathSineFixed(*cell);
     spanWork = g_battle_work;
     *(u16 *)(spanWork + 0x2E) += (sample * 0x48) >> 12;
-    sample = func_801783C8(*cell);
+    sample = mathCosineFixed(*cell);
     tailWork = g_battle_work;
     *(u16 *)(tailWork + 0x30) += (sample * 0x48) >> 12;
     *(s32 *)(tailWork + 0x14) = D_801EFC50[tailWork[8]];

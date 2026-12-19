@@ -4,8 +4,8 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_8017A97C(void* arg0);
 
 /* @source 0x801D17A0
@@ -25,8 +25,8 @@ void func_8017A97C(void* arg0);
  * taken one its second, so neighbouring triangles meet at the shared sample.
  * Each sample offsets the bottom centre by the two signed halfword arguments -
  * the reported pair the work object keeps at +0x2E and +0x30, which the run
- * lowers every frame - scaled through the local rotation helpers func_801783C8
- * for x and func_801782FC for y, both of which the sibling radial emitters of
+ * lowers every frame - scaled through the local rotation helpers mathCosineFixed
+ * for x and mathSineFixed for y, both of which the sibling radial emitters of
  * this module multiply and shift down by twelve, so the two arguments are
  * fixed-point half extents rather than screen coordinates. The two arc offsets
  * also carry the parity offset (D_80143E6C & 1) << 2: the low bit of the
@@ -75,8 +75,8 @@ void renderThirtyBottomCenter(
   appendRenderPrim(7, 0xC);
   parity = (D_80143E6C & 1) << 2;
   phase = 0x800;
-  next[0] = ((half_width * func_801783C8(phase)) >> 12) + 0xA0 + parity;
-  next[1] = ((half_height * func_801782FC(phase)) >> 12) + 0xF0 + parity;
+  next[0] = ((half_width * mathCosineFixed(phase)) >> 12) + 0xA0 + parity;
+  next[1] = ((half_height * mathSineFixed(phase)) >> 12) + 0xF0 + parity;
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
@@ -88,8 +88,8 @@ void renderThirtyBottomCenter(
     prim->x1 = next[0];
     prim->y1 = next[1];
     angle = phase;
-    next[0] = ((half_width * func_801783C8(angle)) >> 12) + 0xA0 + parity;
-    next[1] = ((half_height * func_801782FC(angle)) >> 12) + 0xF0 + parity;
+    next[0] = ((half_width * mathCosineFixed(angle)) >> 12) + 0xA0 + parity;
+    next[1] = ((half_height * mathSineFixed(angle)) >> 12) + 0xF0 + parity;
     prim->x2 = next[0];
     prim->y2 = next[1];
     prim->r0 = shade;

@@ -21,8 +21,8 @@ extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
  * samples of a 12-bit turn. Each returned sample is passed through the
  * left-twelve then right-arithmetic-twelve shift pair before it is added to
  * the work position pair. Both are called with the shifted angle alone. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801EF138
  * @behavior Overlay work-byte-2 handler, entry one of the pointer run at
@@ -63,10 +63,10 @@ void stateStepPoseCountdown(void) {
     angle = &D_1F800004;
     direction = work[0xB] & 0x1F;
     *angle = (u8)direction << 7;
-    sample = func_801782FC(direction << 7);
+    sample = mathSineFixed(direction << 7);
     work2 = g_battle_work;
     *(s32 *)(work2 + 0x34) += (sample << 12) >> 12;
-    sample = func_801783C8(*angle);
+    sample = mathCosineFixed(*angle);
     work3 = g_battle_work;
     *(s32 *)(work3 + 0x38) += (sample << 12) >> 12;
     *(s32 *)(work3 + 0x14) += *(s32 *)(work3 + 0x20);

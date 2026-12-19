@@ -33,7 +33,7 @@ extern s32 GetGraphType(void);
  * shared cell-size pair, links the primitive at g_PrimCursor with the given
  * kind and advances the cursor by the given size. */
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F60F4
  * @behavior Byte-1 state handler 4 of the byte-1 handler table 0x801F68A4 for
@@ -136,7 +136,7 @@ void stateRotatedTexturedDiamond(
   prim->g0 = 0x80;
   prim->b0 = 0x80;
 
-  func_80155A08(FIELD_REF(s32, scratchpadWorkRecord, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkRecord, 0x34),
                 FIELD_REF(s32, scratchpadWorkRecord, 0x38), 1, 0x28);
   PopMatrix();
 }

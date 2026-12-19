@@ -120,7 +120,7 @@ segments:
     - c
     - initSpinWorkEntry
     - '@source: src/bof3/world/initSpinWorkEntry.c'
-    - '@behavior: per-entry initializer of the 16-entry spin-work table: copies the scratchpad work object''s 0x34/0x38/0x3c words into the record, seeds its two SVECTOR components from func_801783C8/func_801782FC at +0x10 and -0x10, builds a scratch rotation matrix from three masked rand() angles (0x3ff for the negated second) applied through func_801AFF64/func_80179C58/func_80179DF8/func_80179F98, rotates both components through it between PushMatrix/PopMatrix, then arms the 0x28 factor to rand()&3 + 0xa and clears the 0x20/0x22/0x24/0x2a halfwords.'
+    - '@behavior: per-entry initializer of the 16-entry spin-work table: copies the scratchpad work object''s 0x34/0x38/0x3c words into the record, seeds its two SVECTOR components from mathCosineFixed/mathSineFixed at +0x10 and -0x10, builds a scratch rotation matrix from three masked rand() angles (0x3ff for the negated second) applied through func_801AFF64/func_80179C58/func_80179DF8/func_80179F98, rotates both components through it between PushMatrix/PopMatrix, then arms the 0x28 factor to rand()&3 + 0xa and clears the 0x20/0x22/0x24/0x2a halfwords.'
   - - 4364
     - c
     - initSpinWork

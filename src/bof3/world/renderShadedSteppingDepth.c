@@ -50,7 +50,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2); /* @source 0x80155560
 /* Primitive linker of the main executable: it resolves the given cell pair
  * through the shared cell-size pair, links the 0x28-byte packet at the cursor
  * with the given kind and advances the cursor by the given size. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2,
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2,
                           s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F5174
@@ -81,7 +81,7 @@ extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2,
  *           0xBA009124 carrying the slice index divided by four from bit 19
  *           up. The slice then carries the shade scale on as
  *           (slice * (scale << 18)) / 0x80 masked to 0x00F80000 and links the
- *           0x28-byte packet through func_80155A08 with kind 2, after
+ *           0x28-byte packet through linkGridPrimitive with kind 2, after
  *           re-reading the record's position pair. The first argument also
  *           advances the per-slice depth offset by itself, so the eight slices
  *           recede eight units at a time. Takes two arguments and returns
@@ -161,6 +161,6 @@ void renderShadedSteppingDepth(
     func_80155560(0xBA009124 | ((slice / 4) << 19), prim, 1);
     cell = scratchpadWorkPointer;
     acc += arg0;
-    func_80155A08(*(s32*)(cell + 0x34), *(s32*)(cell + 0x38), 2, 0x28);
+    linkGridPrimitive(*(s32*)(cell + 0x34), *(s32*)(cell + 0x38), 2, 0x28);
   }
 }

@@ -457,7 +457,7 @@ void func_8017C1A8(DR_TWIN *p, RECT *tw);
  * by the world targets): takes the two packed fixed-point coordinates of one
  * grid cell plus its layer kind and primitive size class.
  */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801AC1DC - game-side local-origin resolver for the scratchpad work
  * object published at 0x1F800044: builds the work object's matrix from its
@@ -478,8 +478,8 @@ void func_8015B4B0(MATRIX* arg0);
  * 0x1000-per-turn angle passed as arg0 yields the local sine/cosine result,
  * which the emitters scale by their radius and shift right by 8 or 12.
  */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x8017A97C - engine primitive stamper this overlay's quad emitters
  * call on the cursor before writing the primitive's fields (declared with the

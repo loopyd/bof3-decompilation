@@ -18,8 +18,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
  * turn in the fixed-point scale the products elsewhere divide out, with the
  * 0x801783C8 sample feeding x halfwords and the 0x801782FC sample y halfwords.
  * Both addresses keep their generated undefined_funcs_auto.txt rows. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801EFF18
  * @behavior Step handler of the bmagic effect record published through the
@@ -58,11 +58,11 @@ void stepAngleProjectCounters(void) {
   record = D_801F1054;
   angle = (FIELD_REF(u16, record, 0x0E) + 0x20) & 0xFFF;
   FIELD_REF(u16, record, 0x0E) = angle;
-  step = func_801782FC(angle);
+  step = mathSineFixed(angle);
   record2 = D_801F1054;
   FIELD_REF(u32, record2, 0x10) =
       FIELD_REF(u32, D_801EB4E0, 0x34) + (step << 5);
-  step = func_801783C8((s32)FIELD_REF(s16, record2, 0x0E));
+  step = mathCosineFixed((s32)FIELD_REF(s16, record2, 0x0E));
   record3 = D_801F1054;
   position = FIELD_REF(u32, D_801EB4E0, 0x38);
   FIELD_REF(u8, record3, 0x09) += 2;

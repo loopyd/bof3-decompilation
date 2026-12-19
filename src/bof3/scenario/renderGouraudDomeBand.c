@@ -4,8 +4,8 @@
 /* Shared EXE helpers this overlay drawing helper reaches: the sine/cosine pair
  * used for the dome offsets, the projection scratch initializer and the point
  * projector that writes a two-halfword screen pair. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
@@ -99,41 +99,41 @@ void renderGouraudDomeBand(
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
-    point.vx = x + (((func_801782FC(topAngle) * 3 *
-                         func_801783C8(angleA)) >> 12) << 4);
-    point.vy = y + (((func_801782FC(topAngle) * 3 *
-                         func_801782FC(angleA)) >> 12) << 4);
-    point.vz = z + ((func_801783C8(topAngle) * 3) << 12);
+    point.vx = x + (((mathSineFixed(topAngle) * 3 *
+                         mathCosineFixed(angleA)) >> 12) << 4);
+    point.vy = y + (((mathSineFixed(topAngle) * 3 *
+                         mathSineFixed(angleA)) >> 12) << 4);
+    point.vz = z + ((mathCosineFixed(topAngle) * 3) << 12);
     func_801AFF04(&point, &prim->x0);
     prim->r0 = topShade;
     prim->g0 = topShade;
     prim->b0 = topShade;
 
-    point.vx = x + (((func_801782FC(bottomAngle) * 3 *
-                         func_801783C8(angleA)) >> 12) << 4);
-    point.vy = y + (((func_801782FC(bottomAngle) * 3 *
-                         func_801782FC(angleA)) >> 12) << 4);
-    point.vz = z + ((func_801783C8(bottomAngle) * 3) << 12);
+    point.vx = x + (((mathSineFixed(bottomAngle) * 3 *
+                         mathCosineFixed(angleA)) >> 12) << 4);
+    point.vy = y + (((mathSineFixed(bottomAngle) * 3 *
+                         mathSineFixed(angleA)) >> 12) << 4);
+    point.vz = z + ((mathCosineFixed(bottomAngle) * 3) << 12);
     func_801AFF04(&point, &prim->x1);
     prim->r1 = bottomShade;
     prim->g1 = bottomShade;
     prim->b1 = bottomShade;
 
-    point.vx = x + (((func_801782FC(topAngle) * 3 *
-                         func_801783C8(angleB)) >> 12) << 4);
-    point.vy = y + (((func_801782FC(topAngle) * 3 *
-                         func_801782FC(angleB)) >> 12) << 4);
-    point.vz = z + ((func_801783C8(topAngle) * 3) << 12);
+    point.vx = x + (((mathSineFixed(topAngle) * 3 *
+                         mathCosineFixed(angleB)) >> 12) << 4);
+    point.vy = y + (((mathSineFixed(topAngle) * 3 *
+                         mathSineFixed(angleB)) >> 12) << 4);
+    point.vz = z + ((mathCosineFixed(topAngle) * 3) << 12);
     func_801AFF04(&point, &prim->x2);
     prim->r2 = topShade;
     prim->g2 = topShade;
     prim->b2 = topShade;
 
-    point.vx = x + (((func_801782FC(bottomAngle) * 3 *
-                         func_801783C8(angleB)) >> 12) << 4);
-    point.vy = y + (((func_801782FC(bottomAngle) * 3 *
-                         func_801782FC(angleB)) >> 12) << 4);
-    point.vz = z + ((func_801783C8(bottomAngle) * 3) << 12);
+    point.vx = x + (((mathSineFixed(bottomAngle) * 3 *
+                         mathCosineFixed(angleB)) >> 12) << 4);
+    point.vy = y + (((mathSineFixed(bottomAngle) * 3 *
+                         mathSineFixed(angleB)) >> 12) << 4);
+    point.vz = z + ((mathCosineFixed(bottomAngle) * 3) << 12);
     func_801AFF04(&point, &prim->x3);
     prim->r3 = bottomShade;
     prim->g3 = bottomShade;

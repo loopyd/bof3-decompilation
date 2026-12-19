@@ -16,10 +16,10 @@ extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 
 extern s32 GetGraphType(void);
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* @source 0x801EFDDC
  * @behavior Draws sixteen semi-transparent Gouraud fan triangles from the
@@ -87,8 +87,8 @@ void renderStepDiscFan(
   *radius = 0x1C0;
 
   next = &D_1F800024;
-  *next = (func_801782FC(0) * *radius) >> 12;
-  SPAD_REF(u16, 0x26u) = (func_801783C8(0) * *radius) >> 12;
+  *next = (mathSineFixed(0) * *radius) >> 12;
+  SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *radius) >> 12;
 
   i = 1;
   shape = (SVECTOR *)(next - 8);
@@ -103,8 +103,8 @@ void renderStepDiscFan(
     shape[1].vz = 0;
     shape[1].vx = shape[2].vx;
     shape[1].vy = shape[2].vy;
-    shape[2].vx = (func_801782FC(phase) * *base) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *base) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *base) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *base) >> 12;
     shape[2].vz = 0;
     if (GetGraphType() == one || GetGraphType() == 2) {
       graph = 0xA5;
@@ -112,7 +112,7 @@ void renderStepDiscFan(
       graph = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0xC);
     prim = (POLY_G3 *)g_PrimCursor;
     i++;
@@ -131,7 +131,7 @@ void renderStepDiscFan(
     prim->b2 = one;
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x1C);
   } while (i < 0x11);
 }

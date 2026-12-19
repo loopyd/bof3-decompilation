@@ -5,9 +5,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern s32 GetGraphType(void);
 
 /* The fan shape follows the original span and the eight-triangle drawing
@@ -51,7 +51,7 @@ void renderArgumentGreyCentre(
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
     primitive = (POLY_G3 *)g_PrimCursor;
@@ -62,19 +62,19 @@ void renderArgumentGreyCentre(
     phase = i << 9;
     primitive->x1 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     primitive->y1 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
     next_i = i + 1;
     next_phase = next_i << 9;
     primitive->x2 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((func_801782FC(next_phase) * *radius) >> 12);
+        ((mathSineFixed(next_phase) * *radius) >> 12);
     i = next_i;
     primitive->y2 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((func_801783C8(next_phase) * *radius) >> 12);
+        ((mathCosineFixed(next_phase) * *radius) >> 12);
 
     primitive->r0 = 0x80;
     primitive->g0 = 0x80;
@@ -86,7 +86,7 @@ void renderArgumentGreyCentre(
     primitive->g2 = 1;
     primitive->b2 = 1;
 
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x1C);
   } while (i < 8);
 }

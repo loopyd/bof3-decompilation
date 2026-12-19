@@ -7,8 +7,8 @@ extern void func_801AFE18(void* arg0); /* @source 0x801AFE18 @kind function */
 extern void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 @kind function */
 extern void func_801AFFD8(const void* arg0, void* arg1, void* arg2); /* @source 0x801AFFD8 @kind function */
 extern void func_8017A97C(void* arg0); /* @source 0x8017A97C @kind function */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 @kind function */
 
 /* @source 0x801D1FF8
  * @behavior Rotated ellipse fan emitter. It fills the 0x20-byte projection
@@ -64,24 +64,24 @@ void renderRotatedEllipseFan(VECTOR* point, s16 width, s16 height,
     prim->x0 = screen[0];
     prim->y0 = screen[1];
     angle = phase;
-    offset[0] = ((s16)dxy[0] * func_801783C8(angle)) >> 12;
-    offset[1] = ((s16)dxy[1] * func_801782FC(angle)) >> 12;
+    offset[0] = ((s16)dxy[0] * mathCosineFixed(angle)) >> 12;
+    offset[1] = ((s16)dxy[1] * mathSineFixed(angle)) >> 12;
     prim->x1 = screen[0] +
-        ((offset[0] * func_801783C8(rotation) -
-             offset[1] * func_801782FC(rotation)) >> 12);
+        ((offset[0] * mathCosineFixed(rotation) -
+             offset[1] * mathSineFixed(rotation)) >> 12);
     prim->y1 = screen[1] +
-        ((offset[0] * func_801782FC(rotation) +
-             offset[1] * func_801783C8(rotation)) >> 12);
+        ((offset[0] * mathSineFixed(rotation) +
+             offset[1] * mathCosineFixed(rotation)) >> 12);
     phase += 0x100;
     angle = phase;
-    offset[0] = ((s16)dxy[0] * func_801783C8(angle)) >> 12;
-    offset[1] = ((s16)dxy[1] * func_801782FC(angle)) >> 12;
+    offset[0] = ((s16)dxy[0] * mathCosineFixed(angle)) >> 12;
+    offset[1] = ((s16)dxy[1] * mathSineFixed(angle)) >> 12;
     prim->x2 = screen[0] +
-        ((offset[0] * func_801783C8(rotation) -
-             offset[1] * func_801782FC(rotation)) >> 12);
+        ((offset[0] * mathCosineFixed(rotation) -
+             offset[1] * mathSineFixed(rotation)) >> 12);
     prim->y2 = screen[1] +
-        ((offset[0] * func_801782FC(rotation) +
-             offset[1] * func_801783C8(rotation)) >> 12);
+        ((offset[0] * mathSineFixed(rotation) +
+             offset[1] * mathCosineFixed(rotation)) >> 12);
     prim->r0 = shade0;
     prim->g0 = shade0;
     prim->b0 = parity ? shade0 : 0;

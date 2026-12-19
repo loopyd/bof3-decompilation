@@ -5,8 +5,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s16 D_1F800024; /* @source 0x1F800024 @kind data */
 
-s32 func_801782FC(s32 phase);
-s32 func_801783C8(s32 phase);
+s32 mathSineFixed(s32 phase);
+s32 mathCosineFixed(s32 phase);
 void func_8017A97C(void *prim);
 s32 GetGraphType(void);
 
@@ -57,8 +57,8 @@ void renderSixtyRadiusTimes(void) {
   *radius = *(s32 *)(work + 0x14);
   SPAD_REF(u16, 0x04u) = work[9] << 2;
   next = &D_1F800024;
-  *next = (func_801782FC(0) * *radius) >> 12;
-  SPAD_REF(s16, 0x26u) = (func_801783C8(0) * *radius) >> 12;
+  *next = (mathSineFixed(0) * *radius) >> 12;
+  SPAD_REF(s16, 0x26u) = (mathCosineFixed(0) * *radius) >> 12;
 
   step = 1;
   shape = (SVECTOR *)(next - 8);
@@ -76,8 +76,8 @@ void renderSixtyRadiusTimes(void) {
     shape[0].vy = 0;
     shape[1].vx = shape[2].vx;
     shape[1].vy = shape[2].vy;
-    shape[2].vx = (func_801782FC(phase) * cells[0]) >> 12;
-    shape[2].vy = (func_801783C8(phase) * cells[0]) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * cells[0]) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * cells[0]) >> 12;
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);
     prim->r0 = *(u16 *)(cells + 2);

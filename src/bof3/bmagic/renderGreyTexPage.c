@@ -37,8 +37,8 @@ extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
 /* Shared phase rotators of the main executable: the 0x801782FC sample feeds
  * every x halfword and the 0x801783C8 sample every y halfword, in the fixed
  * point scale the `>> 12` products below divide out. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
@@ -128,8 +128,8 @@ void renderGreyTexPage(
   D_1F80000A = work[9] << 3;
   D_1F80000C = work[9] << 3;
   next = &D_1F80001C;
-  next[0] = (func_801782FC(0) * *cells) >> 12;
-  D_1F80001E = (func_801783C8(0) * *cells) >> 12;
+  next[0] = (mathSineFixed(0) * *cells) >> 12;
+  D_1F80001E = (mathCosineFixed(0) * *cells) >> 12;
   shape = (SVECTOR *)(next - 4);
   for (i = 1; i < 17; i++) {
     s16 *radius = &D_1F800000;
@@ -142,8 +142,8 @@ void renderGreyTexPage(
     shape[2].vy = vy;
     shape[0].vz = -0x400;
     shape[2].vz = 0;
-    shape[1].vx = (func_801782FC(phase) * *radius) >> 12;
-    ty = (func_801783C8(phase) * *radius) >> 12;
+    shape[1].vx = (mathSineFixed(phase) * *radius) >> 12;
+    ty = (mathCosineFixed(phase) * *radius) >> 12;
     shape[1].vy = ty;
     shape[3].vx = shape[1].vx;
     shape[3].vy = ty;

@@ -25,8 +25,8 @@ void func_801AFF04(const void* arg0, void* arg1);
 
 /* Shared rotation pair of the main executable: 12-bit angle samples in the
  * fixed-point scale the << 5 offsets below use. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 void appendRenderPrim(u8 arg0, u8 arg1);
 
@@ -36,7 +36,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           the 0x20-byte projection scratch through func_801AFE18, copies the
  *           record words 0x0C through 0x18 as the base vector and reads the
  *           record halfword 0x20 as the turn angle. The base is offset by
- *           func_801783C8 for x and func_801782FC for y shifted left five, with
+ *           mathCosineFixed for x and mathSineFixed for y shifted left five, with
  *           the z word lowered by the record word 0x24 and clamped no lower
  *           than the record word 0x14; func_801AFF04 projects that point into
  *           the first screen pair. A second copy of the point takes the z word
@@ -73,8 +73,8 @@ void renderTexturedTrailQuads(
   func_801AFE18(scratch);
   angle = *(u16*)(scratchpadWorkPointer + 0x20);
   base = *(VECTOR*)(scratchpadWorkPointer + 0x0C);
-  point.vx = base.vx + (func_801783C8(angle) << 5);
-  point.vy = base.vy + (func_801782FC(angle) << 5);
+  point.vx = base.vx + (mathCosineFixed(angle) << 5);
+  point.vy = base.vy + (mathSineFixed(angle) << 5);
   point.vz = base.vz - *(s32*)(scratchpadWorkPointer + 0x24);
   if (point.vz < *(s32*)(scratchpadWorkPointer + 0x14)) {
     point.vz = *(s32*)(scratchpadWorkPointer + 0x14);
@@ -95,8 +95,8 @@ void renderTexturedTrailQuads(
     prim->y1 = screen[1].y;
     angle = (u16)(angle + 0x100);
     base.vz += 0x100000;
-    point.vx = base.vx + (func_801783C8(angle) << 5);
-    point.vy = base.vy + (func_801782FC(angle) << 5);
+    point.vx = base.vx + (mathCosineFixed(angle) << 5);
+    point.vy = base.vy + (mathSineFixed(angle) << 5);
     point.vz = base.vz - *(s32*)(scratchpadWorkPointer + 0x24);
     if (point.vz < *(s32*)(scratchpadWorkPointer + 0x14)) {
       point.vz = *(s32*)(scratchpadWorkPointer + 0x14);

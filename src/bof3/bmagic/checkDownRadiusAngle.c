@@ -39,11 +39,11 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind unknown */
 extern u16 D_1F800004; /* @source 0x1F800004 @kind unknown */
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
-extern s32 func_801782FC(s32 angle);
+extern s32 mathSineFixed(s32 angle);
 
 /* Rotates the same halfword angle into the second axis and returns that scaled
  * step word. */
-extern s32 func_801783C8(s32 angle);
+extern s32 mathCosineFixed(s32 angle);
 
 /* @source 0x801EEFAC
  * @behavior Overlay work-step handler of the record published at the pointer
@@ -63,9 +63,9 @@ extern s32 func_801783C8(s32 angle);
  *           scratchpad angle cell 0x1F800004 takes (byte 0x04 & 0x1F) * 0x80,
  *           so the byte pairs a 32-entry direction sector with a distance band.
  *           The sector value is the argument of the first rotator
- *           func_801782FC and the second pointer-cell read stores the shared
+ *           mathSineFixed and the second pointer-cell read stores the shared
  *           battle word 0x34 plus that rotator result times the signed
- *           scratchpad radius into the record word 0x10. func_801783C8 receives
+ *           scratchpad radius into the record word 0x10. mathCosineFixed receives
  *           the signed scratchpad angle, and the third pointer-cell read stores
  *           the shared battle word 0x38 plus the second rotator result times the
  *           same signed radius into the record word 0x14, copies the shared
@@ -100,7 +100,7 @@ extern s32 func_801783C8(s32 angle);
  *           through the third read (0x801EF040) and leaves $a0 free for the
  *           rotator argument, whose shift it then computes a second time
  *           (sll $a0,$v0,7 before sll $v0,$v0,7) and leaves a nop in the
- *           func_801782FC delay slot. This build allocates that record-pointer
+ *           mathSineFixed delay slot. This build allocates that record-pointer
  *           quantity to $a0, so the two position stores, the angle store and
  *           the battle-pointer reloads that follow are $a0 forms and the
  *           rotator argument reaches $a0 through the move that fills the delay
@@ -131,12 +131,12 @@ void checkDownRadiusAngle(void) {
     spad = &D_1F800000;
     *spad = (u16)(((FIELD_REF(u8, record, 0x04) >> 5) << 4) + 0x60);
     angle = (FIELD_REF(u8, record, 0x04) & 0x1F) << 7;
-    step = func_801782FC(D_1F800004 = (u16)angle);
+    step = mathSineFixed(D_1F800004 = (u16)angle);
     record = D_801F05F8;
     FIELD_REF(u32, record, 0x10) =
         FIELD_REF(u32, D_801EB4E0, 0x34) +
         step * (s32)(s16)*spad;
-    step = func_801783C8((s32)(s16)D_1F800004);
+    step = mathCosineFixed((s32)(s16)D_1F800004);
     record = D_801F05F8;
     FIELD_REF(u32, record, 0x14) =
         FIELD_REF(u32, D_801EB4E0, 0x38) +

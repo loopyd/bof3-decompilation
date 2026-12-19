@@ -47,14 +47,14 @@ void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  * re-reads g_PrimCursor at the top of every iteration. This body links a
  * 0xC-byte draw-mode packet and then one 0x1C-byte POLY_G3 packet per
  * triangle. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. This body takes the
  * 0x801782FC sample for both vertex x sums and the 0x801783C8 sample for both
  * vertex y sums. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -95,7 +95,7 @@ s32 GetGraphType(void);
  *           every iteration takes a fresh g_PrimCursor primitive, seeds it
  *           through func_8017A97C and marks it semi-transparent, puts the
  *           published centre into the primitive halfwords 0x08 and 0x0A, adds
- *           the func_801782FC and func_801783C8 samples of the counter shifted
+ *           the mathSineFixed and mathCosineFixed samples of the counter shifted
  *           left 9, scaled by the radius cell and shifted right 12, into the
  *           primitive halfwords 0x10 and 0x12, increments the counter, adds the
  *           same two samples of the incremented counter into the primitive
@@ -131,7 +131,7 @@ void renderRotatedPublishedCenter(
     tpage = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(*(s32 *)(D_801F17B0 + 0x14), *(s32 *)(D_801F17B0 + 0x18), 2,
+  linkGridPrimitive(*(s32 *)(D_801F17B0 + 0x14), *(s32 *)(D_801F17B0 + 0x18), 2,
                 0xC);
 
   i = 0;
@@ -156,11 +156,11 @@ void renderRotatedPublishedCenter(
     primitive->x0 = cell[0];
     primitive->y0 = cell[1];
     phase = i << 9;
-    primitive->x1 = cell[0] + ((func_801782FC(phase) * ((s16 *)cell)[2]) >> 12);
-    primitive->y1 = cell[1] + ((func_801783C8(phase) * ((s16 *)cell)[2]) >> 12);
+    primitive->x1 = cell[0] + ((mathSineFixed(phase) * ((s16 *)cell)[2]) >> 12);
+    primitive->y1 = cell[1] + ((mathCosineFixed(phase) * ((s16 *)cell)[2]) >> 12);
     phase = (i + 1) << 9;
-    primitive->x2 = cell[0] + ((func_801782FC(phase) * ((s16 *)cell)[2]) >> 12);
-    primitive->y2 = cell[1] + ((func_801783C8(phase) * ((s16 *)cell)[2]) >> 12);
+    primitive->x2 = cell[0] + ((mathSineFixed(phase) * ((s16 *)cell)[2]) >> 12);
+    primitive->y2 = cell[1] + ((mathCosineFixed(phase) * ((s16 *)cell)[2]) >> 12);
 
     primitive->r0 = cell[4];
     primitive->g0 = cell[5];
@@ -172,7 +172,7 @@ void renderRotatedPublishedCenter(
     primitive->g2 = cell[7];
     primitive->b2 = cell[7];
 
-    func_80155A08(*(s32 *)(D_801F17B0 + 0x14), *(s32 *)(D_801F17B0 + 0x18), 2,
+    linkGridPrimitive(*(s32 *)(D_801F17B0 + 0x14), *(s32 *)(D_801F17B0 + 0x18), 2,
                   0x1C);
   } while (++i < 8);
 }

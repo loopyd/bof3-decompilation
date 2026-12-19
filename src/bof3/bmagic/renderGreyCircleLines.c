@@ -3,8 +3,8 @@
 
 extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern void func_8017AA80(void *primitive); /* @source 0x8017AA80 @kind function */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 extern s32 GetGraphType(void);
 
 /* @source 0x801EFA3C
@@ -55,13 +55,13 @@ void renderGreyCircleLines(void) {
     primitive = g_PrimCursor;
     func_8017AA80(primitive);
     SetSemiTrans(primitive, 1);
-    step = func_801782FC(*phase = i << 7);
+    step = mathSineFixed(*phase = i << 7);
     FIELD_REF(u16, primitive, 8) = ((u16 *)phase)[-4] + ((step * phase[-2]) >> 12);
-    step = func_801783C8(*phase);
+    step = mathCosineFixed(*phase);
     FIELD_REF(u16, primitive, 0xA) = ((u16 *)phase)[-3] + ((step * phase[-2]) >> 12);
-    step = func_801782FC(*phase = (i + 1) << 7);
+    step = mathSineFixed(*phase = (i + 1) << 7);
     FIELD_REF(u16, primitive, 0xC) = ((u16 *)phase)[-4] + ((step * phase[-2]) >> 12);
-    step = func_801783C8(*phase);
+    step = mathCosineFixed(*phase);
     FIELD_REF(u16, primitive, 0xE) = ((u16 *)phase)[-3] + ((step * phase[-2]) >> 12);
     primitive[4] = shades[5];
     primitive[5] = shades[5];

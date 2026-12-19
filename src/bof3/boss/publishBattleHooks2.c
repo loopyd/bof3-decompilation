@@ -10,7 +10,7 @@ typedef void (*Boss00413Handler)(void);
  * same bit and calls func_800AC844(2) and func_800AC844(3) while it is set,
  * and on the clear path runs func_800AC870(2, D_801EB630, 1) and
  * func_800AC754(2), publishes and clears the 0x1F800044 work record through
- * func_8014DD3C(0x5F) and func_8014D6B8(1), and copies the
+ * applyMainLookupRecord(0x5F) and func_8014D6B8(1), and copies the
  * D_801EB688/D_801EB68A and D_801EB7A0/D_801EB7A2 pairs into that record. The
  * third masks its argument with 0xFF, switches on values below 7 through the
  * 0x800C1824 table and returns a zero result, which the void slot type drops. */
@@ -34,7 +34,7 @@ extern Boss00413Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * 0x801463A4, the setup routine setupOwner2PairRecord (calls
  * func_800AC844(2) and func_800AC844(3) on the set path, and on the clear path
  * func_800AC870(2, D_801EB630, 1), func_800AC754(2), the 0x1F800044 work record
- * publication through func_8014DD3C(0x5F) and func_8014D6B8(1), and the
+ * publication through applyMainLookupRecord(0x5F) and func_8014D6B8(1), and the
  * D_801EB688/D_801EB68A and D_801EB7A0/D_801EB7A2 record copies) into
  * 0x801463A8, and the byte-masked step dispatcher dispatchHookMode2 into
  * 0x801463AC; that dispatcher returns a zero result, which the void slot type

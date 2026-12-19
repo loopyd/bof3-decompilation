@@ -31,8 +31,8 @@ extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
  * body calls the pair once for the phase cell with the pass phase shifted left
  * six, then eight more times with the phase cell itself as the argument, the
  * cosine sample feeding the y halfwords and the sine sample the z halfwords. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper: it sits between the cursor read and
  * SetSemiTrans, the position this target's exact draw-group siblings give
@@ -44,7 +44,7 @@ void func_8017AB08(void *arg0);
  * advances the cursor by the given size class, which is why this body links a
  * 0xC-byte packet at the work record words 0x34 and 0x38 and then one
  * 0x28-byte quad at those same words per pass, both with kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -119,20 +119,20 @@ void renderFadingQuadSweep(
     shape = &D_1F800014;
     tint = &D_1F80000C;
     do {
-      phase_value = ((func_801782FC(step << 6) << 9) >> 12) + 0x400;
+      phase_value = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
       *phase = phase_value;
       shape[0] = 0;
-      shape[1] = (func_801783C8(phase_value) * *(phase - 2)) >> 12;
-      shape[2] = (func_801782FC(*phase) * *(phase - 2)) >> 12;
+      shape[1] = (mathCosineFixed(phase_value) * *(phase - 2)) >> 12;
+      shape[2] = (mathSineFixed(*phase) * *(phase - 2)) >> 12;
       shape[4] = 0;
-      shape[5] = (u32)func_801783C8(*phase) >> 8;
-      shape[6] = (u32)func_801782FC(*phase) >> 8;
+      shape[5] = (u32)mathCosineFixed(*phase) >> 8;
+      shape[6] = (u32)mathSineFixed(*phase) >> 8;
       shape[8] = 0;
-      shape[9] = ((u32)func_801783C8(*phase) * 21) >> 8;
-      shape[10] = ((u32)func_801782FC(*phase) * 21) >> 8;
+      shape[9] = ((u32)mathCosineFixed(*phase) * 21) >> 8;
+      shape[10] = ((u32)mathSineFixed(*phase) * 21) >> 8;
       shape[12] = 0;
-      shape[13] = ((u32)func_801783C8(*phase) * 3) >> 5;
-      shape[14] = ((u32)func_801782FC(*phase) * 3) >> 5;
+      shape[13] = ((u32)mathCosineFixed(*phase) * 3) >> 5;
+      shape[14] = ((u32)mathSineFixed(*phase) * 3) >> 5;
 
       if (GetGraphType() == 1 || GetGraphType() == 2) {
         tpage = 0xA5;
@@ -140,7 +140,7 @@ void renderFadingQuadSweep(
         tpage = 0x35;
       }
       SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-      func_80155A08(*(s32 *)(g_battle_work + 0x34),
+      linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                     *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
       prim = (POLY_G4 *)g_PrimCursor;
@@ -165,7 +165,7 @@ void renderFadingQuadSweep(
       prim->b3 = 1;
       *tint = *tint - 0xC;
 
-      func_80155A08(*(s32 *)(g_battle_work + 0x34),
+      linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                     *(s32 *)(g_battle_work + 0x38), 2, 0x28);
       step = (step - 1) & 0x3F;
     } while (step != ((g_battle_work[0x9] - steps) & 0x3F));

@@ -46,7 +46,7 @@ extern s32 GetGraphType(void);
 /* Shared primitive texture-state filler of the main executable. */
 void func_80155560(u32 command, void *primitive, s32 mode); /* @source 0x80155560 */
 /* Grid-cell primitive linker of the main executable. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F3950
  * @behavior Overlay draw routine called by the state-byte +0x02 handlers
@@ -115,7 +115,7 @@ void renderShapeQuadStrip(s32 arg0, s32 arg1) {
       tpage = 0x95;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, tpage, 0);
-    func_80155A08(colPos, rowPos, 1, 0xC);
+    linkGridPrimitive(colPos, rowPos, 1, 0xC);
     prim = (POLY_FT4 *)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
@@ -146,6 +146,6 @@ void renderShapeQuadStrip(s32 arg0, s32 arg1) {
                       0x12000000u + D_801F4827[offset],
                   (void *)prim, 1);
     offset += 4;
-    func_80155A08(colPos, rowPos, 1, 0x28);
+    linkGridPrimitive(colPos, rowPos, 1, 0x28);
   } while (offset < base + 0x18);
 }

@@ -25,8 +25,8 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 
 /* Shared rotation pair of the main executable: 12-bit angle samples in the
  * fixed-point scale the >> 12 products below divide out. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Shared primitive opener of the main executable: seeds the cursor primitive
  * as a POLY_G3 before this body fills its three vertices. */
@@ -47,7 +47,7 @@ void func_8017A97C(void* arg0);
  *           seeds the primitive through func_8017A97C, turns semi-transparency
  *           on, writes the projected centre as vertex 0, takes vertex 1 at the
  *           unsigned halfword phase and vertex 2 at the already advanced phase
- *           masked to 0xFFF through func_801783C8 for x and func_801782FC for y
+ *           masked to 0xFFF through mathCosineFixed for x and mathSineFixed for y
  *           with both products shifted down by twelve and added to the
  *           projected centre, writes arg2 in all three channels of the first
  *           colour triplet and arg3 in all three channels of the other two
@@ -100,11 +100,11 @@ void renderRadialTriangleFan(
     next = (phase + 0x80) & 0xFFF;
     prim->x0 = screen[0].x;
     prim->y0 = screen[0].y;
-    prim->x1 = (u16)(screen[0].x + ((radius * func_801783C8(phase)) >> 12));
-    prim->y1 = (u16)(screen[0].y + ((radius * func_801782FC(phase)) >> 12));
+    prim->x1 = (u16)(screen[0].x + ((radius * mathCosineFixed(phase)) >> 12));
+    prim->y1 = (u16)(screen[0].y + ((radius * mathSineFixed(phase)) >> 12));
     phase += 0x80;
-    prim->x2 = (u16)(screen[0].x + ((radius * func_801783C8(next)) >> 12));
-    prim->y2 = (u16)(screen[0].y + ((radius * func_801782FC(next)) >> 12));
+    prim->x2 = (u16)(screen[0].x + ((radius * mathCosineFixed(next)) >> 12));
+    prim->y2 = (u16)(screen[0].y + ((radius * mathSineFixed(next)) >> 12));
     prim->r0 = centre_colour;
     prim->g0 = centre_colour;
     prim->b0 = centre_colour;

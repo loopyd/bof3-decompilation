@@ -3,8 +3,8 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_8017A97C(void* arg0);
 
 /* @source 0x801D1540
@@ -14,7 +14,7 @@ void func_8017A97C(void* arg0);
  * semi-transparent, puts the caller origin pair (x, y) into the first vertex at
  * +0x08 and +0x0A, and fills the two remaining vertex pairs at +0x10/+0x12 and
  * +0x18/+0x1A with the origin offset by the two phase samples of the running
- * angle: x takes func_801783C8 and y takes func_801782FC, each product with the
+ * angle: x takes mathCosineFixed and y takes mathSineFixed, each product with the
  * signed halfword scale shifted right 12, the fixed-point form the radial
  * emitters of this module share. The first vertex pair of an iteration uses the
  * angle it starts at and the second the same angle plus 0x100, so the triangles
@@ -75,12 +75,12 @@ void renderAroundScaleAngle(
     angle = phase;
     prim->x0 = x;
     prim->y0 = y;
-    prim->x1 = x + ((radius * func_801783C8(angle)) >> 12);
-    prim->y1 = y + ((radius * func_801782FC(angle)) >> 12);
+    prim->x1 = x + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y1 = y + ((radius * mathSineFixed(angle)) >> 12);
     phase += 0x100;
     angle = phase;
-    prim->x2 = x + ((radius * func_801783C8(angle)) >> 12);
-    prim->y2 = y + ((radius * func_801782FC(angle)) >> 12);
+    prim->x2 = x + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y2 = y + ((radius * mathSineFixed(angle)) >> 12);
     prim->r0 = 0x40;
     prim->g0 = 0;
     prim->b0 = 0;

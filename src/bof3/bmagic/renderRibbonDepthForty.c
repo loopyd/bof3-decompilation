@@ -57,7 +57,7 @@ extern SVECTOR D_1F800014[4]; /* @source 0x1F800014 @kind data */
 s32 GetGraphType(void);
 
 /* Shared draw-mode packet writer; this body opens one 0xC-byte packet on the
- * primitive cursor and links it through func_80155A08. */
+ * primitive cursor and links it through linkGridPrimitive. */
 void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw);
 
 /* Shared primitive setters: SetPolyG4 stamps the tag of the current
@@ -73,12 +73,12 @@ long RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3,
  * kind and advances the cursor by the given size class, which is why this body
  * links one 0xC-byte packet before the rings and one 0x24-byte POLY_G4 packet
  * per quad. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine samples
  * of a 12-bit phase in the fixed-point scale the `>> 12` products below undo. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801EF458
  * @behavior Ring emitter of this overlay's work-byte-2 handler group. Its only
@@ -92,7 +92,7 @@ s32 func_801783C8(s32 arg0);
  *           0xC-byte packet, then seeds the ring. The seed clears the near
  *           depth at 0x1F800004, publishes work byte 0xB doubled as the seam
  *           angle at 0x1F80000E, samples the frame counter's low six bits
- *           through func_801782FC and keeps three twelfths of the sample as
+ *           through mathSineFixed and keeps three twelfths of the sample as
  *           the near spread, publishes the low nibble of work byte 0xA as the
  *           shade index at 0x1F80000C, and sets the near shade and the running
  *           angle from the second ramp 0x801F031C when work byte 0x2 is below
@@ -162,25 +162,25 @@ void renderRibbonDepthForty(
     tpage = 0x15;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 0, 0xC);
 
   seam = &D_1F800000.seam;
   D_1F800000.z = 0;
   *seam = g_battle_work[0xB] * 2;
-  sample = func_801782FC((D_80143E6C & 0x3F) << 6);
+  sample = mathSineFixed((D_80143E6C & 0x3F) << 6);
   offsets[0].vx = (sample * 3) >> 12;
   D_1F800000.index = g_battle_work[0xA] & 0xF;
   if (g_battle_work[2] >= 2) {
     D_1F800000.shade = D_801F02DC[D_1F800000.index];
-    D_1F800000.angle = *seam + ((func_801782FC(D_1F800000.index << 8) << 2) >> 12);
+    D_1F800000.angle = *seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
     if (g_battle_work[1] != 0 && g_battle_work[9] != 0) {
       D_1F800000.shade = D_801F031C[D_1F800000.index];
-      D_1F800000.angle = *seam + ((func_801782FC(D_1F800000.index << 8) << 2) >> 12);
+      D_1F800000.angle = *seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
     }
   } else {
     D_1F800000.shade = D_801F031C[D_1F800000.index];
-    D_1F800000.angle = *seam + ((func_801782FC(D_1F800000.index << 8) << 2) >> 12);
+    D_1F800000.angle = *seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
   }
 
 
@@ -190,7 +190,7 @@ void renderRibbonDepthForty(
     offsets[1].vx = offsets[0].vx;
     D_1F800000.zPrev = D_1F800000.z;
     D_1F800000.z = -(layer * 40);
-    sample = func_801782FC(((D_80143E6C + layer) & 0x3F) << 6) * 3;
+    sample = mathSineFixed(((D_80143E6C + layer) & 0x3F) << 6) * 3;
     offsets[0].vx = (sample * layer) >> 12;
     D_1F800000.shadePrev = D_1F800000.shade;
     D_1F800000.anglePrev = D_1F800000.angle;
@@ -200,11 +200,11 @@ void renderRibbonDepthForty(
       if (D_1F800000.index < 8) {
         D_1F800000.angle =
             D_1F800000.seam +
-            ((func_801782FC(D_1F800000.index << 8) * scale) >> 12);
+            ((mathSineFixed(D_1F800000.index << 8) * scale) >> 12);
       } else {
         D_1F800000.angle =
             D_1F800000.seam +
-            ((func_801782FC(D_1F800000.index << 8) << 2) >> 12);
+            ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
       }
       if (g_battle_work[1] != 0) {
         if (layer < g_battle_work[9]) {
@@ -222,11 +222,11 @@ void renderRibbonDepthForty(
       if (D_1F800000.index < 8) {
         D_1F800000.angle =
             D_1F800000.seam +
-            ((func_801782FC(D_1F800000.index << 8) * scale) >> 12);
+            ((mathSineFixed(D_1F800000.index << 8) * scale) >> 12);
       } else {
         D_1F800000.angle =
             D_1F800000.seam +
-            ((func_801782FC(D_1F800000.index << 8) << 2) >> 12);
+            ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
       }
       if (g_battle_work[1] == 0) {
         if (layer < g_battle_work[9]) {
@@ -242,14 +242,14 @@ void renderRibbonDepthForty(
     } else {
       D_1F800000.shade = D_801F031C[D_1F800000.index];
       D_1F800000.angle =
-          D_1F800000.seam + ((func_801782FC(D_1F800000.index << 8) << 2) >> 12);
+          D_1F800000.seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
     }
 
-    D_1F800014[1].vx = offsets[0].vx + ((func_801783C8(0) * D_1F800000.angle) >> 12);
-    D_1F800014[1].vy = (func_801782FC(0) * D_1F800000.angle) >> 12;
+    D_1F800014[1].vx = offsets[0].vx + ((mathCosineFixed(0) * D_1F800000.angle) >> 12);
+    D_1F800014[1].vy = (mathSineFixed(0) * D_1F800000.angle) >> 12;
     D_1F800014[1].vz = D_1F800000.z;
-    D_1F800014[3].vx = offsets[1].vx + ((func_801783C8(0) * D_1F800000.anglePrev) >> 12);
-    D_1F800014[3].vy = (func_801782FC(0) * D_1F800000.anglePrev) >> 12;
+    D_1F800014[3].vx = offsets[1].vx + ((mathCosineFixed(0) * D_1F800000.anglePrev) >> 12);
+    D_1F800014[3].vy = (mathSineFixed(0) * D_1F800000.anglePrev) >> 12;
     D_1F800014[3].vz = D_1F800000.zPrev;
 
     step = 1;
@@ -262,11 +262,11 @@ void renderRibbonDepthForty(
       D_1F800014[2].vz = D_1F800014[3].vz;
 
       phase = step << 9;
-      D_1F800014[1].vx = offsets[0].vx + ((func_801783C8(phase) * D_1F800000.angle) >> 12);
-      D_1F800014[1].vy = (func_801782FC(phase) * D_1F800000.angle) >> 12;
+      D_1F800014[1].vx = offsets[0].vx + ((mathCosineFixed(phase) * D_1F800000.angle) >> 12);
+      D_1F800014[1].vy = (mathSineFixed(phase) * D_1F800000.angle) >> 12;
       D_1F800014[1].vz = D_1F800000.z;
-      D_1F800014[3].vx = offsets[1].vx + ((func_801783C8(phase) * D_1F800000.anglePrev) >> 12);
-      D_1F800014[3].vy = (func_801782FC(phase) * D_1F800000.anglePrev) >> 12;
+      D_1F800014[3].vx = offsets[1].vx + ((mathCosineFixed(phase) * D_1F800000.anglePrev) >> 12);
+      D_1F800014[3].vy = (mathSineFixed(phase) * D_1F800000.anglePrev) >> 12;
       D_1F800014[3].vz = D_1F800000.zPrev;
 
       prim = (POLY_G4 *)g_PrimCursor;
@@ -288,7 +288,7 @@ void renderRibbonDepthForty(
                     D_1F800014 + 3,
                     (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                     (long *)&prim->x3, &depth, &flag);
-      func_80155A08(*(s32 *)(g_battle_work + 0x34),
+      linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                     *(s32 *)(g_battle_work + 0x38), 0, 0x24);
       step++;
     } while (step < 9);

@@ -17,8 +17,8 @@ extern u8* scratchWorkCursor; /* @source 0x1F800044 @kind unknown */
 /* Shared main-executable helpers of the record drawer. */
 s32 GetGraphType(void);
 void func_8017A9E0(POLY_GT4* arg0);
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* @source 0x801F34A0
  * @behavior Overlay record drawer run by statePositionClearDraw after that
@@ -157,10 +157,10 @@ void renderWorkVectorQuads(void) {
     prim->clut = 0x78CF;
     phase0 = D_80143E6C << 9;
     if (i == 0) {
-      raw0 = func_801783C8(phase0 & 0xFFF);
+      raw0 = mathCosineFixed(phase0 & 0xFFF);
     } else {
       phase1 = phase0 + ((i - 1) << 9);
-      raw0 = func_801783C8(phase1 & 0xFFF);
+      raw0 = mathCosineFixed(phase1 & 0xFFF);
     }
     if (i == 0) {
       p0 = 0x80;
@@ -170,7 +170,7 @@ void renderWorkVectorQuads(void) {
     prim->b0 = p0;
     prim->g0 = prim->b0;
     prim->r0 = prim->b0;
-    p2 = ((func_801783C8(((i + D_80143E6C) << 9) & 0xE00) * i) >> 11) - 0x80;
+    p2 = ((mathCosineFixed(((i + D_80143E6C) << 9) & 0xE00) * i) >> 11) - 0x80;
     prim->b2 = p2;
     prim->g2 = p2;
     prim->r2 = p2;
@@ -178,7 +178,7 @@ void renderWorkVectorQuads(void) {
     prim->g1 = p2;
     prim->r1 = p2;
     nexti = i + 1;
-    c3 = ((func_801783C8(((nexti + D_80143E6C) << 9) & 0xE00) * nexti) >> 11) -
+    c3 = ((mathCosineFixed(((nexti + D_80143E6C) << 9) & 0xE00) * nexti) >> 11) -
         0x80;
     prim->b3 = c3;
     prim->g3 = c3;
@@ -189,21 +189,21 @@ void renderWorkVectorQuads(void) {
     v[1].vx = 16 * nexti;
     phase0 = D_80143E6C << 9;
     if (i == 0) {
-      y0v = func_801782FC(phase0 & 0xFFF);
+      y0v = mathSineFixed(phase0 & 0xFFF);
     } else {
       phase1 = phase0 - ((i - 1) << 9);
-      y0v = func_801782FC(phase1 & 0xFFF);
+      y0v = mathSineFixed(phase1 & 0xFFF);
     }
     if (i == 0) {
       *y0 = 0;
     } else {
       *y0 = (y0v * (i - 1)) >> 12;
     }
-    c = (func_801782FC(((D_80143E6C - i) << 9) & 0xE00) * i);
+    c = (mathSineFixed(((D_80143E6C - i) << 9) & 0xE00) * i);
     y1[4] = (u32)c >> 12;
     y1[0] = (u32)c >> 12;
     y1[8] =
-        (func_801782FC(((D_80143E6C - (i + 1)) << 9) & 0xE00) * (i + 1)) >> 12;
+        (mathSineFixed(((D_80143E6C - (i + 1)) << 9) & 0xE00) * (i + 1)) >> 12;
     y1[1] = -0xC0;
     y1[-3] = -0xC0;
     y1[9] = 0;

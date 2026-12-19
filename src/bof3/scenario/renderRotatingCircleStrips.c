@@ -12,7 +12,7 @@ void func_8017A9E0(void* arg0);
  * radius in rows, while radii 128..32767 cannot satisfy the exit test.
  * For each row, func_801786E8 supplies the half chord from the squared radius
  * and descending halfword row offset. A halfword table entry at 0x801FE9EC
- * feeds func_801782FC; multiplying its answer by the signed low halfword of
+ * feeds mathSineFixed; multiplying its answer by the signed low halfword of
  * arg3 and shifting by 12 supplies the horizontal displacement. The quads
  * share their inner edge and cover the left and right halves of the row.
  * Both use GetTPage(2, 0, 0x340, 0x100), SetSemiTrans with zero and allocation
@@ -65,7 +65,7 @@ void renderRotatingCircleStrips(
     more = (s16)m;
     m--;
     half = func_801786E8(nn * nn - more * more);
-    sine = func_801782FC(D_801FE9EC[i]);
+    sine = mathSineFixed(D_801FE9EC[i]);
     offset = ((s16)r * sine) >> 12;
     prim = (POLY_GT4*)g_PrimCursor;
     func_8017A9E0(prim);

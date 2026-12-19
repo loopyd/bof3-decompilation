@@ -21,8 +21,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine samples
  * of a 12-bit turn in the fixed-point scale the `>> 12` products below divide
  * out. Both are called with the signed halfword angle alone. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801F002C
  * @behavior Per-frame work-handler step of this overlay: entry 10 of the
@@ -32,11 +32,11 @@ extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
  *           returns nothing. It reads the scratchpad work-object pointer cell at
  *           0x1F800044 before its frame is created and seeds the scratchpad
  *           halfword at 0x1F800004 from work byte 0xB shifted left eight, passing
- *           the signed halfword angle to func_801782FC. It then reads the shared
+ *           the signed halfword angle to mathSineFixed. It then reads the shared
  *           battle work record pointer at 0x801EB4E0 and the work pointer cell
  *           once each and stores record word 0x34 plus twenty-four times that
  *           sample into work word 0x34. Reading the scratchpad angle for
- *           func_801783C8, it adds twenty-four times that answer to record word
+ *           mathCosineFixed, it adds twenty-four times that answer to record word
  *           0x38 into work word 0x38 over a second read of each pointer cell. The
  *           shared record word 0x3C is loaded into a local and copied into work
  *           word 0x3C, with the work byte 9 store of 8 written between the load and
@@ -84,11 +84,11 @@ void mathAngleRecordAccumulate(void) {
   angle = g_battle_work[0xB] * 0x100;
   cell = &D_1F800004;
   *cell = angle;
-  sample = func_801782FC((s16)angle);
+  sample = mathSineFixed((s16)angle);
   record = D_801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + sample * 24;
-  sample = func_801783C8(*cell);
+  sample = mathCosineFixed(*cell);
   record2 = D_801EB4E0;
   work2 = g_battle_work;
   *(s32 *)(work2 + 0x38) = *(s32 *)(record2 + 0x38) + sample * 24;

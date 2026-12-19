@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 
@@ -18,7 +18,7 @@ typedef struct RenderWorkRecordSpriteScreen {
  *           base by stepClampHeightDecay (0x801F7EC0) for every entry whose
  *           claim byte at +0x25 is non-zero. It arms the draw mode through
  *           GetTPage(0, 1, 0x2C0, 0x100), SetDrawMode on g_PrimCursor with
- *           both dither fields clear, and func_80155A08(entry words +0x00 and
+ *           both dither fields clear, and linkGridPrimitive(entry words +0x00 and
  *           +0x04, 1, 0xC), then seeds the primitive cursor as a POLY_FT4 with
  *           SetPolyFT4 and SetSemiTrans(prim, 1). It writes the entry word at
  *           +0x20 shifted right by 6 into the first halfword of a local screen
@@ -32,7 +32,7 @@ typedef struct RenderWorkRecordSpriteScreen {
  *           0x20 at (0xE0, 0x30) through setUVWH, the CLUT is GetClut(0xA0,
  *           0x1E3), the texture page is GetTPage(0, 1, 0x2C0, 0x100), and the
  *           three colour bytes each reload the entry byte at +0x24. It closes
- *           by queueing the 0x28-byte primitive through func_80155A08 with the
+ *           by queueing the 0x28-byte primitive through linkGridPrimitive with the
  *           entry words +0x00 and +0x04, kind 1 and size 0x28. The 0x68-byte
  *           frame holds saved $s0-$s2 and $ra above the accessed locals; the
  *           0x20 unaccessed bytes between the point and the saved registers are
@@ -53,7 +53,7 @@ void renderWorkRecordSprite(u8* record) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0,
       GetTPage(0, 1, 0x2C0, 0x100), 0);
-  func_80155A08(*(s32*)(record + 0), *(s32*)(record + 4), 1, 0xC);
+  linkGridPrimitive(*(s32*)(record + 0), *(s32*)(record + 4), 1, 0xC);
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
   SetSemiTrans(prim, 1);
@@ -80,5 +80,5 @@ void renderWorkRecordSprite(u8* record) {
   prim->r0 = record[0x24];
   prim->g0 = record[0x24];
   prim->b0 = record[0x24];
-  func_80155A08(*(s32*)(record + 0), *(s32*)(record + 4), 1, 0x28);
+  linkGridPrimitive(*(s32*)(record + 0), *(s32*)(record + 4), 1, 0x28);
 }

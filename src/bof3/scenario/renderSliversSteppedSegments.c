@@ -4,7 +4,7 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;   /* shared frame counter */
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-void func_8017AA30(void* arg0);
+void prepareCursorPrimitive(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
 /* @source 0x801D1C1C
@@ -29,7 +29,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * three bits of the shared frame counter at 0x80143E6C, which phases the trail
  * against the animation frame. It walks up to eight times: as soon as the moving
  * point's y is below the target y the walk ends, otherwise it takes the cursor,
- * prepares the 0xC-class segment through func_8017AA30, marks it
+ * prepares the 0xC-class segment through prepareCursorPrimitive, marks it
  * semi-transparent, projects the moving point through func_801AFF04 into the
  * segment's halfwords +0x08 and +0x0A (the y taken one less), paints its colour
  * bytes black, level and black, submits it under OT slot 2 and advances the
@@ -166,7 +166,7 @@ void renderSliversSteppedSegments(
     }
     func_801AFF04(&current, projected);
     segment = g_PrimCursor;
-    func_8017AA30(segment);
+    prepareCursorPrimitive(segment);
     SetSemiTrans(segment, 1);
     *(u16*)(segment + 0x08) = projected[0];
     *(u16*)(segment + 0x0A) = projected[1] - 1;

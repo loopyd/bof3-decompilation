@@ -43,8 +43,8 @@ void func_8017AA80(void *primitive);
  * right 12 over the published signed radius, the first for the x displacement of
  * a point and the second for its y displacement. Both take the 16-bit angle as a
  * sign-extended scalar and return the scaled step. */
-s32 func_801782FC(s32 angle);
-s32 func_801783C8(s32 angle);
+s32 mathSineFixed(s32 angle);
+s32 mathCosineFixed(s32 angle);
 
 /* @source 0x801EFF14
  * @behavior Ring emitter of the MAGIC069 work object. Its only in-image
@@ -132,14 +132,14 @@ void renderDashedCircleArcs(
       func_8017AA80(primitive);
       SetSemiTrans(primitive, 1);
       D_1F800000.angle = i * 0x40;
-      step = func_801782FC((s16)(i * 0x40));
+      step = mathSineFixed((s16)(i * 0x40));
       primitive->x0 = D_1F800000.centreX + ((step * D_1F800000.radius) >> 12);
-      step = func_801783C8(D_1F800000.angle);
+      step = mathCosineFixed(D_1F800000.angle);
       primitive->y0 = D_1F800000.centreY + ((step * D_1F800000.radius) >> 12);
       D_1F800000.angle = next;
-      step = func_801782FC((s16)((i + 1) * 0x40));
+      step = mathSineFixed((s16)((i + 1) * 0x40));
       primitive->x1 = D_1F800000.centreX + ((step * D_1F800000.radius) >> 12);
-      step = func_801783C8(D_1F800000.angle);
+      step = mathCosineFixed(D_1F800000.angle);
       primitive->y1 = D_1F800000.centreY + ((step * D_1F800000.radius) >> 12);
       FIELD_REF(u8, primitive, 4) = D_1F800000.shade;
       FIELD_REF(u8, primitive, 5) = D_1F800000.shade;

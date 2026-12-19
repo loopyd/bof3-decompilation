@@ -24,8 +24,8 @@ extern World01Area048Tint tableLineColors[];
  * samples of a 12-bit phase in the fixed-point scale the >> 12 products below
  * undo. This body takes the 0x801783C8 sample for the x displacement and the
  * 0x801782FC sample for the y displacement of every far vertex. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Primitive appender of the main executable, called with size class 3 and the
  * 0x24-byte POLY_G4 packet each connector quad occupies. */
@@ -68,10 +68,10 @@ void renderBeamBetweenWidths(
   prim->y0 = y0;
   prim->x1 = x1;
   prim->y1 = y1;
-  prim->x2 = x0 + ((width0 * func_801783C8(ang0)) >> 12);
-  prim->y2 = y0 + ((width0 * func_801782FC(ang0)) >> 12);
-  prim->x3 = x1 + ((width1 * func_801783C8(ang1 + 0x800)) >> 12);
-  prim->y3 = y1 + ((width1 * func_801782FC(ang1 + 0x800)) >> 12);
+  prim->x2 = x0 + ((width0 * mathCosineFixed(ang0)) >> 12);
+  prim->y2 = y0 + ((width0 * mathSineFixed(ang0)) >> 12);
+  prim->x3 = x1 + ((width1 * mathCosineFixed(ang1 + 0x800)) >> 12);
+  prim->y3 = y1 + ((width1 * mathSineFixed(ang1 + 0x800)) >> 12);
   prim->r0 = tableLineColors[workRecordCursor1F800044[6]].r;
   prim->g0 = tableLineColors[workRecordCursor1F800044[6]].g;
   prim->b0 = tableLineColors[workRecordCursor1F800044[6]].b;
@@ -87,9 +87,9 @@ void renderBeamBetweenWidths(
   appendRenderPrim(3, 0x24);
   prim++;
   *prim = prim[-1];
-  prim->x2 = x0 + ((width0 * func_801783C8(ang0 + 0x800)) >> 12);
-  prim->y2 = y0 + ((width0 * func_801782FC(ang0 + 0x800)) >> 12);
-  prim->x3 = x1 + ((width1 * func_801783C8(ang1)) >> 12);
-  prim->y3 = y1 + ((width1 * func_801782FC(ang1)) >> 12);
+  prim->x2 = x0 + ((width0 * mathCosineFixed(ang0 + 0x800)) >> 12);
+  prim->y2 = y0 + ((width0 * mathSineFixed(ang0 + 0x800)) >> 12);
+  prim->x3 = x1 + ((width1 * mathCosineFixed(ang1)) >> 12);
+  prim->y3 = y1 + ((width1 * mathSineFixed(ang1)) >> 12);
   appendRenderPrim(3, 0x24);
 }

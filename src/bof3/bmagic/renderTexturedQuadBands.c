@@ -33,12 +33,12 @@ extern u8 D_801EF787[]; /* @source 0x801EF787 @kind data */
 /* Shared phase rotators of the main executable: 0x801782FC feeds every x
  * halfword and 0x801783C8 every y halfword, in the fixed-point scale the
  * shift-right-twelve products divide out. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared main-executable coordinate setup helper: this body calls it with the
  * selected origin x and y, kind 1 and packet sizes 0xC and 0x28. */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
@@ -65,14 +65,14 @@ s32 GetGraphType(void);
  *           plus work words 0x34 and 0x38, selects draw page 0x2A5 for graph
  *           types 1 and 2 and 0xB5 otherwise, arms SetDrawMode on the shared
  *           primitive cursor at 0x8014598C with dfe 0 and dtd 1, calls
- *           func_80155A08 with kind 1 and size 0xC, stamps a POLY_FT4 through
+ *           linkGridPrimitive with kind 1 and size 0xC, stamps a POLY_FT4 through
  *           SetPolyFT4, sets semi-transparency with a fixed 1, writes
  *           GetTPage(1, 1, 0x340, 0x100) and GetClut(0, 0x1FA), writes texture
  *           coordinates from the two band tables at 0x801EF77F and 0x801EF787
  *           offset by the quad column and step parity, copies the three tint
  *           lanes into the primitive red, green and blue bytes, projects the
  *           four vectors into x0 to x3 through RotTransPers4, and calls
- *           func_80155A08 with kind 1 and size 0x28. Takes no arguments and
+ *           linkGridPrimitive with kind 1 and size 0x28. Takes no arguments and
  *           returns nothing; the 0x60-byte frame keeps $ra, $fp and $s0 to $s7,
  *           with the two projection outputs at 0x28 and 0x2C and the band
  *           counter at 0x30.
@@ -119,7 +119,7 @@ void renderTexturedQuadBands(void) {
   D_1F800000 = work[0xA] << 4;
   D_1F800002 = work[9] << 4;
   depth = &D_1F800020;
-  *depth = -((func_801782FC(0) * D_1F800000) >> 12);
+  *depth = -((mathSineFixed(0) * D_1F800000) >> 12);
   row = 1;
   prev = tint - 2;
   phase = tint - 1;
@@ -129,13 +129,13 @@ void renderTexturedQuadBands(void) {
     prev[0] = *(u16 *)(prev - 1);
     prev[-1] = prev[0] - 0x40;
     third = rim;
-    third[0].vx = (func_801782FC(0) * prev[0]) >> 12;
-    third[0].vy = (func_801783C8(0) * prev[0]) >> 12;
+    third[0].vx = (mathSineFixed(0) * prev[0]) >> 12;
+    third[0].vy = (mathCosineFixed(0) * prev[0]) >> 12;
     third[0].vz = third[-1].vz = ((u16 *)third)[-6];
-    third[-2].vx = (func_801782FC(0) * prev[-1]) >> 12;
-    third[-2].vy = (func_801783C8(0) * prev[-1]) >> 12;
+    third[-2].vx = (mathSineFixed(0) * prev[-1]) >> 12;
+    third[-2].vy = (mathCosineFixed(0) * prev[-1]) >> 12;
     third[-2].vz = third[-3].vz =
-        -((func_801782FC(row << 8) * prev[-2]) >> 12);
+        -((mathSineFixed(row << 8) * prev[-2]) >> 12);
     i = 1;
     band = row;
     do {
@@ -144,14 +144,14 @@ void renderTexturedQuadBands(void) {
       vy = shape[1].vy;
       shape[0].vx = vx;
       shape[0].vy = vy;
-      shape[1].vx = (func_801782FC((i & 0x1F) << 7) * phase[-2]) >> 12;
-      shape[1].vy = (func_801783C8(phase[0]) * phase[-2]) >> 12;
+      shape[1].vx = (mathSineFixed((i & 0x1F) << 7) * phase[-2]) >> 12;
+      shape[1].vy = (mathCosineFixed(phase[0]) * phase[-2]) >> 12;
       next_vx = shape[3].vx;
       next_vy = shape[3].vy;
       shape[2].vx = next_vx;
       shape[2].vy = next_vy;
-      shape[3].vx = (func_801782FC(phase[0]) * phase[-1]) >> 12;
-      shape[3].vy = (func_801783C8(phase[0]) * phase[-1]) >> 12;
+      shape[3].vx = (mathSineFixed(phase[0]) * phase[-1]) >> 12;
+      shape[3].vy = (mathCosineFixed(phase[0]) * phase[-1]) >> 12;
       x = (shape[3].vx << 9) + *(s32 *)(g_battle_work + 0x34);
       y = (shape[3].vy << 9) + *(s32 *)(g_battle_work + 0x38);
       if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -160,7 +160,7 @@ void renderTexturedQuadBands(void) {
         tpage = 0xB5;
       }
       SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-      func_80155A08(x, y, 1, 0xC);
+      linkGridPrimitive(x, y, 1, 0xC);
       prim = (POLY_FT4 *)g_PrimCursor;
       SetPolyFT4(prim);
       SetSemiTrans(prim, 1);
@@ -183,7 +183,7 @@ void renderTexturedQuadBands(void) {
       prim->r0 = D_1F800008;
       prim->g0 = D_1F80000A;
       prim->b0 = D_1F80000C;
-      func_80155A08(x, y, 1, 0x28);
+      linkGridPrimitive(x, y, 1, 0x28);
       i++;
     } while ((u8)i < 0x21);
     row++;

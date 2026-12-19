@@ -25,8 +25,8 @@ extern SVECTOR D_1F800024; /* @source 0x1F800024 @kind data */
 /* Shared fixed-point samplers of the main executable, declared per caller as
  * the bmagic fan siblings do; both take a 12-bit phase and return the sample
  * the `>> 12` products below divide by. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the bmagic fan siblings of other overlays give
@@ -95,8 +95,8 @@ void renderProjectedFan(void) {
   radius = &D_1F800000;
   *radius = work[0xA] << 4;
   third = &D_1F800024;
-  third->vx = (func_801782FC(0) * *radius) >> 12;
-  third->vy = (func_801783C8(0) * *radius) >> 12;
+  third->vx = (mathSineFixed(0) * *radius) >> 12;
+  third->vy = (mathCosineFixed(0) * *radius) >> 12;
   step = 1;
   verts = third - 2;
   scale = radius;
@@ -113,8 +113,8 @@ void renderProjectedFan(void) {
     verts[0].vy = 0;
     verts[1].vx = x;
     verts[1].vy = y;
-    verts[2].vx = (func_801782FC(step << 8) * *scale) >> 12;
-    verts[2].vy = (func_801783C8(step << 8) * *scale) >> 12;
+    verts[2].vx = (mathSineFixed(step << 8) * *scale) >> 12;
+    verts[2].vy = (mathCosineFixed(step << 8) * *scale) >> 12;
     RotTransPers3(&verts[0], &verts[1], &verts[2], (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, &p, &flag);
     prim->r0 = 0x60;

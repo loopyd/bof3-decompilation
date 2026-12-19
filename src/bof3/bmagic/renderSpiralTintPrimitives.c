@@ -18,10 +18,10 @@ extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
 extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
 
 /* Shared sampler, linker and primitive preparer of the main executable. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
-extern void func_8017AA30(void *prim); /* @source 0x8017AA30 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
+extern void prepareCursorPrimitive(void *prim); /* @source 0x8017AA30 @kind function */
 
 /* @source 0x801F05C8
  * @behavior Spiral tinted primitive sweep called by callInvokePairPop with
@@ -102,8 +102,8 @@ void renderSpiralTintPrimitives(s32 mode) {
         cells[0] = phase;
         cells[-3] = 0xC0 - ((work[9] - i) << 1);
         cells[-1] = -((work[9] - i) * 12);
-        shape->vx = (func_801782FC(phase) * cells[-3]) >> 12;
-        shape->vy = (func_801783C8(cells[0]) * cells[-3]) >> 12;
+        shape->vx = (mathSineFixed(phase) * cells[-3]) >> 12;
+        shape->vy = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
         shape->vz = cells[-1] + offset + 8;
         if (shape->vz > 0) {
             shape->vz = 0;
@@ -116,16 +116,16 @@ void renderSpiralTintPrimitives(s32 mode) {
             graph = 0x35;
         }
         SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-        func_80155A08(originX, originY, 0, 0xC);
+        linkGridPrimitive(originX, originY, 0, 0xC);
         prim = g_PrimCursor;
-        func_8017AA30(prim);
+        prepareCursorPrimitive(prim);
         SetSemiTrans(prim, 1);
         RotTransPers(&D_1F800014, (long *)(prim + 8), &projected, &flags);
         tint = &D_1F800004;
         prim[4] = *tint;
         prim[5] = *tint;
         prim[6] = *tint;
-        func_80155A08(originX, originY, 0, 0x24);
+        linkGridPrimitive(originX, originY, 0, 0x24);
         i += mode;
     } while (i < 0x18);
 }

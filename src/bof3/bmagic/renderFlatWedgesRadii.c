@@ -24,8 +24,8 @@ extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and the cosine
  * of a 12-bit phase in the fixed-point scale the `>> 12` products undo. Both are
  * called once per vertex coordinate with no cached answer. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Shared flat-quad initialiser at 0x8017A9A4, called on the fresh cursor
  * primitive before this body writes the vertex, colour and texture fields. No
@@ -37,7 +37,7 @@ extern void func_8017A9A4(void *primitive); /* @source 0x8017A9A4 */
  * the given output list and advances the cursor by the given size. This body
  * links its 0xC-byte draw-mode packet once and the 0x18-byte flat quad of every
  * wedge, both into output list 2 from the work object's own screen pair. */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
@@ -130,7 +130,7 @@ void renderFlatWedgesRadii(
     tpage = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                 FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
 
   work = g_battle_work;
@@ -156,11 +156,11 @@ void renderFlatWedgesRadii(
     prim = (POLY_F4 *)g_PrimCursor;
     func_8017A9A4(prim);
     SetSemiTrans(prim, 1);
-    shape[0].vx = (func_801782FC(phaseA) * D_1F800002) >> 12;
-    shape[0].vy = (func_801783C8(phaseA) * D_1F800002) >> 12;
+    shape[0].vx = (mathSineFixed(phaseA) * D_1F800002) >> 12;
+    shape[0].vy = (mathCosineFixed(phaseA) * D_1F800002) >> 12;
     shape[0].vz = 0;
-    shape[1].vx = (func_801782FC(phaseB) * D_1F800000) >> 12;
-    shape[1].vy = (func_801783C8(phaseB) * D_1F800000) >> 12;
+    shape[1].vx = (mathSineFixed(phaseB) * D_1F800000) >> 12;
+    shape[1].vy = (mathCosineFixed(phaseB) * D_1F800000) >> 12;
     shape[1].vz = 0;
     if (step == 8) {
       cells[2] = 0;
@@ -168,8 +168,8 @@ void renderFlatWedgesRadii(
       cells[2] = outer;
     }
     outer += 0x332;
-    mid[0].vx = (func_801782FC(wedge[0]) * wedge[-2]) >> 12;
-    mid[0].vy = (func_801783C8(wedge[0]) * wedge[-2]) >> 12;
+    mid[0].vx = (mathSineFixed(wedge[0]) * wedge[-2]) >> 12;
+    mid[0].vy = (mathCosineFixed(wedge[0]) * wedge[-2]) >> 12;
     mid[0].vz = 0;
     mid[1].vx = 0;
     mid[1].vy = 0;
@@ -182,7 +182,7 @@ void renderFlatWedgesRadii(
     prim->b0 = *(u16 *)(cells + 5);
     phaseB += 0x332;
     phaseA += 0x332;
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                   FIELD_REF(s32, g_battle_work, 0x38), 2, 0x18);
   }
 }

@@ -38,8 +38,8 @@ void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
  * undo. Both are called with 0 for the seed point and with the step phase
  * afterwards. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query that selects the draw-mode texture page. */
 s32 GetGraphType(void);
@@ -113,8 +113,8 @@ void renderOriginTimesCapped(
 
   cells = &D_1F800000;
   *cells = 0x180;
-  *(u16 *)0x1F800024 = (func_801782FC(0) * *(s16 *)cells) >> 12;
-  *(u16 *)0x1F800026 = (func_801783C8(0) * *(s16 *)cells) >> 12;
+  *(u16 *)0x1F800024 = (mathSineFixed(0) * *(s16 *)cells) >> 12;
+  *(u16 *)0x1F800026 = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
   shade = g_battle_work[9];
   shade = shade < 0x10 ? shade << 3 : 0x80;
   *(u16 *)0x1F80000E = shade;
@@ -133,8 +133,8 @@ void renderOriginTimesCapped(
     shape[1].vy = shape[2].vy;
 
     phase = i << 9;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)tint) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)tint) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)tint) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)tint) >> 12;
     shape[2].vz = 0;
     shape[1].vz = 0;
     shape[0].vz = 0;

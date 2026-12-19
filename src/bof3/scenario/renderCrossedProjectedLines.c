@@ -4,7 +4,7 @@
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 void func_801AFF04(const void* arg0, void* arg1);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017AA80(void* arg0);
 
 /* @source 0x801F9020
@@ -16,11 +16,11 @@ void func_8017AA80(void* arg0);
  * the primitive at g_PrimCursor through SetLineF4, marks it non
  * semi-transparent, fills its four screen pairs from the projected pairs in the
  * order first, second, fourth and third, sets its colour bytes to 0xFF and
- * links it through func_80155A08 with the first vector words and size 0x1C. It
+ * links it through linkGridPrimitive with the first vector words and size 0x1C. It
  * then seeds the second primitive at g_PrimCursor through func_8017AA80, marks
  * it non semi-transparent, fills its two screen pairs from the first and third
  * projected pairs, sets its colour bytes to 0xFF and links it through
- * func_80155A08 with the first vector words and size 0x10. It takes the two
+ * linkGridPrimitive with the first vector words and size 0x10. It takes the two
  * input vectors, returns nothing and its 0x60-byte frame keeps $ra and $s0-$s2
  * across the calls plus the 0x20-byte projection scratch region.
  *
@@ -29,7 +29,7 @@ void func_8017AA80(void* arg0);
  * subtractWorkTripleRender (0x801F8F4C); func_801AFF04 projects a VECTOR to a
  * screen pair as the exact sibling renderLineQuadsBetween (0x801F4798) shows,
  * func_8017AA80 sits at the SetLineF2 slot between SetTile and SetLineF4, and
- * the two link calls match the shared func_80155A08 size protocol. The
+ * the two link calls match the shared linkGridPrimitive size protocol. The
  * unused 0x20-byte local region reproduces the original 0x60-byte frame.
  * Levers: the data lever is ineligible because the span opens on its own
  * prologue, closes on jr $ra and holds no data blob; the carve lever is
@@ -89,7 +89,7 @@ void renderCrossedProjectedLines(u8* arg0, u8* arg1) {
   prim4->r0 = 0xFF;
   prim4->g0 = 0xFF;
   prim4->b0 = 0xFF;
-  func_80155A08(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0x1C);
+  linkGridPrimitive(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0x1C);
   prim2 = (LINE_F2*)g_PrimCursor;
   func_8017AA80(prim2);
   SetSemiTrans(prim2, 0);
@@ -100,5 +100,5 @@ void renderCrossedProjectedLines(u8* arg0, u8* arg1) {
   prim2->r0 = 0xFF;
   prim2->g0 = 0xFF;
   prim2->b0 = 0xFF;
-  func_80155A08(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0x10);
+  linkGridPrimitive(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0x10);
 }

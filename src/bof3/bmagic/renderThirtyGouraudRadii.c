@@ -5,10 +5,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
 extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
-extern s32 func_801782FC(s32 phase);
-extern s32 func_801783C8(s32 phase);
+extern s32 mathSineFixed(s32 phase);
+extern s32 mathCosineFixed(s32 phase);
 extern s32 GetGraphType(void);
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* @source 0x801F07D4
  * @behavior Draws thirty-two translucent Gouraud quads under the transform
@@ -55,12 +55,12 @@ void renderThirtyGouraudRadii(void) {
   SPAD_REF(u16, 0x0Eu) = work[0xA] * 6;
 
   mid = &D_1F800014;
-  *mid = (func_801782FC(0) * D_1F800002) >> 12;
-  SPAD_REF(s16, 0x16u) = (func_801783C8(0) * D_1F800002) >> 12;
+  *mid = (mathSineFixed(0) * D_1F800002) >> 12;
+  SPAD_REF(s16, 0x16u) = (mathCosineFixed(0) * D_1F800002) >> 12;
   SPAD_REF(s16, 0x20u) = -64;
   SPAD_REF(s16, 0x18u) = -64;
-  SPAD_REF(s16, 0x24u) = (func_801782FC(0) * *radius) >> 12;
-  SPAD_REF(s16, 0x26u) = (func_801783C8(0) * *radius) >> 12;
+  SPAD_REF(s16, 0x24u) = (mathSineFixed(0) * *radius) >> 12;
+  SPAD_REF(s16, 0x26u) = (mathCosineFixed(0) * *radius) >> 12;
 
   step = 1;
   next = mid + 4;
@@ -74,12 +74,12 @@ void renderThirtyGouraudRadii(void) {
     phase = step << 7;
     next[0] = (u16)next[-4];
     next[1] = (u16)next[-3];
-    next[-4] = (func_801782FC(phase) * outer[0]) >> 12;
-    next[-3] = (func_801783C8(phase) * outer[0]) >> 12;
+    next[-4] = (mathSineFixed(phase) * outer[0]) >> 12;
+    next[-3] = (mathCosineFixed(phase) * outer[0]) >> 12;
     next[8] = (u16)next[4];
     next[9] = (u16)next[5];
-    next[4] = (func_801782FC(phase) * outer[-1]) >> 12;
-    next[5] = (func_801783C8(phase) * outer[-1]) >> 12;
+    next[4] = (mathSineFixed(phase) * outer[-1]) >> 12;
+    next[5] = (mathCosineFixed(phase) * outer[-1]) >> 12;
     work = g_battle_work;
     x = (next[4] << 9) + *(s32 *)(work + 0x34);
     y = (next[5] << 9) + *(s32 *)(work + 0x38);
@@ -89,7 +89,7 @@ void renderThirtyGouraudRadii(void) {
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    func_80155A08(x, y, 0, 0xC);
+    linkGridPrimitive(x, y, 0, 0xC);
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
@@ -108,6 +108,6 @@ void renderThirtyGouraudRadii(void) {
     prim->r3 = (u16)tint[0];
     prim->g3 = (u16)tint[1];
     prim->b3 = (u16)tint[2];
-    func_80155A08(x, y, 0, 0x28);
+    linkGridPrimitive(x, y, 0, 0x28);
   }
 }

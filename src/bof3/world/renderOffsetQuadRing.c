@@ -4,15 +4,15 @@
 /* Resident helpers declared the way this overlay's exact render siblings
  * declare them: func_801AFE18 fills the 0x50-byte projection scratch handed as
  * arg0, the projector func_801AFF04 converts the three-word point handed as
- * arg0 into the screen halfword pair written at arg1, func_801782FC and
- * func_801783C8 return the sine and cosine of a 12-bit phase in the scale of
- * the tables they index, and func_80155A08 links one primitive at the passed
+ * arg0 into the screen halfword pair written at arg1, mathSineFixed and
+ * mathCosineFixed return the sine and cosine of a 12-bit phase in the scale of
+ * the tables they index, and linkGridPrimitive links one primitive at the passed
  * packed coordinate pair with its kind and size class. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared per-frame flip flag of the resident executable; the low bit biases the
  * shared grey level by four. */
@@ -46,13 +46,13 @@ typedef struct OffsetQuadRingScreenPoint {
  *   entries, rebuilds the point at the cosine and sine of the masked phase and
  *   projects both depths again. The step then publishes texture page (0, 1,
  *   0x3C0, 0) with dither on through GetTPage and SetDrawMode, links the
- *   0x0C-byte draw-mode cell through func_80155A08, fills one semi-transparent
+ *   0x0C-byte draw-mode cell through linkGridPrimitive, fills one semi-transparent
  *   POLY_G4 at g_PrimCursor whose vertices are the previous and fresh
  *   projected pairs, shades its first six colour bytes with a level that
  *   starts at 0x20 biased by four times the low bit of D_80143E6C, ramps down
  *   by four while the masked quad index lies in 4..0x0B and up by four outside
  *   that window for the last six colour bytes, links the 0x24-byte quad
- *   through func_80155A08, and republishes the draw mode with dither off before
+ *   through linkGridPrimitive, and republishes the draw mode with dither off before
  *   the next step. It returns nothing; the 0xC0-byte frame keeps the
  *   four-entry screen array at 0x18, the sixteen-byte VECTOR point at 0x38,
  *   the 0x50-byte projection scratch at 0x48 and the saved registers through
@@ -87,8 +87,8 @@ void renderOffsetQuadRing(s32* cursor, s32 offset) {
 
   func_801AFE18(scratch);
   phase = 0;
-  point.vx = cursor[0] + ((func_801783C8(phase) * 0x200) >> 4);
-  point.vy = cursor[1] + ((func_801782FC(phase) * 0x200) >> 4);
+  point.vx = cursor[0] + ((mathCosineFixed(phase) * 0x200) >> 4);
+  point.vy = cursor[1] + ((mathSineFixed(phase) * 0x200) >> 4);
   point.vz = cursor[2];
   func_801AFF04(&point, &screen[2]);
   point.vz = cursor[2] + offset;
@@ -103,15 +103,15 @@ void renderOffsetQuadRing(s32* cursor, s32 offset) {
         *(OffsetQuadRingScreenPair*)&screen[3];
     phase += 0x100;
     angle = phase;
-    point.vx = cursor[0] + ((func_801783C8(angle) * 0x200) >> 4);
-    point.vy = cursor[1] + ((func_801782FC(angle) * 0x200) >> 4);
+    point.vx = cursor[0] + ((mathCosineFixed(angle) * 0x200) >> 4);
+    point.vy = cursor[1] + ((mathSineFixed(angle) * 0x200) >> 4);
     point.vz = cursor[2];
     func_801AFF04(&point, &screen[2]);
     point.vz = cursor[2] + offset;
     func_801AFF04(&point, &screen[3]);
 
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-    func_80155A08(point.vx, point.vy, 0, 0xC);
+    linkGridPrimitive(point.vx, point.vy, 0, 0xC);
 
     prim = (POLY_G4*)g_PrimCursor;
     SetPolyG4(prim);
@@ -141,10 +141,10 @@ void renderOffsetQuadRing(s32* cursor, s32 offset) {
     prim->r3 = color;
     prim->g3 = color;
     prim->b3 = color;
-    func_80155A08(point.vx, point.vy, 0, 0x24);
+    linkGridPrimitive(point.vx, point.vy, 0, 0x24);
 
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3C0, 0), 0);
-    func_80155A08(point.vx, point.vy, 0, 0xC);
+    linkGridPrimitive(point.vx, point.vy, 0, 0xC);
     i++;
   } while ((u8)i < 0x10);
 }

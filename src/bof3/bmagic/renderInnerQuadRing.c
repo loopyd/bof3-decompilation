@@ -38,8 +38,8 @@ extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
  * samples of a 12-bit turn, which the `>> 12` products below divide out. Every
  * call here takes a phase in the same 4096-step scale, the primed vertices its
  * turn zero and each pass its step shifted left six. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -108,10 +108,10 @@ void renderInnerQuadRing(
   D_1F80000A = g_battle_work[9] * 15;
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (func_801782FC(0) * D_1F800004) >> 12;
-  D_1F80001E = (func_801783C8(0) * D_1F800004) >> 12;
-  D_1F80002C = (func_801782FC(0) * *near) >> 12;
-  D_1F80002E = (func_801783C8(0) * *near) >> 12;
+  mid->vx = (mathSineFixed(0) * D_1F800004) >> 12;
+  D_1F80001E = (mathCosineFixed(0) * D_1F800004) >> 12;
+  D_1F80002C = (mathSineFixed(0) * *near) >> 12;
+  D_1F80002E = (mathCosineFixed(0) * *near) >> 12;
 
   step = 1;
   shape = mid - 1;
@@ -128,12 +128,12 @@ void renderInnerQuadRing(
     phase = step << 6;
     shape[0].vx = shape[1].vx;
     shape[0].vy = shape[1].vy;
-    shape[1].vx = (func_801782FC(phase) * far[0]) >> 12;
-    shape[1].vy = (func_801783C8(phase) * far[0]) >> 12;
+    shape[1].vx = (mathSineFixed(phase) * far[0]) >> 12;
+    shape[1].vy = (mathCosineFixed(phase) * far[0]) >> 12;
     shape[2].vx = shape[3].vx;
     shape[2].vy = shape[3].vy;
-    shape[3].vx = (func_801782FC(phase) * far[-1]) >> 12;
-    shape[3].vy = (func_801783C8(phase) * far[-1]) >> 12;
+    shape[3].vx = (mathSineFixed(phase) * far[-1]) >> 12;
+    shape[3].vy = (mathCosineFixed(phase) * far[-1]) >> 12;
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,
                   &depth, &flag);

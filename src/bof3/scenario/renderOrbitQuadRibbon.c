@@ -3,8 +3,8 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern void func_8014E5A0(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
 extern void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 @kind function */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 @kind function */
 
 /* @source 0x801D1D20
  * @behavior Gouraud ribbon emitter called by raiseUntilPhase at 0x801D0FC0.
@@ -45,12 +45,12 @@ void renderOrbitQuadRibbon(VECTOR* first, VECTOR* second, u8 shade0,
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
   func_8014E5A0(1, 0xC);
 
-  point1.vx = first->vx + ((func_801783C8(0xFE00) * 0x140) >> 4);
-  point1.vy = first->vy + ((func_801782FC(0xFE00) * 0x140) >> 4);
+  point1.vx = first->vx + ((mathCosineFixed(0xFE00) * 0x140) >> 4);
+  point1.vy = first->vy + ((mathSineFixed(0xFE00) * 0x140) >> 4);
   point1.vz = first->vz;
   func_801AFF04(&point1, screen1);
-  point2.vx = second->vx + ((func_801783C8(0xFE00) * 0x140) >> 4);
-  point2.vy = second->vy + ((func_801782FC(0xFE00) * 0x140) >> 4);
+  point2.vx = second->vx + ((mathCosineFixed(0xFE00) * 0x140) >> 4);
+  point2.vy = second->vy + ((mathSineFixed(0xFE00) * 0x140) >> 4);
   point2.vz = second->vz;
   func_801AFF04(&point2, screen2);
 
@@ -66,12 +66,12 @@ void renderOrbitQuadRibbon(VECTOR* first, VECTOR* second, u8 shade0,
     prim->y1 = screen2[1];
     phase += 0x80;
     angle = phase;
-    point1.vx = first->vx + ((func_801783C8(angle) * 0x140) >> 4);
-    point1.vy = first->vy + ((func_801782FC(angle) * 0x140) >> 4);
+    point1.vx = first->vx + ((mathCosineFixed(angle) * 0x140) >> 4);
+    point1.vy = first->vy + ((mathSineFixed(angle) * 0x140) >> 4);
     point1.vz = first->vz;
     func_801AFF04(&point1, screen1);
-    point2.vx = second->vx + ((func_801783C8(angle) * 0x140) >> 4);
-    point2.vy = second->vy + ((func_801782FC(angle) * 0x140) >> 4);
+    point2.vx = second->vx + ((mathCosineFixed(angle) * 0x140) >> 4);
+    point2.vy = second->vy + ((mathSineFixed(angle) * 0x140) >> 4);
     point2.vz = second->vz;
     func_801AFF04(&point2, screen2);
     prim->x2 = screen1[0];

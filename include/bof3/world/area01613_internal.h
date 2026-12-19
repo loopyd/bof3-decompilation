@@ -190,7 +190,7 @@ void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 void func_80150224(s32 arg0);
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
 void* func_801559AC(s32 arg0, s32 arg1);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8015C058(void);
 void func_8015C088(void);
 u8*  func_80165D48(s32 arg0, u8 arg1);

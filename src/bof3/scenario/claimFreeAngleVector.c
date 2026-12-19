@@ -2,8 +2,8 @@
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
 u8* queryFreeSlot(void);
-s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F802C
  * @behavior Claims a free work record and seeds it from the scratch work
@@ -15,11 +15,11 @@ s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
  * at pointer slot 0x1F800044 into the record: word 0x04 takes the work word
  * 0x34, word 0x08 the work word 0x38 and word 0x0C the work word 0x3C
  * arithmetic-shifted right by 8. The work object's word at 0x0C then selects a
- * direction: the shared rotation helper func_801782FC (sine on the
+ * direction: the shared rotation helper mathSineFixed (sine on the
  * 0x1000-per-turn angle unit) of it is taken as an unsigned value, shifted
  * right by 4, masked to 16 bits and biased by 0x800 when the reloaded work
  * object's byte at offset 6 reads 7, else by 0x400. That biased angle is handed
- * to the cosine companion func_801783C8 and to func_801782FC, and three times
+ * to the cosine companion mathCosineFixed and to mathSineFixed, and three times
  * each result lands in the record's words at 0x14 and 0x18 while word 0x1C is
  * cleared, so the record's second triple is the angle's scaled direction vector
  * with a zero third component. The scratch work pointer is read once for the
@@ -38,8 +38,8 @@ s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
  * the claim flag. The only in-image reference to this address is jal 0x801F802C
  * at 0x801F6FDC inside
  * tickCountdownBit,
- * which passes no arguments and discards the result. func_801782FC and
- * func_801783C8 are the concurrently loaded etc/game overlay's 12-bit rotation
+ * which passes no arguments and discards the result. mathSineFixed and
+ * mathCosineFixed are the concurrently loaded etc/game overlay's 12-bit rotation
  * pair that this overlay's own
  * mathEntriesInsertHead and
  * func_801F8360 name as the shared sine/cosine helpers; the record's seeded
@@ -69,7 +69,7 @@ void claimFreeAngleVector(void) {
     *(u32*)(record + 0x04) = *(u32*)(work + 0x34);
     *(u32*)(record + 0x08) = *(u32*)(work + 0x38);
     *(s32*)(record + 0x0C) = *(s32*)(work + 0x3C) >> 8;
-    angle = (u32)func_801782FC(*(s32*)(work + 0x0C)) >> 4;
+    angle = (u32)mathSineFixed(*(s32*)(work + 0x0C)) >> 4;
     work = workObjectPointer;
     if (work[6] == 7) {
       angle = angle & 0xFFFF;
@@ -78,8 +78,8 @@ void claimFreeAngleVector(void) {
       angle = angle & 0xFFFF;
       angle += 0x400;
     }
-    *(u32*)(record + 0x14) = func_801783C8(angle) * 3;
-    *(u32*)(record + 0x18) = func_801782FC(angle) * 3;
+    *(u32*)(record + 0x14) = mathCosineFixed(angle) * 3;
+    *(u32*)(record + 0x18) = mathSineFixed(angle) * 3;
     *(u32*)(record + 0x1C) = 0;
   }
 }

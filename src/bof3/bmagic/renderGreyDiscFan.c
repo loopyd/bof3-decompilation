@@ -3,8 +3,8 @@
 
 /* Shared phase samplers: both return the sine and cosine of a 12-bit phase in
  * the same fixed-point scale as the `>> 12` products below. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
@@ -59,9 +59,9 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  *           order only after the tint product is formed: the compiler moves the
  *           0xF0 store ahead of the multiply.
  *           The next scratchpad sample is seeded at phase zero: the x halfword
- *           0x1F800024 takes func_801782FC(0) times the signed radius shifted
+ *           0x1F800024 takes mathSineFixed(0) times the signed radius shifted
  *           right twelve and its y neighbour 0x1F800026 takes
- *           func_801783C8(0) times the same radius shifted right twelve. The
+ *           mathCosineFixed(0) times the same radius shifted right twelve. The
  *           two reads of the radius cell are taken independently, one in the
  *           absolute fixed-address form and one through the cell symbol, and
  *           neither goes through the loop's base pointer, which the original
@@ -71,7 +71,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  *           one radius and form a full disc. Each pass takes a fresh
  *           g_PrimCursor primitive, clears the origin vertex pair, carries the
  *           previous pass sample pair into the second vertex, and fills the
- *           third vertex pair with the func_801782FC and func_801783C8 samples
+ *           third vertex pair with the mathSineFixed and mathCosineFixed samples
  *           of the current phase scaled by the signed radius and shifted right
  *           twelve. It then clears the depth of all three vertices, seeds the
  *           primitive through func_8017A97C, marks it semi-transparent,
@@ -138,8 +138,8 @@ void renderGreyDiscFan(
   D_1F800000 = 0xF0;
 
   next = &D_1F800024;
-  *next = (func_801782FC(0) * SPAD_REF(s16, 0x00u)) >> 12;
-  SPAD_REF(u16, 0x26u) = (func_801783C8(0) * *(s16 *)&D_1F800000) >> 12;
+  *next = (mathSineFixed(0) * SPAD_REF(s16, 0x00u)) >> 12;
+  SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *(s16 *)&D_1F800000) >> 12;
 
   i = 1;
   shape = (SVECTOR *)(next - 8);
@@ -150,8 +150,8 @@ void renderGreyDiscFan(
     shape[0].vy = 0;
     shape[1].vx = shape[2].vx;
     shape[1].vy = shape[2].vy;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)cells) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)cells) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)cells) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)cells) >> 12;
     prim = (POLY_G3 *)g_PrimCursor;
     shape[2].vz = 0;
     shape[1].vz = 0;

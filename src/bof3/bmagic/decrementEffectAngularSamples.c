@@ -21,8 +21,8 @@ extern u8 *D_801EB4E0;
  */
 extern s32 D_1F800000;
 
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 extern void func_8014D6B8(u8 value); /* @source 0x8014D6B8 */
 
 /* @source 0x801EF0D0
@@ -73,10 +73,10 @@ void decrementEffectAngularSamples(void) {
   sampleWord = &D_1F800000;
   sample = (g_battle_work[0xB] & 7) << 9;
   *sampleWord = sample;
-  sample = func_801782FC(sample);
+  sample = mathSineFixed(sample);
   *(s32 *)(g_battle_work + 0x34) =
       *(s32 *)(D_801EB4E0 + 0x34) + ((sample * 5 << 13) >> 12);
-  sample = func_801783C8(*sampleWord);
+  sample = mathCosineFixed(*sampleWord);
   *(s32 *)(g_battle_work + 0x38) =
       *(s32 *)(D_801EB4E0 + 0x38) + ((sample * 5 << 13) >> 12);
   work = g_battle_work;

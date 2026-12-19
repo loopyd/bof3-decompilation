@@ -29,7 +29,7 @@ extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
  * which is why the body re-reads g_PrimCursor at the top of every iteration.
  * This body links a 0xC-byte draw-mode packet and then one 0x20-byte packet per
  * triangle. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared primitive seed helper. This payload holds no other reference to
  * 0x8017AAC8, so the prototype carries the address itself. It sits between the
@@ -43,8 +43,8 @@ extern void func_8017AAC8(void *arg0); /* @source 0x8017AAC8 */
  * fixed-point scale as the `>> 12` products below. Each triangle takes the
  * 0x801783C8 sample for its x vertices and the 0x801782FC sample for its y
  * vertices. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -69,7 +69,7 @@ s32 GetGraphType(void);
  *           quarter turn each time. Every iteration takes a fresh g_PrimCursor
  *           primitive, seeds it through func_8017AAC8 and marks it
  *           semi-transparent, copies the published centre into the primitive
- *           halfwords 0x08 and 0x0A, adds the func_801783C8 and func_801782FC
+ *           halfwords 0x08 and 0x0A, adds the mathCosineFixed and mathSineFixed
  *           samples of the re-read phase cell scaled by half the second
  *           argument and shifted right 12 into the halfwords 0x10 and 0x12,
  *           adds the same two samples scaled by the whole second argument and
@@ -132,7 +132,7 @@ void renderRotatedCenterFull(
     tpage = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(*(s32 *)(D_801F17B4 + 0x14), *(s32 *)(D_801F17B4 + 0x18), 2,
+  linkGridPrimitive(*(s32 *)(D_801F17B4 + 0x14), *(s32 *)(D_801F17B4 + 0x18), 2,
                 0xC);
 
   tint = &D_1F800008;
@@ -154,13 +154,13 @@ void renderRotatedCenterFull(
     *(u16 *)(primitive + 8) = ((u16 *)phase)[-3];
     *(u16 *)(primitive + 0xA) = ((u16 *)phase)[-2];
     *(u16 *)(primitive + 0x10) =
-        ((u16 *)phase)[-3] + ((func_801783C8(*phase) * half) >> 12);
+        ((u16 *)phase)[-3] + ((mathCosineFixed(*phase) * half) >> 12);
     *(u16 *)(primitive + 0x12) =
-        ((u16 *)phase)[-2] + ((func_801782FC(*phase) * half) >> 12);
+        ((u16 *)phase)[-2] + ((mathSineFixed(*phase) * half) >> 12);
     *(u16 *)(primitive + 0x18) =
-        ((u16 *)phase)[-3] + ((func_801783C8(*phase) * scale) >> 12);
+        ((u16 *)phase)[-3] + ((mathCosineFixed(*phase) * scale) >> 12);
     *(u16 *)(primitive + 0x1A) =
-        ((u16 *)phase)[-2] + ((func_801782FC(*phase) * scale) >> 12);
+        ((u16 *)phase)[-2] + ((mathSineFixed(*phase) * scale) >> 12);
 
     primitive[4] = 1;
     primitive[5] = 1;
@@ -172,7 +172,7 @@ void renderRotatedCenterFull(
     primitive[0x15] = 1;
     primitive[0x16] = 1;
 
-    func_80155A08(*(s32 *)(D_801F17B4 + 0x14), *(s32 *)(D_801F17B4 + 0x18), 2,
+    linkGridPrimitive(*(s32 *)(D_801F17B4 + 0x14), *(s32 *)(D_801F17B4 + 0x18), 2,
                   0x20);
     i += 8;
   }

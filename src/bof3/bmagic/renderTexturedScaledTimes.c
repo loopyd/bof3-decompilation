@@ -5,7 +5,7 @@
  * This body reads the cell twelve times and never keeps one base across them.
  * The eight corner expressions and the radius seed each dereference it once, and
  * the original gives each of them its own lui 0x1F80 plus lw 0x44 pair, because
- * a call sits between every pair of them. Both func_80155A08 call sites pass two
+ * a call sits between every pair of them. Both linkGridPrimitive call sites pass two
  * quantities read from one cell load, so those arguments dereference the cell
  * twice inside one expression and the compiler merges the two reads into the
  * single lui/lw pair the original shows, landing in $v0. The tint block is the
@@ -45,15 +45,15 @@ extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
  * links a 0xC-byte draw-mode packet at the work object projection words 0x34
  * and 0x38 before the quad and the 0x28-byte quad itself after it, both with
  * kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, both returning the sample
  * of the 12-bit angle in the fixed-point scale the two bodies of this family
  * shift right 12 over the published radius. This body takes the 0x801783C8
  * sample for every corner x and the 0x801782FC sample for its y, the same split
  * the family sibling at 0x801EF79C uses. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query that selects the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -71,15 +71,15 @@ s32 GetGraphType(void);
  *           ((2 & 3) << 5) | 0x15 with the selector fixed at 2. It links a
  *           0xC-byte draw-mode packet through SetDrawMode at g_PrimCursor with
  *           dfe 0 and dtd 1, anchored at the work object projection words 0x34
- *           and 0x38 with kind 2 through func_80155A08.
+ *           and 0x38 with kind 2 through linkGridPrimitive.
  *           It then publishes the radius work byte 9 shifted left 1 into the
  *           scratchpad halfword at 0x1F800000, takes a fresh g_PrimCursor
  *           POLY_FT4, seeds it with SetPolyFT4, marks it semi-transparent and
  *           writes four corners around the work object screen halfwords 0x2E
  *           (x) and 0x30 (y): each corner x is that halfword plus the
- *           func_801783C8 sample of the corner angle scaled by the published
+ *           mathCosineFixed sample of the corner angle scaled by the published
  *           radius and shifted right 12, and each corner y is the halfword 0x30
- *           plus the func_801782FC sample of the same angle. The corner angles
+ *           plus the mathSineFixed sample of the same angle. The corner angles
  *           are the constants 0x200, 0x600, 0xE00 and 0xA00, eighth turns of the
  *           12-bit circle, which place the four corners of a diamond whose
  *           half-diagonal is the published radius around the work screen pair.
@@ -123,7 +123,7 @@ void renderTexturedScaledTimes(
     graph = 0x55;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
   scale = &D_1F800000;
@@ -134,28 +134,28 @@ void renderTexturedScaledTimes(
 
   primitive->x0 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0x200) * *scale) >> 12);
+      ((mathCosineFixed(0x200) * *scale) >> 12);
   primitive->y0 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0x200) * *scale) >> 12);
+      ((mathSineFixed(0x200) * *scale) >> 12);
   primitive->x1 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0x600) * *scale) >> 12);
+      ((mathCosineFixed(0x600) * *scale) >> 12);
   primitive->y1 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0x600) * *scale) >> 12);
+      ((mathSineFixed(0x600) * *scale) >> 12);
   primitive->x2 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0xE00) * *scale) >> 12);
+      ((mathCosineFixed(0xE00) * *scale) >> 12);
   primitive->y2 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0xE00) * *scale) >> 12);
+      ((mathSineFixed(0xE00) * *scale) >> 12);
   primitive->x3 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0xA00) * *scale) >> 12);
+      ((mathCosineFixed(0xA00) * *scale) >> 12);
   primitive->y3 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0xA00) * *scale) >> 12);
+      ((mathSineFixed(0xA00) * *scale) >> 12);
 
   primitive->tpage = GetTPage(0, 2, 0x340, 0x100);
   primitive->clut = GetClut(0x20, 0x1FA);
@@ -177,6 +177,6 @@ void renderTexturedScaledTimes(
   primitive->g0 = D_1F80000C;
   primitive->b0 = D_1F80000E;
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0x28);
 }

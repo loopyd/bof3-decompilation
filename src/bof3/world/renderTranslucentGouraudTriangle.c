@@ -6,8 +6,8 @@
  * the pair the spin-angle halfword at entry byte 0x24 feeds) and the projection
  * helper 0x801AFF04, which projects one three-word point into a vertex pair.
  * Declared with the same prototypes the sibling lifters of this payload use. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 void func_8017A97C(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
@@ -75,15 +75,15 @@ void renderTranslucentGouraudTriangle(
   SetSemiTrans(primitive, 1);
   func_801AFF04(entry, &primitive->x0);
 
-  point.vx = ((func_801783C8(FIELD_REF(s16, entry, 0x24u)) *
+  point.vx = ((mathCosineFixed(FIELD_REF(s16, entry, 0x24u)) *
                    FIELD_REF(s16, entry, 0x10u) -
-               func_801782FC(FIELD_REF(s16, entry, 0x24u)) *
+               mathSineFixed(FIELD_REF(s16, entry, 0x24u)) *
                    FIELD_REF(s16, entry, 0x12u)) >>
               8) *
              FIELD_REF(s16, entry, 0x28u);
-  point.vy = ((func_801782FC(FIELD_REF(s16, entry, 0x24u)) *
+  point.vy = ((mathSineFixed(FIELD_REF(s16, entry, 0x24u)) *
                    FIELD_REF(s16, entry, 0x10u) +
-               func_801783C8(FIELD_REF(s16, entry, 0x24u)) *
+               mathCosineFixed(FIELD_REF(s16, entry, 0x24u)) *
                    FIELD_REF(s16, entry, 0x12u)) >>
               8) *
              FIELD_REF(s16, entry, 0x28u);
@@ -93,15 +93,15 @@ void renderTranslucentGouraudTriangle(
   point.vz += FIELD_REF(u32, entry, 0x08u);
   func_801AFF04(&point, &primitive->x1);
 
-  point.vx = ((func_801783C8(FIELD_REF(s16, entry, 0x24u)) *
+  point.vx = ((mathCosineFixed(FIELD_REF(s16, entry, 0x24u)) *
                    FIELD_REF(s16, entry, 0x18u) -
-               func_801782FC(FIELD_REF(s16, entry, 0x24u)) *
+               mathSineFixed(FIELD_REF(s16, entry, 0x24u)) *
                    FIELD_REF(s16, entry, 0x1au)) >>
               8) *
              FIELD_REF(s16, entry, 0x28u);
-  point.vy = ((func_801782FC(FIELD_REF(s16, entry, 0x24u)) *
+  point.vy = ((mathSineFixed(FIELD_REF(s16, entry, 0x24u)) *
                    FIELD_REF(s16, entry, 0x18u) +
-               func_801783C8(FIELD_REF(s16, entry, 0x24u)) *
+               mathCosineFixed(FIELD_REF(s16, entry, 0x24u)) *
                    FIELD_REF(s16, entry, 0x1au)) >>
               8) *
              FIELD_REF(s16, entry, 0x28u);

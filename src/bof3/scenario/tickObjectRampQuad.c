@@ -34,7 +34,7 @@ extern u8* D_801FDFBC;
 
 /* Quad helper at 0x801F97E0: reads three table pointers at +0x00, +0x04 and
  * +0x08 of its argument, picks one 0x20-byte-stride entry from each with
- * func_801783C8 / func_801782FC, fetches the texture page with GetTPage, and
+ * mathCosineFixed / mathSineFixed, fetches the texture page with GetTPage, and
  * submits a semi-transparent Gouraud quad at the shared primitive cursor with
  * SetDrawMode / SetPolyG4 / SetSemiTrans, walking the argument's unsigned
  * halfword at +0x10 (clamped to 0xFF) as its loop bound. Its result is a scaled

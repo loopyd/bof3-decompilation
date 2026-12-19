@@ -10,8 +10,8 @@ extern u8 tintSeedTable[]; /* @source 0x801EF76C @kind data */
 extern u8 D_801EF76D[]; /* @source 0x801EF76D @kind data */
 extern u8 D_801EF76E[]; /* @source 0x801EF76E @kind data */
 
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 extern int rand(void);
 
@@ -25,9 +25,9 @@ extern int rand(void);
  *           At zero it reloads the work pointer cell at 0x1F800044 for the
  *           angle, takes work byte 0xB masked with 15 shifted left eight as the
  *           phase and publishes it to scratchpad halfword 0x1F800004, samples
- *           func_801782FC with that phase and adds the sample shifted left 15
+ *           mathSineFixed with that phase and adds the sample shifted left 15
  *           then right 12 to the shared record word 0x34 into work word 0x34,
- *           samples func_801783C8 with the signed scratchpad halfword and adds
+ *           samples mathCosineFixed with the signed scratchpad halfword and adds
  *           the same shift of that answer to shared record word 0x38 into work
  *           word 0x38, and copies shared record word 0x3C biased by 0x4800000
  *           into work word 0x3C. One rand call indexes the 24-byte
@@ -70,11 +70,11 @@ void decrementCountdownSeedMotion(void) {
   angle = &D_1F800004;
   direction = work2[0xB] & 15;
   *angle = (u8)direction << 8;
-  sample = func_801782FC(direction << 8);
+  sample = mathSineFixed(direction << 8);
   work3 = g_battle_work;
   *(s32 *)(work3 + 0x34) =
       *(s32 *)(D_801EB4E0 + 0x34) + ((sample << 15) >> 12);
-  sample = func_801783C8(*angle);
+  sample = mathCosineFixed(*angle);
   work4 = g_battle_work;
   *(s32 *)(work4 + 0x38) =
       *(s32 *)(D_801EB4E0 + 0x38) + ((sample << 15) >> 12);

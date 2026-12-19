@@ -27,14 +27,14 @@ extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
 
 /* Shared object-table link helper, called with the scratchpad work words 0x34
  * and 0x38, kind 2 and the packet size. No in-image symbol names 0x80155A08. */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
  * undo. Both are called with 0 for the phase-zero fan point and with the step
  * phase afterwards. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Shared graphic-type query. The SDK map names 0x8017B2B4. */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
@@ -107,7 +107,7 @@ void renderScaledRadiusFan(
     tpage = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                 FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
 
   cells = &D_1F800000;
@@ -116,8 +116,8 @@ void renderScaledRadiusFan(
   *(u16 *)0x1F80000C = g_battle_work[0xA] * 9;
   *(u16 *)0x1F80000E = g_battle_work[0xA] * 7;
   next = &D_1F800024;
-  *next = (func_801782FC(0) * *(s16 *)cells) >> 12;
-  *(u16 *)0x1F800026 = (func_801783C8(0) * *(s16 *)cells) >> 12;
+  *next = (mathSineFixed(0) * *(s16 *)cells) >> 12;
+  *(u16 *)0x1F800026 = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
 
   i = 1;
   shape = (SVECTOR *)(next - 8);
@@ -136,8 +136,8 @@ void renderScaledRadiusFan(
     shape[1].vy = shape[2].vy;
 
     phase = i << 9;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)tint) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)tint) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)tint) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)tint) >> 12;
 
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&primitive->x0,
                   (long *)&primitive->x1, (long *)&primitive->x2, &depth,
@@ -154,7 +154,7 @@ void renderScaledRadiusFan(
     primitive->g2 = tint[7];
     primitive->b2 = tint[6];
 
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                   FIELD_REF(s32, g_battle_work, 0x38), 2, 0x1C);
   } while (i < 9);
 }

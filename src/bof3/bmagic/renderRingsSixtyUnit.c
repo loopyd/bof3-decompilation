@@ -6,8 +6,8 @@
  * divide out. No sample is cached: every angular halfword this body writes is
  * its own call, and the cells it scales are re-read after each call because the
  * callee may write the scratchpad. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker at 0x80155A08: it resolves the (x, y) screen cell
  * through the shared cell-size pair, links the primitive the cursor holds with
@@ -15,7 +15,7 @@ s32 func_801783C8(s32 arg0);
  * links the 0xC-byte draw-mode packet once before the bands and the 0x18-byte
  * flat quad of every step, both into output list 2 from the work object's own
  * screen pair. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared POLY_F4 initialiser, the 0x18-byte flat-quad packet the closing link
  * sizes. It sits between the cursor read and SetSemiTrans, the position this
@@ -155,7 +155,7 @@ void renderRingsSixtyUnit(
   next = (SVECTOR *)&D_1F80001C;
   shape = next - 1;
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                 FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
   amp = &D_1F800008;
   rows = (s16 *)(amp - 4);
@@ -170,13 +170,13 @@ void renderRingsSixtyUnit(
     *(u16 *)&rows[6] = D_801EFFE1[row3 + work[4] * 18] * (work[9] >> 1);
     *(u16 *)&rows[7] = D_801EFFE2[row3 + work[4] * 18] * (work[9] >> 1);
     rows[3] = (D_801F003C[(u16)band] & 0xF) << 8;
-    next[0].vx = (func_801783C8(0) * rows[1]) >> 12;
-    next[0].vy = (func_801782FC(0) * rows[1]) >> 12;
-    next[0].vz = -(rows[4] + ((func_801782FC(rows[3]) * rows[4]) >> 12));
+    next[0].vx = (mathCosineFixed(0) * rows[1]) >> 12;
+    next[0].vy = (mathSineFixed(0) * rows[1]) >> 12;
+    next[0].vz = -(rows[4] + ((mathSineFixed(rows[3]) * rows[4]) >> 12));
     rows[3] = ((D_801F003C[(u16)band] + 1) & 0xF) << 8;
-    next[2].vx = (func_801783C8(0) * rows[0]) >> 12;
-    next[2].vy = (func_801782FC(0) * rows[0]) >> 12;
-    next[2].vz = -(rows[4] + ((func_801782FC(rows[3]) * rows[4]) >> 12));
+    next[2].vx = (mathCosineFixed(0) * rows[0]) >> 12;
+    next[2].vy = (mathSineFixed(0) * rows[0]) >> 12;
+    next[2].vz = -(rows[4] + ((mathSineFixed(rows[3]) * rows[4]) >> 12));
     i = 1;
     do {
       cells[0] = i << 6;
@@ -186,14 +186,14 @@ void renderRingsSixtyUnit(
       shape[2].vx = shape[3].vx;
       shape[2].vy = shape[3].vy;
       shape[2].vz = shape[3].vz;
-      shape[1].vx = (func_801783C8((s16)(i << 6)) * cells[-1]) >> 12;
-      shape[1].vy = (func_801782FC(cells[0]) * cells[-1]) >> 12;
-      shape[1].vz = -(cells[2] + ((func_801782FC(cells[1]) * cells[2]) >> 12));
+      shape[1].vx = (mathCosineFixed((s16)(i << 6)) * cells[-1]) >> 12;
+      shape[1].vy = (mathSineFixed(cells[0]) * cells[-1]) >> 12;
+      shape[1].vz = -(cells[2] + ((mathSineFixed(cells[1]) * cells[2]) >> 12));
       cells[1] = ((i + D_801F003C[(u16)band] + 1) & 0xF) << 8;
-      shape[3].vx = (func_801783C8(cells[0]) * cells[-2]) >> 12;
-      shape[3].vy = (func_801782FC(cells[0]) * cells[-2]) >> 12;
+      shape[3].vx = (mathCosineFixed(cells[0]) * cells[-2]) >> 12;
+      shape[3].vy = (mathSineFixed(cells[0]) * cells[-2]) >> 12;
       prim = (POLY_F4 *)g_PrimCursor;
-      shape[3].vz = -(cells[2] + ((func_801782FC(cells[1]) * cells[2]) >> 12));
+      shape[3].vz = -(cells[2] + ((mathSineFixed(cells[1]) * cells[2]) >> 12));
       func_8017A9A4(prim);
       SetSemiTrans(prim, 1);
       RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&prim->x0,
@@ -203,7 +203,7 @@ void renderRingsSixtyUnit(
       prim->g0 = *(u16 *)&rows[6];
       prim->b0 = *(u16 *)&rows[7];
       i++;
-      func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                     FIELD_REF(s32, g_battle_work, 0x38), 2, 0x18);
     } while (i < 0x41);
     row3 += 3;

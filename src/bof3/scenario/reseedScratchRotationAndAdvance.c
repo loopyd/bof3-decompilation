@@ -8,7 +8,7 @@ extern int rand(void);
  * its byte 4 as `byte4 << 5`, publishes the counter's low seven bits shifted
  * left 5 as the angle offset in the volatile scratchpad cell at 0x1F800004
  * together with the fixed 0x20 block size in the cell at 0x1F800000, scales the
- * local rotation results func_801783C8/func_801782FC by that block size and
+ * local rotation results mathCosineFixed/mathSineFixed by that block size and
  * adds them to the 0x34/0x38 coordinate pair cached in the object at
  * 0x801D2744, copies that object's 0x3E halfword into the work object and
  * advances byte 3.
@@ -36,9 +36,9 @@ void reseedScratchRotationPhase(void) {
   *slot = phase;
   D_1F800000 = 0x20;
 
-  delta = func_801783C8(phase) * D_1F800000;
+  delta = mathCosineFixed(phase) * D_1F800000;
   scratchpadWorkPointer->unk_34 = *(s32*)(D_801D2744 + 0x34) + delta;
-  delta = func_801782FC(*slot) * D_1F800000;
+  delta = mathSineFixed(*slot) * D_1F800000;
   source = D_801D2744;
   work = scratchpadWorkPointer;
   work->unk_38 = *(s32*)(source + 0x38) + delta;

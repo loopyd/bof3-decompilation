@@ -47,7 +47,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
 /* Shared main-executable lookup helper at 0x8014DD3C, outside this overlay
  * image: this handler passes the record id 0x1D3 and drops the result, the
  * same one-argument shape the sibling boss sources declare for it. */
-extern void func_8014DD3C(s32 entry); /* @source 0x8014DD3C */
+extern void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Shared main-executable resource request helper at 0x8014D6B8, outside this
  * overlay image: this handler passes 3 and drops the result, the same
@@ -85,7 +85,7 @@ void stateSeedBattlerPosition(void) {
   u8 *fresh;
   u16 dist;
 
-  func_8014DD3C(0x1D3);
+  applyMainLookupRecord(0x1D3);
   sel = &D_80146384;
   if (sel[0] < 3u) {
     work = g_battle_work;

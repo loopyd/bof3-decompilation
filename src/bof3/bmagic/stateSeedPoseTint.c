@@ -26,8 +26,8 @@ extern u8 tintSeedTable[]; /* @source 0x801EF700 @kind data */
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit turn in the fixed-point scale the shift pair below
  * scales by eight. Both are called with the shifted angle alone. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801EEFBC
  * @behavior Overlay work-byte-2 handler, entry zero of the pointer run at
@@ -77,10 +77,10 @@ void stateSeedPoseTint(void) {
     angle = &D_1F800004;
     direction = work2[0xB] & 15;
     *angle = (u8)direction << 8;
-    sample = func_801782FC(direction << 8);
+    sample = mathSineFixed(direction << 8);
     work3 = g_battle_work;
     *(s32 *)(work3 + 0x34) = *(s32 *)(D_801EB4E0 + 0x34) + ((sample << 15) >> 12);
-    sample = func_801783C8(*angle);
+    sample = mathCosineFixed(*angle);
     work4 = g_battle_work;
     *(s32 *)(work4 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + ((sample << 15) >> 12);
     *(s32 *)(work4 + 0x3C) = *(s32 *)(D_801EB4E0 + 0x3C);

@@ -55,8 +55,8 @@ s32 func_8017A138(s32 arg0, s32 arg1);
 /* Shared rotator pair at 0x801782FC and 0x801783C8, the samples this body shifts
  * right 12 over the radius: the first for the x displacement and the second for
  * the y displacement of both vertex pairs. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801EF4EC
  * @behavior Gouraud band emitter of this overlay's byte-4 draw group. The payload's only reference to it is the jal at 0x801EEEA4
@@ -152,27 +152,27 @@ void renderAlongQuarterGreen(
 
     ((s16 *)cell)[-4] = (cell[-5] + 0x400) & 0xFFF;
     primitive->x0 =
-        cell[0] + ((func_801782FC(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
+        cell[0] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
     primitive->y0 =
-        cell[1] + ((func_801783C8(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
+        cell[1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
     ((s16 *)cell)[-4] = (cell[-5] - 0x400) & 0xFFF;
     primitive->x2 =
-        cell[0] + ((func_801782FC(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
+        cell[0] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
     primitive->y2 =
-        cell[1] + ((func_801783C8(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
+        cell[1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
 
     cell[-5] = func_8017A138(((s16 *)cell)[-2] - ((s16 *)cell)[0],
                              ((s16 *)cell)[-1] - ((s16 *)cell)[1]);
     ((s16 *)cell)[-4] = (cell[-5] + 0x400) & 0xFFF;
     primitive->x1 =
-        cell[-2] + ((func_801782FC(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
+        cell[-2] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
     primitive->y1 =
-        cell[-1] + ((func_801783C8(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
+        cell[-1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
     ((s16 *)cell)[-4] = (cell[-5] - 0x400) & 0xFFF;
     primitive->x3 =
-        cell[-2] + ((func_801782FC(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
+        cell[-2] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
     primitive->y3 =
-        cell[-1] + ((func_801783C8(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
+        cell[-1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
 
     ((s16 *)band)[3] = 0x61 - 12 * (i - 1);
     primitive->r0 = band[3];

@@ -33,7 +33,7 @@ extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
  * with the given kind and advances the cursor by the given size. This body links
  * a 0xC-byte draw-mode packet at the work object projection words 0x34 and 0x38
  * before the quad and the 0x34-byte quad itself after it, both with kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, both returning the sample of
  * the 12-bit angle in the fixed-point scale this body shifts right 12 over the
@@ -41,11 +41,11 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * the 0x801782FC sample for every corner y, the same split the family sibling
  * drawTranslucentTexturedQuadAtWorkHalfwords2EAnd30ScaledByWorkByte9TintedBy
  * WorkByteATimesBytes5d5e5fBmagicMagic04403_801F06D8 uses. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed at 0x8017A9E0. It is the POLY_GT4 seeder: the object
- * this body builds is 0x34 bytes, the length the trailing func_80155A08 call
+ * this body builds is 0x34 bytes, the length the trailing linkGridPrimitive call
  * links, and every field it writes sits at the POLY_GT4 offsets (colours at
  * 0x4/0x10/0x1C/0x28, vertices at 0x8/0x14/0x20/0x2C, uv pairs at 0xC/0x18/0x24/
  * 0x30, clut 0xE, tpage 0x1A), while the seed sits in the SDK library slot
@@ -66,7 +66,7 @@ void func_8017A9E0(POLY_GT4 *arg0);
  *           texture page 0xA5 when either answer is 1 or 2, else 0x35, then
  *           links a 0xC-byte draw-mode packet through SetDrawMode at
  *           g_PrimCursor with dfe 0 and dtd 1 anchored at the work object
- *           projection words 0x34 and 0x38 with kind 2 through func_80155A08.
+ *           projection words 0x34 and 0x38 with kind 2 through linkGridPrimitive.
  *           It then publishes three scratchpad cells from the work object: work
  *           byte 9 shifted left 1 as the radius in the signed halfword at
  *           0x1F800000, work byte 0xA shifted left 3 in the halfword at
@@ -74,9 +74,9 @@ void func_8017A9E0(POLY_GT4 *arg0);
  *           It takes a fresh g_PrimCursor POLY_GT4, seeds it through the shared
  *           seeder at 0x8017A9E0, marks it semi-transparent and writes four
  *           corners around the work object screen halfwords 0x2E (x) and 0x30
- *           (y): each corner x is that halfword plus the func_801783C8 sample of
+ *           (y): each corner x is that halfword plus the mathCosineFixed sample of
  *           the corner angle scaled by the published radius and shifted right
- *           12, and each corner y is the halfword 0x30 plus the func_801782FC
+ *           12, and each corner y is the halfword 0x30 plus the mathSineFixed
  *           sample of the same angle. The corner angles are 0xE00, 0xA00, 0x200
  *           and 0x600, eighth turns of the 12-bit circle, which place the four
  *           corners of a half-diagonal-equals-radius diamond around the work
@@ -120,7 +120,7 @@ void renderRotatedTopCorners(
     graph = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
   work = g_battle_work;
@@ -134,28 +134,28 @@ void renderRotatedTopCorners(
 
   primitive->x0 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0xE00) * *scale) >> 12);
+      ((mathCosineFixed(0xE00) * *scale) >> 12);
   primitive->y0 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0xE00) * *scale) >> 12);
+      ((mathSineFixed(0xE00) * *scale) >> 12);
   primitive->x1 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0xA00) * *scale) >> 12);
+      ((mathCosineFixed(0xA00) * *scale) >> 12);
   primitive->y1 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0xA00) * *scale) >> 12);
+      ((mathSineFixed(0xA00) * *scale) >> 12);
   primitive->x2 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0x200) * *scale) >> 12);
+      ((mathCosineFixed(0x200) * *scale) >> 12);
   primitive->y2 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0x200) * *scale) >> 12);
+      ((mathSineFixed(0x200) * *scale) >> 12);
   primitive->x3 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((func_801783C8(0x600) * *scale) >> 12);
+      ((mathCosineFixed(0x600) * *scale) >> 12);
   primitive->y3 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((func_801782FC(0x600) * *scale) >> 12);
+      ((mathSineFixed(0x600) * *scale) >> 12);
 
 /* The clut store is the one access in this body the original commits straight
  * after its call. Written as a plain member store, the build hoists the whole uv
@@ -190,6 +190,6 @@ void renderRotatedTopCorners(
   primitive->g3 = D_1F800004;
   primitive->b3 = D_1F800004;
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0x34);
 }

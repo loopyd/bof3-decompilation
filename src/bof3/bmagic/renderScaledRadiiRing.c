@@ -28,14 +28,14 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
 /* Shared object-table link helper, called with the scratchpad work words 0x34
  * and 0x38, kind 2 and the packet size. No in-image symbol names 0x80155A08. */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
  * undo. Both are called with 0 for the phase-zero points and with the step
  * phase afterwards. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Shared graphic-type query. The SDK map names 0x8017B2B4. */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
@@ -114,7 +114,7 @@ void renderScaledRadiiRing(
     tpage = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                 FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
 
   cells = &D_1F800000;
@@ -124,10 +124,10 @@ void renderScaledRadiiRing(
   *(u16 *)0x1F80000E = g_battle_work[0xA] * 7;
 
   next = &D_1F80001C;
-  *next = (func_801782FC(0) * (s16)D_1F800002) >> 12;
-  *(u16 *)0x1F80001E = (func_801783C8(0) * (s16)D_1F800002) >> 12;
-  *(u16 *)0x1F80002C = (func_801782FC(0) * *(s16 *)cells) >> 12;
-  *(u16 *)0x1F80002E = (func_801783C8(0) * *(s16 *)cells) >> 12;
+  *next = (mathSineFixed(0) * (s16)D_1F800002) >> 12;
+  *(u16 *)0x1F80001E = (mathCosineFixed(0) * (s16)D_1F800002) >> 12;
+  *(u16 *)0x1F80002C = (mathSineFixed(0) * *(s16 *)cells) >> 12;
+  *(u16 *)0x1F80002E = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
 
   i = 1;
   shape = (SVECTOR *)(next - 4);
@@ -144,12 +144,12 @@ void renderScaledRadiiRing(
     phase = i << 9;
     shape[0].vx = shape[1].vx;
     shape[0].vy = shape[1].vy;
-    shape[1].vx = (func_801782FC(phase) * outer[0]) >> 12;
-    shape[1].vy = (func_801783C8(phase) * outer[0]) >> 12;
+    shape[1].vx = (mathSineFixed(phase) * outer[0]) >> 12;
+    shape[1].vy = (mathCosineFixed(phase) * outer[0]) >> 12;
     shape[2].vx = shape[3].vx;
     shape[2].vy = shape[3].vy;
-    shape[3].vx = (func_801782FC(phase) * outer[-1]) >> 12;
-    shape[3].vy = (func_801783C8(phase) * outer[-1]) >> 12;
+    shape[3].vx = (mathSineFixed(phase) * outer[-1]) >> 12;
+    shape[3].vy = (mathCosineFixed(phase) * outer[-1]) >> 12;
 
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&primitive->x0,
                   (long *)&primitive->x1, (long *)&primitive->x2,
@@ -169,7 +169,7 @@ void renderScaledRadiiRing(
     primitive->b3 = tint[6];
 
     i++;
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                   FIELD_REF(s32, g_battle_work, 0x38), 2, 0x24);
   } while (i < 9);
 }

@@ -29,8 +29,8 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 /* Shared rotation samplers of the main executable, already bound by this
  * target's generated undefined_funcs_auto.txt: they take a 12-bit angle and
  * return the fixed-point sample the `>> 12` products below divide by. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared graphic-type query that selects the draw-mode texture page. */
 s32 GetGraphType(void); /* @source 0x8017B2B4 */
@@ -99,10 +99,10 @@ void renderFanQuadRing(void) {
   SPAD_REF(u16, 0x0Au) = work[9] << 2;
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (func_801782FC(0) * D_1F800002) >> 12;
-  SPAD_REF(s16, 0x1Eu) = (func_801783C8(0) * D_1F800002) >> 12;
-  SPAD_REF(s16, 0x2Cu) = (func_801782FC(0) * *radius) >> 12;
-  SPAD_REF(s16, 0x2Eu) = (func_801783C8(0) * *radius) >> 12;
+  mid->vx = (mathSineFixed(0) * D_1F800002) >> 12;
+  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * D_1F800002) >> 12;
+  SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * *radius) >> 12;
+  SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * *radius) >> 12;
 
   i = 1;
   shape = mid - 1;
@@ -120,12 +120,12 @@ void renderFanQuadRing(void) {
     phase = i << 6;
     shape[0].vx = shape[1].vx;
     shape[0].vy = shape[1].vy;
-    shape[1].vx = (func_801782FC(phase) * outer[0]) >> 12;
-    shape[1].vy = (func_801783C8(phase) * outer[0]) >> 12;
+    shape[1].vx = (mathSineFixed(phase) * outer[0]) >> 12;
+    shape[1].vy = (mathCosineFixed(phase) * outer[0]) >> 12;
     shape[2].vx = shape[3].vx;
     shape[2].vy = shape[3].vy;
-    shape[3].vx = (func_801782FC(phase) * outer[-1]) >> 12;
-    shape[3].vy = (func_801783C8(phase) * outer[-1]) >> 12;
+    shape[3].vx = (mathSineFixed(phase) * outer[-1]) >> 12;
+    shape[3].vy = (mathCosineFixed(phase) * outer[-1]) >> 12;
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,
                   &depth, &flag);

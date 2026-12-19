@@ -115,7 +115,7 @@ segments:
     - c
     - renderRampQuadLayers
     - '@source: src/bof3/world/renderRampQuadLayers.c'
-    - '@behavior: Overlay draw routine called by advanceRampCounter with the ramp intensity in its argument: for three layers it draws eight textured POLY_FT4 quads from the low three bits of D_80143E6C, the layer base from -0x2120 stepping by 0x60, the phase rotator func_801782FC and RotTransPers4, appends each 0x28-byte primitive through func_8014E5A0 and then projects (-0x1F40, layer base, -0x1C0) with RotTransPers to draw one centered quad linked by func_80155A08 with kind 1.'
+    - '@behavior: Overlay draw routine called by advanceRampCounter with the ramp intensity in its argument: for three layers it draws eight textured POLY_FT4 quads from the low three bits of D_80143E6C, the layer base from -0x2120 stepping by 0x60, the phase rotator mathSineFixed and RotTransPers4, appends each 0x28-byte primitive through func_8014E5A0 and then projects (-0x1F40, layer base, -0x1C0) with RotTransPers to draw one centered quad linked by linkGridPrimitive with kind 1.'
   - - 3836
     - c
     - callStateTable460World

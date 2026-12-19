@@ -15,14 +15,14 @@ extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and the cosine
  * of a 12-bit phase in the fixed-point scale the `>> 12` products below
  * undo. */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Shared packet linker at 0x80155A08: it links the primitive at g_PrimCursor
  * through the work object's word pair 0x34/0x38 with the given kind and size
  * and advances the cursor, which is why the body re-reads g_PrimCursor at the
  * top of every step. */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Naming and shape evidence: an extracted payload holds this 728-byte span
  * once more, byte for byte, in emi/bmagic/magic169/03 at 0x801F0090 (one
@@ -32,7 +32,7 @@ extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A
  * transcribed from the shape siblings that share this drawing step: the
  * eight-step translucent quad ring of emi/bmagic/magic124/03 at 0x801F05B4
  * (exact, same POLY_G4 walk, same `do { } while` of eight 0x200 phases, same
- * func_80155A08 link with kind 2 and size 0x24) and the ring at
+ * linkGridPrimitive link with kind 2 and size 0x24) and the ring at
  * emi/bmagic/magic130/03 at 0x801EF730 (exact, same scratchpad radius cells
  * and `outer[0]`/`outer[-1]` reading form). Every literal, cell, work offset,
  * store order and tint form here comes from this span's own bytes. */
@@ -92,15 +92,15 @@ void renderTintedQuadRing(
         SetPolyG4(primitive);
         SetSemiTrans(primitive, 1);
         phase = i << 9;
-        primitive->x0 = centreX + ((func_801782FC(phase) * outer[0]) >> 12);
-        primitive->y0 = centreY + ((func_801783C8(phase) * outer[0]) >> 12);
-        primitive->x2 = centreX + ((func_801782FC(phase) * outer[-1]) >> 12);
-        primitive->y2 = centreY + ((func_801783C8(phase) * outer[-1]) >> 12);
+        primitive->x0 = centreX + ((mathSineFixed(phase) * outer[0]) >> 12);
+        primitive->y0 = centreY + ((mathCosineFixed(phase) * outer[0]) >> 12);
+        primitive->x2 = centreX + ((mathSineFixed(phase) * outer[-1]) >> 12);
+        primitive->y2 = centreY + ((mathCosineFixed(phase) * outer[-1]) >> 12);
         nextPhase = (i + 1) << 9;
-        primitive->x1 = centreX + ((func_801782FC(nextPhase) * outer[0]) >> 12);
-        primitive->y1 = centreY + ((func_801783C8(nextPhase) * outer[0]) >> 12);
-        primitive->x3 = centreX + ((func_801782FC(nextPhase) * outer[-1]) >> 12);
-        primitive->y3 = centreY + ((func_801783C8(nextPhase) * outer[-1]) >> 12);
+        primitive->x1 = centreX + ((mathSineFixed(nextPhase) * outer[0]) >> 12);
+        primitive->y1 = centreY + ((mathCosineFixed(nextPhase) * outer[0]) >> 12);
+        primitive->x3 = centreX + ((mathSineFixed(nextPhase) * outer[-1]) >> 12);
+        primitive->y3 = centreY + ((mathCosineFixed(nextPhase) * outer[-1]) >> 12);
         primitive->r0 = 1;
         primitive->g0 = 1;
         primitive->b0 = 1;
@@ -113,7 +113,7 @@ void renderTintedQuadRing(
         primitive->r3 = colours[4];
         primitive->g3 = colours[5];
         primitive->b3 = colours[6];
-        func_80155A08(*(s32 *)(g_battle_work + 0x34),
+        linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                       *(s32 *)(g_battle_work + 0x38), 2, 0x24);
         i++;
     } while (i < 8);

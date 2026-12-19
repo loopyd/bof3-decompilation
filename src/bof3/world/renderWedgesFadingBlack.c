@@ -21,8 +21,8 @@ extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
 
 /* Shared phase samplers reached through this payload's generated
  * undefined_funcs_auto.txt rows; both return a 12-bit fixed-point sample. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -31,7 +31,7 @@ s32 GetGraphType(void);
  * ordering-table words, tags it with the passed kind and advances the cursor by
  * the passed size class, which is why this body links one 0xC-byte packet once
  * per call and then one 0x1C-byte packet per wedge. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F2ED4
  * @behavior Overlay radial shade fan drawn under a transform of its own
@@ -47,13 +47,13 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           origin. It then picks the draw-mode texture page 0xAE when
  *           GetGraphType returns 1 or 2 and 0x3E otherwise, arms SetDrawMode on
  *           the primitive cursor g_PrimCursor with both dither arguments zero,
- *           links the 0xC-byte packet through func_80155A08 with the fixed
+ *           links the 0xC-byte packet through linkGridPrimitive with the fixed
  *           ordering words 0x1F8000 and 0x1A0000 and kind 2, and stamps
  *           thirty-two wedges of one semi-transparent POLY_G3 apiece.
  *           Each wedge keeps its first vertex at the scratchpad origin triplet
  *           0x1F800014, which the body zeroes on every pass, and takes its two
- *           arc vertices from the samplers func_801783C8 for x and
- *           func_801782FC for y scaled by the first argument truncated to an
+ *           arc vertices from the samplers mathCosineFixed for x and
+ *           mathSineFixed for y scaled by the first argument truncated to an
  *           unsigned halfword and shifted right twelve. The wedge phase starts
  *           at zero and the counter advances by one between the two arc
  *           vertices, so a wedge spans the phases counter<<7 and the following
@@ -66,7 +66,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           in red and green with a zero blue and the two later triples go
  *           black, which fades the fan from the caller-supplied shade at the
  *           projected origin to black at the arc, and the packet is linked
- *           through func_80155A08 as a 0x1C-byte class before the next pass.
+ *           through linkGridPrimitive as a 0x1C-byte class before the next pass.
  *           The matrix stack is popped after the thirty-second pass.
  *           Takes a radius and a shade and returns nothing. The 0x80-byte frame
  *           keeps $ra and $s0-$s6, the sixteen-byte outgoing argument area at
@@ -148,20 +148,20 @@ void renderWedgesFadingBlack(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, tpage, 0);
   i = 0;
   v = &D_1F800014;
-  func_80155A08(ot_x, ot_y, 2, 0xC);
+  linkGridPrimitive(ot_x, ot_y, 2, 0xC);
   arg0 = arg0 & 0xFFFF;
   do {
     v[0].vx = 0;
     v[0].vy = 0;
     v[0].vz = 0;
     angle = i << 7;
-    v[1].vx = (arg0 * func_801783C8(angle)) >> 12;
-    v[1].vy = (arg0 * func_801782FC(angle)) >> 12;
+    v[1].vx = (arg0 * mathCosineFixed(angle)) >> 12;
+    v[1].vy = (arg0 * mathSineFixed(angle)) >> 12;
     v[1].vz = 0;
     i++;
     angle = i << 7;
-    v[2].vx = (arg0 * func_801783C8(angle)) >> 12;
-    v[2].vy = (arg0 * func_801782FC(angle)) >> 12;
+    v[2].vx = (arg0 * mathCosineFixed(angle)) >> 12;
+    v[2].vy = (arg0 * mathSineFixed(angle)) >> 12;
     v[2].vz = 0;
     prim = (POLY_G3 *)g_PrimCursor;
     setlen(prim, 6);
@@ -178,7 +178,7 @@ void renderWedgesFadingBlack(
     prim->r2 = 0;
     prim->g2 = 0;
     prim->b2 = 0;
-    func_80155A08(ot_x, ot_y, 2, 0x1C);
+    linkGridPrimitive(ot_x, ot_y, 2, 0x1C);
   } while (i < 0x20);
   PopMatrix();
 }

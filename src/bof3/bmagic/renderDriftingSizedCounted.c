@@ -46,8 +46,8 @@ s32 GetGraphType(void);
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the >> 12 products below. This body takes the 0x801782FC
  * sample for every x offset and the 0x801783C8 sample for every y offset. */
-s32 func_801782FC(s32 angle);
-s32 func_801783C8(s32 angle);
+s32 mathSineFixed(s32 angle);
+s32 mathCosineFixed(s32 angle);
 
 /* @source 0x801EF414
  * @behavior Draw routine of the MAGIC121 work object, called once per frame
@@ -124,8 +124,8 @@ void renderDriftingSizedCounted(
     n = (s16)step;
     D_1F800000.priorX = D_1F800000.pointX;
     D_1F800000.priorY = D_1F800000.pointY;
-    D_1F800000.pointX = D_1F800000.pointX + ((func_801782FC(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
-    D_1F800000.pointY = D_1F800000.pointY + ((func_801783C8(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
+    D_1F800000.pointX = D_1F800000.pointX + ((mathSineFixed(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
+    D_1F800000.pointY = D_1F800000.pointY + ((mathCosineFixed(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
 
     D_1F800000.widthPrior = D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
     if (n - 1 < 4) {
@@ -145,10 +145,10 @@ void renderDriftingSizedCounted(
     SetSemiTrans(prim, 1);
     turn = (FIELD_REF(s32, g_battle_work, 0x14u) + 0x400) & 0xFFF;
     D_1F800000.angleTurn = turn;
-    prim->x1 = D_1F800000.priorX + ((func_801782FC(turn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y1 = D_1F800000.priorY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x3 = D_1F800000.pointX + ((func_801782FC(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y3 = D_1F800000.pointY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->x1 = D_1F800000.priorX + ((mathSineFixed(turn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->y1 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->x3 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->y3 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
     prim->x0 = D_1F800000.priorX;
     prim->y0 = D_1F800000.priorY;
     prim->x2 = D_1F800000.pointX;
@@ -172,10 +172,10 @@ void renderDriftingSizedCounted(
     SetSemiTrans(prim, 1);
     turn = (FIELD_REF(s32, g_battle_work, 0x14u) - 0x400) & 0xFFF;
     D_1F800000.angleTurn = turn;
-    prim->x0 = D_1F800000.priorX + ((func_801782FC(turn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y0 = D_1F800000.priorY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x2 = D_1F800000.pointX + ((func_801782FC(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y2 = D_1F800000.pointY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->x0 = D_1F800000.priorX + ((mathSineFixed(turn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->y0 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->x2 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->y2 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
     prim->x1 = D_1F800000.priorX;
     prim->y1 = D_1F800000.priorY;
     prim->x3 = D_1F800000.pointX;
@@ -210,10 +210,10 @@ void renderDriftingSizedCounted(
     }
     D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
     D_1F800000.widthStep = D_1F800000.widthStep + jitter;
-    prim->x1 = D_1F800000.priorX + ((func_801782FC(turn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y1 = D_1F800000.priorY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x3 = D_1F800000.pointX + ((func_801782FC(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y3 = D_1F800000.pointY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->x1 = D_1F800000.priorX + ((mathSineFixed(turn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->y1 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->x3 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->y3 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
     D_1F800000.widthPrior = D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
     if (narrowStep) {
       D_1F800000.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * prior);
@@ -223,10 +223,10 @@ void renderDriftingSizedCounted(
     }
     D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
     D_1F800000.widthStep = D_1F800000.widthStep + jitter;
-    prim->x0 = D_1F800000.priorX + ((func_801782FC(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y0 = D_1F800000.priorY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x2 = D_1F800000.pointX + ((func_801782FC(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y2 = D_1F800000.pointY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->x0 = D_1F800000.priorX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->y0 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->x2 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->y2 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
     prim->r0 = (u8)D_1F800000.shade;
     prim->g0 = (u8)((s16)D_1F800000.shade / 4);
     prim->b0 = (u8)((s16)D_1F800000.shade / 4);
@@ -255,10 +255,10 @@ void renderDriftingSizedCounted(
     }
     D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
     D_1F800000.widthStep = D_1F800000.widthStep + jitter;
-    prim->x0 = D_1F800000.priorX + ((func_801782FC(turn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y0 = D_1F800000.priorY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x2 = D_1F800000.pointX + ((func_801782FC(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y2 = D_1F800000.pointY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->x0 = D_1F800000.priorX + ((mathSineFixed(turn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->y0 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->x2 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->y2 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
     D_1F800000.widthPrior = D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
     if (narrowStep) {
       D_1F800000.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * prior);
@@ -268,10 +268,10 @@ void renderDriftingSizedCounted(
     }
     D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
     D_1F800000.widthStep = D_1F800000.widthStep + jitter;
-    prim->x1 = D_1F800000.priorX + ((func_801782FC(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y1 = D_1F800000.priorY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x3 = D_1F800000.pointX + ((func_801782FC(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y3 = D_1F800000.pointY + ((func_801783C8(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->x1 = D_1F800000.priorX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->y1 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
+    prim->x3 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
+    prim->y3 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
     prim->r1 = (u8)D_1F800000.shade;
     prim->g1 = (u8)((s16)D_1F800000.shade / 4);
     prim->b1 = (u8)((s16)D_1F800000.shade / 4);

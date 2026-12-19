@@ -6,8 +6,8 @@
  * divide out. The first of the pair feeds the vertex x offset and the second
  * the vertex y offset, the assignment the exact sibling renderBeamRotatedBody
  * of this overlay and the beam quad emitter of world04 area168 keep. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* @source 0x801F3618
  * @behavior Overlay beam body drawer: it emits the two translucent gouraud
@@ -44,10 +44,10 @@ void renderBeamBodyQuads(
   prim->y0 = arg1;
   prim->x1 = arg4;
   prim->y1 = arg5;
-  prim->x2 = arg0 + ((arg2 * func_801783C8(arg3)) >> 12);
-  prim->y2 = arg1 + ((arg2 * func_801782FC(arg3)) >> 12);
-  prim->x3 = arg4 + ((arg6 * func_801783C8(arg7 + 0x800)) >> 12);
-  prim->y3 = arg5 + ((arg6 * func_801782FC(arg7 + 0x800)) >> 12);
+  prim->x2 = arg0 + ((arg2 * mathCosineFixed(arg3)) >> 12);
+  prim->y2 = arg1 + ((arg2 * mathSineFixed(arg3)) >> 12);
+  prim->x3 = arg4 + ((arg6 * mathCosineFixed(arg7 + 0x800)) >> 12);
+  prim->y3 = arg5 + ((arg6 * mathSineFixed(arg7 + 0x800)) >> 12);
   prim->r0 = 0x80;
   prim->g0 = 0x80;
   prim->b0 = 0;
@@ -63,9 +63,9 @@ void renderBeamBodyQuads(
   GpuAppendPrim(1, 0x24);
   prim++;
   *prim = prim[-1];
-  prim->x2 = arg0 + ((arg2 * func_801783C8(arg3 + 0x800)) >> 12);
-  prim->y2 = arg1 + ((arg2 * func_801782FC(arg3 + 0x800)) >> 12);
-  prim->x3 = arg4 + ((arg6 * func_801783C8(arg7)) >> 12);
-  prim->y3 = arg5 + ((arg6 * func_801782FC(arg7)) >> 12);
+  prim->x2 = arg0 + ((arg2 * mathCosineFixed(arg3 + 0x800)) >> 12);
+  prim->y2 = arg1 + ((arg2 * mathSineFixed(arg3 + 0x800)) >> 12);
+  prim->x3 = arg4 + ((arg6 * mathCosineFixed(arg7)) >> 12);
+  prim->y3 = arg5 + ((arg6 * mathSineFixed(arg7)) >> 12);
   GpuAppendPrim(1, 0x24);
 }

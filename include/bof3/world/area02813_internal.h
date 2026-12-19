@@ -76,11 +76,11 @@ void func_8017A97C(void* arg0);
 
 /* @source 0x801782FC — shared angular helper; the trail's y step rotates the
  * passed radius through it. */
-s32  func_801782FC(s32 arg0);
+s32  mathSineFixed(s32 arg0);
 /* @source 0x801783C8 — companion helper for the trail's x step. */
-s32  func_801783C8(s32 arg0);
+s32  mathCosineFixed(s32 arg0);
 void func_8017A904(void* arg0, s32 arg1);
-void func_8017AA30(void* arg0);
+void prepareCursorPrimitive(void* arg0);
 void func_8017C2D8(void* arg0, s32 arg1, s32 arg2, s32 arg3, void* arg4);
 void appendRenderPrim(u8 arg0, u8 arg1);
 

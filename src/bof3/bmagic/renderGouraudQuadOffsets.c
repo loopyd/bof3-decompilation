@@ -6,7 +6,7 @@ extern s32 D_80149308; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
 extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
 extern void func_801DD350(s32 work); /* @source 0x801DD350 */
-extern void func_80155A08(s32 x, s32 y, s32 mode, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 mode, s32 size); /* @source 0x80155A08 */
 extern s32 GetGraphType(void);
 
 /* @source 0x801EFA80
@@ -52,7 +52,7 @@ void renderGouraudQuadOffsets(void) {
     page = 0xB5;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, page, 0);
-  func_80155A08(x, y, 0, 0xC);
+  linkGridPrimitive(x, y, 0, 0xC);
   prim = (POLY_G4 *)g_PrimCursor;
   SetPolyG4(prim);
   SetSemiTrans(prim, 1);
@@ -97,5 +97,5 @@ void renderGouraudQuadOffsets(void) {
   prim->r3 = 1;
   prim->g3 = 1;
   prim->b3 = 1;
-  func_80155A08(x, y, 0, 0x24);
+  linkGridPrimitive(x, y, 0, 0x24);
 }

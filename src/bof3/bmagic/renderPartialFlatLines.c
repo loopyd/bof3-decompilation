@@ -5,8 +5,8 @@ extern s32 GetGraphType(void);
 extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 extern void func_8017AA80(void *primitive); /* @source 0x8017AA80 @kind function */
 
 /* @source 0x801EF944
@@ -44,8 +44,8 @@ void renderPartialFlatLines(void) {
     GpuAppendPrim(5, 0xC);
     initialRadius = &D_1F800000;
     seedEdge = &D_1F800014;
-    *seedEdge = (func_801782FC(0) * *initialRadius) >> 12;
-    SPAD_REF(s16, 0x16u) = (func_801783C8(0) * *initialRadius) >> 12;
+    *seedEdge = (mathSineFixed(0) * *initialRadius) >> 12;
+    SPAD_REF(s16, 0x16u) = (mathCosineFixed(0) * *initialRadius) >> 12;
     i = 1;
     fadeState = 2;
     vector = (SVECTOR *)seedEdge;
@@ -60,8 +60,8 @@ void renderPartialFlatLines(void) {
             }
             RotTransPers(vector, (long *)(primitive + 8), &projected, &flags);
             phase = i << 7;
-            vector->vx = (func_801782FC(phase) * *radius) >> 12;
-            SPAD_REF(s16, 0x16u) = (func_801783C8(phase) * *radius) >> 12;
+            vector->vx = (mathSineFixed(phase) * *radius) >> 12;
+            SPAD_REF(s16, 0x16u) = (mathCosineFixed(phase) * *radius) >> 12;
             SPAD_REF(s16, 0x18u) = 0;
             RotTransPers(vector, (long *)(primitive + 0xC), &projected, &flags);
             primitive[4] = 0xF0;

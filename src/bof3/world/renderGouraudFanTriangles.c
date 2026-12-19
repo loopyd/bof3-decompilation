@@ -32,13 +32,13 @@ void renderGouraudFanTriangles(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4) {
 
       *(s16*)(primitive + 8) = arg0;
       *(s16*)(primitive + 0x0a) = arg1;
-      *(s16*)(primitive + 0x10) = arg0 + ((arg2 * func_801783C8(current)) >> 12);
-      *(s16*)(primitive + 0x12) = arg1 + ((arg2 * func_801782FC(current)) >> 12);
+      *(s16*)(primitive + 0x10) = arg0 + ((arg2 * mathCosineFixed(current)) >> 12);
+      *(s16*)(primitive + 0x12) = arg1 + ((arg2 * mathSineFixed(current)) >> 12);
     }
-    temp_lo_1 = arg2 * func_801783C8((u16)wrapped);
+    temp_lo_1 = arg2 * mathCosineFixed((u16)wrapped);
     angle = next;
     *(s16*)(primitive + 0x18) = arg0 + (temp_lo_1 >> 12);
-    next = func_801782FC((u16)wrapped);
+    next = mathSineFixed((u16)wrapped);
     temp_lo_2 = arg2 * next;
     primitive[4] = arg3;
     primitive[5] = arg3;

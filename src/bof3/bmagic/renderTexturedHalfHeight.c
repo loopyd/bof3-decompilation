@@ -8,7 +8,7 @@ extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
 extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size);
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 extern void func_8017A9E0(POLY_GT4 *primitive);
 extern s32 GetGraphType(void);
 
@@ -53,7 +53,7 @@ void renderTexturedHalfHeight(void) {
     graph = 0xB5;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(D_1F800044 + 0x34),
+  linkGridPrimitive(*(s32 *)(D_1F800044 + 0x34),
                 *(s32 *)(D_1F800044 + 0x38), 2, 0xC);
   primitive = (POLY_GT4 *)g_PrimCursor;
   func_8017A9E0(primitive);
@@ -89,7 +89,7 @@ void renderTexturedHalfHeight(void) {
   primitive->r3 = *(u16 *)(screen - 4);
   primitive->g3 = *(u16 *)(screen - 4);
   primitive->b3 = *(u16 *)(screen - 4);
-  func_80155A08(*(s32 *)(D_1F800044 + 0x34),
+  linkGridPrimitive(*(s32 *)(D_1F800044 + 0x34),
                 *(s32 *)(D_1F800044 + 0x38), 2, 0x34);
 
   primitive = (POLY_GT4 *)g_PrimCursor;
@@ -125,6 +125,6 @@ void renderTexturedHalfHeight(void) {
   primitive->r3 = 1;
   primitive->g3 = 1;
   primitive->b3 = 1;
-  func_80155A08(*(s32 *)(D_1F800044 + 0x34),
+  linkGridPrimitive(*(s32 *)(D_1F800044 + 0x34),
                 *(s32 *)(D_1F800044 + 0x38), 2, 0x34);
 }

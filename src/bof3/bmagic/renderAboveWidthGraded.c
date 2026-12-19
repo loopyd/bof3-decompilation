@@ -51,7 +51,7 @@ extern u8 D_801F040C[]; /* @source 0x801F040C @kind table */
 extern u8 D_801F040D[]; /* @source 0x801F040D @kind table */
 extern u8 D_801F040E[]; /* @source 0x801F040E @kind table */
 
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801EF758
  * @behavior Per-frame battle-overlay draw handler. It publishes the work
@@ -93,7 +93,7 @@ void renderAboveWidthGraded(
     tpage = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 0, 0xC);
 
   primitive = (volatile POLY_G4 *)g_PrimCursor;
@@ -124,6 +124,6 @@ void renderAboveWidthGraded(
   primitive->g3 = D_1F800002;
   primitive->b3 = D_1F800004;
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 0, 0x24);
 }

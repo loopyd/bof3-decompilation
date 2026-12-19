@@ -17,8 +17,8 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
  * companion of the rotation pair the sibling fan drawer
  * drawTranslucentGouraudFanOfThirtyTwoTrianglesAroundProjectedWorkRecordPositionAtConvertedExtentTintedByCentreAndRimBytesWorld04Area18813_801F3F30
  * calls for every ring angle. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* 0x8017A97C - packet opener: the sibling fan drawers of this family call it
  * on the primitive cursor before they fill a POLY_G3. */
@@ -53,7 +53,7 @@ typedef struct Area07714ScreenPoint {
  * that same accumulator masked to the twelve bits of the 0x1000-unit turn, so
  * the thirty-two wedges close the disc exactly one turn after the first. Every
  * wedge takes the projected point as vertex 0, the point plus the radius rotated
- * by the phase as vertex 1 through func_801783C8 for x and func_801782FC for y
+ * by the phase as vertex 1 through mathCosineFixed for x and mathSineFixed for y
  * with both products shifted down by twelve, and the point plus the radius
  * rotated by the already advanced phase as vertex 2, so consecutive wedges share
  * an arc edge. The first colour triplet takes the centre colour byte in all
@@ -118,11 +118,11 @@ void renderConvertedExtentCentre(
     next = (phase + 0x80) & 0xFFF;
     prim->x0 = screen[0].x;
     prim->y0 = screen[0].y;
-    prim->x1 = (u16)(screen[0].x + ((radius * func_801783C8(phase)) >> 12));
-    prim->y1 = (u16)(screen[0].y + ((radius * func_801782FC(phase)) >> 12));
+    prim->x1 = (u16)(screen[0].x + ((radius * mathCosineFixed(phase)) >> 12));
+    prim->y1 = (u16)(screen[0].y + ((radius * mathSineFixed(phase)) >> 12));
     phase += 0x80;
-    prim->x2 = (u16)(screen[0].x + ((radius * func_801783C8(next)) >> 12));
-    prim->y2 = (u16)(screen[0].y + ((radius * func_801782FC(next)) >> 12));
+    prim->x2 = (u16)(screen[0].x + ((radius * mathCosineFixed(next)) >> 12));
+    prim->y2 = (u16)(screen[0].y + ((radius * mathSineFixed(next)) >> 12));
     prim->r0 = centre_color;
     prim->g0 = centre_color;
     prim->b0 = centre_color;

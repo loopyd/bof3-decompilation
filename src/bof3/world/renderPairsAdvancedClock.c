@@ -16,7 +16,7 @@ extern void* func_801559AC(s32 arg0, s32 arg1);
  * the shared cursor with the given kind and advances the cursor by the given
  * size. */
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* The two layer push cursors, one byte per layer, holding the record slot each
  * layer writes its next sample into. */
@@ -63,7 +63,7 @@ extern s8 D_801F4548[];
  *           four projected position words from +8, +0x10, +0x18 and +0x20, fills
  *           the texture window from the packed state word 0x25808000 plus the
  *           slot's flip flag and the layer's own byte offset, and links the
- *           0x28-byte packet through func_80155A08 with both sample bytes shifted
+ *           0x28-byte packet through linkGridPrimitive with both sample bytes shifted
  *           left by 16. The same record is then looked up once more one row
  *           further along the layer's row step and, when present, emits a second
  *           quad with the second byte offset of the layer. Takes no arguments and
@@ -129,7 +129,7 @@ void renderPairsAdvancedClock(
         *(u32*)((u8*)prim + 0x20) = *(u32*)((u8*)record + 0x20);
         func_80155560(D_801F4544[layer * 2] + (D_801F54D2[offset] + tint), prim,
                       1);
-        func_80155A08(D_801F54D0[offset] << 16, D_801F54D1[offset] << 16, 0,
+        linkGridPrimitive(D_801F54D0[offset] << 16, D_801F54D1[offset] << 16, 0,
                       0x28);
         record = func_801559AC(D_801F54D0[offset],
                                D_801F54D1[offset] + D_801F4548[layer]);
@@ -143,7 +143,7 @@ void renderPairsAdvancedClock(
           *(u32*)((u8*)prim + 0x20) = *(u32*)((u8*)record + 0x20);
           func_80155560(D_801F4545[layer * 2] + (D_801F54D2[offset] + tint),
                         prim, 1);
-          func_80155A08(
+          linkGridPrimitive(
               D_801F54D0[offset] << 16,
               (D_801F54D1[offset] + D_801F4548[layer]) << 16, 0, 0x28);
         }

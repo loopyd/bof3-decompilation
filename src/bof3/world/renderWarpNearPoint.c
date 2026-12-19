@@ -33,15 +33,15 @@ extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
 
 /* Shared grid-cell primitive linker: takes the cell origin pair, the kind and
  * the size class. This body links kind-1, 0xC-class cells. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-/* Shared primitive helpers: func_8017AA30 prepares the primitive just taken
- * from g_PrimCursor, and func_801782FC/func_801783C8 return the sine and
+/* Shared primitive helpers: prepareCursorPrimitive prepares the primitive just taken
+ * from g_PrimCursor, and mathSineFixed/mathCosineFixed return the sine and
  * cosine of a 12-bit phase in the same fixed-point scale the >> 6 products
  * below reduce. */
-void func_8017AA30(void* arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+void prepareCursorPrimitive(void* arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 s32 GetGraphType(void);
 
@@ -61,7 +61,7 @@ s32 GetGraphType(void);
  *           re-reads the record once for the row tint, which is the complement
  *           of the step byte minus the row times sixteen, and takes the row
  *           parity as the selector into the overlay byte pair at 0x801F355C.
- *           Every cell takes the primitive cursor, seeds it with func_8017AA30,
+ *           Every cell takes the primitive cursor, seeds it with prepareCursorPrimitive,
  *           marks it semi-transparent and paints its colour bytes 0x04/0x05/
  *           0x06 with the row tint. The cell phase is the column shifted left
  *           by eight, offset by the low byte of the shared frame counter at
@@ -107,7 +107,7 @@ void renderWarpNearPoint(
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, graph_value, 0);
-  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xc);
 
   scratchpadWorkPointer[9] += 2;
@@ -121,7 +121,7 @@ void renderWarpNearPoint(
     parity = row & 1;
     do {
       prim = g_PrimCursor;
-      func_8017AA30(prim);
+      prepareCursorPrimitive(prim);
       SetSemiTrans(prim, 1);
       prim[4] = tint;
       prim[5] = tint;
@@ -129,13 +129,13 @@ void renderWarpNearPoint(
 
       phase = column << 8;
       vtx->vx = (FIELD_REF(s32, scratchpadWorkPointer, 0x34) >> 9) - 0x4000 +
-                (func_801782FC(phase + (((D_80143E6C << 4) & 0xff) *
+                (mathSineFixed(phase + (((D_80143E6C << 4) & 0xff) *
                                         D_801F355C[parity])) >>
                  6) *
                     3;
       column++;
       vtx->vy = (FIELD_REF(s32, scratchpadWorkPointer, 0x38) >> 9) - 0x4000 +
-                (func_801783C8(phase + (((D_80143E6C << 4) & 0xff) *
+                (mathCosineFixed(phase + (((D_80143E6C << 4) & 0xff) *
                                         D_801F355C[parity])) >>
                  6) *
                     3;
@@ -144,7 +144,7 @@ void renderWarpNearPoint(
       RotTransPers(vtx, (long*)(prim + 8), (long*)&projected,
                    (long*)&depth);
 
-      func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                     FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xc);
     } while (column < 0x10);
     row++;
@@ -158,6 +158,6 @@ void renderWarpNearPoint(
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, graph_value, 0);
-  func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0xc);
 }

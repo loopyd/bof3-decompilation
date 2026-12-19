@@ -26,16 +26,16 @@ extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
 /* Shared grid-cell primitive linker: takes the cell origin pair, the kind and
  * the size class, and is the same helper scenario/drawLinkedRecordCursorBeam
  * uses for its 0xC-class cells. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-/* Shared primitive helpers: func_8017AA30 prepares the primitive the body just
+/* Shared primitive helpers: prepareCursorPrimitive prepares the primitive the body just
  * took from g_PrimCursor (the sibling lifts call it on a fresh cursor primitive
- * right before SetSemiTrans), and func_801782FC/func_801783C8 return the sine
+ * right before SetSemiTrans), and mathSineFixed/mathCosineFixed return the sine
  * and cosine of a 12-bit phase in the same fixed-point scale as the >> 12
  * products below. */
-void func_8017AA30(void *arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+void prepareCursorPrimitive(void *arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 s32 GetGraphType(void);
 
@@ -55,9 +55,9 @@ s32 GetGraphType(void);
  *           GetGraphType returns 1, 0xA5 again when it returns 2 and 0x35
  *           otherwise), passes it to SetDrawMode with dfe 0 and dtd 1, and
  *           links a kind-2, 0xC-class grid-cell primitive at the work object's
- *           cursor pair 0x34/0x38 through func_80155A08. It takes the primitive
+ *           cursor pair 0x34/0x38 through linkGridPrimitive. It takes the primitive
  *           cursor g_PrimCursor as the primitive it fills, seeds it with
- *           func_8017AA30 and marks it semi-transparent, and writes the object's
+ *           prepareCursorPrimitive and marks it semi-transparent, and writes the object's
  *           screen position at halfwords 0x2E/0x30 added to the sine and cosine
  *           of the phase scaled by the radius cell and shifted right 12 into the
  *           primitive's x and y halfwords at 0x08/0x0A. The primitive's colour
@@ -117,18 +117,18 @@ void renderPrimitivesSwappingOrder(
       graph_value = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph_value, 0);
-    func_80155A08(*(s32 *)(D_1F800044 + 0x34), *(s32 *)(D_1F800044 + 0x38), 2,
+    linkGridPrimitive(*(s32 *)(D_1F800044 + 0x34), *(s32 *)(D_1F800044 + 0x38), 2,
                   0xC);
 
     primitive = g_PrimCursor;
-    func_8017AA30(primitive);
+    prepareCursorPrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     phase = i << 8;
     *(u16 *)(primitive + 8) = *(u16 *)(D_1F800044 + 0x2E) +
-        ((func_801782FC(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *radius) >> 12);
     *(u16 *)(primitive + 0xA) = *(u16 *)(D_1F800044 + 0x30) +
-        ((func_801783C8(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *radius) >> 12);
 
     if (D_801463C0 == 0x32) {
       primitive[4] = radius[2];
@@ -140,7 +140,7 @@ void renderPrimitivesSwappingOrder(
       primitive[6] = radius[2];
     }
 
-    func_80155A08(*(s32 *)(D_1F800044 + 0x34), *(s32 *)(D_1F800044 + 0x38), 2,
+    linkGridPrimitive(*(s32 *)(D_1F800044 + 0x34), *(s32 *)(D_1F800044 + 0x38), 2,
                   0xC);
     i++;
   } while (i < 0x10);

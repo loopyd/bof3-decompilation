@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 @kind function */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 @kind function */
 extern void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 @kind function */
-extern void func_8017AA30(void* arg0); /* @source 0x8017AA30 @kind function */
+extern void prepareCursorPrimitive(void* arg0); /* @source 0x8017AA30 @kind function */
 
 typedef struct RecordTileScreenPoint {
   u16 x;
@@ -38,11 +38,11 @@ void renderProjectedRecordTile(u8* record) {
   TILE* tile;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x3C0, 0), 0);
-  func_80155A08(*(s32*)(record + 4), *(s32*)(record + 8), 0, 0xC);
+  linkGridPrimitive(*(s32*)(record + 4), *(s32*)(record + 8), 0, 0xC);
   func_801AFF04(record + 4, &screen[0]);
 
   dot = (TILE_1*)g_PrimCursor;
-  func_8017AA30(dot);
+  prepareCursorPrimitive(dot);
   SetSemiTrans(dot, 1);
   dot->x0 = screen[0].x;
   dot->y0 = screen[0].y;
@@ -55,7 +55,7 @@ void renderProjectedRecordTile(u8* record) {
     dot->g0 = 0;
     dot->b0 = 0;
   }
-  func_80155A08(*(s32*)(record + 4), *(s32*)(record + 8), 0, 0xC);
+  linkGridPrimitive(*(s32*)(record + 4), *(s32*)(record + 8), 0, 0xC);
 
   tile = (TILE*)g_PrimCursor;
   SetTile(tile);
@@ -73,5 +73,5 @@ void renderProjectedRecordTile(u8* record) {
     tile->g0 = 0;
     tile->b0 = 0;
   }
-  func_80155A08(*(s32*)(record + 4), *(s32*)(record + 8), 0, 0x10);
+  linkGridPrimitive(*(s32*)(record + 4), *(s32*)(record + 8), 0, 0x10);
 }

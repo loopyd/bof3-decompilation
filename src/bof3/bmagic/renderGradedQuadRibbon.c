@@ -21,9 +21,9 @@ extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
 extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
 extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
 
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 @kind function */
 
 /* @source 0x801EFC44
  * @behavior Layered translucent Gouraud ribbon drawn by callInvokePairPop when
@@ -100,8 +100,8 @@ void renderGradedQuadRibbon(void) {
     firstCells[0] = (g_battle_work[0xB] & 0x1F) << 7;
     D_1F800000 = 0xC0 - (g_battle_work[9] << 1);
     D_1F800008 = -(g_battle_work[9] * 12);
-    seed.vx = (func_801782FC(firstCells[0]) * D_1F800000) >> 12;
-    seed.vy = (func_801783C8(firstCells[0]) * D_1F800000) >> 12;
+    seed.vx = (mathSineFixed(firstCells[0]) * D_1F800000) >> 12;
+    seed.vy = (mathCosineFixed(firstCells[0]) * D_1F800000) >> 12;
     seed.vz = D_1F800008;
     oldWidth = g_battle_work[0xA] << 1;
     far = (SVECTOR *)&D_1F80001C;
@@ -128,8 +128,8 @@ void renderGradedQuadRibbon(void) {
             far[0].vz = qz - oldWidth;
             far[2].vz = qz - oldWidth / 2;
         }
-        far[-1].vx = (func_801782FC(phase) * cells[-3]) >> 12;
-        far[-1].vy = (func_801783C8(cells[0]) * cells[-3]) >> 12;
+        far[-1].vx = (mathSineFixed(phase) * cells[-3]) >> 12;
+        far[-1].vy = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
         far[1].vx = far[-1].vx;
         far[1].vy = far[-1].vy;
         depthA = cells[-1];
@@ -143,7 +143,7 @@ void renderGradedQuadRibbon(void) {
             tpage = 0x35;
         }
         SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-        func_80155A08(originX, originY, 0, 0xC);
+        linkGridPrimitive(originX, originY, 0, 0xC);
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
@@ -184,7 +184,7 @@ void renderGradedQuadRibbon(void) {
             prim->g3 = D_1F800004;
             prim->b3 = D_1F800004;
         }
-        func_80155A08(originX, originY, 0, 0x24);
+        linkGridPrimitive(originX, originY, 0, 0x24);
 
         {
             u16 qx;
@@ -200,8 +200,8 @@ void renderGradedQuadRibbon(void) {
             far[0].vz = qz - oldWidth / 2;
             far[2].vz = qz;
         }
-        far[-1].vx = (func_801782FC(cells[0]) * cells[-3]) >> 12;
-        far[-1].vy = (func_801783C8(cells[0]) * cells[-3]) >> 12;
+        far[-1].vx = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
+        far[-1].vy = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
         depthB = cells[-1];
         far[-1].vz = depthB - newWidth / 2;
         far[1].vz = depthB;
@@ -226,7 +226,7 @@ void renderGradedQuadRibbon(void) {
         prim->r3 = tint;
         prim->g3 = tint;
         prim->b3 = tint;
-        func_80155A08(originX, originY, 0, 0x24);
+        linkGridPrimitive(originX, originY, 0, 0x24);
 
         {
             u16 qx;
@@ -242,8 +242,8 @@ void renderGradedQuadRibbon(void) {
             D_1F80002E = qy;
             D_1F800030 = qz + oldWidth / 2;
         }
-        D_1F800014 = (func_801782FC(cells[0]) * cells[-3]) >> 12;
-        D_1F800016 = (func_801783C8(cells[0]) * cells[-3]) >> 12;
+        D_1F800014 = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
+        D_1F800016 = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
         depthC = cells[-1];
         D_1F800018 = depthC;
         D_1F800024 = D_1F800014;
@@ -268,7 +268,7 @@ void renderGradedQuadRibbon(void) {
         prim->r3 = tint;
         prim->g3 = cells[-2];
         prim->b3 = cells[-2];
-        func_80155A08(originX, originY, 0, 0x24);
+        linkGridPrimitive(originX, originY, 0, 0x24);
 
         {
             u16 qx;
@@ -284,8 +284,8 @@ void renderGradedQuadRibbon(void) {
             D_1F80002E = qy;
             D_1F800030 = qz + oldWidth;
         }
-        D_1F800014 = (func_801782FC(cells[0]) * cells[-3]) >> 12;
-        D_1F800016 = (func_801783C8(cells[0]) * cells[-3]) >> 12;
+        D_1F800014 = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
+        D_1F800016 = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
         D_1F800024 = D_1F800014;
         seed.vx = D_1F800014;
         depthD = cells[-1];
@@ -300,7 +300,7 @@ void renderGradedQuadRibbon(void) {
             tpage = 0x35;
         }
         SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-        func_80155A08(originX, originY, 0, 0xC);
+        linkGridPrimitive(originX, originY, 0, 0xC);
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
@@ -327,7 +327,7 @@ void renderGradedQuadRibbon(void) {
         prim->r3 = one;
         prim->g3 = one;
         prim->b3 = one;
-        func_80155A08(originX, originY, 0, 0x24);
+        linkGridPrimitive(originX, originY, 0, 0x24);
         oldWidth = newWidth;
     }
 }

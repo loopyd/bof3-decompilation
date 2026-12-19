@@ -1,10 +1,10 @@
 scratchpadVectors = 0x1F800014;
 focusTileOrigin = 0x1F800034;
 scratchpadWorkPointer = 0x1F800044;
-func_80155A08 = 0x80155A08;
-func_801782FC = 0x801782FC;
-func_801783C8 = 0x801783C8;
-func_8017AA30 = 0x8017AA30;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+prepareCursorPrimitive = 0x8017AA30;
 setupModuleQueueCue = 0x801F32D8;
 invokeHelperArg = 0x801F3328;
 copySharedXWork = 0x801F3348;

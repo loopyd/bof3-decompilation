@@ -4,7 +4,7 @@
 /* Shared engines this per-record drawer reaches: the grid-cell primitive
  * linker, the libgpu POLY_F3 setter verified in the shipped executable, and
  * the projector from a three-word point to a screen halfword pair. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017A954(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
@@ -25,7 +25,7 @@ extern u16 D_801F432E[];
  *   page, that page is handed to SetDrawMode with the primitive published at
  *   g_PrimCursor and both dither fields clear, and the 0x0C-byte DR_MODE
  *   packet is then linked through the shared grid-cell primitive linker
- *   func_80155A08 at the record position words 0x18 and 0x1C with kind -2 and
+ *   linkGridPrimitive at the record position words 0x18 and 0x1C with kind -2 and
  *   size class 0x0C. The cursor slot that follows is seeded as a POLY_F3
  *   through func_8017A954, turned semi-transparent, and the record position
  *   triple at 0x18 is projected into that flat triangle first corner by
@@ -59,7 +59,7 @@ extern u16 D_801F432E[];
  *   the 0x150-byte per-record emitter at offset 0x824 of
  *   emi/scenario/scena09/00 (0x801F7424, whose lifted source is already
  *   exact): 83 of its 84 instructions are identical to this body, and the one
- *   remaining word is the kind argument of the first func_80155A08 call
+ *   remaining word is the kind argument of the first linkGridPrimitive call
  *   (kind 0 there, -2 here). That disassembly is original bytes, so it
  *   supplied the statement order, the operand forms, the record-local reads at
  *   0x18/0x1C, 0x04 and 0x03, the declaration style and the SetDrawMode
@@ -95,7 +95,7 @@ void emitFlatTriangleRecord(
 
   tpage = GetTPage(0, 1, 0x3C0, 0);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_80155A08(FIELD_REF(s32, record, 0x18u), FIELD_REF(s32, record, 0x1Cu),
+  linkGridPrimitive(FIELD_REF(s32, record, 0x18u), FIELD_REF(s32, record, 0x1Cu),
                 -2, 0xC);
 
   prim = (POLY_F3*)g_PrimCursor;
@@ -112,6 +112,6 @@ void emitFlatTriangleRecord(
   prim->g0 = record[3];
   prim->b0 = record[3];
 
-  func_80155A08(FIELD_REF(s32, record, 0x18u), FIELD_REF(s32, record, 0x1Cu),
+  linkGridPrimitive(FIELD_REF(s32, record, 0x18u), FIELD_REF(s32, record, 0x1Cu),
                 -2, 0x14);
 }

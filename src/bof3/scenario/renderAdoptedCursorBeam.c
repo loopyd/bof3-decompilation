@@ -59,7 +59,7 @@ void renderAdoptedCursorBeam(void) {
   *(s16*)(prim + 4) = 16;
   *(s16*)(prim + 6) = 16;
   func_8017C1A8((DR_TWIN*)(prim + 8), (RECT*)prim);
-  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38),
+  linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38),
                 0x11, 0x0C);
 
   poly = (POLY_FT4*)g_PrimCursor;
@@ -104,7 +104,7 @@ void renderAdoptedCursorBeam(void) {
 
   SetShadeTex(poly, 1);
 
-  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
+  linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x28);
 
   prim = g_PrimCursor;
@@ -115,6 +115,6 @@ void renderAdoptedCursorBeam(void) {
   *(s16*)(prim + 6) = 256;
   func_8017C1A8((DR_TWIN*)(prim + 8), (RECT*)prim);
 
-  func_80155A08(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
+  linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 0x11,
                 0x0C);
 }

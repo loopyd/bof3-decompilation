@@ -5,10 +5,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 extern s32 GetGraphType(void);
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* @source 0x801EF85C
  * @behavior Emit sixteen semi-transparent Gouraud triangles around the origin.
@@ -51,11 +51,11 @@ void renderSampledRadiusFan(void) {
     graph = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
   cells = &D_1F800000;
-  *cells = ((func_801782FC((g_battle_work[0xB] & 0x1F) << 7) << 4) >> 12) + 0x100;
+  *cells = ((mathSineFixed((g_battle_work[0xB] & 0x1F) << 7) << 4) >> 12) + 0x100;
   shade = g_battle_work[9];
   red = shade * 10;
   green = shade * 9;
@@ -63,8 +63,8 @@ void renderSampledRadiusFan(void) {
   rim_green = shade * 4;
 
   next = &D_1F800024;
-  *next = (func_801782FC(0) * *(s16 *)cells) >> 12;
-  SPAD_REF(u16, 0x26u) = (func_801783C8(0) * *(s16 *)cells) >> 12;
+  *next = (mathSineFixed(0) * *(s16 *)cells) >> 12;
+  SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
   SPAD_REF(u16, 0x28u) = 0;
   SPAD_REF(u16, 0x20u) = 0;
   SPAD_REF(u16, 0x18u) = 0;
@@ -83,8 +83,8 @@ void renderSampledRadiusFan(void) {
     shape[1].vy = shape[2].vy;
 
     phase = i << 8;
-    shape[2].vx = (func_801782FC(phase) * *(s16 *)radius) >> 12;
-    shape[2].vy = (func_801783C8(phase) * *(s16 *)radius) >> 12;
+    shape[2].vx = (mathSineFixed(phase) * *(s16 *)radius) >> 12;
+    shape[2].vy = (mathCosineFixed(phase) * *(s16 *)radius) >> 12;
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);
 
@@ -97,7 +97,7 @@ void renderSampledRadiusFan(void) {
     prim->r2 = red;
     prim->g2 = rim_green;
     prim->b2 = blue;
-    func_80155A08(*(s32 *)(g_battle_work + 0x34),
+    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x1C);
     i++;
   } while (i < 0x11);

@@ -25,7 +25,7 @@ extern u16 D_80147A96; /* @source 0x80147A96 @kind data */
 extern s32 D_80147A6C; /* @source 0x80147A6C @kind data */
 
 /* Shared 12-bit-phase fixed-point sine helper of the main executable. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Shared fixed-point distance helper of the main executable. */
 extern s16 func_8015477C(s32 arg0, s32 arg1); /* @source 0x8015477C */
@@ -36,7 +36,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1); /* @source 0x8015477C */
  *           35-by-35 window whose column base is the shared focus halfword
  *           0x8014930A minus 20 and whose row base is the shared focus halfword
  *           0x8014930E minus 20. For each window column it evaluates the shared
- *           12-bit-phase sine helper func_801782FC at the frame counter
+ *           12-bit-phase sine helper mathSineFixed at the frame counter
  *           0x80143E6C phase for that column and for the next column, each
  *           against the previous frame, shifts both answers down ten and keeps
  *           the two signed differences. For each window row whose column and
@@ -82,11 +82,11 @@ void applyFocusCellWave(void) {
   rowBase = D_8014930E - 0x14;
   for (i = 0; i < 0x23; i++) {
     delta0 =
-        (func_801782FC(((D_80143E6C << 7) + i * 0x180) & 0xFFF) >> 10) -
-        (func_801782FC((((D_80143E6C - 1) << 7) + i * 0x180) & 0xFFF) >> 10);
+        (mathSineFixed(((D_80143E6C << 7) + i * 0x180) & 0xFFF) >> 10) -
+        (mathSineFixed((((D_80143E6C - 1) << 7) + i * 0x180) & 0xFFF) >> 10);
     delta1 =
-        (func_801782FC(((D_80143E6C << 7) + (i + 1) * 0x180) & 0xFFF) >> 10) -
-        (func_801782FC((((D_80143E6C - 1) << 7) + (i + 1) * 0x180) & 0xFFF)
+        (mathSineFixed(((D_80143E6C << 7) + (i + 1) * 0x180) & 0xFFF) >> 10) -
+        (mathSineFixed((((D_80143E6C - 1) << 7) + (i + 1) * 0x180) & 0xFFF)
          >> 10);
     col = colBase + i;
     for (j = 0; j < 0x23; j++) {

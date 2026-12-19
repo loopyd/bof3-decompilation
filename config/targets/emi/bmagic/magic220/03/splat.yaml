@@ -113,7 +113,7 @@ segments:
     - c
     - mathAngleRecordAccumulate
     - '@source: src/bof3/bmagic/mathAngleRecordAccumulate.c'
-    - '@behavior: Work byte 2 handler, entry 10 of the thirteen-word run at 0x801F06DC. Seeds the scratchpad halfword 0x1F800004 from work byte 0xB shifted left eight, hands the signed halfword angle to func_801782FC and stores shared record word 0x34 plus twenty-four times that sample into work word 0x34. Reads the scratchpad angle for func_801783C8 and stores record word 0x38 plus twenty-four times that sample into work word 0x38 over fresh reads of both pointer cells. Copies shared record word 0x3C into work word 0x3C with the work byte 9 store of 8 written between the load and the store, then sets work byte 0xA to 0x10 and increments work byte 2. Takes no arguments and returns nothing.'
+    - '@behavior: Work byte 2 handler, entry 10 of the thirteen-word run at 0x801F06DC. Seeds the scratchpad halfword 0x1F800004 from work byte 0xB shifted left eight, hands the signed halfword angle to mathSineFixed and stores shared record word 0x34 plus twenty-four times that sample into work word 0x34. Reads the scratchpad angle for mathCosineFixed and stores record word 0x38 plus twenty-four times that sample into work word 0x38 over fresh reads of both pointer cells. Copies shared record word 0x3C into work word 0x3C with the work byte 9 store of 8 written between the load and the store, then sets work byte 0xA to 0x10 and increments work byte 2. Takes no arguments and returns nothing.'
   - - 5388
     - c
     - mathAngleAccumulateAdvance
@@ -131,7 +131,7 @@ segments:
     - c
     - renderFixedTintedQuad
     - '@source: src/bof3/bmagic/renderFixedTintedQuad.c'
-    - '@behavior: Draws a fixed textured POLY_FT4 at the work projection pair 0x34 and 0x38, selecting draw-mode texture page 0xA5 for graphic types 1 and 2 and 0x35 otherwise, publishing 0x100 to 0x1F800000 and work byte 0xA times six to 0x1F80000A, building four 0x100 radius corners at angles 0x200, 0x600, 0xE00 and 0xA00 with texture page GetTPage(0, 1, 0x340, 0x100), clut GetClut(0, 0x1E2) and uv window 0x20 at (0, 0x80), projecting them with RotTransPers4, and linking the 0xC and 0x28 packets with func_80155A08 kind 2. Takes no arguments and returns nothing.'
+    - '@behavior: Draws a fixed textured POLY_FT4 at the work projection pair 0x34 and 0x38, selecting draw-mode texture page 0xA5 for graphic types 1 and 2 and 0x35 otherwise, publishing 0x100 to 0x1F800000 and work byte 0xA times six to 0x1F80000A, building four 0x100 radius corners at angles 0x200, 0x600, 0xE00 and 0xA00 with texture page GetTPage(0, 1, 0x340, 0x100), clut GetClut(0, 0x1E2) and uv window 0x20 at (0, 0x80), projecting them with RotTransPers4, and linking the 0xC and 0x28 packets with linkGridPrimitive kind 2. Takes no arguments and returns nothing.'
   - - 6696
     - c
     - resourceReserveFreeRecord

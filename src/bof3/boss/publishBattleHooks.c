@@ -26,7 +26,7 @@ extern Boss00113Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * 0x801EB748 records through func_800AC844/func_800AC870, loads each through
  * func_800AC754 into the scratchpad work cell 0x1F800044, clears its +0x2A and
  * +0x48 bytes, and copies the record's x/y halfwords into +0x58/+0x5A after
- * func_8014DD3C and func_8014D6B8) into 0x801463A8, and the mode dispatcher
+ * applyMainLookupRecord and func_8014D6B8) into 0x801463A8, and the mode dispatcher
  * dispatchHookMode (masks a byte index, rejects indices above six and jumps
  * through the seven-entry table at 0x800C1804) into 0x801463AC; the
  * dispatcher's s32 result and byte index argument are dropped by the void

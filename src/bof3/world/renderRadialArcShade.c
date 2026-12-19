@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 void func_8017A97C(void* arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F4138
  * @behavior Overlay radial fade disc: arms the shared draw mode for the
@@ -21,7 +21,7 @@ s32 func_801783C8(s32 arg0);
  *           to an unsigned halfword at each use, so thirty-two wedges of 0x80
  *           close the whole 0x1000 turn. Each arc vertex offsets the centre by
  *           the radius argument scaled through the shared rotation helpers
- *           func_801783C8 for x and func_801782FC for y and shifted down by
+ *           mathCosineFixed for x and mathSineFixed for y and shifted down by
  *           twelve: the wedge's first arc vertex takes the phase kept from the
  *           previous step and the freshly advanced one its second, so
  *           neighbouring wedges meet at the shared sample. Each primitive is
@@ -113,12 +113,12 @@ void renderRadialArcShade(
     angle = phase;
     prim->x0 = centre_x;
     prim->y0 = centre_y;
-    prim->x1 = centre_x + ((radius * func_801783C8(angle)) >> 12);
-    prim->y1 = centre_y + ((radius * func_801782FC(angle)) >> 12);
+    prim->x1 = centre_x + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y1 = centre_y + ((radius * mathSineFixed(angle)) >> 12);
     phase += 0x80;
     angle = phase;
-    prim->x2 = centre_x + ((radius * func_801783C8(angle)) >> 12);
-    prim->y2 = centre_y + ((radius * func_801782FC(angle)) >> 12);
+    prim->x2 = centre_x + ((radius * mathCosineFixed(angle)) >> 12);
+    prim->y2 = centre_y + ((radius * mathSineFixed(angle)) >> 12);
     prim->r0 = centre_color;
     prim->g0 = centre_color;
     prim->b0 = centre_color;

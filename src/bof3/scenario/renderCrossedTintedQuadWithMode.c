@@ -5,7 +5,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 void func_8017A9A4(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F9A20
  * @behavior Arms a draw mode through GetTPage(0, 0, 0x3C0, 0) and links a
@@ -17,7 +17,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * combination of the third vertex and finally projects the difference into the
  * fourth vertex. It sets the red byte to 0x80 when bit 1 of work byte 6 is set
  * and the green byte to 0x80 otherwise, zeroes the blue byte and links the
- * 0x18-byte POLY_F4 through func_80155A08 with the first vector words, kind 0.
+ * 0x18-byte POLY_F4 through linkGridPrimitive with the first vector words, kind 0.
  * It takes the two input vectors, returns nothing and its 0x58-byte frame keeps
  * $ra and $s0-$s2 across the calls, the fifth SetDrawMode argument at sp+0x10,
  * the point at sp+0x18 and a 0x20-byte unused local region.
@@ -44,7 +44,7 @@ void renderCrossedTintedQuadWithMode(u8* arg0, u8* arg1) {
   POLY_F4* prim;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 0, 0x3C0, 0), 0);
-  func_80155A08(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0xC);
+  linkGridPrimitive(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0xC);
   prim = (POLY_F4*)g_PrimCursor;
   func_8017A9A4(prim);
   SetSemiTrans(prim, 1);
@@ -79,5 +79,5 @@ void renderCrossedTintedQuadWithMode(u8* arg0, u8* arg1) {
   prim->r0 = (scratchpadWorkPointer[6] & 2) ? 0x80 : 0;
   prim->g0 = (scratchpadWorkPointer[6] & 2) ? 0 : 0x80;
   prim->b0 = 0;
-  func_80155A08(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0x18);
+  linkGridPrimitive(*(s32*)(arg0 + 0), *(s32*)(arg0 + 4), 0, 0x18);
 }

@@ -4,8 +4,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern s32 func_801782FC(s32 angle);
-extern s32 func_801783C8(s32 angle);
+extern s32 mathSineFixed(s32 angle);
+extern s32 mathCosineFixed(s32 angle);
 
 /* @source 0x801EF4C8
  * @behavior Seed work byte A with (rand() & 3) << 4, then publish radius
@@ -35,10 +35,10 @@ void stateRandomRadiusProject(void) {
   *radius = 0xC0 - initial[0xA];
   angle = initial[4] & 7;
   D_1F80000A = angle << 9;
-  sample = func_801782FC(angle << 9);
+  sample = mathSineFixed(angle << 9);
   *(s32 *)(g_battle_work + 0x34) =
       *(s32 *)(D_801EB4E0 + 0x34) + ((sample * *radius) >> 3);
-  sample = func_801783C8(D_1F80000A);
+  sample = mathCosineFixed(D_1F80000A);
   record = D_801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x38) =

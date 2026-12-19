@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017A9A4(void* arg0);
 s32 GetGraphType(void);
 void renderCellTexturedQuad(s32 arg0, s32 arg1);
@@ -25,7 +25,7 @@ void renderPhasedFlatLine(void);
  *           1 or 2 and 0xB5 otherwise), arms SetDrawMode on the shared
  *           primitive cursor g_PrimCursor with both dither arguments zero, and
  *           links the 0xC-byte draw-mode packet at the record position pair
- *           0x34/0x38 through the shared grid-cell linker func_80155A08 with
+ *           0x34/0x38 through the shared grid-cell linker linkGridPrimitive with
  *           kind 1. It draws the record through the overlay textured-quad
  *           routine renderCellTexturedQuad at 0x801F3884 with frame index
  *           record byte 0x0B plus four times the probe of the flag number that
@@ -61,7 +61,7 @@ void decrementSemiTransFlat(void) {
     mode = 0xB5;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, mode, 0);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                 FIELD_REF(s32, D_1F800044, 0x38), 1, 0xC);
   renderCellTexturedQuad(
       D_1F800044[0xB] +
@@ -76,7 +76,7 @@ void decrementSemiTransFlat(void) {
   RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2, D_1F800014 + 3,
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                 (long*)&prim->x3, &depth, &flag);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                 FIELD_REF(s32, D_1F800044, 0x38), 1, 0x18);
   renderPhasedFlatLine();
 }

@@ -28,7 +28,7 @@ extern s32 func_8015477C(s32 x, s32 y);
 /* Setup pass at 0x801FA01C, an `asm` row of this target: its 0x370 bytes clear
  * the shared 0x800E595C..0x800E5964 state, zero the 0x800E81D8 word, store
  * 0x1000 in 0x800E81DC and 0x800E81E0, walk the 0x20 slots at 0x800E6FF4 and
- * reach func_801782FC, func_801783C8, func_801786E8 and func_80178818. It
+ * reach mathSineFixed, mathCosineFixed, func_801786E8 and func_80178818. It
  * reads no argument: every use of $a0 in its body is a write.
  * @source 0x801FA01C
  */

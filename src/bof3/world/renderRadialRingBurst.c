@@ -9,8 +9,8 @@ extern u8* scratchpadWorkPointer;
 extern s32 GetGraphType(void);
 
 void appendRenderPrim(u32 ot_index, u32 primitive_size);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 extern void renderRadialSixtyBlack(s32 x, s32 y, s32 radius, s32 shade);
 void renderRadialRingBand(s32 x, s32 y, s32 radius, s32 shade);
@@ -28,8 +28,8 @@ void renderRadialRingBand(s32 x, s32 y, s32 radius, s32 shade);
  *           fade disc renderer at 0x801F3EA0 with centre (0x82, byte + 10).
  *           It then draws four radial ring bands through 0x801F3AB0 with radii
  *           0x40, 0x20, 8 and 0x10, each centred at x = 0x82 plus the
- *           func_801782FC sample of phase 0x100 times (bound - byte * slope)
- *           divided by 0x1000 and y = byte + 10 plus the func_801783C8 sample
+ *           mathSineFixed sample of phase 0x100 times (bound - byte * slope)
+ *           divided by 0x1000 and y = byte + 10 plus the mathCosineFixed sample
  *           of the same phase and scale, with the (bound, slope) pairs
  *           (0x10E, 9), (0xF0, 8), (0xB4, 6) and (0x78, 4) and every band shaded
  *           by byte * 12 capped at 0x30. Its 0x28-byte frame keeps $ra and
@@ -72,34 +72,34 @@ void renderRadialRingBurst(void) {
   shade = scratchpadWorkPointer[9] * 12;
   shade = shade > 0x30 ? 0x30 : shade;
   renderRadialRingBand(
-      0x82 + func_801782FC(0x100) *
+      0x82 + mathSineFixed(0x100) *
                  (270 - scratchpadWorkPointer[9] * 9) / 0x1000,
       scratchpadWorkPointer[9] + 10 +
-          func_801783C8(0x100) *
+          mathCosineFixed(0x100) *
               (270 - scratchpadWorkPointer[9] * 9) / 0x1000,
       0x40, shade);
 
   renderRadialRingBand(
-      0x82 + func_801782FC(0x100) *
+      0x82 + mathSineFixed(0x100) *
                  (240 - scratchpadWorkPointer[9] * 8) / 0x1000,
       scratchpadWorkPointer[9] + 10 +
-          func_801783C8(0x100) *
+          mathCosineFixed(0x100) *
               (240 - scratchpadWorkPointer[9] * 8) / 0x1000,
       0x20, shade);
 
   renderRadialRingBand(
-      0x82 + func_801782FC(0x100) *
+      0x82 + mathSineFixed(0x100) *
                  (180 - scratchpadWorkPointer[9] * 6) / 0x1000,
       scratchpadWorkPointer[9] + 10 +
-          func_801783C8(0x100) *
+          mathCosineFixed(0x100) *
               (180 - scratchpadWorkPointer[9] * 6) / 0x1000,
       0x8, shade);
 
   renderRadialRingBand(
-      0x82 + func_801782FC(0x100) *
+      0x82 + mathSineFixed(0x100) *
                  (120 - scratchpadWorkPointer[9] * 4) / 0x1000,
       scratchpadWorkPointer[9] + 10 +
-          func_801783C8(0x100) *
+          mathCosineFixed(0x100) *
               (120 - scratchpadWorkPointer[9] * 4) / 0x1000,
       0x10, shade);
 

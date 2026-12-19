@@ -25,7 +25,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Shared fixed-point cosine sampler at 0x801783C8, used by the second half
  * size branch. */
-s32 func_801783C8(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the texture page selection. */
 s32 GetGraphType(void);
@@ -93,7 +93,7 @@ void renderOverlayPanelLayers(void) {
     values[1] = 0x80 - d;
   } else {
     values[1] =
-        (((func_801783C8((h - 0x40) << 5) >> 7) + 0x60) >> 1);
+        (((mathCosineFixed((h - 0x40) << 5) >> 7) + 0x60) >> 1);
   }
   values[2] = -(D_1F800044[9] & 0x3F);
   values[3] = -((D_1F800044[9] << 1) & 0x3F);

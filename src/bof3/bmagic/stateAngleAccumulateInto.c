@@ -15,8 +15,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 void func_800AF764(void);
 void renderRotatedTexturedPhased(u8 index, s32 mode);
-s32 func_801782FC(s32 angle);
-s32 func_801783C8(s32 angle);
+s32 mathSineFixed(s32 angle);
+s32 mathCosineFixed(s32 angle);
 
 /* @source 0x801EF3C4
  * @behavior Middle handler of this overlay's three-phase groups, entry 3 of the
@@ -62,9 +62,9 @@ void stateAngleAccumulateInto(void) {
   g_battle_work[0xA]++;
 
   *(s32 *)(g_battle_work + 0x34) +=
-      (func_801782FC(*(s32 *)(g_battle_work + 0xC)) * 0x2000) >> 12;
+      (mathSineFixed(*(s32 *)(g_battle_work + 0xC)) * 0x2000) >> 12;
 
-  step = (func_801783C8(*(s32 *)(g_battle_work + 0xC)) * 0x2000) >> 12;
+  step = (mathCosineFixed(*(s32 *)(g_battle_work + 0xC)) * 0x2000) >> 12;
 
   work = g_battle_work;
   *(s32 *)(work + 0x38) += step;

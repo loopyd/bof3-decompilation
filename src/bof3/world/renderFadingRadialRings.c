@@ -26,11 +26,11 @@ extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
 
 /* Shared primitive helpers and primitive linker. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8017AA30(void *arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void prepareCursorPrimitive(void *arg0);
 void func_8017AA80(void *arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 s32 GetGraphType(void);
 
 /* @source 0x801F35F4
@@ -47,11 +47,11 @@ s32 GetGraphType(void);
  *           and the shade clamp(0xC8 - (record[9] - pass * 0x10), 0, 0xFF) and
  *           emits sixty-four semi-transparent line primitives through
  *           func_8017AA80, each joining consecutive phase samples i << 6 and
- *           (i + 1) << 6 of func_801782FC x and func_801783C8 y scaled by the
+ *           (i + 1) << 6 of mathSineFixed x and mathCosineFixed y scaled by the
  *           ring scale and shifted right 14 for x and 15 for y, coloured with
  *           half shade in red+green and the full shade in blue, linked as
  *           0x10-byte packets. It next emits sixteen semi-transparent
- *           primitives through func_8017AA30 at phase (i << 8) plus the low
+ *           primitives through prepareCursorPrimitive at phase (i << 8) plus the low
  *           nibble of the frame counter shifted left four multiplied by
  *           signed table byte 0x801F3BA4[pass], writing x from the projected
  *           pair plus the x sample scaled by the ring scale shifted right 13,
@@ -101,7 +101,7 @@ void renderFadingRadialRings(void) {
     page = 0xB5;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, page, 0);
-  func_80155A08(*(s32 *)(scratchpadWorkPointer + 0x34),
+  linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
                 *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0xC);
   scratchpadWorkPointer[9] = scratchpadWorkPointer[9] + 4;
 
@@ -121,21 +121,21 @@ void renderFadingRadialRings(void) {
       prim[4] = (u8)half;
       prim[5] = (u8)half;
       prim[6] = (u8)shade;
-      sample = func_801782FC(phase1);
+      sample = mathSineFixed(phase1);
       *(s16 *)(prim + 8) =
           D_1F800034[0] + ((sample * scale) >> 14);
-      sample = func_801783C8(phase1);
+      sample = mathCosineFixed(phase1);
       *(s16 *)(prim + 0xA) =
           D_1F800034[1] + ((sample * scale) >> 15);
       i++;
       phase1 = i << 6;
-      sample = func_801782FC(phase1);
+      sample = mathSineFixed(phase1);
       *(s16 *)(prim + 0xC) =
           D_1F800034[0] + ((sample * scale) >> 14);
-      sample = func_801783C8(phase1);
+      sample = mathCosineFixed(phase1);
       *(s16 *)(prim + 0xE) =
           D_1F800034[1] + ((sample * scale) >> 15);
-      func_80155A08(*(s32 *)(scratchpadWorkPointer + 0x34),
+      linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
                     *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0x10);
     } while (i < 0x40);
 
@@ -143,22 +143,22 @@ void renderFadingRadialRings(void) {
     half = scale / 2;
     do {
       prim = g_PrimCursor;
-      func_8017AA30(prim);
+      prepareCursorPrimitive(prim);
       SetSemiTrans(prim, 1);
       prim[4] = (u8)shade;
       prim[5] = (u8)shade;
       prim[6] = (u8)shade;
       phase = i << 8;
-      sample = func_801782FC(
+      sample = mathSineFixed(
           phase + (((D_80143E6C << 4) & 0xFF) * D_801F3BA4[pass]));
       *(s16 *)(prim + 8) =
           D_1F800034[0] + ((sample * scale) >> 13);
-      sample = func_801783C8(
+      sample = mathCosineFixed(
           phase + (((D_80143E6C << 4) & 0xFF) * D_801F3BA4[pass]));
       i++;
       *(s16 *)(prim + 0xA) =
           (D_1F800034[1] + ((sample * scale) >> 14)) - half;
-      func_80155A08(*(s32 *)(scratchpadWorkPointer + 0x34),
+      linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
                     *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0xC);
     } while (i < 0x10);
   }
@@ -169,7 +169,7 @@ void renderFadingRadialRings(void) {
     page = 0xB5;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, page, 0);
-  func_80155A08(*(s32 *)(scratchpadWorkPointer + 0x34),
+  linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
                 *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0xC);
   if (shade == 0) {
     D_8014933B = 0;

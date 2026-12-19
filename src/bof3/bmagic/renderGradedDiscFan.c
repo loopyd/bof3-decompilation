@@ -33,8 +33,8 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * turn in the fixed-point scale the >> 12 products below divide out. The
  * opening sample takes work byte 0x09 shifted left six; the per-pass calls take
  * the pass index shifted left eight. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive before it is marked semi-transparent. */
@@ -58,7 +58,7 @@ s32 GetGraphType(void);
  *           0x400, and the opening base offset is the cosine of that phase
  *           times 0x180 shifted right twelve. The radius word is then set to
  *           0x30 and the triplet tip at 0x1F800024 and 0x1F800026 is seeded
- *           from func_801782FC(0) and func_801783C8(0) times that radius shifted
+ *           from mathSineFixed(0) and mathCosineFixed(0) times that radius shifted
  *           right twelve, with base offset added to the y halfword and 0x200
  *           stored at 0x1F800028.
  *           The sixteen-pass loop walks the phase by 0x100 each pass, carries
@@ -110,16 +110,16 @@ void renderGradedDiscFan(
 
   cells = &D_1F800000;
   *cells = 0x180;
-  D_1F800008 = ((func_801782FC((g_battle_work[0x09] & 0x3F) << 6) << 9) >> 12) + 0x400;
+  D_1F800008 = ((mathSineFixed((g_battle_work[0x09] & 0x3F) << 6) << 9) >> 12) + 0x400;
   do {
     i = 1;
   } while (0);
-  base = (func_801783C8(D_1F800008) * *cells) >> 12;
+  base = (mathCosineFixed(D_1F800008) * *cells) >> 12;
   center = base;
   *cells = 0x30;
   next = &D_1F800024;
-  *next = (func_801782FC(0) * *cells) >> 12;
-  base = base + ((func_801783C8(0) * *cells) >> 12);
+  *next = (mathSineFixed(0) * *cells) >> 12;
+  base = base + ((mathCosineFixed(0) * *cells) >> 12);
   *(u16 *)0x1F800026 = base;
   *(u16 *)0x1F800028 = 0x200;
   shape = (SVECTOR *)(next - 8);
@@ -133,8 +133,8 @@ void renderGradedDiscFan(
     shape[1].vx = shape[2].vx;
     shape[1].vy = shape[2].vy;
     shape[1].vz = vz;
-    shape[2].vx = (func_801782FC(step) * *radius) >> 12;
-    shape[2].vy = (s16)(center + ((func_801783C8(step) * *radius) >> 12));
+    shape[2].vx = (mathSineFixed(step) * *radius) >> 12;
+    shape[2].vy = (s16)(center + ((mathCosineFixed(step) * *radius) >> 12));
     shape[2].vz = vz;
 
     prim = (POLY_G3 *)g_PrimCursor;

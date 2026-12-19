@@ -84,7 +84,7 @@ segments:
     - c
     - renderSliverSteppedLags
     - '@source: src/bof3/scenario/renderSliverSteppedLags.c'
-    - '@behavior: Draws the beam body between the work object head point at +0x18 and the point at +0x34 as two translucent POLY_G4 slivers stamped at g_PrimCursor through SetPolyG4 and SetSemiTrans and filled from func_801AFF04 projections one screen unit apart, tinting alternate vertices with the caller intensity byte in red and green and appending each 0x24-byte packet under OT slot 2 through func_8014E5A0, then steps a trail from the second point plus the work object origin vector at +0x64/+0x68/+0x6C scaled by the low nibble of the frame counter 0x80143E6C while the first point first word stays below the marching x, stamping each 0xC-byte segment through func_8017AA30 and advancing all three words by that vector shifted left four.'
+    - '@behavior: Draws the beam body between the work object head point at +0x18 and the point at +0x34 as two translucent POLY_G4 slivers stamped at g_PrimCursor through SetPolyG4 and SetSemiTrans and filled from func_801AFF04 projections one screen unit apart, tinting alternate vertices with the caller intensity byte in red and green and appending each 0x24-byte packet under OT slot 2 through func_8014E5A0, then steps a trail from the second point plus the work object origin vector at +0x64/+0x68/+0x6C scaled by the low nibble of the frame counter 0x80143E6C while the first point first word stays below the marching x, stamping each 0xC-byte segment through prepareCursorPrimitive and advancing all three words by that vector shifted left four.'
   - - 3484
     - c
     - stateRecordActiveFlags

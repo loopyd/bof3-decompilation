@@ -31,9 +31,9 @@ extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
 extern u8 D_801F065C[]; /* @source 0x801F065C @kind table */
 
 extern s32 GetGraphType(void);
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* @source 0x801EF804
  * @behavior Draws six nested rings of eight semi-transparent Gouraud quads.
@@ -144,13 +144,13 @@ void renderRecedingRingsAlpha(
   do {
     base[0] = ampBase;
     base[-1] = ampBase + *(s8 *)tbl;
-    shape[0].vx = (func_801782FC(0) * base[-1]) >> 12;
-    shape[0].vy = (func_801783C8(0) * base[-1]) >> 12;
+    shape[0].vx = (mathSineFixed(0) * base[-1]) >> 12;
+    shape[0].vy = (mathCosineFixed(0) * base[-1]) >> 12;
     base[0] = 0x100 - ampStep;
     shape[0].vz = -((s8)tbl[0] + zoff);
     base[-1] = 0x100 - ampStep + *(s8 *)row;
-    shape[1].vx = (func_801782FC(0) * base[-1]) >> 12;
-    shape[1].vy = (func_801783C8(0) * base[-1]) >> 12;
+    shape[1].vx = (mathSineFixed(0) * base[-1]) >> 12;
+    shape[1].vy = (mathCosineFixed(0) * base[-1]) >> 12;
     shape[1].vz = -((s8)row[0] + zstep);
     if (layer == 5) {
       shape[1].vx = shape[1].vy = 0;
@@ -169,14 +169,14 @@ void renderRecedingRingsAlpha(
       phase = i << 9;
       base[0] = ampBase;
       base[-1] = ampBase + *(s8 *)&D_801F065C[off + j];
-      next[-2].vx = (func_801782FC(phase) * base[-1]) >> 12;
-      next[-2].vy = (func_801783C8(phase) * base[-1]) >> 12;
+      next[-2].vx = (mathSineFixed(phase) * base[-1]) >> 12;
+      next[-2].vy = (mathCosineFixed(phase) * base[-1]) >> 12;
       a = 0x100 - n * 41;
       base[0] = a;
       next[-2].vz = -((s8)D_801F065C[off + j] + zoff);
       base[-1] = a + *(s8 *)&edge[j];
-      next[-1].vx = (func_801782FC(phase) * base[-1]) >> 12;
-      next[-1].vy = (func_801783C8(phase) * base[-1]) >> 12;
+      next[-1].vx = (mathSineFixed(phase) * base[-1]) >> 12;
+      next[-1].vy = (mathCosineFixed(phase) * base[-1]) >> 12;
       next[-1].vz = -((s8)edge[j] + n * 72);
       if (layer == 5) {
         next[-1].vx = next[-1].vy = 0;
@@ -189,7 +189,7 @@ void renderRecedingRingsAlpha(
         graph = 0x35;
       }
       SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-      func_80155A08(x, y, 0, 0xC);
+      linkGridPrimitive(x, y, 0, 0xC);
       prim = (POLY_G4 *)g_PrimCursor;
       SetPolyG4(prim);
       SetSemiTrans(prim, 1);
@@ -237,7 +237,7 @@ void renderRecedingRingsAlpha(
           prim->g3 = one;
           prim->b3 = *fade;
         }
-        func_80155A08(x, y, 0, 0x24);
+        linkGridPrimitive(x, y, 0, 0x24);
       }
       i++;
     } while (i < 9);

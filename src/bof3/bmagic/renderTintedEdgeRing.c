@@ -5,8 +5,8 @@ extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
 extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
-s32 func_801782FC(s32 phase);
-s32 func_801783C8(s32 phase);
+s32 mathSineFixed(s32 phase);
+s32 mathCosineFixed(s32 phase);
 s32 GetGraphType(void);
 
 /* @source 0x801EF6BC
@@ -56,10 +56,10 @@ void renderTintedEdgeRing(void) {
   D_1F800004 = 192;
   SPAD_REF(u16, 0x0Au) = work[9] * 6;
   next = &D_1F80001C;
-  *next = (func_801782FC(0) * D_1F800004) >> 12;
-  SPAD_REF(s16, 0x1Eu) = (func_801783C8(0) * D_1F800004) >> 12;
-  SPAD_REF(s16, 0x2Cu) = (func_801782FC(0) * *radius) >> 12;
-  SPAD_REF(s16, 0x2Eu) = (func_801783C8(0) * *radius) >> 12;
+  *next = (mathSineFixed(0) * D_1F800004) >> 12;
+  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * D_1F800004) >> 12;
+  SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * *radius) >> 12;
+  SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * *radius) >> 12;
 
   step = 1;
   shape = (SVECTOR *)(next - 4);
@@ -78,10 +78,10 @@ void renderTintedEdgeRing(void) {
     shape[0].vy = shape[1].vy;
     shape[2].vx = shape[3].vx;
     shape[2].vy = shape[3].vy;
-    shape[1].vx = (func_801782FC(phase) * cells[0]) >> 12;
-    shape[1].vy = (func_801783C8(phase) * cells[0]) >> 12;
-    shape[3].vx = (func_801782FC(phase) * cells[-1]) >> 12;
-    shape[3].vy = (func_801783C8(phase) * cells[-1]) >> 12;
+    shape[1].vx = (mathSineFixed(phase) * cells[0]) >> 12;
+    shape[1].vy = (mathCosineFixed(phase) * cells[0]) >> 12;
+    shape[3].vx = (mathSineFixed(phase) * cells[-1]) >> 12;
+    shape[3].vy = (mathCosineFixed(phase) * cells[-1]) >> 12;
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,
                   &depth, &flag);

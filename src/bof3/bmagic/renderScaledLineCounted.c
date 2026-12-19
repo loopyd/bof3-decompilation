@@ -32,9 +32,9 @@ extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
  * append both the 0x0C-byte draw-mode packet and the 0x14-byte line are queued
  * through from the work record's screen word pair 0x34/0x38. */
 s32 GetGraphType(void);
-s32 func_801782FC(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 void func_8017AA94(void *arg0);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801EFE24
  * @behavior The argument-free translucent line step of this overlay's magic
@@ -106,7 +106,7 @@ void renderScaledLineCounted(
   }
 
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+  linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
   base = &D_1F800000;
@@ -117,7 +117,7 @@ void renderScaledLineCounted(
   D_1F800004 = rand() & 0x3F;
   vertex = &D_1F800014;
   vertex->vx = 0;
-  sample = func_801782FC(D_1F800002);
+  sample = mathSineFixed(D_1F800002);
   SPAD_REF(s16, 0x18u) = 0;
   SPAD_REF(s16, 0x16u) = (s16)((sample * *base) >> 12);
   stage = base + 1;
@@ -137,7 +137,7 @@ void renderScaledLineCounted(
     phase = (((((u8 *)g_battle_work)[0x0B]) + i + 2) & 0x0F);
     vertex->vx = 0;
     stage[0] = phase << 8;
-    sample = func_801782FC(phase * 0x100);
+    sample = mathSineFixed(phase * 0x100);
     vertex->vy = (s16)((sample * stage[-1]) >> 12);
     vertex->vz = (s16)(-(i << 6));
     RotTransPers(vertex, (long *)&prim->x1, &projected, &depth);
@@ -150,7 +150,7 @@ void renderScaledLineCounted(
     prim->g1 = *(u16 *)&stage[1];
     prim->b1 = 0x20;
 
-    func_80155A08(FIELD_REF(s32, g_battle_work, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x14);
     i++;
   }

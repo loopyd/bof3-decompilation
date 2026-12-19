@@ -3,8 +3,8 @@
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row g_battle_work. The body re-forms the cell with its own lui/lw pair for
- * each of its three reads: before the opening func_80155A08 link, for work byte
- * 0xA, and before the closing func_80155A08 link. */
+ * each of its three reads: before the opening linkGridPrimitive link, for work byte
+ * 0xA, and before the closing linkGridPrimitive link. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Scratchpad radius halfword at 0x1F800000. The original forms its address as
@@ -29,14 +29,14 @@ extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
 /* Shared rotation samplers of the main executable: both return the sample of a
  * 12-bit angle in the fixed-point scale the shift-right-twelve products below
  * divide by. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared primitive linker: resolves the work-object projection pair, links a
  * primitive at g_PrimCursor with the given kind and advances the cursor by the
  * given size. This body links a 0xC-byte draw-mode packet and a 0x28-byte
  * textured quad at work words 0x34 and 0x38 with kind 2. */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size);
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 
 /* Shared graphics-type query used to select the draw-mode texture page. */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
@@ -48,7 +48,7 @@ extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
  *           page 0xA5 when either answer is 1 or 2 and 0x35 otherwise, then
  *           seeds SetDrawMode on g_PrimCursor with dfe 0 and dtd 1 and links a
  *           0xC-byte packet at work-object words 0x34 and 0x38 with kind 2
- *           through func_80155A08. It takes g_PrimCursor as a POLY_FT4, seeds
+ *           through linkGridPrimitive. It takes g_PrimCursor as a POLY_FT4, seeds
  *           it with SetPolyFT4 and marks it semi-transparent, publishes 0x100
  *           into the scratchpad halfword at 0x1F800000 and work byte 0xA times
  *           six into the halfword at 0x1F80000A, and fills the four scratchpad
@@ -84,7 +84,7 @@ void renderFixedTintedQuad(void) {
     graph = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 2, 0xC);
 
   primitive = (POLY_FT4 *)g_PrimCursor;
@@ -96,17 +96,17 @@ void renderFixedTintedQuad(void) {
   *scale = 0x100;
   D_1F80000A = work[0xA] * 6;
 
-  ((SVECTOR *)&D_1F800014)[0].vx = (func_801783C8(0x200) * *scale) >> 12;
-  SPAD_REF(s16, 0x16u) = (func_801782FC(0x200) * *scale) >> 12;
+  ((SVECTOR *)&D_1F800014)[0].vx = (mathCosineFixed(0x200) * *scale) >> 12;
+  SPAD_REF(s16, 0x16u) = (mathSineFixed(0x200) * *scale) >> 12;
   SPAD_REF(s16, 0x18u) = 0;
-  ((SVECTOR *)&D_1F800014)[1].vx = (func_801783C8(0x600) * *scale) >> 12;
-  SPAD_REF(s16, 0x1Eu) = (func_801782FC(0x600) * *scale) >> 12;
+  ((SVECTOR *)&D_1F800014)[1].vx = (mathCosineFixed(0x600) * *scale) >> 12;
+  SPAD_REF(s16, 0x1Eu) = (mathSineFixed(0x600) * *scale) >> 12;
   SPAD_REF(s16, 0x20u) = 0;
-  ((SVECTOR *)&D_1F800014)[2].vx = (func_801783C8(0xE00) * *scale) >> 12;
-  SPAD_REF(s16, 0x26u) = (func_801782FC(0xE00) * *scale) >> 12;
+  ((SVECTOR *)&D_1F800014)[2].vx = (mathCosineFixed(0xE00) * *scale) >> 12;
+  SPAD_REF(s16, 0x26u) = (mathSineFixed(0xE00) * *scale) >> 12;
   SPAD_REF(s16, 0x28u) = 0;
-  ((SVECTOR *)&D_1F800014)[3].vx = (func_801783C8(0xA00) * *scale) >> 12;
-  SPAD_REF(s16, 0x2Eu) = (func_801782FC(0xA00) * *scale) >> 12;
+  ((SVECTOR *)&D_1F800014)[3].vx = (mathCosineFixed(0xA00) * *scale) >> 12;
+  SPAD_REF(s16, 0x2Eu) = (mathSineFixed(0xA00) * *scale) >> 12;
   SPAD_REF(s16, 0x30u) = 0;
 
   primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
@@ -131,6 +131,6 @@ void renderFixedTintedQuad(void) {
                 (long *)&primitive->x2, (long *)&primitive->x3, &depth,
                 &flag);
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 2, 0x28);
 }

@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 @kind function */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
 extern u8 D_801F4320[]; /* @source 0x801F4320 @kind data */
 extern u8 D_801F4321[]; /* @source 0x801F4321 @kind data */
 extern s16 D_1F800034[]; /* @source 0x1F800034 @kind unknown */
@@ -54,9 +54,9 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
       angle = (step + i) << 7;
       *(u16 *)((u8 *)D_1F800014 + offset) = center[0];
       *(u16 *)((u8 *)D_1F800016 + offset) = center[1] -
-          ((func_801782FC(angle) * inner) >> 13);
+          ((mathSineFixed(angle) * inner) >> 13);
       *(u16 *)((u8 *)D_1F800018 + offset) = center[2] +
-          ((func_801783C8(angle) * inner) >> 13);
+          ((mathCosineFixed(angle) * inner) >> 13);
       i++;
       offset += 8;
     } while (i < 2);
@@ -66,9 +66,9 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
       angle = (step + i) << 7;
       *(u16 *)((u8 *)D_1F800014 + offset) = center[0];
       *(u16 *)((u8 *)D_1F800016 + offset) = center[1] -
-          ((func_801782FC(angle) * outer) >> 13);
+          ((mathSineFixed(angle) * outer) >> 13);
       *(u16 *)((u8 *)D_1F800018 + offset) = center[2] +
-          ((func_801783C8(angle) * outer) >> 13);
+          ((mathCosineFixed(angle) * outer) >> 13);
       i++;
       offset += 8;
     } while (i < 2);
@@ -85,18 +85,18 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
       quad->tpage = (((texture * 128 + 0x140) & 0x3FF) >> 6) | 0x90;
     }
     angle = step << 7;
-    quad->u0 = D_801F4320[pair] + ((func_801782FC(angle) * inner) >> 16);
-    quad->v0 = D_801F4321[pair] + ((func_801783C8(angle) * inner) >> 16);
+    quad->u0 = D_801F4320[pair] + ((mathSineFixed(angle) * inner) >> 16);
+    quad->v0 = D_801F4321[pair] + ((mathCosineFixed(angle) * inner) >> 16);
     i = step + 1;
     offset = i << 7;
-    quad->u1 = D_801F4320[pair] + ((func_801782FC(offset) * inner) >> 16);
-    quad->v1 = D_801F4321[pair] + ((func_801783C8(offset) * inner) >> 16);
-    quad->u2 = D_801F4320[pair] + ((func_801782FC(angle) * outer) >> 16);
-    quad->v2 = D_801F4321[pair] + ((func_801783C8(angle) * outer) >> 16);
-    quad->u3 = D_801F4320[pair] + ((func_801782FC(offset) * outer) >> 16);
-    quad->v3 = D_801F4321[pair] + ((func_801783C8(offset) * outer) >> 16);
+    quad->u1 = D_801F4320[pair] + ((mathSineFixed(offset) * inner) >> 16);
+    quad->v1 = D_801F4321[pair] + ((mathCosineFixed(offset) * inner) >> 16);
+    quad->u2 = D_801F4320[pair] + ((mathSineFixed(angle) * outer) >> 16);
+    quad->v2 = D_801F4321[pair] + ((mathCosineFixed(angle) * outer) >> 16);
+    quad->u3 = D_801F4320[pair] + ((mathSineFixed(offset) * outer) >> 16);
+    quad->v3 = D_801F4321[pair] + ((mathCosineFixed(offset) * outer) >> 16);
     step = i;
-    func_80155A08(FIELD_REF(s32, D_1F800044, 0x34u),
+    linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34u),
                  FIELD_REF(s32, D_1F800044, 0x38u), 0, 0x28);
     i = 0;
   } while (step < 0x20);

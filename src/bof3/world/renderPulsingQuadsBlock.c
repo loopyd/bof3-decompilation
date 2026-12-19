@@ -8,7 +8,7 @@ extern s32 func_801558F0(s32 x, s32 y);
 /* @source 0x8017A9A4 */
 extern void func_8017A9A4(void* primitive);
 /* @source 0x80155A08 */
-extern void func_80155A08(s32 x, s32 y, s32 kind, s32 size);
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern u8 D_80143D44; /* @source 0x80143D44 @kind data */
@@ -108,7 +108,7 @@ void renderPulsingQuadsBlock(void) {
             pulse = -pulse;
           }
           primitive->r0 = primitive->g0 = primitive->b0 = pulse * 31;
-          func_80155A08(cellX << 16, cellY << 16, 0, 0x18);
+          linkGridPrimitive(cellX << 16, cellY << 16, 0, 0x18);
         }
       }
     }

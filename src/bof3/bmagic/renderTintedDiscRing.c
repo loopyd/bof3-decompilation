@@ -39,8 +39,8 @@ extern u8 D_801F038E[]; /* @source 0x801F038E @kind data */
  * of a 12-bit turn in the fixed-point scale the `>> 12` products below divide
  * out. Both are called with the phase argument only, the first with the step
  * phase and the second with the phase of the next step. */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared three-vertex primitive seed helper at 0x8017A97C, called on the fresh
  * cursor primitive of every fan pass before the semi-transparency arm, the
@@ -153,10 +153,10 @@ void renderTintedDiscRing(s32 x, s32 y, s32 radius, s32 colorIndex) {
     SetSemiTrans(prim, 1);
     prim->x0 = x;
     prim->y0 = y;
-    prim->x1 = x + ((func_801782FC(i << 7) * *cells) >> 12);
-    prim->y1 = y + ((func_801783C8(i << 7) * *cells) >> 12);
-    prim->x2 = x + ((func_801782FC((i + 1) << 7) * *cells) >> 12);
-    prim->y2 = y + ((func_801783C8((i + 1) << 7) * *cells) >> 12);
+    prim->x1 = x + ((mathSineFixed(i << 7) * *cells) >> 12);
+    prim->y1 = y + ((mathCosineFixed(i << 7) * *cells) >> 12);
+    prim->x2 = x + ((mathSineFixed((i + 1) << 7) * *cells) >> 12);
+    prim->y2 = y + ((mathCosineFixed((i + 1) << 7) * *cells) >> 12);
     prim->r0 = cells[4];
     prim->g0 = cells[5];
     prim->b0 = cells[6];
@@ -176,14 +176,14 @@ void renderTintedDiscRing(s32 x, s32 y, s32 radius, s32 colorIndex) {
     quad = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(quad);
     SetSemiTrans(quad, 1);
-    quad->x0 = x + ((func_801782FC(i << 7) * *outer) >> 12);
-    quad->y0 = y + ((func_801783C8(i << 7) * *outer) >> 12);
-    quad->x1 = x + ((func_801782FC((i + 1) << 7) * *outer) >> 12);
-    quad->y1 = y + ((func_801783C8((i + 1) << 7) * *outer) >> 12);
-    quad->x2 = x + ((func_801782FC(i << 7) * outer[-1]) >> 12);
-    quad->y2 = y + ((func_801783C8(i << 7) * outer[-1]) >> 12);
-    quad->x3 = x + ((func_801782FC((i + 1) << 7) * outer[-1]) >> 12);
-    quad->y3 = y + ((func_801783C8((i + 1) << 7) * outer[-1]) >> 12);
+    quad->x0 = x + ((mathSineFixed(i << 7) * *outer) >> 12);
+    quad->y0 = y + ((mathCosineFixed(i << 7) * *outer) >> 12);
+    quad->x1 = x + ((mathSineFixed((i + 1) << 7) * *outer) >> 12);
+    quad->y1 = y + ((mathCosineFixed((i + 1) << 7) * *outer) >> 12);
+    quad->x2 = x + ((mathSineFixed(i << 7) * outer[-1]) >> 12);
+    quad->y2 = y + ((mathCosineFixed(i << 7) * outer[-1]) >> 12);
+    quad->x3 = x + ((mathSineFixed((i + 1) << 7) * outer[-1]) >> 12);
+    quad->y3 = y + ((mathCosineFixed((i + 1) << 7) * outer[-1]) >> 12);
     quad->r0 = 1;
     quad->g0 = 1;
     quad->b0 = 1;

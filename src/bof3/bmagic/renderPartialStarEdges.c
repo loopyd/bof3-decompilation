@@ -10,8 +10,8 @@ extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s8 D_801F0BB8[]; /* @source 0x801F0BB8 @kind data */
 extern s8 D_801F0BB9[]; /* @source 0x801F0BB9 @kind data */
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 extern void func_8017AA80(void *primitive); /* @source 0x8017AA80 @kind function */
 
 /* @source 0x801EFDA0
@@ -58,12 +58,12 @@ void renderPartialStarEdges(void) {
             }
             start = (SVECTOR *)&D_1F800014;
             end = (SVECTOR *)((u8 *)start + 8);
-            start->vx = (func_801782FC(D_801F0BB8[i] * 0x111) * 0x120) >> 12;
-            start->vy = (func_801783C8(D_801F0BB8[i] * 0x111) * 0x120) >> 12;
+            start->vx = (mathSineFixed(D_801F0BB8[i] * 0x111) * 0x120) >> 12;
+            start->vy = (mathCosineFixed(D_801F0BB8[i] * 0x111) * 0x120) >> 12;
             start->vz = 0;
             RotTransPers(start, (long *)(primitive + 8), &projected, &flags);
-            D_1F80001C = (func_801782FC(D_801F0BB9[i] * 0x111) * 0x120) >> 12;
-            D_1F80001E = (func_801783C8(D_801F0BB9[i] * 0x111) * 0x120) >> 12;
+            D_1F80001C = (mathSineFixed(D_801F0BB9[i] * 0x111) * 0x120) >> 12;
+            D_1F80001E = (mathCosineFixed(D_801F0BB9[i] * 0x111) * 0x120) >> 12;
             D_1F80001C = start->vx + ((D_1F80001C - start->vx) / 8) * count;
             D_1F80001E = D_1F800016 + ((D_1F80001E - D_1F800016) / 8) * count;
             D_1F800020 = 0;

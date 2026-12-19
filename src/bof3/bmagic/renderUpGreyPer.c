@@ -31,8 +31,8 @@ extern u8 D_801F00B0[]; /* @source 0x801F00B0 @kind data */
  * 12-bit phase in the same fixed-point scale as the shift-right-twelve products
  * below. This body takes the 0x801783C8 sample for x and the 0x801782FC sample
  * for y. */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801EFCC8
  * @behavior Draws up to four semi-transparent grey textured quads of the
@@ -88,17 +88,17 @@ void renderUpGreyPer(
       params->width = *counter * 4 + 0x32;
       params->depth = *counter * 15;
 
-      vec[0].vx = (func_801783C8(0x200) * params->width) >> 12;
-      vec[0].vy = (func_801782FC(0x200) * params->width) >> 12;
+      vec[0].vx = (mathCosineFixed(0x200) * params->width) >> 12;
+      vec[0].vy = (mathSineFixed(0x200) * params->width) >> 12;
       vec[0].vz = -params->depth;
-      vec[1].vx = (func_801783C8(0x600) * params->width) >> 12;
-      vec[1].vy = (func_801782FC(0x600) * params->width) >> 12;
+      vec[1].vx = (mathCosineFixed(0x600) * params->width) >> 12;
+      vec[1].vy = (mathSineFixed(0x600) * params->width) >> 12;
       vec[1].vz = -params->depth;
-      vec[2].vx = (func_801783C8(0xE00) * params->width) >> 12;
-      vec[2].vy = (func_801782FC(0xE00) * params->width) >> 12;
+      vec[2].vx = (mathCosineFixed(0xE00) * params->width) >> 12;
+      vec[2].vy = (mathSineFixed(0xE00) * params->width) >> 12;
       vec[2].vz = -params->depth;
-      vec[3].vx = (func_801783C8(0xA00) * params->width) >> 12;
-      vec[3].vy = (func_801782FC(0xA00) * params->width) >> 12;
+      vec[3].vx = (mathCosineFixed(0xA00) * params->width) >> 12;
+      vec[3].vy = (mathSineFixed(0xA00) * params->width) >> 12;
       vec[3].vz = -params->depth;
 
       prim->tpage = GetTPage(0, 1, 0x340, 0x100);

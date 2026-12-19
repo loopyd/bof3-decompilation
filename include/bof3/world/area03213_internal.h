@@ -133,8 +133,8 @@ void func_801C2438(void);
  * result is the 0/1 range flag compared by the caller at 0x801F378C. */
 s32 offsetTintChannels(s32 arg0);
 void func_8014D6B8(u32 flag);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x8015DF18 @kind unknown — shared frontend cue dispatcher called by
  * renderMaxRadiusDown

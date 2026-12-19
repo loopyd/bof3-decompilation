@@ -107,11 +107,11 @@ void func_8017A954(void* arg0);
  * halfword pair. */
 void func_801AFF04(const void* arg0, void* arg1);
 /* @source 0x801782FC/0x801783C8 — shared angular helpers. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 /* @source 0x80155A08 — shared grid-cell primitive linker: links the current
  * primitive cursor into the cell list and advances it by the passed size. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void renderFlatTriangleRing(VECTOR* center, s32 scale, s32 start_angle, s32 xofs,
                    s32 yofs);
 void selectModeTableProgress(void);

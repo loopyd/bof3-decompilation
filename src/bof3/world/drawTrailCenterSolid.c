@@ -55,7 +55,7 @@ void drawTrailCenterSolid(void) {
   }
 
   prim = (TILE_1*)WORLD00_AREA028_PRIMITIVE_PTR;
-  func_8017AA30(prim);
+  prepareCursorPrimitive(prim);
   SetSemiTrans(prim, 0);
 
   prim->x0 = workCursor->field_0c;

@@ -2,8 +2,8 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 func_801782FC(s32 angle);
-extern s32 func_801783C8(s32 angle);
+extern s32 mathSineFixed(s32 angle);
+extern s32 mathCosineFixed(s32 angle);
 
 /* @source 0x801F010C
  * @behavior Handler referenced by the table word at 0x801F0708. Seeds the
@@ -30,10 +30,10 @@ void mathAngleAccumulateAdvance(void) {
   angle = g_battle_work[0xB] * 0x100;
   cell = &D_1F800004;
   *cell = angle;
-  sample = func_801782FC((s16)angle);
+  sample = mathSineFixed((s16)angle);
   work = g_battle_work;
   *(s32 *)(work + 0x34) += sample * 3;
-  sample = func_801783C8(*cell);
+  sample = mathCosineFixed(*cell);
   work2 = g_battle_work;
   count = (u8)(work2[9] - 1);
   value = *(s32 *)(work2 + 0x38) + sample * 3;

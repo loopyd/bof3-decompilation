@@ -3,8 +3,8 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
-extern s32 func_801782FC(s32 angle); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801F0140
  * @behavior Calls 0x8014D978, adds 0x800 to work words 0x40 and 0x44, and
@@ -35,10 +35,10 @@ void stepPositionPairRamp(void) {
     work = g_battle_work;
     *(s32 *)(work + 0x40) += 0x800;
     *(s32 *)(work + 0x44) += 0x800;
-    sample = func_801782FC(*(s32 *)(work + 0x14));
+    sample = mathSineFixed(*(s32 *)(work + 0x14));
     work2 = g_battle_work;
     *(s32 *)(work2 + 0x34) += sample * *(s32 *)(work2 + 0xC);
-    sample = func_801783C8(*(s32 *)(work2 + 0x14));
+    sample = mathCosineFixed(*(s32 *)(work2 + 0x14));
     work3 = g_battle_work;
     parity = D_80143E6C & 1;
     *(s32 *)(work3 + 0x38) += sample * *(s32 *)(work3 + 0xC);

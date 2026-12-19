@@ -34,13 +34,13 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * declared parameter keeps its address-anchored spelling. The first answers
  * into the word 0x34 axis, the second, re-reading the seeded halfword, into
  * word 0x38. */
-extern s32 func_801783C8(s32 angle);
-extern s32 func_801782FC(s32 angle);
+extern s32 mathCosineFixed(s32 angle);
+extern s32 mathSineFixed(s32 angle);
 
 /* Scratchpad halfword at 0x1F80000A that carries the angle seeded from work
  * byte 0xB. The original builds its address once into $s0 (lui 0x1F80 /
- * addiu 0xA) because the value has to survive the func_801783C8 call, then
- * stores it with sh and re-reads it with lh for func_801782FC, so the body
+ * addiu 0xA) because the value has to survive the mathCosineFixed call, then
+ * stores it with sh and re-reads it with lh for mathSineFixed, so the body
  * keeps one pointer local instead of naming the cell at each use. Remaining
  * assembly spans func_801EF758 and func_801EFAA4 of this target load the same
  * address, so the generated undefined_syms_auto.txt already binds it and the
@@ -66,12 +66,12 @@ extern s16 D_1F80000A; /* @source 0x1F80000A @kind unknown */
  *           0xB, scales it by 0x200 into the scratchpad halfword 0x1F80000A
  *           (sll 9 / sh, the store filling the call delay slot) and passes the
  *           sixteen-bit value of that product, sign-extended with sll 25 / sra
- *           16, to the angular sampler func_801783C8. It then rewrites the work
+ *           16, to the angular sampler mathCosineFixed. It then rewrites the work
  *           object's word 0x34 as the shared record's word 0x34, read through
  *           the 0x801EB4E0 cell, plus twelve times that answer, written as the
  *           12-bit fixed-point product (sll 1 / addu / sll 14 / sra 12). It
  *           reloads the scratchpad halfword with lh for the second sampler
- *           func_801782FC and rewrites word 0x38 the same way from the shared
+ *           mathSineFixed and rewrites word 0x38 the same way from the shared
  *           record's word 0x38, then takes the shared record's word 0x3C into a
  *           local, clears work byte 9 through the same pointer load, re-reads
  *           the cell so the byte 0xA = 4 store goes through the fresh pointer,
@@ -113,12 +113,12 @@ void mathOffsetWorkPosition(
     angle = g_battle_work[0xB] * 0x200;
     cell = &D_1F80000A;
     *cell = angle;
-    sample34 = func_801783C8((s16)angle);
+    sample34 = mathCosineFixed((s16)angle);
     record = D_801EB4E0;
     work = g_battle_work;
     *(s32 *)(work + 0x34) =
         *(s32 *)(record + 0x34) + ((sample34 * 0xC000) >> 12);
-    sample38 = func_801782FC(*cell);
+    sample38 = mathSineFixed(*cell);
     record2 = D_801EB4E0;
     work2 = g_battle_work;
     *(s32 *)(work2 + 0x38) =

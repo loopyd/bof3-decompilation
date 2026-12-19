@@ -34,15 +34,15 @@ extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
 
 /* Shared grid-cell primitive linker: takes the cell origin pair, the kind and
  * the size class. This body links kind-1, 0xC-class cells. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-/* Shared primitive helpers: func_8017AA30 prepares the primitive just taken
- * from g_PrimCursor, func_801782FC/func_801783C8 return the sine and cosine of
+/* Shared primitive helpers: prepareCursorPrimitive prepares the primitive just taken
+ * from g_PrimCursor, mathSineFixed/mathCosineFixed return the sine and cosine of
  * a 12-bit phase in the same fixed-point scale the >> 6 products below reduce,
  * and func_8015477C answers the seeded depth word from the record cursor pair. */
-void func_8017AA30(void* arg0);
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+void prepareCursorPrimitive(void* arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 s32 func_8015477C(s32 arg0, s32 arg1);
 
 s32 GetGraphType(void);
@@ -66,7 +66,7 @@ s32 GetGraphType(void);
  *           record once for the row tint, which is the complement of the step
  *           byte minus the row times sixteen, and takes the row parity as the
  *           selector into the overlay byte pair at 0x801F47F4. Every cell takes
- *           the primitive cursor, seeds it with func_8017AA30, marks it
+ *           the primitive cursor, seeds it with prepareCursorPrimitive, marks it
  *           semi-transparent and paints its colour bytes 0x04/0x05/0x06 with
  *           the row tint. The cell phase is the column shifted left by eight,
  *           offset by the low byte of the shared frame counter at 0x80143E6C
@@ -121,7 +121,7 @@ void renderWarpSeededDepth(
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, graph_value, 0);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                 FIELD_REF(s32, D_1F800044, 0x38), 1, 0xc);
 
   D_1F800044[9] += 2;
@@ -135,7 +135,7 @@ void renderWarpSeededDepth(
     parity = row & 1;
     do {
       prim = g_PrimCursor;
-      func_8017AA30(prim);
+      prepareCursorPrimitive(prim);
       SetSemiTrans(prim, 1);
       prim[4] = tint;
       prim[5] = tint;
@@ -143,13 +143,13 @@ void renderWarpSeededDepth(
 
       phase = column << 8;
       vtx->vx = (FIELD_REF(s32, D_1F800044, 0x34) >> 9) - 0x4000 +
-                (func_801782FC(phase + (((D_80143E6C << 4) & 0xff) *
+                (mathSineFixed(phase + (((D_80143E6C << 4) & 0xff) *
                                         D_801F47F4[parity])) >>
                  6) *
                     3;
       column++;
       vtx->vy = (FIELD_REF(s32, D_1F800044, 0x38) >> 9) - 0x4000 +
-                (func_801783C8(phase + (((D_80143E6C << 4) & 0xff) *
+                (mathCosineFixed(phase + (((D_80143E6C << 4) & 0xff) *
                                         D_801F47F4[parity])) >>
                  6) *
                     3;
@@ -159,7 +159,7 @@ void renderWarpSeededDepth(
       RotTransPers(vtx, (long*)(prim + 8), (long*)&projected,
                    (long*)&depth);
 
-      func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+      linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                     FIELD_REF(s32, D_1F800044, 0x38), 1, 0xc);
     } while (column < 0x10);
     row++;
@@ -173,6 +173,6 @@ void renderWarpSeededDepth(
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, graph_value, 0);
-  func_80155A08(FIELD_REF(s32, D_1F800044, 0x34),
+  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),
                 FIELD_REF(s32, D_1F800044, 0x38), 1, 0xc);
 }

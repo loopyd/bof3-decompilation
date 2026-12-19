@@ -6,8 +6,8 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
 
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* @source 0x801EF1C8
  * @behavior Work-object step handler of this overlay: entry 3 of the four-word
@@ -17,8 +17,8 @@ extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 */
  *           2. It reads the work pointer cell at 0x1F800044 and takes work byte
  *           0xB masked with 15 as the direction, publishes that direction
  *           shifted left eight into scratchpad halfword 0x1F800004, samples
- *           func_801782FC at the shifted direction and adds the sample shifted
- *           left 12 then right 12 to work word 0x34, samples func_801783C8 at
+ *           mathSineFixed at the shifted direction and adds the sample shifted
+ *           left 12 then right 12 to work word 0x34, samples mathCosineFixed at
  *           the signed scratchpad halfword and adds the same shift of that
  *           answer to work word 0x38. Through one further cell read it adds
  *           work word 0x20 into word 0x14 and word 0x14 into unsigned halfword
@@ -51,10 +51,10 @@ void advancePositionCountdownClear(void) {
   angle = &D_1F800004;
   direction = work[0xB] & 15;
   *angle = (u8)direction << 8;
-  sample = func_801782FC(direction << 8);
+  sample = mathSineFixed(direction << 8);
   work2 = g_battle_work;
   *(s32 *)(work2 + 0x34) += ((sample << 12) >> 12);
-  sample = func_801783C8(*angle);
+  sample = mathCosineFixed(*angle);
   work3 = g_battle_work;
   *(s32 *)(work3 + 0x38) += ((sample << 12) >> 12);
   *(s32 *)(work3 + 0x14) += *(s32 *)(work3 + 0x20);

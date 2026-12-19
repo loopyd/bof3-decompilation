@@ -4,8 +4,8 @@
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 *workRecordCursor;     /* @source 0x801181DC @kind data */
 
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 typedef struct {
   u8 claim;
@@ -33,7 +33,7 @@ typedef struct {
  * random velocity pair at +0x14/+0x18 from rand(): the first angle is
  * (rand() & 0x7F) shifted left two and the second is (rand() & 0x3FF) + 0x200
  * kept to 16 bits, and each velocity is the product with the shared angular
- * helpers func_801783C8 and func_801782FC shifted right seven. It then sets
+ * helpers mathCosineFixed and mathSineFixed shifted right seven. It then sets
  * the claim byte +0 to 1, the handler byte +1 to 0, the halfword at +0x24 to
  * 0, byte +3 to 0x40, byte +0x26 to 7 and byte +2 to 4. The walk is a
  * bottom-tested loop with an unsigned byte counter compared below 0x10,
@@ -61,9 +61,9 @@ void seedWorkRecordTable(void) {
     angle = rand() & 0x7F;
     span = (u16)((rand() & 0x3FF) + 0x200);
     ((WorkRecord *)workRecordCursor)->vx =
-        ((angle << 2) * func_801783C8(span)) >> 7;
+        ((angle << 2) * mathCosineFixed(span)) >> 7;
     ((WorkRecord *)workRecordCursor)->vy =
-        ((angle << 2) * func_801782FC(span)) >> 7;
+        ((angle << 2) * mathSineFixed(span)) >> 7;
 
     ((WorkRecord *)workRecordCursor)->claim = 1;
     ((WorkRecord *)workRecordCursor)->handler = 0;

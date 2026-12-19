@@ -12,8 +12,8 @@ extern void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 *
 /* Shared 12-bit angular pair at 0x801783C8 and 0x801782FC: the first returns
  * the sine and the second the cosine of the passed phase in the fixed-point
  * scale the >> 4 products below undo. */
-extern s32 func_801783C8(s32 arg0); /* @source 0x801783C8 */
-extern s32 func_801782FC(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* @source 0x801F30B0
  * @behavior Work-record ring projector called by every state handler of this
@@ -54,9 +54,9 @@ void projectRingPoints(u8* record) {
   angle = 0;
   do {
     point.vx = *(s32*)(record + 0x10) +
-        (((s32)*(s16*)(record + 0x20) * func_801783C8(angle)) >> 4);
+        (((s32)*(s16*)(record + 0x20) * mathCosineFixed(angle)) >> 4);
     point.vy = *(s32*)(record + 0x14) +
-        (((s32)*(s16*)(record + 0x20) * func_801782FC(angle)) >> 4);
+        (((s32)*(s16*)(record + 0x20) * mathSineFixed(angle)) >> 4);
     point.vz = *(s32*)(record + 0x18);
     func_801AFF04(&point, record + ((u8)i * 4 + 0x2C));
     i++;

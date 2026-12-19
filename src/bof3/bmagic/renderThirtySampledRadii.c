@@ -6,8 +6,8 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
 extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
 extern s32 GetGraphType(void);
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 
 /* @source 0x801EFE34
  * @behavior Draw thirty-two semi-transparent Gouraud ring quads with phase
@@ -40,16 +40,16 @@ void renderThirtySampledRadii(void)
     s32 sample;
     u8 *work;
 
-    sample = func_801783C8(0x800) * 34;
+    sample = mathCosineFixed(0x800) * 34;
     work = g_battle_work;
     radius = &D_1F800000;
     *radius = (sample * (work[9] + 1)) >> 12;
-    sample = func_801783C8(0x800) * 34;
+    sample = mathCosineFixed(0x800) * 34;
     D_1F800002 = (sample * g_battle_work[9]) >> 12;
-    SPAD_REF(s16, 0x1Cu) = (func_801782FC(0) * *(s16 *)radius) >> 12;
-    SPAD_REF(s16, 0x1Eu) = (func_801783C8(0) * *(s16 *)radius) >> 12;
-    SPAD_REF(s16, 0x2Cu) = (func_801782FC(0) * (s16)D_1F800002) >> 12;
-    SPAD_REF(s16, 0x2Eu) = (func_801783C8(0) * (s16)D_1F800002) >> 12;
+    SPAD_REF(s16, 0x1Cu) = (mathSineFixed(0) * *(s16 *)radius) >> 12;
+    SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * *(s16 *)radius) >> 12;
+    SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * (s16)D_1F800002) >> 12;
+    SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * (s16)D_1F800002) >> 12;
 
     if (GetGraphType() == 1 || GetGraphType() == 2) {
         graph = 0xA5;
@@ -69,14 +69,14 @@ void renderThirtySampledRadii(void)
         shape[0].vx = shape[1].vx;
         shape[0].vy = shape[1].vy;
         shape[0].vz = 0;
-        shape[1].vx = (func_801782FC(phase) * *(s16 *)cells) >> 12;
-        shape[1].vy = (func_801783C8(phase) * *(s16 *)cells) >> 12;
+        shape[1].vx = (mathSineFixed(phase) * *(s16 *)cells) >> 12;
+        shape[1].vy = (mathCosineFixed(phase) * *(s16 *)cells) >> 12;
         shape[1].vz = 0;
         shape[2].vz = 0;
         shape[2].vx = shape[3].vx;
         shape[2].vy = shape[3].vy;
-        shape[3].vx = (func_801782FC(phase) * *(s16 *)(cells + 1)) >> 12;
-        shape[3].vy = (func_801783C8(phase) * *(s16 *)(cells + 1)) >> 12;
+        shape[3].vx = (mathSineFixed(phase) * *(s16 *)(cells + 1)) >> 12;
+        shape[3].vy = (mathCosineFixed(phase) * *(s16 *)(cells + 1)) >> 12;
         shape[3].vz = 0;
         work = g_battle_work;
         if (work[9] > 8) {

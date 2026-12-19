@@ -28,7 +28,7 @@
  * columns `D_801F51D8` (u origin), `D_801F51DC` (v origin) and `D_801F51E0`
  * (tile size) at index `layer`, scrolling v by
  * `(size * (scratch u16 at 0x38)) / 0x10000`, before queueing the cell through
- * `func_80155A08(..., 1, 0x28)` with both coordinates shifted left by `16`.
+ * `linkGridPrimitive(..., 1, 0x28)` with both coordinates shifted left by `16`.
  * @status partial
  * @match 83.03
  * @residual live audit 323/389 instructions, 1556 bytes against 1556 original; the
@@ -197,7 +197,7 @@ void renderTexturedPanelGrid(void) {
           (D_801F51DC[layer] + row * D_801F51E0[layer] -
            (D_801F51E0[layer] * FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) / 0x10000);
 
-      func_80155A08(
+      linkGridPrimitive(
           (FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - 2 + layer + column) << 16,
           (FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - 2 + layer + row) << 16, 1, 0x28);
     }

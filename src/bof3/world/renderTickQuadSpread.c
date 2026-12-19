@@ -44,7 +44,7 @@ renderGridColumnsCommand(
     void); /* @source 0x801F3704 */
 
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F34AC
  * @behavior Per-frame overlay draw and step: reads the tick byte at 0x09 of the
@@ -124,7 +124,7 @@ void renderTickQuadSpread(
     prim->y2 = prim->y3 = D_1F800036 + step[9];
     func_80155560(0xBA009124 + ((0xD - step[9]) << 19), (void*)prim, 1);
     queue = D_1F800044;
-    func_80155A08((*(s32*)(queue + 0x34) + 0x4000) << 9,
+    linkGridPrimitive((*(s32*)(queue + 0x34) + 0x4000) << 9,
                   (*(s32*)(queue + 0x38) + 0x4000) << 9, 6, 0x28);
   }
   tick = D_1F800044;

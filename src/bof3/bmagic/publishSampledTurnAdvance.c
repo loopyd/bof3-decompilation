@@ -19,8 +19,8 @@ extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
  * and return a sample in the fixed-point scale the products below shift right
  * by twelve, the same two helpers the exact bmagic draw siblings call as the
  * perpendicular pair of one radius. Unlifted, so they keep their raw names. */
-s32 func_801782FC(s32 arg0);
-s32 func_801783C8(s32 arg0);
+s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
 
 /* Shared main-executable helper invoked once the drift words are advanced.
  * Unlifted and unnamed, so it keeps its raw name; this caller passes no
@@ -65,12 +65,12 @@ void publishSampledTurnAdvance(
    * argument register and one feeding the halfword store. */
   turn = (u16)((g_battle_work[9] + g_battle_work[0xB]) & 0x3F);
   D_1F800002 = turn << 6;
-  sample = func_801782FC(turn << 6);
+  sample = mathSineFixed(turn << 6);
   *(s32 *)(g_battle_work + 0xC) =
       *(s32 *)(g_battle_work + 0x14) + ((sample * 300) >> 12);
-  sample = func_801782FC(*(s32 *)(g_battle_work + 0xC));
+  sample = mathSineFixed(*(s32 *)(g_battle_work + 0xC));
   *(s32 *)(g_battle_work + 0x34) += (sample * 0x7000) >> 12;
-  sample = func_801783C8(*(s32 *)(g_battle_work + 0xC));
+  sample = mathCosineFixed(*(s32 *)(g_battle_work + 0xC));
   *(s32 *)(g_battle_work + 0x38) += (sample * 0x7000) >> 12;
   func_800AF764();
   renderTintedTextureQuad();

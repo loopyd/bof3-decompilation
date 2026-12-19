@@ -114,10 +114,10 @@ extern void func_801AF390(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 /* The two rotation helpers of the main executable: phase in, fixed-point cosine
  * and sine out. They are not lifted, so only the calls are bound here.
  * @source 0x801783C8 */
-extern s32 func_801783C8(s32 phase);
+extern s32 mathCosineFixed(s32 phase);
 
 /* @source 0x801782FC */
-extern s32 func_801782FC(s32 phase);
+extern s32 mathSineFixed(s32 phase);
 
 /* Primitive-stamp helper of the main executable that the main RAM map leaves
  * unnamed: it stamps the packet it is given as the Gouraud triangle the panel
@@ -144,7 +144,7 @@ void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
  *           right aligned on the panel. The slot count is 1 for the selector 0,
  *           2 for the selectors 1 through 3 and 3 for every other selector. The
  *           body then rotates the payload's four model offsets through
- *           func_801783C8 and func_801782FC, keeping the first three as its
+ *           mathCosineFixed and mathSineFixed, keeping the first three as its
  *           backdrop-marker vertices in D_801D8F18 with the horizontal term
  *           shifted down by 11 and the vertical term by 12. Those vertices fill
  *           one Gouraud triangle taken from g_PrimCursor and stamped by
@@ -228,10 +228,10 @@ void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
         break;
     }
     for (i = 0; i < 3; i++) {
-        D_801D8F18[i].x = (D_801D8B9C[i].x * func_801783C8(angle) -
-                           D_801D8B9C[i].y * func_801782FC(angle)) >> 11;
-        D_801D8F18[i].y = (D_801D8B9C[i].x * func_801782FC(angle) +
-                           D_801D8B9C[i].y * func_801783C8(angle)) >> 12;
+        D_801D8F18[i].x = (D_801D8B9C[i].x * mathCosineFixed(angle) -
+                           D_801D8B9C[i].y * mathSineFixed(angle)) >> 11;
+        D_801D8F18[i].y = (D_801D8B9C[i].x * mathSineFixed(angle) +
+                           D_801D8B9C[i].y * mathCosineFixed(angle)) >> 12;
     }
     marker = (POLY_G3 *)g_PrimCursor;
     func_8017A97C(marker);
@@ -264,10 +264,10 @@ void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
         } else {
             colours[i] = 0x70;
         }
-        D_801D8F30[i].x = (record->offset[i][0] * func_801783C8(angle) -
-                           record->offset[i][1] * func_801782FC(angle)) >> 11;
-        D_801D8F30[i].y = (record->offset[i][0] * func_801782FC(angle) +
-                           record->offset[i][1] * func_801783C8(angle)) >> 12;
+        D_801D8F30[i].x = (record->offset[i][0] * mathCosineFixed(angle) -
+                           record->offset[i][1] * mathSineFixed(angle)) >> 11;
+        D_801D8F30[i].y = (record->offset[i][0] * mathSineFixed(angle) +
+                           record->offset[i][1] * mathCosineFixed(angle)) >> 12;
         bit <<= 1;
     }
     for (i = 0; i < (u8)count - 1; i++) {

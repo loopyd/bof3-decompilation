@@ -3,8 +3,8 @@
 /* Shared angular pair of the resident maths helpers: 0x801783C8 is the cosine
  * sample and 0x801782FC the sine sample the exact siblings multiply by a radius
  * before shifting it down. */
-s32 func_801783C8(s32 arg0);
-s32 func_801782FC(s32 arg0);
+s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0);
 
 /* Resident libgte matrix entry points the exact siblings use to build the
  * scratch rotation matrix. */
@@ -97,9 +97,9 @@ void setupVerticesCentreAngles(
   u8 *dst;
 
   offset_x = (FIELD_REF(s16, work, 0x52u) *
-              func_801783C8(FIELD_REF(s16, work, 0x4cu))) << 4;
+              mathCosineFixed(FIELD_REF(s16, work, 0x4cu))) << 4;
   offset_y = (FIELD_REF(s16, work, 0x52u) *
-              func_801782FC(FIELD_REF(s16, work, 0x4cu))) << 4;
+              mathSineFixed(FIELD_REF(s16, work, 0x4cu))) << 4;
 
   func_801AFF64(&matrix);
   func_80179DF8(FIELD_REF(s16, work, 0x4eu), &matrix);

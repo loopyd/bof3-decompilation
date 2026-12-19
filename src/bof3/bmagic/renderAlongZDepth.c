@@ -4,8 +4,8 @@
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's
  * map. This body dereferences it three times and the original gives each of the
  * three sites the same `lui 0x1F80` plus `lw 0x44` pair, because a call sits
- * between every pair of them: the first func_80155A08 call, RotTransPers3, and
- * then the second func_80155A08 call. Both func_80155A08 sites pass two
+ * between every pair of them: the first linkGridPrimitive call, RotTransPers3, and
+ * then the second linkGridPrimitive call. Both linkGridPrimitive sites pass two
  * quantities read from one cell load, so those arguments dereference the cell
  * twice inside one expression and the compiler merges the two reads into the
  * single `lui`/`lw` pair the original shows, landing in $v0. The body never
@@ -43,7 +43,7 @@ extern u32 D_1F80000C; /* @source 0x1F80000C @kind data */
  * links a 0xC-byte packet at the work object projection words 0x34 and 0x38
  * before the triangle and the 0x20-byte triangle itself after it, both with
  * kind 2. */
-void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared primitive seed helper: it sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
@@ -76,7 +76,7 @@ s32 GetGraphType(void);
  *           0x1F80000C and read back as the low byte of the r, g and b of the
  *           first two vertices, while the third vertex takes 1 in all three
  *           channels, so the triangle grades from work byte 0x0A times six at
- *           the near end to one at the far end. Finally func_80155A08 links the
+ *           the near end to one at the far end. Finally linkGridPrimitive links the
  *           0x20-byte triangle at the same record words with kind 2. Keeps a
  *           0x30-byte frame for $ra, $s0 and the four outgoing words of
  *           RotTransPers3 plus the depth and flag results, and writes nothing
@@ -88,7 +88,7 @@ s32 GetGraphType(void);
  *           translucent quad sibling drawTranslucentTexturedQuadAtWork
  *           Halfwords2EAnd30ScaledByWorkByte9TintedByWorkByteATimesBytes5d5e5f
  *           BmagicMagic04403_801F06D8, which share this body's opening draw-mode
- *           selection, its func_80155A08 packet pair and its scratchpad
+ *           selection, its linkGridPrimitive packet pair and its scratchpad
  *           triplet.
  * @status exact
  * @match 100.00
@@ -111,7 +111,7 @@ void renderAlongZDepth(
     graph_value = 0x35;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph_value, 0);
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
   prim = (POLY_G3 *)g_PrimCursor;
@@ -146,6 +146,6 @@ void renderAlongZDepth(
   prim->g2 = 1;
   prim->b2 = 1;
 
-  func_80155A08(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
+  linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0x20);
 }

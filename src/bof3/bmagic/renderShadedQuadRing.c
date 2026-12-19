@@ -11,9 +11,9 @@ extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 extern SVECTOR D_1F80002C; /* @source 0x1F80002C @kind data */
 extern SVECTOR D_1F80001C; /* @source 0x1F80001C @kind data */
 extern s32 GetGraphType(void);
-extern s32 func_801782FC(s32 phase); /* @source 0x801782FC @kind function */
-extern s32 func_801783C8(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_80155A08(s32 x, s32 y, s32 list, s32 size); /* @source 0x80155A08 @kind function */
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
+extern void linkGridPrimitive(s32 x, s32 y, s32 list, s32 size); /* @source 0x80155A08 @kind function */
 
 /* @source 0x801EF370
  * @behavior Draw bands of sixteen semi-transparent Gouraud quads from sampled
@@ -70,32 +70,32 @@ void renderShadedQuadRing(void)
         upper = band << 7;
         lower = upper - 128;
         do {
-            sample = func_801782FC(0);
-            D_1F80001C.vx = (sample * ((func_801783C8(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            sample = func_801783C8(0);
-            D_1F80001C.vy = (sample * ((func_801783C8(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            D_1F800018 = D_1F800020 = (u32)(func_801782FC(lower) * SPAD_REF(s16, 0u)) >> 12;
-            sample = func_801782FC(0);
-            D_1F80002C.vx = (sample * ((func_801783C8(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            sample = func_801783C8(0);
-            D_1F80002C.vy = (sample * ((func_801783C8(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            D_1F800028 = D_1F800030 = (u32)(func_801782FC(upper) * SPAD_REF(s16, 0u)) >> 12;
+            sample = mathSineFixed(0);
+            D_1F80001C.vx = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            sample = mathCosineFixed(0);
+            D_1F80001C.vy = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            D_1F800018 = D_1F800020 = (u32)(mathSineFixed(lower) * SPAD_REF(s16, 0u)) >> 12;
+            sample = mathSineFixed(0);
+            D_1F80002C.vx = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            sample = mathCosineFixed(0);
+            D_1F80002C.vy = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            D_1F800028 = D_1F800030 = (u32)(mathSineFixed(upper) * SPAD_REF(s16, 0u)) >> 12;
             step = 1;
             ramp = -112;
             do {
                 phase = step << 8;
                 shape[0].vx = shape[1].vx;
                 shape[0].vy = shape[1].vy;
-                sample = func_801782FC(phase);
-                shape[1].vx = (sample * ((func_801783C8(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-                sample = func_801783C8(phase);
-                shape[1].vy = (sample * ((func_801783C8(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+                sample = mathSineFixed(phase);
+                shape[1].vx = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+                sample = mathCosineFixed(phase);
+                shape[1].vy = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
                 shape[2].vy = shape[3].vy;
                 shape[2].vx = shape[3].vx;
-                sample = func_801782FC(phase);
-                shape[3].vx = (sample * ((func_801783C8(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-                sample = func_801783C8(phase);
-                shape[3].vy = (sample * ((func_801783C8(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+                sample = mathSineFixed(phase);
+                shape[3].vx = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+                sample = mathCosineFixed(phase);
+                shape[3].vy = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
                 work = g_battle_work;
                 x = (shape[3].vx << 9) + FIELD_REF(s32, work, 0x34u);
                 y = (shape[3].vy << 9) + FIELD_REF(s32, work, 0x38u);
@@ -105,7 +105,7 @@ void renderShadedQuadRing(void)
                     graph = 0xB5;
                 }
                 SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-                func_80155A08(x, y, 0, 0xC);
+                linkGridPrimitive(x, y, 0, 0xC);
                 prim = (POLY_G4 *)g_PrimCursor;
                 SetPolyG4(prim);
                 SetSemiTrans(prim, 1);
@@ -163,7 +163,7 @@ void renderShadedQuadRing(void)
                     prim->b3 = prim->b2;
                     break;
                 }
-                func_80155A08(x, y, 0, 0x24);
+                linkGridPrimitive(x, y, 0, 0x24);
                 step++;
                 ramp += 16;
             } while (step < 17);

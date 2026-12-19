@@ -46,8 +46,8 @@ extern volatile Magic12103Scratchpad D_1F800000; /* @source 0x1F800000 @kind dat
  * fixed-point scale as the >> 12 products below. This body takes the
  * 0x801782FC sample for every x offset and the 0x801783C8 sample for every y
  * offset. */
-s32 func_801782FC(s32 angle);
-s32 func_801783C8(s32 angle);
+s32 mathSineFixed(s32 angle);
+s32 mathCosineFixed(s32 angle);
 
 /* Shared flat-line primitive stamper, called on the fresh cursor primitive
  * before this body writes the line ends and the colour bytes. It takes the
@@ -125,8 +125,8 @@ void renderDashesPerpendicularDrifting(
 
   count = (s32)(arg0 & 0xFF) + 1;
   for (i = 0; i < count; i++) {
-    D_1F800000.m08 = D_1F800000.m08 + ((func_801782FC(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
-    D_1F800000.m0A = D_1F800000.m0A + ((func_801783C8(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
+    D_1F800000.m08 = D_1F800000.m08 + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
+    D_1F800000.m0A = D_1F800000.m0A + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
   }
 
   anchor = SPAD_ADDR(volatile Magic12103Pair, 0x1Cu);
@@ -134,12 +134,12 @@ void renderDashesPerpendicularDrifting(
   anchor->y = D_1F800000.m0A;
   angle = (FIELD_REF(s32, g_battle_work, 0x14u) - 0x400) & 0xFFF;
   D_1F800000.m04 = angle;
-  D_1F800000.m0C = D_1F800000.m08 + ((func_801782FC(angle) * 0x20) >> 12);
-  D_1F800000.m0E = D_1F800000.m0A + ((func_801783C8(D_1F800000.m04) * 0x20) >> 12);
-  D_1F800000.m00 = (u16)((u32)func_801782FC(0) >> 8);
+  D_1F800000.m0C = D_1F800000.m08 + ((mathSineFixed(angle) * 0x20) >> 12);
+  D_1F800000.m0E = D_1F800000.m0A + ((mathCosineFixed(D_1F800000.m04) * 0x20) >> 12);
+  D_1F800000.m00 = (u16)((u32)mathSineFixed(0) >> 8);
   outer = SPAD_ADDR(volatile Magic12103Pair, 0x14u);
-  outer->x = D_1F800000.m0C + ((func_801782FC(D_1F800000.m04) * D_1F800000.m00) >> 12);
-  outer->y = D_1F800000.m0E + ((func_801783C8(D_1F800000.m04) * D_1F800000.m00) >> 12);
+  outer->x = D_1F800000.m0C + ((mathSineFixed(D_1F800000.m04) * D_1F800000.m00) >> 12);
+  outer->y = D_1F800000.m0E + ((mathCosineFixed(D_1F800000.m04) * D_1F800000.m00) >> 12);
   D_1F800000.m06 = (u16)(((rand() & 7) + 5) * FIELD_REF(u8, g_battle_work, 0x04u));
 
   i = 1;
@@ -151,25 +151,25 @@ void renderDashesPerpendicularDrifting(
     sum += jitter;
     D_1F800000.m00 = jitter;
     if (sum < 0xC) {
-      D_1F800000.m08 = D_1F800000.m08 + ((func_801782FC(FIELD_REF(u32, g_battle_work, 0x14u)) * D_1F800000.m00) >> 12);
-      D_1F800000.m0A = D_1F800000.m0A + ((func_801783C8(FIELD_REF(u32, g_battle_work, 0x14u)) * D_1F800000.m00) >> 12);
+      D_1F800000.m08 = D_1F800000.m08 + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * D_1F800000.m00) >> 12);
+      D_1F800000.m0A = D_1F800000.m0A + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * D_1F800000.m00) >> 12);
     } else {
       sum = 0;
-      D_1F800000.m08 = anchor->x + ((func_801782FC(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
-      D_1F800000.m0A = anchor->y + ((func_801783C8(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
+      D_1F800000.m08 = anchor->x + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
+      D_1F800000.m0A = anchor->y + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
       anchor->x = D_1F800000.m08;
       anchor->y = D_1F800000.m0A;
     }
-    D_1F800000.m0C = D_1F800000.m08 + ((func_801782FC(D_1F800000.m04) * 0x20) >> 12);
-    D_1F800000.m0E = D_1F800000.m0A + ((func_801783C8(D_1F800000.m04) * 0x20) >> 12);
+    D_1F800000.m0C = D_1F800000.m08 + ((mathSineFixed(D_1F800000.m04) * 0x20) >> 12);
+    D_1F800000.m0E = D_1F800000.m0A + ((mathCosineFixed(D_1F800000.m04) * 0x20) >> 12);
     D_1F800000.m02 = (u16)((i & 0x1F) << 6);
-    radius = (func_801782FC((i & 0x1F) << 6) * ((rand() & 3) + 0x10)) >> 12;
+    radius = (mathSineFixed((i & 0x1F) << 6) * ((rand() & 3) + 0x10)) >> 12;
     D_1F800000.m00 = radius;
     primitive->x0 = outer->x;
     primitive->y0 = outer->y;
-    outer->x = D_1F800000.m0C + ((func_801782FC(D_1F800000.m04) * D_1F800000.m00) >> 12);
+    outer->x = D_1F800000.m0C + ((mathSineFixed(D_1F800000.m04) * D_1F800000.m00) >> 12);
     primitive->x1 = outer->x;
-    outer->y = D_1F800000.m0E + ((func_801783C8(D_1F800000.m04) * D_1F800000.m00) >> 12);
+    outer->y = D_1F800000.m0E + ((mathCosineFixed(D_1F800000.m04) * D_1F800000.m00) >> 12);
     primitive->y1 = outer->y;
     primitive->r0 = (u8)D_1F800000.m06;
     primitive->g0 = (u8)D_1F800000.m06;
