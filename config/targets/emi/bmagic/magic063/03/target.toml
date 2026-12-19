@@ -11,6 +11,7 @@ sources = [
     "src/bof3/bmagic/callPublishPoolRecords.c",
     "src/bof3/bmagic/checkDownGlobalGlobal.c",
     "src/bof3/bmagic/callGateWorkClear.c",
+    "src/bof3/bmagic/stepAngleCountdownAdvance.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic063_03_symbols.c",

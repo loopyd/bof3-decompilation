@@ -12,5 +12,5 @@ drawWaitAdvance = 0x801EF05C;
 drawCountdownRelease = 0x801EF158;
 renderSemiTransQuad = 0x801EF234;
 projectInstallTransformHeading = 0x801EF5C8;
-func_801EF6A0 = 0x801EF6A0;
+publishAverageEligibleDistance = 0x801EF6A0;
 workStepHandlers = 0x801EF818;

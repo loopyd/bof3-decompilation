@@ -1,7 +1,7 @@
 g_battle_work = 0x1F800044;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkState = 0x801EEC04;
-func_801EEC5C = 0x801EEC5C;
+stateSeedOrdinalSlots = 0x801EEC5C;
 forwardBattleIdleFlag = 0x801EED38;
 callStateTable02 = 0x801EED98;
 dispatchWorkSubstep = 0x801EEDDC;

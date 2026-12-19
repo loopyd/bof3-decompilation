@@ -60,6 +60,7 @@ Branches: [first diff](#first-diff-decisions), [control flow](#control-flow),
 | Frame grows with callee-saved registers and a cell store the original commits before a call ends up after it in the build | Keep that store at its original place, as an in-place update on the record (`p[n]++`). Carrying the incremented value in a local and storing it after the call keeps the value live across the call: one measured body cost two callee-saved registers and an `0x20`-byte frame (22 of 32 instructions, 144 bytes against 128), while the in-place form let the following argument load fill the load-delay gap and the store fill the call's delay slot. This is the mirror of a `jal` result the original stores right after the call, which does take its own local |
 | Pointer read hoisted above a call, extra saved register, frame unchanged | Bind the call-derived scaled value to its own local before the pointer read; folding the mask/shift into the later address expression keeps the pointer live across the call. The mirror costs a saved register the same way: a value the original recomputes from two cells for sites that each end in a call takes no local, because a named one stays live across those calls and buys a callee-saved register and its frame slot (one `s16` pair measured 50 of 77 instructions at 336 bytes against the original 308, `s32` 49 of 79, and the recomputed expression at each site matched). A narrowed cell read repeated across lanes splits the same way: a named `s32` of the halfword added a copy and shifted a branch target four bytes over, while the cast at each lane matched. Read the original's own separate materialisation before naming either way, per [named scale products](#named-scale-products) |
 | A narrow cell load original keeps above a store group sinks to its late use, leaving build short with the frame over | Assign that read once to a local of the cell's width at the statement where original's load sits, then store the local at the late site: this is a statement-position lever, not a width or volatility one. Reading the cell at the late use kept the load beside the store, three instructions short and four bytes over with the first difference that hoisted `lui`/`lhu`, while the moved assignment matched. A pure statement-order permutation sweep cannot express this split, so include the hoisted-local form as its own sweep variant instead of enumerating statement orders alone. The wide mirror keeps the same two sites: a cell read into a `u32` local and stored back as one word through a byte-array view belongs where the payload reads and stores it inside the narrow store run, and a read hoisted above the run, the word store moved ahead of the zero stores, or another narrow store reordered around them each moved the count across a full variant batch without closing it |
+| A global pointer load feeding a later narrow read sits after an intervening store, adding a `nop` before that read | Put the pointer local's assignment ahead of the store, where the original issues it: leaving that load after the store placed its load-delay `nop` beside the dependent byte read (three instructions short, four bytes over the original size, first difference the branch target it shifted), while moving the load ahead of the store matched. The store does not fence that independent load; this is statement position, not width or reload spelling |
 | Saturating step scale: the capped arm shifts each scaled value left and never reads the step byte, and the build loads that byte above the test | Keep the step's read inside the arm that multiplies by it. A step read ahead of the gate, or held in a local for both arms, gives the capped path a `lbu` the original does not issue, so the first difference sits on that load rather than on the shift |
 | Saved-register group differs at entry while one stack aggregate feeds repeated calls and some of its fields keep a literal | Assign every field at each update, including the fields whose value does not change. Each assignment is that field's definition, so a skipped field drops its literal's liveness, which moves the literal to a caller-saved register and removes its store (one measured partial 61/67 at 244 bytes, first difference at the entry group). Naming those literals as locals measured identical, so the lever is field coverage, not spelling |
 | First argument setup of a call passes a frame address (`addiu a0,sp,N`) while the seed builds it from a fixed scratchpad cell | Declare a local buffer at that callee's scratch size and pass each call its own array; two setup calls to the same helper need two distinct arrays at their original frame offsets. A seed using a fixed scratchpad cell measured 108/156 with `first=` on that `addiu`, while the local arrays matched 156/156 at 624 bytes |
@@ -1782,7 +1783,11 @@ offsets let the scheduler pair them into `$v0`/`$v1`, measured 44 of 50. A halfw
 store off a `u8 *` cursor answers the other way: through a byte-offset `u16` cast it
 moved ahead of the next pointer load and left one unfilled load-delay slot per group,
 while a `u16` index view of that same base kept the slot and matched, so measure this
-spelling per body rather than carrying the word-store result across.
+spelling per body rather than carrying the word-store result across. A strided
+record's halfword load went the other way: a `u8[]` byte view with an `s32`
+byte-offset local and a cast at the load (`*(s16 *)&table[offset]`) matched at the
+payload's size, while indexing an `s16[]` element view at the halved element stride
+measured 75 of 98 instructions and sixteen bytes over with the same hoisted table base.
 
 An SDK packet is the same choice with the opposite answer, because there the typed
 member spelling is what displaces the store. Where a libgfx packet body already matches
@@ -2134,9 +2139,14 @@ those spellings lost the same ten instructions at the original size.
    `.rodata` from the owning compiler under the target's canonical flags to tell the
    two causes apart: entries that moved together with a wider frame are that base,
    while entries pointing at an arm's epilogue are the switch label topology.
-4. Two passes over one table with the same stride need one offset local per pass.
-   A shared local ties the second pass' product to the first pass' quantity, so the
-   scale stops being block-local; keep each pass' own index reset and multiply.
+4. Two passes need one offset local per pass, whether they walk one table on one
+   stride or two tables on different strides. A shared local ties the second pass'
+   product to the first pass' quantity, so the scale stops being block-local: one
+   shared `u32` offset over two strided loops measured two instructions short at the
+   original byte size with the first difference the destination register of the second
+   pass' scale add, while one offset local per pass matched at the original count, and
+   reversing the declaration order, block-scoping the locals or declaring the count
+   first all stayed exact once separated. Keep each pass' own index reset and multiply.
    The cursor splits the same way: when each pass publishes its record pointer into
    one shared cell, the second pass keeps its own pointer local, because reusing the
    first pass' record pointer, or chaining the publish store with the record pointer,

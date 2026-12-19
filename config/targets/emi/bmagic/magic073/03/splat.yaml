@@ -115,8 +115,10 @@ segments:
     - stateClearRecordHead
     - '@source: src/bof3/bmagic/stateClearRecordHead7.c'
   - - 6308
-    - asm
-    - func_801F04A4
+    - c
+    - countEligibleStateMatches
+    - '@source: src/bof3/bmagic/countEligibleStateMatches.c'
+    - '@behavior: Counts eligible battler records whose state byte equals 6. It walks the eight enemy-panel ordinals 0 through 7, calling the shared status helper at 0x801DB524 with the ordinal plus three truncated to a byte, and when the helper answer truncated to a byte is zero it reads byte 0x01 of the 0x118-byte enemy record selected by the ordinal plus three at 0x801EB631 and increments the count when that byte reads 6. It then walks the three party ordinals 0 through 2, calling the same helper with the ordinal truncated to a byte, and when the answer is zero it reads byte 0x01 of the 0x140-byte party record selected by the ordinal at 0x80145E91 and increments the count when that byte reads 6. It returns the count truncated to an unsigned byte and writes no state. The 0x28-byte frame keeps $ra at 0x20 and $s0 through $s3 at 0x10 through 0x1C across the calls. Its only incoming call is the jal at 0x801EEF70 in finishWhenGateClear, which invokes it with no arguments and tests the truncated byte answer for zero before raising bit 0x4 of the shared halfword at 0x801462E8 and calling clearQueuedSlotState at 0x801E5988.'
   - - 6564
     - textbin
     - tableMotionDeltaPairs

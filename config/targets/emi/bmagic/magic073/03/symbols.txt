@@ -22,5 +22,5 @@ renderRotatedPublishedFull = 0x801EFE2C;
 renderPublishedCenterPlus = 0x801F00C4;
 resourceReserveWideStride = 0x801F03E8;
 stateClearRecordHead = 0x801F0454;
-func_801F04A4 = 0x801F04A4;
+countEligibleStateMatches = 0x801F04A4;
 tableMotionDeltaPairs = 0x801F05A4;

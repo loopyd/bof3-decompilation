@@ -136,3 +136,9 @@ set(BOF3_OBJFLAGS_bof3_world_armWorkMotionPhase_c -O2 -Wa,--expand-div)
 # expansion used by the signed-division lifts above.
 # /* @source 0x801D1EE8 */
 set(BOF3_OBJFLAGS_bof3_ui_computeWorkRampValues_c -O2 -Wa,--expand-div)
+
+# publishAverageEligibleDistance (emi/bmagic/magic048/03 0x801EF6A0) closes by
+# dividing the accumulated signed halfword sum by the available-record count, and
+# the original keeps the full MIPS signed-division trap sequences (break 7 / break
+# 6). The canonical maspsx pass omits those checks; --expand-div restores them.
+set(BOF3_OBJFLAGS_bof3_bmagic_publishAverageEligibleDistance_c -O2 -Wa,--expand-div)

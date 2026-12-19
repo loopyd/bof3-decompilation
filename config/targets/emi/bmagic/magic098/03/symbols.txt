@@ -12,5 +12,5 @@ stateRampCountdownGlobal = 0x801EF498;
 installWorkTransform = 0x801EF520;
 renderJitteredQuadRibbon = 0x801EF5D4;
 renderScaledLineCounted = 0x801EFE24;
-func_801F00C4 = 0x801F00C4;
+renderFanTintedJittered = 0x801F00C4;
 workStepHandlers = 0x801F0340;

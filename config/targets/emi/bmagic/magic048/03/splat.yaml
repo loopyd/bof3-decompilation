@@ -71,8 +71,10 @@ segments:
     - '@source: src/bof3/bmagic/projectInstallTransformHeading.c'
     - '@behavior: Projects this overlay work record position and installs the GTE transform. Pushes the matrix stack, reads the scratchpad work-record pointer cell at 0x1F800044, zeroes the first two elements of a translation halfword triplet, and asks the shared main-executable helper func_8017A138 for the 12-bit angle of the record word 0x10 minus word 0x38 and word 0xC minus word 0x34. The cell is re-read after that call and the masked angle becomes the third translation element. A rotation triplet is built from record words 0x34 and 0x38 shifted right by nine and biased by minus 0x4000 plus half the negated signed halfword 0x3E; RotTrans projects it into the translation field of a 0x20-byte scratch matrix storing a flag beside it, RotMatrix turns the translation triplet into that matrix, MulMatrix2 composes the shared matrix at 0x801492E8 under it, and SetRotMatrix and SetTransMatrix publish it. Takes no arguments, returns nothing, keeps $ra and $s0 in a 0x50-byte frame, and is called by the same-payload span at 0x801EEEB4, which pops the matrix afterwards.'
   - - 2720
-    - asm
-    - func_801EF6A0
+    - c
+    - publishAverageEligibleDistance
+    - '@source: src/bof3/bmagic/publishAverageEligibleDistance.c'
+    - '@behavior: Reads the shared battle target byte at 0x80146384 and tests bit 0x40. With that bit set it walks the eight enemy selectors 3 through 10, otherwise the three party selectors 0 through 2. For each selector it calls the shared main-executable availability helper func_801DB524 with the selector masked to a byte and skips the selector when the helper unsigned byte answer is nonzero. For an available selector it adds the signed halfword at offset 0x3E of the corresponding 0x118-byte enemy record at 0x801EB66E or 0x140-byte party record at 0x80145ECE to the scratchpad word at 0x1F800000 and increments the scratchpad word at 0x1F800004. Both scratchpad words start at zero. After the walk it divides the accumulated word by the count with signed division and stores the low halfword of the quotient at offset 0x3E of the work object published through the scratchpad pointer cell 0x1F800044. Takes no arguments, returns nothing, and uses a 0x20-byte frame keeping $ra, $s2, $s1 and $s0.'
   - - 3096
     - textbin
     - workStepHandlers

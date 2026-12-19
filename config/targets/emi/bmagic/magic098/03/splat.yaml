@@ -66,8 +66,10 @@ segments:
     - renderScaledLineCounted
     - '@source: src/bof3/bmagic/renderScaledLineCounted.c'
   - - 5316
-    - asm
-    - func_801F00C4
+    - c
+    - renderFanTintedJittered
+    - '@source: src/bof3/bmagic/renderFanTintedJittered2.c'
+    - '@behavior: Draws eight semi-transparent Gouraud fan triangles around the work record screen halfwords 0x2E and 0x30: seeds the signed radius halfword at 0x1F800000 with the low three bits of rand plus four times work byte 0x0A, selects draw-mode tpage 0xA5 for GetGraphType 1 or 2 and 0x35 otherwise, links one 0xC-byte draw-mode packet, then per iteration seeds the fresh cursor through 0x8017A97C, turns semi-transparency on, fills the centre and the two rim vertices from the 0x801782FC x and 0x801783C8 y samples at the phase and next phase scaled by the radius and shifted right twelve, tints the centre from work byte 0x0A times fifteen, fifteen and twelve with rim vertices one, and links one 0x1C-byte POLY_G3 packet until the counter reaches eight.'
   - - 5952
     - textbin
     - workStepHandlers

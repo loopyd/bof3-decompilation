@@ -29,8 +29,10 @@ segments:
     - asm
     - dispatchWorkState
   - - 92
-    - asm
-    - func_801EEC5C
+    - c
+    - stateSeedOrdinalSlots
+    - '@source: src/bof3/bmagic/stateSeedOrdinalSlots.c'
+    - '@behavior: Clears work byte 0xB, then loops four times claiming one 0x78-byte action slot of the pool at 0x801EC330 through func_801E590C(1, 0x2B), truncating the answer to a byte and scaling it by 0x78, stamping slot byte 0x801EC331 with the loop ordinal, clearing slot byte 0x801EC332 and stamping slot byte 0x801EC339 with 0x10, publishing the scratchpad work pointer read at 0x1F800044 into slot word 0x801EC3A4 and incrementing work byte 0xB through a second cell read; it then calls func_8015D71C(0x100) and increments work byte 1.'
   - - 312
     - asm
     - forwardBattleIdleFlag
