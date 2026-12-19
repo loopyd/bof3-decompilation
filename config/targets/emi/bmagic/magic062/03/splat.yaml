@@ -80,11 +80,15 @@ segments:
     - asm
     - stateCountdownGlobalStep
   - - 2680
-    - asm
-    - func_801EF678
+    - c
+    - renderFanTrianglesTinted
+    - '@source: src/bof3/bmagic/renderFanTrianglesTinted2.c'
+    - '@behavior: Draws sixteen semi-transparent Gouraud triangle slices in a fan about the origin from the scratchpad quad frame at 0x1F800014 using phase steps of 0x100 and sampler shifts of five, selecting draw-mode page 0xA5 for graph type 1 or 2 and 0x35 otherwise, seeding scratchpad halfwords 0x1F800006 with five times work byte 9 and 0x1F800008, 0x1F80000A and 0x1F80000C each with three plus a random two-bit count times work byte 9, linking a 0xC-byte packet at slot 5, then each slice links 0x1C bytes at slot 5 and closes with page 0x25 for graph type 1 or 2 and 0x15 otherwise plus a 0xC-byte packet; takes no arguments and returns nothing.'
   - - 3380
-    - asm
-    - func_801EF934
+    - c
+    - renderGradedQuadRing
+    - '@source: src/bof3/bmagic/renderGradedQuadRing2.c'
+    - '@behavior: Draws sixteen semi-transparent Gouraud quads around the scratchpad quad frame at 0x1F800014 using the tint halfwords 0x1F800008, 0x1F80000A and 0x1F80000C seeded by renderFanTrianglesTinted, selecting draw-mode page 0xA5 for graph type 1 or 2 and 0x35 otherwise, seeding inner edge 0x1F80001C and 0x1F80001E with sampler shifts of five and outer edge 0x1F80002C and 0x1F80002E with shifts of four, projecting each 0x24-byte packet with RotTransPers4 under slot 5 and closing with page 0x25 for graph type 1 or 2 and 0x15 otherwise plus a 0xC-byte packet; takes no arguments and returns nothing.'
   - - 4028
     - c
     - callSubstepHandler
@@ -97,8 +101,10 @@ segments:
     - asm
     - stateCountdownProjectPosition
   - - 4480
-    - asm
-    - func_801EFD80
+    - c
+    - renderRandomizedIntegrateMotion
+    - '@source: src/bof3/bmagic/renderRandomizedIntegrateMotion2.c'
+    - '@behavior: Entry 2 of the five-entry code pointer table at 0x801F0C24: calls 0x800AF764, draws through 0x801F0910 with (rand() & 3) | 24, installs the work transform through 0x801EF414, invokes 0x801F026C and pops the matrix; on odd frames increments work byte 9, decrements byte 0xA, adds work word 0x20 into word 0x14 and accumulates into halfword 0x3E, and at zero resets word 0x14 to -16, byte 0xA to 8, word 0x20 to 4 and increments work byte 2; takes no arguments and returns nothing.'
   - - 4724
     - asm
     - integrateHeightCountdown

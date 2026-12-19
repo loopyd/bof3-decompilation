@@ -12,6 +12,9 @@ support_sources = [
     "src/bof3/support/bmagic_magic166_03_symbols.c",
     "src/bof3/bmagic/dispatchDrawPop2.c",
     "src/bof3/bmagic/reserveFreeRecord3.c",
+    "src/bof3/bmagic/stateSeedPoseTint.c",
+    "src/bof3/bmagic/stateStepPoseCountdown.c",
+    "src/bof3/bmagic/projectInstallTransformParity.c",
     "src/bof3/support/magic166_03_psyq.c",
     "src/bof3/bmagic/magic16603DispatchTables.c",
 ]

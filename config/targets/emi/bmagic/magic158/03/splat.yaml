@@ -42,18 +42,21 @@ segments:
     - asm
     - dispatchWorkSubstep
   - - 956
-    - asm
-    - func_801EEFBC
+    - c
+    - decrementCountdownSeedMotion
+    - '@source: src/bof3/bmagic/decrementCountdownSeedMotion.c'
   - - 1344
     - c
     - decrementDistanceUpMatches
     - '@source: src/bof3/bmagic/decrementDistanceUpMatches.c'
   - - 1480
-    - asm
-    - func_801EF1C8
+    - c
+    - advancePositionCountdownClear
+    - '@source: src/bof3/bmagic/advancePositionCountdownClear.c'
   - - 1776
-    - asm
-    - func_801EF2F0
+    - c
+    - projectWorkInstallTransform
+    - '@source: src/bof3/bmagic/projectWorkInstallTransform.c'
   - - 2028
     - c
     - renderFlatWedgesRadii

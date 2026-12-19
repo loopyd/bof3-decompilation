@@ -653,9 +653,11 @@ change reference weights without fencing that path's first instruction.
    effects. Initialization needs a real later consumer. Empty scopes, dummy work,
    extra accesses and barrier substitutes remain forbidden.
    A scope may hold one real store rather than an initializer: its `LOOP_END` note
-   flushes the pending memory lists, which keeps a following call's reload of an
-   earlier-read cell after that store; without the scope the bare store lets the
-   reload drop into the first load's delay slot. A readback of a cell the body has
+   flushes the pending memory lists, which keeps a following reload of an earlier-read
+   cell after that store, with or without an intervening call. Without the scope the
+   bare store lets the reload hoist above it or drop into the first load's delay slot;
+   scope the store alone, since wrapping the following cell load instead, or both
+   store and load, regressed. A readback of a cell the body has
    just stored is that store's mirror with the containment reversed. The original
    issues the readback ahead of a following load, and its pointee has to stay
    volatile, or CSE forwards the stored word and no load remains to order. Scope the
@@ -1569,7 +1571,13 @@ local down the body shares that base and drops the later reloads. An array exter
 takes the same test: one local base shared by the stores into the array and by the
 pointer arguments of the following call measured 83 of 85 instructions with the body
 four bytes over, first difference on the first store, while naming the extern at
-every site matched at the original size. When every access re-reads the cell, a
+every site matched at the original size. For a fixed-address element group read or
+written at constant subscripts, that extern-array spelling is the lever when size
+already matches and the first difference is a `lui` base register: declare
+`extern u16 D_<ADDRESS>[]` and index every constant subscript directly. The typed
+pointer local held the same mismatch through declaration and statement-order
+variants, while the `SPAD_ADDR` literal pointer and explicit address-of subscript
+worsened it. When every access re-reads the cell, a
 per-width `u16 *`/`u8 *` local or one pointer per access group
 still shares a base within that view; where the view would hide a reload, write that
 access as a cast/index expression on the named cell instead. Give each post-alias group

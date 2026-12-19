@@ -43,14 +43,17 @@ segments:
     - dispatchDrawPop
     - '@source: src/bof3/bmagic/dispatchDrawPop2.c'
   - - 956
-    - asm
-    - func_801EEFBC
+    - c
+    - stateSeedPoseTint
+    - '@source: src/bof3/bmagic/stateSeedPoseTint.c'
   - - 1336
-    - asm
-    - func_801EF138
+    - c
+    - stateStepPoseCountdown
+    - '@source: src/bof3/bmagic/stateStepPoseCountdown.c'
   - - 1668
-    - asm
-    - func_801EF284
+    - c
+    - projectInstallTransformParity
+    - '@source: src/bof3/bmagic/projectInstallTransformParity.c'
   - - 1920
     - asm
     - renderFlatWedgesRadii

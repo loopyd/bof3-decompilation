@@ -13,6 +13,9 @@ sources = [
     "src/bof3/bmagic/dispatchWorkStep19.c",
     "src/bof3/bmagic/stateIncrementStepAdvance.c",
     "src/bof3/bmagic/stateCounterRecordAdvance.c",
+    "src/bof3/bmagic/renderFanTrianglesTinted2.c",
+    "src/bof3/bmagic/renderGradedQuadRing2.c",
+    "src/bof3/bmagic/renderRandomizedIntegrateMotion2.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic062_03_symbols.c",
