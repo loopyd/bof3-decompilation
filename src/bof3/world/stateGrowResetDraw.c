@@ -9,9 +9,9 @@ extern u8 D_80143BB0;
 /* @source 0x80146258 @kind unknown */
 extern u16 D_80146258;
 
-/* The overlay emitter narrows both arguments with `sll`/`sra 16` in its own
- * prologue and this call site consumes no result. */
-void func_801F3FF8(s16 arg0, s16 arg1);
+/* The marker sprite pair renderer narrows both arguments with `sll`/`sra 16`
+ * at its calls and this call site consumes no result. */
+void renderMarkerSpritePair(s16 arg0, s16 arg1);
 
 /* @source 0x801F385C
  * @behavior Entry 9 of the ten-entry work-byte-1 handler table based at
@@ -26,7 +26,7 @@ void func_801F3FF8(s16 arg0, s16 arg1);
  *           0x80146258 is set, it then writes 1 to work byte 0x03 through a
  *           second read of the pointer cell. Finally it reads that cell once
  *           more and passes 0x5C and the signed work halfword 0x30 to the
- *           overlay emitter 0x801F3FF8, discarding any result. No in-image `jal`
+ *           marker sprite pair renderer 0x801F3FF8, discarding any result. No in-image `jal`
  *           names this address; only that one pointer word outside the three
  *           table views does. It takes no arguments, uses no result and saves
  *           only the return address in its 0x18-byte frame.
@@ -56,5 +56,5 @@ void stateGrowResetDraw(
     D_1F800044[3] = 1;
   }
   emitter = D_1F800044;
-  func_801F3FF8(0x5C, FIELD_REF(s16, emitter, 0x30));
+  renderMarkerSpritePair(0x5C, FIELD_REF(s16, emitter, 0x30));
 }

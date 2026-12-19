@@ -18,6 +18,7 @@ sources = [
     "src/bof3/scenario/runPrimaryState3Selector.c",
     "src/bof3/scenario/runPrimaryState5Selector.c",
     "src/bof3/scenario/runPrimaryState6Selector.c",
+    "src/bof3/scenario/runPrimaryState8Camera.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena03_00_symbols.c",
@@ -148,6 +149,15 @@ function = 0x801FABA8
 section = ".rodata"
 address = 0x801F6D6C
 size = 0x74
+
+# The sub-state switch of the primary-state 8 handler at 0x801FB8A4 dispatches
+# through the twenty-one-word absolute jump table at 0x801F6E1C in this
+# target's leading table data.
+[[matching.section_placements]]
+function = 0x801FB8A4
+section = ".rodata"
+address = 0x801F6E1C
+size = 0x54
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA03.EMI#0", payload_sha256 = "3570700503e37f2a43a3ad9877521773532fd8b2278ceb70ca1f7cb4e37ef7e8", load_address = 0x801f6c00, size = 25672 }

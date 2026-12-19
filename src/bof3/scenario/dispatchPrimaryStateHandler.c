@@ -5,7 +5,7 @@ extern s8 D_80146874;
 /* Overlay-local primary-state handler table at 0x801FCFE0, indexed by the
  * signed shared main-RAM state byte D_80146874: its nine code-pointer words run
  * from the inert entry noopHandler (0x801F9330,
- * word 0) through func_801FB8A4 (0x801FB8A4, word 8). It begins immediately
+ * word 0) through runPrimaryState8Camera (0x801FB8A4, word 8). It begins immediately
  * after the three-word run at 0x801FCFD4 ({0x801F8DE4, 0x801F8E00,
  * 0x801F92F4}, the run the exact scenario-state dispatcher indexes with
  * D_80146872) and ends immediately before the two data words

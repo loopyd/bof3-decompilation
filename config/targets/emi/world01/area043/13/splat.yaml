@@ -36,8 +36,10 @@ segments:
     - '@source: src/bof3/world/initWorkModeTint.c'
     - '@behavior: Entry 0 of this overlay two-entry work-byte-4 handler table at 0x801F37F8, the entry the byte-4 dispatch step at 0x801F2C04 calls. It submits the work record published through the scratchpad pointer cell 0x1F800044 through the shared helper 0x8019651C with three zero offsets and mode 1 and stores the returned effect byte at +0x93 of the record published by the pointer cell 0x80146884, raises flag bit 0x20 of record byte 0, writes -0x40 into the signed level triplet at +0x5F, +0x5E and +0x5D in that order through one load of the cell, writes 1 into marker byte +0x5C, writes 2 into record byte +0x48, writes 1 into the handler byte at offset +0x04 that the local dispatcher indexes its table with, and consumes two units of the 0x80146884 countdown halfword at +0x7E. Takes no arguments, returns nothing, and the 0x20-byte frame keeps only $ra at 0x18 and the fifth 0x8019651C argument at 0x10.'
   - - 268
-    - asm
-    - func_801F2D0C
+    - c
+    - stepTintRearmFloor
+    - '@source: src/bof3/world/stepTintRearmFloor2.c'
+    - '@behavior: Entry 1 of this overlay two-entry work-byte-4 handler table at 0x801F37F8, the entry the byte-4 dispatch step at 0x801F2C04 calls. It steps the signed tint channel bytes +0x5D, +0x5E and +0x5F of the work record published through the scratchpad pointer cell 0x1F800044 down by two each while skipping a byte that already reads -0x80, the 0x5D group running on the first published record, the 0x5E group re-reading the cell before its test and again inside its store arm, and the 0x5F group running on the pointer that last read left. It then adds 0x800 to record words +0x40 and +0x44 and tests the word at +0x5C masked with 0xFFFFFF00 against 0x80808000: when all three channel bytes read 0x80 it hands the effect byte at +0x93 of the record published at 0x80146884 to the shared helper 0x80196670, raises flag bit 0x40 of record byte 0 and stores zero into handler byte +0x04, returning the record to handler index 0 of the same table; otherwise it consumes two units of the 0x80146884 record countdown halfword at +0x7E. Takes no arguments, returns nothing, and the 0x30-byte frame keeps only $ra at 0x28.'
   - - 552
     - c
     - seedFrontEndSelector

@@ -20,6 +20,7 @@ sources = [
     "src/bof3/world/stateGrowResetDraw.c",
     "src/bof3/world/stateSetGatedDraw.c",
     "src/bof3/world/initializeWorkCycle2.c",
+    "src/bof3/world/renderMarkerSpritePair.c",
 ]
 support_sources = [
     "src/bof3/support/world00_area033_13_symbols.c",

@@ -9,6 +9,7 @@ load_address = 0x801CE400
 
 sources = [
     "src/bof3/plchar/callWorkTable0564.c",
+    "src/bof3/plchar/queueFoundSearchCell5.c",
 ]
 support_sources = [
     "src/bof3/support/plchar_plp678_00_symbols.c",

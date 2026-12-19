@@ -27,6 +27,7 @@ sources = [
     "src/bof3/scenario/runModeBitSelector.c",
     "src/bof3/scenario/runRecordCueSelector.c",
     "src/bof3/scenario/runSeedEndSelector.c",
+    "src/bof3/scenario/requestWorldRouteStates.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena01_00_symbols.c",

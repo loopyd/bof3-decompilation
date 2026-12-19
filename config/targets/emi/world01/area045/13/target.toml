@@ -16,6 +16,7 @@ sources = [
     "src/bof3/world/stateArmGatedRecord3.c",
     "src/bof3/world/stateArmGatedDraw3.c",
     "src/bof3/world/advanceState02Step2.c",
+    "src/bof3/world/emitMarkerSpritePair2.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area045_13_symbols.c",

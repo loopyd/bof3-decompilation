@@ -1,6 +1,6 @@
 selectStatusByMode = 0x801F2C04;
 clearMapSquare = 0x801F2C54;
 advanceCounterUnlessMode = 0x801F2CAC;
-func_801F2CEC = 0x801F2CEC;
+stateScaledViewPolarity = 0x801F2CEC;
 publishVerticalDistance = 0x801F2D88;
 rotateFacingDirection = 0x801F2E18;

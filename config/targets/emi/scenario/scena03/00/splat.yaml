@@ -262,8 +262,10 @@ segments:
     - '@source: src/bof3/scenario/runPrimaryState7Countdown.c'
     - '@behavior: Word 7 of the nine-word primary state handler table at 0x801FCFE0 that dispatchPrimaryStateHandler indexes with the shared primary state byte D_80146874: runs the sub-state sequence of primary state 7 from the shared sub-state byte D_80146875 through the fourteen-entry absolute jump table jtbl_801F6DE4_main, gating each step on the shared progress byte g_ScenarioProgress and on the shared countdown halfword D_80146876, claiming two front-end rows through the shared allocator func_8019601C and seeding them at the 0x74-byte stride of the table at 0x80143FC8, and closing by releasing the overlay through func_8015C058, raising flag bit 0x1D and clearing the progress, sub-state and primary state bytes plus bit 0x80 of the shared mode halfword D_80146258.'
   - - 19620
-    - asm
-    - func_801FB8A4
+    - c
+    - runPrimaryState8Camera
+    - '@source: src/bof3/scenario/runPrimaryState8Camera.c'
+    - '@behavior: Word 8 (the word stored at 0x801FD000) of the nine-word primary state handler table at 0x801FCFE0. It switches on the shared sub-state byte D_80146875 through the twenty-one-entry absolute jump table at 0x801F6E1C, bounded by sltiu against 0x15: it waits on the front-end mode byte D_80143BB0, the selector halfword D_801490A8, the progress byte g_ScenarioProgress and the countdown D_80146876, queues sound cues through func_8015DF18, func_80161CD0 and func_80161C20, seeds 0x74-byte front-end records through func_8019601C and the scratchpad byte at 0x1F800000, publishes status mode 2 and advances the shared counter D_8014932C by 0x40, claims two work slots through claimSlotIndexedPosition while stepping the camera through stateAdvanceCameraPulse and stateAdvanceCameraToggle, and closes by running func_8015B580, func_8015C058 and func_801A78F8 and clearing the progress, primary-state and sub-state bytes.'
   - - 21968
     - c
     - claimSlotIndexedPosition

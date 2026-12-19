@@ -118,17 +118,17 @@ segments:
     - c
     - stateShrinkGateDraw
     - '@source: src/bof3/world/stateShrinkGateDraw.c'
-    - '@behavior: Subtracts 0x0A from the work halfword at offset 0x30 of the record published at the scratchpad pointer cell 0x1F800044 and stores the truncated halfword, then increments work state byte 0x03 once that stored signed value falls below 0xC9. When the shared mode byte 0x801454F2 and work byte 0x0B are both nonzero, or byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, it writes 3 to work byte 0x03 through a second read of the pointer cell. Finally it passes 0x5C and the signed work halfword 0x30 to the overlay emitter 0x801F3FF8. Takes no arguments and returns nothing.'
+    - '@behavior: Subtracts 0x0A from the work halfword at offset 0x30 of the record published at the scratchpad pointer cell 0x1F800044 and stores the truncated halfword, then increments work state byte 0x03 once that stored signed value falls below 0xC9. When the shared mode byte 0x801454F2 and work byte 0x0B are both nonzero, or byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set, it writes 3 to work byte 0x03 through a second read of the pointer cell. Finally it passes 0x5C and the signed work halfword 0x30 to the marker sprite pair renderer 0x801F3FF8. Takes no arguments and returns nothing.'
   - - 2908
     - c
     - stateSetGatedDraw
     - '@source: src/bof3/world/stateSetGatedDraw.c'
-    - '@behavior: Entry 8 of the ten-entry work-byte-1 handler table based at 0x801F4F78 in this overlay, entry 6 of the work-byte-2 table at 0x801F4F80 and entry 2 of the four-entry work-byte-3 run at 0x801F4F90, for the work record published at the scratchpad pointer cell 0x1F800044. While work byte 0x0B is still zero it increments work byte 0x09 and, once that byte re-read through the pointer cell reaches 0x5A, increments work byte 0x0B as well. When the shared mode byte 0x801454F2 is nonzero and work byte 0x0B is nonzero, byte 0x80143BB0 reads 2, or bit 0x100 of halfword 0x80146258 is set, it then increments work byte 0x03 through a further read of the pointer cell. Finally it passes 0x5C and the signed work halfword 0x30 to the overlay emitter 0x801F3FF8. Takes no arguments and returns nothing.'
+    - '@behavior: Entry 8 of the ten-entry work-byte-1 handler table based at 0x801F4F78 in this overlay, entry 6 of the work-byte-2 table at 0x801F4F80 and entry 2 of the four-entry work-byte-3 run at 0x801F4F90, for the work record published at the scratchpad pointer cell 0x1F800044. While work byte 0x0B is still zero it increments work byte 0x09 and, once that byte re-read through the pointer cell reaches 0x5A, increments work byte 0x0B as well. When the shared mode byte 0x801454F2 is nonzero and work byte 0x0B is nonzero, byte 0x80143BB0 reads 2, or bit 0x100 of halfword 0x80146258 is set, it then increments work byte 0x03 through a further read of the pointer cell. Finally it passes 0x5C and the signed work halfword 0x30 to the marker sprite pair renderer 0x801F3FF8. Takes no arguments and returns nothing.'
   - - 3164
     - c
     - stateGrowResetDraw
     - '@source: src/bof3/world/stateGrowResetDraw.c'
-    - '@behavior: Entry 9 of the work-byte-1 handler table based at 0x801F4F78 in this overlay, entry 7 of the work-byte-2 table at 0x801F4F80 and entry 3 of the four-entry work-byte-3 run at 0x801F4F90, for the work record published at the scratchpad pointer cell 0x1F800044. Adds 0x0A to record halfword 0x30, stores the truncated halfword, and clears work state byte 0x03 once that stored signed value reaches 0xF0. Unless the shared mode byte 0x801454F2 is set, byte 0x80143BB0 reads 2, or bit 0x100 of halfword 0x80146258 is set, it writes 1 to work byte 0x03 through a second read of the pointer cell. Finally it passes 0x5C and the signed work halfword 0x30 to the overlay emitter 0x801F3FF8. Takes no arguments and returns nothing.'
+    - '@behavior: Entry 9 of the work-byte-1 handler table based at 0x801F4F78 in this overlay, entry 7 of the work-byte-2 table at 0x801F4F80 and entry 3 of the four-entry work-byte-3 run at 0x801F4F90, for the work record published at the scratchpad pointer cell 0x1F800044. Adds 0x0A to record halfword 0x30, stores the truncated halfword, and clears work state byte 0x03 once that stored signed value reaches 0xF0. Unless the shared mode byte 0x801454F2 is set, byte 0x80143BB0 reads 2, or bit 0x100 of halfword 0x80146258 is set, it writes 1 to work byte 0x03 through a second read of the pointer cell. Finally it passes 0x5C and the signed work halfword 0x30 to the marker sprite pair renderer 0x801F3FF8. Takes no arguments and returns nothing.'
   - - 3340
     - c
     - renderSemiTransSprite
@@ -142,8 +142,10 @@ segments:
     - asm
     - renderAnchorQuadPanel
   - - 5112
-    - asm
-    - func_801F3FF8
+    - c
+    - renderMarkerSpritePair
+    - '@source: src/bof3/world/renderMarkerSpritePair.c'
+    - '@behavior: When the shared display-enable byte 0x8014832E holds any of bits 0x1B, emits the semi-transparent sprite table entries 4 at (x, y) and 5 at (x + 0x80, y) through this overlay''s renderSemiTransSprite and then submits the main-RAM texture whose handle is the 0x80010000 base plus the shared halfword D_80010008 at (x + 4, y + 4) with shade 0 and flag 0xFF through func_8014F800. Both coordinates are narrowed to signed halfwords at the calls; takes two signed halfword coordinates and returns nothing.'
   - - 5292
     - c
     - dispatchFacingStep

@@ -10,6 +10,7 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/callWorkHandlerTable3.c",
     "src/bof3/world/initWorkModeTint.c",
+    "src/bof3/world/stepTintRearmFloor2.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area043_13_symbols.c",

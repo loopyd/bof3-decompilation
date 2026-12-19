@@ -254,8 +254,10 @@ segments:
     - c
     - noopStub
   - - 28268
-    - asm
-    - func_801FDA6C
+    - c
+    - requestWorldRouteStates
+    - '@source: src/bof3/scenario/requestWorldRouteStates.c'
+    - '@behavior: Overlay position-gated route handler, word 2 (pointer word at 0x801FE290) of the five-word code-pointer run at 0x801FE288, reached only from outside the payload. It takes a 16.16 position as two signed words and returns 1 when it armed the next substate/primary state tuple of a matched route and 0 otherwise. It switches on the shared route/world halfword D_80143F00 over seven arms: 0x0A and 0x13 arm substate D_80146875 and primary state D_80146874 after func_8015C088, 0x07 checks one of three position windows, 0x08 either queues sound cue 0x202 through func_8015DF18 or rewrites D_80146258 and seeds resolveFrontSelection, 0x17 and two sub-arms of 0x16 seed resolveFrontSelection after clearing g_ScenarioProgress, and 0x60 sets flag bit 0x18 of D_8014686C through func_8015B580 and still answers 0. The shared scenario flag word D_8014686C is tested through func_8015B5D4 and every position gate is an equality pair or an unsigned (u32)(word - base) <= span window. The 0x20-byte frame keeps $ra, $s0 and $s1.'
   - - 29756
     - c
     - callCoordinateLookup

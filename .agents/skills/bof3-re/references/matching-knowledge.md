@@ -169,6 +169,11 @@ arm's byte test written `x > K` and the same arm written `x >= K + 1` measured
 identically exact at the original size and count, so spend the variant on the arm
 order or the tested value instead.
 
+When several range tests reach one shared arm body, a single disjunction keeps the
+bound live across the joins and shifts that arm's allocation; write each window as
+its own guarded `if` carrying the identical body, and the compiler cross-jumps the
+bodies into the original's single arm while each guard re-materialises its own bound.
+
 Chain shape is not spelling. A two-case dispatch on a shared state byte whose original
 prints two `beq` then one `j` is `switch (state)`. The `if`/`else if` form compiled the
 arms `0x14` short, which moved every table word with them and made the reviewed
@@ -349,7 +354,11 @@ scope measured 555 of 573 with the record-seeding arms the only differing hunks,
 summing the address into `$a0` and holding the store constants in `$v1`/`$v0` where the
 original sums into `$v0` and keeps them in `$a0`/`$v1`, while the per-arm declarations
 matched all 573 at the same size. That is a rung-3 live-range class, not a rung-1
-spelling. The same live-range split applies to sequential passes in one loop body:
+spelling. A pointer local declared at function scope across disjoint case arms can
+instead re-materialise the cell address with an extra `lui` where the original stores
+through the pointer; declare that pointer inside each arm's case block, and the
+store keeps its base and count. The same live-range split applies to sequential
+passes in one loop body:
 a function-scope value temporary shared by two passes pins the later pass's value
 to the earlier pass's register and lets the scheduler hoist it, while declaring
 each pass's temporary in its own block scope matches at the original size and

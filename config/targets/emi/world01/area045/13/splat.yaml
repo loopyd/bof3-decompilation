@@ -117,8 +117,10 @@ segments:
     - asm
     - renderAnchorQuadPanel
   - - 5316
-    - asm
-    - func_801F40C4
+    - c
+    - emitMarkerSpritePair
+    - '@source: src/bof3/world/emitMarkerSpritePair2.c'
+    - '@behavior: Returns immediately unless the shared display-enable byte 0x8014832E has one of bits 0x1B set; otherwise emits local sprite layers 4 at (x, y) and 5 at (x + 0x80, y) through the overlay emitter 0x801F39D8, then submits texture handle 0x80010000 plus the shared halfword at 0x80010004 at (x + 4, y + 4) through func_8014F800 with colour 0 and flag 0xFF.'
   - - 5496
     - c
     - callWorkStepTable4

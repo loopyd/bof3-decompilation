@@ -11,14 +11,19 @@ an object-build error naming an undeclared cell needs that `extern` in the heade
 owns it, with no row where the shared map already names the address; `reviewed .rodata
 placement for <name> does not match original bytes` is that span's own placement row
 wrong in address or size, which the gate reports after the byte comparison and without
-an instruction count; an object-build failure reading `File name too long` names the
+an instruction count, or a jump table whose entries encode arm addresses shifted by a
+body residual: read the emitted table words against the payload's own and compare the
+compiled linked object with the original asm through `bin/objdump` before editing the
+row or the body; an object-build failure reading `File name too long` names the
 source stem, because the build derives that unit's file names from it, so a stem near
 210 characters overruns the filesystem limit before any comparison and shortening it
 changes no instruction of the body; a prose rewrap that split a comment delimiter into
 `/ *` leaves that block open, so the batch stops on an object-build error in that file
 and measures nothing, and rejoining the delimiter is the whole repair. Each repairs
-wiring, never the body, so re-gate the same source and read only a call that measures
-as a rung; a fresh seed can take several such stops before its first diff.
+wiring, never the body, except a jump-table placement refusal whose words name arm
+addresses shifted by a body residual, so re-gate the same source and read only a call
+that measures as a rung; a fresh seed can take several such stops before its first
+diff.
 `another source transaction holds the writer lease` means that selector was not
 measured, so leave its source and bindings unchanged, confirm the owning writer has
 terminated, then re-gate it. Matches for other batch members do not validate the
