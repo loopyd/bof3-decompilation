@@ -29,8 +29,10 @@ segments:
     - asm
     - dispatchWorkState
   - - 92
-    - asm
-    - func_801EEC5C
+    - c
+    - stateSeedActionGroup
+    - '@source: src/bof3/bmagic/stateSeedActionGroup.c'
+    - '@behavior: work byte 1 state 0 of the two-entry local state dispatch at 0x801EEC04; copies the shared battle record byte 8 and position triplet into the work object, clears work byte 0xB, advances work byte 1, claims one head action slot plus eight action slots of class 1 mode 0x51 recording the head index, the one-based and zero-based ordinals and the work pointer, and calls func_8015D71C(0x100)'
   - - 472
     - c
     - forwardBattleIdleFlag
@@ -43,11 +45,15 @@ segments:
     - asm
     - dispatchWorkSubstep
   - - 1368
-    - asm
-    - func_801EF158
+    - c
+    - copyTripletDirection
+    - '@source: src/bof3/bmagic/copyTripletDirection.c'
+    - '@behavior: work byte 2 state 0 of the handler pointer run based at 0x801F0B7C; copies the shared battle record position triplet at 0x801EB4E0 into the work object with 0x800000 added to word 0x3C, aims the work object at the record at 0x8014638C through func_8017A138 into work word 0xC, clears work bytes 0xB, 9 and 0xA and advances work byte 2'
   - - 1552
-    - asm
-    - func_801EF210
+    - c
+    - raisePointHeadingHit
+    - '@source: src/bof3/bmagic/raisePointHeadingHit.c'
+    - '@behavior: work byte 2 state 1 of the handler pointer run based at 0x801F0B7C; raises work byte 9 by four when it is below 0x10, passes a point triple built from the record at 0x8014638C and size 0x40 to func_800AF3A0, copies work word 0xC into word 0x10 and computes the heading toward that record into word 0xC through func_8017A138, then takes its trigger arm when func_800AF66C answers nonzero or the masked heading difference minus 0x601 stays below 0x3FF: it calls func_800A9610 and func_8015D71C(0x101), sets work byte 9 to 0x10 and advances work byte 2'
   - - 1956
     - c
     - mathAddPairCountdown
@@ -87,11 +93,15 @@ segments:
     - renderGouraudRadiusBand
     - '@source: src/bof3/bmagic/renderGouraudRadiusBand2.c'
   - - 4356
-    - asm
-    - func_801EFD04
+    - c
+    - renderGouraudOuterTint
+    - '@source: src/bof3/bmagic/renderGouraudOuterTint.c'
+    - '@behavior: overlay draw step called by the local draw dispatcher at 0x801EEE7C; picks the draw-mode texture page from GetGraphType, arms SetDrawMode on g_PrimCursor and links a 0xC-byte packet under ordering-table slot 3, publishes an inner radius of work byte 0xB at 0x1F800000, an outer radius twice that at 0x1F800002, tint cells at 0x1F800008, 0x1F80000A and 0x1F80000C holding 1, work byte 0xA scaled by six and by eight and a phase of 0 at 0x1F800004, then emits sixteen translucent Gouraud quads into slot 3 at 0x24 bytes each around the screen centre at work halfwords 0x2E and 0x30 whose inner pair of vertices is the constant 1 in every channel and whose outer pair takes the three stored cells'
   - - 5096
-    - asm
-    - func_801EFFE8
+    - c
+    - renderGouraudInnerTint
+    - '@source: src/bof3/bmagic/renderGouraudInnerTint.c'
+    - '@behavior: overlay draw step called by the local draw dispatcher at 0x801EEE7C immediately after 0x801EFD04; picks the draw-mode texture page from GetGraphType, arms SetDrawMode on g_PrimCursor and links a 0xC-byte packet under ordering-table slot 3, publishes an inner radius twice work byte 0xB at 0x1F800000, an outer radius four times that at 0x1F800002, tint cells at 0x1F800008, 0x1F80000A and 0x1F80000C holding 1, work byte 0xA scaled by five and by eight and a phase of 0 at 0x1F800004, then emits sixteen translucent Gouraud quads into slot 3 at 0x24 bytes each around the screen centre at work halfwords 0x2E and 0x30 whose inner pair of vertices takes the three stored cells and whose outer pair is the constant 1 in every channel'
   - - 5832
     - c
     - renderJitteredSpokesJitter

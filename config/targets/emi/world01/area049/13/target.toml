@@ -13,6 +13,10 @@ sources = [
     "src/bof3/world/claimDescendSpawn.c",
     "src/bof3/world/stateResetClearFlag.c",
     "src/bof3/world/stateFramesComplementShade.c",
+    "src/bof3/world/renderTintedRecordQuad.c",
+    "src/bof3/world/seedWorkRecordTable.c",
+    "src/bof3/world/runClaimedRecordPass.c",
+    "src/bof3/world/stateSpawnBandRecords.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area049_13_symbols.c",

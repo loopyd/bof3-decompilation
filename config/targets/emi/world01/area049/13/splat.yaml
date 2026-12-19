@@ -34,21 +34,27 @@ segments:
     - c
     - bootCoordinateTripleRecords
     - '@source: src/bof3/world/bootCoordinateTripleRecords.c'
-    - '@behavior: Boot handler of this overlay: word 0 of the thirteen in-image handler pointers the textbin row workStepHandlers places, selected by callWorkStepTable while byte 1 of the work object published at the scratchpad pointer cell 0x1F800044 still reads 0. It stores the spawn coordinate triple into that object - its word at 0x38 takes 0x548000, its word at 0x34 takes 0x0B8000 and its word at 0x3C takes 0x01000000, the three words func_801172D0 and claimRecordSeedPosition copy into the position triple at 0x04/0x08/0x0C of every 0x28-byte work record, and that the step handlers add their velocity words to. It then calls func_801172D0, which republishes the 0x800E4800 work table in workRecordCursor and rewrites all sixteen of its records from this object, seeding each rand() velocity pair at 0x14/0x18, its claim byte at 0 to 1 and its step byte at 1 to 0. Finally it re-reads the pointer cell and increments the object byte at 1 by one, so the state 1 handler stateFlagsNoHandled runs from the next frame on. The three word stores are scheduled as 0x38, 0x34, 0x3C with the last in the call delay slot; the 0x18-byte frame only keeps $ra at 0x10 across the single call. Takes no arguments and returns nothing.'
+    - '@behavior: Boot handler of this overlay: word 0 of the thirteen in-image handler pointers the textbin row workStepHandlers places, selected by callWorkStepTable while byte 1 of the work object published at the scratchpad pointer cell 0x1F800044 still reads 0. It stores the spawn coordinate triple into that object - its word at 0x38 takes 0x548000, its word at 0x34 takes 0x0B8000 and its word at 0x3C takes 0x01000000, the three words seedWorkRecordTable and claimRecordSeedPosition copy into the position triple at 0x04/0x08/0x0C of every 0x28-byte work record, and that the step handlers add their velocity words to. It then calls seedWorkRecordTable, which republishes the 0x800E4800 work table in workRecordCursor and rewrites all sixteen of its records from this object, seeding each rand() velocity pair at 0x14/0x18, its claim byte at 0 to 1 and its step byte at 1 to 0. Finally it re-reads the pointer cell and increments the object byte at 1 by one, so the state 1 handler stateFlagsNoHandled runs from the next frame on. The three word stores are scheduled as 0x38, 0x34, 0x3C with the last in the call delay slot; the 0x18-byte frame only keeps $ra at 0x10 across the single call. Takes no arguments and returns nothing.'
   - - 164
     - c
     - stateFlagsNoHandled
     - '@source: src/bof3/world/stateFlagsNoHandled.c'
-    - '@behavior: State-1 handler of this overlay''s two-word per-frame state-handler table at 0x8011818C (word 0 is the boot handler func_80117048): runs the work-record pass func_80117410, which walks the 16 records of 0x28-byte stride in the 0x800E4800 work table and runs each claimed record''s handler from 0x80118194 plus the record renderer func_801170D8, and, when that pass reports that no record was handled (its result masked to the low byte is zero), resets the scratchpad work object through the shared func_80196070 work-area clear. Takes no arguments and returns nothing.'
+    - '@behavior: State-1 handler of this overlay''s two-word per-frame state-handler table at 0x8011818C (word 0 is the boot handler func_80117048): runs the work-record pass runClaimedRecordPass, which walks the 16 records of 0x28-byte stride in the 0x800E4800 work table and runs each claimed record''s handler from 0x80118194 plus the record renderer renderTintedRecordQuad, and, when that pass reports that no record was handled (its result masked to the low byte is zero), resets the scratchpad work object through the shared func_80196070 work-area clear. Takes no arguments and returns nothing.'
   - - 216
-    - asm
-    - func_801170D8
+    - c
+    - renderTintedRecordQuad
+    - '@source: src/bof3/world/renderTintedRecordQuad.c'
+    - '@behavior: Renderer of this overlay''s work-record pass: seeds g_PrimCursor as a translucent textured quad with SetPolyFT4 and SetSemiTrans, projects the record vector at +0x04 into a local screen point through func_801AFF04, converts its +0x24 size halfword pair in place through func_801AFFD8, writes the centred quad edges, textures it with setUVWH(0xE0, 0x30, 0x1F, 0x1F), GetClut(0x50, 0x1E3) and GetTPage(0, 1, 0x2C0, 0x100), selects each colour channel from the record colour byte +0x03 by the bits of flag byte +0x26, and appends the 0x28-byte packet at ordering-table slot 2. Takes the record pointer in $a0 and returns nothing.'
   - - 720
-    - asm
-    - func_801172D0
+    - c
+    - seedWorkRecordTable
+    - '@source: src/bof3/world/seedWorkRecordTable.c'
+    - '@behavior: Work-table seed of this overlay: publishes the 0x800E4800 record-table base into workRecordCursor and rewrites all sixteen 0x28-byte records from the shared scratchpad work object at 0x1F800044, copying the position triple 0x34/0x38/0x3C to +0x04/+0x08/+0x0C, drawing the +0x14/+0x18 velocity pair through rand() and the angular helpers func_801783C8 and func_801782FC, and setting the claim byte +0 to 1, handler byte +1 to 0, halfword +0x24 to 0, byte +3 to 0x40, byte +0x26 to 7 and byte +2 to 4. Takes no arguments and returns nothing.'
   - - 1040
-    - asm
-    - func_80117410
+    - c
+    - runClaimedRecordPass
+    - '@source: src/bof3/world/runClaimedRecordPass.c'
+    - '@behavior: Per-frame pass over this overlay''s sixteen 0x28-byte work records at 0x800E4800: fills the 0x20-byte local projection scratch through func_801AFE18, arms the draw mode with GetTPage(0, 1, 0x3C0, 0), SetDrawMode on the primitive at g_PrimCursor and GpuAppendPrim(2, 0xC), then walks the table by workRecordCursor with an unsigned byte counter, calls the handler from the table at 0x80118194 indexed by record byte +1 and the record renderer renderTintedRecordQuad on each claimed record, and returns 1 once any record was handled and 0 when none was claimed. Takes no arguments.'
   - - 1300
     - c
     - stepDoubledVelocityDown
@@ -58,7 +64,7 @@ segments:
     - c
     - stepVelocityDecayDown
     - '@source: src/bof3/world/stepVelocityDecayDown.c'
-    - '@behavior: Overlay step handler 3 of the thirteen in-image pointers the textbin row workStepHandlers places: reads the work record published in the overlay cell 0x801181DC and adds its word at 0x14 to its word at 0x04 and its word at 0x18 to its word at 0x08, the position pair func_801172D0 seeds from the shared coordinate triple and the random angle-step velocity pair it stores in those two words. Decrements the record fade byte at 0x03 that the renderer func_801170D8 passes as the color component of each channel selected by the bits of byte 0x26, decrements the countdown byte at 0x02 that claimRecordSeedPosition seeds to 0x20, and when that countdown reaches zero clears the claim byte at 0x00 so queryFreeWorkSlot finds the record free again. Reads the cell three times, makes no call, takes no arguments and returns nothing; its 0x74 bytes are a leaf with no frame.'
+    - '@behavior: Overlay step handler 3 of the thirteen in-image pointers the textbin row workStepHandlers places: reads the work record published in the overlay cell 0x801181DC and adds its word at 0x14 to its word at 0x04 and its word at 0x18 to its word at 0x08, the position pair seedWorkRecordTable seeds from the shared coordinate triple and the random angle-step velocity pair it stores in those two words. Decrements the record fade byte at 0x03 that the renderer renderTintedRecordQuad passes as the color component of each channel selected by the bits of byte 0x26, decrements the countdown byte at 0x02 that claimRecordSeedPosition seeds to 0x20, and when that countdown reaches zero clears the claim byte at 0x00 so queryFreeWorkSlot finds the record free again. Reads the cell three times, makes no call, takes no arguments and returns nothing; its 0x74 bytes are a leaf with no frame.'
   - - 1552
     - c
     - callRunRecordPass
@@ -68,7 +74,7 @@ segments:
     - c
     - raiseFlagReseedRecords
     - '@source: src/bof3/world/raiseFlagReseedRecords.c'
-    - '@behavior: Step handler 4 of the thirteen in-image pointers the Splat textbin row workStepHandlers places: word 4 at 0x8011819C, the base callRunRecordPass indexes from the work object byte at offset 1. Raises bit 0x40 of the shared world/mode flag halfword 0x80146258, runs the work-table seed func_801172D0, which republishes the 0x800E4800 table in workRecordCursor and rewrites all sixteen of its records from the work object, then arms that object countdown byte at offset 9 to 0xB4, the 180 the next handler claimFixedSpawn counts down before it re-arms the byte to 0x40. Re-reads the scratchpad pointer cell 0x1F800044 and increments the object byte at 1, so the next state of the overlay runs from the following frame. The flag halfword load precedes frame creation, the 0x18-byte frame only keeps $ra at 0x10 across the single call, and the slots after the second cell load and after the countdown byte load stay nops. Takes no arguments and returns nothing.'
+    - '@behavior: Step handler 4 of the thirteen in-image pointers the Splat textbin row workStepHandlers places: word 4 at 0x8011819C, the base callRunRecordPass indexes from the work object byte at offset 1. Raises bit 0x40 of the shared world/mode flag halfword 0x80146258, runs the work-table seed seedWorkRecordTable, which republishes the 0x800E4800 table in workRecordCursor and rewrites all sixteen of its records from the work object, then arms that object countdown byte at offset 9 to 0xB4, the 180 the next handler claimFixedSpawn counts down before it re-arms the byte to 0x40. Re-reads the scratchpad pointer cell 0x1F800044 and increments the object byte at 1, so the next state of the overlay runs from the following frame. The flag halfword load precedes frame creation, the 0x18-byte frame only keeps $ra at 0x10 across the single call, and the slots after the second cell load and after the countdown byte load stay nops. Takes no arguments and returns nothing.'
   - - 1720
     - c
     - claimFixedSpawn
@@ -124,8 +130,10 @@ segments:
     - c
     - stateAdvanceStep
   - - 3160
-    - asm
-    - func_80117C58
+    - c
+    - stateSpawnBandRecords
+    - '@source: src/bof3/world/stateSpawnBandRecords.c'
+    - '@behavior: Overlay step handler: reads the signed band halfword at work-object offset 0x36, looks its flag id up in D_801181D0 and probes that flag of the shared bank 0x80144ED0 through func_8015B5D4. When the flag reports set it queues sound cue 0x20A through func_8015DF18 and claims two front-end records through func_8019601C with handler selectors 0x6E and 0x6D, seeding the first position triple from the eight-byte D_801181C0/D_801181C4 entry indexed by that halfword with +0x3C = 0x07800000 and the second kind byte +6 from the low byte of that halfword; it then clears work-object byte +9 and increments work-object byte +2. Every path ends with renderShadedBandQuads(0x80, 0). Takes no arguments and returns nothing.'
   - - 3568
     - c
     - stateFramesComplementShade

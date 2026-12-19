@@ -18,6 +18,11 @@ support_sources = [
     "src/bof3/world/emitMoveOffsetHalf.c",
     "src/bof3/world/decreaseWorkCounter.c",
     "src/bof3/support/area196_13_psyq.c",
+    "src/bof3/world/stateAdvanceCounterEmit.c",
+    "src/bof3/world/stateResetCounterEmit.c",
+    "src/bof3/world/stateStepPhaseDraw.c",
+    "src/bof3/world/renderRotatedPanelGrid.c",
+    "src/bof3/world/renderOverlayPanelLayers.c",
 ]
 psyq_source = "src/bof3/support/area196_13_psyq.c"
 

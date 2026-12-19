@@ -76,6 +76,13 @@ set(BOF3_OBJFLAGS_bof3_world_renderLevelBandQuads_c -O2 -Wa,--expand-div)
 set(BOF3_OBJFLAGS_bof3_world_renderLevelSteppedQuads_c -O2 -Wa,--expand-div)
 set(BOF3_OBJFLAGS_bof3_world_stateSeedSlotRate_c -O2 -Wa,--expand-div)
 
+# renderRotatedPanelGrid (emi/world04/area196/13 0x801F3030) divides the
+# second-loop quad size by the shared halfword D_8014932C plus 0x1194, and the
+# original keeps the full MIPS signed-division trap sequences (break 7 and
+# break 6) at 0x801F3638 through 0x801F365C. The canonical maspsx pass omits
+# those checks; --expand-div restores the exact expansion.
+set(BOF3_OBJFLAGS_bof3_world_renderRotatedPanelGrid_c -O2 -Wa,--expand-div)
+
 # copyCurrentBattlerQueued reloads the scratchpad work-pointer cell per access as a fresh
 # lui+lw pair; the canonical -G0 build CSEs the cell address into one
 # lui+addiu register. With -G4 the small-data threshold keeps the access

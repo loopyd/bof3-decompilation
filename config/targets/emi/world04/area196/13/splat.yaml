@@ -38,30 +38,40 @@ segments:
     - '@source: src/bof3/world/stateAdvanceStepDraw.c'
     - '@behavior: advances work byte +2 when state byte 0x8014933B reads 1, then always calls the overlay draw routine at 0x801F3030 with mode 0.'
   - - 240
-    - asm
-    - func_801F2CF0
+    - c
+    - stateAdvanceCounterEmit
+    - '@source: src/bof3/world/stateAdvanceCounterEmit.c'
+    - '@behavior: entry 2 of the overlay state dispatch table at 0x801F4138; when the shared state byte 0x8014933B reads 2 it advances work byte +2, then advances work byte +9 while below 0x20, calls the overlay rotated panel grid drawer at 0x801F3030 with 0x20 minus that byte, advances and masks work byte +0xA to 0x3F, and calls the move packet emitter 0x801F3850.'
   - - 432
-    - asm
-    - func_801F2DB0
+    - c
+    - stateResetCounterEmit
+    - '@source: src/bof3/world/stateResetCounterEmit.c'
+    - '@behavior: entry 3 of the overlay state dispatch table at 0x801F4138; when the shared state byte 0x8014933B reads 3 it clears work byte +9 and advances work byte +2, calls the overlay rotated panel grid drawer at 0x801F3030 with mode 0, then adds 2 to work byte +0xA, masks it to 0x3F, and calls the move packet emitter 0x801F3850.'
   - - 584
-    - asm
-    - func_801F2E48
+    - c
+    - stateStepPhaseDraw
+    - '@source: src/bof3/world/stateStepPhaseDraw.c'
+    - '@behavior: entry 4 of the overlay state dispatch table at 0x801F4138; it advances work byte +9, decrements the overlapping four-byte windows of the twelve-byte panel colour table at 0x801F412C under the 0x61 threshold, calls the overlay rotated panel grid drawer at 0x801F3030 with the capped counter byte, advances and masks work byte +0xA to 0x3F, calls the move packet emitter 0x801F3850, and restarts the cycle when table entry 8 reads zero.'
   - - 964
     - c
     - decreaseWorkCounter
     - '@source: src/bof3/world/decreaseWorkCounter.c'
     - '@behavior: decrements byte +9 of the shared scratch work record reached through the scratchpad pointer cell 0x1F800044 by four, calls the shared work-area reset helper at 0x80196070 when that byte reaches zero, then always passes the byte to the overlay draw routine at 0x801F3030.'
   - - 1072
-    - asm
-    - func_801F3030
+    - c
+    - renderRotatedPanelGrid
+    - '@source: src/bof3/world/renderRotatedPanelGrid.c'
+    - '@behavior: overlay rotated panel grid drawer taking a signed tint mode; it seeds the scratch center from work words +0x34 and +0x38, draws sixteen layers of eight paired POLY_GT4 panels at 0x34 bytes and two rotated POLY_FT4 quads at 0x28 bytes each, and links them through func_80155A08 at the work projection words.'
   - - 3152
     - c
     - emitMoveOffsetHalf
     - '@source: src/bof3/world/emitMoveOffsetHalf.c'
     - '@behavior: emits one draw-area move packet for a 0x10 by 0x20 cell at the fixed source column 0x1A8 whose y is 0x140 minus half of the unsigned byte 0xA of the shared scratch work record reached through the scratchpad pointer cell 0x1F800044; hands the rect to SetDrawMove with the primitive published at g_PrimCursor and the fixed destination origin (0x198, 0x120), then queues the 0x18-byte packet through func_8014E5A0(2, 0x18).'
   - - 3264
-    - asm
-    - func_801F38C0
+    - c
+    - renderOverlayPanelLayers
+    - '@source: src/bof3/world/renderOverlayPanelLayers.c'
+    - '@behavior: overlay translucent panel layer drawer gated on the shared state byte 0x8014933B; it draws two passes of four POLY_FT4 panels and paired texture-window DR_MODE packets, advances work byte +9 by four, and calls the shared work-area reset helper 0x80196070 when that byte reaches zero.'
   - - 5008
     - c
     - stateCallPartyMatch1

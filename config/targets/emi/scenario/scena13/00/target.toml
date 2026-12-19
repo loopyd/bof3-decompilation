@@ -40,6 +40,10 @@ sources = [
     "src/bof3/scenario/stateSharedAngleOffsets.c",
     "src/bof3/scenario/stateIndexedBaseService.c",
     "src/bof3/scenario/claimActivateBothOpen.c",
+    "src/bof3/scenario/stateTintCueStep.c",
+    "src/bof3/scenario/advanceScenarioRoutes.c",
+    "src/bof3/scenario/statePrimary6Substeps.c",
+    "src/bof3/scenario/requestPackedRouteStates.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena13_00_symbols.c",
@@ -132,6 +136,17 @@ function = 0x801F9570
 section = ".rodata"
 address = 0x801F6CB4
 size = 0x80
+
+# The sub-state switch of the primary-state 6 handler at 0x801F9F18 dispatches
+# thirty-one values through the thirty-one-word table the overlay keeps at
+# 0x801F6D7C in its leading table data; psyq gcc emits a switch table as
+# .rodata, so this row gives the comparator the payload address and size of that
+# table.
+[[matching.section_placements]]
+function = 0x801F9F18
+section = ".rodata"
+address = 0x801F6D7C
+size = 0x7C
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA13.EMI#0", payload_sha256 = "31859c1ab5aa4a2c8250f0011569ac3b66a442f023717fb677883417ddeab469", load_address = 0x801f6c00, size = 21488 }
