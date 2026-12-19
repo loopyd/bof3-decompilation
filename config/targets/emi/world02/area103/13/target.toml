@@ -19,6 +19,17 @@ sources = [
     "src/bof3/world/renderShadedSteppingDepth.c",
     "src/bof3/world/renderSplitBlockBackdrop.c",
     "src/bof3/world/renderRadialCellsArgument.c",
+    "src/bof3/world/stateArmCountdownRaise.c",
+    "src/bof3/world/renderBandGateAdvance.c",
+    "src/bof3/world/stateCountdownBandStep.c",
+    "src/bof3/world/renderBandCycleReset.c",
+    "src/bof3/world/publishWorkCandidateState.c",
+    "src/bof3/world/renderRadialTriangleFan.c",
+    "src/bof3/world/renderTexturedTrailQuads.c",
+    "src/bof3/world/renderRotatingQuadTrail.c",
+    "src/bof3/world/renderRotatingQuadDrift.c",
+    "src/bof3/world/renderRotatingQuadFade.c",
+    "src/bof3/world/renderIndexedQuadPass.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area103_13_symbols.c",

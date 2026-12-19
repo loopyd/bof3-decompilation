@@ -32,14 +32,20 @@ segments:
     - asm
     - dispatchWorkState
   - - 296
-    - asm
-    - func_801EED28
+    - c
+    - initWorkPoolSpans
+    - '@source: src/bof3/bmagic/initWorkPoolSpans.c'
+    - '@behavior: Clears bytes 0..2 of the 32 stride-0x78 records at 0x801F03BC, calls 0x800AFD9C, clears work byte 0xB, seeds work byte 9 with 0x18 and advances work byte 1, claims one action slot with class 1 and mode 0x65 publishing the work pointer into slot word 0x74, copies 256 halfwords from 0x80033C00 into 0x80037C00 and 256 from 0x80036C00 into 0x8003AC00, raises the flag byte at 0x80145988 and calls 0x8015D71C with 0x101.'
   - - 652
-    - asm
-    - func_801EEE8C
+    - c
+    - queuePoolRecords
+    - '@source: src/bof3/bmagic/queuePoolRecords.c'
+    - '@behavior: Decrements work byte 9 and, on zero, claims sixteen records through resourceClaimFreeRecord, each after a call to 0x8015D71C with 0x100, stamping record byte 0x01 with zero, byte 0x0B with the loop counter, byte 0x09 with the counter times four plus eight and word 0x74 with the work pointer, counting each claim in work byte 0xB before advancing work byte 1.'
   - - 908
-    - asm
-    - func_801EEF8C
+    - c
+    - queuePerEligibleSlots
+    - '@source: src/bof3/bmagic/queuePerEligibleSlots.c'
+    - '@behavior: Returns while work byte 0xB is set; otherwise walks either the eight enemy selectors 3..10 or the three party selectors 0..2 per bit 0x40 of 0x80146384, skips selectors the shared availability test rejects, and for three inner ordinals claims an action slot with class 1 and mode 2 stamped with the ordinal-derived kind byte, bytes 0x09 and 0x0A and the selector in byte 0x0B plus the work pointer in word 0x74, counting work byte 0xB, then advances work byte 1.'
   - - 1656
     - asm
     - forwardBattleIdleFlag
@@ -67,14 +73,20 @@ segments:
     - '@source: src/bof3/bmagic/stateArmStepAdvance.c'
     - '@behavior: Work byte 1 step 7: when byte 0xB of the record published by the shared battle pointer at 0x801EB4E0 reads below two, stores 1 into byte 0xB of the record published by the scratchpad pointer cell at 0x1F800044 and advances that record byte 0x2.'
   - - 2684
-    - asm
-    - func_801EF67C
+    - c
+    - stateReleaseBattlerRecords
+    - '@source: src/bof3/bmagic/stateReleaseBattlerRecords.c'
+    - '@behavior: Subtracts two from work byte 9 while it is nonzero, decrements work byte 0xA and, on zero, stamps byte 0x29 of the record at 0x8014637C and of every available record of the roster 0x80146384 selects (eight stride-0x118 records at 0x801EB659 or three stride-0x140 records at 0x80145EB9) with four, then decrements the count byte 0xB of the record at 0x801EB4E0 and calls 0x801E5988.'
   - - 3028
-    - asm
-    - func_801EF7D4
+    - c
+    - renderTintedDiscRing
+    - '@source: src/bof3/bmagic/renderTintedDiscRing.c'
+    - '@behavior: Publishes the inner radius at 0x1F800000 and one and a half times it at 0x1F800004 plus four times work byte 9 at 0x1F80000C and the three multiplied colour lanes at 0x1F800010 to 0x1F800018, then draws thirty-two translucent inner-radius gouraud triangles through 0x8017A97C with all vertices tinted and thirty-two translucent gouraud quads between the inner and outer radii through SetPolyG4 with the outer vertices white and the inner ones tinted, linking 0x1C-byte and 0x24-byte packets at work byte 0x29.'
   - - 4256
-    - asm
-    - func_801EFCA0
+    - c
+    - renderFullscreenTintQuad
+    - '@source: src/bof3/bmagic/renderFullscreenTintQuad.c'
+    - '@behavior: Selects the draw-mode texture page from GetGraphType and the low two bits of work byte 0xB (0x25 form when the type is 1 or 2, 0x15 form otherwise), arms SetDrawMode and a 0xC-byte packet at work byte 0x29, then draws one translucent flat screen quad through 0x8017A9A4 with the four corners (0,0), (319,0), (0,239) and (319,239), its colour word taken from 0x1F80000C seeded with work byte 0xA times fifteen plus fifteen, and links a 0x18-byte packet at the same index.'
   - - 4620
     - c
     - callWorkStepTable
@@ -90,8 +102,10 @@ segments:
     - '@source: src/bof3/bmagic/checkDownHeadingHeader.c'
     - '@behavior: Counts down work byte 9, seeds position and randomized heading and header at zero, and advances work byte 2.'
   - - 5440
-    - asm
-    - func_801F0140
+    - c
+    - stepPositionPairRamp
+    - '@source: src/bof3/bmagic/stepPositionPairRamp.c'
+    - '@behavior: Calls 0x8014D978, adds 0x800 to work words 0x40 and 0x44, and adds the ramped work word 0xC times the samples from 0x801782FC and 0x801783C8 to work words 0x34 and 0x38. When bit 0 of the shared frame word at 0x80143E6C is set it steps work word 0xC: at 4 it advances work byte 2, otherwise it decrements word 0xC.'
   - - 5660
     - c
     - stepPositionPairGrow

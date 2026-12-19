@@ -32,8 +32,10 @@ segments:
     - asm
     - dispatchWorkState
   - - 280
-    - asm
-    - func_801EED18
+    - c
+    - setupWorkPoolTables
+    - '@source: src/bof3/bmagic/setupWorkPoolTables.c'
+    - '@behavior: Initial work handler: clears bytes 0-2 of the 0x30-record 0x78-stride pool at 0x801F0C90, calls 0x800AFD9C and 0x800AF764, selects work byte 8 from 0x8014637C by the 0x80146384 flag and 0x80146374 bound (XOR 2 otherwise), claims one slot (1, 0x5F) publishing the work pointer in its +0x74 word, requests resource 0x100, masks the two halfword spans at 0x80036C00 and 0x80033C00 with bit 15, and sets 0x80145988 = 1.'
   - - 828
     - asm
     - decrementRaiseTargetZero2
@@ -48,14 +50,20 @@ segments:
     - asm
     - dispatchSubstepSwapBase
   - - 1292
-    - asm
-    - func_801EF10C
+    - c
+    - stateSetupWorkProjection
+    - '@source: src/bof3/bmagic/stateSetupWorkProjection.c'
+    - '@behavior: Work-byte-1 handler 1: copies record words 0x34/0x38 and byte 8, seeds deltas 0x20000/0/0x9000000, calls 0x801DD350, accumulates words into 0x34/0x38 and record 0x3C plus 0x14 into 0x3C, reseeds deltas -0x1000/0/0x300000, calls 0x801DD350 again, seeds the header and tint group, requests resource 0, then clears bytes 4/0xB, seeds bytes 9 and 0xA and advances work byte 2.'
   - - 1808
-    - asm
-    - func_801EF310
+    - c
+    - stateSeedLocalPool
+    - '@source: src/bof3/bmagic/stateSeedLocalPool.c'
+    - '@behavior: Work-byte-1 handler 2: accumulates work deltas into 0x34/0x38/0x3C and adjusts 0x14, adds 6 to byte 0xB, conditionally claims a slot from shared word 0x80143E6C low bits, then decrements byte 9 and on zero seeds 0x20 pool records with table bytes 0x801F0C58/0x801F0C5C, adds 0x14 to 0x801492D8, requests resource 0x101, seeds byte 9 with 8 and advances work byte 2.'
   - - 2368
-    - asm
-    - func_801EF540
+    - c
+    - stepParitySeedHalfword
+    - '@source: src/bof3/bmagic/stepParitySeedHalfword.c'
+    - '@behavior: Work-byte-1 handler 3: steps shared halfword 0x801492D8 by 0x14 up when work bit 0 of byte 9 is set and down otherwise, decrements byte 9, and on zero seeds 0x801492D8 with -0x2AA, sets byte 9 to 0x3C and advances work byte 2.'
   - - 2544
     - c
     - decrementClearTintTriplet
@@ -85,17 +93,25 @@ segments:
     - '@source: src/bof3/bmagic/callInvokeHelpersSet.c'
     - '@behavior: Dispatch work byte 2, then invoke helpers when work bytes 0 and 2 are nonzero.'
   - - 4680
-    - asm
-    - func_801EFE48
+    - c
+    - projectSeedAngleScale
+    - '@source: src/bof3/bmagic/projectSeedAngleScale.c'
+    - '@behavior: Work-byte-2 handler 0: decrements byte 9 and on zero samples the rotator pair 0x801782FC/0x801783C8 with angle ((byte 0xB - 2) & 0xF) << 8, projects words 0x34/0x38 with sample times 24 and copies record word 0x3C, loads table word 0x801F0C68 into 0x14 and its minus sixteenth into 0x20, sets byte 0x5E to 0x10, seeds byte 9 with 0x20 and advances work byte 2.'
   - - 5000
-    - asm
-    - func_801EFF88
+    - c
+    - projectIntegrateReseed
+    - '@source: src/bof3/bmagic/projectIntegrateReseed.c'
+    - '@behavior: Work-byte-2 handler 1: samples the rotator pair every frame, adds sample times 2 to words 0x34/0x38, adds 0x14 into 0x3C and 0x20 into 0x14, decrements byte 9, and on zero loads 0x801F0C68 into word 0x14, sets byte 9 to 0x10, stores minus eighth into 0x20 and advances work byte 2.'
   - - 5296
-    - asm
-    - func_801F00B0
+    - c
+    - projectIntegrateExpire
+    - '@source: src/bof3/bmagic/projectIntegrateExpire.c'
+    - '@behavior: Work-byte-2 handler 2: samples the rotator pair every frame, adds the samples to words 0x34/0x38, adds 0x14 into 0x3C and 0x20 into 0x14, decrements signed byte 0x5E when nonzero, and on byte 9 zero decrements record byte 0xB at 0x801EB4E0 and calls stateClearWorkHead.'
   - - 5560
-    - asm
-    - func_801F01B8
+    - c
+    - renderWorkTexturedQuad
+    - '@source: src/bof3/bmagic/renderWorkTexturedQuad.c'
+    - '@behavior: Textured-quad emitter called by callInvokeHelpersSet when work bytes 0 and 2 are nonzero: links a draw-mode packet at g_PrimCursor with texture page 0xA5 or 0x35 from GetGraphType, projects the work screen pair, publishes radius and tint into scratchpad cells 0x1F800000/0x1F80000A, emits a translucent POLY_FT4 diamond of four rotator-sampled corners with tpage GetTPage(0, 1, 0x340, 0x100) and clut GetClut(0, 0x1E2), tints it from work byte 0x5D plus the published halfword, and links the 0x28-byte polygon.'
   - - 6356
     - asm
     - dispatchWorkSubstep
@@ -108,8 +124,10 @@ segments:
     - asm
     - copyPositionSubtractDelta
   - - 6796
-    - asm
-    - func_801F068C
+    - c
+    - advanceCopyFieldsExpire
+    - '@source: src/bof3/bmagic/advanceCopyFieldsExpire.c'
+    - '@behavior: Work handler entry at table index 0x13 of 0x801F0C40: increments work byte 9, subtracts two from work byte 0xA, copies record words 0x34/0x38 through the pointer at 0x801EB4E0 and subtracts work word 0x14 from work word 0x3C, then on work byte 0xA zero decrements record byte 4 and calls stateClearWorkHead.'
   - - 6948
     - asm
     - renderWorkObjectMatrix

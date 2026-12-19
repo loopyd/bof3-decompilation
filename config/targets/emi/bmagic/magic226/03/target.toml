@@ -18,6 +18,15 @@ support_sources = [
     "src/bof3/bmagic/magic22603DispatchTables.c",
     "src/bof3/bmagic/stateClearWorkHead20.c",
     "src/bof3/bmagic/decrementClearTintTriplet2.c",
+    "src/bof3/bmagic/setupWorkPoolTables.c",
+    "src/bof3/bmagic/stateSetupWorkProjection.c",
+    "src/bof3/bmagic/stateSeedLocalPool.c",
+    "src/bof3/bmagic/stepParitySeedHalfword.c",
+    "src/bof3/bmagic/projectSeedAngleScale.c",
+    "src/bof3/bmagic/projectIntegrateReseed.c",
+    "src/bof3/bmagic/projectIntegrateExpire.c",
+    "src/bof3/bmagic/renderWorkTexturedQuad.c",
+    "src/bof3/bmagic/advanceCopyFieldsExpire.c",
 ]
 psyq_source = "src/bof3/support/magic226_03_psyq.c"
 

@@ -11,6 +11,15 @@ sources = [
     "src/bof3/world/queueBlockElementsSize.c",
     "src/bof3/world/renderSizedCenterPage.c",
     "src/bof3/world/stateWorkDoubleVelocity.c",
+    "src/bof3/world/renderProjectedRecordQuad.c",
+    "src/bof3/world/dispatchWorkRecordHandlers.c",
+    "src/bof3/world/advanceQuadMotionRecords.c",
+    "src/bof3/world/projectQuadCorners.c",
+    "src/bof3/world/renderWhiteCircleGrows.c",
+    "src/bof3/world/renderWhiteCircleShrinks.c",
+    "src/bof3/world/dispatchEffectCondition.c",
+    "src/bof3/world/claimCueRecordRow.c",
+    "src/bof3/world/advanceFrontendMode.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area108_14_symbols.c",
@@ -48,6 +57,26 @@ support_sources = [
     "src/bof3/world/stateEveryLiveLocal.c",
 ]
 psyq_source = "src/bof3/support/area108_14_psyq.c"
+
+# The two reviewed switches below dispatch on table-selected indices through
+# jump tables the original placed in this payload's leading table data at
+# 0x801F2C04 (6 entries, 0x18 bytes) and 0x801F2C1C (10 entries, 0x28 bytes).
+# psyq gcc emits jump tables after .rdata + .align 3, so the section carries
+# 8-byte alignment while those addresses are 4-mod-8; the placement route
+# lowers only the affected section's alignment to the reviewed address's own
+# alignment so each table lands exactly and the emitted lui/lw relocation
+# matches.
+[[matching.section_placements]]
+function = 0x801F4414
+section = ".rodata"
+address = 0x801F2C04
+size = 0x18
+
+[[matching.section_placements]]
+function = 0x801F50F0
+section = ".rodata"
+address = 0x801F2C1C
+size = 0x28
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA108.EMI#14", payload_sha256 = "9cb4c6cab0a0499e7e61fbe44f8c75700c80c25885ad144cf025c6a1e1964b0a", load_address = 0x801f2c00, size = 14320 }

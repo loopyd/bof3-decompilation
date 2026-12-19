@@ -257,8 +257,10 @@ segments:
     - '@source: src/bof3/ui/stepWorldPositionTarget.c'
     - '@behavior: steps the signed front-end world x at D_801492D8 down by 22 toward its -682 clamp while mirroring the delta into the u16 companion at D_801481D8, then steps the signed world y at D_801492DC toward 512 by 22 in the direction selected by the flag byte at worldYStepDirection (zero = downward, nonzero = upward) while mirroring that delta into the u16 companion at D_801481DC; each pair clamps to its target and the y pair is left untouched once it already equals 512.'
   - - 14776
-    - asm
-    - func_801991B8
+    - c
+    - runFrontWorkServices
+    - '@source: src/bof3/ui/runFrontWorkServices.c'
+    - '@behavior: Runs callSubstate, func_8015A7E8, func_80199440, updateWorkAreaRecords, func_801527E4, func_8015A758, runWorkRecordServices, stateActiveGameRecords, publishActiveWorkRecord, func_80196C8C, renderPaletteWorkRecords and func_8014BA54 in order.'
   - - 14896
     - asm
     - func_80199230
@@ -279,7 +281,7 @@ segments:
     - c
     - runFrameServices
     - '@source: src/bof3/ui/runFrameServices.c'
-    - '@behavior: Runs func_801527E4, func_8015A758, func_801BDAB8, stateActiveGameRecords, publishActiveWorkRecord and func_8014BA54 in order, then calls func_80158C80 and dispatchShopUiState. Takes no arguments and returns no value.'
+    - '@behavior: Runs func_801527E4, func_8015A758, runWorkRecordServices, stateActiveGameRecords, publishActiveWorkRecord and func_8014BA54 in order, then calls func_80158C80 and dispatchShopUiState. Takes no arguments and returns no value.'
   - - 15344
     - c
     - finalizeFrame
@@ -838,8 +840,10 @@ segments:
     - asm
     - callActiveGameKind
   - - 44760
-    - asm
-    - func_801A06D8
+    - c
+    - updateWorkAreaRecords
+    - '@source: src/bof3/ui/updateWorkAreaRecords.c'
+    - '@behavior: Walks the 30 entity work records at D_80146888 with stride 0x98 when world flag 0x400 of D_8014625A is clear, publishing each active record and updating it through its step, tint and palette branches; copies D_80143F22 into D_80146878 at the end.'
   - - 45796
     - asm
     - func_801A0AE4
@@ -1101,20 +1105,30 @@ segments:
     - '@source: src/bof3/ui/dispatchWorkStateHandler.c'
     - '@behavior: dispatches the selected local state handler'
   - - 96044
-    - asm
-    - func_801ACF2C
+    - c
+    - stateRollWorkRoute
+    - '@source: src/bof3/ui/stateRollWorkRoute.c'
+    - '@behavior: Work-state handler slot 0 rolls a four-bit value to choose a route and the next handler, restoring the palette unless work byte 0x07 has bit 3 set.'
   - - 96492
-    - asm
-    - func_801AD0EC
+    - c
+    - stateReportInactivePhase
+    - '@source: src/bof3/ui/stateReportInactivePhase.c'
+    - '@behavior: Work-state handler slot 1: reports an inactive recordTable slot through sprintf into D_801490D8, func_80150284(5), phase 2 and work handler index 4.'
   - - 96644
-    - asm
-    - func_801AD184
+    - c
+    - stateReportInactiveCue
+    - '@source: src/bof3/ui/stateReportInactiveCue.c'
+    - '@behavior: Work-state handler slot 2: reports an inactive recordTable slot through sprintf into D_801490D8 with value 5, func_80150284(5), phase 2 and work handler index 4.'
   - - 96792
-    - asm
-    - func_801AD218
+    - c
+    - stateResetInactiveWork
+    - '@source: src/bof3/ui/stateResetInactiveWork.c'
+    - '@behavior: Work-state handler slot 3: clears the work anim bit and world flag 0x100 and resets the work handler index when the recordTable slot is inactive, restoring the route palette resource first.'
   - - 96972
-    - asm
-    - func_801AD2CC
+    - c
+    - stateResetPhaseMismatch
+    - '@source: src/bof3/ui/stateResetPhaseMismatch.c'
+    - '@behavior: Work-state handler slot 4: when D_80143BB0 is not 2, clears the work anim bit and world flag 0x100 and resets the work handler index, restoring the route palette resource first.'
   - - 97116
     - c
     - dispatchWorkModePair
@@ -1729,8 +1743,10 @@ segments:
     - asm
     - func_801BB934
   - - 164536
-    - asm
-    - func_801BDAB8
+    - c
+    - runWorkRecordServices
+    - '@source: src/bof3/ui/runWorkRecordServices.c'
+    - '@behavior: Walks the D_80146254 work records backward, skipping rows flagged 0x40, publishes the rest as the active work record and runs func_8014D260 in phase 3 or func_8014D290 otherwise.'
   - - 164732
     - c
     - findModeFreeSlot
@@ -1784,16 +1800,20 @@ segments:
     - asm
     - func_801BEBB0
   - - 169424
-    - asm
-    - func_801BEDD0
+    - c
+    - initializeWorkRouteSteps
+    - '@source: src/bof3/ui/initializeWorkRouteSteps.c'
+    - '@behavior: Walks the D_80146254 work records, publishes each as the active work record and stores the routeIndexStepSign result for D_801CD478[D_801462EC] into record byte 0x0B.'
   - - 169564
     - c
     - stateRoutesInitializeTint
     - '@source: src/bof3/ui/stateRoutesInitializeTint.c'
     - '@behavior: Scans the 0x140-byte-stride work records at D_80145E90 for a nonzero byte at 0x0B, bounded by D_80146254. If one exists, walks all records and publishes each at D_80146250 and the scratch work pointer. Input flag 0x4000 selects func_8014D664 with byte 0x4B, clears work byte 0x0B and skips func_8014D978. Otherwise, a route byte 0x08 matching D_801CD478[D_801462EC] selects func_8014D664 only when byte 0x0B is nonzero and then clears work byte 0x0B. A differing route advances byte 0x08 by byte 0x0B modulo 8 and selects func_8014D664 with the reloaded route byte. Both non-0x4000 paths call func_8014D978. This first walk returns 0 without entering the tint path. When the scan finds no nonzero 0x0B byte, D_80146325 bit 2 skips tint work and returns 1. Otherwise, each record copies its selected 32-halfword palette row at 0x80035600 to the row 0xC0 bytes higher, calls markPaletteRowEntries, clears work byte 0x0B, sets tint bytes 0x5D-0x5F to -0x40 and flag byte 0x5C to 1. Returns 1 after that path, including a non-positive record count.'
   - - 170268
-    - asm
-    - func_801BF11C
+    - c
+    - advanceWorkRecordStages
+    - '@source: src/bof3/ui/advanceWorkRecordStages.c'
+    - '@behavior: Walks the D_80146254 work records, advancing the tint and palette transition stages through offsetTintChannels, raiseWorkTintChannels and the palette row copy, and reports 1 only when every record reached step 2.'
   - - 171080
     - asm
     - func_801BF448
@@ -1801,14 +1821,20 @@ segments:
     - asm
     - func_801BF5A8
   - - 171916
-    - asm
-    - func_801BF78C
+    - c
+    - checkWorkRecordReadiness
+    - '@source: src/bof3/ui/checkWorkRecordReadiness.c'
+    - '@behavior: Walks the D_80146254 work records, scans D_80144F5A for the record byte 0x79 and advances the record step byte from 0 to 1 when func_8014DAEC reports ready; reports 1 only when every record step byte reads 1.'
   - - 172256
-    - asm
-    - func_801BF8E0
+    - c
+    - updateSelectedWorkPosition
+    - '@source: src/bof3/ui/updateSelectedWorkPosition.c'
+    - '@behavior: Copies the coordinate pairs into the per-record slots, selects the record whose byte 0x79 matches D_80144F5A[0] and publishes the scaled position delta through func_8015477C into D_80149330.'
   - - 172740
-    - asm
-    - func_801BFAC4
+    - c
+    - advanceWorkRecordsSequence
+    - '@source: src/bof3/ui/advanceWorkRecordsSequence.c'
+    - '@behavior: Publishes every active work record at D_80146250 and the scratch work pointer and runs advanceFrontWorkSequence for each.'
   - - 172852
     - asm
     - func_801BFB34
@@ -1915,8 +1941,10 @@ segments:
     - gateEntityViewScale
     - '@source: src/bof3/ui/gateEntityViewScale.c'
   - - 183608
-    - asm
-    - func_801C2538
+    - c
+    - advanceWorkProjection
+    - '@source: src/bof3/ui/advanceWorkProjection.c'
+    - '@behavior: Advances the active work record along its route from the D_80181BD4 divisor and D_80181AC0/D_80181AC4 velocity tables, projects the coordinates through func_80154F78 and func_80154F28 and stores the scaled counter delta at 0x14.'
   - - 184080
     - c
     - scaleEntityView
@@ -1991,11 +2019,15 @@ segments:
     - c
     - dispatchAlternateQuery
   - - 188952
-    - asm
-    - func_801C3A18
+    - c
+    - queryTileForwardUniform
+    - '@source: src/bof3/ui/queryTileForwardUniform.c'
+    - '@behavior: Reads the four forward map cells and checks them against value with x/y fractional-coordinate relaxation, optionally masking each cell to its high nibble.'
   - - 189304
-    - asm
-    - func_801C3B78
+    - c
+    - queryTileBoundaryUniform
+    - '@source: src/bof3/ui/queryTileBoundaryUniform.c'
+    - '@behavior: Reads the four forward map cells, requires all four to equal value, and on zero x/y fractions checks the backward column, row and corner cells, optionally masking each cell to its high nibble.'
   - - 190016
     - c
     - dispatchPositionCheck
@@ -2065,8 +2097,10 @@ segments:
     - asm
     - func_801C539C
   - - 195700
-    - asm
-    - func_801C5474
+    - c
+    - stepWorkMotionState
+    - '@source: src/bof3/ui/stepWorkMotionState.c'
+    - '@behavior: Steps the work motion countdown at 0x09 and clears the work motion and handler state when the countdown is zero, or advances the position and submits the palette row when the decremented byte matches 0x0A.'
   - - 195928
     - c
     - advanceAnimationPosition

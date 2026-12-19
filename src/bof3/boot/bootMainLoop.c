@@ -15,7 +15,7 @@ void bootMainLoop(void) {
   initBootRuntime();
   runLogoExe();
   DrawSyncCallback(captureBootVsync);
-  installCallbackSlot(0, func_8014EA80);
+  installCallbackSlot(0, initMainLookupState);
 
   for (;;) {
     VSync(2);
@@ -40,7 +40,7 @@ void bootMainLoop(void) {
           D_80143F44 = 0;
           func_8015CEBC();
           dispatchCallbackSlots();
-          installCallbackSlot(0, func_8014EA80);
+          installCallbackSlot(0, initMainLookupState);
         }
       } else {
         D_80143F44++;

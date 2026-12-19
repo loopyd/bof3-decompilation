@@ -86,9 +86,63 @@ support_sources = [
     "src/bof3/scenario/queueCompletionSubstatesPublishing.c",
     "src/bof3/scenario/runLadderSeedingRows.c",
     "src/bof3/scenario/runLadderContextBank.c",
+    "src/bof3/scenario/runStartupEventHandlers.c",
+    "src/bof3/scenario/runBandBoundsChecks.c",
+    "src/bof3/scenario/runSubstateCueLadder.c",
+    "src/bof3/scenario/runModeFlagRelease.c",
+    "src/bof3/scenario/runAudioFrontEndGates.c",
+    "src/bof3/scenario/runCueModeSubstates.c",
+    "src/bof3/scenario/runCounterGateSubstates.c",
+    "src/bof3/scenario/runTickCounterSubstates.c",
+    "src/bof3/scenario/runProgressModeRelease.c",
+    "src/bof3/scenario/runSelectorModeSteps.c",
+    "src/bof3/scenario/runSeedPublishSubstates.c",
+    "src/bof3/scenario/dispatchScenarioEvent.c",
 ]
 psyq_source = "src/bof3/support/scena02_00_psyq.c"
 headers = ["include/bof3/scenario/scena02_state.h"]
+
+[[matching.section_placements]]
+function = 0x801F7C38
+section = ".rodata"
+address = 0x801F6C3C
+size = 0x90
+
+[[matching.section_placements]]
+function = 0x801F8740
+section = ".rodata"
+address = 0x801F6D24
+size = 0x30
+
+[[matching.section_placements]]
+function = 0x801F9EA4
+section = ".rodata"
+address = 0x801F6E74
+size = 0x34
+
+[[matching.section_placements]]
+function = 0x801FA1F0
+section = ".rodata"
+address = 0x801F6EAC
+size = 0x5C
+
+[[matching.section_placements]]
+function = 0x801FA548
+section = ".rodata"
+address = 0x801F6F0C
+size = 0x78
+
+[[matching.section_placements]]
+function = 0x801FAA68
+section = ".rodata"
+address = 0x801F6F84
+size = 0x20
+
+[[matching.section_placements]]
+function = 0x801FB868
+section = ".rodata"
+address = 0x801F7094
+size = 0xA0
 
 [[matching.section_placements]]
 function = 0x801F8070

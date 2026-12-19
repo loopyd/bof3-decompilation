@@ -318,6 +318,7 @@ sources = [
     "src/bof3/battle/panelLeftBelowNeg.c",
     "src/bof3/battle/panelStepRightCall.c",
     "src/bof3/battle/panelStepRightCall2.c",
+    "src/bof3/battle/armCursorSlotKind.c",
 ]
 support_sources = [
     "src/bof3/support/battle_battle_15_symbols.c",

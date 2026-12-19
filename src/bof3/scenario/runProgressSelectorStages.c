@@ -1,0 +1,503 @@
+#include "bof3/bof3.h"
+
+extern u8 D_1F800000;
+extern u8 D_80143BB0;
+extern u16 D_80143C40;
+extern u8 D_80143F1D;
+extern u8 D_80143F1E;
+extern u8 D_80143F1F;
+extern u8 D_80143FC8[];
+extern u8 D_80143FCD[];
+extern u8 D_80143FD1[];
+extern u8 D_8014402C[];
+extern u8 D_80144030[];
+extern u8 D_80144034[];
+extern u8 D_80144F5D;
+extern u8 D_80144F5E;
+extern u8 D_80145029;
+extern u32 D_80146004;
+extern u32 D_80146008;
+extern u16 D_8014600E;
+extern u16 D_80146258;
+extern u32 D_8014686C;
+extern u8 D_80146874;
+extern u8 D_80146875;
+extern u16 D_80146876;
+typedef struct ScenaSelectorRow {
+  u8 pad_00[0x34];
+  s32 word_34;
+  s32 word_38;
+  u8 pad_3c[0x5c];
+} ScenaSelectorRow;
+extern ScenaSelectorRow D_80146888[];
+extern ScenaSelectorRow* D_80148208;
+extern u8 D_8014832E;
+extern u16 D_801490A8;
+extern s16 D_801492D8;
+extern s16 D_801492DA;
+extern u8 D_80181EBA[];
+extern u8 D_80181EBB[];
+extern u8 D_801FEA6C; /* @source 0x801FEA6C @kind data */
+extern u8 D_801FEA70; /* @source 0x801FEA70 @kind data */
+extern u8 D_801FEA7C[]; /* @source 0x801FEA7C @kind data */
+extern s32 effectSlotPairState; /* @source 0x801FEA74 @kind data */
+extern s32 D_801FEA78; /* @source 0x801FEA78 @kind data */
+extern u8 g_ScenarioProgress;
+
+s32 func_8019601C(void);
+void func_80150224(u32 arg0);
+void func_80161B24(u32 arg0, u32 arg1, u32 arg2);
+void func_80161CD0(u8 selection_id, s32 cue_level, s32 cue_shape);
+void func_8014ECAC(u16 local_mode);
+void func_8015B580(u32 arg0, s32 arg1);
+s16 func_8015477C(s32 arg0, s32 arg1);
+void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
+void func_8015C058(void);
+void func_801BE1B0(u32 arg0);
+void func_801C1DF0(u32 arg0);
+void func_801C1E3C(u32 arg0);
+void func_801C601C(u32 arg0);
+void claimActivateBothTemplates(void);
+extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
+                   u8 context_kind);
+extern void dispatchSoundCue(u32 cue_id);
+
+/* @source 0x801FC45C
+ * @behavior Entry 8 of the overlay progress-handler table at D_801FE970 (outer
+ * table entry 11 at 0x801FE964) that callProgressHandler indexes with D_80146872,
+ * driving the shared sub-state byte D_80146875 through its twenty-eight-value
+ * switch at 0x801F6D24; sub-states 9 and 15 through 19 are absent (default
+ * exit). Sub-state 0, at zero gate D_80143C40, runs resolveFrontSelection(0xB,
+ * 0x138000, 0x238000, 0x84), sets D_80143F1D/D_80143F1E/D_80143F1F to 0xFF and
+ * advances to 1; sub-state 1, at zero gate, runs func_80150224(0x27), arms
+ * D_80143BB0 to 2 and advances to 2; sub-state 2, unless D_80143BB0 reads 2,
+ * sets D_8014832E to 0x1F, runs func_80161B24(0xC, 0x64, 0x20) and
+ * func_8014ECAC(1) and advances to 3; sub-state 3, at zero gate, sets progress
+ * byte 1 and advances to 4; sub-state 4, at progress 2, claims an object index,
+ * publishes it at D_801FEA6C and seeds that row of the 0x74-byte table at
+ * D_80143FC8 (+0 = 1, +5 = 0x13, word -0x44C at +0x64, word 0x124 at +0x6C,
+ * byte 0x40 at +9 and the signed D_801492DA halfword at +0x68) and advances to
+ * 5; sub-state 5, at progress 5, runs func_8014ECAC(6) and advances to 6;
+ * sub-state 6, at zero gate, clears D_8014832E and advances to 7; sub-state 7,
+ * unless D_80143BB0 reads 2, sets flag 0xC through func_8015B580(D_8014686C,
+ * 0xC), runs resolveFrontSelection(0xC, effectSlotPairState, D_801FEA78,
+ * D_801FEA70), sets D_80143F1E and D_80143F1D to 0xFF and advances to 8;
+ * sub-state 8, at zero gate, returns unless D_80143BB0 reads 5, then runs
+ * func_8014ECAC(1), sets D_8014832E to 0x1F, clears progress, runs
+ * func_8015C058() and returns the overlay to handler 0. Sub-state 0xA decrements
+ * the countdown D_80146876 and at zero runs func_8015C058() and
+ * func_801BE1B0(0) and advances to 0xB; sub-state 0xB, at progress 2, seeds an
+ * object row (+0 = 1, +5 = 0x13, signed D_801492D8 at +0x64, word 0x2B0 at
+ * +0x6C, byte 0x20 at +9 and signed D_801492DA at +0x68), then advances to
+ * 0xC, arms the countdown with 0x20 and starts func_8015D4F8 with the selection
+ * pair and 0x64/0x20; sub-state 0xC decrements the countdown and at zero runs
+ * func_80161CD0(D_80145029, 0x64, 0x20), dispatches sound cue 0x201, advances
+ * to 0xD and raises progress; sub-state 0xD, at progress 6, seeds an object row
+ * (+0 = 1, +5 = 0x13, signed D_801492D8 at +0x64, word 0x200 at +0x6C, byte
+ * 0x20 at +9 and signed D_801492DA at +0x68) and advances to 0xE; sub-state 0xE
+ * returns while bit 0 of the D_801FEA6C row flag is set, otherwise raises bit 5
+ * of D_80146258, raises progress, copies D_80144F5D/D_80144F5E into
+ * D_801FEA7C, runs func_801C1E3C(0), runs claimActivateBothTemplates() and
+ * advances to 0xF. Sub-state 0x14 runs func_801BE1B0(1) and advances to 0x15;
+ * sub-state 0x15, at progress 0xA, seeds an object row (+0 = 1, +5 = 0x13,
+ * signed D_801492D8 at +0x64, word 0x13A at +0x6C, byte 0x40 at +9 and signed
+ * D_801492DA at +0x68) and advances to 0x16; sub-state 0x16, at progress 0x12,
+ * seeds a row (+0 = 1, +5 = 0x13, word -0x2AA at +0x64, word 0x360 at +0x6C,
+ * byte 0x20 at +9 and signed D_801492DA at +0x68), runs func_801C601C(0),
+ * advances to 0x17 and raises bit 3 of D_80146258; sub-state 0x17, at progress
+ * 0x16, seeds a row (+0 = 1, +5 = 0x13, word -0x2AA at +0x64, word 0x200 at
+ * +0x6C, byte 0x20 at +9 and signed D_801492DA at +0x68) and advances to 0x18;
+ * sub-state 0x18, at progress 0x1A, runs func_8015C058(), calls
+ * func_80161CD0(D_80145029, 0x64, 8) and func_8015B580(D_8014686C, 0xD), arms
+ * the countdown with 0x3C and advances to 0x19; sub-state 0x19 decrements the
+ * countdown and at zero runs func_80161B24(D_80143F1F, 0x64, 8) and advances to
+ * 0x1A; sub-state 0x1A, at D_801490A8 = 0xE and D_80143BB0 = 2, computes the
+ * record index (D_80148208 - D_80146888) / 0x98 into D_801FEA70, copies the
+ * selected record's +0x34 and +0x38 words into effectSlotPairState and
+ * D_801FEA78, runs func_801BE1B0(2) and advances to 0x1B; sub-state 0x1B, at
+ * zero progress, sets flag 0xE of D_8014686C, clears bit 5 of D_80146258,
+ * clears byte 0 of that indexed D_80146888 record, runs func_801C1DF0(2),
+ * copies D_801FEA7C bytes to D_80144F5D/D_80144F5E and the saved pair to
+ * D_80146004/D_80146008, stores func_8015477C(effectSlotPairState,
+ * D_801FEA78) into D_8014600E and returns the overlay to handler 0. It takes no
+ * arguments, returns nothing and its 0x18-byte frame keeps $ra.
+ * Name evidence: follows the accepted exact siblings waitProgressSelectorContext
+ * and runGatedSubstatesObject for the progress-handler identity, selection
+ * helpers and object-row shapes, and claimActivateBothTemplates for the
+ * effect-slot pair words; stored literals are this span's own immediates.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void runProgressSelectorStages(void) {
+  switch (D_80146875) {
+    case 0:
+      if (D_80143C40 != 0u) {
+        break;
+      }
+
+      resolveFrontSelection(0xb, 0x138000, 0x238000, 0x84);
+      D_80143F1D = 0xff;
+      D_80143F1E = 0xff;
+      D_80143F1F = 0xff;
+      D_80146875 = 1;
+      break;
+
+    case 1:
+      if (D_80143C40 != 0u) {
+        break;
+      }
+
+      func_80150224(0x27);
+      D_80143BB0 = 2;
+      D_80146875 = 2;
+      break;
+
+    case 2:
+      if (D_80143BB0 == 2u) {
+        break;
+      }
+
+      D_8014832E = 0x1f;
+      func_80161B24(0xc, 0x64, 0x20);
+      func_8014ECAC(1);
+      D_80146875 = 3;
+      break;
+
+    case 3:
+      if (D_80143C40 != 0u) {
+        break;
+      }
+
+      g_ScenarioProgress = 1;
+      D_80146875 = 4;
+      break;
+
+    case 4: {
+      u8 object_index;
+      u32 offset;
+
+      if (g_ScenarioProgress != 2u) {
+        break;
+      }
+
+      object_index = func_8019601C();
+      D_801FEA6C = object_index;
+      if (object_index != 0xffu) {
+        D_80143FC8[(u32)object_index * 0x74u] = 1;
+        D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
+        offset = (u32)D_801FEA6C * 0x74u;
+        *(s32*)(D_8014402C + offset) = -0x44c;
+        *(s32*)(D_80144030 + offset) = (s32)D_801492DA;
+        *(s32*)(D_80144034 + offset) = 0x124;
+        D_80143FD1[offset] = 0x40;
+      }
+
+      D_80146875 = 5;
+      break;
+    }
+
+    case 5:
+      if (g_ScenarioProgress != 5u) {
+        break;
+      }
+
+      func_8014ECAC(6);
+      D_80146875 = 6;
+      break;
+
+    case 6:
+      if (D_80143C40 != 0u) {
+        break;
+      }
+
+      D_8014832E = 0;
+      D_80146875 = 7;
+      break;
+
+    case 7:
+      if (D_80143BB0 == 2u) {
+        break;
+      }
+
+      func_8015B580(D_8014686C, 0xc);
+      resolveFrontSelection(0xc, effectSlotPairState, D_801FEA78, D_801FEA70);
+      D_80143F1E = 0xff;
+      D_80143F1D = 0xff;
+      D_80146875 = 8;
+      break;
+
+    case 8:
+      if (D_80143C40 != 0u) {
+        break;
+      }
+
+      if (D_80143BB0 == 5u) {
+        break;
+      }
+
+      func_8014ECAC(1);
+      D_8014832E = 0x1f;
+      g_ScenarioProgress = 0;
+      func_8015C058();
+      D_80146874 = 0;
+      D_80146875 = 0;
+      break;
+
+    case 10: {
+      u16* count;
+      u16 value;
+
+      count = &D_80146876;
+      value = *count;
+      *count = value - 1;
+      if (value != 0u) {
+        break;
+      }
+
+      func_8015C058();
+      func_801BE1B0(0);
+      D_80146875 = 0xb;
+      break;
+    }
+
+    case 11: {
+      u8 object_index;
+      u32 offset;
+
+      if (g_ScenarioProgress != 2u) {
+        break;
+      }
+
+      object_index = func_8019601C();
+      D_801FEA6C = object_index;
+      if (object_index != 0xffu) {
+        D_80143FC8[(u32)object_index * 0x74u] = 1;
+        D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
+        offset = (u32)D_801FEA6C * 0x74u;
+        *(s32*)(D_8014402C + offset) = (s32)D_801492D8;
+        *(s32*)(D_80144030 + offset) = (s32)D_801492DA;
+        *(s32*)(D_80144034 + offset) = 0x2b0;
+        D_80143FD1[offset] = 0x20;
+        D_80146875 = 0xc;
+        D_80146876 = 0x20;
+        func_8015D4F8(D_80181EBA[(u32)D_80145029 * 4u],
+                      D_80181EBB[(u32)D_80145029 * 4u], 0x64, 0x20);
+      }
+      break;
+    }
+
+    case 12: {
+      u16* count;
+      u16 value;
+
+      count = &D_80146876;
+      value = *count;
+      *count = value - 1;
+      if (value != 0u) {
+        break;
+      }
+
+      func_80161CD0(D_80145029, 0x64, 0x20);
+      dispatchSoundCue(0x201);
+      {
+        u8* progress = &g_ScenarioProgress;
+
+        D_80146875 = 0xd;
+        *progress = *progress + 1;
+      }
+      break;
+    }
+
+    case 13: {
+      u8 object_index;
+      u32 offset;
+
+      if (g_ScenarioProgress != 6u) {
+        break;
+      }
+
+      object_index = func_8019601C();
+      D_801FEA6C = object_index;
+      if (object_index == 0xffu) {
+        break;
+      }
+
+      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
+      offset = (u32)D_801FEA6C * 0x74u;
+      *(s32*)(D_8014402C + offset) = (s32)D_801492D8;
+      *(s32*)(D_80144030 + offset) = (s32)D_801492DA;
+      *(s32*)(D_80144034 + offset) = 0x200;
+      D_80143FD1[offset] = 0x20;
+      D_80146875 = 0xe;
+      break;
+    }
+
+    case 14:
+      if ((D_80143FC8[(u32)D_801FEA6C * 0x74u] & 1u) != 0u) {
+        break;
+      }
+
+      D_80146258 |= 0x20u;
+      {
+        u8* progress = &g_ScenarioProgress;
+
+        *progress = *progress + 1;
+      }
+      D_801FEA7C[0] = D_80144F5D;
+      D_801FEA7C[1] = D_80144F5E;
+      func_801C1E3C(0);
+      claimActivateBothTemplates();
+      D_80146875 = 0xf;
+      break;
+
+    case 20:
+      func_801BE1B0(1);
+      D_80146875 = 0x15;
+      break;
+
+    case 21: {
+      u8 object_index;
+      u32 offset;
+
+      if (g_ScenarioProgress != 0xau) {
+        break;
+      }
+
+      object_index = func_8019601C();
+      D_801FEA6C = object_index;
+      if (object_index == 0xffu) {
+        break;
+      }
+
+      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
+      offset = (u32)D_801FEA6C * 0x74u;
+      *(s32*)(D_8014402C + offset) = (s32)D_801492D8;
+      *(s32*)(D_80144030 + offset) = (s32)D_801492DA;
+      *(s32*)(D_80144034 + offset) = 0x13a;
+      D_80143FD1[offset] = 0x40;
+      D_80146875 = 0x16;
+      break;
+    }
+
+    case 22: {
+      u8 object_index;
+      u32 offset;
+
+      if (g_ScenarioProgress != 0x12u) {
+        break;
+      }
+
+      object_index = func_8019601C();
+      D_801FEA6C = object_index;
+      if (object_index == 0xffu) {
+        break;
+      }
+
+      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
+      offset = (u32)D_801FEA6C * 0x74u;
+      *(s32*)(D_8014402C + offset) = -0x2aa;
+      *(s32*)(D_80144030 + offset) = (s32)D_801492DA;
+      *(s32*)(D_80144034 + offset) = 0x360;
+      D_80143FD1[offset] = 0x20;
+      func_801C601C(0);
+      D_80146875 = 0x17;
+      D_80146258 |= 8u;
+      break;
+    }
+
+    case 23: {
+      u8 object_index;
+      u32 offset;
+
+      if (g_ScenarioProgress != 0x16u) {
+        break;
+      }
+
+      object_index = func_8019601C();
+      D_801FEA6C = object_index;
+      if (object_index == 0xffu) {
+        break;
+      }
+
+      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
+      offset = (u32)D_801FEA6C * 0x74u;
+      *(s32*)(D_8014402C + offset) = -0x2aa;
+      *(s32*)(D_80144030 + offset) = (s32)D_801492DA;
+      *(s32*)(D_80144034 + offset) = 0x200;
+      D_80143FD1[offset] = 0x20;
+      D_80146875 = 0x18;
+      break;
+    }
+
+    case 24:
+      if (g_ScenarioProgress != 0x1au) {
+        break;
+      }
+
+      func_8015C058();
+      func_80161CD0(D_80145029, 0x64, 8);
+      func_8015B580(D_8014686C, 0xd);
+      D_80146876 = 0x3c;
+      D_80146875 = 0x19;
+      break;
+
+    case 25: {
+      u16* count;
+      u16 value;
+
+      count = &D_80146876;
+      value = *count;
+      *count = value - 1;
+      if (value != 0u) {
+        break;
+      }
+
+      func_80161B24(D_80143F1F, 0x64, 8);
+      D_80146875 = 0x1a;
+      break;
+    }
+
+    case 26: {
+      ScenaSelectorRow* record;
+
+      if (D_801490A8 != 0xeu) {
+        break;
+      }
+
+      if (D_80143BB0 != 2u) {
+        break;
+      }
+
+      record = D_80148208;
+      D_801FEA70 = (u8)(record - D_80146888);
+      effectSlotPairState = record->word_34;
+      D_801FEA78 = record->word_38;
+      func_801BE1B0(2);
+      D_80146875 = 0x1b;
+      break;
+    }
+
+    case 27:
+      if (g_ScenarioProgress != 0u) {
+        break;
+      }
+
+      func_8015B580(D_8014686C, 0xe);
+      D_80146258 &= 0xffdfu;
+      ((u8*)D_80146888)[(u32)D_801FEA70 * 0x98u] = 0;
+      func_801C1DF0(2);
+      D_80144F5D = D_801FEA7C[0];
+      D_80144F5E = D_801FEA7C[1];
+      D_80146004 = effectSlotPairState;
+      D_80146008 = D_801FEA78;
+      D_8014600E = func_8015477C(effectSlotPairState, D_801FEA78);
+      D_80146874 = 0;
+      D_80146875 = 0;
+      break;
+  }
+}

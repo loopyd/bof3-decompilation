@@ -36,8 +36,10 @@ segments:
   vram: 0x801EEEF0
   subsegments:
   - - 752
-    - asm
-    - func_801EEEF0
+    - c
+    - advanceActiveRecordPool
+    - '@source: src/bof3/ui/advanceActiveRecordPool.c'
+    - '@behavior: Services the active-record pool from the requested row index and the signed weighted tick bound at 0x801455C2: clamps the remove snapshot at 0x801455B0 to the shared battle counter at 0x8014502C, and while the scaled row index stays below the bound adds records through func_801F00D4 paced by ten elapsed ticks from the 0x801455AC snapshot, stopping at row twenty and republishing that snapshot; otherwise clamps the ten-tick 0x801455AC snapshot, and when the bound is zero and the row index is at least two removes records through removeRandomActiveRecord paced by twenty elapsed ticks from the 0x801455B0 snapshot, stopping at row one and republishing that snapshot.'
   - - 1296
     - c
     - advanceWeightedCounterTick
@@ -49,22 +51,30 @@ segments:
     - '@source: src/bof3/ui/advanceVillageExpansionTier.c'
     - '@behavior: Advances the village-expansion tier byte at 0x801455C4 once the shared battle counter has moved far enough past its snapshot: returns while the tier byte already reads seven, then for each of the eight armed stride-8 local slots at 0x801457A8/0x801457A9 that carry kind four with a nonzero second byte, it sums the stride-9 byte column at 0x801F2708 over the present active-record entries whose kind byte equals the tier index plus one and counts the matches; it returns when none matched, and otherwise compares the counter word at 0x8014502C minus its snapshot at 0x801455B8 against the tier total at 0x801F2514 floored at one, then advances the tier byte, adds the tier total to the snapshot word and appends notification kind 7 to the pending queue at 0x80145E60/0x80145E5D.'
   - - 1944
-    - asm
-    - func_801EF398
+    - c
+    - advanceListEntryCount
+    - '@source: src/bof3/ui/advanceListEntryCount.c'
+    - '@behavior: Advances the list-entry count byte at 0x801455C3 once the shared battle counter at 0x8014502C has moved far enough past its snapshot at 0x801455BC: returns while the count already reads ten, then, for each of the eight stride-8 local slots at 0x801457A8/0x801457A9 that carry slot kind four and a nonzero second byte, walks the sixty stride-8 active-record entries and sums the stride-9 byte column at 0x801F2708 over the present entries whose kind byte equals the slot index plus one, counting them; it returns when no entry matched, requires the fixed requirement of twenty minus that sum floored at one to have elapsed, checks the village-expansion tier at 0x801455C4 against the gate table entry at 0x801F2523 for the current count, and advances the count byte, adds the requirement to the snapshot and appends notification kind 6 to the pending queue at 0x80145E60/0x80145E5D.'
   - - 2348
-    - asm
-    - func_801EF52C
+    - c
+    - advanceWeightedSlotProgress
+    - '@source: src/bof3/ui/advanceWeightedSlotProgress.c'
+    - '@behavior: Advances the progress byte at +3 of each stride-8 local slot carrying slot kind five: seeds an unset progress byte to one and its snapshot word at +4 to the shared battle counter at 0x8014502C, leaves a byte of eleven or more alone, and otherwise sums the stride-9 byte column at 0x801F2707 over the present active records owned by the slot, derives the required elapsed count from six times the slot +2 byte minus that sum minus twelve floored at five, divides the elapsed counter ticks by that requirement, raises the progress byte by the quotient and caps it at the village-expansion tier plus four, republishes the slot snapshot, and appends notification kind zero with the index of the first active record owned by the slot to the pending queue at 0x80145E60/0x80145E61.'
   - - 2948
-    - asm
-    - func_801EF784
+    - c
+    - resolveSlotRecordStates
+    - '@source: src/bof3/ui/resolveSlotRecordStates.c'
+    - '@behavior: Resolves the state byte at +2 of every active record owned by a stride-8 local slot carrying slot kind nine: marks a record state one while the elapsed battle count from its progress anchor word is below six times the slot argument plus one; otherwise a record still below state two rolls rand() masked to 0..127 and reduced by 100 above 100 against a chance derived from the stride-9 byte column at 0x801F2705 and ten times the scaled slot argument, removing the record and queueing its index with the 0x80 bit through 0x80145E30/0x80145E44 when at least two active records remain or marking it state three when fewer do, while a roll at or above the chance compares a second draw against the three-byte threshold table at 0x801EEC04 indexed by the slot argument to mark the record state two below the threshold and state three otherwise; every state marking appends notification kind two with the record index to the pending queue at 0x80145E60/0x80145E61.'
   - - 3664
     - c
     - resolveSlotBattleOutcomes
     - '@source: src/bof3/ui/resolveSlotBattleOutcomes.c'
     - '@behavior: Resolves the pending battle outcome of every armed local slot record: walks the eight stride-8 local record slots at 0x801457A8 carrying slot kind 0xD and, for each, walks the sixty stride-8 active-record entries at 0x801455C8, taking the present entry whose kind byte equals the slot index plus one and whose +3 outcome byte carries the 0x10 armed state. The low nibble of that outcome byte selects one of four per-kind record tables (0x801C8970/0x801C8974, 0x801C90E9/0x801C90F2, 0x801C98B1/0x801C98B8, 0x801C9E89/0x801C9E8E) indexed by the record state byte, giving a halfword bound and a byte flag; the bound selects the first of the eight six-byte band entries at 0x801F2530 whose threshold it does not reach, and the record is skipped unless the shared battle count at 0x8014502C minus its progress anchor reaches that entry requirement. The outcome byte keeps only its low nibble; a set table flag bit 3 stores outcome 0x30 directly, and otherwise the entry weight raises a success chance of the weight plus the weight times the record stride-9 byte over twenty, clamped to 0..100 as a signed halfword, which a rand() draw below it marks with outcome 0x20. A second draw below thirty minus twice that byte stores outcome 0x40 with record state 0x37, and every other draw marks outcome 0x30. Each resolved record appends notification kind 3 and its record index to the pending queue at 0x80145E60/0x80145E61 and advances the queue append byte at 0x80145E5D.'
   - - 4776
-    - asm
-    - func_801EFEA8
+    - c
+    - advanceCountedSlotProgress
+    - '@source: src/bof3/ui/advanceCountedSlotProgress.c'
+    - '@behavior: Advances the progress byte at +3 of each stride-8 local slot carrying slot kind eleven: seeds an unset progress byte to five and its snapshot word at +4 to the shared battle counter at 0x8014502C, and when the progress byte is below the village-expansion cap table entry at 0x801F2560 counts the present active records owned by the slot, divides the elapsed counter ticks by six minus that count, and when the low halfword of the quotient is nonzero raises the progress byte by the quotient and caps it at the cap table entry, republishes the slot snapshot, and appends notification kind one with the index of the first active record owned by the slot to the pending queue at 0x80145E60/0x80145E61.'
 - - 5332
   - bin
   - header_data

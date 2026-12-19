@@ -44,8 +44,10 @@ segments:
     - asm
     - clearGlobalResetWork
   - - 320
-    - asm
-    - func_801F2D40
+    - c
+    - renderProjectedRecordQuad
+    - '@source: src/bof3/world/renderProjectedRecordQuad.c'
+    - '@behavior: Draws one translucent textured quad from the work record argument: projects the record word +0x04 through func_801AFF04, writes the +0x24 size pair twice and converts it through func_801AFFD8, centres the four vertices on the projected point, textures them with setUVWH(0xE0, 0x30, 0x1F, 0x1F), GetClut(0xA0, 0x1E3) and GetTPage(0, 2, 0x2C0, 0x100), colours the quad from record byte +0x03 and submits the 0x28-byte packet through func_80155A08 with the record words +0x04 and +0x08.'
   - - 796
     - asm
     - initWorkEntry
@@ -55,8 +57,10 @@ segments:
     - '@source: src/bof3/world/stateSeedWorkRecords.c'
     - '@behavior: publishes the main-RAM work-table base 0x800E4800 into the record cursor cell at 0x801F63EC and seeds the table by calling the per-record initialiser at 0x801F2F1C for each of its 16 records of 0x28-byte stride, advancing the published cursor by one stride after every call.'
   - - 1076
-    - asm
-    - func_801F3034
+    - c
+    - dispatchWorkRecordHandlers
+    - '@source: src/bof3/world/dispatchWorkRecordHandlers.c'
+    - '@behavior: Runs the shared initialiser func_801AFE18 on a 0x20-byte local scratch area, publishes the main-RAM work-table base 0x800E4800 into the cursor cell 0x801F63EC and walks its 16 records of 0x28-byte stride. Every record with active byte +0x00 set has the handler at index byte +0x01 of the local table 0x801F56F4 called, is passed to this target quad drawer 0x801F2D40 and sets the result flag; returns that flag (1 when any record was active) in $v0.'
   - - 1276
     - c
     - stateWorkDoubleVelocity
@@ -73,11 +77,15 @@ segments:
     - '@source: src/bof3/world/setupQuadMotionRecords.c'
     - '@behavior: Copies 55 quad records, derives their centers and velocities, clears rotation halfwords and recenters their four corners.'
   - - 2232
-    - asm
-    - func_801F34B8
+    - c
+    - advanceQuadMotionRecords
+    - '@source: src/bof3/world/advanceQuadMotionRecords.c'
+    - '@behavior: Walks the 55 quad records of the target table at 0x800E4FA8, the source quad cursor at 0x80147B40 and the 0x18-byte motion table at 0x800E4A80. Each record increments its z velocity +0x0C by one, adds velocities +0x08/+0x0A/+0x0C into positions +0x00/+0x02/+0x04 and hands the current triple to this target projector 0x801F3588; all three cursors advance one record per iteration.'
   - - 2440
-    - asm
-    - func_801F3588
+    - c
+    - projectQuadCorners
+    - '@source: src/bof3/world/projectQuadCorners.c'
+    - '@behavior: Reseeds the motion record rotation halfwords +0x10/+0x12/+0x14 from rand() masked with 0xFC0, builds a zero-translation rotation matrix through RotMatrix/SetTransMatrix/SetRotMatrix, then walks the four 6-byte corners of the target quad from halfword +0x02, projects each through RotTrans and stores the transformed x/y/z pair plus the motion position halfwords +0x00/+0x02/+0x04 into the destination quad.'
   - - 2724
     - c
     - callWorkStepTable2
@@ -86,16 +94,20 @@ segments:
     - asm
     - seedPositionAndHeight
   - - 2924
-    - asm
-    - func_801F376C
+    - c
+    - renderWhiteCircleGrows
+    - '@source: src/bof3/world/renderWhiteCircleGrows.c'
+    - '@behavior: Step handler of the byte-1 handler table at 0x801F56FC: projects the work record cursor words +0x34/+0x38/+0x3C through func_801AFF04 into the scratchpad screen pair 0x1F800034/0x1F800036, copies it into record halfwords +0x2E and +0x30, paints a circle of radius +0x18 through 0x801F3D90 with inner colour 0xFF and outer colour record byte +0x5C, then advances byte +0x5C by 2, adds 5 to the radius word +0x18 and, once it reaches 0x191, arms countdown byte +0x09 with 0x0F and advances state byte +0x01.'
   - - 3148
     - c
     - renderWhiteCircleExpires
     - '@source: src/bof3/world/renderWhiteCircleExpires.c'
     - '@behavior: Overlay step handler, entry 2 of the state-byte-1 handler table at 0x801F56FC: projects the work record cursor words at +0x34/+0x38/+0x3C through the shared projector 0x801AFF04 into the scratchpad screen pair at 0x1F800034/0x1F800036, copies that pair into the record halfwords +0x2E and +0x30, paints a white circle of radius halfword +0x18 around that point through the circle helper 0x801F3D90 with 0xFF as both colours, then decrements the frame countdown byte +0x09 and, when it reaches zero, seeds the white tint triplet at +0x5F/+0x5E/+0x5D with 0x60 and advances the state byte +0x01 by one.'
   - - 3360
-    - asm
-    - func_801F3920
+    - c
+    - renderWhiteCircleShrinks
+    - '@source: src/bof3/world/renderWhiteCircleShrinks.c'
+    - '@behavior: Step handler of the byte-1 handler table at 0x801F56FC: projects the work record cursor words +0x34/+0x38/+0x3C through func_801AFF04 into the scratchpad screen pair, copies it into record halfwords +0x2E and +0x30, paints a circle of radius +0x18 through 0x801F3D90 with inner colour 0xFF and outer colour record byte +0x5C, calls renderFullscreenColorTile and stateEveryLiveLocal, subtracts 2 from byte +0x5C and 0x0A from the radius word +0x18 and, once that word reads zero or less, advances g_ScenarioProgress and state byte +0x01.'
   - - 3604
     - asm
     - seedGatedWorkState
@@ -173,8 +185,10 @@ segments:
     - stateClearBitPair3
     - '@source: src/bof3/world/stateClearBitPair3.c'
   - - 6164
-    - asm
-    - func_801F4414
+    - c
+    - dispatchEffectCondition
+    - '@source: src/bof3/world/dispatchEffectCondition.c'
+    - '@behavior: Condition handler entry 7 of the code-pointer run at 0x801F62DC: clears bit 0 of byte 0x74 of the work record published at 0x80146884, returns unless 0x80145F09 reads 2, matches the five three-byte entries at 0x801F636C against key byte 0x80145E98 low bits and the signed halfwords 0x80147B26/0x80147B2A, and switches on the matching index to five arms that build a live-record bitmask over the 0x140-byte-stride records counted by 0x80146254 from the halfwords 0x80145EC6/0x80145ECA and feed it to func_801BE1B0. Arms 0 to 4 then set work byte 0x77 from flags 0x18 to 0x1B (or 8/9), and the finishing arms clear halfword 0x7E, set bit 0 of 0x80147CC8, call func_8015C088 and arm 0x801448EB/0x801448EC/0x801448EE with 0x0C/0/0x0F.'
   - - 7448
     - c
     - stateApplyWorkRow
@@ -234,11 +248,15 @@ segments:
     - stateGateRecordDecrement
     - '@source: src/bof3/world/stateGateRecordDecrement.c'
   - - 9056
-    - asm
-    - func_801F4F60
+    - c
+    - claimCueRecordRow
+    - '@source: src/bof3/world/claimCueRecordRow.c'
+    - '@behavior: Overlay cue-table claim callback from the main-executable entry table: searches the four 4-byte entries at 0x801F63CC for the first matching both byte arguments with key low nibble equal to 0x80145E98, tests flag bit 0x1C of bank 0x80144F28 through func_8015B5D4, arms the entry flag through func_8015B5F4, queues cue 0x206, allocates a front-end row through func_8019601C and, when it is not 0xFF, clears bit 0x1C through func_8015B580 and seeds the 0x74-stride row at 0x80143FC8 with bytes 1/0/0x18/0x1B and the entry byte pair at halfwords +0x36/+0x3A; returns 0 on no match or set flag, 1 otherwise.'
   - - 9456
-    - asm
-    - func_801F50F0
+    - c
+    - advanceFrontendMode
+    - '@source: src/bof3/world/advanceFrontendMode.c'
+    - '@behavior: Front-end mode stepper over the signed mode byte 0x801448EC with a ten-entry table: mode 0 ticks countdown 0x801448EE and publishes 0x80147B24/0x80147B28 into 0x80149308/0x8014930C with 0x80181BD7 shifted left 3 at 0x8014932E; mode 1 waits on 0x80149332 and runs func_801C601C then stores 4/1; mode 2 waits on 0x80146867, branches on 0x80147B67==9 or publishes 0x80145EC4/0x80145EC8 with 0x80181BD8 shifted left 3; mode 3 releases through func_8015477C/func_80154FD8/func_8015C058; mode 4 allocates a row and seeds 0x34/0x38/0/5/0x3C then arms 0x1E/5/0x41; mode 5 ticks the countdown and either releases through func_8015B580/func_8015507C and moves to mode 9 or walks the 0x28-byte records at 0x801F629C by adding signed velocity bytes shifted right 8 into twelve positions and decrements 0x80147AB5/0x80147AB7/0x80147AB6 by 4; mode 9 ticks the countdown and at zero clears the mode/state bytes and stores 3/0 into 0x80146874/0x80146875.'
   - - 10736
     - c
     - queueBlockElementsSize

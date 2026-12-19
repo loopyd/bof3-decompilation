@@ -24,6 +24,12 @@ sources = [
     "src/bof3/scenario/waitSelectorContextStage.c",
     "src/bof3/scenario/audioFxObjectRows.c",
     "src/bof3/scenario/callWorkStateHandler4.c",
+    "src/bof3/scenario/stateProgressRouteSteps.c",
+    "src/bof3/scenario/waitProgressObjectRows.c",
+    "src/bof3/scenario/waitProgressContextStage.c",
+    "src/bof3/scenario/runProgressSelectorStages.c",
+    "src/bof3/scenario/runProgressPartyStages.c",
+    "src/bof3/scenario/requestPackedStageCues.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena08_00_symbols.c",
@@ -106,6 +112,10 @@ support_sources = [
     "src/bof3/scenario/emitMovesCursorCell.c",
     "src/bof3/scenario/emitCenteredPointSize.c",
     "src/bof3/scenario/runGatedSubstatesObject.c",
+    "src/bof3/scenario/tickRenderRecordQuads.c",
+    "src/bof3/scenario/renderRotatingRingQuads.c",
+    "src/bof3/scenario/renderTrailFan2.c",
+    "src/bof3/scenario/renderRotatingCircleLines.c",
 ]
 psyq_source = "src/bof3/support/scena08_00_psyq.c"
 
@@ -139,6 +149,38 @@ function = 0x801FC21C
 section = ".rodata"
 address = 0x801F6CE4
 size = 0x40
+
+# The thirteen-value sub-state switch of the handler at 0x801FABA0 dispatches
+# through the thirteen-word table at 0x801F6C04 in the leading table data.
+[[matching.section_placements]]
+function = 0x801FABA0
+section = ".rodata"
+address = 0x801F6C04
+size = 0x34
+
+# The nineteen-value sub-state switch of the handler at 0x801FB270 dispatches
+# through the nineteen-word table at 0x801F6C3C in the leading table data.
+[[matching.section_placements]]
+function = 0x801FB270
+section = ".rodata"
+address = 0x801F6C3C
+size = 0x4C
+
+# The twenty-eight-value sub-state switch of the handler at 0x801FC45C
+# dispatches through the twenty-eight-word table at 0x801F6D24.
+[[matching.section_placements]]
+function = 0x801FC45C
+section = ".rodata"
+address = 0x801F6D24
+size = 0x70
+
+# The 101-value sub-state switch of the handler at 0x801FD704 dispatches
+# through the 101-word table at 0x801F6DB4 in the leading table data.
+[[matching.section_placements]]
+function = 0x801FD704
+section = ".rodata"
+address = 0x801F6DB4
+size = 0x194
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA08.EMI#0", payload_sha256 = "2bd99408dffb9b0dc137160eb6b0adeafd64988e1a9fc3ea24843ad587e87466", load_address = 0x801f6c00, size = 32384 }

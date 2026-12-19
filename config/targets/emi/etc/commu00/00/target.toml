@@ -66,6 +66,11 @@ sources = [
     "src/bof3/ui/selectUiMode23.c",
     "src/bof3/ui/setVariantTaskStatus.c",
     "src/bof3/ui/resolveSlotBattleOutcomes.c",
+    "src/bof3/ui/advanceActiveRecordPool.c",
+    "src/bof3/ui/advanceListEntryCount.c",
+    "src/bof3/ui/advanceWeightedSlotProgress.c",
+    "src/bof3/ui/resolveSlotRecordStates.c",
+    "src/bof3/ui/advanceCountedSlotProgress.c",
 ]
 support_sources = [
     "src/bof3/support/commu00_symbols.c",

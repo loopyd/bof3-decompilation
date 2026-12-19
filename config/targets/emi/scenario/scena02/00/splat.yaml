@@ -35,20 +35,33 @@ segments:
     - c
     - resetScenarioProgress
   - - 1532
-    - asm
-    - func_801F71FC
+    - c
+    - runStartupEventHandlers
+    - '@source: src/bof3/scenario/runStartupEventHandlers.c'
+    - '@behavior: Chain slot 1 of the 31-word code-pointer run at 0x801FE288;
+      processes the shared event halfword D_80143F00 across events 0, 3, 5,
+      0xB, 0xD, 0xF, 0x10, 0x12, 0x16, 0x17, 0x1A, 0x1B, 0x1C, 0x1D, 0x2D
+      and 0x5A and advances the chain by storing 2 in D_80146872.'
   - - 3680
     - c
     - callPrimaryStateHandler
   - - 3740
-    - asm
-    - func_801F7A9C
+    - c
+    - runBandBoundsChecks
+    - '@source: src/bof3/scenario/runBandBoundsChecks.c'
+    - '@behavior: Chain slot 3 of the 31-word code-pointer run at 0x801FE288;
+      runs the overlay bounds gates for event 0x1A behind the flag gates of
+      D_8014686C and ends in the startup or primary cell match.'
   - - 4144
     - c
     - noopHandler
   - - 4152
-    - asm
-    - func_801F7C38
+    - c
+    - runSubstateCueLadder
+    - '@source: src/bof3/scenario/runSubstateCueLadder.c'
+    - '@behavior: Primary state 2 handler; steps D_80146875 through the 36-word
+      case table at 0x801F6C3C with front-end cues, mode flags, selector seeds
+      and overlay release.'
   - - 5224
     - c
     - noopHandler2
@@ -77,8 +90,12 @@ segments:
     - c
     - queueEndWaitRelease
   - - 5876
-    - asm
-    - func_801F82F4
+    - c
+    - runModeFlagRelease
+    - '@source: src/bof3/scenario/runModeFlagRelease.c'
+    - '@behavior: Primary state 6 handler; steps D_80146875 through the 6-word
+      case table at 0x801F6CF4 with action dispatch, selector seed, flag clearing
+      and overlay release.'
   - - 6456
     - c
     - runLadderContextBank
@@ -108,8 +125,12 @@ segments:
       0xA and 0xB through func_8015B5A8 and sets flag 0x34 through the shared
       flag setter func_8015B580.'
   - - 6976
-    - asm
-    - func_801F8740
+    - c
+    - runAudioFrontEndGates
+    - '@source: src/bof3/scenario/runAudioFrontEndGates.c'
+    - '@behavior: Primary state 8 handler; steps D_80146875 through the 12-word
+      case table at 0x801F6D24 with cue calls, selector seed, flag-gated record
+      checks and audio front-end release.'
   - - 8312
     - c
     - runLadderRowsToggle
@@ -250,17 +271,33 @@ segments:
       shared bytes 0x80146865 through 0x80146867, the sub-state byte and
       D_80146874.'
   - - 12964
-    - asm
-    - func_801F9EA4
+    - c
+    - runCueModeSubstates
+    - '@source: src/bof3/scenario/runCueModeSubstates.c'
+    - '@behavior: Primary state 0x0F handler; steps D_80146875 through the
+      13-word case table at 0x801F6E74 with progress checks, mode requests,
+      cue queue, selector seeds and overlay release.'
   - - 13808
-    - asm
-    - func_801FA1F0
+    - c
+    - runCounterGateSubstates
+    - '@source: src/bof3/scenario/runCounterGateSubstates.c'
+    - '@behavior: Primary state 0x10 handler; steps D_80146875 through the
+      23-word case table at 0x801F6EAC with progress checks, selector seeds,
+      counter gates and overlay release.'
   - - 14664
-    - asm
-    - func_801FA548
+    - c
+    - runTickCounterSubstates
+    - '@source: src/bof3/scenario/runTickCounterSubstates.c'
+    - '@behavior: Primary state 0x11 handler; steps D_80146875 through the
+      30-word case table at 0x801F6F0C with tick counter phases, cue calls,
+      selector seeds and overlay release.'
   - - 15976
-    - asm
-    - func_801FAA68
+    - c
+    - runProgressModeRelease
+    - '@source: src/bof3/scenario/runProgressModeRelease.c'
+    - '@behavior: Primary state 0x12 handler; steps D_80146875 through the
+      8-word case table at 0x801F6F84 with progress waits, mode flags, action
+      helpers and overlay release.'
   - - 16468
     - c
     - runLadderSelectorContexts
@@ -324,8 +361,12 @@ segments:
     - c
     - stateFlagQueueReturn
   - - 18284
-    - asm
-    - func_801FB36C
+    - c
+    - runSelectorModeSteps
+    - '@source: src/bof3/scenario/runSelectorModeSteps.c'
+    - '@behavior: Primary state 0x18 handler; steps D_80146875 through the
+      21-word case table at 0x801F6FF4 with selector mode helpers, predicate
+      gates and overlay release.'
   - - 19140
     - c
     - runSubstateStepsRelease
@@ -341,8 +382,12 @@ segments:
       front-end record step 0x91 once that mode byte leaves 2, and slot 17
       releases once progress reads 0x1A.'
   - - 19560
-    - asm
-    - func_801FB868
+    - c
+    - runSeedPublishSubstates
+    - '@source: src/bof3/scenario/runSeedPublishSubstates.c'
+    - '@behavior: Primary state 0x1A handler; steps D_80146875 through the
+      31-word case table at 0x801F7094 and the 8-word selector table at
+      0x801F7114 with record seeders, mode helpers and overlay release.'
   - - 20588
     - c
     - queueCompletionSubstatesPublishing
@@ -535,8 +580,12 @@ segments:
     - c
     - stateSkillAfterAbility
   - - 27520
-    - asm
-    - func_801FD780
+    - c
+    - dispatchScenarioEvent
+    - '@source: src/bof3/scenario/dispatchScenarioEvent.c'
+    - '@behavior: Two-argument event handler matching the shared event halfword
+      D_80143F00 and the packed event-word ranges across events 3, 0xF, 0x1A,
+      0x1B and 0x1C and arming the scenario state on a match.'
   - - 30072
     - c
     - callHelperArg4Solo

@@ -180,6 +180,13 @@ sources = [
     "src/bof3/ui/renderEquipSlotRows3.c",
     "src/bof3/ui/drawShopParameterPanel.c",
     "src/bof3/ui/dispatchShopUiState.c",
+    "src/bof3/ui/renderPartyMemberBox2.c",
+    "src/bof3/ui/renderEquipCategoryAvailability2.c",
+    "src/bof3/ui/renderPanelFrame3.c",
+    "src/bof3/ui/renderNoteListPanel.c",
+    "src/bof3/ui/renderFieldSkillPanel.c",
+    "src/bof3/ui/drawShopItemDetail.c",
+    "src/bof3/ui/drawShopItemValue.c",
 ]
 support_sources = [
     "src/bof3/support/shop00_symbols.c",

@@ -12,6 +12,7 @@ support_sources = [
     "src/bof3/support/bmagic_magic225_03_symbols.c",
     "src/bof3/bmagic/checkDownHeadingHeader.c",
     "src/bof3/bmagic/stepPositionPairGrow.c",
+    "src/bof3/bmagic/stepPositionPairRamp.c",
     "src/bof3/bmagic/stateEligibleBattlerInitialize.c",
     "src/bof3/bmagic/callDispatchIndexService4.c",
     "src/bof3/bmagic/resourceClaimFreeRecord5.c",
@@ -19,6 +20,12 @@ support_sources = [
     "src/bof3/support/magic225_03_psyq.c",
     "src/bof3/bmagic/magic22503DispatchTables.c",
     "src/bof3/bmagic/stateArmStepAdvance.c",
+    "src/bof3/bmagic/initWorkPoolSpans.c",
+    "src/bof3/bmagic/queuePoolRecords.c",
+    "src/bof3/bmagic/queuePerEligibleSlots.c",
+    "src/bof3/bmagic/stateReleaseBattlerRecords.c",
+    "src/bof3/bmagic/renderTintedDiscRing.c",
+    "src/bof3/bmagic/renderFullscreenTintQuad.c",
 ]
 psyq_source = "src/bof3/support/magic225_03_psyq.c"
 

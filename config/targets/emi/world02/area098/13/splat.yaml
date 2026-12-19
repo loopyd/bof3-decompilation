@@ -159,8 +159,10 @@ segments:
     - asm
     - spawnSectorRecord
   - - 8828
-    - asm
-    - func_801F4E7C
+    - c
+    - renderSectorRecordPass
+    - '@source: src/bof3/world/renderSectorRecordPass.c'
+    - '@behavior: Per-frame render pass over the sixteen 0x1C-byte-stride records of the shared work table at 0x800E4800. It installs GetTPage(0, 1, 0x3C0, 0) on the packet published at g_PrimCursor through SetDrawMode with dfe 0 and dtd 1, appends the 0xC-byte draw-mode packet under ordering-table slot 2, runs the 0x20-byte projection setup 0x801AFE18 on its own stack scratch, and walks the sixteen records: for each one whose lead byte reads nonzero it arms its result flag, calls the handler at that record byte +1 of the row based at 0x801F5FBC with the record pointer in the first argument, and draws the record through renderRecordSectorFan. Returns 1 when any record was active and 0 when every lead byte read zero.'
   - - 9056
     - c
     - countdownReloadShotLatch
@@ -176,8 +178,10 @@ segments:
     - '@source: src/bof3/world/stepReleaseShotLatch.c'
     - '@behavior: on its first pass sets the one-shot latch byte at 0x801F6514 to 1 when it reads zero, then decrements the record countdown byte at +0x02, adds 0x400 to the record word at +0x08 and adds that word into the record word at +0x10, subtracts 8 from the record byte at +0x03, and clears the record byte at +0x00 when the countdown reaches zero.'
   - - 9296
-    - asm
-    - func_801F5050
+    - c
+    - drawFlatQuadStrip
+    - '@source: src/bof3/world/drawFlatQuadStrip.c'
+    - '@behavior: Flat quad strip emitter driven by the work-record position. It installs GetTPage(0, 1, 0x3C0, 0) on the packet published at g_PrimCursor through SetDrawMode with dfe 0 and dtd 1, appends the 0xC-byte draw-mode packet under ordering-table slot 2, runs the 0x20-byte projection setup 0x801AFE18 on a 0x40-byte stack scratch, seeds its position vector from the work words at 0x34 minus 0x20000, 0x38 and the depth 0x02000000, and projects that point into the near and, at depth 0x05000000, the far entry of its screen pair. Four times it steps the position by 0x10000, reinstalls the draw mode with dtd 0, links the projected coordinates through 0x80155A08 at size 0xC, stamps the POLY_F4 at g_PrimCursor through 0x8017A9A4, flags it semi-transparent, copies the previous near and far pairs into vertices 0 and 1, reprojects both depths, copies those into vertices 2 and 3, writes the shade byte argument into the red, green and blue bytes, and links the 0x18-byte packet.'
   - - 9792
     - c
     - stateClearTableHead
@@ -187,8 +191,10 @@ segments:
     - '@source: src/bof3/world/stateClaimFreeRecord.c'
     - '@behavior: walks the 8 entries of the 0x18-byte-stride record table at 0x800E4800 and claims the first entry whose lead byte reads zero by storing 1 there, then seeds that record with byte 1 = 0, byte 2 = 0x10, the triple at 0x04/0x08/0x0C copied from words 0x34/0x38/0x3C of the scratch work object behind 0x1F800044, halfword 0x14 = 0x100, byte 0x16 = 0x40 and byte 0x17 = 0 before returning on the claim.'
   - - 9992
-    - asm
-    - func_801F5308
+    - c
+    - tickCentreRimRecords
+    - '@source: src/bof3/world/tickCentreRimRecords.c'
+    - '@behavior: Per-frame tick and draw pass over the eight 0x18-byte-stride records of the shared 0x800E4800 table. It runs the 0x20-byte projection setup 0x801AFE18 on its own stack scratch and walks the eight records: for each record whose lead byte reads nonzero it arms its result flag, post-decrements the countdown byte at 0x02, subtracts 0x10 from the halfword at 0x14, clears the lead byte when the decremented countdown reaches zero, and draws the record through renderConvertedCentreRim. Returns 1 when any record was active and 0 when every lead byte read zero.'
   - - 10172
     - asm
     - renderConvertedCentreRim
@@ -199,8 +205,10 @@ segments:
     - asm
     - seedEffectEntryFrom
   - - 11584
-    - asm
-    - func_801F5940
+    - c
+    - drawEffectEntryPass
+    - '@source: src/bof3/world/drawEffectEntryPass.c'
+    - '@behavior: Effect entry draw pass over the sixteen 0x2C-byte-stride entries of the shared effect table at 0x800E48C0. It installs GetTPage(0, 1, 0x380, 0x100) on the packet published at g_PrimCursor through SetDrawMode with dfe 0 and dtd 1, appends the 0xC-byte draw-mode packet under ordering-table slot 2, runs the 0x20-byte projection setup 0x801AFE18 on its own stack scratch, and walks the sixteen entries: it draws each entry through 0x801F5580, adds 0x10 to that entry spin halfword at 0x24 and advances to the next entry.'
   - - 11764
     - asm
     - setConditionalFlagPair
@@ -234,8 +242,10 @@ segments:
     - '@source: src/bof3/world/queueSharedUiElement.c'
     - '@behavior: Queues the four shared UI elements of the horizontal run x = 4..7 at y = 5 through the shared marker queue func_801A4BC0 with size 0x50, one element per iteration of an unsigned byte counter bounded by 4 whose masked value plus 4 is the x argument; it takes no arguments and returns nothing.'
   - - 12828
-    - asm
-    - func_801F5E1C
+    - c
+    - requestFrontSelectionOnce
+    - '@source: src/bof3/world/requestFrontSelectionOnce.c'
+    - '@behavior: Guarded one-shot front selection request. It returns at once while the shared sub-state byte D_801448EC reads nonzero or the shared primary mode byte D_80143BB0 reads 2. When both gates are open it publishes the front selector bundle, storing the shared halfword D_80143F00 into D_80145048 and the shared words D_80145EC4 and D_80145EC8 into D_80145040 and D_80145044, requests selection 0x62 with context 0x380000 and 0x2C0000 of kind 1 through 0x8019FA28, runs the shared overlay release helper 0x8015C058, and clears D_801448EB and D_801448EC.'
   - - 12988
     - c
     - stateResetRecordEntry

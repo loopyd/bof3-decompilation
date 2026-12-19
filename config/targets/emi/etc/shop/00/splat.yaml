@@ -319,7 +319,7 @@ segments:
     - c
     - renderRowSelectorPanel
     - '@source: src/bof3/ui/renderRowSelectorPanel.c'
-    - '@behavior: draws the shop screen''s fixed three-row selector panel and marks the selected row: the 0x52 by 0x48 shaded rectangle at (x + 4, y + 4) through func_801AE3F0 with the trailing constant 0 and the main-RAM CLUT-bank byte D_80144952, its frame through func_801DD350 at (x, y) with the constants 9 and 8, then the three row textures through func_8014F800 at x + 0x1C and y + 0xB + row * 0x14 with the texture handles 0xD2 + row, the constant 0 and 0xFF, and finally the selected row''s marker position through the panel coordinate helper func_801647C4 at (x + 0x1C, y + 0xD + D_801E60F0 * 0x14) with the constant 0, so the overlay row index D_801E60F0 - the byte the sub-step handler stepChargePriceSubstep walks up and down over the range 0..2 - selects the row the marker sits on; the callers pass the panel origin (0x6E, 0x4C), two of them sliding x with the frame timer.'
+    - '@behavior: draws the shop screen''s fixed three-row selector panel and marks the selected row: the 0x52 by 0x48 shaded rectangle at (x + 4, y + 4) through func_801AE3F0 with the trailing constant 0 and the main-RAM CLUT-bank byte D_80144952, its frame through renderPanelFrame at (x, y) with the constants 9 and 8, then the three row textures through func_8014F800 at x + 0x1C and y + 0xB + row * 0x14 with the texture handles 0xD2 + row, the constant 0 and 0xFF, and finally the selected row''s marker position through the panel coordinate helper func_801647C4 at (x + 0x1C, y + 0xD + D_801E60F0 * 0x14) with the constant 0, so the overlay row index D_801E60F0 - the byte the sub-step handler stepChargePriceSubstep walks up and down over the range 0..2 - selects the row the marker sits on; the callers pass the panel origin (0x6E, 0x4C), two of them sliding x with the frame timer.'
   - - 25236
     - c
     - appendFullscreenDimTile
@@ -391,20 +391,22 @@ segments:
     - c
     - renderShopPriceList
     - '@source: src/bof3/ui/renderShopPriceList.c'
-    - '@behavior: shop slot price list of the eight-row shop panel: it draws the 0x9E by 0x70 shaded rectangle at (x + 3, y + 3) through func_801AE3F0 with the shade 0 and the caller''s flag byte as the trailing argument, its frame through func_801DD350 at (x, y) with the constants 0x12 and 0xD, and then one row per shop slot. Every row draws the icon handle func_801502D0(row + 0xDE) through func_8014F800 at x + 8 with the 0xFF mask and, at x + 0x70, the amount formatted into the shared text buffer D_80145AD4 with the EMI-local format string D_801D0CDC: ten times the +6 byte of the field record that the record index byte D_80145FCC[arg0 * 0x140] selects, the same amount the confirm step drawListChargeConfirm subtracts from the main-RAM value D_80144F50, with the buffer''s fourth byte set to 0x60 before the buffer is submitted through func_8014FF0C. A row whose bit in that record''s +0x19 mask byte D_80144981 is set, or whose index equals the caller''s selected row byte, draws its icon with the shade 2 and every other row with the row shade: 7 when D_80144F50 is below the row amount or that mask byte is nonzero, otherwise 7 or 0 as the caller''s flag byte is nonzero or zero. Rows step 13 pixels down the panel and all eight slots always draw.'
+    - '@behavior: shop slot price list of the eight-row shop panel: it draws the 0x9E by 0x70 shaded rectangle at (x + 3, y + 3) through func_801AE3F0 with the shade 0 and the caller''s flag byte as the trailing argument, its frame through renderPanelFrame at (x, y) with the constants 0x12 and 0xD, and then one row per shop slot. Every row draws the icon handle func_801502D0(row + 0xDE) through func_8014F800 at x + 8 with the 0xFF mask and, at x + 0x70, the amount formatted into the shared text buffer D_80145AD4 with the EMI-local format string D_801D0CDC: ten times the +6 byte of the field record that the record index byte D_80145FCC[arg0 * 0x140] selects, the same amount the confirm step drawListChargeConfirm subtracts from the main-RAM value D_80144F50, with the buffer''s fourth byte set to 0x60 before the buffer is submitted through func_8014FF0C. A row whose bit in that record''s +0x19 mask byte D_80144981 is set, or whose index equals the caller''s selected row byte, draws its icon with the shade 2 and every other row with the row shade: 7 when D_80144F50 is below the row amount or that mask byte is nonzero, otherwise 7 or 0 as the caller''s flag byte is nonzero or zero. Rows step 13 pixels down the panel and all eight slots always draw.'
   - - 29776
     - c
     - buildSlotList
     - '@source: src/bof3/ui/buildSlotList.c'
-    - '@behavior: shop slot-list builder: emits the shop panel strip through renderPanelStrip with the panel x constant 0x14, the phase-relative second argument (0x10 - phaseTimer * 10) masked with 0xFFFE, the height constant 0x118, the constant 0x13 and the main-RAM CLUT-bank byte D_80144952 as the fifth argument (its byte argument selects whether the frame timer phaseTimer or zero supplies the phase offset); then walks the slots while the byte result of the mode scanner func_801BDB7C(0) has not been reached, drawing each slot through the field-list emitter func_801D826C with the even row offset (slot * 54 + 0x3E) & 0xFFFE, the leading byte of the 0x140-byte-stride record D_80145FCC of that slot, the nonzero state of the bit-mask byte D_80144981[164 * record] and the constant 0; finally draws the shop panel through drawShopMoneyPanel at phaseTimer * 32 + 0xB4 with the y constant 0x26, the constant 0 and the main-RAM value D_80144F50.'
+    - '@behavior: shop slot-list builder: emits the shop panel strip through renderPanelStrip with the panel x constant 0x14, the phase-relative second argument (0x10 - phaseTimer * 10) masked with 0xFFFE, the height constant 0x118, the constant 0x13 and the main-RAM CLUT-bank byte D_80144952 as the fifth argument (its byte argument selects whether the frame timer phaseTimer or zero supplies the phase offset); then walks the slots while the byte result of the mode scanner func_801BDB7C(0) has not been reached, drawing each slot through the field-list emitter renderPartyMemberBox with the even row offset (slot * 54 + 0x3E) & 0xFFFE, the leading byte of the 0x140-byte-stride record D_80145FCC of that slot, the nonzero state of the bit-mask byte D_80144981[164 * record] and the constant 0; finally draws the shop panel through drawShopMoneyPanel at phaseTimer * 32 + 0xB4 with the y constant 0x26, the constant 0 and the main-RAM value D_80144F50.'
   - - 30132
     - c
     - tickPhaseTimerAdvance
     - '@source: src/bof3/ui/tickPhaseTimerAdvance.c'
     - '@behavior: shop work-block step counter shared by the phase steps commitSlotRowFlag, rollbackSlotRowStep and retreatSlotRowStep: submits the texture row 0x1C at row 0x14 through func_8014F800, passing the value returned by func_801502D0(work byte + 0x63) as its fifth argument, then counts the shared frame timer phaseTimer down by one. When that countdown reaches zero, or the shared pad state D_80145AA8 is nonzero, it re-arms phaseTimer with 0x3C, advances the work byte by one and reports whether the advanced byte now equals the limit argument by returning 1, and otherwise reports 0; a countdown that is still running with a clear pad state leaves both cells untouched.'
   - - 30316
-    - asm
-    - func_801D826C
+    - c
+    - renderPartyMemberBox
+    - '@source: src/bof3/ui/renderPartyMemberBox2.c'
+    - '@behavior: shop party-member status box: paints the 0x7D by 0x30 inset at (x+3, y+3) through func_801AE3F0 with the flag shade and D_80144952, then draws the record icon through mapShopIconKind, the five name glyph codes through func_8014F800 at (x+0x14, y+3), the level through sprintf with "%3d" and func_80150098 at (x+0x16, y+0x17), the status marker through func_8014FC90 at (x+0x2E, y+0x17) with D_801E5814 or D_801E581C, the HP and MP cur/max rows formatted from the record halfwords, and the sprite stream D_801E547C plus the portrait emitter func_801DA1D8 at (x+0x14, y+0x12).'
   - - 31444
     - asm
     - func_801D86D4
@@ -519,14 +521,18 @@ segments:
     - asm
     - func_801DC1F4
   - - 47868
-    - asm
-    - func_801DC6FC
+    - c
+    - renderEquipCategoryAvailability
+    - '@source: src/bof3/ui/renderEquipCategoryAvailability2.c'
+    - '@behavior: shop equipment category availability panel: paints the 0x99 by 0x9A inset and the two lower strips through func_801AE3F0, queries the visible row window with func_801AFD10 over the two parallel lists D_801C893C and D_801C8950, emits the rows through func_801AF800 with the func_801AF494 availability test and the selection shades, then draws the caption D_801E5B48 through func_8014F800, the category counter through sprintf and func_80150098, the sprite streams D_801E5638, D_801E5650, D_801E5644 and D_801E565C through func_801AF390, the border pieces through func_801AF2A0, and closes with func_801AFA1C.'
   - - 49756
     - asm
     - func_801DCE5C
   - - 51024
-    - asm
-    - func_801DD350
+    - c
+    - renderPanelFrame
+    - '@source: src/bof3/ui/renderPanelFrame3.c'
+    - '@behavior: shop panel frame drawer: installs GetTPage(0, 0, 0x380, 0x100) as a draw-mode packet at g_PrimCursor appended at slot 1 as 0xC bytes, then draws the border of an 8-pixel cell grid as eight border-piece sprites through func_801AF2A0: pieces 0x29 and 0x2E per column, 0x2B and 0x2C per row, and corners 0x28, 0x2A, 0x2D and 0x2F.'
   - - 51576
     - asm
     - func_801DD578
@@ -594,7 +600,7 @@ segments:
     - c
     - renderNumberedShopStrip
     - '@source: src/bof3/ui/renderNumberedShopStrip.c'
-    - '@behavior: shop slot-list renderer called with no arguments by the phase step refreshListBackgroundStep: it reads the visible-list length through func_801BDB7C(0) and, while the slot index stays below it, draws each visible slot through the field-list emitter func_801D826C with the panel-relative x (0x11 - phaseTimer * 40) masked to 0xFFFF, the even row offset (slot * 54 + 0x3E) & 0xFFFE, the field-record index D_80181B10[D_80144F5A[slot]] and bit 1 of that record''s flag byte D_8014496F as the fourth argument, then formats the one-based slot ordinal through sprintf into the shared text buffer D_80145AD4 with the EMI-local "%d" format string D_801D0E60 and draws it through the main-exe text emitter func_80150098 at (0x1A - phaseTimer * 40) by the sign-extended row y slot * 54 + 0x43 with the alignment constant 0; afterwards it emits the slidable off-screen slot region through func_801DF00C at (0x96 + phaseTimer * 45) masked to 0xFFFF with the y constant 0x3B and the shop panel strip through renderPanelStrip with the fixed panel arguments 0x14, (0x12 - phaseTimer * 8) & 0xFFFE, 0x118 and 0x13 plus the main-RAM CLUT-bank byte D_80144952.'
+    - '@behavior: shop slot-list renderer called with no arguments by the phase step refreshListBackgroundStep: it reads the visible-list length through func_801BDB7C(0) and, while the slot index stays below it, draws each visible slot through the field-list emitter renderPartyMemberBox with the panel-relative x (0x11 - phaseTimer * 40) masked to 0xFFFF, the even row offset (slot * 54 + 0x3E) & 0xFFFE, the field-record index D_80181B10[D_80144F5A[slot]] and bit 1 of that record''s flag byte D_8014496F as the fourth argument, then formats the one-based slot ordinal through sprintf into the shared text buffer D_80145AD4 with the EMI-local "%d" format string D_801D0E60 and draws it through the main-exe text emitter func_80150098 at (0x1A - phaseTimer * 40) by the sign-extended row y slot * 54 + 0x43 with the alignment constant 0; afterwards it emits the slidable off-screen slot region through func_801DF00C at (0x96 + phaseTimer * 45) masked to 0xFFFF with the y constant 0x3B and the shop panel strip through renderPanelStrip with the fixed panel arguments 0x14, (0x12 - phaseTimer * 8) & 0xFFFE, 0x118 and 0x13 plus the main-RAM CLUT-bank byte D_80144952.'
   - - 58380
     - asm
     - func_801DF00C
@@ -610,7 +616,7 @@ segments:
     - c
     - renderShopListCursors
     - '@source: src/bof3/ui/renderShopListCursors.c'
-    - '@behavior: shop screen draw called with no arguments by the phase step finishListCursorsStep, the cursor/confirm handler drawSwapSavedSelection and the sub-step handler gateDimTileSubstep: it emits the shop background through renderBackgroundTilesKind with the main-RAM index byte D_80144953, reads the visible-list length through func_801BDB7C(0), draws the shop panel strip through renderPanelStrip with the fixed panel arguments 0x14, 0x12, 0x118 and 0x13 plus the main-RAM CLUT-bank byte D_80144952, then draws every visible slot below that length through the field-list emitter func_801D826C with the fixed x 0x11, the even row offset (slot * 54 + 0x3E) & 0xFFFE, the field-record index D_80181B10[D_80144F5A[slot]] and bit 1 of that record''s flag byte shifted down to 0/1, formats the one-based slot ordinal through sprintf into the shared text buffer D_80145AD4 with the EMI-local "%d" format string D_801D0E60 and draws it through the main-exe text emitter func_80150098 at x 0x1A by the sign-extended row y slot * 54 + 0x43 with the alignment constant that same flag bit selects (7 set, 0 clear); afterwards it emits the off-screen slot region through func_801DF00C at (0x96, 0x3B) and marks both shop selections through emitLineRectangleBorder with the D_801E5BC8[slot][column] coordinate pair and the sprite/palette constants 0x7E/0x30 or 0x80/0x34 chosen by that cell''s flag byte - first the saved pair D_8014865A/D_8014865D unless the saved kind byte still holds the 0x7F "no saved selection" sentinel, with the selection argument 0, then the live cursor pair D_80148658/D_80148659 with the selection argument 1.'
+    - '@behavior: shop screen draw called with no arguments by the phase step finishListCursorsStep, the cursor/confirm handler drawSwapSavedSelection and the sub-step handler gateDimTileSubstep: it emits the shop background through renderBackgroundTilesKind with the main-RAM index byte D_80144953, reads the visible-list length through func_801BDB7C(0), draws the shop panel strip through renderPanelStrip with the fixed panel arguments 0x14, 0x12, 0x118 and 0x13 plus the main-RAM CLUT-bank byte D_80144952, then draws every visible slot below that length through the field-list emitter renderPartyMemberBox with the fixed x 0x11, the even row offset (slot * 54 + 0x3E) & 0xFFFE, the field-record index D_80181B10[D_80144F5A[slot]] and bit 1 of that record''s flag byte shifted down to 0/1, formats the one-based slot ordinal through sprintf into the shared text buffer D_80145AD4 with the EMI-local "%d" format string D_801D0E60 and draws it through the main-exe text emitter func_80150098 at x 0x1A by the sign-extended row y slot * 54 + 0x43 with the alignment constant that same flag bit selects (7 set, 0 clear); afterwards it emits the off-screen slot region through func_801DF00C at (0x96, 0x3B) and marks both shop selections through emitLineRectangleBorder with the D_801E5BC8[slot][column] coordinate pair and the sprite/palette constants 0x7E/0x30 or 0x80/0x34 chosen by that cell''s flag byte - first the saved pair D_8014865A/D_8014865D unless the saved kind byte still holds the 0x7F "no saved selection" sentinel, with the selection argument 0, then the live cursor pair D_80148658/D_80148659 with the selection argument 1.'
   - - 60684
     - c
     - appendFullscreenDimTile2
@@ -684,11 +690,15 @@ segments:
     - '@source: src/bof3/ui/rebuildShopListState.c'
     - '@behavior: shop list/state rebuild: clears the overlay counter byte D_801E6258 and refills the eight D_801E6264 slots with the indices of the 0xA4-byte field records at D_8014496F whose low bit is set, then rewrites the shop UI state block at D_80148330 through the pointer anchored at D_80148331 and, when func_80166140(0xF) returns zero, the second state block at D_80148408..0x8014840E; called by the phase advance handler rebuildListPhaseStep with no arguments.'
   - - 66860
-    - asm
-    - func_801E112C
+    - c
+    - renderNoteListPanel
+    - '@source: src/bof3/ui/renderNoteListPanel.c'
+    - '@behavior: shop note-list panel: paints the 0x99 by 0xA0 inset and two lower strips through func_801AE3F0 and draws the note cache caption D_801E5D1C with func_8014F800; queries the row window with func_801AFD10 over the skill-notes bank D_8014546C, emits the rows through func_801AF930 with the func_801660DC icon and ability-object cost, formats the func_801664A0 counter with "%3d/%3d" through sprintf and func_80150098, submits the streams D_801E5C78 and D_801E5C84 through func_801AF390, draws the border pieces through func_801AF2A0 and closes with func_801AFA1C.'
   - - 68368
-    - asm
-    - func_801E1710
+    - c
+    - renderFieldSkillPanel
+    - '@source: src/bof3/ui/renderFieldSkillPanel.c'
+    - '@behavior: shop per-record skill list panel: paints the 0x92 by 0xA0 inset through func_801AE3F0, walks the ten skill bytes at offset +0x7A of the 164-byte field record selected by task byte +0x0A and emits each nonzero ability kind through func_801AF930 with the func_801660DC icon and ability-object cost, then draws the record five-glyph name run through func_8014F800, the two sprite streams D_801E5C78, D_801E5C90, D_801E5CA8 and D_801E5CB4 through func_801AF390, and the border pieces through func_801AF2A0.'
   - - 69504
     - c
     - dispatchCommand
@@ -875,7 +885,7 @@ segments:
     - c
     - drawShopPriceList
     - '@source: src/bof3/ui/drawShopPriceList.c'
-    - '@behavior: shop price list panel of the sliding shop panel: draws the 0xAD by 0x9F shaded rectangle at (x + 3, y + 3) through func_801AE3F0 with task byte 0xA as the fifth argument and the main-RAM CLUT-bank byte D_80144952 as the sixth, then one row per entry of the count-prefixed list the task holds at +0x20. Each entry is a (kind, index) pair: the row value is lookupShopValueRecord(kind, index) scaled by task byte 0xB through scaleByPercentFloor and formatted into the shared text buffer D_80145AD4 with the "%6dZ" string D_801D0E88; the row draws the icon cell D_801E5E0C[func_80165E04(kind, index) & 0xFF] through func_801AEA80, the record func_80165D48(kind, index) masked through func_801AF20C as the handle of func_8014F800, and the buffer text through func_80150098, the two text emitters sharing the row shade. The shade is 7 and the icon mode 1 when task byte 0xA is nonzero or the main-RAM money word D_80144F50 is below the row value, and 0 and 0 otherwise; the highlighted row (index == task byte 0xC) draws twice, the second copy two pixels up, and the panel frame func_801DD350 closes the body with the constants 0x14 and 0x13.'
+    - '@behavior: shop price list panel of the sliding shop panel: draws the 0xAD by 0x9F shaded rectangle at (x + 3, y + 3) through func_801AE3F0 with task byte 0xA as the fifth argument and the main-RAM CLUT-bank byte D_80144952 as the sixth, then one row per entry of the count-prefixed list the task holds at +0x20. Each entry is a (kind, index) pair: the row value is lookupShopValueRecord(kind, index) scaled by task byte 0xB through scaleByPercentFloor and formatted into the shared text buffer D_80145AD4 with the "%6dZ" string D_801D0E88; the row draws the icon cell D_801E5E0C[func_80165E04(kind, index) & 0xFF] through func_801AEA80, the record func_80165D48(kind, index) masked through func_801AF20C as the handle of func_8014F800, and the buffer text through func_80150098, the two text emitters sharing the row shade. The shade is 7 and the icon mode 1 when task byte 0xA is nonzero or the main-RAM money word D_80144F50 is below the row value, and 0 and 0 otherwise; the highlighted row (index == task byte 0xC) draws twice, the second copy two pixels up, and the panel frame renderPanelFrame closes the body with the constants 0x14 and 0x13.'
   - - 75204
     - c
     - advancePanelXClamp
@@ -889,18 +899,20 @@ segments:
     - retreatPanelXTo70
     - '@source: src/bof3/ui/panelTasksShop00.c'
   - - 75396
-    - asm
-    - func_801E3284
+    - c
+    - drawShopItemDetail
+    - '@source: src/bof3/ui/drawShopItemDetail.c'
+    - '@behavior: shop row detail panel: resolves the selected row of the count-prefixed list at task +0x20 through lookupShopValueRecord, scaleByPercentFloor, func_80165D48 and func_80165E04, paints the 0xAA by 0x3C inset with func_801AE3F0, draws the icon cell D_801E5E1C, the record text through func_8014F800, the scaled value through sprintf and func_80150098, the multiplier and two func_8016628C prices through func_801502D0 handles and func_8014F800, then installs the texture page and draws the border through func_801AF2A0.'
   - - 76536
     - c
     - forwardPanelTask1
     - '@source: src/bof3/ui/forwardPanelTask1.c'
-    - '@behavior: forwards the global panel task root (panelTaskRoot) to func_801E3284.'
+    - '@behavior: forwards the global panel task root (panelTaskRoot) to drawShopItemDetail.'
   - - 76576
     - c
     - dispatchPanelState1
     - '@source: src/bof3/ui/dispatchPanelState1.c'
-    - '@behavior: calls the handler D_801E5E2C[panel task root state byte] with no arguments (framed jalr), then forwards the same panel task root to the shop panel step func_801DC6FC.'
+    - '@behavior: calls the handler D_801E5E2C[panel task root state byte] with no arguments (framed jalr), then forwards the same panel task root to the shop panel step renderEquipCategoryAvailability.'
   - - 76660
     - c
     - advancePanelXClamp2
@@ -910,18 +922,20 @@ segments:
     - retreatPanelXTo75
     - '@source: src/bof3/ui/panelTasksShop00.c'
   - - 76788
-    - asm
-    - func_801E37F4
+    - c
+    - drawShopItemValue
+    - '@source: src/bof3/ui/drawShopItemValue.c'
+    - '@behavior: shop row value panel: resolves the value through func_801D3688 and the record through func_80165D48, paints the 0xAA by 0x1C inset through func_801AE3F0, draws the icon cell D_801E5E38 and the record text, formats the value with "%6dZ", the value times task byte +0x0C with "%7dZ" and the multiplier with "*%2d" through sprintf and func_80150098, then installs the texture page and draws the border through func_801AF2A0.'
   - - 77692
     - c
     - forwardPanelTask2
     - '@source: src/bof3/ui/forwardPanelTask2.c'
-    - '@behavior: forwards the global panel task root (panelTaskRoot) to the shop panel draw helper func_801E37F4; the call result is unused and the wrapper returns nothing.'
+    - '@behavior: forwards the global panel task root (panelTaskRoot) to the shop panel draw helper drawShopItemValue; the call result is unused and the wrapper returns nothing.'
   - - 77732
     - c
     - dispatchPanelState2
     - '@source: src/bof3/ui/dispatchPanelState2.c'
-    - '@behavior: panel state dispatcher sibling of dispatchPriceListState/dispatchPanelState1: calls the handler D_801E5E48[shopPanelRoot->state] selected by the panel task root state byte with no arguments (framed jalr), then forwards the same panel task root to the shop panel step func_801E112C.'
+    - '@behavior: panel state dispatcher sibling of dispatchPriceListState/dispatchPanelState1: calls the handler D_801E5E48[shopPanelRoot->state] selected by the panel task root state byte with no arguments (framed jalr), then forwards the same panel task root to the shop panel step renderNoteListPanel.'
   - - 77816
     - c
     - advancePanelXClamp3
@@ -942,7 +956,7 @@ segments:
     - c
     - dispatchPanelState3
     - '@source: src/bof3/ui/dispatchPanelState3.c'
-    - '@behavior: panel state dispatcher sibling of dispatchPriceListState/dispatchPanelState1/dispatchPanelState2: calls the handler D_801E5E5C[shopPanelRoot->state] selected by the panel task root state byte with no arguments (framed jalr), then forwards the same panel task root to the shop panel step func_801E1710.'
+    - '@behavior: panel state dispatcher sibling of dispatchPriceListState/dispatchPanelState1/dispatchPanelState2: calls the handler D_801E5E5C[shopPanelRoot->state] selected by the panel task root state byte with no arguments (framed jalr), then forwards the same panel task root to the shop panel step renderFieldSkillPanel.'
   - - 78156
     - c
     - advancePanelXClamp4
@@ -963,7 +977,7 @@ segments:
     - c
     - dispatchFieldListState
     - '@source: src/bof3/ui/dispatchFieldListState.c'
-    - '@behavior: panel state dispatcher sibling of dispatchPriceListState/dispatchPanelState1/dispatchPanelState2/dispatchPanelState3/dispatchListBuildState: calls the handler D_801E5E70[shopPanelRoot->state] selected by the panel task root state byte with no arguments (framed jalr), then forwards the same panel task root to the shop field-list emitter func_801D826C with its x and field-6 halfwords, its byte 0xA and the constants 0 and 0.'
+    - '@behavior: panel state dispatcher sibling of dispatchPriceListState/dispatchPanelState1/dispatchPanelState2/dispatchPanelState3/dispatchListBuildState: calls the handler D_801E5E70[shopPanelRoot->state] selected by the panel task root state byte with no arguments (framed jalr), then forwards the same panel task root to the shop field-list emitter renderPartyMemberBox with its x and field-6 halfwords, its byte 0xA and the constants 0 and 0.'
   - - 78516
     - c
     - retreatPanelXNeg1503
@@ -1055,12 +1069,12 @@ segments:
     - c
     - drawShopTexturePanel
     - '@source: src/bof3/ui/drawShopTexturePanel.c'
-    - '@behavior: shop panel emitter reached from the panel state dispatcher dispatchPanelFrameState, which forwards the global panel task root: emits the 0x9A by 0x39 shaded panel rectangle through func_801AE3F0 at the task x and field-6 halfwords offset by 3 with the constant 0 and the main-RAM CLUT-bank byte D_80144952 as the two trailing stack arguments, draws the panel frame through func_801DD350 at the same task halfwords with the constants 0x12 and 6, and submits the texture row selected by the task byte at 0xA offset by 0x100 through func_8014F800 at (x + 0xE, field-6 + 4) with the constants 0 and 0xFF and the word returned by func_801502D0 as the fifth argument.'
+    - '@behavior: shop panel emitter reached from the panel state dispatcher dispatchPanelFrameState, which forwards the global panel task root: emits the 0x9A by 0x39 shaded panel rectangle through func_801AE3F0 at the task x and field-6 halfwords offset by 3 with the constant 0 and the main-RAM CLUT-bank byte D_80144952 as the two trailing stack arguments, draws the panel frame through renderPanelFrame at the same task halfwords with the constants 0x12 and 6, and submits the texture row selected by the task byte at 0xA offset by 0x100 through func_8014F800 at (x + 0xE, field-6 + 4) with the constants 0 and 0xFF and the word returned by func_801502D0 as the fifth argument.'
   - - 82588
     - c
     - drawFieldGridPanel
     - '@source: src/bof3/ui/drawFieldGridPanel.c'
-    - '@behavior: shop panel emitter reached from the panel state dispatcher dispatchFieldIconState, which forwards the global panel task root: emits the panel backing through func_801AE3F0 with the task''s x/field-6 halfwords offset by 3, the constants 0x72 and 0x58, the constant 0 and the main-RAM CLUT-bank byte D_80144952. It then walks the eight 0xA4-byte-stride field records at D_80144952 + 0x1B, and for every record whose byte at +2 has bit 0 set and whose byte at +0x16 matches the main-RAM byte D_80148361 it emits that record through emitShopFieldIcon at the task''s x/field-6 coordinates plus a running (x, y) icon offset (the record byte at +0 is the third argument). The x offset steps by 0x25 and wraps to 0 with the y offset stepping by 0x2A once it reaches 0x4B. Finally it draws the panel frame through func_801DD350 with the task''s x/field-6 halfwords and the constants 0xD and 0xA.'
+    - '@behavior: shop panel emitter reached from the panel state dispatcher dispatchFieldIconState, which forwards the global panel task root: emits the panel backing through func_801AE3F0 with the task''s x/field-6 halfwords offset by 3, the constants 0x72 and 0x58, the constant 0 and the main-RAM CLUT-bank byte D_80144952. It then walks the eight 0xA4-byte-stride field records at D_80144952 + 0x1B, and for every record whose byte at +2 has bit 0 set and whose byte at +0x16 matches the main-RAM byte D_80148361 it emits that record through emitShopFieldIcon at the task''s x/field-6 coordinates plus a running (x, y) icon offset (the record byte at +0 is the third argument). The x offset steps by 0x25 and wraps to 0 with the y offset stepping by 0x2A once it reaches 0x4B. Finally it draws the panel frame through renderPanelFrame with the task''s x/field-6 halfwords and the constants 0xD and 0xA.'
   - - 82888
     - c
     - emitShopFieldIcon

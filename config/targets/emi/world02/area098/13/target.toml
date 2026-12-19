@@ -27,6 +27,11 @@ sources = [
     "src/bof3/world/stateSpawnIntervalSpawn.c",
     "src/bof3/world/queueSharedUiElement.c",
     "src/bof3/world/stateStatusClearGate.c",
+    "src/bof3/world/renderSectorRecordPass.c",
+    "src/bof3/world/drawFlatQuadStrip.c",
+    "src/bof3/world/tickCentreRimRecords.c",
+    "src/bof3/world/drawEffectEntryPass.c",
+    "src/bof3/world/requestFrontSelectionOnce.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area098_13_symbols.c",

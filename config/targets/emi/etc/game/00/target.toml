@@ -223,6 +223,23 @@ sources = [
     "src/bof3/ui/stateIndexTintCompletes.c",
     "src/bof3/ui/stateTintRaiseCompletes.c",
     "src/bof3/ui/selectSequenceSetFactor.c",
+    "src/bof3/ui/runFrontWorkServices.c",
+    "src/bof3/ui/updateWorkAreaRecords.c",
+    "src/bof3/ui/stateRollWorkRoute.c",
+    "src/bof3/ui/stateReportInactivePhase.c",
+    "src/bof3/ui/stateReportInactiveCue.c",
+    "src/bof3/ui/stateResetInactiveWork.c",
+    "src/bof3/ui/stateResetPhaseMismatch.c",
+    "src/bof3/ui/runWorkRecordServices.c",
+    "src/bof3/ui/initializeWorkRouteSteps.c",
+    "src/bof3/ui/advanceWorkRecordStages.c",
+    "src/bof3/ui/checkWorkRecordReadiness.c",
+    "src/bof3/ui/updateSelectedWorkPosition.c",
+    "src/bof3/ui/advanceWorkRecordsSequence.c",
+    "src/bof3/ui/advanceWorkProjection.c",
+    "src/bof3/ui/queryTileForwardUniform.c",
+    "src/bof3/ui/queryTileBoundaryUniform.c",
+    "src/bof3/ui/stepWorkMotionState.c",
 ]
 support_sources = [
     "src/bof3/support/game00_symbols.c",
@@ -251,6 +268,12 @@ function = 0x801ACEBC
 section = ".rodata"
 address = 0x80195ED4
 size = 0x14
+
+[[matching.section_placements]]
+function = 0x801ACF2C
+section = ".rodata"
+address = 0x80195EEC
+size = 0x20
 
 [[companion_overlays]]
 target = "emi/etc/shop/00"

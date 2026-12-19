@@ -33,25 +33,33 @@ segments:
     - asm
     - armDualCue
   - - 176
-    - asm
-    - func_801F2CB0
+    - c
+    - renderRotatingQuadDrift
+    - '@source: src/bof3/world/renderRotatingQuadDrift.c'
+    - '@behavior: per-frame drawer for the three 0x4BC-byte records of the rotating-quad table at 0x800E4800: arms GetTPage(0, 1, 0x380, 0x100), SetDrawMode and appendRenderPrim(1, 0xC), builds the projected position vector from work record words 0x34/0x38/0x3C at 0x1F800044, calls renderRadialTriangleFan with the position, work byte 0x0A shifted left two and colours 0x80/0, fills the 0x20-byte projection scratch through func_801AFE18, then walks the three records calling renderRotatingQuadTrail, raising record halfword 0x14 by four, incrementing work byte 0x0A with clamp to 0x20 and record halfword 0x14 reset to 0x80 past 0x20, lowering record word 0x08 by 0x70000, raising halfword 0x10 by 0x40 and lowering halfword 0x12 by 0x18. Afterwards it decrements work byte 0x09 and on zero re-arms it with 0x20 and advances work byte 0x01.'
   - - 604
-    - asm
-    - func_801F2E5C
+    - c
+    - renderRotatingQuadFade
+    - '@source: src/bof3/world/renderRotatingQuadFade.c'
+    - '@behavior: second per-frame drawer for the three 0x4BC-byte records of the rotating-quad table at 0x800E4800: arms GetTPage(0, 1, 0x380, 0x100), SetDrawMode and appendRenderPrim(1, 0xC), builds the projected position vector from work record words 0x34/0x38/0x3C at 0x1F800044, calls renderRadialTriangleFan with the position, work byte 0x09 shifted left two and colours 0x80/0, fills the 0x20-byte projection scratch through func_801AFE18, then walks the three records calling renderRotatingQuadTrail, raising record halfword 0x10 by 0x40 and lowering record halfword 0x14 by 8. Afterwards it decrements work byte 0x09 and on zero advances work byte 0x01 without re-arming.'
   - - 920
     - c
     - callWorkReset
     - '@source: src/bof3/world/callWorkReset13.c'
   - - 952
-    - asm
-    - func_801F2FB8
+    - c
+    - renderRotatingQuadTrail
+    - '@source: src/bof3/world/renderRotatingQuadTrail.c'
+    - '@behavior: draws a 32-pass rotating quad trail from one 0x4BC-byte record of the rotating-quad table at 0x800E4800: it builds the first point from record words 0x00/0x04/0x08 with the angle at 0x10 and extent at 0x12 through func_801783C8 and func_801782FC, projects it through func_801AFF04 and copies the screen pair. Each pass takes a POLY_G4 at g_PrimCursor with SetPolyG4 and semi-transparency on, copies the two screen entries into the first corners, clamps alpha record 0x14, decrements angle by 0x20, raises point z by 0x70000, copies the point into delta, raises extent by 0x18, rebuilds point x/y, zeroes delta z, resets point z to record word 0x08, accumulates the length returned by func_801786E8(func_80178818(&delta, &delta)), forms the perpendicular (-delta.vy, delta.vx, 0), projects the new point offset plus and minus the perpendicular scaled by ((accumulated * func_801782FC(0x40)) / func_801783C8(0x80)) >> 12 into the two screen entries, copies them into corners 2 and 3, drops alpha by four and clamps it, writes the last colour triplets and queues the 0x24-byte packet under ordering-table slot 1 until 32 passes have run.'
   - - 2204
     - c
     - stateSeedRotatingQuad
     - '@source: src/bof3/world/stateSeedRotatingQuad.c'
   - - 2348
-    - asm
-    - func_801F352C
+    - c
+    - renderRadialTriangleFan
+    - '@source: src/bof3/world/renderRadialTriangleFan.c'
+    - '@behavior: fills the 0x20-byte projection scratch through func_801AFE18, projects arg0 into the first screen pair through func_801AFF04, converts the size pair whose first halfword is arg1 through func_801AFFD8 and takes the converted first halfword plus the low bit of the shared frame counter 0x80143E6C as the signed radius. It then runs 32 passes of one semi-transparent POLY_G3 at g_PrimCursor: each pass seeds it through func_8017A97C, turns semi-transparency on, writes the projected centre as vertex 0, advances the phase by 0x80, takes vertices 1 and 2 at the current and advanced phases through func_801783C8 for x and func_801782FC for y with products shifted down by twelve, writes arg2 as the first colour triplet and arg3 as the other two, and queues the 0x1C-byte packet under ordering-table slot 1 until the unsigned 16-bit phase reaches 0x1000.'
   - - 2772
     - c
     - callWorkStepTable2
@@ -63,13 +71,15 @@ segments:
     - c
     - stateClampAdvanceStep
     - '@source: src/bof3/world/stateClampAdvanceStep.c'
-    - '@behavior: advances the work record''s signed word at 0x1C by 0x1000000 and clamps it to the word at 0x14 plus 0x8000000, sweeps the halfword at 0x20 down by 0x200 around the helper call func_801F38DC, decrements countdown byte 0x09 and, when it reads zero, re-arms it with 0x10 and advances the work-byte-1 dispatch step.'
+    - '@behavior: advances the work record''s signed word at 0x1C by 0x1000000 and clamps it to the word at 0x14 plus 0x8000000, sweeps the halfword at 0x20 down by 0x200 around the helper call renderTexturedTrailQuads, decrements countdown byte 0x09 and, when it reads zero, re-arms it with 0x10 and advances the work-byte-1 dispatch step.'
   - - 3168
     - asm
     - tickPhaseCountdown
   - - 3292
-    - asm
-    - func_801F38DC
+    - c
+    - renderTexturedTrailQuads
+    - '@source: src/bof3/world/renderTexturedTrailQuads.c'
+    - '@behavior: fills the 0x20-byte projection scratch through func_801AFE18, copies the work record words 0x0C through 0x18 at the scratchpad pointer cell 0x1F800044 as a base vector and reads record halfword 0x20 as the turn angle. It offsets the base by func_801783C8 for x and func_801782FC for y shifted left five, lowers z by record word 0x24 and clamps it no lower than record word 0x14, projects that point into the first screen pair through func_801AFF04, clamps a second copy of z no higher than record word 0x1C and projects it into the second screen pair. While the working depth stays below record word 0x1C plus 0x1000000 it emits a POLY_FT4 at g_PrimCursor with SetPolyFT4 and semi-transparency off, copies the previous screen pairs as the first corners, advances angle by 0x100 and depth by 0x100000, projects the updated point into the last two corners, writes texture coordinates (0x7F,0xBF), (0x7F,0xA0), (0x60,0xBF) and (0x60,0xA0) with colour 0x80, takes the texture page from GetTPage(1, 0, 0x140, 0x100) and colour lookup from GetClut(0, 0x1E7), and queues the 0x28-byte packet under ordering-table slot 1.'
   - - 4048
     - c
     - callWorkStepTable3
@@ -83,41 +93,47 @@ segments:
     - c
     - stateSeedFrontendRecord
     - '@source: src/bof3/world/stateSeedFrontendRecord.c'
-    - '@behavior: once the shared scenario progress byte at 0x80146864 reads 0x0C, increments the work record''s byte-2 dispatch step, raises the shared overlay state byte 0x8014933B to 0x23 and seeds the front-end record row returned by func_8019601C with occupancy 1 at byte 0, handler selector 0x18 at byte 5, entry state 0x17 at byte 1 and 0x0A at byte 2, then every frame drives the four-way block drawer submitIndexedBlockCopy with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five and always runs func_801F49A0 twice and the four-block drawer renderSplitBlockBackdrop.'
+    - '@behavior: once the shared scenario progress byte at 0x80146864 reads 0x0C, increments the work record''s byte-2 dispatch step, raises the shared overlay state byte 0x8014933B to 0x23 and seeds the front-end record row returned by func_8019601C with occupancy 1 at byte 0, handler selector 0x18 at byte 5, entry state 0x17 at byte 1 and 0x0A at byte 2, then every frame drives the four-way block drawer submitIndexedBlockCopy with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five and always runs renderIndexedQuadPass twice and the four-block drawer renderSplitBlockBackdrop.'
   - - 4456
-    - asm
-    - func_801F3D68
+    - c
+    - stateArmCountdownRaise
+    - '@source: src/bof3/world/stateArmCountdownRaise.c'
+    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and raises the signed halfword at 0x32 by one while it stays below 0x80; once that halfword has reached 0x80 it increments work byte 0x02 so the next frame dispatches entry 3 and writes 0x0D to the shared scenario progress byte at 0x80146864. It then reads the shared frame counter at 0x80143E6C and, when the counter is a multiple of five, calls submitIndexedBlockCopy with (counter / 5) & 3, and every frame ends with renderIndexedQuadPass(0), renderIndexedQuadPass(1) and renderSplitBlockBackdrop.'
   - - 4624
     - c
     - stateRaiseWorkHeight
     - '@source: src/bof3/world/stateRaiseWorkHeight.c'
-    - '@behavior: advances the work record''s fixed-point y word at 0x38 by 0x1000 while the signed halfword at 0x3A stays below 0x19 and otherwise advances work byte 0x02, drives the four-way block drawer submitIndexedBlockCopy with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five, then runs func_801F49A0 twice and the four-block drawer renderSplitBlockBackdrop.'
+    - '@behavior: advances the work record''s fixed-point y word at 0x38 by 0x1000 while the signed halfword at 0x3A stays below 0x19 and otherwise advances work byte 0x02, drives the four-way block drawer submitIndexedBlockCopy with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five, then runs renderIndexedQuadPass twice and the four-block drawer renderSplitBlockBackdrop.'
   - - 4788
     - c
     - stateSlideWorkDiagonal
     - '@source: src/bof3/world/stateSlideWorkDiagonal.c'
-    - '@behavior: advances the work record''s fixed-point y word at 0x38 by 0x800 and retreats its x word at 0x34 by 0x800 while the signed halfword at 0x3A stays below 0x1C and otherwise advances work byte 0x02, drives the four-way block drawer submitIndexedBlockCopy with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five, then runs func_801F49A0 twice and the four-block drawer renderSplitBlockBackdrop.'
+    - '@behavior: advances the work record''s fixed-point y word at 0x38 by 0x800 and retreats its x word at 0x34 by 0x800 while the signed halfword at 0x3A stays below 0x1C and otherwise advances work byte 0x02, drives the four-way block drawer submitIndexedBlockCopy with (shared frame counter 0x80143E6C / 5) & 3 when that counter is a multiple of five, then runs renderIndexedQuadPass twice and the four-block drawer renderSplitBlockBackdrop.'
   - - 4960
     - c
     - stateLateralLimitGate
     - '@source: src/bof3/world/stateLateralLimitGate.c'
-    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and watches the signed halfword at 0x36, the upper half of the fixed-point x word at 0x34: while that halfword stays below 0x4F it advances work byte 0x02 by one on every frame whose shared counter 0x80143E6C satisfies ((counter / 5) & 3) == 3, and once the halfword has reached 0x4F it retreats the x word at 0x34 by 0x1000 per frame; it then drives the block drawer submitIndexedBlockCopy with (counter / 5) & 3 when the counter is a multiple of five and ends with func_801F49A0(0), func_801F49A0(1) and the four-block drawer renderSplitBlockBackdrop.'
+    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and watches the signed halfword at 0x36, the upper half of the fixed-point x word at 0x34: while that halfword stays below 0x4F it advances work byte 0x02 by one on every frame whose shared counter 0x80143E6C satisfies ((counter / 5) & 3) == 3, and once the halfword has reached 0x4F it retreats the x word at 0x34 by 0x1000 per frame; it then drives the block drawer submitIndexedBlockCopy with (counter / 5) & 3 when the counter is a multiple of five and ends with renderIndexedQuadPass(0), renderIndexedQuadPass(1) and the four-block drawer renderSplitBlockBackdrop.'
   - - 5168
     - c
     - renderBandCycleClose
     - '@source: src/bof3/world/renderBandCycleClose.c'
-    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and treats its byte 0x09 as a five-tick band counter: while that byte''s remainder modulo five is zero it hands the block drawer submitIndexedBlockCopy the band index (byte 0x09 / 5) + 4, then advances byte 0x09 by one and runs the drawing pass func_801F49A0(1); once the advanced byte has reached band 3 (0x0F through 0x13) it clears the shared overlay state byte 0x8014933B, restarts byte 0x09 at 1 and increments the record''s work byte 0x02 so the next frame dispatches entry 7 of the work-byte-2 table at 0x801F5954.'
+    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and treats its byte 0x09 as a five-tick band counter: while that byte''s remainder modulo five is zero it hands the block drawer submitIndexedBlockCopy the band index (byte 0x09 / 5) + 4, then advances byte 0x09 by one and runs the drawing pass renderIndexedQuadPass(1); once the advanced byte has reached band 3 (0x0F through 0x13) it clears the shared overlay state byte 0x8014933B, restarts byte 0x09 at 1 and increments the record''s work byte 0x02 so the next frame dispatches entry 7 of the work-byte-2 table at 0x801F5954.'
   - - 5384
-    - asm
-    - func_801F4108
+    - c
+    - renderBandGateAdvance
+    - '@source: src/bof3/world/renderBandGateAdvance.c'
+    - '@behavior: while the shared overlay state word at 0x80143B90 reads 0x00050005 and the status halfword at 0x801EB6B2 has bit 0x4000 set it advances work byte 0x02; it rewinds work byte 0x09 to zero when that byte reads 0x0F, hands submitIndexedBlockCopy the band index (byte 0x09 / 5) + 7 on every tick whose byte 0x09 is a multiple of five, advances byte 0x09 by one through a fresh read of the scratchpad pointer cell 0x1F800044 and runs the drawing pass renderIndexedQuadPass(1).'
   - - 5612
-    - asm
-    - func_801F41EC
+    - c
+    - stateCountdownBandStep
+    - '@source: src/bof3/world/stateCountdownBandStep.c'
+    - '@behavior: rewinds work byte 0x09 to zero when that byte reads 0x0F, decrements the signed arm countdown halfword at 0x32 while it stays positive and otherwise advances work byte 0x02 while the band index (byte 0x09 / 5) is still zero, hands submitIndexedBlockCopy the band index (byte 0x09 / 5) + 7 on every tick whose byte 0x09 is a multiple of five, advances byte 0x09 by one through a fresh cell read and runs the drawing pass renderIndexedQuadPass(1).'
   - - 5856
     - c
     - renderDescendingBandReset
     - '@source: src/bof3/world/renderDescendingBandReset.c'
-    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and treats its byte 0x09 as a five-tick band counter: once the band index (byte 0x09 / 5, truncated to a byte) reaches 4 it hands the sequence to the shared work-area reset helper func_80196070 and advances nothing, otherwise it hands the block drawer submitIndexedBlockCopy the descending variant 7 - band index on every tick whose byte 0x09 is a multiple of five, then advances byte 0x09 by one through a fresh cell read and runs the drawing pass func_801F49A0(1).'
+    - '@behavior: reads the work record published at the scratchpad pointer cell 0x1F800044 and treats its byte 0x09 as a five-tick band counter: once the band index (byte 0x09 / 5, truncated to a byte) reaches 4 it hands the sequence to the shared work-area reset helper func_80196070 and advances nothing, otherwise it hands the block drawer submitIndexedBlockCopy the descending variant 7 - band index on every tick whose byte 0x09 is a multiple of five, then advances byte 0x09 by one through a fresh cell read and runs the drawing pass renderIndexedQuadPass(1).'
   - - 6004
     - asm
     - seedPositionSubstate
@@ -125,10 +141,12 @@ segments:
     - c
     - renderFixedVariantRequest
     - '@source: src/bof3/world/renderFixedVariantRequest.c'
-    - '@behavior: overlay step handler, entry 11 of the work-byte-2 handler table at 0x801F5954 and entry 14 of the work-byte-1 handler table at 0x801F5948; while the shared scenario progress byte 0x80146864 reads 0x0F and (shared frame counter 0x80143E6C / 5) & 3 reads 3 it hands submitIndexedBlockCopy the variant 4, passes the pair 0x43 and 0x1A to the shared request helper func_8015507C, increments work byte 0x02 through one read of the scratchpad pointer cell 0x1F800044 and returns; otherwise, on every tick whose counter is a multiple of five, it hands submitIndexedBlockCopy the variant (counter / 5) & 3 and then runs the drawing pass func_801F49A0(2).'
+    - '@behavior: overlay step handler, entry 11 of the work-byte-2 handler table at 0x801F5954 and entry 14 of the work-byte-1 handler table at 0x801F5948; while the shared scenario progress byte 0x80146864 reads 0x0F and (shared frame counter 0x80143E6C / 5) & 3 reads 3 it hands submitIndexedBlockCopy the variant 4, passes the pair 0x43 and 0x1A to the shared request helper func_8015507C, increments work byte 0x02 through one read of the scratchpad pointer cell 0x1F800044 and returns; otherwise, on every tick whose counter is a multiple of five, it hands submitIndexedBlockCopy the variant (counter / 5) & 3 and then runs the drawing pass renderIndexedQuadPass(2).'
   - - 6320
-    - asm
-    - func_801F44B0
+    - c
+    - renderBandCycleReset
+    - '@source: src/bof3/world/renderBandCycleReset.c'
+    - '@behavior: reads the work record through the scratchpad pointer cell 0x1F800044 and treats its byte 0x09 as a five-tick band counter: while that byte''s remainder modulo five is zero it hands submitIndexedBlockCopy the band index (byte 0x09 / 5) + 4, advances byte 0x09 by one, and once a fresh cell read shows the advanced byte has reached band 3 it increments work byte 0x02 and restarts byte 0x09 at 1.'
   - - 6524
     - c
     - renderBandCycleWrap
@@ -150,8 +168,10 @@ segments:
     - '@source: src/bof3/world/renderSplitBlockBackdrop.c'
     - '@behavior: draws the four-block backdrop that every closing drawing pass of this overlay runs; it reads the work record through the scratchpad pointer cell 0x1F800044 and turns the record''s fixed-point position words 0x34 and 0x38 into the two split sizes the blocks are cut with, the width being the low five bits of the integer x coordinate flipped about 0x10 and halved and the height the low five bits of the integer y coordinate; four blocks then partition a 0x10-wide by 0x20-high area at the split point, each handed to the LIBGPU draw-area mover SetDrawMove with the primitive published at g_PrimCursor and the fixed draw-area origins (0x270 - width, 0x120 - height), (0x260, 0x120 - height), (0x270 - width, 0x100) and (0x260, 0x100), and each 0x18-byte packet is queued through func_8014E5A0(6, 0x18).'
   - - 7584
-    - asm
-    - func_801F49A0
+    - c
+    - renderIndexedQuadPass
+    - '@source: src/bof3/world/renderIndexedQuadPass.c'
+    - '@behavior: indexed textured-quad drawing pass called with pass selector 0, 1 or 2; it returns unless bit 0x04 of the shared overlay state byte at 0x8014832E is set, writes the scratchpad screen pair 0x1F800034 from work record words 0x34 and 0x38 shifted right nine and biased by -0x4000, then runs sixteen passes over the 0x801F5994 table: picks tpage 0x225 for GetGraphType 1 or 2 and 0x95 otherwise, seeds SetDrawMode and links a 0xC-byte packet through func_80155A08 with selector (i >> 2) + (i & 3) - 1, seeds a POLY_FT4 at g_PrimCursor with SetPolyFT4 and SetShadeTex off, offsets the screen pair by (i & 3) << 7 and (i >> 2) << 7, builds four scratchpad vectors at plus/minus 0x40 with depth from the negated half distance func_8015477C returns minus the corner table byte times work halfword 0x32 divided by 128, projects them through RotTransPers4 in the corner order selected by flag byte 0x801F5998, fills texture state through func_80155560 from table byte 5 + pass packed with 0x2580 or 0x2180 shifted left sixteen, and links the 0x28-byte packet through func_80155A08 with the same selector.'
   - - 8816
     - asm
     - submitIndexedBlockCopy
@@ -190,8 +210,10 @@ segments:
     - '@source: src/bof3/world/renderRadialCellsArgument.c'
     - '@behavior: reads the work record published through the scratchpad pointer cell 0x1F800044, builds one scratchpad vector at 0x1F800014 from the record''s signed halfwords 0x36 and 0x3A minus 0x80 shifted left seven and from the negation of half the distance func_8015477C returns for the position pair 0x34/0x38, projects it with RotTransPers into the scratchpad pair at 0x1F800034, emits the pass draw mode at g_PrimCursor with tpage 0x2A5 when GetGraphType reads 1 or 2 and 0xB5 otherwise, links that packet through func_80155A08 with kind 1 and size 0xC, and then runs 64 passes that each prepare a fresh cursor primitive with func_8017AA30, mark it semi-transparent, place it at the projected centre plus the two rotator samples of the phase (counter shifted left seven) scaled by four times the argument and shifted right 14 and 15 with the y halfword adding 8, tint it with four times the argument flipped about 0x3F and that value gated by the low bit of the shared frame counter 0x80143E6C, and link the cell through func_80155A08 with kind 2 and size 0xC after re-reading the record position pair.'
   - - 10764
-    - asm
-    - func_801F560C
+    - c
+    - publishWorkCandidateState
+    - '@source: src/bof3/world/publishWorkCandidateState.c'
+    - '@behavior: queries the work-party candidate index through queryWorkCandidateIndex, stores that index plus 2 into the halfword at +0x08 of the record published at the global pointer cell 0x80148210, hands the record to the shared helper func_801A17A0, clears bit 0x10 of the record byte 0, and then clears bit 0x20 of that byte when bit 0x04 of work-record byte 0x07 at the scratchpad pointer cell 0x1F800044 is set or sets it otherwise.'
   - - 10928
     - c
     - queryWorkCandidateIndex

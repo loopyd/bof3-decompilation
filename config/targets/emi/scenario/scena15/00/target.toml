@@ -31,6 +31,18 @@ sources = [
     "src/bof3/scenario/renderCrossedTintedQuad.c",
     "src/bof3/scenario/renderCrossedTintedQuadWithMode.c",
     "src/bof3/scenario/seedTableRecordAndInitState.c",
+    "src/bof3/scenario/statePrimary1ChainSteps.c",
+    "src/bof3/scenario/statePrimary2ChainSteps.c",
+    "src/bof3/scenario/statePrimary3ChainSteps.c",
+    "src/bof3/scenario/statePrimary4ChainSteps.c",
+    "src/bof3/scenario/statePrimary5ChainSteps.c",
+    "src/bof3/scenario/statePrimary6ChainSteps.c",
+    "src/bof3/scenario/stateStageGateChain.c",
+    "src/bof3/scenario/claimActivateEntrySets.c",
+    "src/bof3/scenario/blendPaletteChannels.c",
+    "src/bof3/scenario/routeStageTransitionGate.c",
+    "src/bof3/scenario/routeStageWaitChain.c",
+    "src/bof3/scenario/snapshotPartyEffectGroup.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena15_00_symbols.c",
@@ -48,6 +60,56 @@ support_sources = [
     "src/bof3/support/scena15_00_psyq.c",
 ]
 psyq_source = "src/bof3/support/scena15_00_psyq.c"
+
+# The reviewed switch of statePrimary1ChainSteps (0x801FA9DC) dispatches the shared
+# sub-state byte D_80146875 through the 26-slot table the original placed in
+# this payload's leading table data at 0x801F6C04 (0x68 bytes).
+[[matching.section_placements]]
+function = 0x801FA9DC
+section = ".rodata"
+address = 0x801F6C04
+size = 0x68
+
+# The reviewed switch of statePrimary2ChainSteps (0x801FADFC) dispatches
+# D_80146875 through the 6-slot table at 0x801F6C6C (0x18 bytes).
+[[matching.section_placements]]
+function = 0x801FADFC
+section = ".rodata"
+address = 0x801F6C6C
+size = 0x18
+
+# The reviewed switch of statePrimary3ChainSteps (0x801FAFA8) dispatches
+# D_80146875 through the 53-slot table at 0x801F6C84 (0xD4 bytes, padded to
+# 0xD8 by the section's 8-byte alignment).
+[[matching.section_placements]]
+function = 0x801FAFA8
+section = ".rodata"
+address = 0x801F6C84
+size = 0xD4
+
+# The reviewed switch of statePrimary4ChainSteps (0x801FB788) dispatches
+# D_80146875 through the 25-slot table at 0x801F6D5C (0x64 bytes).
+[[matching.section_placements]]
+function = 0x801FB788
+section = ".rodata"
+address = 0x801F6D5C
+size = 0x64
+
+# The reviewed switch of statePrimary5ChainSteps (0x801FC1D8) dispatches
+# D_80146875 through the 37-slot table at 0x801F6DC4 (0x94 bytes).
+[[matching.section_placements]]
+function = 0x801FC1D8
+section = ".rodata"
+address = 0x801F6DC4
+size = 0x94
+
+# The reviewed switch of statePrimary6ChainSteps (0x801FCBAC) dispatches
+# D_80146875 through the 55-slot table at 0x801F6E5C (0xDC bytes).
+[[matching.section_placements]]
+function = 0x801FCBAC
+section = ".rodata"
+address = 0x801F6E5C
+size = 0xDC
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA15.EMI#0", payload_sha256 = "5cd3be9ecd3bffd4648556109377c58f767daadd5eff6a2e23c785141cf65473", load_address = 0x801f6c00, size = 31576 }

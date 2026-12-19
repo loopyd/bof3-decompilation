@@ -77,8 +77,10 @@ segments:
     - c
     - resetStateWhenUnlocked
   - - 3612
-    - asm
-    - func_8009761C
+    - c
+    - armCursorSlotKind
+    - '@source: src/bof3/battle/armCursorSlotKind.c'
+    - '@behavior: Resolves the selected list entry kind flags at the selection cursor, arms the active selection slot kind byte from those flags and advances the battle substate to 4 with confirm-substate 3, or stores 5 or 4 into the battle substate when kind flag bit 0x40 is set.'
   - - 3900
     - c
     - dispatchBattlerSelection

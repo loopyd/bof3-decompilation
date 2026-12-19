@@ -24,7 +24,7 @@ void func_8014E22C(void);
 s32  resourceLoadImageFile(const char* path);
 void clearRenderRect(s16 x, s16 y, s16 width, s16 height);
 void func_8014E6D0(void);
-void func_8014EA80(void);
+void initMainLookupState(void);
 void func_8015CEBC(void);
 void func_8015D044(void);
 

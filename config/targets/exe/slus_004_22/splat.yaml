@@ -151,7 +151,7 @@ segments:
     start: 0xb8280
     vram: 0x8014ea80
     subsegments:
-      - [0xb8280, asm, func_8014EA80]
+      - [0xb8280, c, initMainLookupState, '@source: src/bof3/boot/initMainLookupState.c']
   - [0xb8464, bin, post_main_lookup_initializer]
   - name: frontend_local_mode
     type: code
@@ -193,7 +193,7 @@ segments:
     start: 0xcac54
     vram: 0x80161454
     subsegments:
-      - [0xcac54, asm, func_80161454]
+      - [0xcac54, c, updateMainWorkVoice, '@source: src/bof3/audio/updateMainWorkVoice.c']
   - [0xcb008, bin, post_main_work_voice_helper]
   - name: emi_loader
     type: code
