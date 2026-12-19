@@ -411,7 +411,7 @@ segments:
     - callHelperArg7
   - - 30596
     - asm
-    - func_801FE384
+    - workStateHandlers
   - - 30660
     - textbin
     - T_801FE3C4

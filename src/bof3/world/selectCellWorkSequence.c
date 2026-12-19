@@ -33,7 +33,7 @@ void selectCellWorkSequence(void) {
     seed = D_80143F10;
     offset = 0;
   search_seed:
-    if (FIELD_REF(const u16, D_801F4D7C, offset) == seed) {
+    if (FIELD_REF(const u16, seedResourceTable, offset) == seed) {
       goto seed_found;
     }
     offset += 4;
@@ -47,7 +47,7 @@ void selectCellWorkSequence(void) {
     target->unk_48 = state;
     scratchpadWorkPointer->unk_04[5] = 8;
     do {
-      flag = FIELD_REF(const u8, D_801F4D7C, offset + 2);
+      flag = FIELD_REF(const u8, seedResourceTable, offset + 2);
     } while (0);
     func_8014D6B8(flag);
   } else {

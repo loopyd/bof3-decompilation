@@ -12,7 +12,7 @@ typedef void (*ScenarioScena0900WorkStateHandler)(void);
  * image word at 0x801FE384 is this table's entry 0, not a call site.
  * @source 0x801FE384 @kind table
  */
-extern ScenarioScena0900WorkStateHandler func_801FE384[];
+extern ScenarioScena0900WorkStateHandler workStateHandlers[];
 
 /* @source 0x801F735C
  * @behavior Dispatches this overlay's per-frame work-object handler from the
@@ -38,5 +38,5 @@ extern ScenarioScena0900WorkStateHandler func_801FE384[];
  * @residual none
  */
 void dispatchWorkStateHandler(void) {
-  func_801FE384[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
+  workStateHandlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

@@ -59,7 +59,7 @@ extern u8* D_1F800044;
  * is the selection array's head byte.
  * @source 0x801FE3BC @kind table
  */
-extern u8 D_801FE3BC[];
+extern u8 partyRecordMotionTable[];
 
 void func_80150224(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -95,7 +95,7 @@ void publishWorkBaseFront2(u8 step);
  *           work record through func_8019601C and, unless the returned index
  *           is 0xFF, seeds the 0x74-byte row at 0x80143FC8 that the index
  *           selects: record byte 0x00 = 1, byte 0x05 = 6, byte 0x06 = 3, word
- *           0x0C = 0, word 0x10 = the byte D_801FE3BC[head of the selection
+ *           0x0C = 0, word 0x10 = the byte partyRecordMotionTable[head of the selection
  *           array] and the halfwords at 0x2E/0x30 copied from the work record
  *           at the same offsets; it then stores 5 into both D_80146875 and
  *           g_ScenarioProgress. States 5 and 13 release the overlay through
@@ -209,7 +209,7 @@ void runPrimaryState14Phases(void) {
           work = D_1F800044;
           *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
           *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) =
-              D_801FE3BC[D_80144F5A[0]];
+              partyRecordMotionTable[D_80144F5A[0]];
           *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) =
               *(u16*)(work + 0x2E);
           *(u16*)(D_80143FF8 + (u32)work[0x0B] * 0x74u) =
@@ -228,7 +228,7 @@ void runPrimaryState14Phases(void) {
           work = D_1F800044;
           *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
           *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) =
-              D_801FE3BC[D_80144F5A[1]];
+              partyRecordMotionTable[D_80144F5A[1]];
           *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) =
               *(u16*)(work + 0x2E);
           *(u16*)(D_80143FF8 + (u32)work[0x0B] * 0x74u) =
@@ -247,7 +247,7 @@ void runPrimaryState14Phases(void) {
           work = D_1F800044;
           *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
           *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) =
-              D_801FE3BC[D_80144F5A[2]];
+              partyRecordMotionTable[D_80144F5A[2]];
           *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) =
               *(u16*)(work + 0x2E);
           *(u16*)(D_80143FF8 + (u32)work[0x0B] * 0x74u) =

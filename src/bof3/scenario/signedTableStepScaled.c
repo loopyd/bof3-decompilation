@@ -17,7 +17,7 @@ extern u8 D_80149333;
 extern u16 D_8014932A;
 
 /* Four bytes 00 01 00 FF, that is 0, 1, 0 and -1 read as signed steps. The row
- * sits inside the reviewed data span D_801FC404 (0x801FC404 through 0x801FC4C3)
+ * sits inside the reviewed data span stateHandlerTables (0x801FC404 through 0x801FC4C3)
  * after the overlay's two code-pointer runs, and no image word points at it: it
  * is only read by this handler.
  * @source 0x801FC44C @kind table

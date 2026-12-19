@@ -58,7 +58,7 @@ extern SVECTOR D_1F800014[];
 /* @source 0x1F800044 @kind unknown */
 extern volatile World00Area016Scratch* scratchpadWorkPointer;
 /* @source 0x801F4D7C @kind unknown */
-extern const World00Area016MarkerEntry D_801F4D7C[];
+extern const World00Area016MarkerEntry seedResourceTable[];
 /* @source 0x801F4DA0 @kind unknown */
 extern const u8 D_801F4DA0[][4];
 /* @source 0x801F4FC4 @kind unknown */

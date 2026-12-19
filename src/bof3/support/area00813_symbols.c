@@ -18,8 +18,8 @@ WEAK_SYMBOL_AT(areaStatusCode, 0x801490a8);
 WEAK_SYMBOL_AT(areaMode, 0x801490c7);
 WEAK_SYMBOL_AT(D_801490D8, 0x801490d8);
 WEAK_SYMBOL_AT(D_801F53F0, 0x801f53f0);
-WEAK_SYMBOL_AT(D_801F4674, 0x801f4674);
-WEAK_SYMBOL_AT(D_801F4680, 0x801f4680);
+WEAK_SYMBOL_AT(stateReadyCountdownTable, 0x801f4674);
+WEAK_SYMBOL_AT(resourceCountdownTable, 0x801f4680);
 WEAK_SYMBOL_AT(D_801F2C14, 0x801f2c14);
 
 /* Local handler table: extern-array binding so `as` expands the indexed

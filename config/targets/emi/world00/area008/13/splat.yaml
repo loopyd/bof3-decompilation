@@ -279,10 +279,10 @@ segments:
     - '@behavior: queues four shared UI elements through func_801A4BC0: the element at (0x55, 0x1C) with size 0, the element at (0x55, 0x1D) with size 0, the element at (0x54, 0x1C) with size 0 and the element at (0x54, 0x1D) with size 0.'
   - - 6772
     - textbin
-    - D_801F4674
+    - stateReadyCountdownTable
   - - 6784
     - textbin
-    - D_801F4680
+    - resourceCountdownTable
   - - 6792
     - textbin
     - modeHandlerTable

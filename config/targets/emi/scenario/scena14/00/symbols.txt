@@ -47,4 +47,4 @@ armGroupRecordsSlot = 0x801FC1E8;
 stateArmEffect784Tail = 0x801FC22C;
 selectMirrorIdOther = 0x801FC280;
 recountLiveRecordsParty = 0x801FC328;
-D_801FC404 = 0x801FC404;
+stateHandlerTables = 0x801FC404;

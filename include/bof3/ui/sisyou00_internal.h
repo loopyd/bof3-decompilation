@@ -138,7 +138,7 @@ extern const char D_801D0C08[];
 extern const char D_801D0C10[];
 /* @source 0x801D3F58 @kind unknown */
 /* Byte stream submitted as the sprite record table of func_801AF390. */
-extern const u8 D_801D3F58[];
+extern const u8 masterRowPanelTable[];
 /* @source 0x801D3FE8 @kind unknown */
 /* Sprite record stream submitted to func_801AF390 by renderMasterSummaryPanel as the
  * panel's filled row. */

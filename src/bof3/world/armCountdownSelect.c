@@ -31,7 +31,7 @@ void armCountdownSelect(void) {
   if (D_80146028 == 8) {
     if (D_8014601A == 1) {
       func_8014D6B8(1);
-      countdown = D_801F4680[rand() & 3];
+      countdown = resourceCountdownTable[rand() & 3];
       g_areaWork = previous;
       previous->mode = 8;
     }

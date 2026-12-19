@@ -44,7 +44,7 @@ void decrementCountdownResourceSelect(void) {
     currentState = &areaState;
     g_areaWork = &areaState;
     func_8014D6B8(1);
-    countdown = D_801F4680[rand() & 3];
+    countdown = resourceCountdownTable[rand() & 3];
     g_areaWork = previous;
     previous->mode = 4;
   }

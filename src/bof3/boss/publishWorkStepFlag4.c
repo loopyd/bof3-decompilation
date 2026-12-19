@@ -19,7 +19,7 @@ typedef struct Boss05016PublishWork {
  * 0x800C1B40 is that record's +0xC word, 0x06000600, inside the row and not a
  * row boundary, so it is referenced as its own data symbol rather than as a row
  * start. */
-extern u8 D_800C1B34; /* @source 0x800C1B34 @kind data */
+extern u8 stepDataRow; /* @source 0x800C1B34 @kind data */
 extern u8 D_800C1B40; /* @source 0x800C1B40 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -64,7 +64,7 @@ void publishWorkStepFlag4(
   Boss05016PublishWork *work = (Boss05016PublishWork *)D_801EB4E8;
   u8 *state;
 
-  work->data_row = &D_800C1B34;
+  work->data_row = &stepDataRow;
   work->step_handler = callIndexedHandler24;
   work->step_data = &D_800C1B40;
   state = SPAD_PTR_SLOT(u8, 0x44u);

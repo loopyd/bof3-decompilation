@@ -543,7 +543,7 @@ segments:
       selection slot still reading zero, claims one front-end record per record
       through func_8019601C and seeds the 0x74-byte row it selects at
       0x80143FC8 with the occupancy byte, the handler selector 6, byte +6 = 3,
-      word +0x0C = 0, word +0x10 from the table byte D_801FE3BC and the work
+      word +0x0C = 0, word +0x10 from the table byte partyRecordMotionTable and the work
       halfwords at +0x2E and +0x30 before arming 5 in both scene state bytes;
       states 5, 13 and 35 release the overlay with flag bits 0x28, 0x29 and 0x2A
       and join one reset tail that clears the shared bytes and both scene state
@@ -932,5 +932,5 @@ segments:
     - callHelperArgs56Helper
   - - 30652
     - textbin
-    - D_801FE3BC
+    - partyRecordMotionTable
 - - 30964

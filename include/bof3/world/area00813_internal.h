@@ -89,9 +89,9 @@ extern u8           D_801F2C10[];
 /* @source 0x801F2C14 @kind unknown */
 extern u8           D_801F2C14[];
 /* @source 0x801F4674 @kind unknown */
-extern u8           D_801F4674[];
+extern u8           stateReadyCountdownTable[];
 /* @source 0x801F4680 @kind unknown */
-extern u8           D_801F4680[];
+extern u8           resourceCountdownTable[];
 /* @source 0x801F4688 */
 /* @kind: table — per-mode handler pointers dispatched by
  * dispatchMode via the scratch state mode byte. */

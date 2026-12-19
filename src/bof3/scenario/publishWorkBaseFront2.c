@@ -35,7 +35,7 @@ extern u8 D_80144F5A;
  * index is the shared selector byte above.
  * @source 0x801FE3BC @kind table
  */
-extern u8 D_801FE3BC[];
+extern u8 partyRecordMotionTable[];
 
 u8 func_8019601C(void);
 
@@ -45,7 +45,7 @@ u8 func_8019601C(void);
  * into that base's byte 0x0B and, unless that byte reads 0xFF, seeds the
  * 0x74-byte front-end record it selects at 0x80143FC8: record byte 0x00 = 1,
  * byte 0x05 = 6, byte 0x06 = the caller's value plus 0x70 truncated to a byte,
- * word 0x0C = 0, word 0x10 = the byte D_801FE3BC[D_80144F5A] and the halfwords
+ * word 0x0C = 0, word 0x10 = the byte partyRecordMotionTable[D_80144F5A] and the halfwords
  * at 0x2E/0x30 copied from the work base at the same offsets. Nothing is
  * returned. No in-image word of this overlay names the address, so the caller
  * is outside it; the argument is the one value the body adds 0x70 to.
@@ -65,7 +65,7 @@ u8 func_8019601C(void);
  * identical to the exact sibling
  * publishWorkBaseAndSeedFrontEndRecordScenarioScena0200_801FCD14 at 0x801FCD14
  * of emi/scenario/scena02/00 apart from the two instructions that carry the
- * referenced byte table's address (T_801FE26C there, this target's D_801FE3BC
+ * referenced byte table's address (T_801FE26C there, this target's partyRecordMotionTable
  * here), so this source keeps that sibling's statement order, literals and
  * declaration style and writes this target's own table symbol.
  */
@@ -82,7 +82,7 @@ void publishWorkBaseFront2(u8 step) {
 
     work = D_1F800044;
     *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
-    *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) = D_801FE3BC[D_80144F5A];
+    *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) = partyRecordMotionTable[D_80144F5A];
     *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x2E);
     *(u16*)(D_80143FF8 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x30);
   }

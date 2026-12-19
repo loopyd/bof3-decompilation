@@ -38,7 +38,7 @@ void armCountdownReadySelect(void) {
 
   if (D_80146028 == 4) {
     if (D_8014601A == 1) {
-      countdown = D_801F4674[rand() & 7];
+      countdown = stateReadyCountdownTable[rand() & 7];
       g_areaWork = previous;
       previous->mode = 3;
     }

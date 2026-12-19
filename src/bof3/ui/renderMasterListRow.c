@@ -80,7 +80,7 @@ void renderMasterListRow(u16 x, u16 y, u8 entry, u8 icon) {
   sprintf((char*)D_80145AD4, D_801D0C10, record->unk_1E);
   func_80150098(textX, textY, 0, D_80145AD4);
 
-  func_801AF390(x, y, D_801D3F58, 0);
+  func_801AF390(x, y, masterRowPanelTable, 0);
   renderEntryValueLine((u16)(x + 0x14), (u16)(y + 0x12), entry, record->unk_06,
                 record->unk_08);
   if (GetGraphType() != 1) {
