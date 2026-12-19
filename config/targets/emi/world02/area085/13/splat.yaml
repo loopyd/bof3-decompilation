@@ -53,8 +53,10 @@ segments:
     - c
     - callActiveRecordsBase
   - - 728
-    - asm
-    - func_801F2ED8
+    - c
+    - renderFullscreenTintTile
+    - '@source: src/bof3/world/renderFullscreenTintTile2.c'
+    - '@behavior: Overlay full-screen tint tile draw: selects the draw-mode texture page 0x10F when GetGraphType reads 1 or 2 and 0x4F otherwise, installs it through SetDrawMode on g_PrimCursor with dfe 0 and dtd 1, queues the 0xC-byte mode primitive through GpuAppendPrim at ordering-table index 5, then builds a 320x240 TILE at the screen origin whose red, green and blue channels are the scratchpad work record bytes +0x5D, +0x5E and +0x5F read through the pointer cell 0x1F800044, marks it semi-transparent, disables shading through SetShadeTex and queues the 0x10-byte tile primitive at the same ordering-table index; takes no arguments and returns nothing.'
   - - 972
     - c
     - stateActiveRecordsBase

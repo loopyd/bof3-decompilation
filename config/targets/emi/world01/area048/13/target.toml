@@ -24,6 +24,7 @@ sources = [
     "src/bof3/world/renderTileBatchesCycle.c",
     "src/bof3/world/renderTilePagesScroll.c",
     "src/bof3/world/renderProjectedTileQuads.c",
+    "src/bof3/world/renderMoveBlockAdvance.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area048_13_symbols.c",

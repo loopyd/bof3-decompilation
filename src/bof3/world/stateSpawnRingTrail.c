@@ -15,7 +15,7 @@ extern u8* D_801F44A0;
 
 void projectRingPoints(u8* record);
 void renderRingQuadBands(u8* record);
-void func_801F3870(void);
+void stepActiveTrailRecords(void);
 void claimRotationHeadingTrail(void);
 
 /* @source 0x801F2DE0
@@ -45,7 +45,7 @@ void stateSpawnRingTrail(void) {
 
   projectRingPoints(D_801F44A0);
   renderRingQuadBands(D_801F44A0);
-  func_801F3870();
+  stepActiveTrailRecords();
   claimRotationHeadingTrail();
   work = D_1F800044;
   countdown = (u8)(work[9] - 1);

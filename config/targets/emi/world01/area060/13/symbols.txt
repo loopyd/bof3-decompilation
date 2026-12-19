@@ -1,6 +1,6 @@
 callWorkStepTable = 0x801F2C04;
 seedOffsetAdvance = 0x801F2C48;
-func_801F2C90 = 0x801F2C90;
+renderMapScrollBands = 0x801F2C90;
 appendCurrentBufferChain = 0x801F3288;
 raiseWorldFlag = 0x801F3310;
 workStateHandlers = 0x801F3330;

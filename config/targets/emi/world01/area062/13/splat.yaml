@@ -29,8 +29,10 @@ segments:
     - asm
     - advanceGatedRecordState
   - - 124
-    - asm
-    - func_801F2C7C
+    - c
+    - stateScenarioProgressStep
+    - '@source: src/bof3/world/stateScenarioProgressStep.c'
+    - '@behavior: Three-stage overlay handler on the shared state byte 0x801448EC (signed byte read): stage 0 stores 0x0A into g_ScenarioProgress, dispatches cue 0x10D through func_8015DF18 and stores 1 into that state byte; stage 1 while g_ScenarioProgress reads 0x0B resolves the name for entry 0 of stream 0x59 through func_80165D48 into the shared name buffer 0x801490D8, clears 0x801490E4, and by the func_801650B4(0, 0x59, 1, 0) answer dispatches cue 0x106, action selector 2 and flag bit 0x68 of 0x80144F28, or action selector 3 otherwise, then latches 0x80143BB0 and the state byte to 2; stage 2 while 0x80143BB0 differs from the state byte releases through func_8015C058 and clears g_ScenarioProgress, 0x801448EB and the state byte.'
   - - 496
     - textbin
     - D_801F2DF0

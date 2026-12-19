@@ -10,6 +10,7 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/decrementCountdownAdjustMirror.c",
     "src/bof3/world/stateModeFieldSequence.c",
+    "src/bof3/world/renderScreenGradientDrift.c",
 ]
 support_sources = [
     "src/bof3/world/stateSweepRandomizeOffsets.c",

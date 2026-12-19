@@ -17,6 +17,7 @@ sources = [
     "src/bof3/world/decrementCountdownLower.c",
     "src/bof3/world/stateScaleStoreReset.c",
     "src/bof3/world/queueFrontEndMode.c",
+    "src/bof3/world/renderFullscreenTintTile2.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area085_13_symbols.c",

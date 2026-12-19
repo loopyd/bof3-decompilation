@@ -25,6 +25,7 @@ sources = [
     "src/bof3/world/rebuildDrawTrailAdvance.c",
     "src/bof3/world/rebuildDrawTrailShrink.c",
     "src/bof3/world/seedTrailCursorSize.c",
+    "src/bof3/world/renderSpriteMainRam5.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area088_13_symbols.c",

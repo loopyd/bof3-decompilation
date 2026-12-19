@@ -4,7 +4,7 @@ void projectRingPoints(u8* record);
 void renderRingQuadBands(u8* record);
 void renderFacingAroundPoint(
     u8* record);
-void func_801F3870(void);
+void stepActiveTrailRecords(void);
 
 /* Shared saved work triplet, read as three consecutive 32-bit words by the
  * overlay state handlers of this target. Declared plain: the original loads
@@ -91,7 +91,7 @@ void seedPublishedRecord(
   renderRingQuadBands(D_801F44A0);
   renderFacingAroundPoint(
       D_801F44A0);
-  func_801F3870();
+  stepActiveTrailRecords();
   cursor = D_1F800044;
   countdown = (u8)(cursor[9] - 1);
   cursor[9] = countdown;

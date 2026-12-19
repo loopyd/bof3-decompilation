@@ -186,8 +186,10 @@ segments:
     - '@source: src/bof3/world/renderAnchorQuadPanel2.c'
     - '@behavior: pushes the GTE matrix stack and composes a rotation-only matrix from the shared angle triplet 0x801492D8 with the translation field cleared, installing it through SetRotMatrix and SetTransMatrix; seeds the four eight-byte scratchpad vertices at 0x1F800014 with the cross offsets (-10,0,0), (0,-4,0), (0,4,0) and (10,0,0), opens the four-corner Gouraud quad on the primitive cursor cell 0x8014598C, and projects those vertices into its corners with RotTransPers4, homing the depth and flag words in the frame; paints corner 0 (0xFF,0,0), corners 1 and 2 (0x80,0,0x80) and corner 3 (0,0,0xFF), then moves every projected coordinate by minus 0x9E horizontally and 0x76 vertically and adds the two signed arguments, so the panel lands at the point they name; queues the 0x24-byte primitive through the shared append helper under ordering-table index 1 and pops the matrix stack.'
   - - 8232
-    - asm
-    - func_801F4C28
+    - c
+    - renderSpriteMainRam
+    - '@source: src/bof3/world/renderSpriteMainRam5.c'
+    - '@behavior: returns immediately unless the shared display-enable byte 0x8014832E holds any of bits 0x1B, then draws the two-entry sprite frame: entries 4 and 5 of the local semi-transparent sprite emitter 0x801F453C at the two signed arguments and at x + 0x80 with the same y, then the texture at the 0x80010000 main-RAM base plus offset-table entry 0 at (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800. The three state-byte-3 handlers pass 0x5C and the signed work halfword 0x30 and the function returns nothing.'
   - - 8408
     - c
     - callStateTable624World

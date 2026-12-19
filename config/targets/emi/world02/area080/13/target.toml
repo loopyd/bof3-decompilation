@@ -23,6 +23,7 @@ sources = [
     "src/bof3/world/projectRingPoints.c",
     "src/bof3/world/renderRingQuadBands.c",
     "src/bof3/world/renderProjectedTrail.c",
+    "src/bof3/world/stepActiveTrailRecords.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area080_13_symbols.c",

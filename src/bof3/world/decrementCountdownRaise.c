@@ -8,7 +8,7 @@
  */
 extern u8* D_1F800044;
 
-void func_801F2ED8(void);
+void renderFullscreenTintTile(void);
 void stateActiveRecordsBase(void);
 
 /* @source 0x801F2CB4
@@ -55,6 +55,6 @@ void decrementCountdownRaise(
     record[1] = 3;
   }
 
-  func_801F2ED8();
+  renderFullscreenTintTile();
   stateActiveRecordsBase();
 }

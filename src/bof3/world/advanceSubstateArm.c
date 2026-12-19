@@ -17,7 +17,7 @@ extern u8* D_1F800044;
  */
 extern u8 g_ScenarioProgress;
 
-void func_801F2ED8(void);
+void renderFullscreenTintTile(void);
 void stateActiveRecordsBase(void);
 
 /* @source 0x801F2E2C
@@ -64,6 +64,6 @@ void advanceSubstateArm(
     record[1] = 4;
   }
 
-  func_801F2ED8();
+  renderFullscreenTintTile();
   stateActiveRecordsBase();
 }

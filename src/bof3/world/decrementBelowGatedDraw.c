@@ -9,7 +9,7 @@ extern u16 D_80146258;
 
 /* The local drawer at 0x801F4C28 narrows both arguments with `sll`/`sra 16`
  * in its own body and neither call site consumes a result. */
-void func_801F4C28(s16 arg0, s16 arg1);
+void renderSpriteMainRam(s16 arg0, s16 arg1);
 
 /* @source 0x801F42B4
  * @behavior Handler 1 of the four-entry state-byte-3 handler run based at
@@ -60,5 +60,5 @@ force_state:
   forced[3] = 3;
 draw_record:
   draw = scratchpadWorkRecord;
-  func_801F4C28(0x5C, FIELD_REF(s16, draw, 0x30));
+  renderSpriteMainRam(0x5C, FIELD_REF(s16, draw, 0x30));
 }

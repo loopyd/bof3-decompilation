@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F2ED8(void);
+void renderFullscreenTintTile(void);
 void stateActiveRecordsBase(void);
 
 /* @source 0x801F2EB0
@@ -11,6 +11,6 @@ void stateActiveRecordsBase(void);
  * @residual none
  */
 void callActiveRecordsBase(void) {
-  func_801F2ED8();
+  renderFullscreenTintTile();
   stateActiveRecordsBase();
 }

@@ -111,8 +111,10 @@ segments:
     - '@source: src/bof3/world/queueIsFlagNonzero.c'
     - '@behavior: entry 1 of the six-handler work-byte-+0x02 run based at 0x801F4E54; tests the scratch work record signed halfword +0x36 and gates on bit 0xD of the shared main-RAM flag bank 0x80144F28 through the shared tester 0x8015B5D4 while that halfword is zero and on the shared mode byte 0x8014686B while it is nonzero, and when either gate holds requests frontend cue 0x20D through the shared frontend cue dispatcher 0x8015DF18, clears work byte +0x09 and advances the record dispatch state byte +0x02 by one, selecting entry 2 of the same run, otherwise returning without touching the record.'
   - - 4836
-    - asm
-    - func_801F3EE4
+    - c
+    - renderMoveBlockAdvance
+    - '@source: src/bof3/world/renderMoveBlockAdvance.c'
+    - '@behavior: Overlay step handler: entry 2 of the six-handler run based at 0x801F4E54; reads the scratchpad work-record pointer cell 0x1F800044 and halves the record byte +0x09 to index the draw-move column table at 0x801F4E6C, passing that step byte with the record signed halfword +0x36 to the draw-move emitter at 0x801F41F0; then advances byte +0x09 and, once it reaches 5, clears it and advances the record dispatch state byte +0x02 by one, selecting entry 3 of the same run, before passing the halfword +0x36 to the per-row draw routine at 0x801F4258; takes no arguments and returns nothing.'
   - - 5016
     - c
     - stateIsNonzeroWrap
