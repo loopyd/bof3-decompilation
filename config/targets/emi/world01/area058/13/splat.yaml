@@ -30,5 +30,5 @@ segments:
     - setFlag111CheckGroup
   - - 116
     - asm
-    - func_801F2C74
+    - warpTable
 - - 3916

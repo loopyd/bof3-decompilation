@@ -4,4 +4,4 @@ armTaskRecordVariant = 0x801F318C;
 matchFacingProgressCue = 0x801F33A8;
 dispatchTaskStates = 0x801F34A0;
 stepTaskCues = 0x801F3740;
-func_801F39BC = 0x801F39BC;
+stateObjectMeshTable = 0x801F39BC;

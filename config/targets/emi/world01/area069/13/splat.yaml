@@ -42,7 +42,7 @@ segments:
     - '@behavior: Steps the work record published through the scratchpad pointer cell 0x1F800044 by this payload''s signed 16-entry phase table at 0x801F3DF8, whose values repeat -1, 0, 1, 0: while the record phase byte 0x0A is nonzero it adds the entry selected by that byte''s low nibble, scaled by 0x800, to the record word 0x34, subtracts the entry selected by a fresh read of the same nibble from the record word 0x38, decrements the phase byte, and consumes two units of the halfword 0x122 of the record published through the global pointer cell 0x80146250. Once the phase byte reads zero it instead clears the handler byte 0x04, whose value indexes the two-entry handler table 0x801F3DF0. Leaf, no frame.'
   - - 280
     - asm
-    - func_801F2D18
+    - warpTable
   - - 856
     - textbin
     - T_801F2F58

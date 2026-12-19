@@ -30,7 +30,7 @@ segments:
     - setFlag49ClearWork
   - - 116
     - asm
-    - func_801F2C74
+    - warpDoorTable
   - - 332
     - textbin
     - D_801F2D4C

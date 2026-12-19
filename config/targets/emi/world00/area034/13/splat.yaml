@@ -41,7 +41,7 @@ segments:
     - setFlag109CheckGroup
   - - 564
     - asm
-    - func_801F2E34
+    - warpTable
   - - 980
     - textbin
     - T_801F2FD4

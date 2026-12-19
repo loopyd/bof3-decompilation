@@ -1,2 +1,2 @@
 setFlag111CheckGroup = 0x801F2C04;
-func_801F2C74 = 0x801F2C74;
+warpTable = 0x801F2C74;
