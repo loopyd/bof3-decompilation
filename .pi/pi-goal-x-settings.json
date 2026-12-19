@@ -6,7 +6,7 @@
     "enabled": true,
     "provider": "ninerouter",
     "model": "qwen-combo",
-    "thinkingLevel": "xhigh",
+    "thinkingLevel": "medium",
     "projectResources": true,
     "maxFailedAttemptsPerBlocker": 3
   },
@@ -14,5 +14,5 @@
   "hideUnfocusedPrompt": true,
   "autoSelectSingleGoal": true,
   "strictExecutionContract": true,
-  "thinking_level": "xhigh"
+  "thinking_level": "medium"
 }
