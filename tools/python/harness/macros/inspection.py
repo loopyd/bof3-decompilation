@@ -11,6 +11,7 @@ import sqlite3
 from harness.analysis.index import connect
 from harness.common.lexicon import mask_c_text
 from harness.domain.ids import normalize_target_id, parse_function_id
+from harness.domain.inspection import InspectionScope, ListingScope
 from harness.domain.manifests import TargetManifest, load_target_manifests
 from .blocks import block_opportunities_payload
 from .impact import definition_impact_payload
@@ -77,11 +78,11 @@ def list_report(
     target = normalize_target_id(target).value
     if kind not in KINDS or limit is not None and limit < 1:
         raise ValueError("listing requires a supported kind and a positive limit")
+    scope = ListingScope(operation="macros", target=target, kind=kind, limit=limit)
     rows, findings = [], []
     try:
         targets = None if kind in {"byte-repeats", "all"} else (target,)
         with closing(connect(root, targets=targets)) as connection:
-            connection.set_query_only()
             target = _target(connection, target)
             if kind in {"definitions", "all"}:
                 rows.extend(
@@ -142,25 +143,13 @@ def list_report(
                 row.get("name", row.get("spelling", row.get("id", ""))),
             )
         )
-    return {
-        "operation": "macros",
-        "action": "list",
-        "scope": {"target": target, "kind": kind},
-        "total": len(rows),
-        "truncated": limit is not None and len(rows) > limit,
-        "records": rows if limit is None else rows[:limit],
-        "findings": findings,
-        "incomplete": bool(findings),
-        "passed": not findings,
-    }
+    return scope.report(rows, findings)
 
 
 def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> dict:
     root = root.resolve()
     target = normalize_target_id(target).value
-    selected = {parse_function_id(value) for value in selectors}
-    if any(value.target.value != target for value in selected):
-        raise ValueError("every selector must belong to the selected target")
+    selected = InspectionScope(target=target).select(selectors)
     findings, definitions = [], []
 
     @cache
@@ -170,10 +159,9 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
 
     # Index ids spell addresses without the 0x prefix, so every identity here is
     # normalised through parse_function_id before it is compared or reported.
-    consumers = {str(parse_function_id(str(value))) for value in selected}
+    consumers = {str(value) for value in selected}
     try:
         with closing(connect(root, targets=(target,))) as connection:
-            connection.set_query_only()
             # A target-scoped check covers the macros this target defines and
             # the macros its functions consume. Shared macros owned elsewhere are
             # checked where they are owned; counting their corpus-wide uses here
@@ -302,29 +290,22 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
     # build for exactly these selectors. Duplicating it made one macro question
     # cost minutes, so byte evidence stays with the gate and this check stays
     # cheap enough to run on every edit.
-    result = {
+    blocking = [row for row in findings if row["status"] != "coverage"]
+    return {
         "operation": "macros",
         "action": "check",
         "scope": {
             "target": target,
-            "selectors": [],
+            "selectors": sorted(str(value) for value in selected),
             "whole_target": not bool(selected),
         },
         "consumers": sorted(consumers),
         "total": 0,
         "truncated": False,
         "records": [],
-        "findings": [],
-        "incomplete": False,
-        "passed": True,
+        "findings": findings,
+        "incomplete": any(row["status"] == "unavailable" for row in blocking),
+        "passed": not blocking,
         "live": "not measured here; run bin/harness lift gate for the same selectors",
+        "definitions": [_definition(row) for row in definitions],
     }
-    result["operation"] = "macros"
-    result["scope"]["selectors"] = sorted(str(value) for value in selected)
-    result["scope"]["whole_target"] = not bool(selected)
-    result["definitions"] = [_definition(row) for row in definitions]
-    result["findings"].extend(findings)
-    blocking = [row for row in result["findings"] if row["status"] != "coverage"]
-    result["incomplete"] = any(row["status"] == "unavailable" for row in blocking)
-    result["passed"] = not blocking
-    return result

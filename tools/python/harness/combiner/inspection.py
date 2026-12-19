@@ -15,7 +15,8 @@ from harness.build.compiler import (
 from harness.common.files import read_file
 from harness.decomp import metadata
 from harness.familiars.consumers import identifier_consumers
-from harness.domain.ids import normalize_target_id, parse_function_id
+from harness.domain.ids import normalize_target_id
+from harness.domain.inspection import InspectionScope
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
 from harness.domain.registry import resolve_function
@@ -109,9 +110,7 @@ def list_report(root: Path, target: str, *, limit: int | None = None) -> dict:
 def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> dict:
     root = root.resolve()
     target = _target(root, target)
-    selected = {parse_function_id(value) for value in selectors}
-    if any(value.target.value != target for value in selected):
-        raise ValueError("every selector must belong to the selected target")
+    selected = InspectionScope(target=target).select(selectors)
     scope = metadata.report(root, target, check=False, selectors=selectors)
     consumers = set(selectors)
     findings = []

@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
+import sqlite3
+from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
-import sqlite3
-import re
-
-from harness.common.lexicon import mask_c_text
 
 from harness.analysis.index import connect
+from harness.common.lexicon import c_identifiers
 from harness.decomp import metadata
 from harness.domain.ids import normalize_target_id, parse_function_id
+from harness.domain.inspection import InspectionScope, ListingScope
 from harness.domain.manifests import load_target_manifests
 from .queries import types_payload, type_usages_payload, type_candidates_payload
 
@@ -25,17 +25,89 @@ def _target(root: Path, target: str) -> str:
     return target
 
 
-def _facts(root: Path, target: str) -> tuple[list[dict], list[dict], list[dict]]:
-    with closing(connect(root)) as connection:
-        connection.set_query_only()
-        declarations = types_payload(
-            connection, target=target, pattern=None, untyped=False, limit=0
+class DeclarationGraph:
+    """Target-local closure over aliases, named references and their consumers."""
+
+    def __init__(self, declarations: list[dict]) -> None:
+        self.rows = declarations
+        self.by_id = {row["id"]: row for row in declarations}
+        self.by_name = defaultdict(set)
+        self.by_representation = defaultdict(set)
+        self.references = {}
+        self.consumers = defaultdict(set)
+        for row in declarations:
+            key = row["id"]
+            self.by_name[row["name"]].add(key)
+            self.by_representation[row["representation_id"]].add(key)
+            self.references[key] = c_identifiers(row["canonical"])
+            for name in self.references[key]:
+                self.consumers[name].add(key)
+
+    def closure(self, names: set[str]) -> list[dict]:
+        pending = {
+            row["id"]
+            for row in self.rows
+            if row["diagnostic"]
+            or row["name"] in names
+            or f"{row['kind']} {row['name']}" in names
+        }
+        visited = set()
+        while pending:
+            key = pending.pop()
+            visited.add(key)
+            row = self.by_id[key]
+            adjacent = (
+                self.by_representation[row["representation_id"]]
+                | self.consumers[row["name"]]
+            )
+            for name in self.references[key]:
+                adjacent.update(self.by_name.get(name, ()))
+            pending.update(adjacent - visited)
+        return [row for row in self.rows if row["id"] in visited]
+
+
+class TypeInspection:
+    """Read only the requested projections from one validated repository."""
+
+    def __init__(self, connection, target: str) -> None:
+        self.connection = connection
+        self.target = target
+
+    def declarations(self) -> list[dict]:
+        return types_payload(
+            self.connection, target=self.target, pattern=None, untyped=False, limit=0
         )
-        uses = type_usages_payload(connection, target=target, pattern=None, limit=0)
-        storage = type_candidates_payload(
-            connection, target=target, status=None, limit=0
+
+    def uses(self) -> list[dict]:
+        return type_usages_payload(
+            self.connection, target=self.target, pattern=None, limit=0
         )
-    return declarations, uses, storage
+
+    def storage(self) -> list[dict]:
+        return type_candidates_payload(
+            self.connection, target=self.target, status=None, limit=0
+        )
+
+    def affected(self, selected, consumers: set[str]) -> tuple[list[dict], set[str]]:
+        declarations = self.declarations()
+        if selected:
+            uses = self.uses()
+            names = {
+                row["type_name"]
+                for row in uses
+                if row["function_id"]
+                and parse_function_id(row["function_id"]) in selected
+            }
+            declarations = DeclarationGraph(declarations).closure(names)
+            names.update(row["name"] for row in declarations)
+            names.update(f"{row['kind']} {row['name']}" for row in declarations)
+            consumers.update(
+                row["function_id"]
+                for row in uses
+                if row["function_id"] and row["type_name"] in names
+            )
+        foreign = self.connection.foreign_declaration_targets(self.target, declarations)
+        return declarations, foreign
 
 
 def list_report(
@@ -45,9 +117,16 @@ def list_report(
     target = _target(root, target)
     if kind not in KINDS or limit is not None and limit < 1:
         raise ValueError("listing requires a supported kind and a positive limit")
+    scope = ListingScope(operation="types", target=target, kind=kind, limit=limit)
     rows, findings = [], []
     try:
-        declarations, uses, storage = _facts(root, target)
+        with closing(connect(root)) as connection:
+            inspection = TypeInspection(connection, target)
+            declarations = (
+                inspection.declarations() if kind in {"declarations", "all"} else []
+            )
+            uses = inspection.uses() if kind in {"uses", "all"} else []
+            storage = inspection.storage() if kind in {"storage", "all"} else []
         if kind in {"declarations", "all"}:
             rows.extend({"record_kind": "declaration", **row} for row in declarations)
         if kind in {"uses", "all"}:
@@ -74,77 +153,19 @@ def list_report(
             row.get("name", row.get("subject", row.get("id", ""))),
         )
     )
-    return {
-        "operation": "types",
-        "action": "list",
-        "scope": {"target": target, "kind": kind},
-        "total": len(rows),
-        "truncated": limit is not None and len(rows) > limit,
-        "records": rows if limit is None else rows[:limit],
-        "findings": findings,
-        "incomplete": bool(findings),
-        "passed": not findings,
-    }
+    return scope.report(rows, findings)
 
 
 def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> dict:
     root = root.resolve()
     target = _target(root, target)
-    selected = {parse_function_id(value) for value in selectors}
-    if any(value.target.value != target for value in selected):
-        raise ValueError("every selector must belong to the selected target")
+    selected = InspectionScope(target=target).select(selectors)
     findings, declarations = [], []
     consumers = {str(value) for value in selected}
     try:
-        declarations, uses, _storage = _facts(root, target)
-        if selected:
-            selected_uses = [
-                row
-                for row in uses
-                if row["function_id"]
-                and parse_function_id(row["function_id"]) in selected
-            ]
-            names = {row["type_name"] for row in selected_uses}
-            relevant = {
-                row["id"]
-                for row in declarations
-                if row["diagnostic"]
-                or row["name"] in names
-                or f"{row['kind']} {row['name']}" in names
-            }
-            while True:
-                active = [row for row in declarations if row["id"] in relevant]
-                representations = {row["representation_id"] for row in active}
-                active_names = {row["name"] for row in active}
-                dependencies = {
-                    name
-                    for row in active
-                    for name in re.findall(
-                        r"\b[A-Za-z_][A-Za-z0-9_]*\b", mask_c_text(row["canonical"])
-                    )
-                }
-                expanded = relevant | {
-                    row["id"]
-                    for row in declarations
-                    if row["representation_id"] in representations
-                    or row["name"] in dependencies
-                    or active_names
-                    & set(
-                        re.findall(
-                            r"\b[A-Za-z_][A-Za-z0-9_]*\b", mask_c_text(row["canonical"])
-                        )
-                    )
-                }
-                if expanded == relevant:
-                    break
-                relevant = expanded
-            declarations = [row for row in declarations if row["id"] in relevant]
-            names.update(row["name"] for row in declarations)
-            names.update(f"{row['kind']} {row['name']}" for row in declarations)
-            consumers.update(
-                row["function_id"]
-                for row in uses
-                if row["function_id"] and row["type_name"] in names
+        with closing(connect(root)) as connection:
+            declarations, foreign = TypeInspection(connection, target).affected(
+                selected, consumers
             )
         for row in declarations:
             if row["diagnostic"]:
@@ -178,27 +199,15 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
                 }
                 for conflict in row["conflicts"]
             )
-        with closing(connect(root)) as connection:
-            connection.set_query_only()
-            foreign = set()
-            for row in declarations:
-                foreign.update(
-                    connection.foreign_declaration_targets(
-                        row["source_path"],
-                        row["name"],
-                        row["namespace"],
-                        target,
-                    )
-                )
-            if foreign:
-                findings.append(
-                    {
-                        "status": "unavailable",
-                        "code": "shared_consumers",
-                        "targets": sorted(foreign),
-                        "message": f"shared declaration consumers require explicit checks of {len(foreign)} other targets",
-                    }
-                )
+        if foreign:
+            findings.append(
+                {
+                    "status": "unavailable",
+                    "code": "shared_consumers",
+                    "targets": sorted(foreign),
+                    "message": f"shared declaration consumers require explicit checks of {len(foreign)} other targets",
+                }
+            )
     except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
         findings.append(
             {"status": "unavailable", "code": "type_inputs", "message": str(error)}

@@ -26,9 +26,6 @@ from harness.repository.models import (
 class TypeRepositoryMixin:
     """SQLAlchemy operations for type declarations, usages and candidates."""
 
-    def set_query_only(self) -> None:
-        self.execute("PRAGMA query_only = ON")
-
     def shared_scalar_canonicals(self) -> list[str]:
         return [
             str(row["canonical"])
@@ -739,16 +736,26 @@ class TypeRepositoryMixin:
         )
 
     def foreign_declaration_targets(
-        self, source_path: str, name: str, namespace: str, target: str
-    ) -> list[str]:
-        return [
-            str(row["target_id"])
-            for row in self.rows(
-                "SELECT DISTINCT target_id FROM type_declarations "
-                "WHERE source_path = ? AND name = ? AND namespace = ? AND target_id != ?",
-                (source_path, name, namespace, target),
+        self, target: str, declarations: list[dict]
+    ) -> set[str]:
+        keys = {
+            (row["source_path"], row["name"], row["namespace"]) for row in declarations
+        }
+        paths = sorted({key[0] for key in keys})
+        targets = set()
+        for start in range(0, len(paths), 500):
+            batch = paths[start : start + 500]
+            rows = self.rows(
+                "SELECT source_path, name, namespace, target_id FROM type_declarations "
+                f"WHERE source_path IN ({','.join('?' for _ in batch)}) AND target_id != ?",
+                (*batch, target),
             )
-        ]
+            targets.update(
+                row["target_id"]
+                for row in rows
+                if (row["source_path"], row["name"], row["namespace"]) in keys
+            )
+        return targets
 
 
 def read_metadata_schema(path: Path) -> str | None:

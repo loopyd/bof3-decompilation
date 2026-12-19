@@ -11,7 +11,8 @@ from harness.common.paths import format_relative_path
 from harness.decomp import metadata
 from harness.familiars.consumers import SourceScan, identifier_consumers
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
-from harness.domain.ids import normalize_target_id, parse_function_id
+from harness.domain.ids import normalize_target_id
+from harness.domain.inspection import InspectionScope, ListingScope
 from harness.domain.manifests import load_target_manifests
 from harness.domain.registry import resolve_target_functions
 from harness.domain.symbols import load_map, map_path
@@ -92,6 +93,7 @@ def list_report(
     tokens_by_target = token_index(manifests)
     if kind not in KINDS or limit is not None and limit < 1:
         raise ValueError("listing requires a supported kind and a positive limit")
+    scope = ListingScope(operation="naming", target=target, kind=kind, limit=limit)
     rows, findings = [], []
     try:
         path = map_path(root, target)
@@ -158,17 +160,7 @@ def list_report(
     rows.sort(
         key=lambda row: (row["kind"], row["source"], row.get("line") or 0, row["name"])
     )
-    return {
-        "operation": "naming",
-        "action": "list",
-        "scope": {"target": target, "kind": kind},
-        "total": len(rows),
-        "truncated": limit is not None and len(rows) > limit,
-        "records": rows if limit is None else rows[:limit],
-        "findings": findings,
-        "incomplete": bool(findings),
-        "passed": not findings,
-    }
+    return scope.report(rows, findings)
 
 
 def selection_names(root, target, selected, manifests):
@@ -200,9 +192,7 @@ def check_report(
 ) -> dict:
     root = root.resolve()
     target, manifest, manifests = _target(root, target, manifests)
-    selected = {parse_function_id(value) for value in selectors}
-    if any(value.target.value != target for value in selected):
-        raise ValueError("every selector must belong to the selected target")
+    selected = InspectionScope(target=target).select(selectors)
     consumers = set(selectors)
     coverage_findings = []
     try:
