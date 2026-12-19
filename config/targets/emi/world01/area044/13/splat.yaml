@@ -29,20 +29,28 @@ segments:
   vram: 2149526704
   subsegments:
   - - 176
-    - asm
-    - func_801F2CB0
+    - c
+    - setupTaskFacing
+    - '@source: src/bof3/world/setupTaskFacing.c'
+    - '@behavior: Prepares the overlay task-facing state from D_80143F03: clears D_80146866, D_80146867 and flags 0x16/0x17 for modes 0 and 2, and for mode 1 seeds the two 0x98-stride records at D_80147A8C and D_80147B24 from tables D_801F3FB4/D_801F3FB5 and D_801F3FBC/D_801F3FBD before calling queueTaskFacingMarkers.'
   - - 500
-    - asm
-    - func_801F2DF4
+    - c
+    - queueTaskFacingMarkers
+    - '@source: src/bof3/world/queueTaskFacingMarkers.c'
+    - '@behavior: Queues two six-element marker walks through func_801A4BC0, the walk selected by the D_80146867 choice bits placing pairs at coordinates 0x3C/0x40 and the walk selected by its level field placing pairs at 0x3E/0x3A, each advancing by one over two passes.'
   - - 1420
-    - asm
-    - func_801F318C
+    - c
+    - armTaskRecordVariant
+    - '@source: src/bof3/world/armTaskRecordVariant.c'
+    - '@behavior: Arms one 0x98-stride task record slot from movement tables D_80181B94/D_80181B98 and applies it to the matching shared work record D_80145E90 classed by func_8014DE78, scaling that record words by its byte at 0x9 and setting its bytes at 0x9, 1 and 2.'
   - - 1960
     - asm
     - matchFacingProgressCue
   - - 2208
-    - asm
-    - func_801F34A0
+    - c
+    - dispatchTaskStates
+    - '@source: src/bof3/world/dispatchTaskStates.c'
+    - '@behavior: Dispatches the shared task state byte D_801448EC through this overlay jump table at 0x801F2C04 using event flag 0x16, mode 0/1 selection, record gates D_80147A61 and D_80147AF9, queueTaskFacingMarkers, armTaskRecordVariant and shared cues 0x201/0x20E/0x202.'
   - - 2880
     - c
     - stepTaskCues

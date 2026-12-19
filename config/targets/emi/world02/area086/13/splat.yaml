@@ -38,17 +38,25 @@ segments:
     - asm
     - selectFlagStepCue
   - - 296
-    - asm
-    - func_801F2D28
+    - c
+    - accumulatePhaseOffsetStep
+    - '@source: src/bof3/world/accumulatePhaseOffsetStep.c'
+    - '@behavior: Advances the byte step counter at +0x09 of the scratchpad work record at 0x1F800044 and adds the signed byte that the record halfword 0x3A selects from the payload table 0x801F3670 to the record halfword 0x3E; once the counter reaches 0x10 it advances the halfword 0x3A by one modulo four, clears the flag bit the record halfword 0x34 names in the shared flag bank 0x80144F28 through 0x8015B5A8 and steps the dispatch state byte at +0x02 down by one, then repaints the band through 0x801F2DE8 and 0x801F3070. Entry 2 of the handler run at 0x801F3658.'
   - - 488
-    - asm
-    - func_801F2DE8
+    - c
+    - stampBandCellGrids
+    - '@source: src/bof3/world/stampBandCellGrids.c'
+    - '@behavior: Stamps the rectangular band of cells that the record halfword 0x36 selects from the payload table 0x801F364C into the resident map grid the pointer word 0x8014931C names, writing 0x21 or 0 when the record depth halfword 0x3E differs from -0x200 or not, and then walks the same band again storing for each cell the signed distance answer of 0x8015477C subtracted from twice the depth and divided by 32 into the grid at 0x80104000 plus four times the halfword 0x8010402A; both grids step by row times the resident stride byte at 0x80104000 plus column.'
   - - 1136
-    - asm
-    - func_801F3070
+    - c
+    - renderBandQuadRun
+    - '@source: src/bof3/world/renderBandQuadRun.c'
+    - '@behavior: Draws the run of textured quads that the record halfword 0x36 selects from the bound byte tables 0x801F367C and 0x801F367D, one POLY_FT4 per 8-byte record based at 0x801F36C0 whose corner offsets come from 0x801F3684 to 0x801F3686, projected by RotTransPers4 from the four scratchpad vectors at 0x1F800014, given texture state through 0x80155560 and linked through 0x80155A08 with the shade byte that 0x801F3674 holds or its neighbour when the depth halfword 0x3E differs from -0x200.'
   - - 1872
-    - asm
-    - func_801F3350
+    - c
+    - claimEmptyRecordBox
+    - '@source: src/bof3/world/claimEmptyRecordBox.c'
+    - '@behavior: Callback over the three 4-byte records at 0x801F3CEC that matches its two masked byte arguments and the shared key byte 0x80145E98, walks the box the matching index selects from 0x801F3CF8 through queryLiveRecordIndex and returns 0 when any cell holds a live record, returns 0 when bit 0x1C of the shared flag bank 0x80144F28 is set through 0x8015B5D4, and otherwise toggles the records own flag bit at 0x801F3CEF through 0x8015B5F4, queues cue 0x200 through 0x8015DF18, calls 0x8019ABB0 with 0xF and returns 1.'
   - - 2296
     - c
     - queryLiveRecordIndex

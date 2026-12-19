@@ -15,6 +15,9 @@ sources = [
     "src/bof3/world/claimSweepArmCountdown.c",
     "src/bof3/world/step0ResetEffectRefill.c",
     "src/bof3/world/step3NoEffectHandled.c",
+    "src/bof3/world/claimPatternOriginRecord.c",
+    "src/bof3/world/seedPatternGridRecords.c",
+    "src/bof3/world/stepRenderPatternRecords.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area120_13_symbols.c",

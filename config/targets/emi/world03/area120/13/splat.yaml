@@ -57,20 +57,26 @@ segments:
     - callWorkStepTable2
     - '@source: src/bof3/world/area12013DispatchTables.c'
   - - 552
-    - asm
-    - func_801F2E28
+    - c
+    - claimPatternOriginRecord
+    - '@source: src/bof3/world/claimPatternOriginRecord.c'
+    - '@behavior: Step 0 of the work-byte-1 handler run at 0x801F43D0. Asks the shared front-end allocator func_8019601C for a row index and, unless the answer is 0xFF, forms the 0x74-byte row at 0x80143FC8 + index * 0x74, calls func_8014E564 with 0x340/0x100/0x80/0x100, copies the whole 0x74-byte shared work block at 0x801469B8 into the row, sets row byte 0 to 1, copies the block words at 0x801469EC/0x801469F0/0x801469F4 again into row words 0x34/0x38/0x3C, seeds row halfwords 0x2E/0x30 from this overlay origin pair at 0x801F43B8/0x801F43BA and sets bits 0x88 of row byte 0x24. Publishes the fresh row through the scratchpad pointer cell, runs func_8014D290 and the reset helper stateClearWorkHead while it is published, restores the previous pointer and arms its countdown byte 0x09 with 2; either way increments work byte 0x01 through a fresh cell load. Takes no arguments and returns nothing.'
   - - 900
     - asm
     - submitTimedRectangle
   - - 1040
-    - asm
-    - func_801F3010
+    - c
+    - seedPatternGridRecords
+    - '@source: src/bof3/world/seedPatternGridRecords.c'
+    - '@behavior: Step 2 of the work-byte-1 handler run at 0x801F43D0. Clears the 0x50 signed halfwords of the per-column maximum table at 0x801F4F34, fills the 0x20-byte projection scratch with func_801AFE18, loads the shared work-block words 0x801469EC/0x801469F0/0x801469F4 into a local point, projects them through func_801AFF04 into a local screen pair and clears the live count at 0x801F4FD4. Walks the header grid of unsigned halfword cells at 0x800E4800; every nonzero cell appends one 0x0C-byte record at 0x800E7500 with the cell as colour word, x/y ordinates as (projected origin less the header base plus column/row) shifted left four, countdown as header row count less row plus random 0..7, step random 0..0x1F and column the inner index, updates the column maximum table when the signed ordinate exceeds it, and increments the live count. Finally increments work byte 0x01 and returns nothing.'
   - - 1572
     - asm
     - stampRecordGroupCue
   - - 1688
-    - asm
-    - func_801F3298
+    - c
+    - stepRenderPatternRecords
+    - '@source: src/bof3/world/stepRenderPatternRecords.c'
+    - '@behavior: Step 4 of the work-byte-1 handler run at 0x801F43D0. Sets bit 0x40 of the shared work-block byte at 0x801469B8, then while the live count at 0x801F4FD4 is nonzero walks the 0x0C-byte pattern records at 0x800E7500. A record whose flag bit 0 is clear is skipped; a live record with high flag nibble 0 decrements its countdown and, when zero, adds 0x10 to the flag and reloads the countdown with 0x10; one with high nibble 0x10 adds two to its step, adds that new step to its second ordinate and clears the record flag when the signed maximum table entry for its column is below that signed ordinate. Every live record is stamped as a one-pixel tile at the primitive cursor with ordinates from the signed record halfwords shifted right four and red/green/blue unpacked from the 15-bit colour word, then linked through func_8014E5A0(2, 0xC). When no live record was drawn it runs the reset helper stateClearWorkHead. Takes no arguments and returns nothing.'
   - - 2152
     - c
     - renderProjectedDotTile

@@ -12,6 +12,10 @@ sources = [
     "src/bof3/bmagic/stateIncrementStepAdvance9.c",
     "src/bof3/bmagic/dispatchStepDrawRecord3.c",
     "src/bof3/bmagic/callWorkHandlerSet.c",
+    "src/bof3/bmagic/stateInitRecordPool.c",
+    "src/bof3/bmagic/stateSeedRecordMotion.c",
+    "src/bof3/bmagic/stateAdvanceSampledPosition.c",
+    "src/bof3/bmagic/stateFinishSampledMotion.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic223_03_symbols.c",

@@ -7,7 +7,12 @@ binary = "out/binaries/emi/world01/area044/13.bin"
 splat = "config/targets/emi/world01/area044/13/splat.yaml"
 load_address = 0x801F2C00
 
-sources = []
+sources = [
+    "src/bof3/world/setupTaskFacing.c",
+    "src/bof3/world/queueTaskFacingMarkers.c",
+    "src/bof3/world/armTaskRecordVariant.c",
+    "src/bof3/world/dispatchTaskStates.c",
+]
 support_sources = [
     "src/bof3/support/world01_area044_13_symbols.c",
     "src/bof3/world/stepTaskCues.c",
@@ -25,4 +30,10 @@ psyq_source = "src/bof3/support/area044_13_psyq.c"
 function = 0x801F3740
 section = ".rodata"
 address = 0x801F2C5C
+size = 0x54
+
+[[matching.section_placements]]
+function = 0x801F34A0
+section = ".rodata"
+address = 0x801F2C04
 size = 0x54

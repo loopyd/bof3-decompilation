@@ -14,5 +14,9 @@ support_sources = [
     "src/bof3/world/area08613DispatchTables.c",
     "src/bof3/world/queryLiveRecordIndex.c",
     "src/bof3/world/stateWorkTablesAdvance.c",
+    "src/bof3/world/accumulatePhaseOffsetStep.c",
+    "src/bof3/world/stampBandCellGrids.c",
+    "src/bof3/world/renderBandQuadRun.c",
+    "src/bof3/world/claimEmptyRecordBox.c",
 ]
 psyq_source = "src/bof3/support/area086_13_psyq.c"
