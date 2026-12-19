@@ -38,8 +38,8 @@ segments:
     - '@behavior: Overlay clear-screen submitter: opens g_PrimCursor as a semi-transparent POLY_G4 draw pass through SetDrawMode with dfe 0, dtd 1 and GetTPage(2, 2, 0x140, 0x140), appends the 0xC-byte draw-mode packet under slot 6, stamps a 0x24-byte quad spanning (0, 0) to (0x140, 0x140) with SetPolyG4, clears all four vertex colours, marks it SetSemiTrans and appends it under slot 2; then calls the shared work-state reset helper 0x80196070 when g_ScenarioProgress reads 1.'
   - - 528
     - c
-    - func_801F2E10
-    - '@source: src/bof3/world/func_801F2E10.c'
+    - submitOpaqueBlackQuad
+    - '@source: src/bof3/world/submitOpaqueBlackQuad.c'
     - '@behavior: Overlay clear-screen submitter: opens g_PrimCursor as a semi-transparent POLY_G4 draw pass through SetDrawMode with dfe 0, dtd 1 and GetTPage(2, 0, 0x140, 0x140), appends the 0xC-byte draw-mode packet under slot 6, stamps a 0x24-byte quad spanning (0, 0) to (0x140, 0x140) with SetPolyG4, clears all four vertex colours, marks it SetSemiTrans and appends it under slot 2.'
   - - 748
     - c

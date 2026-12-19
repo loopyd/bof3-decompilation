@@ -1020,6 +1020,7 @@ def scan_rename_transaction(
                 read_file=lambda path: _observe(
                     root, path.relative_to(root).as_posix(), watch, inputs
                 ),
+                manifests=manifests,
             )
             # Do not retain a copy of every shared/SDK map for every image.
             owner = manifest.id.value

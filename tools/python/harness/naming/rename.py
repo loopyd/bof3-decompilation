@@ -2007,7 +2007,7 @@ def _validate_combined_destinations(root, plans, *, combined=None):
                                 f"combined destination would override a reviewed support binding: {owner} {plan.new}"
                             )
             effective = load_target_bindings(
-                root, post_manifests[owner], read_file=captured
+                root, post_manifests[owner], read_file=captured, manifests=post_manifests
             )
             if any(
                 name.casefold() == plan.new.casefold() and address != plan.address
@@ -2837,13 +2837,16 @@ def _verify_destination_mentions(root, plan, view):
 
     binding_views = {}
     owners_written = {plan.target} | plan.inserts.keys() | plan.foreign.keys()
+    manifests = load_manifests_for(plan)
     for source, entry in view.get("destination_mentions", {}).items():
         owner = entry["target"]
         if owner not in owners_written:
             continue
         if owner not in binding_views:
-            manifest = load_manifests_for(plan)[owner]
-            binding_views[owner] = load_target_bindings(root, manifest)
+            manifest = manifests[owner]
+            binding_views[owner] = load_target_bindings(
+                root, manifest, manifests=manifests
+            )
         if any(
             binding_views[owner].get(name) != plan.address
             for name in entry["spellings"]

@@ -342,6 +342,7 @@ def load_target_bindings(
     manifest: TargetManifest,
     *,
     read_file: Callable[[Path], bytes | None] | None = None,
+    manifests: Mapping[str, TargetManifest] | None = None,
 ) -> dict[str, int]:
     """Compose target maps and all claimed hand-maintained weak bindings."""
     bindings = {
@@ -351,6 +352,7 @@ def load_target_bindings(
             manifest.id.value,
             psyq_space=manifest.psyq_space,
             read_file=read_file,
+            manifests=manifests,
         )
     }
     for claimed in manifest.support_sources:

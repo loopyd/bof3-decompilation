@@ -33,7 +33,7 @@
  * @match 100.00
  * @residual none
  */
-void func_801F2E10(void) {
+void submitOpaqueBlackQuad(void) {
   POLY_G4* quad;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(2, 0, 0x140, 0x140), 0);

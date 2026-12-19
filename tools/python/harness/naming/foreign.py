@@ -1008,11 +1008,13 @@ def verify_combined_edit(
                     read_file=lambda path: facts.read(
                         path.relative_to(root).as_posix()
                     ),
+                    manifests=facts.manifests,
                 )
                 planned_bindings = load_target_bindings(
                     root,
                     post_manifests[owner],
                     read_file=lambda path: post(path.relative_to(root).as_posix()),
+                    manifests=post_manifests,
                 )
                 owner_bindings[owner] = planned_bindings
                 # An existing destination name can label a different local table.
