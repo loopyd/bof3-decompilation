@@ -6,10 +6,10 @@
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
 /* Shared rotation matrix the record vector is combined with. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind data */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind data */
 
 /* Scratchpad vectors the four projected quad corners occupy. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* Scratchpad work-record pointer cell. */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
@@ -30,7 +30,7 @@ s32 func_801782FC(s32 arg0);
  *           shared frame counter D_80143E6C from 0x80. It reads the work record
  *           vector at offsets 0x34/0x38/0x3C, fills matrix translation through
  *           RotTrans, combines it with the shared rotation matrix
- *           D_801492E8 through MulMatrix2, and installs the result for the GTE.
+ *           workRotationMatrix through MulMatrix2, and installs the result for the GTE.
  *           It then emits sixteen textured Gouraud quads at the primitive
  *           cursor. Every quad selects tpage 0x2B for graph types 1 and 2 and
  *           0x1B otherwise, sets its UV lanes from the quad index, clut 0x78CF,
@@ -81,7 +81,7 @@ void renderWorkVectorQuads(
   } else {
     tpage = 0x95;
   }
-  v = D_1F800014;
+  v = scratchpadVectors;
   y0 = (s16*)&v[0].vy;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(4, 0xC);
@@ -96,7 +96,7 @@ void renderWorkVectorQuads(
   src.vz = FIELD_REF(s32, work, 0x3C);
   RotTrans(&src, (VECTOR*)matrix.t, &flag);
   RotMatrix(&rotation, &matrix);
-  MulMatrix2(&D_801492E8, &matrix);
+  MulMatrix2(&workRotationMatrix, &matrix);
   SetRotMatrix(&matrix);
   SetTransMatrix(&matrix);
   for (i = 0; i < 16; i++) {

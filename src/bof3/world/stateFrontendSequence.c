@@ -3,19 +3,19 @@
 /* Shared front-end state-entry progress byte of the main executable. Other
  * world and scenario overlays drive the same byte through their own startup
  * sequences; this body reads it with lb and dispatches its four states. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared front-end mode byte the sequence waits on. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Shared gate halfword the release state waits to clear. */
-extern u16 D_80143C40; /* @source 0x80143C40 @kind data */
+extern u16 frontModeGate; /* @source 0x80143C40 @kind data */
 
 /* Shared effect tint byte the context-request state arms with 0xFE. */
 extern u8 D_80143F1D; /* @source 0x80143F1D @kind data */
 
 /* Shared front-end selector byte cleared together with the progress byte. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared effect bank byte the third state arms with 0x1F. */
 extern u8 D_8014832E; /* @source 0x8014832E @kind data */
@@ -33,7 +33,7 @@ void func_8015C058(void);
 
 /* @source 0x801F38DC
  * @behavior Four-state front-end startup sequence of this overlay keyed by the
- *           shared progress byte D_801448EC. State 0 returns while the shared
+ *           shared progress byte fairyProgress. State 0 returns while the shared
  *           mode byte D_80143BB0 reads 2; otherwise it raises flag 0x72 of the
  *           main-executable flag bank reached 0x63C bytes past that progress
  *           byte, requests front selector context seed 0x25 with context words
@@ -44,9 +44,9 @@ void func_8015C058(void);
  *           returns while D_80143BB0 still reads 2; otherwise it selects local
  *           mode 1 through 0x8014ECAC, arms the shared effect bank byte
  *           D_8014832E with 0x1F and advances. State 3 returns while the shared
- *           gate halfword D_80143C40 is nonzero; once it clears it runs the
- *           front-end release helper 0x8015C058 and zeroes D_801448EB,
- *           D_801448EC and D_80146867 in that order. Takes no arguments and
+ *           gate halfword frontModeGate is nonzero; once it clears it runs the
+ *           front-end release helper 0x8015C058 and zeroes uiMode,
+ *           fairyProgress and D_80146867 in that order. Takes no arguments and
  *           returns nothing; its 0x20-byte frame saves $ra, $s0 and $s1, with
  *           $s0 holding the progress-byte address.
  * @status exact
@@ -58,7 +58,7 @@ void stateFrontendSequence(
   s8* state;
   u8* mode;
 
-  state = &D_801448EC;
+  state = &fairyProgress;
   switch (*state) {
   case 0:
     if (D_80143BB0 != 2) {
@@ -84,9 +84,9 @@ void stateFrontendSequence(
     }
     break;
   case 3:
-    if (D_80143C40 == 0) {
+    if (frontModeGate == 0) {
       func_8015C058();
-      D_801448EB = 0;
+      uiMode = 0;
       *state = 0;
       D_80146867 = 0;
     }

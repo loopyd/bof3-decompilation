@@ -230,7 +230,9 @@ def symbol_findings(
         addresses = {symbol.address for symbol in symbols}
         # Bindings may reference shared engine globals and PSX SDK symbols, not
         # just the target-local map; validate them against the composed set.
-        composed = load_target_symbols(root, target, psyq_space=manifest.psyq_space)
+        composed = load_target_symbols(
+            root, target, psyq_space=manifest.psyq_space, manifests=manifests
+        )
         errors.extend(
             duplicate_name_findings(
                 {

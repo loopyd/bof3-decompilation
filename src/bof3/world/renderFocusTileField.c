@@ -16,10 +16,10 @@ extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
 /* Scratchpad pair holding the fixed centre offsets this field adds to the
  * projected vector. */
-extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
+extern u16 focusTileOrigin[]; /* @source 0x1F800034 @kind data */
 
 /* Scratchpad vector at 0x1F800014 projected by the inline rtps step. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* Scratchpad work-record pointer cell. */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
@@ -80,8 +80,8 @@ void renderFocusTileField(
   }
   row = 0;
   angle = -0x100;
-  *(s16*)&D_1F800034[0] = -0x2980;
-  *(s16*)&D_1F800034[1] = -0x2E80;
+  *(s16*)&focusTileOrigin[0] = -0x2980;
+  *(s16*)&focusTileOrigin[1] = -0x2E80;
   do {
     if ((row & 3) == 0) {
       if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -104,17 +104,17 @@ void renderFocusTileField(
       prim->r0 = shade / 4;
       prim->g0 = shade / 4;
       prim->b0 = shade;
-      D_1F800014[0].vx =
-          D_1F800034[0] +
+      scratchpadVectors[0].vx =
+          focusTileOrigin[0] +
           (((u32)(func_801782FC(phase) *
                   ((col << 4) + (D_80143E6C & 0xF))) * 5u) >> 16);
-      D_1F800014[0].vy =
-          D_1F800034[1] +
+      scratchpadVectors[0].vy =
+          focusTileOrigin[1] +
           (((u32)(func_801783C8(phase) *
                   ((col << 4) + (D_80143E6C & 0xF))) * 5u) >> 16);
-      D_1F800014[0].vz =
+      scratchpadVectors[0].vz =
           -0x140 - (func_801782FC(((col << 4) + (D_80143E6C & 0xF)) * 5) >> 5);
-      gte_ldv0(&D_1F800014[0]);
+      gte_ldv0(&scratchpadVectors[0]);
       gte_rtps();
       gte_stsxy(&prim->x0);
       func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),

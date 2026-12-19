@@ -1,10 +1,10 @@
-D_1F800014 = 0x1F800014;
-D_1F800034 = 0x1F800034;
+scratchpadVectors = 0x1F800014;
+focusTileOrigin = 0x1F800034;
 scratchpadWorkPointer = 0x1F800044;
-D_80143C40 = 0x80143C40;
-D_801448EB = 0x801448EB;
-D_801448EC = 0x801448EC;
-D_801492E8 = 0x801492E8;
+frontModeGate = 0x80143C40;
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+workRotationMatrix = 0x801492E8;
 stateVectorRunsFocus = 0x801F2C04;
 renderWorkVectorQuads = 0x801F2D44;
 renderFocusTileField = 0x801F31B0;

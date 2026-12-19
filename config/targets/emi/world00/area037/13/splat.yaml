@@ -34,7 +34,7 @@ segments:
     - c
     - renderWorkVectorQuads
     - '@source: src/bof3/world/renderWorkVectorQuads.c'
-    - '@behavior: Builds the local rotation matrix from the work record vector at 0x1F800044 offsets 0x34, 0x38 and 0x3C and the shared matrix D_801492E8, then emits sixteen textured Gouraud quads at g_PrimCursor with UV lanes and vertex colours stepped by the quad index and shared frame counter D_80143E6C, projects each through RotTransPers4, and queues each at ordering table index 4 with size 0x34.'
+    - '@behavior: Builds the local rotation matrix from the work record vector at 0x1F800044 offsets 0x34, 0x38 and 0x3C and the shared matrix workRotationMatrix, then emits sixteen textured Gouraud quads at g_PrimCursor with UV lanes and vertex colours stepped by the quad index and shared frame counter D_80143E6C, projects each through RotTransPers4, and queues each at ordering table index 4 with size 0x34.'
   - - 1456
     - c
     - renderFocusTileField
@@ -122,27 +122,27 @@ segments:
     - c
     - stateFrontendSequence
     - '@source: src/bof3/world/stateFrontendSequence.c'
-    - '@behavior: Steps the shared front-end progress byte D_801448EC through four states: waits on the shared mode byte D_80143BB0, raises flag 0x72 of the bank at offset 0x63C, requests front selector context 0x25 with context words 0x2C8000 and 0x270000 and kind 1, sets D_80143F1D to 0xFE, calls 0x80150224 with 0xB5, parks D_80143BB0 at 2, selects local mode 1 through 0x8014ECAC, sets D_8014832E to 0x1F, waits for D_80143C40 to clear, runs 0x8015C058 and clears D_801448EB, D_801448EC and D_80146867.'
+    - '@behavior: Steps the shared front-end progress byte fairyProgress through four states: waits on the shared mode byte D_80143BB0, raises flag 0x72 of the bank at offset 0x63C, requests front selector context 0x25 with context words 0x2C8000 and 0x270000 and kind 1, sets D_80143F1D to 0xFE, calls 0x80150224 with 0xB5, parks D_80143BB0 at 2, selects local mode 1 through 0x8014ECAC, sets D_8014832E to 0x1F, waits for frontModeGate to clear, runs 0x8015C058 and clears uiMode, fairyProgress and D_80146867.'
   - - 3636
     - c
     - menuInitFrontendSelector2
     - '@source: src/bof3/world/menuInitFrontendSelector2.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector D_801448EB and 0xB into the shared byte D_801448ED while leaving D_801448EC untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xB into the shared byte D_801448ED while leaving fairyProgress untouched, and returns 0.'
   - - 3692
     - c
     - menuInitFrontendSelector
     - '@source: src/bof3/world/menuInitFrontendSelector.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector D_801448EB and 0xC into the shared byte D_801448ED while leaving D_801448EC untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xC into the shared byte D_801448ED while leaving fairyProgress untouched, and returns 0.'
   - - 3748
     - c
     - menuInitFrontendSelector3
     - '@source: src/bof3/world/menuInitFrontendSelector3.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector D_801448EB and 0xE into the shared byte D_801448ED while leaving D_801448EC untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xE into the shared byte D_801448ED while leaving fairyProgress untouched, and returns 0.'
   - - 3804
     - c
     - menuInitFrontendSelector4
     - '@source: src/bof3/world/menuInitFrontendSelector4.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector D_801448EB and 0xD into the shared byte D_801448ED while leaving D_801448EC untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xD into the shared byte D_801448ED while leaving fairyProgress untouched, and returns 0.'
   - - 3860
     - c
     - toggleModeFlag
