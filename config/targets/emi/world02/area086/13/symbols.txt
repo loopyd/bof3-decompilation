@@ -7,4 +7,4 @@ renderBandQuadRun = 0x801F3070;
 claimEmptyRecordBox = 0x801F3350;
 queryLiveRecordIndex = 0x801F34F8;
 sendVerticalPair = 0x801F3604;
-D_801F364C = 0x801F364C;
+bandCellTable = 0x801F364C;

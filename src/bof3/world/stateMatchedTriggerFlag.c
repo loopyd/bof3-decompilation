@@ -21,7 +21,7 @@ extern u8 D_80145E98;
 /* The two-record trigger table this payload carries at 0x801F6B14, addressed as
  * one byte symbol per field so each of the three record reads keeps its own
  * address pair, plus the fourth byte of the matched record. Two 4-byte records
- * sit at 0x801F6B14 and 0x801F6B18, both inside the D_801F63C8 textbin run:
+ * sit at 0x801F6B14 and 0x801F6B18, both inside the stateHandlerData textbin run:
  * record 0 reads 0x33/0x1D/0x07/0x05 and record 1 reads 0x19/0x1D/0x07/0x06. */
 /* @source 0x801F6B14 @kind table */
 extern u8 D_801F6B14[];

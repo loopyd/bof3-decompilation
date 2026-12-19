@@ -26,7 +26,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           the returned record index is stored in work byte +0x0B. Takes no
  *           arguments and returns nothing. The handler table row neighbour at
  *           0x801F5B2C holds the same body with kind 4 and the 0x801F6B30 table
- *           row, and the byte at 0x801F6B28 sits in the D_801F63C8 textbin
+ *           row, and the byte at 0x801F6B28 sits in the stateHandlerData textbin
  *           blob of this payload.
  * @status exact
  * @match 100.00

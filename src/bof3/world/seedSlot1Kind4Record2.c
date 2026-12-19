@@ -26,7 +26,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           the returned record index is stored in work byte +0x0B. Takes no
  *           arguments and returns nothing. No jal reaches this address: its only
  *           in-image reference is the code-pointer word at 0x801F6AAC in the
- *           state-pointer run of this payload's D_801F63C8 textbin blob, which
+ *           state-pointer run of this payload's stateHandlerData textbin blob, which
  *           lists this overlay's handlers in address order, so the state
  *           dispatcher reaches it indirectly.
  * @status exact
@@ -51,7 +51,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * neighbours 0x801F5E84 and 0x801F5F04 also index with the third and first
  * party-id bytes; it sits at byte offset 0x36EC of the payload, past the
  * dispatch-pointer rows of the reviewed workStepHandlers textbin region and 0xDC
- * bytes before the D_801F63C8 run, so it is an interior table of that run and
+ * bytes before the stateHandlerData run, so it is an interior table of that run and
  * binds at its own word. Its party-indexed bytes 0x14/0x14/0x30/0x14 repeat the
  * shape of the D_801F6Bxx mode rows that the 0x801F5AAC..0x801F5D00 siblings
  * read, which is what identifies its role. The scratchpad cell is re-read after

@@ -92,4 +92,4 @@ paletteSourceBlocks801F6298 = 0x801F6298;
 paletteSourceBlocks801 = 0x801F62A0;
 paletteSourceRow3Table = 0x801F62CC;
 paletteSourceRow7Table = 0x801F62DC;
-D_801F63C8 = 0x801F63C8;
+stateHandlerData = 0x801F63C8;

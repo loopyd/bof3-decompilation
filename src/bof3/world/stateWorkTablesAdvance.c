@@ -2,7 +2,7 @@
 
 /* Byte table of this payload, read here with the work record's signed halfword
  * at +0x36 as the index. It lies at 0x801F3664, inside the payload data run
- * recorded as D_801F364C, and Splat binds the address through this target's
+ * recorded as bandCellTable, and Splat binds the address through this target's
  * generated undefined_syms_auto.txt, so this lift needs no target-map row. Its
  * four bytes are 0x08, 0x09, 0x0A and 0x00. */
 extern u8 D_801F3664[];

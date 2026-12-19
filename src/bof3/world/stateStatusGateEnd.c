@@ -29,7 +29,7 @@ void func_801BE1B0(u32 step);
  * 0x18 back to sp, and both store their load-address high half through $at.
  * Takes no arguments and returns nothing. No jal in this payload reaches this
  * address; its only in-payload reference is the little-endian handler word at
- * 0x801F4A4C inside the script/data blob D_801F3B34, so the entry is a script
+ * 0x801F4A4C inside the script/data blob stateVectorXCoordinates, so the entry is a script
  * handler reached only through that table and the blob carries no prototype,
  * which keeps the argument roles structural.
  *

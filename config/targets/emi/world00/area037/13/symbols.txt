@@ -30,6 +30,6 @@ menuInitFrontendSelector = 0x801F3A6C;
 menuInitFrontendSelector3 = 0x801F3AA4;
 menuInitFrontendSelector4 = 0x801F3ADC;
 toggleModeFlag = 0x801F3B14;
-D_801F3B34 = 0x801F3B34;
+stateVectorXCoordinates = 0x801F3B34;
 D_801F3B38 = 0x801F3B38;
 D_801F3B3C = 0x801F3B3C;

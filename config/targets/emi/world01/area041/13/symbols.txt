@@ -38,6 +38,6 @@ queueSharedUiColumn = 0x801F41F8;
 callOverlayWindowReset = 0x801F4230;
 setupFrontendCursorRow = 0x801F4250;
 setIndexedFlagCue = 0x801F4288;
-D_801F42C8 = 0x801F42C8;
+bandPositionTable = 0x801F42C8;
 gridCellColumnTable = 0x801F4365;
 gridCellCommandTable = 0x801F4370;

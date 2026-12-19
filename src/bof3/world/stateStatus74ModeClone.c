@@ -12,7 +12,7 @@ extern u8 D_801D4285;
  * returns nothing; leaf with no frame, and the 0x74 constant is materialised in
  * $v0 and fills the branch delay slot. No `jal` in this payload reaches this
  * address; its only in-payload reference is one pointer word, at 0x801F4A20
- * inside the script/data blob D_801F3B34.
+ * inside the script/data blob stateVectorXCoordinates.
  * Shape: the 68 bytes at 0x801F3618 differ from the recorded-exact sibling
  * stateStatus74ModeGate in exactly one
  * word, the internal `j` immediate at 0x801F3640, whose value moves by 0x44

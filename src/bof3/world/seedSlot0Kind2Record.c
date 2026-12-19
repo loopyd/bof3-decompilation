@@ -36,7 +36,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * `lbu` displacement `0x6B38` of its own mode-table row, so statement order,
  * operand forms and declaration style are taken from those siblings and only
  * the kind literal and table row are written from this function's bytes. The
- * three rows are adjacent 8-byte byte tables in the D_801F63C8 textbin blob of
+ * three rows are adjacent 8-byte byte tables in the stateHandlerData textbin blob of
  * this payload. The scratchpad cell is re-read after the call, so the index
  * lands in the record the callee saw rather than in the u8* copy published
  * before it.

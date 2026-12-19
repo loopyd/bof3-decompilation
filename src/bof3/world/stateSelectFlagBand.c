@@ -6,10 +6,10 @@
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Band position table: the four bytes 0x12, 0x1D, 0x28 and 0x00 that lead the
- * overlay data blob mapped as D_801F42C8 at 0x801F42C8. The band selector byte
+ * overlay data blob mapped as bandPositionTable at 0x801F42C8. The band selector byte
  * at 0x0B of the work record indexes it, and the selected value feeds record
  * word 0x38 before the shift. */
-extern u8 D_801F42C8[]; /* @source 0x801F42C8 @kind data */
+extern u8 bandPositionTable[]; /* @source 0x801F42C8 @kind data */
 
 /* Band flag-bank index table: the four bytes 0x03, 0x14, 0x14 and 0x00 at
  * 0x801F42CC, indexed by the same band selector. Entry k selects the 8-byte
@@ -50,11 +50,11 @@ extern void renderFixedOffsetQuad(void); /* @source 0x801F3064 */
  *           band tables name for that selector: bank record at D_80144E88 +
  *           8 * D_801F42CC[selector] and flag id D_801F42D0[selector] through
  *           the shared flag tester func_8015B5D4. When that flag reads set it
- *           stores 3 into record byte 0x02 and D_801F42C8[selector] + 2 into
+ *           stores 3 into record byte 0x02 and bandPositionTable[selector] + 2 into
  *           record word 0x38. When it reads clear it increments record byte
- *           0x02, stores D_801F42C8[selector] into record word 0x38, and queues
+ *           0x02, stores bandPositionTable[selector] into record word 0x38, and queues
  *           two shared UI markers through func_801A4BC0 at x 0x29 with y
- *           D_801F42C8[selector] and D_801F42C8[selector] + 1 at size 0x50. Both
+ *           bandPositionTable[selector] and bandPositionTable[selector] + 1 at size 0x50. Both
  *           arms converge on one tail that re-reads the pointer cell, writes
  *           -0x2B80 into record word 0x34, rewrites record word 0x38 as that
  *           word shifted left seven minus 0x4040, and calls the two local quad
@@ -68,7 +68,7 @@ extern void renderFixedOffsetQuad(void); /* @source 0x801F3064 */
  * Naming evidence: the body is entry 0 of the state-byte-2 handler table
  * 0x801F42DC that callWorkStepTable indexes with the work-record state byte at
  * 0x02, and its only branch selects the band position from the band table
- * D_801F42C8 after probing the band flag named by D_801F42CC and D_801F42D0.
+ * bandPositionTable after probing the band flag named by D_801F42CC and D_801F42D0.
  * The flag record base confirms the reading: D_80144E88 + 8 * 3 is 0x80144EA0,
  * the bank base the exact sibling stateTickStepPolygons tests flag 5 of, and
  * D_80144E88 + 8 * 0x14 is 0x80144F28, the bank base the field-record sources
@@ -93,14 +93,14 @@ void stateSelectFlagBand(void) {
     work = D_1F800044;
     work[2] = 3;
     work = D_1F800044;
-    *(s32*)(work + 0x38) = D_801F42C8[work[0xB]] + 2;
+    *(s32*)(work + 0x38) = bandPositionTable[work[0xB]] + 2;
   } else {
     work = D_1F800044;
     work[2] = work[2] + 1;
     step = D_1F800044;
-    *(s32*)(step + 0x38) = D_801F42C8[step[0xB]];
-    func_801A4BC0(0x29, D_801F42C8[step[0xB]], 0x50);
-    func_801A4BC0(0x29, D_801F42C8[D_1F800044[0xB]] + 1, 0x50);
+    *(s32*)(step + 0x38) = bandPositionTable[step[0xB]];
+    func_801A4BC0(0x29, bandPositionTable[step[0xB]], 0x50);
+    func_801A4BC0(0x29, bandPositionTable[D_1F800044[0xB]] + 1, 0x50);
   }
   tail = D_1F800044;
   position = *(s32*)(tail + 0x38);

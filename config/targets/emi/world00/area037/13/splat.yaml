@@ -114,7 +114,7 @@ segments:
     - c
     - stateStatusGateEnd
     - '@source: src/bof3/world/stateStatusGateEnd.c'
-    - '@behavior: Loads the shared gate byte D_801490C7 with lb before it grows a 0x18-byte frame for its one call and branches on that byte. While the gate byte reads zero it stores 0xFFFF into the shared status halfword D_801490A8, then 0x64 into the shared byte at 0x80146867, then runs the shared front-end step helper 0x801BE1B0 with step 3. Once the gate byte is nonzero it stores 0xBD into D_801490A8 and 0 into 0x80146867 and calls nothing. Both arms return through the single epilogue that reloads ra from 0x10(sp) and adds 0x18 back to sp, and both store their load-address high half through $at. Takes no arguments, returns nothing, and is reached only as the script handler word at 0x801F4A4C in the blob D_801F3B34.'
+    - '@behavior: Loads the shared gate byte D_801490C7 with lb before it grows a 0x18-byte frame for its one call and branches on that byte. While the gate byte reads zero it stores 0xFFFF into the shared status halfword D_801490A8, then 0x64 into the shared byte at 0x80146867, then runs the shared front-end step helper 0x801BE1B0 with step 3. Once the gate byte is nonzero it stores 0xBD into D_801490A8 and 0 into 0x80146867 and calls nothing. Both arms return through the single epilogue that reloads ra from 0x10(sp) and adds 0x18 back to sp, and both store their load-address high half through $at. Takes no arguments, returns nothing, and is reached only as the script handler word at 0x801F4A4C in the blob stateVectorXCoordinates.'
   - - 3156
     - asm
     - selectStateOrProgress
@@ -150,5 +150,5 @@ segments:
     - '@behavior: Flips bit 8 of the shared mode-flag halfword D_80146258 with one lhu/xori/sh read-modify-write and leaves every other bit alone; leaf with no frame, both delay slots stay nop, and the store materialises the 0x8014 page in $at because $v0 holds the xored value.'
   - - 3892
     - textbin
-    - D_801F3B34
+    - stateVectorXCoordinates
 - - 7852

@@ -26,7 +26,7 @@ typedef struct BandCells {
   u8 lastRow;
 } BandCells;
 
-extern BandCells D_801F364C[]; /* @source 0x801F364C @kind data */
+extern BandCells bandCellTable[]; /* @source 0x801F364C @kind data */
 
 /* Resident distance helper of the main executable. It takes a signed 16.16
  * word pair as its two coordinates and answers their signed distance as a
@@ -94,17 +94,17 @@ void stampBandCellGrids(void) {
   u8 mask;
 
   mask = (*(s16*)(D_1F800044 + 0x3E) != -0x200) ? 0x21 : 0;
-  for (col = D_801F364C[*(s16*)(D_1F800044 + 0x36)].firstCol;
-       col < D_801F364C[*(s16*)(D_1F800044 + 0x36)].lastCol; col++) {
-    for (row = D_801F364C[*(s16*)(D_1F800044 + 0x36)].firstRow;
-         row < D_801F364C[*(s16*)(D_1F800044 + 0x36)].lastRow; row++) {
+  for (col = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstCol;
+       col < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastCol; col++) {
+    for (row = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstRow;
+         row < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastRow; row++) {
       *(u8*)(D_8014931C + row * PSX_PTR(u8, 0x80104000u)[0] + col) = mask;
     }
   }
-  for (col = D_801F364C[*(s16*)(D_1F800044 + 0x36)].firstCol;
-       col < D_801F364C[*(s16*)(D_1F800044 + 0x36)].lastCol; col++) {
-    for (row = D_801F364C[*(s16*)(D_1F800044 + 0x36)].firstRow;
-         row < D_801F364C[*(s16*)(D_1F800044 + 0x36)].lastRow; row++) {
+  for (col = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstCol;
+       col < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastCol; col++) {
+    for (row = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstRow;
+         row < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastRow; row++) {
       dist = func_8015477C(col << 16, row << 16);
       d = -(*(s16*)(D_1F800044 + 0x3E) << 1) - (s16)dist;
       q = d / 32;

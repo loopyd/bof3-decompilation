@@ -33,7 +33,7 @@ segments:
     - c
     - stateSelectFlagBand
     - '@source: src/bof3/world/stateSelectFlagBand.c'
-    - '@behavior: Handler index 0 of the overlay state-byte-2 handler table at 0x801F42DC: copies the low byte of the work record halfword at 0x36 into record byte 0x0B, tests the flag named by the band tables D_801F42CC and D_801F42D0 at the D_80144E88 bank through func_8015B5D4, and either stores handler 3 into record byte 0x02 and D_801F42C8[0x0B] plus 2 into record word 0x38 or increments handler byte 0x02, stores D_801F42C8[0x0B] into record word 0x38 and queues two shared UI markers at x 0x29 with size 0x50; both paths store -0x2B80 into record word 0x34, scale word 0x38 to (word << 7) - 0x4040 and call renderStepBandQuads and renderFixedOffsetQuad.'
+    - '@behavior: Handler index 0 of the overlay state-byte-2 handler table at 0x801F42DC: copies the low byte of the work record halfword at 0x36 into record byte 0x0B, tests the flag named by the band tables D_801F42CC and D_801F42D0 at the D_80144E88 bank through func_8015B5D4, and either stores handler 3 into record byte 0x02 and bandPositionTable[0x0B] plus 2 into record word 0x38 or increments handler byte 0x02, stores bandPositionTable[0x0B] into record word 0x38 and queues two shared UI markers at x 0x29 with size 0x50; both paths store -0x2B80 into record word 0x34, scale word 0x38 to (word << 7) - 0x4040 and call renderStepBandQuads and renderFixedOffsetQuad.'
   - - 424
     - asm
     - advanceFlaggedSubstep
@@ -41,7 +41,7 @@ segments:
     - c
     - stateAdvanceBandTick
     - '@source: src/bof3/world/stateAdvanceBandTick.c'
-    - '@behavior: Handler index 2 of the overlay state-byte-2 handler table at 0x801F42DC: increments record tick byte 0x09, adds 8 to record word 0x38, and once the tick reaches 0x20 increments record state byte 0x02 and queues two shared UI markers at x 0x29 with y from D_801F42C8[record byte 0x0B] and that value plus one at size 0, then calls renderStepBandQuads.'
+    - '@behavior: Handler index 2 of the overlay state-byte-2 handler table at 0x801F42DC: increments record tick byte 0x09, adds 8 to record word 0x38, and once the tick reaches 0x20 increments record state byte 0x02 and queues two shared UI markers at x 0x29 with y from bandPositionTable[record byte 0x0B] and that value plus one at size 0, then calls renderStepBandQuads.'
   - - 764
     - asm
     - renderStepBandQuads
@@ -191,5 +191,5 @@ segments:
     - setIndexedFlagCue
   - - 5832
     - textbin
-    - D_801F42C8
+    - bandPositionTable
 - - 10894

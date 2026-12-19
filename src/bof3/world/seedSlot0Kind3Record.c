@@ -24,7 +24,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           the returned record index is stored in work byte +0x0B. Takes no
  *           arguments and returns nothing. No jal reaches this address: its
  *           only in-image reference is the code-pointer word at 0x801F6ABC in
- *           the state-pointer run of this payload's D_801F63C8 textbin blob,
+ *           the state-pointer run of this payload's stateHandlerData textbin blob,
  *           which lists this overlay's handlers in address order, so the state
  *           dispatcher reaches it indirectly.
  * @status exact
@@ -46,7 +46,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * Its seven party-indexed bytes equal the 0x801F6B50 row of the same base, yet
  * the two rows are read with different record kinds, so the row is not a copy
  * of that one. It sits at byte offset 0x3F58 of the payload, 0x20 bytes before
- * the end of the D_801F63C8 textbin run, so it is an interior table of that run
+ * the end of the stateHandlerData textbin run, so it is an interior table of that run
  * and binds at its own word. The scratchpad cell is re-read after the call, so
  * the index lands in the record the callee saw rather than in the u8* copy
  * published before it.

@@ -26,7 +26,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           the returned record index is stored in work byte +0x0B. Takes no
  *           arguments and returns nothing. No jal reaches this address: its
  *           only in-image reference is the code-pointer word at 0x801F6A98 in
- *           the state-pointer run of this payload's D_801F63C8 textbin blob,
+ *           the state-pointer run of this payload's stateHandlerData textbin blob,
  *           which lists this overlay's handlers in address order, so the state
  *           dispatcher reaches it indirectly.
  * @status exact
@@ -45,7 +45,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * walks as its three channel groups, D_80144F5B is the second of the three
  * shared party-id bytes at D_80144F5A, and the two forwarded halfwords are that
  * base's own +0x2E/+0x30, so base and selected mode-table row belong to the
- * same party member. The table row sits in the D_801F63C8 textbin blob of this
+ * same party member. The table row sits in the stateHandlerData textbin blob of this
  * payload. The scratchpad cell is re-read after the call, so the index lands in
  * the record the callee saw rather than in the u8* copy published before it.
  * The same-family stream of the world01/area038/13 payload at its own

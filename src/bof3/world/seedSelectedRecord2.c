@@ -34,9 +34,9 @@ extern u8 D_80143FF8[];
  * @source 0x80144F5C @kind unknown
  */
 extern u8 D_80144F5C;
-/* Overlay-local byte table of this payload's D_801F302C textbin segment; row
+/* Overlay-local byte table of this payload's partyModeTable textbin segment; row
  * entry i supplies front-end record word 0x10. Bound by the target map. */
-extern u8 D_801F302C[];
+extern u8 partyModeTable[];
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
@@ -49,7 +49,7 @@ u8 func_8019601C(void);
  *           func_8019601C into that base's byte 0x0B and, unless that byte reads
  *           0xFF, seeds the 0x74-byte front-end record it selects at 0x80143FC8:
  *           record byte 0x00 = 1, byte 0x05 = 6, byte 0x06 = 3, word 0x0C = 0,
- *           word 0x10 = the byte D_801F302C[D_80144F5C] and the halfwords at
+ *           word 0x10 = the byte partyModeTable[D_80144F5C] and the halfwords at
  *           0x2E/0x30 copied from the work base at the same offsets. A nonzero
  *           selector byte or a full record table leaves the table untouched.
  *           Takes no arguments and returns nothing. No in-image jal reaches this
@@ -97,7 +97,7 @@ void seedSelectedRecord(
 
       work = D_1F800044;
       *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
-      *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) = D_801F302C[*selector];
+      *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) = partyModeTable[*selector];
       *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x2E);
       *(u16*)(D_80143FF8 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x30);
     }

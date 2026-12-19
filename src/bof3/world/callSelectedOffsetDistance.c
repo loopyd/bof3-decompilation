@@ -46,7 +46,7 @@ extern void func_8014D6B8(u32 arg0);
 /* @source 0x801F60C4
  * @behavior State handler of this overlay, reached only through the code
  *           pointer word at 0x801F6AC8 inside the state-pointer run of the
- *           payload's D_801F63C8 textbin blob; no jal in the payload names it.
+ *           payload's stateHandlerData textbin blob; no jal in the payload names it.
  *           It indexes the world record table 0x8017F974 with the shared
  *           world/state id 0x80143F00, takes that record's word at offset 0x10
  *           as a table of pointers, picks the entry with byte 0x03 of the

@@ -12,7 +12,7 @@ extern u8 D_801D4285;
  * returns nothing; leaf with no frame, and the 0x88 constant is materialised in
  * $v0 and fills the branch delay slot. No `jal` in this payload reaches this
  * address, and its only in-payload reference is the little-endian handler word
- * at 0x801F4A34 inside the script/data blob D_801F3B34, so the entry is a script
+ * at 0x801F4A34 inside the script/data blob stateVectorXCoordinates, so the entry is a script
  * handler reached only through that table and the blob carries no prototype,
  * which keeps the argument roles structural.
  * Shape: the 68 bytes at 0x801F36E4 were compared with the lifted sibling

@@ -13,7 +13,7 @@ extern u8* scratchpadWorkPointer;
  * the run at 0x801F3B3C holds signed halfword entries at the doubled index.
  * Nothing outside this payload names them, so they stay address-anchored. */
 /* @source 0x801F3B34 @kind data */
-extern u8 D_801F3B34[];
+extern u8 stateVectorXCoordinates[];
 /* @source 0x801F3B38 @kind data */
 extern u8 D_801F3B38[];
 /* @source 0x801F3B3C @kind data */
@@ -98,7 +98,7 @@ void stateVectorRunsFocus(
     FIELD_REF(u8, head, 0x0B) = FIELD_REF(u16, head, 0x36);
     work = scratchpadWorkPointer;
     FIELD_REF(s32, work, 0x34) =
-        ((D_801F3B34[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7) + 0x38;
+        ((stateVectorXCoordinates[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7) + 0x38;
     FIELD_REF(s32, work, 0x38) =
         (D_801F3B38[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7;
     FIELD_REF(s32, work, 0x3C) = D_801F3B3C[FIELD_REF(u8, work, 0x0B)];
@@ -108,7 +108,7 @@ void stateVectorRunsFocus(
     index = scratchpadWorkPointer[0x0B];
     dx = D_8014930A;
     dx += 6;
-    dx -= D_801F3B34[index];
+    dx -= stateVectorXCoordinates[index];
     if (__builtin_abs(dx) < 11) {
       dz = D_8014930E;
       dz += 6;
