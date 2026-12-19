@@ -68,22 +68,28 @@ segments:
     - asm
     - latchFlaggedRequest
   - - 1576
-    - asm
-    - func_801F3228
+    - c
+    - initializeShadowRowDraw
+    - '@source: src/bof3/world/initializeShadowRowDraw.c'
+    - '@behavior: when the shared gate byte 0x80149332 is zero, initializes the scratchpad work record read through pointer cell 0x1F800044, clearing its shadow colour-row block at 0x80037800 selected by record byte +0x27 and arming record bytes +0xA and +0xB while advancing the palette-stage serial at 0x80145988; every path then calls the fan drawer at 0x801F2ED4 with radius 0x12C and shade 0xFF.'
   - - 1816
     - c
     - copyHalvedPaletteRow
     - '@source: src/bof3/world/copyHalvedPaletteRow.c'
     - '@behavior: decrements scratchpad work-record byte +0xA read through pointer cell 0x1F800044, publishes colour row[+0xB] and row[0x1F - +0xB] from the 0x80033800 CLUT window to the 0x80037800 shadow window, halving each channel with (c & 0x7BDE) >> 1 while the countdown is non-zero and copying both words unchanged on the frame it reaches zero; that frame re-arms +0xA with 2, increments +0xB and, at 0x10, arms +0xA with 0x1E and increments record byte +4; then advances the palette-stage serial at 0x80145988 and calls the drawing helper at 0x801F2ED4 with 0x12C and 0xFF.'
   - - 2308
-    - asm
-    - func_801F3504
+    - c
+    - stateCountdownReleaseFan
+    - '@source: src/bof3/world/stateCountdownReleaseFan.c'
+    - '@behavior: decrements scratchpad work-record byte +0xA read through pointer cell 0x1F800044; when it reaches zero it sets the shared mode byte 0x80146867 to 1, clears record byte +4, clears bit 0 of cursor 0x80146884 byte +0x74, increments that cursor halfword +0x7E and calls the shared overlay release helper at 0x8015C058; every path then calls the fan drawer at 0x801F2ED4 with radius ten times record byte +0xA and shade 0xFF.'
   - - 2492
     - asm
     - requestStateWithCompanion
   - - 2548
-    - asm
-    - func_801F35F4
+    - c
+    - renderFadingRadialRings
+    - '@source: src/bof3/world/renderFadingRadialRings.c'
+    - '@behavior: while the shared overlay state byte 0x8014933B is nonzero, projects the scratchpad work record position pair through RotTransPers into 0x1F800034, arms draw mode 0x2A5 or 0xB5 with dither 1, advances record byte +9 by 4 and runs three passes that emit sixty-four line primitives through func_8017AA80 around the projected centre plus sixteen primitives through func_8017AA30 with phases offset by the signed table 0x801F3BA4 and the shared frame counter; after the passes it re-arms draw mode with dither 0 and clears 0x8014933B when the final pass shade reaches zero.'
   - - 3576
     - textbin
     - D_801F39F8

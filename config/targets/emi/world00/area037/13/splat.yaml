@@ -31,11 +31,15 @@ segments:
     - '@source: src/bof3/world/stateVectorRunsFocus.c'
     - '@behavior: Loads the work record from the scratchpad pointer cell 0x1F800044. While the work state byte at offset 0x02 is zero it copies the low byte of the work halfword at offset 0x36 into work byte 0x0B, reloads the record, and writes the work vector triple from the three coordinate runs of this payload tail at that index: word 0x34 becomes (run34[index] - 0x80) << 7 plus 0x38, word 0x38 becomes (run38[index] - 0x80) << 7, word 0x3C becomes the signed halfword run3C[index], and work byte 0x02 increments so the seeding step runs once. On later ticks, while bit 2 of the shared gate byte 0x8014832E is set, it reloads the record and calls the record drawer 0x801F2D44 only when both shared focus halfwords 0x8014930A plus 6 and 0x8014930E plus 6 lie within 11 of run34[index] and run38[index].'
   - - 324
-    - asm
-    - func_801F2D44
+    - c
+    - renderWorkVectorQuads
+    - '@source: src/bof3/world/renderWorkVectorQuads.c'
+    - '@behavior: Builds the local rotation matrix from the work record vector at 0x1F800044 offsets 0x34, 0x38 and 0x3C and the shared matrix D_801492E8, then emits sixteen textured Gouraud quads at g_PrimCursor with UV lanes and vertex colours stepped by the quad index and shared frame counter D_80143E6C, projects each through RotTransPers4, and queues each at ordering table index 4 with size 0x34.'
   - - 1456
-    - asm
-    - func_801F31B0
+    - c
+    - renderFocusTileField
+    - '@source: src/bof3/world/renderFocusTileField.c'
+    - '@behavior: While bit 2 of the shared gate byte D_8014832E is set and both shared focus halfwords D_8014930A and D_8014930E lie within 11 of 0x2D and 0x23, walks eight rows and thirty-two columns of TILE_1 primitives at g_PrimCursor seeded through 0x8017AA30, arms the scratchpad vector at 0x1F800014 with the fixed scratchpad centre pair plus sine and cosine offsets, projects it through the inline rtps step, and links every cell at the work record pair 0x34/0x38 with kind 1 and size 0xC.'
   - - 2148
     - c
     - stateModeGateElse5
@@ -115,8 +119,10 @@ segments:
     - asm
     - selectStateOrProgress
   - - 3292
-    - asm
-    - func_801F38DC
+    - c
+    - stateFrontendSequence
+    - '@source: src/bof3/world/stateFrontendSequence.c'
+    - '@behavior: Steps the shared front-end progress byte D_801448EC through four states: waits on the shared mode byte D_80143BB0, raises flag 0x72 of the bank at offset 0x63C, requests front selector context 0x25 with context words 0x2C8000 and 0x270000 and kind 1, sets D_80143F1D to 0xFE, calls 0x80150224 with 0xB5, parks D_80143BB0 at 2, selects local mode 1 through 0x8014ECAC, sets D_8014832E to 0x1F, waits for D_80143C40 to clear, runs 0x8015C058 and clears D_801448EB, D_801448EC and D_80146867.'
   - - 3636
     - c
     - menuInitFrontendSelector2

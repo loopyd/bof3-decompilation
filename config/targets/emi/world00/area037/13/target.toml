@@ -29,6 +29,9 @@ sources = [
     "src/bof3/world/menuInitFrontendSelector.c",
     "src/bof3/world/menuInitFrontendSelector3.c",
     "src/bof3/world/stateStatusGateEnd.c",
+    "src/bof3/world/renderWorkVectorQuads.c",
+    "src/bof3/world/renderFocusTileField.c",
+    "src/bof3/world/stateFrontendSequence.c",
 ]
 support_sources = [
     "src/bof3/support/world00_area037_13_symbols.c",

@@ -67,14 +67,20 @@ segments:
     - '@source: src/bof3/world/setProgress5GateClear6.c'
     - '@behavior: stores 0xFFFF into the shared status halfword 0x801490A8 and, while the shared gate byte 0x801490C7 is zero, writes 0x0A, 5 and 0xFF to the shared state-entry bytes 0x801448EB, 0x801448EC and 0x801448ED.'
   - - 1208
-    - asm
-    - func_801F30B8
+    - c
+    - readCellNodeFlag
+    - '@source: src/bof3/world/readCellNodeFlag.c'
+    - '@behavior: converts the signed cell coordinate pair through the resident view-origin halfwords 0x80149320 and 0x80149322 into a wrapped 56-row by 28-column index, reads the resident cell-code table 0x80141880, walks the 4-byte node chain selected by that code in the resident state block at 0x80104000 and returns the low bit of the first tagged node state word, or zero when no matching node exists.'
   - - 1620
-    - asm
-    - func_801F3254
+    - c
+    - stepFrontendProgress
+    - '@source: src/bof3/world/stepFrontendProgress.c'
+    - '@behavior: switches on the signed shared state-entry progress byte 0x801448EC and drives the front-end release, flag 0x27, scenario progress and marker-block render stages for progress values 0, 1 and 2, then clears state-entry bytes 0x801448EB and 0x801448EC and masks D_80146258 with 0xEFF9 unless D_80143F00 reads 0x28, progress is not 0xA and D_80143F03 reads 6.'
   - - 2048
-    - asm
-    - func_801F3400
+    - c
+    - updateMarkerBlock
+    - '@source: src/bof3/world/updateMarkerBlock.c'
+    - '@behavior: when D_80143F03 reads 6, work byte 0x2B is zero, flag 0x27 is clear and D_801448EB reads 0x10, queues the four-by-four marker block, resolves its packed cell pair or fills the grid through the cell node flag query and shared request helpers, and returns zero.'
   - - 2416
     - asm
     - matchGridCue

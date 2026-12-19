@@ -18,6 +18,9 @@ support_sources = [
     "src/bof3/world/callWorkStepTable6.c",
     "src/bof3/world/stateStatus7ModeGate.c",
     "src/bof3/world/stateStatus7ModeGate2.c",
+    "src/bof3/world/initializeShadowRowDraw.c",
+    "src/bof3/world/stateCountdownReleaseFan.c",
+    "src/bof3/world/renderFadingRadialRings.c",
     "src/bof3/support/area091_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area091_13_psyq.c"

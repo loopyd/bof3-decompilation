@@ -14,6 +14,9 @@ sources = [
     "src/bof3/world/stateStoreCursorDistance4.c",
     "src/bof3/world/renderQuadRunSliced.c",
     "src/bof3/world/publishLatchFlagPair.c",
+    "src/bof3/world/stampRunCellGrids.c",
+    "src/bof3/world/stateMatchedTriggerBox.c",
+    "src/bof3/world/queryLiveRecordIndex2.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area112_13_symbols.c",

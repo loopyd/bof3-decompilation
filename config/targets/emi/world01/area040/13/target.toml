@@ -7,7 +7,11 @@ binary = "out/binaries/emi/world01/area040/13.bin"
 splat = "config/targets/emi/world01/area040/13/splat.yaml"
 load_address = 0x801F2C00
 
-sources = []
+sources = [
+    "src/bof3/world/readCellNodeFlag.c",
+    "src/bof3/world/stepFrontendProgress.c",
+    "src/bof3/world/updateMarkerBlock.c",
+]
 support_sources = [
     "src/bof3/support/world01_area040_13_symbols.c",
     "src/bof3/world/stateWorkBy8000Work.c",

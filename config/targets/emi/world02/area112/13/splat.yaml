@@ -45,8 +45,10 @@ segments:
     - asm
     - seedPositiveOffsetCue
   - - 680
-    - asm
-    - func_801F2EA8
+    - c
+    - stampRunCellGrids
+    - '@source: src/bof3/world/stampRunCellGrids.c'
+    - '@behavior: Stamps the map cell grids for the work run the scratchpad work record halfword 0x36 selects through the four 4-byte band records at 0x801F4218: run zero writes the 0x11 mask into the byte grid 0x8014931C and every other run writes the broadcast fill byte of the eleven-cell table 0x801F4228 selected by the flag answer 0x8015B5D4 returns into the dword grid 0x80104030, then both write the distance grid from func_8015477C.'
   - - 1652
     - c
     - renderQuadRunSliced
@@ -79,11 +81,15 @@ segments:
     - asm
     - checkFlagPairBounds
   - - 3604
-    - asm
-    - func_801F3A14
+    - c
+    - stateMatchedTriggerBox
+    - '@source: src/bof3/world/stateMatchedTriggerBox.c'
+    - '@behavior: Matches the two masked arguments and the shared game-mode byte 0x80145E98 not equal to 3 against the four records at 0x801F4908, returns 0 when no record matches or the shared bank 0x80144F28 already has bit 0x1C or the record bit set, and otherwise either writes state bytes 0x801448EB-0x801448ED after checkHitsAnyBox answers nonzero or applies the record mask bits through 0x8015B5A8 and 0x8015B580, sets the record bit, queues cue 0x200 and returns 1.'
   - - 4068
-    - asm
-    - func_801F3BE4
+    - c
+    - queryLiveRecordIndex
+    - '@source: src/bof3/world/queryLiveRecordIndex2.c'
+    - '@behavior: Scans the 0x80146254-entry 0x140-byte-stride work table at 0x80145E90 and returns as a signed byte the first live record whose scaled position lies within its own (byte +0x70 + 2) << 15 radius of the two 16.16 arguments, or -1 when none matches.'
   - - 4336
     - c
     - checkHitsAnyBox
