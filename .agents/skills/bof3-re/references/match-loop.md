@@ -233,7 +233,10 @@ the same count, size and first difference, test value lifetimes next. In one
 two independent updates matched 32 of 32.
 Partial gains compose the same way: two order levers that each closed one instruction
 and neither finished measured exact as their union, so a retained partial gain is
-input to the next composed variant, not a lever to re-test alone. A residual that
+input to the next composed variant, not a lever to re-test alone. Opposite deltas
+compose too: at original size, a sign-branch delay slot that restores one instruction
+and a folded reload that removes one are separate levers, so apply both instead of
+resizing a local to absorb either delta. A residual that
 survives every single-class representation spelling belongs to that composition and
 takes a rung up: a loop's sampling order together with a tail pointer-role exchange
 measured exact where neither half did, and one half had scored below the retained

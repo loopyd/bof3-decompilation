@@ -1311,8 +1311,11 @@ cell load or a record address computed from a cursor.
    clear. Loop counters split the
    same way: one column counter serving two sequential loops put both inductions in
    one register and left the body short, while a distinct counter for the second loop
-   matched, and a row counter the original does carry into the next loop stays one
-   local, so split only the counters whose registers differ.
+matched, and a counter the original runs both sequential loops through stays one
+local even when the second loop resets it to its own start and bound; reusing one
+count local across two sequential loops of different bounds matched at the original
+size where a separate index for the second loop left three instructions differing,
+so split only the counters whose registers differ.
    Only the reuse is the defect, not the missing variable. A group read once before
    the next reload point measured the same bytes reached through the named cell as
    through its own variable, so split where two groups share one, not every access:
@@ -1783,6 +1786,14 @@ take each member's width from the original's own load width, and cast at the mem
 loads signed. GCC 2.7.2 then forms the base at the cell the body addresses most and
 writes the others as displacements from it, plus a second base at the origin when some
 cells are cheaper from there, which per-cell externs cannot produce.
+
+When a fixed-address cell is seeded once before a loop and then read through it, seed
+through one pointer local and alias a second pointer local to it after the seed
+stores (`cells = radius;`). One pointer for both exchanged the cell base with the
+loop counter and left the body four bytes short at 119 of 138 instructions and 548
+bytes against the original 552 bytes. Writing the seed through the fixed-address cell
+left the seed store's addressing short at the original size, 134 of 138. The two
+locals with the repeated literal `1` in one narrow local matched 138 of 138.
 
 ### Signed table index feeding a scaled offset
 

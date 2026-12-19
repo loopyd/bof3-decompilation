@@ -13,6 +13,10 @@ sources = [
     "src/bof3/bmagic/decrementInvokeRaiseTarget.c",
     "src/bof3/bmagic/checkShiftHitBand.c",
     "src/bof3/bmagic/renderProjectRecord.c",
+    "src/bof3/bmagic/stateResetPoolTables.c",
+    "src/bof3/bmagic/stateSeedPoolSlots.c",
+    "src/bof3/bmagic/stateInitProjectRecord.c",
+    "src/bof3/bmagic/renderProjectedFan.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic219_03_symbols.c",

@@ -22,5 +22,9 @@ support_sources = [
     "src/bof3/bmagic/stateSeedWorkMotion.c",
     "src/bof3/bmagic/renderPointHeadingHit.c",
     "src/bof3/bmagic/renderAlongQuarterGreen.c",
+    "src/bof3/bmagic/stateSeedWorkSlots.c",
+    "src/bof3/bmagic/stateGrowWorkRange.c",
+    "src/bof3/bmagic/renderDualBandQuad.c",
+    "src/bof3/bmagic/renderShadedCircleFan.c",
 ]
 psyq_source = "src/bof3/support/magic173_03_psyq.c"

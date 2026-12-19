@@ -33,8 +33,9 @@ segments:
     - dispatchStateStep
     - '@source: src/bof3/world/area17113DispatchTables.c'
   - - 160
-    - asm
-    - func_801F2CA0
+    - c
+    - stateSeedPoseDraw
+    - '@source: src/bof3/world/stateSeedPoseDraw.c'
   - - 540
     - asm
     - advanceNearPositionCue
@@ -54,8 +55,9 @@ segments:
     - '@source: src/bof3/world/stateCountdownCueDraw2.c'
     - '@behavior: Byte-2 state handler entry 4 of the five-word handler run based at 0x801F3F5C, the run the overlay dispatcher at 0x801F2C5C indexes by the state byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044: subtracts 0x10 from that record unsigned halfword at offset 0x30, stores the truncated halfword, and, once the stored value read as a signed halfword reaches zero or below, queues sound cue 0x201 through func_8015DF18 while the front-end phase byte D_80143BB0 reads zero and sets the record state byte at offset 0x02 to 1 so the next dispatch takes entry 1 at 0x801F2E1C; it then calls the payload draw routine at 0x801F3070 with argument 0, that routine base-only stage. Takes no arguments and returns nothing.'
   - - 1136
-    - asm
-    - func_801F3070
+    - c
+    - renderRouteQuads
+    - '@source: src/bof3/world/renderRouteQuads.c'
   - - 2008
     - c
     - renderScreenTintFrame
@@ -72,8 +74,9 @@ segments:
     - '@source: src/bof3/world/stateSizeBumpStart.c'
     - '@behavior: Clears bit 0 of the byte at +0x74 of the work record published by the pointer cell 0x80146884; when the shared work record party byte 0x80145F09 reads 5 and character record 5 status byte 0x80144CAA reads 0x4B, sets flag 0x73 of the main-RAM flag bank 0x80144F28, queues the shared UI markers (2,0x21,0xC0), (2,0x22,0xC0), (3,0x21,0), (3,0x22,0) and adds one to the work record countdown halfword at +0x7E; when the party byte reads 7, runs the shared front-end startup helper func_8015C088 and requests front-end state entry 0x30 with progress 0xA. Takes no arguments and returns nothing.'
   - - 2640
-    - asm
-    - func_801F3650
+    - c
+    - stateClaimUiBlocks
+    - '@source: src/bof3/world/stateClaimUiBlocks.c'
   - - 2916
     - c
     - stateUnlessFrontSide
@@ -89,8 +92,9 @@ segments:
     - '@source: src/bof3/world/syncBoundsMirrorChange.c'
     - '@behavior: Per-frame work-record sync of this area. Clears bit 0x2000 of the shared world flags D_80146258, keeps the incoming scratchpad work cursor 0x1F800044 in a register and walks the D_80146254 live records of the 0x140-byte array at D_80145E90. Each iteration publishes that record as D_80146250 and as the scratch cursor and asks the payload query 0x801F379C for the five-byte bounds record holding it; a 0xFF answer makes the record absent, which only costs it its bit in the saved cursor bitmask byte 0x0B and in D_8014625A. A record whose bit is clear in both masks is activated by raising both bits, setting shared work mode D_80146250[0x11C] to 2, clearing countdown byte 9, copying kind byte D_801F418C of its bounds record into byte 8 and handing that byte to func_8014D8D4. An already active record runs the shared step func_801C2538 and, for index 0 only, func_801C2710 while its countdown reads zero; otherwise it re-derives byte 8 the same way and, when the kind changed, mirrors the motion words +0x0C, +0x10 and +0x14 and reflects the countdown as 8 minus itself. Every active path then runs func_801B0DFC, steps the countdown down by one, releases the shared hold through func_8014D978 and raises bit 0x2000 of D_80146258. The saved cursor is restored last, and the trailing guard clears bit 0x2000 again when D_80143BB0 holds 5. Takes no arguments and returns nothing.'
   - - 3916
-    - asm
-    - func_801F3B4C
+    - c
+    - dispatchEntryStages
+    - '@source: src/bof3/world/dispatchEntryStages.c'
   - - 4336
     - c
     - testNeighborTileCode

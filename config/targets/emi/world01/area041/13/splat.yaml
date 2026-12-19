@@ -30,14 +30,18 @@ segments:
     - callWorkStepTable
     - '@source: src/bof3/world/area04113DispatchTables.c'
   - - 72
-    - asm
-    - func_801F2C48
+    - c
+    - stateSelectFlagBand
+    - '@source: src/bof3/world/stateSelectFlagBand.c'
+    - '@behavior: Handler index 0 of the overlay state-byte-2 handler table at 0x801F42DC: copies the low byte of the work record halfword at 0x36 into record byte 0x0B, tests the flag named by the band tables D_801F42CC and D_801F42D0 at the D_80144E88 bank through func_8015B5D4, and either stores handler 3 into record byte 0x02 and D_801F42C8[0x0B] plus 2 into record word 0x38 or increments handler byte 0x02, stores D_801F42C8[0x0B] into record word 0x38 and queues two shared UI markers at x 0x29 with size 0x50; both paths store -0x2B80 into record word 0x34, scale word 0x38 to (word << 7) - 0x4040 and call renderStepBandQuads and renderFixedOffsetQuad.'
   - - 424
     - asm
     - advanceFlaggedSubstep
   - - 572
-    - asm
-    - func_801F2E3C
+    - c
+    - stateAdvanceBandTick
+    - '@source: src/bof3/world/stateAdvanceBandTick.c'
+    - '@behavior: Handler index 2 of the overlay state-byte-2 handler table at 0x801F42DC: increments record tick byte 0x09, adds 8 to record word 0x38, and once the tick reaches 0x20 increments record state byte 0x02 and queues two shared UI markers at x 0x29 with y from D_801F42C8[record byte 0x0B] and that value plus one at size 0, then calls renderStepBandQuads.'
   - - 764
     - asm
     - renderStepBandQuads
@@ -77,8 +81,10 @@ segments:
     - '@source: src/bof3/world/renderGridColumnsCommand.c'
     - '@behavior: draws the overlay three-by-two grid of six textured quads: each loop step stamps a POLY_FT4 at the shared primitive cursor with SetPolyFT4 and SetShadeTex off, fills the four scratchpad vectors at 0x1F800014 with the current cell corners taken from the cell byte pair (first column byte times 128 minus 0x3FC0 or 0x4040 for the last two vectors, second column byte the same way for the y lanes) and depth -0x88, projects them into the primitive x0 to x3 words through RotTransPers4, hands the primitive to 0x80155560 with the word 0xBD500000 carrying the step byte out of the six-byte table at 0x801F4370 and mode 1, and queues it through 0x80155A08 with both column bytes shifted up sixteen bits, selector 0 and size 0x28; both column pointers advance by two per step.'
   - - 3196
-    - asm
-    - func_801F387C
+    - c
+    - renderRotatedQuadBand
+    - '@source: src/bof3/world/renderRotatedQuadBand.c'
+    - '@behavior: Rotated textured quad band drawer: builds a rotation triplet from the negated argument and a translation triplet from work record words 0x34 and 0x38 and halfword 0x3E, pushes the GTE matrix stack, runs RotTrans, RotMatrix, MulMatrix2 under the shared matrix at 0x801492E8, SetRotMatrix and SetTransMatrix, then over two band steps fills the scratchpad vectors at 0x1F800014 with the rotated band corners, projects them through RotTransPers4 into a POLY_FT4 at g_PrimCursor, fills its texture state from D_801F42D4[i] through func_80155560 with mode 1 and queues it through func_80155A08 with ordering kind 2 and size 0x28 before popping the matrix stack.'
   - - 3656
     - c
     - stateGateStepStatus
@@ -100,8 +106,10 @@ segments:
     - '@source: src/bof3/world/stateWaitClaimFlag.c'
     - '@behavior: indexes the two-entry halfword status table 0x801F5678 with the shared gate byte areaMode and stores the result (0x54 when the gate is clear, 0xFFFF when it is set) into the shared status halfword areaStatusCode; on the clear-gate arm it waits on shared scenario flag 6 of the flag word D_8014686C and, once that flag reads clear, sends sound cue 0x106, runs the availability gate func_801650B4(0, 0x28, 1, 0) with a discarded result and sets flag 6 again.'
   - - 4044
-    - asm
-    - func_801F3BCC
+    - c
+    - stateGateCodeStatus
+    - '@source: src/bof3/world/stateGateCodeStatus.c'
+    - '@behavior: Overlay status selector: reads the shared gate byte areaMode and stores status 0x64 when it is set; when the gate byte is zero it probes the codes 0x49, 0x3F, 0x27 and 0x1D through the shared mapper func_8016628C, stores status 0x63 when any code is absent, otherwise sets all four codes through func_801665A0 and stores status 0x62 without touching the mode byte; the gated and absent-code paths both store the selected status into areaStatusCode and 6 into the shared mode index byte at 0x801D4285.'
   - - 4308
     - c
     - setHandlerIndex3Gate
