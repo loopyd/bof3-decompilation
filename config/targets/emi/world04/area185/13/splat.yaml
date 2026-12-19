@@ -46,8 +46,10 @@ segments:
     - asm
     - requestContextOnceZone
   - - 2164
-    - asm
-    - func_801F3474
+    - c
+    - renderRadialTileField
+    - '@source: src/bof3/world/renderRadialTileField.c'
+    - '@behavior: Emits a 32-column by 8-phase field of 0xC-byte TILE_1 primitives: it stores the fixed scratchpad origin pair (-0x3100, -0x3A00) at 0x1F800034 and 0x1F800036, picks the draw-mode texture page 0x2A5 for graph types 1 and 2 and 0xB5 otherwise, arms SetDrawMode at g_PrimCursor with dtd 1, and links a kind-1 cell at the work record pair 0x34/0x38. Every cell takes a TILE_1 at g_PrimCursor, prepares it through 0x8017AA30, marks it semi-transparent, sets red and green to one quarter and blue to the full value of 0x17F minus the column-scaled frame-counter phase shifted right once, fills the 0x1F800014 vector from the fixed origin plus scaled sine and cosine samples and a depth of -0x340 minus a sine sample shifted right five, projects it through RotTransPers into the packet position pair at offset 8, and links the cell again at the work record pair. After the loops it repeats the graph-type draw-mode selection with dtd 0 and links one final cell.'
   - - 2836
     - textbin
     - D_801F3714

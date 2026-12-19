@@ -26,8 +26,10 @@ segments:
   vram: 2149526532
   subsegments:
   - - 4
-    - asm
-    - func_801F2C04
+    - c
+    - applyFocusCellWave
+    - '@source: src/bof3/world/applyFocusCellWave.c'
+    - '@behavior: Overlay grid-wave step that sets the shared channel halfword 0x8014932C to 1500, walks a 35-by-35 cell window around the shared focus halfwords 0x8014930A/0x8014930E, adds two per-column 12-bit sine phase differences scaled by the frame counter 0x80143E6C into byte lanes +0/+2 and +1/+3 of the 4-byte cells at 0x80104030 indexed by row times shared width byte 0x80104000 plus column while row stays under shared height byte 0x80104001, then refreshes the work-record distance halfword 0x80147A96 through func_8015477C, clears the task-record word 0x80147A6C and publishes mode 2 at the shared byte 0x80149333.'
   - - 660
     - textbin
     - D_801F2E94
