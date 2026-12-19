@@ -85,8 +85,6 @@ def test_project_agents_use_loader_timeout_frontmatter() -> None:
     expected = {
         "name",
         "description",
-        "model",
-        "thinking",
         "tools",
         "systemPromptMode",
         "inheritProjectContext",

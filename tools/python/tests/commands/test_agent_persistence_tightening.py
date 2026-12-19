@@ -145,7 +145,8 @@ def test_agents_start_with_context_instruction_and_resolve_profiles() -> None:
         frontmatter = yaml.safe_load(text.split("---", 2)[1])
         assert frontmatter["name"] == name
         body = text.split("---", 2)[2].strip().splitlines()
-        assert body[0] == f"$bof3-harness `context {name}`"
+        assert body[0].startswith("Read the ")
+        assert f"bin/harness agent context {name}" in body[0]
         assert "[$bof3-harness `agent context`]" in body[2]
         assert "## Routing" in text or "| Task |" in text
         assert "bof3-harness/references" in text
