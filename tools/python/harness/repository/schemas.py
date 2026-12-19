@@ -5,11 +5,18 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, create_model
+from pydantic import ConfigDict, create_model
 from sqlalchemy import Integer, Text
 
+from harness.common.models import HarnessModel
 from harness.repository import models as orm
 from harness.repository import rename_models as rename_orm
+
+
+class RepositorySchema(HarnessModel):
+    """Column contracts accept ORM attributes and reject unmapped keys."""
+
+    model_config = ConfigDict(from_attributes=True, extra="forbid", defer_build=True)
 
 
 def _python_type(column) -> type[Any]:
@@ -21,7 +28,7 @@ def _python_type(column) -> type[Any]:
 
 
 @lru_cache(maxsize=None)
-def schema_for(model: type) -> type[BaseModel]:
+def schema_for(model: type) -> type[RepositorySchema]:
     """Derive a Pydantic v2 schema from one SQLAlchemy ORM model's columns."""
     if not isinstance(model, type) or not hasattr(model, "__table__"):
         raise TypeError("repository schema requires a declarative SQLAlchemy model")
@@ -34,7 +41,7 @@ def schema_for(model: type) -> type[BaseModel]:
             fields[column.key] = (annotation, ...)
     return create_model(
         f"{model.__name__}Schema",
-        __config__=ConfigDict(from_attributes=True, extra="forbid"),
+        __base__=RepositorySchema,
         **fields,
     )
 
@@ -44,7 +51,7 @@ def validate_record(model: type, values: Any) -> dict[str, Any]:
     return schema_for(model).model_validate(values).model_dump()
 
 
-def to_schema(model: type, instance: Any) -> BaseModel:
+def to_schema(model: type, instance: Any) -> RepositorySchema:
     """Convert an ORM entity (or mapping) into its Pydantic v2 schema."""
     return schema_for(model).model_validate(instance)
 

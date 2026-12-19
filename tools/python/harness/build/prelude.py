@@ -14,7 +14,7 @@ reviewed representation exists rather than being labelled C89.
 
 from __future__ import annotations
 
-from harness.common.models import HarnessModel, model_config
+from harness.common.models import FrozenHarnessModel
 from harness.common.paths import STDINT_HEADER_RELATIVE
 
 PRELUDE_PATH = STDINT_HEADER_RELATIVE
@@ -36,10 +36,8 @@ typedef unsigned int uintptr_t;
 """
 
 
-class C89Prelude(HarnessModel):
+class C89Prelude(FrozenHarnessModel):
     """Explicit prelude input for GCC 2.7.2 native compilation."""
-
-    model_config = model_config(frozen=True)
 
     path: str = PRELUDE_PATH
     role: str = PRELUDE_ROLE

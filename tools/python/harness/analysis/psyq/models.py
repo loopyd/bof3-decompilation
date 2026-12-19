@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from harness.common.models import HarnessModel, model_config
+from pydantic import ConfigDict
+
+from harness.common.models import FrozenHarnessModel, HarnessModel
 from harness.common.paths import OUT_ROOT
 
 HEADER_SCHEMA = "bof3.psyq-headers/v2"
@@ -12,10 +14,8 @@ CALLS_SCHEMA = "bof3.psyq-calls/v1"
 INDEX_SCHEMA = "bof3.psyq-signatures/v1"
 
 
-class PsyqPaths(HarnessModel):
+class PsyqPaths(FrozenHarnessModel):
     """Root-relative output locations owned by PsyQ analysis."""
-
-    model_config = model_config(frozen=True, arbitrary_types_allowed=True)
 
     root: Path
 
@@ -35,10 +35,8 @@ class PsyqPaths(HarnessModel):
         return self.root / OUT_ROOT / "psyq" / version / "headers.json"
 
 
-class PsyqHeaderDeclaration(HarnessModel):
+class PsyqHeaderDeclaration(FrozenHarnessModel):
     """One exact-name declaration from the Psy-Q header baseline."""
-
-    model_config = model_config(frozen=True)
 
     name: str
     kind: str
@@ -50,10 +48,8 @@ class PsyqHeaderDeclaration(HarnessModel):
         return self.model_dump()
 
 
-class PsyqHeaderCatalog(HarnessModel):
+class PsyqHeaderCatalog(FrozenHarnessModel):
     """Validated exact-name header catalog for one PsyQ include tree."""
-
-    model_config = model_config(frozen=True)
 
     declarations: tuple[PsyqHeaderDeclaration, ...] = ()
 
@@ -86,7 +82,7 @@ class PsyqHeaderCatalog(HarnessModel):
 class PsyqFindMatch(HarnessModel):
     """Validated exact external match from a psyq-find proposal."""
 
-    model_config = model_config(extra="allow")
+    model_config = ConfigDict(extra="allow", defer_build=True)
 
     target: str
     address: str
@@ -102,10 +98,8 @@ class PsyqFindMatch(HarnessModel):
         return self.model_dump(exclude_unset=True)
 
 
-class PsyqSignatureEntry(HarnessModel):
+class PsyqSignatureEntry(FrozenHarnessModel):
     """One merged complete-object signature entry."""
-
-    model_config = model_config(frozen=True, arbitrary_types_allowed=True)
 
     library: str
     object: str

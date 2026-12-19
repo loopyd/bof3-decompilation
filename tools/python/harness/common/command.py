@@ -10,21 +10,10 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable, Sequence
-from dataclasses import replace
+from dataclasses import field, replace
 
-
-from harness.common.models import HarnessModel, HarnessRecord, dataclass
+from harness.common.models import HarnessRecord, dataclass
 from harness.common.logging import LOG, add_logging_arguments
-
-try:
-    from pydantic import BaseModel, ConfigDict, Field
-
-    _PYDANTIC = True
-except ModuleNotFoundError:  # pragma: no cover - python -S agent bootstrap
-    BaseModel = None  # type: ignore[assignment]
-    ConfigDict = None  # type: ignore[assignment]
-    Field = None  # type: ignore[assignment]
-    _PYDANTIC = False
 
 Handler = Callable[[argparse.Namespace, list[str]], int]
 Configurer = Callable[[argparse.ArgumentParser], None]
@@ -79,45 +68,17 @@ def add_command_nodes(
         add_command_nodes(child_parser, node.children)
 
 
-class CommandRegistry(HarnessModel if _PYDANTIC else object):
-    """Pydantic command registry with a ``@registry.command`` decorator."""
+@dataclass(kw_only=True)
+class CommandRegistry(HarnessRecord):
+    """Per-parser command tree with independent registrations."""
 
-    if _PYDANTIC:
-        model_config = ConfigDict(arbitrary_types_allowed=True)
-
-        prog: str
-        description: str | None = None
-        epilog: str | None = None
-        usage: str | None = None
-        nodes: list[CommandNode] = Field(default_factory=list)
-        root_handler: Handler | None = None
-        root_configurer: Configurer | None = None
-    else:
-        prog: str
-        description: str | None
-        epilog: str | None
-        usage: str | None
-        nodes: list[CommandNode]
-        root_handler: Handler | None
-        root_configurer: Configurer | None
-
-        def __init__(
-            self,
-            prog: str,
-            description: str | None = None,
-            epilog: str | None = None,
-            usage: str | None = None,
-            nodes: tuple = (),
-            root_handler: Handler | None = None,
-            root_configurer: Configurer | None = None,
-        ) -> None:
-            self.prog = prog
-            self.description = description
-            self.epilog = epilog
-            self.usage = usage
-            self.nodes = list(nodes)
-            self.root_handler = root_handler
-            self.root_configurer = root_configurer
+    prog: str
+    description: str | None = None
+    epilog: str | None = None
+    usage: str | None = None
+    nodes: list[CommandNode] = field(default_factory=list)
+    root_handler: Handler | None = None
+    root_configurer: Configurer | None = None
 
     def node(self, node: CommandNode) -> CommandNode:
         """Register or replace one command node at the root."""

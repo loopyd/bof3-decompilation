@@ -18,7 +18,7 @@ from typing import Any, Literal
 
 from pydantic import ConfigDict, Field
 
-from harness.common.models import HarnessModel
+from harness.common.models import FrozenHarnessModel, HarnessModel
 
 # A ``--json`` flag is conventionally named ``json``, which shadows the
 # deprecated ``BaseModel.json`` method.  The shadow is intended (the field must
@@ -36,17 +36,15 @@ class ActionInput(HarnessModel):
     use by the handler.
     """
 
-    model_config = ConfigDict(
-        extra="allow", arbitrary_types_allowed=True, validate_assignment=True
-    )
+    model_config = ConfigDict(extra="allow", validate_assignment=True)
 
     json: bool = False
 
 
-class ActionOutput(HarnessModel):
+class ActionOutput(FrozenHarnessModel):
     """Serializable output config reporting one harness action's outcome."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(extra="forbid")
 
     exit_code: int | None = Field(default=0, ge=0)
     status: Literal["ok", "error"] = "ok"
