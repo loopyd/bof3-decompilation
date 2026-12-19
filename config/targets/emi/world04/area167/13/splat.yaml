@@ -81,8 +81,10 @@ segments:
     - '@source: src/bof3/world/stateCameraOutsideOverlay.c'
     - '@behavior: Entry 3 of the state-byte-2 handler run based at 0x801F4AB0 of this payload, whose dispatcher is 0x801F3764. Skips the camera window test, and so never advances work byte +2, while the shared overlay state byte D_8014933B holds 0x20. On every other value it reads the scratchpad work record through the pointer cell 0x1F800044 once; the record halfword +0x36 against the shared camera word D_80145EC4, and then, only when that absolute difference stays within 0x20000, the halfword +0x3A against the shared camera word D_80145EC8, once from the cell start (halfword << 16) and once from the next cell start ((halfword + 1) << 16), decide whether work byte +2 is advanced. Calls the payload render helper 0x801F31BC on every path.'
   - - 3516
-    - asm
-    - func_801F39BC
+    - c
+    - renderLayerPulseQuads
+    - '@source: src/bof3/world/renderLayerPulseQuads.c'
+    - '@behavior: Draws three layered textured quads from the work record published at the scratchpad pointer cell 0x1F800044. While work byte +0x02 is zero it seeds the record: work word +0x10 takes the layer index (work byte +0x0B minus 0x4B) scaled by 0x600 plus (rand() & 0xFF) + 0xC00; work halfwords +0x2E and +0x30 take the bytes selected from the payload tables D_801F4AC4 and D_801F4AC5 by the zero test of the record halfword +0x34 at index 0 or 2; work halfword +0x3A gains rand() & 7 and work byte +0x02 advances by one. Returns unless bit 0x04 of the shared effect bank byte D_8014832E is set. It then adds work word +0x10 to work word +0x38 and wraps work halfword +0x3A to the value of work halfword +0x2E once the signed halfword +0x30 is less than the signed halfword +0x3A. The three quads step right by 0xA00 and down by 0x180 from a base of (work[0x34] >> 9) - 0x4EC0 in x and (work[0x38] >> 9) - 0x3FC0 in y, with half extent ((2 - layer) << 8) + abs(0xF - (frame counter D_80143E6C & 0x1F)) and depth 0xB00. Draw mode is armed on g_PrimCursor through SetDrawMode with the texture page chosen by GetGraphType (0x225 for types 1 and 2, 0x95 otherwise) and a 0xC-byte packet appended through GpuAppendPrim with slot 6; each quad is stamped through SetPolyFT4 and SetShadeTex, projected by RotTransPers4 into the primitive vertex slots, given its texture state by func_80155560 with the layer index ORed into 0xBB509100, and appended as 0x28 bytes under slot 6.'
   - - 4320
     - c
     - stateStatusGateSeed
@@ -128,8 +130,10 @@ segments:
     - '@source: src/bof3/world/stateBy3SharedClear.c'
     - '@behavior: Entry 9 of the 25-entry overlay handler table at 0x801F6830 of this payload, published by the word at 0x801F6854. Probes bit 0x4B of the shared main-RAM flag bank 0x80144F28 through the shared flag tester func_8015B5D4 and, only while that bit reads clear, adds 3 to the published halfword +0x0A of the front-end record reached through the pointer cell 0x80148210. A set bit leaves the record untouched and returns at once. Takes no arguments and returns nothing; the 0x18-byte frame holds only the return address, and no jal in this payload reaches the span.'
   - - 5440
-    - asm
-    - func_801F4140
+    - c
+    - stateFrontSideSeed
+    - '@source: src/bof3/world/stateFrontSideSeed.c'
+    - '@behavior: Entry 10 of the 25-entry overlay handler table at 0x801F6830 of this payload, published by the word at 0x801F6858. Handles the front-side byte D_80143F03 values 2 and 1 as two separate blocks that each re-read the byte. On the value 2 block it tests flag bit 0x4A of the shared flag bank D_80144F28 through func_8015B5D4; when set it clears that bit through func_8015B5A8, stores 7 into byte +3 of the front-end record published through D_80148210 when D_80143F06 reads zero and 8 otherwise, then stores 0xFFFE into the record halfword +0x0A. When bit 0x4A stays clear it tests bit 0x48; a set bit leaves the block to the value-1 test and the default seed. With bit 0x48 clear it tests bit 0x49 and seeds the scratchpad work record halfword +0x3E through the pointer cell 0x1F800044 with -0x240 when that bit is set and 0x9C0 when clear, then raises flag 0x40 of the work record byte +0x00 from a fresh read. On the value 1 block the 0x4A arm clears the same bit, stores 7 into the record byte +3 and 0xFFFE into its halfword +0x0A; when 0x4A is clear a clear bit 0x49 seeds the work record halfword +0x3E with 0x9C0 and raises flag 0x40 from a fresh byte read. A set 0x49 bit, and every other front-side value, seeds the work record halfword +0x3E with 0x3C0 and touches nothing else. Takes no arguments and returns nothing; the 0x18-byte frame keeps $ra at +0x14 and $s0 at +0x10, and no jal in this payload reaches the span.'
   - - 5828
     - c
     - stateMirrorSideInto
@@ -150,8 +154,10 @@ segments:
     - c
     - stateSharedMode16
   - - 6292
-    - asm
-    - func_801F4494
+    - c
+    - dispatchEntryProgress
+    - '@source: src/bof3/world/dispatchEntryProgress.c'
+    - '@behavior: Steps the shared state-entry progress byte D_801448EC through this overlay 33-slot jump table at 0x801F2C04, whose slots 2..4, 7..9, 13..19, 22, 23 and 25..29 return untouched. Progress 0 runs func_801BE1B0(0) and advances to 1. Progress 1 waits for D_80146867 to read 0x18, clears D_801448EB and the progress byte, raises flag 0x46 of the bank reached as D_801448EB + 0x63D through func_8015B580 and requests the front selector context through func_8019FA28 with 0x95, 0x80000, 0xC0000 and kind 0x81. Progress 5 queues cue 0x204 through func_8015DF18, advances to 6 and arms the halfword countdown D_801448EE with 0xA; progress 6 ticks that countdown and at zero runs func_8015C058 and clears D_801448EB and D_801448EC. Progress 10 waits for D_80146867 to read 0x64, runs func_801BE1B0(5) and advances to 0xB. Progress 11 waits for D_80146867 to read 0x74, requests one of two front contexts through func_8019FA28 with selection 0xA7: when D_80143F03 reads 2 it passes 0x130000, 0x9A0000 and kind 0x87, otherwise 0xA0000, 0x1E0000 and kind 0x86; it then sets flag 0x4B through func_8015B5F4, sets flag 0x4C through func_8015B580 and advances to 0xC. Progress 12 waits for D_80146867 to read zero, queues cue 0x206 when D_80143F03 reads zero, clears D_80146866 and then the shared state pair D_801448EB and D_801448EC. Progress 20 waits for D_80146867 to read 0x44 and runs func_801BE1B0(2); progress 21 runs func_801BE1B0(8); both advance to 0x18. Progress 24 waits for D_80146867 to read 0x54, then branches on D_80146866: value 0 clears D_80146867, runs func_8015C058, requests the context 0xA7 with 0x1A8000, 0x560000 and kind 5, clears flags 0x48 and 0x49; value 1 requests 0x200000, 0xF0000 and kind 0x83, sets flag 0x48 and clears 0x49; value 2 requests 0x290000, 0x8B0000 and kind 0x84 and clears flag 0x48 then sets 0x49, while every other value touches neither bit. All three then queue cue 0x205 when D_80143F03 reads zero, set flag 0x4A of the shared bank and advance to 0xC. Progress 30 stores 0x1F into D_801448EC. Progress 31 waits for the shared gate halfword D_80143C40 to clear and then stores 0x20 into D_8014933B, 0x1E into D_801448EE and 0x20 into D_801448EC. Progress 32 ticks the halfword countdown D_801448EE and, at zero, runs func_8015C058, sets flag 0x90 of the bank reached 0x63A bytes past that halfword through func_8015B580, requests the context 0xA8 with 0x150000, 0x40000 and kind 7, clears D_801448EB and D_801448EC and raises bit 0x40 of the shared world flags D_8014625A. Takes no arguments and returns nothing; the 0x18-byte frame keeps $ra at 0x14 and $s0 at 0x10 for the addresses the countdown and flag arms hold across their calls.'
   - - 7348
     - asm
     - requestStateInStrip

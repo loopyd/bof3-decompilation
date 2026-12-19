@@ -17,6 +17,9 @@ sources = [
     "src/bof3/world/stateScriptCommandStep2.c",
     "src/bof3/world/callFrontPhaseLower.c",
     "src/bof3/world/stateRescaleBlocksUnity.c",
+    "src/bof3/world/stepCountdownAdvanceProgress.c",
+    "src/bof3/world/claimFrontEndRecords.c",
+    "src/bof3/world/seedRandomWorkRecord.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area198_13_symbols.c",

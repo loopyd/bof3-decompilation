@@ -12,6 +12,9 @@ sources = [
     "src/bof3/bmagic/renderTranslucentTexturedTinted.c",
     "src/bof3/bmagic/stateIncrementHandlerIndex4.c",
     "src/bof3/bmagic/incrementPairReachLimit4.c",
+    "src/bof3/bmagic/statePerEligibleOrdinal3.c",
+    "src/bof3/bmagic/stateSeedPoolRecord.c",
+    "src/bof3/bmagic/stateApplyMotionTriplet.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic146_03_symbols.c",

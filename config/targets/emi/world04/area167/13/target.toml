@@ -21,6 +21,9 @@ sources = [
     "src/bof3/world/stateBy3SharedClear.c",
     "src/bof3/world/stateStatusSeedGate.c",
     "src/bof3/world/stateStatusSeedGate2.c",
+    "src/bof3/world/stateFrontSideSeed.c",
+    "src/bof3/world/dispatchEntryProgress.c",
+    "src/bof3/world/renderLayerPulseQuads.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area167_13_symbols.c",
@@ -35,3 +38,16 @@ support_sources = [
     "src/bof3/world/stateStoreDistanceTerm.c",
 ]
 psyq_source = "src/bof3/support/area167_13_psyq.c"
+
+# The reviewed switch at 0x801F4494 dispatches the shared state-entry progress
+# byte 0x801448EC through a 33-entry table that the original placed in this
+# payload's leading table data at 0x801F2C04 (0x84 bytes). psyq gcc emits the
+# jump table after .rdata + .align 3, so the section carries 8-byte alignment
+# while that address is 4-mod-8; the placement route lowers only the affected
+# section's alignment to the reviewed address's own alignment so the table
+# lands exactly and the emitted lui/lw relocation matches.
+[[matching.section_placements]]
+function = 0x801F4494
+section = ".rodata"
+address = 0x801F2C04
+size = 0x84

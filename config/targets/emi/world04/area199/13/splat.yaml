@@ -44,8 +44,10 @@ segments:
     - c
     - renderBackgroundUnscrolled
   - - 224
-    - asm
-    - func_801F2CE0
+    - c
+    - stateBackgroundScrollStep
+    - '@source: src/bof3/world/stateBackgroundScrollStep.c'
+    - '@behavior: Overlay step hook that reads the signed work-record word at offset 0x38 of the record published at scratchpad pointer cell 0x1F800044; when the word is at least 0x101 it calls the radial ring burst at 0x801F36DC without changing the word, when it lies from 0x81 through 0x100 it calls the burst, reloads the work pointer and adds 2 to the word, and below 0x81 it adds 1 when the word is below 0x61 and 2 otherwise; it then reloads the work pointer and passes the word as the vertical offset to the scrolled background drawer at 0x801F2E80. Takes no arguments, returns no value, allocates only the 0x18-byte frame its calls require and has one exit through $ra.'
   - - 380
     - c
     - seedOverlayTriplets
@@ -69,11 +71,15 @@ segments:
     - '@source: src/bof3/world/renderPairsAdvancedClock.c'
     - '@behavior: Two-layer sample trail of textured quads: for each of the two layers it advances the 0x98-byte-stride overlay state record, and when the integer part of that record''s fixed-point clock has moved past the phase byte held in the layer''s current slot it steps the layer''s push cursor through the thirty-two slots of the trail buffer, writing the new phase, the record halfword at +6 as the sample row and the toggled flip flag into the new slot; it then walks all thirty-two slots, stamps the shared primitive cursor with SetPolyFT4 and SetShadeTex(kind 1) for every slot whose cell the shared grid lookup returns a record for, copies the record''s four projected position words from +8, +0x10, +0x18 and +0x20, fills the texture window from the packed state word 0x25808000 plus the slot''s flip flag and the layer''s own byte offset and links the 0x28-byte packet through func_80155A08 with both sample bytes shifted left by 16, then repeats once more one row along the layer''s row step with the layer''s second byte offset.'
   - - 2780
-    - asm
-    - func_801F36DC
+    - c
+    - renderRadialRingBurst
+    - '@source: src/bof3/world/renderRadialRingBurst.c'
+    - '@behavior: Overlay radial ring burst drawer: it selects draw-mode texture page 0x2A5 when the shared graph type reads 1 or 2 and 0xB5 otherwise, arms the shared primitive cursor through SetDrawMode and queues the 0xC-byte draw mode packet at ordering table index 4; it advances the scratchpad work-record byte at offset 9 by one unless that byte is 0xFF; it draws the radial fade disc at 0x801F3EA0 with centre 0x82 and the work byte plus 10, radius 0x20 plus the excess of that byte over 0x14 times 20 capped at 0x1F4, and shade 0x80 plus that excess times 12 capped at 0xFF; it then draws four radial ring bands through 0x801F3AB0 with radii 0x40, 0x20, 8 and 0x10 and centres offset by the phase 0x100 samples of the fixed-point pair times the (bound, slope) scales (0x10E, 9), (0xF0, 8), (0xB4, 6) and (0x78, 4), shaded by the work byte times 12 capped at 0x30. Takes no arguments, returns no value and uses a 0x28-byte frame for $ra and $s0-$s2.'
   - - 3760
-    - asm
-    - func_801F3AB0
+    - c
+    - renderRadialRingBand
+    - '@source: src/bof3/world/renderRadialRingBand.c'
+    - '@behavior: Shaded radial ring band drawer: for each of the sixty-four sectors of the 0x1000 fixed-point turn it emits two 0x24-byte semi-transparent Gouraud quads at ordering table index 4; the first spans from radius plus 2 in black to radius in the passed shade, the second spans from radius in the shade to radius minus 8 in black; every vertex offsets the passed centre pair by the shared fixed-point phase helpers scaled by that band radius and divided by 0x1000. Takes the centre x and y, the base radius and the shade, returns no value and uses a 0x40-byte frame for $ra, $s0-$s7 and $fp.'
   - - 4768
     - c
     - renderRadialSixtyBlack

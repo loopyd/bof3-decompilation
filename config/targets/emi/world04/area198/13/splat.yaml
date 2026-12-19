@@ -63,11 +63,15 @@ segments:
     - '@source: src/bof3/world/callHelperWithWork2.c'
     - '@behavior: Thin overlay wrapper: loads the work-record pointer from the scratchpad pointer cell at byte offset 0x44, cell 0x11 of the pointer table, and passes it to the main-executable helper 0x8014E4BC as its only argument. Takes no arguments and returns nothing; the 0x18-byte frame only keeps $ra at 0x10 across that call. Entry 3 of the thirteen-word code-pointer run at 0x801F4268 inside the textbin row D_801F3F10, so no jal in this payload names it.'
   - - 1020
-    - asm
-    - func_801F2FFC
+    - c
+    - stepCountdownAdvanceProgress
+    - '@source: src/bof3/world/stepCountdownAdvanceProgress.c'
+    - '@behavior: Handler entry 4 of the thirteen-word code-pointer run at 0x801F4268 inside textbin row D_801F3F10. Lowers the work record halfword 0x3E by 0x10, requests resource D_801F43AC[(byte2 >> 2) & 3] through func_8014D6DC while front record byte 0x02 is below 0x80 and divisible by 4, increments that byte, lowers level bytes 0x5D/0x5E/0x5F by 1 while signed halfword 0x3E is below -0x280 (each stopping at -0x80), advances g_ScenarioProgress when it reads -0xA00, and either clears front record byte 0x02 below -0xC7F or lowers front record halfword 0x0A by 2.'
   - - 1436
-    - asm
-    - func_801F319C
+    - c
+    - claimFrontEndRecords
+    - '@source: src/bof3/world/claimFrontEndRecords.c'
+    - '@behavior: Handler entry 5 of the thirteen-word code-pointer run at 0x801F4268 inside textbin row D_801F3F10. Claims up to three free 0x74-byte front-end records through func_8019601C; each index other than the 0xFF table-full answer seeds row byte 0x00 = 1, handler selector at row byte 0x05 = 0xA6, row byte 0x06 = 1, 0 or 2 in the three claims, and row byte 0x07 with the work record slot computed from pointer cell 0x80146884 minus table base 0x80146888.'
   - - 1928
     - c
     - stepAccumulatorsLevelTriple
@@ -84,8 +88,10 @@ segments:
     - asm
     - checkPhaseTimerCue
   - - 2740
-    - asm
-    - func_801F36B4
+    - c
+    - seedRandomWorkRecord
+    - '@source: src/bof3/world/seedRandomWorkRecord.c'
+    - '@behavior: Called only by two jal instructions of checkPhaseTimerCue at 0x801F3660 and 0x801F367C. Saves the scratchpad work-record pointer cell 0x1F800044, claims a slot through func_8015CA48 and publishes its signed halfword to scratchpad 0x1F800000, and unless that id is 0xFF activates the run 0x801F43C0 through func_801A4D54, seeds work fields (0x14 = 8, 0x10 = 0, 0x0C = 0, byte 0x09 = 0x10, byte 0x2B = 1, signed halfword 0x3E = (rand() % 30 - 6) << 5), draws a random coordinate pair in a retry loop and stores rx << 16 and (u8)ry << 16 into work words 0x34 and 0x38. Restores the saved pointer and increments its byte 0x0B.'
   - - 3156
     - c
     - publishIndexSeedPosition

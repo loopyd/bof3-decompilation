@@ -12,6 +12,9 @@ sources = [
     "src/bof3/world/setupColumnsPushCursors.c",
     "src/bof3/world/audioLayerTrailOverlay.c",
     "src/bof3/world/decrementBackgroundVerticalScrolled.c",
+    "src/bof3/world/stateBackgroundScrollStep.c",
+    "src/bof3/world/renderRadialRingBurst.c",
+    "src/bof3/world/renderRadialRingBand.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area199_13_symbols.c",

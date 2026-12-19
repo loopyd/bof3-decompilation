@@ -343,7 +343,10 @@ spelling. The same live-range split applies to sequential passes in one loop bod
 a function-scope value temporary shared by two passes pins the later pass's value
 to the earlier pass's register and lets the scheduler hoist it, while declaring
 each pass's temporary in its own block scope matches at the original size and
-count. Mirror that at the head of an arm: where the original's compare names
+count. The same split covers sequential guarded call-and-store blocks too: a scaled row-offset local
+declared once at function scope measured 102 of 123 instructions where one declared
+inside each block, or the scaled product inlined at each store, matched 123 of 123.
+Mirror that at the head of an arm: where the original's compare names
 the epilogue block, the arm's work is its success path, so write that test as an
 arm-leading exit guard (`if (slot == NO_FREE) break;`) and leave the seeding and the
 arm's tail after it at the arm's own scope instead of wrapped inside the success branch.
@@ -367,6 +370,11 @@ Hoisting also reorders whatever sits beside it: a mask the body re-derives from 
 argument each iteration belongs at that use, because assigning it once above the loop
 moved the neighbouring entry-block masks and rotated the temporary pool at the same
 size.
+A loop body's next-step value is the mirror case: keep the current step in one local and
+leave the next-step expression inline at each consumer, because a local for the next
+step spans the helper calls that consume the current one and measured 156 of 252
+instructions, both locals with the last vertex on that local measured 178 of 252, and
+the inline-next forms matched 252 of 252.
 When the original's entry branch carries the loop index's zeroing in its delay slot,
 put the `index = 0;` statement before an explicit `if (count != 0)` guard and keep the
 body as `do`/`while`: the count is an unrestricted byte, so the guard is required, and

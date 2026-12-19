@@ -128,7 +128,9 @@ Stale snapshot/index: rank tracked Splat `asm` boundaries minus every claimed
 `@source` address by resolved calls, decisions, instructions; screen original
 `div`/`break` traps. Parent owns refresh; never rebuild analysis in lane. Native
 and target symbol/Splat checks remain available despite stale index, and the same
-staleness refuses `analysis query duplicates`: settle clone eligibility by comparing
+staleness refuses bare `analysis query duplicates`: pass `--allow-stale` before the
+subcommand (`analysis query --allow-stale duplicates --target TARGET [SELECTOR]`) to
+read duplicate groups on the stale index, then settle clone eligibility by comparing
 the extracted payloads under `out/binaries` and report that byte comparison as the
 clone evidence instead of waiting for the refresh.
 
