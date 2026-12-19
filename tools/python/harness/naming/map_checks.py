@@ -45,13 +45,13 @@ from harness.familiars.shape import same_shape
 from harness.familiars.siblings import source_parents
 
 
-def _sdk_symbols(root: Path, manifest) -> list[MapSymbol]:
+def _sdk_symbols(root: Path, manifest, manifests=None) -> list[MapSymbol]:
     """Project the combined SDK map onto this target's image."""
     return project_symbols(
         load_sdk_map(sdk_map_path(root)),
         target=manifest.id.value,
         space=manifest.psyq_space,
-        manifests=load_target_manifests(root),
+        manifests=load_target_manifests(root) if manifests is None else manifests,
     )
 
 
@@ -237,7 +237,7 @@ def symbol_findings(
             duplicate_name_findings(
                 {
                     "shared": load_map(shared_map_path(root)),
-                    "sdk": _sdk_symbols(root, manifest),
+                    "sdk": _sdk_symbols(root, manifest, manifests),
                     "local": symbols,
                 }
             )
@@ -330,7 +330,7 @@ def symbol_findings(
         # matching @source tag, a tagged header declaration, or a matching
         # WEAK_SYMBOL_AT binding. A retained string needs its own Splat
         # boundary and a reference in the original image.
-        sdk_names = {symbol.canonical_name for symbol in _sdk_symbols(root, manifest)}
+        sdk_names = {symbol.canonical_name for symbol in _sdk_symbols(root, manifest, manifests)}
         header = source_dir / "internal.h"
         header_text = header.read_text(encoding="utf-8") if header.is_file() else ""
         owned = symbols
@@ -446,7 +446,7 @@ def symbol_findings(
             )
             layers = {
                 "shared": load_map(shared_map_path(root)),
-                "sdk": _sdk_symbols(root, manifest),
+                "sdk": _sdk_symbols(root, manifest, manifests),
                 "local": load_map(map_path(root, target)),
             }
             errors.extend(
