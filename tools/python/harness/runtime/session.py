@@ -13,17 +13,7 @@ from harness.common.process import resolve_isolated_supervisor, run_bounded
 from harness.common.io import file_sha256, write_json
 from harness.runtime.assets import collect_assets, stage_assets
 from harness.runtime.completion import validate_completion
-from harness.runtime.disc import (
-    collect_disc,
-    collect_replacements,
-    encode_bindings,
-    encode_replacement_bindings,
-    replacement_inputs,
-    stage_disc,
-    verify_disc,
-    verify_replacement_layout,
-    verify_replacements,
-)
+from harness.runtime.disc import SessionMedia, verify_replacement_layout
 from harness.runtime.launch import (
     PROCESS_LIMITATIONS,
     emulator_arguments,
@@ -449,8 +439,7 @@ def run_session(
             "cooperative capture excludes ordinary cold capture and saved-state origins"
         )
     assets = collect_assets(modules or [], files or [])
-    media, cue = collect_disc(disc)
-    replacement_media = collect_replacements(replacements or [], media)
+    media = SessionMedia.collect(disc, replacements or [])
     toolchain.verify()
     identity = toolchain.runtime_identity()
     canonical_modules = {
@@ -481,8 +470,7 @@ def run_session(
         if path is not None
     }
     inputs.update(assets)
-    inputs.update(media)
-    inputs.update(replacement_inputs(replacement_media))
+    inputs.update(media.inputs())
     provenance = verify_origin(origin, inputs, identity) if origin is not None else None
     if inputs["bios"]["bytes"] != 512 * 1024:
         raise ValueError("runtime BIOS must be a 512 KiB PS1 ROM image")
@@ -506,7 +494,7 @@ def run_session(
             script=str(staged) if script is not None else None,
             mission=mission,
             executable=inputs["executable"]["path"] if executable is not None else None,
-            media_cue=str(output / "disc" / "media.cue") if media else None,
+            media_cue=str(output / "disc" / "media.cue") if media.initial else None,
             audio_cold_capture=cold_capture,
             audio_cooperative_capture=cooperative_capture,
         )
@@ -546,28 +534,11 @@ def run_session(
             if file_sha256(staged) != inputs["script"]["sha256"]:
                 raise ValueError("runtime script changed while staging")
         staged_assets = stage_assets(output, assets)
-        mounted = stage_disc(output, media, cue)
-        if mounted is not None:
-            receipt["disc"] = {
-                "path": str(mounted.relative_to(output)),
-                "sha256": file_sha256(mounted),
-            }
-        receipt["replacements"] = {}
-        if replacement_media:
-            (output / "replacements").mkdir()
-        for name, (entries, descriptor) in replacement_media.items():
-            parent = output / "replacements" / name
-            parent.mkdir()
-            path = stage_disc(parent, entries, descriptor)
-            receipt["replacements"][name] = {
-                "path": str(path.relative_to(output)),
-                "sha256": file_sha256(path),
-            }
+        media.stage(output, receipt)
         receipt["assets"] = {
             key: str(path.relative_to(output)) for key, path in staged_assets.items()
         }
-        verify_disc(output, media, cue)
-        verify_replacements(output, replacement_media)
+        media.verify(output)
         environment = mission_environment(
             base=toolchain.environment,
             directory=output,
@@ -577,8 +548,7 @@ def run_session(
             source_manifest_sha256=identity["source_manifest_sha256"],
             entry=entry,
             origin_validated=provenance is not None,
-            media=encode_bindings(media)
-            + encode_replacement_bindings(replacement_media),
+            media=media.bindings(),
             inputs=[
                 (key.split(":", 1)[1], path)
                 for key, path in staged_assets.items()
@@ -613,8 +583,7 @@ def run_session(
         ):
             raise ValueError("runtime inputs changed during execution")
         if receipt["status"] == "passed":
-            verify_disc(output, media, cue)
-            verify_replacements(output, replacement_media)
+            media.verify(output)
             receipt["completion"] = validate_completion(output)
     except Exception as error:
         receipt["status"] = "failed"

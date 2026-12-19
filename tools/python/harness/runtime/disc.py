@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
 from harness.common.io import file_sha256
+from harness.common.models import FrozenHarnessModel
 
 
-def collect_disc(path: Path | None) -> tuple[dict, str]:
-    if path is None:
-        return {}, ""
+def _read_disc(path: Path) -> tuple[dict, str]:
     path = path.resolve(strict=True)
     if (
         path.suffix.lower() != ".cue"
@@ -20,7 +20,11 @@ def collect_disc(path: Path | None) -> tuple[dict, str]:
         raise ValueError("runtime disc requires a CUE file at most 1 MiB")
     data = path.read_bytes()
     entries = {
-        "disc:cue": {"path": str(path), "bytes": len(data), "sha256": file_sha256(path)}
+        "disc:cue": {
+            "path": str(path),
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        }
     }
     lines = []
     total = 0
@@ -56,31 +60,32 @@ def collect_disc(path: Path | None) -> tuple[dict, str]:
     return entries, "\n".join(lines) + "\n"
 
 
-def stage_disc(output: Path, entries: dict, cue: str) -> Path | None:
-    if not entries:
-        return None
-    folder = output / "disc"
-    folder.mkdir()
-    for key, entry in entries.items():
-        if key != "disc:cue":
-            (folder / key.removeprefix("disc:")).symlink_to(entry["path"])
-    path = folder / "media.cue"
-    path.write_text(cue, encoding="utf-8")
-    return path
+class DiscImage(FrozenHarnessModel):
+    entries: dict[str, dict[str, str | int]]
+    cue: str
+
+    @classmethod
+    def read(cls, path: Path) -> DiscImage:
+        entries, cue = _read_disc(path)
+        return cls(entries=entries, cue=cue)
+
+    @property
+    def size(self) -> int:
+        return sum(int(entry["bytes"]) for entry in self.entries.values())
+
+    def stage(self, directory: Path, output: Path) -> dict[str, str]:
+        folder = directory / "disc"
+        folder.mkdir()
+        for key, entry in self.entries.items():
+            if key != "disc:cue":
+                (folder / key.removeprefix("disc:")).symlink_to(str(entry["path"]))
+        path = folder / "media.cue"
+        path.write_text(self.cue, encoding="utf-8")
+        return {"path": str(path.relative_to(output)), "sha256": file_sha256(path)}
 
 
-def encode_bindings(entries: dict) -> str:
-    """Expose literal staged-track identities to Lua without executable data."""
-    return "".join(
-        f"{key}\t{entry['bytes']}\t{entry['sha256']}\n"
-        for key, entry in entries.items()
-        if key != "disc:cue"
-    )
-
-
-def verify_disc(output: Path, entries: dict, cue: str) -> None:
-    if not entries:
-        return
+def _verify_disc(output: Path, image: DiscImage) -> None:
+    entries, cue = image.entries, image.cue
     folder = output / "disc"
     expected = {
         "media.cue",
@@ -99,7 +104,9 @@ def verify_disc(output: Path, entries: dict, cue: str) -> None:
             raise ValueError("runtime staged disc track changed")
 
 
-def collect_replacements(values: list[str], initial: dict) -> dict:
+def _collect_replacements(
+    values: list[str], initial: DiscImage | None
+) -> dict[str, DiscImage]:
     """Collect at most seven named discs within one 8 GiB session budget."""
     if values and not initial:
         raise ValueError("replacement discs require an initial --disc")
@@ -118,31 +125,58 @@ def collect_replacements(values: list[str], initial: dict) -> dict:
             )
         declarations[name] = Path(path)
     result = {}
-    total = sum(entry["bytes"] for entry in initial.values())
+    total = initial.size if initial else 0
     for name, path in sorted(declarations.items()):
-        entries, cue = collect_disc(path)
-        total += sum(entry["bytes"] for entry in entries.values())
+        image = DiscImage.read(path)
+        total += image.size
         if total > 8 * 1024**3:
             raise ValueError("runtime declared media exceeds 8 GiB total")
-        result[name] = (entries, cue)
+        result[name] = image
     return result
 
 
-def replacement_inputs(replacements: dict) -> dict:
-    return {
-        f"replacement:{name}:{key.removeprefix('disc:')}": entry
-        for name, (entries, _) in replacements.items()
-        for key, entry in entries.items()
-    }
+class SessionMedia(FrozenHarnessModel):
+    initial: DiscImage | None
+    replacements: dict[str, DiscImage]
 
+    @classmethod
+    def collect(cls, disc: Path | None, replacements: list[str]) -> SessionMedia:
+        initial = DiscImage.read(disc) if disc is not None else None
+        return cls(
+            initial=initial, replacements=_collect_replacements(replacements, initial)
+        )
 
-def encode_replacement_bindings(replacements: dict) -> str:
-    return "".join(
-        f"replacement:{name}:{key.removeprefix('disc:')}\t{entry['bytes']}\t{entry['sha256']}\n"
-        for name, (entries, _) in replacements.items()
-        for key, entry in entries.items()
-        if key != "disc:cue"
-    )
+    def inputs(self) -> dict:
+        inputs = dict(self.initial.entries) if self.initial else {}
+        for name, image in self.replacements.items():
+            for key, entry in image.entries.items():
+                inputs[f"replacement:{name}:{key.removeprefix('disc:')}"] = entry
+        return inputs
+
+    def bindings(self) -> str:
+        return "".join(
+            f"{key}\t{entry['bytes']}\t{entry['sha256']}\n"
+            for key, entry in self.inputs().items()
+            if not key.endswith(":cue")
+        )
+
+    def stage(self, output: Path, receipt: dict) -> None:
+        if self.initial:
+            receipt["disc"] = self.initial.stage(output, output)
+        receipt["replacements"] = {}
+        if self.replacements:
+            (output / "replacements").mkdir()
+        for name, image in self.replacements.items():
+            parent = output / "replacements" / name
+            parent.mkdir()
+            receipt["replacements"][name] = image.stage(parent, output)
+
+    def verify(self, output: Path) -> None:
+        if self.initial:
+            _verify_disc(output, self.initial)
+        verify_replacement_layout(output, self.replacements)
+        for name, image in self.replacements.items():
+            _verify_disc(output / "replacements" / name, image)
 
 
 def verify_replacement_layout(output: Path, names) -> None:
@@ -157,9 +191,3 @@ def verify_replacement_layout(output: Path, names) -> None:
         parent = folder / name
         if parent.is_symlink() or {path.name for path in parent.iterdir()} != {"disc"}:
             raise ValueError("runtime replacement directory changed")
-
-
-def verify_replacements(output: Path, replacements: dict) -> None:
-    verify_replacement_layout(output, replacements)
-    for name, (entries, cue) in replacements.items():
-        verify_disc(output / "replacements" / name, entries, cue)

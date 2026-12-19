@@ -26,7 +26,7 @@ from harness.common.logging import emit_text
 from ..domain.manifests import load_target_manifests
 from ..emi.catalog import load_catalog
 from ..emi.catalog_bootstrap import materialize_reviewed_targets
-from ..emi.operations import emi_unpack
+from ..emi.operations import ArchiveTransfer
 from ..common.io import RepoLayout, repo_layout
 from ..toolchain import managed_lifecycle
 from ..toolchain.bios import BiosToolchain
@@ -123,13 +123,13 @@ def _extract_and_materialize(root: Path, cue: Path, *, force: bool) -> None:
         cwd=root,
         quiet=True,
     )
-    emi_unpack(
+    ArchiveTransfer(
         tool_path=root / "bin" / "harness",
         subcommand_prefix=("emi", "archive"),
         cwd=root,
         extracted_dir=root / OUT_ROOT / "extracted",
         raw_emi_dir=root / OUT_ROOT / "extracted",
-    )
+    ).unpack()
     materialize_executables(root, force=force)
     materialize_reviewed_targets(root=root, catalog=load_catalog(root))
 

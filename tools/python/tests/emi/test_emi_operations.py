@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 import harness.emi.operations as operations
-from harness.emi.operations import emi_pack
+from harness.emi.operations import ArchiveTransfer
 
 
 def test_emi_pack_maps_sorted_manifests_to_archives(
@@ -27,7 +27,10 @@ def test_emi_pack_maps_sorted_manifests_to_archives(
     cwd = tmp_path / "cwd"
 
     assert (
-        emi_pack(tool_path=tool, cwd=cwd, raw_emi_dir=raw, extracted_dir=extracted) == 2
+        ArchiveTransfer(
+            tool_path=tool, cwd=cwd, raw_emi_dir=raw, extracted_dir=extracted
+        ).pack()
+        == 2
     )
     assert calls == [
         (
@@ -67,9 +70,9 @@ def test_emi_pack_rejects_missing_manifests(tmp_path: Path) -> None:
     with pytest.raises(
         RuntimeError, match=f"^no unpacked EMI manifests found under {raw}$"
     ):
-        emi_pack(
+        ArchiveTransfer(
             tool_path=tmp_path / "emi-ex",
             cwd=tmp_path,
             raw_emi_dir=raw,
             extracted_dir=tmp_path / "out",
-        )
+        ).pack()
