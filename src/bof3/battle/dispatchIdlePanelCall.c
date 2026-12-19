@@ -13,6 +13,6 @@
 void dispatchIdlePanelCall(void) {
   Battle03DispatchTable handlers;
 
-  handlers = D_801D0FB8;
+  handlers = updatePrompt;
   handlers.handlers[((u8*)battlePanelRoot)[3]]();
 }

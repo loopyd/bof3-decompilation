@@ -2,7 +2,7 @@
 
 /* @source 0x801D430C
  * @behavior shop UI sub-step handler at entry 1 of the sub-step table
- *           D_801E52F0, which the dispatcher dispatchUiPhaseTable1 selects with the UI
+ *           submitEffectUnlessUnset, which the dispatcher dispatchUiPhaseTable1 selects with the UI
  *           sub-step byte D_80148652: when the global gate halfword frontModeGate
  *           is clear it appends the fullscreen dim tile through
  *           appendFullscreenDimTile and then advances the UI sub-step byte by

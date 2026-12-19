@@ -5,7 +5,7 @@
  * @behavior Walks the 0x1E shared 0x98-byte work records at 0x80146888; for
  * each active record it publishes the record as the scratchpad cursor at
  * 0x1F800044 and as D_80146884, dispatches the record's handler byte 0x01
- * through the overlay handler table D_801E2314, then updates the record's
+ * through the overlay handler table stateDeriveScriptFlag, then updates the record's
  * level byte 0x5D from the condition flag 0x20 and the signed counter at
  * 0x3E and mirrors that level into 0x5E and 0x5F.
  * @status exact
@@ -30,7 +30,7 @@ void callActiveUpdateLevels(void) {
       record = &workRecordTable[i];
       scratchpadWorkPointer = (u8*)record;
       D_80146884 = record;
-      D_801E2314[record->handler_01]();
+      stateDeriveScriptFlag[record->handler_01]();
       work = (Area030WorkRecord*)scratchpadWorkPointer;
       if (work->flags_00 & 0x20) {
         counter = work->counter_3E;

@@ -8,3 +8,4 @@ WEAK_SYMBOL_AT(advanceRecordCoordinateWindow, 0x801f2f54);
 WEAK_SYMBOL_AT(incrementNonNegativeDraw, 0x801f3064);
 WEAK_SYMBOL_AT(stateRouteNextCell, 0x801f2c48);
 WEAK_SYMBOL_AT(increasePositionCue, 0x801f35b8);
+WEAK_SYMBOL_AT(stateSeedCountdownAdvance, 0x801f3814);

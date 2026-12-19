@@ -5,7 +5,7 @@
  * this overlay's handler run turns it into that section's row count at 0x14
  * entries per row, and the third section takes its own count from the sibling
  * cell 0x80145E5D. */
-extern u8 D_80145E5C; /* @source 0x80145E5C @kind data */
+extern u8 COMMU00_PENDING_QUEUE_COUNT; /* @source 0x80145E5C @kind data */
 
 /* One-byte entry run of that section in main RAM: the byte at a position selects
  * one label of the five-byte-stride name table below. This body indexes the run
@@ -82,16 +82,16 @@ void renderFairySectionRows(s16 arg0, s16 arg1, u8 arg2) {
     drawEncodedTextAt(arg0 + 0x28, arg1, 0, 0xFF, 0x80010000u + D_8001006E);
     renderRowIconSprite(arg0 + 8, arg1 + 0x14, 0);
     drawEncodedTextAt(arg0 + 0x18, arg1 + 0x14, 0, 0xFF, 0x80010000u + D_80010076);
-    sprintf((char *)D_80145AD4, (const char *)D_801D0C0C, D_80145E5C);
+    sprintf((char *)D_80145AD4, (const char *)D_801D0C0C, COMMU00_PENDING_QUEUE_COUNT);
     func_8014FF0C(arg0 + 0x6C, arg1 + 0x14, 0, D_80145AD4);
-    if (D_80145E5C == 1) {
+    if (COMMU00_PENDING_QUEUE_COUNT == 1) {
         drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D1974);
     } else {
         drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D196C);
     }
 
     for (i = 0; i < 0x14; i++) {
-        if (i + arg2 * 20 >= D_80145E5C) {
+        if (i + arg2 * 20 >= COMMU00_PENDING_QUEUE_COUNT) {
             break;
         }
         drawEncodedTextAt(arg0 + 0x12 + (i % 3) * 0x48,

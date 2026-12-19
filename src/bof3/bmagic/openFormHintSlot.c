@@ -13,7 +13,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Resolved battler form code in the main executable, outside this overlay's
  * image: it scales by eight bytes into the per-form pointer tables below. */
-extern u8 D_801463C9; /* @source 0x801463C9 @kind unknown */
+extern u8 dragonFormCode; /* @source 0x801463C9 @kind unknown */
 
 /* EMI stream hint byte in the main executable, outside this overlay's image;
  * the shared lifts decrementHintHintFamily and requestStreamSlotProgress name
@@ -59,9 +59,9 @@ void func_80161FDC(u32 slot_id);
 void openFormHintSlot(void) {
   if (g_battle_work[0xB] == 1) {
     if (record801EB4E0[8] < 2u) {
-      func_80161FDC(((u16 *)D_800B499C[D_801463C9 * 2])[D_80145024]);
+      func_80161FDC(((u16 *)D_800B499C[dragonFormCode * 2])[D_80145024]);
     } else {
-      func_80161FDC(((u16 *)D_800B49A0[D_801463C9 * 2])[D_80145024]);
+      func_80161FDC(((u16 *)D_800B49A0[dragonFormCode * 2])[D_80145024]);
     }
     g_battle_work[3]++;
   }

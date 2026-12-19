@@ -12,7 +12,7 @@
  *           y + 41 with the shade 0 when the matching bit of the flags word is
  *           set and 7 otherwise, plus the texture 0x85, and its text through
  *           func_8014FF0C at (x + 94, same y) with the row string D_801D0E58 or
- *           D_801D0E5C. Finally it submits the cursor position through
+ *           brightenGreenWrapPrimitives. Finally it submits the cursor position through
  *           func_801647C4 at (x + 8, row * 16 + y + 28).
  * @status exact
  * @match 100.00
@@ -56,7 +56,7 @@ void drawShopValuePanel(s16 x, s16 y, u32 flags, u8 row, u8 variant) {
   color = (flags & 2) ? 0 : 7;
   drawEncodedTextAt((s16)left, (s16)(y + 41), color, 0xFF, func_801502D0(0x85));
   text_y = (s16)(y + 41);
-  func_8014FF0C(right, text_y, color, D_801D0E5C);
+  func_8014FF0C(right, text_y, color, brightenGreenWrapPrimitives);
 
   row_offset = (u16)((u32)row << 4);
   func_801647C4((u16)(x + 8), (u16)(row_offset + y + 28), 0);

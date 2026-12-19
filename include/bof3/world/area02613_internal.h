@@ -45,7 +45,7 @@ extern u16 areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
 extern s8 areaMode;
 /* @source 0x801F4CDC @kind table */
-extern u16 D_801F4CDC[];
+extern u16 callWorkStepTable5[];
 /* @source 0x80144F5A @kind unknown */
 extern u8 D_80144F5A;
 /* @source 0x80145E90 @kind unknown — work base published as the scratchpad

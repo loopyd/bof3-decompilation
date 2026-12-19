@@ -11,7 +11,7 @@ void selectModeTableProgress(void) {
   s32 mode;
 
   mode = areaMode;
-  areaStatusCode = D_801F4CDC[mode];
+  areaStatusCode = callWorkStepTable5[mode];
   switch (mode) {
   case 0:
     g_ScenarioProgress = 0xBE;

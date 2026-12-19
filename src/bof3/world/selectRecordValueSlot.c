@@ -10,9 +10,9 @@
 void selectRecordValueSlot(void) {
   if (scratchpadWorkPointer[9] != 0) {
     D_801E31F8 = 2;
-    D_8014421C = D_801E320C[7];
+    D_8014421C = setupFrontScriptHooks[7];
   } else {
     D_801E31F8 = 1;
-    D_8014421C = D_801E320C[4];
+    D_8014421C = setupFrontScriptHooks[4];
   }
 }

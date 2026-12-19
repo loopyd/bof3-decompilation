@@ -53,4 +53,4 @@ initializeStampMapGated = 0x801F5170;
 callSharedRoutinePair = 0x801F52A0;
 renderPulsingCellGrid = 0x801F52C8;
 workStepHandlers = 0x801F58DC;
-D_801F5D00 = 0x801F5D00;
+seedSlot2Kind3Record = 0x801F5D00;

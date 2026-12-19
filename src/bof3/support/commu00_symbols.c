@@ -56,3 +56,4 @@ WEAK_SYMBOL_AT(rewardPairHigh, 0x801f2619);
 WEAK_SYMBOL_AT(clockCounter, 0x80145030);
 WEAK_SYMBOL_AT(D_80145E30, 0x80145e30);
 WEAK_SYMBOL_AT(sampleMapHeight, 0x8015477c);
+WEAK_SYMBOL_AT(decrementRandomizedPositionTint, 0x801f00d4);

@@ -5,7 +5,7 @@
  *           the signed weighted tick bound at 0x801455C2: reads the shared
  *           battle counter at 0x8014502C, keeps the remove snapshot at
  *           0x801455B0 within twenty ticks of it, and while the scaled row
- *           index stays below the bound adds records through func_801F00D4
+ *           index stays below the bound adds records through decrementRandomizedPositionTint
  *           paced by ten elapsed ticks from the 0x801455AC snapshot, stopping
  *           at row twenty and republishing that snapshot; otherwise it keeps
  *           the 0x801455AC snapshot within ten ticks, and while the bound is
@@ -49,7 +49,7 @@ void advanceActiveRecordPool(u8 row_index) {
       if (row_index + i == 20) {
         break;
       }
-      func_801F00D4();
+      decrementRandomizedPositionTint();
     }
     recordAddSnapshot = D_8014502C;
   } else if (limit == 0) {

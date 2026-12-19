@@ -18,4 +18,4 @@ queueUiBlockFill = 0x801F369C;
 queueShiftedInsideBlock = 0x801F372C;
 renderPulsingQuadsBlock = 0x801F37D4;
 stateUiBlocksModes = 0x801F3A00;
-D_801F3C08 = 0x801F3C08;
+stateGateCounterSet = 0x801F3C08;

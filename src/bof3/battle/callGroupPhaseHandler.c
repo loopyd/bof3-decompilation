@@ -10,7 +10,7 @@ void NO_SIBLING_CALLS callGroupPhaseHandler(void)
 {
     Battle03FiveDispatchTable handlers;
 
-    handlers = D_801D0F44;
+    handlers = dimGreenPrimitivesZigzag;
     if (D_801462E0 != 5) {
         D_801459F0 = 0x800F0800;
         handlers.handlers[SPAD_PTR_SLOT(u8, 0x44)[1]]();

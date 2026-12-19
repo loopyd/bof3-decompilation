@@ -13,7 +13,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Resolved battler form code in the main executable, outside this overlay's
  * image: it scales by eight bytes into the per-form pointer tables below. */
-extern u8 D_801463C9; /* @source 0x801463C9 @kind unknown */
+extern u8 dragonFormCode; /* @source 0x801463C9 @kind unknown */
 
 /* Local work-record array in the main executable, outside this overlay's
  * image, 0x140 bytes per record. The body raises bit 0x40 of byte 0 of the
@@ -68,9 +68,9 @@ void markRecordsOpenSlot(void) {
       D_80145E90[n] |= 0x40;
     }
     if (record801EB4E0[8] < 2u) {
-      slot = (u16 *)D_800B499C[D_801463C9 * 2];
+      slot = (u16 *)D_800B499C[dragonFormCode * 2];
     } else {
-      slot = (u16 *)D_800B49A0[D_801463C9 * 2];
+      slot = (u16 *)D_800B49A0[dragonFormCode * 2];
     }
     func_80161FDC(slot[0]);
     g_battle_work[3]++;

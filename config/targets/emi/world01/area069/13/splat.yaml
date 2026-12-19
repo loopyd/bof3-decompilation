@@ -45,13 +45,13 @@ segments:
     - warpTable
   - - 856
     - textbin
-    - T_801F2F58
+    - audioPackedArgRanges
   - - 888
     - textbin
     - T_801F2F78
   - - 1528
     - textbin
-    - T_801F31F8
+    - claimQueueFlagLower
   - - 1624
     - textbin
     - T_801F3258

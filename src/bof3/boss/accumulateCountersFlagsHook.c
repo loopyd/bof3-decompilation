@@ -21,7 +21,7 @@ extern u8 D_801EB631;     /* @source 0x801EB631 @kind unknown */
 extern u8 D_801EB632;     /* @source 0x801EB632 @kind unknown */
 extern u8 D_801EB725;     /* @source 0x801EB725 @kind unknown */
 extern u8 D_801EB6AE;     /* @source 0x801EB6AE @kind unknown */
-extern u8 D_80146322;     /* @source 0x80146322 @kind unknown */
+extern u8 rankingCursor;     /* @source 0x80146322 @kind unknown */
 extern u32 D_801463D0;    /* @source 0x801463D0 @kind unknown */
 extern u8 battleStateFlags;     /* @source 0x80146328 @kind unknown */
 extern u8 D_801462ED;     /* @source 0x801462ED @kind unknown */
@@ -97,10 +97,10 @@ u32 accumulateCountersFlagsHook(u8 mode) {
     }
     break;
   case 1:
-    if (D_80146322 != 1) {
+    if (rankingCursor != 1) {
       break;
     }
-    if (D_801EB6AE != D_80146322) {
+    if (D_801EB6AE != rankingCursor) {
       break;
     }
     D_801EB631 = 2;

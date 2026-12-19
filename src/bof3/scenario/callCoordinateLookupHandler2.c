@@ -9,7 +9,7 @@ typedef void (*ScenarioScena0700CoordinateLookupHandler)(void);
 extern s32 findPendingWorldRecord(u8 *records, s32 count, u16 coordA, u16 coordB); /* @source 0x801A7AD8 @kind data */
 
 /* One five-byte lookup record at 0x801FDFA0, inside the overlay data blob
- * T_801FDE34: key byte 0x55, coordinates 0x25 and 0x3D, flags 0x01 (raised-span
+ * waitFlagRestartPrimary: key byte 0x55, coordinates 0x25 and 0x3D, flags 0x01 (raised-span
  * direction clear, category nibble 1) and span count 2.
  * @source 0x801FDFA0 @kind table
  */

@@ -30,5 +30,5 @@ segments:
     - publishFlag30Mode
   - - 112
     - textbin
-    - D_801F2C70
+    - initOverlayTable
 - - 3784

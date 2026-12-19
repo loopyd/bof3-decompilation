@@ -85,9 +85,9 @@ extern u8           D_80145AD4[];
 /* @source 0x801F2C04 @kind unknown */
 extern u8           D_801F2C04[];
 /* @source 0x801F2C10 @kind unknown */
-extern u8           D_801F2C10[];
+extern u8           selectThresholdStatus[];
 /* @source 0x801F2C14 @kind unknown */
-extern u8           D_801F2C14[];
+extern u8           dispatchScratchMode[];
 /* @source 0x801F4674 @kind unknown */
 extern u8           stateReadyCountdownTable[];
 /* @source 0x801F4680 @kind unknown */
@@ -138,7 +138,7 @@ extern s8                   areaMode;
 /* @source 0x801490D8 @kind unknown */
 extern u8                   D_801490D8[];
 /* @source 0x801F53F0 @kind table */
-extern u16                  D_801F53F0[];
+extern u16                  renderRadialCellsArgument[];
 
 u8   findFreeRecord(void);
 s32  GetGraphType(void);

@@ -3,7 +3,7 @@
 /* @source 0x801D1B54
  * @behavior initializes the AREA030 work words at offsets 0x0C, 0x10 and
  * 0x1C to zero, copies the unsigned first byte of the record selected by
- * D_801E320C into work word 0x18 and advances work state byte 1.
+ * setupFrontScriptHooks into work word 0x18 and advances work state byte 1.
  * @status exact
  * @match 100.00
  * @residual none
@@ -13,7 +13,7 @@ void initializePanelStepState(void) {
   u8* work;
   u8 state;
 
-  value = (u8)D_801E320C[0];
+  value = (u8)setupFrontScriptHooks[0];
   work = scratchpadWorkPointer;
   state = work[1];
   *(u32*)(work + 0x0C) = 0;

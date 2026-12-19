@@ -11,5 +11,5 @@ void dispatchState03(void) {
   World00Area016Scratch* scratch;
 
   scratch = WORLD00_AREA016_SCRATCH_PTR;
-  D_801F512C[scratch->state_03]();
+  callWorkStepTable3[scratch->state_03]();
 }

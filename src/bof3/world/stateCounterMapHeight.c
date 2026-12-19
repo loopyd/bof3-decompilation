@@ -1,7 +1,7 @@
 #include "bof3/world/area03004_internal.h"
 
 /* @behavior AREA030 work-byte-3 handler-table entry 0 at 0x801E2210: clears the three
- * overlay flag bytes D_801E3200, D_801E3204 and D_801E3214, stores 5 in byte
+ * overlay flag bytes D_801E3200, retreatPanelXTo132 and D_801E3214, stores 5 in byte
  * 0x29 of the scratch work record published at the scratchpad cursor
  * 0x1F800044, publishes the map height sampled through sampleMapHeight at the
  * record x at +0x34 and y at +0x38 into its signed counter at +0x3E, requests
@@ -33,7 +33,7 @@ void stateCounterMapHeight(void)
 
   work = scratchpadWorkPointer;
   D_801E3200 = 0;
-  D_801E3204 = 0;
+  retreatPanelXTo132 = 0;
   D_801E3214 = 0;
   work[0x29] = 5;
   args = scratchpadWorkPointer;

@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-extern void (*D_801F5114[])(void);
+extern void (*publishWorkBaseSeed[])(void);
 extern void (*D_801F511C[])(void);
 extern void (*D_801F51AC[])(void);
 extern void (*D_801F51D0[])(void);
@@ -12,7 +12,7 @@ extern void (*D_801F51D0[])(void);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchAdvanceMode, D_801F5114);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchAdvanceMode, publishWorkBaseSeed);
 
 /* @behavior dispatches through the local handler table selected by scratchpad
  * state byte `0x02`.

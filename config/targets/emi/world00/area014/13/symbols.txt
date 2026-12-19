@@ -1,2 +1,2 @@
 callResetSelectorInitial = 0x801F2C04;
-D_801F2C24 = 0x801F2C24;
+initOverlayTable = 0x801F2C24;

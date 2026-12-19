@@ -1,8 +1,8 @@
 #include "bof3/battle/battle03_internal.h"
 
 /* @source 0x801DDFEC
- * @behavior scans the ranked owner list from the D_80146322 cursor up to the
- * volatile D_80146323 count for the local battler named by the low byte of
+ * @behavior scans the ranked owner list from the rankingCursor cursor up to the
+ * volatile rankingCount count for the local battler named by the low byte of
  * arg0 and, when that battler's D_80145E90 record sits in state 5 with a clear
  * packed high byte, advances its counter through advanceCounterStorePacked.
  * @status exact

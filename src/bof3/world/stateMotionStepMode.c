@@ -127,7 +127,7 @@ void stateMotionStepMode(void) {
   u8 count;
   u8 threshold;
 
-  entryMode = (u8*)D_801E320C;
+  entryMode = (u8*)setupFrontScriptHooks;
   reference = ((u8*)&workOffsetReferenceState)[0];
   spread = entryMode[3] * 4;
   work = scratchpadWorkPointer;
@@ -208,7 +208,7 @@ void stateMotionStepMode(void) {
       work[0x0B] = (u8)(work[0x0B] + 1);
 
       upperThresholdWork = scratchpadWorkPointer;
-      upperMode = (u8*)D_801E320C;
+      upperMode = (u8*)setupFrontScriptHooks;
       count = upperThresholdWork[0x0B];
       threshold = upperMode[8];
       if (count >= threshold) {
@@ -240,7 +240,7 @@ void stateMotionStepMode(void) {
       work[0x0B] = (u8)(work[0x0B] + 1);
 
       reference = (s32)(u32)scratchpadWorkPointer;
-      lowerMode = (u8*)D_801E320C;
+      lowerMode = (u8*)setupFrontScriptHooks;
       count = ((u8*)(u32)reference)[0x0B];
       threshold = lowerMode[9];
       if (count >= threshold) {

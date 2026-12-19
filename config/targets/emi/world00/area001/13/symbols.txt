@@ -1,2 +1,2 @@
 claimPeriodicRecord = 0x801F2CD4;
-D_801F2DDC = 0x801F2DDC;
+stateTableCallsReset = 0x801F2DDC;

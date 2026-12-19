@@ -6,7 +6,7 @@
  * slot indices here and the state resolver queueing a record with the 0x80 bit
  * set, which this row drawer marks by submitting the second row image. */
 extern u8 D_80145E30[]; /* @source 0x80145E30 @kind table */
-extern u8 D_80145E44; /* @source 0x80145E44 @kind data */
+extern u8 removalQueueCount; /* @source 0x80145E44 @kind data */
 
 /* Five-byte-stride label table in main RAM. This first-section row drawer
  * indexes it with the low seven bits of a removal-queue entry byte. */
@@ -81,16 +81,16 @@ void renderRemovalQueueRows(s16 arg0, s16 arg1, u8 arg2) {
     drawEncodedTextAt(arg0 + 0x28, arg1, 0, 0xFF, 0x80010000u + D_8001006E);
     renderRowIconSprite(arg0 + 8, arg1 + 0x14, 1);
     drawEncodedTextAt(arg0 + 0x18, arg1 + 0x14, 0, 0xFF, 0x80010000u + D_80010070);
-    sprintf((char *)D_80145AD4, (const char *)D_801D0C0C, D_80145E44);
+    sprintf((char *)D_80145AD4, (const char *)D_801D0C0C, removalQueueCount);
     func_8014FF0C(arg0 + 0x6C, arg1 + 0x14, 0, D_80145AD4);
-    if (D_80145E44 == 1) {
+    if (removalQueueCount == 1) {
         drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D1964);
     } else {
         drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D195C);
     }
 
     for (i = 0; i < 7; i++) {
-        if (i + arg2 * 7 >= D_80145E44) {
+        if (i + arg2 * 7 >= removalQueueCount) {
             break;
         }
         drawEncodedTextAt(arg0 + 0x14, arg1 + 0x2C + i * 0x10, 0, 5,

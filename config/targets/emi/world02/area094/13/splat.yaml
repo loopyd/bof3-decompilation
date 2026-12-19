@@ -116,10 +116,10 @@ segments:
     - stateHandlerData
   - - 7108
     - textbin
-    - T_801F47C4
+    - workStateHandlers
   - - 7268
     - textbin
-    - T_801F4864
+    - stateModeQueueMapped
   - - 8676
     - textbin
     - T_801F4DE4

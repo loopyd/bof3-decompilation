@@ -11,7 +11,7 @@
  * dispatcher publishes through the shared scratchpad pointer cell. */
 extern u8 D_801462ED;     /* @source 0x801462ED @kind unknown */
 extern u8 battleStateFlags;     /* @source 0x80146328 @kind unknown */
-extern u8 D_80146322;     /* @source 0x80146322 @kind unknown */
+extern u8 rankingCursor;     /* @source 0x80146322 @kind unknown */
 extern u8 D_8014630B[];   /* @source 0x8014630B @kind table */
 extern u8 D_80145FB4[];   /* @source 0x80145FB4 @kind table */
 extern u16 D_801EB6B2;    /* @source 0x801EB6B2 @kind unknown */
@@ -92,7 +92,7 @@ u32 raiseFlagsStartHook(u8 mode) {
     } else {
       battle_flags = &battleStateFlags;
       if (*battle_flags == 0 && (D_801462ED & 0x8) == 0) {
-        kind = D_8014630B[D_80146322];
+        kind = D_8014630B[rankingCursor];
         if (kind < 3) {
           record_flags = *(u32*)(void*)(D_80145FB4 + kind * 0x140);
           if ((record_flags & 0x1) == 0) {

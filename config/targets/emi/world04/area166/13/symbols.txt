@@ -12,4 +12,4 @@ increasePositionCue = 0x801F35B8;
 setEntryGateClear = 0x801F3634;
 setFromGateRow = 0x801F3674;
 workStateHandlers = 0x801F3718;
-D_801F3814 = 0x801F3814;
+stateSeedCountdownAdvance = 0x801F3814;

@@ -39,7 +39,7 @@ segments:
     - c
     - advanceActiveRecordPool
     - '@source: src/bof3/ui/advanceActiveRecordPool.c'
-    - '@behavior: Services the active-record pool from the requested row index and the signed weighted tick bound at 0x801455C2: clamps the remove snapshot at 0x801455B0 to the shared battle counter at 0x8014502C, and while the scaled row index stays below the bound adds records through func_801F00D4 paced by ten elapsed ticks from the 0x801455AC snapshot, stopping at row twenty and republishing that snapshot; otherwise clamps the ten-tick 0x801455AC snapshot, and when the bound is zero and the row index is at least two removes records through removeRandomActiveRecord paced by twenty elapsed ticks from the 0x801455B0 snapshot, stopping at row one and republishing that snapshot.'
+    - '@behavior: Services the active-record pool from the requested row index and the signed weighted tick bound at 0x801455C2: clamps the remove snapshot at 0x801455B0 to the shared battle counter at 0x8014502C, and while the scaled row index stays below the bound adds records through decrementRandomizedPositionTint paced by ten elapsed ticks from the 0x801455AC snapshot, stopping at row twenty and republishing that snapshot; otherwise clamps the ten-tick 0x801455AC snapshot, and when the bound is zero and the row index is at least two removes records through removeRandomActiveRecord paced by twenty elapsed ticks from the 0x801455B0 snapshot, stopping at row one and republishing that snapshot.'
   - - 1296
     - c
     - advanceWeightedCounterTick

@@ -11,7 +11,7 @@
  * @behavior AREA030 message-panel fade step, handler index 2 of the work-byte-1
  * table 0x801E1D10. While the work velocity word 0x18 is non-zero it advances
  * the panel fade level in work word 0x0C under byte 1 of the active entry
- * record D_801E320C: mode 0 bounces the level against 0x00/0xFF and reverses
+ * record setupFrontScriptHooks: mode 0 bounces the level against 0x00/0xFF and reverses
  * the velocity, mode 1 wraps the level back to 0x00 once it reaches 0xFF, and
  * mode 2 moves the second accumulator (work word 0x10) one step off its -1
  * floor and adds it to the fade level, clamping and reversing at the same
@@ -37,7 +37,7 @@ void statePanelGradientBar(void) {
   work = AREA030_SCRATCH;
   step = *(s32*)(work + 0x18);
   if (step != 0) {
-    switch (((u8*)D_801E320C)[1]) {
+    switch (((u8*)setupFrontScriptHooks)[1]) {
     case 0:
       level = *(s32*)(work + 0x0C) + step;
       *(s32*)(work + 0x0C) = level;

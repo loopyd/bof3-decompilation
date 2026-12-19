@@ -20,5 +20,5 @@ statePastHandConsume = 0x801F3354;
 stateWorldFlagWork = 0x801F3440;
 noopHandler = 0x801F3464;
 stateFlag6SetSet = 0x801F346C;
-D_801F34DC = 0x801F34DC;
+stateCoordinateGapSelect = 0x801F34DC;
 workPhaseHandlers = 0x801F3898;

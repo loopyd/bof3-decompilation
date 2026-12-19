@@ -45,12 +45,12 @@ void loadEquipNameEntries(void) {
     if (code == 0xA1) {
       for (index = 0; index < 9; index++) {
         offset = index * 32;
-        if (D_80143F10 == *(u16*)((u8*)D_801F4FC4 + offset)) {
+        if (D_80143F10 == *(u16*)((u8*)cameraDrawSteps + offset)) {
           break;
         }
       }
       column = scenarioState * 2;
-      entry = (const s16*)D_801F4FC4;
+      entry = (const s16*)cameraDrawSteps;
       column = column + (s32)((const u8*)entry + index * 32);
       func_80150224(*(const s16*)column);
     } else {
@@ -78,7 +78,7 @@ void loadEquipNameEntries(void) {
       }
       if (D_80144FE4[code] != 0) {
         if (code == 0x16) {
-          src = D_801F50F4;
+          src = stateResolvedAnimMatches;
         } else {
           src = getEquipRecordBase(0, code + 0x38);
         }

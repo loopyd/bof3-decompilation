@@ -2,7 +2,7 @@
 
 /* @source 0x801D41EC
  * @behavior shop UI sub-step handler at entry 0 of the sub-step table
- *           D_801E52F0, which the dispatcher dispatchUiPhaseTable1 selects with the UI
+ *           submitEffectUnlessUnset, which the dispatcher dispatchUiPhaseTable1 selects with the UI
  *           sub-step byte D_80148652: emits the shop panel strip through
  *           renderPanelStrip with the fixed panel arguments (0x14, 0x12, 0x118,
  *           0x13) and the main-RAM CLUT-bank byte clutBank as the fifth

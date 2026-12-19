@@ -12,7 +12,7 @@ void statePublishModeProgress(void) {
   s32 mode;
 
   mode = areaMode;
-  areaStatusCode = D_801F53F0[mode];
+  areaStatusCode = renderRadialCellsArgument[mode];
   switch (mode) {
   case 0:
     g_ScenarioProgress = 1;

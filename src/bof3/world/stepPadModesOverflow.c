@@ -54,7 +54,7 @@ void stepPadModesOverflow(void) {
       work = scratchpadWorkPointer;
       D_801E31F8 = selection;
       work[9] = 8;
-      D_8014421C = D_801E320C[5];
+      D_8014421C = setupFrontScriptHooks[5];
       func_8014D8D4(8);
       selectionProgress++;
     } else {
@@ -71,7 +71,7 @@ void stepPadModesOverflow(void) {
     }
     if (GAME_FRONT_PAD_STATE & 0x40) {
       workRecordTable[D_801E3208].unk_1C =
-          (s8)(workRecordTable[D_801E3208].unk_1C - (((u8*)D_801E320C)[3] + 2));
+          (s8)(workRecordTable[D_801E3208].unk_1C - (((u8*)setupFrontScriptHooks)[3] + 2));
       func_8014D8D4(7);
       selectRecordValueSlot();
       recordSelectionProgressState[0]++;
@@ -84,7 +84,7 @@ void stepPadModesOverflow(void) {
   } else if (D_80145AA4 & 0x3000) {
     s8* mode;
     u32 selected;
-    mode = D_801E320C;
+    mode = setupFrontScriptHooks;
     selected = D_801E3208;
     D_801E31F8 = 0;
     do {
@@ -96,12 +96,12 @@ void stepPadModesOverflow(void) {
   } else if (D_80145AA4 & 0x40) {
     if (GAME_FRONT_PAD_STATE & 0x40) {
       workRecordTable[D_801E3208].unk_1C =
-          (s8)(workRecordTable[D_801E3208].unk_1C - (((u8*)D_801E320C)[3] + 2));
+          (s8)(workRecordTable[D_801E3208].unk_1C - (((u8*)setupFrontScriptHooks)[3] + 2));
     } else {
       stateValueFrameMask();
     }
     D_801E31F8 = 1;
-    D_8014421C = D_801E320C[4];
+    D_8014421C = setupFrontScriptHooks[4];
     func_8014D8D4(7);
     advanceFrontWorkSequence();
     selectionProgress++;

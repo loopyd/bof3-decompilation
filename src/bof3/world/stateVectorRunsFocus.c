@@ -15,7 +15,7 @@ extern u8* scratchpadWorkPointer;
 /* @source 0x801F3B34 @kind data */
 extern u8 stateVectorXCoordinates[];
 /* @source 0x801F3B38 @kind data */
-extern u8 D_801F3B38[];
+extern u8 renderMarkerLayers[];
 /* @source 0x801F3B3C @kind data */
 extern s16 D_801F3B3C[];
 
@@ -100,7 +100,7 @@ void stateVectorRunsFocus(
     FIELD_REF(s32, work, 0x34) =
         ((stateVectorXCoordinates[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7) + 0x38;
     FIELD_REF(s32, work, 0x38) =
-        (D_801F3B38[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7;
+        (renderMarkerLayers[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7;
     FIELD_REF(s32, work, 0x3C) = D_801F3B3C[FIELD_REF(u8, work, 0x0B)];
     FIELD_REF(u8, work, 0x02) = FIELD_REF(u8, work, 0x02) + 1;
   }
@@ -112,7 +112,7 @@ void stateVectorRunsFocus(
     if (__builtin_abs(dx) < 11) {
       dz = D_8014930E;
       dz += 6;
-      dz -= D_801F3B38[index];
+      dz -= renderMarkerLayers[index];
       if (__builtin_abs(dz) < 11) {
         renderWorkVectorQuads();
       }

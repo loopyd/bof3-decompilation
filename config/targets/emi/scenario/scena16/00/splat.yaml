@@ -37,7 +37,7 @@ segments:
     - c
     - selectRoutePendingWorld
     - '@source: src/bof3/scenario/selectRoutePendingWorld.c'
-    - '@behavior: Routes the primary SCENA16 area path from the pending world id D_80143F00: world 2 runs stageRoutePath2Setup and world 4 runs stateRouteEffectRearm, both leaving D_80143C30 = 1, while world 0x1F runs stateRouteChannelArm and leaves D_80143C30 = 0; every other world id keeps D_80143C30 unchanged. All paths then store 2 in the secondary route byte D_80146872.'
+    - '@behavior: Routes the primary SCENA16 area path from the pending world id D_80143F00: world 2 runs stageRoutePath2Setup and world 4 runs stateRouteEffectRearm, both leaving GAME_FRONT_POPUP_STATE = 1, while world 0x1F runs stateRouteChannelArm and leaves GAME_FRONT_POPUP_STATE = 0; every other world id keeps GAME_FRONT_POPUP_STATE unchanged. All paths then store 2 in the secondary route byte D_80146872.'
   - - 560
     - c
     - stateRouteChannelArm
@@ -65,7 +65,7 @@ segments:
     - c
     - finalizeSecondaryPath
     - '@source: src/bof3/scenario/finalizeSecondaryPath.c'
-    - '@behavior: Finalizes the secondary SCENA16 path while the shared gate word frontModeGate reads zero: clears D_80143C30 and the effect bank D_8014832E, copies the pending palette block, queues front-end cues 0x213 and 0x214, and while the shared selection byte frontSelection still names a selection passes that byte''s two-byte effect pair from D_80181EBA to game_stop_selection_fx and marks it consumed with 0xFF; it then runs func_8016C0C0(0x7F, 0x7F) and func_8014B8B0.'
+    - '@behavior: Finalizes the secondary SCENA16 path while the shared gate word frontModeGate reads zero: clears GAME_FRONT_POPUP_STATE and the effect bank D_8014832E, copies the pending palette block, queues front-end cues 0x213 and 0x214, and while the shared selection byte frontSelection still names a selection passes that byte''s two-byte effect pair from D_80181EBA to game_stop_selection_fx and marks it consumed with 0xFF; it then runs func_8016C0C0(0x7F, 0x7F) and func_8014B8B0.'
   - - 1584
     - c
     - runSecondaryState2Controller

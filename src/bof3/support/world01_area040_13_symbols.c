@@ -7,3 +7,4 @@ WEAK_SYMBOL_AT(setFlag8Cue, 0x801f2e24);
 WEAK_SYMBOL_AT(matchGridCue, 0x801f3570);
 WEAK_SYMBOL_AT(clearModeSetFlag, 0x801f2cb4);
 WEAK_SYMBOL_AT(activateSlotOrRetry, 0x801f2c04);
+WEAK_SYMBOL_AT(stateGateCounterSet, 0x801f3c08);

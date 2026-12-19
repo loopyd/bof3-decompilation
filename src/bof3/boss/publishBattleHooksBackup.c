@@ -43,7 +43,7 @@ extern u8 D_800C32B8; /* @source 0x800C32B8 @kind unknown */
  * isBattlerEligibleForActorPhase (0x801DB9E4), which rejects a slot whose side
  * code (2 local, 1 enemy) or 3 already equals it, so this store leaves the
  * phase at the value that selects no side. */
-extern u8 D_80146324; /* @source 0x80146324 @kind unknown */
+extern u8 actorPhaseExclusion; /* @source 0x80146324 @kind unknown */
 
 /* @source 0x800C2184
  * @behavior Overlay installer of this archive family: it publishes this
@@ -102,7 +102,7 @@ void publishBattleHooksBackup(
   reseed0 = D_80145F20;
   record1 = D_80145F1A;
   reseed1 = D_80145F22;
-  D_80146324 = 3;
+  actorPhaseExclusion = 3;
   D_800C32B4 = record0;
   *cell = reseed0;
   D_800C32B8 = record1;

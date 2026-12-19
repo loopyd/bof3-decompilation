@@ -1011,7 +1011,7 @@ s32 func_801EFCA8(char* pattern, s32 limit);
 void func_801EF27C(s32 arg0, s32 arg1, u8* arg2);
 
 extern const char D_801D0E58[];
-extern const char D_801D0E5C[];
+extern const char brightenGreenWrapPrimitives[];
 
 /* "%6dZ" string the shop price list panel formats one row's scaled value with
  * into the shared text buffer D_80145AD4: six-digit right alignment closed by
@@ -1660,7 +1660,7 @@ extern void (*D_801E5D10[])(void);
 /* @source 0x801E52F0
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiPhaseTable1 with the phase byte D_80148652 as index. */
-extern void (*D_801E52F0[])(void);
+extern void (*submitEffectUnlessUnset[])(void);
 
 /* @source 0x801E530C
  * @kind table — UI phase handler pointers (this EMI); dispatched by

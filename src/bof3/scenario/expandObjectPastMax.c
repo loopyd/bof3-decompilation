@@ -3,7 +3,7 @@
 /* Overlay-local pointer cell holding the shared main-RAM effect object at
  * 0x800E5148 that the sibling run entry at 0x801F7638 publishes into it. The
  * cell sits in the payload's final data span (the Splat textbin block labelled
- * T_801FDE34) and has no target map row; the generated undefined_syms_auto.txt
+ * waitFlagRestartPrimary) and has no target map row; the generated undefined_syms_auto.txt
  * row binds it. */
 /* @source 0x801FDFBC @kind data */
 extern u8* D_801FDFBC;

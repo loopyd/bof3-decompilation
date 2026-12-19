@@ -17,7 +17,7 @@ extern u8 D_1F800000;
  * same ownership as the exact scena00 sibling func_801FA27C. */
 extern u8 D_80143BB0;
 /* @source 0x80143C30 @kind unknown */
-extern u8  D_80143C30;
+extern u8  GAME_FRONT_POPUP_STATE;
 /* @source 0x80143C40 @kind unknown */
 extern volatile u16 frontModeGate;
 /* @source 0x80143F00 @kind unknown — pending world id read by the primary

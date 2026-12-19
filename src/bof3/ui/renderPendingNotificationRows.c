@@ -11,7 +11,7 @@ typedef struct Commu0507Notification {
     u8 label;
 } Commu0507Notification;
 
-extern volatile u8 D_80145E5D; /* @source 0x80145E5D @kind unknown */
+extern volatile u8 pendingQueueAppendIndex; /* @source 0x80145E5D @kind unknown */
 /* @source 0x80145E60 @kind unknown */
 extern volatile Commu0507Notification D_80145E60[];
 
@@ -84,7 +84,7 @@ void renderPendingNotificationRows(s16 arg0, s16 arg1, u8 arg2) {
 
     for (i = 0; i < 8; i++) {
         index = arg2 * 8 + i;
-        if (index >= D_80145E5D) {
+        if (index >= pendingQueueAppendIndex) {
             break;
         }
         if (D_801D197C[D_80145E60[index].kind].labelFlag != 0) {

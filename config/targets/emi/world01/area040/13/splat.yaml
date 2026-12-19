@@ -106,5 +106,5 @@ segments:
     - '@behavior: updates the two UI blocks by shared mode bytes, clears flag 0x27 and scenario progress on the 6/2 mode pair, and visits nonzero entries of the four-by-four table at 0x801F4960 in mode 4.'
   - - 4104
     - textbin
-    - D_801F3C08
+    - stateGateCounterSet
 - - 7572

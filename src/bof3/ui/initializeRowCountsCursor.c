@@ -5,9 +5,9 @@
  * appended to the removal queue at 0x80145E30, 0x80145E5C is the pending queue
  * count, and 0x80145E5D is the pending queue append index advanced once per
  * notification stored at 0x80145E60. */
-extern u8 D_80145E44; /* @source 0x80145E44 @kind data */
-extern u8 D_80145E5C; /* @source 0x80145E5C @kind data */
-extern u8 D_80145E5D; /* @source 0x80145E5D @kind data */
+extern u8 removalQueueCount; /* @source 0x80145E44 @kind data */
+extern u8 COMMU00_PENDING_QUEUE_COUNT; /* @source 0x80145E5C @kind data */
+extern u8 pendingQueueAppendIndex; /* @source 0x80145E5D @kind data */
 
 /* Shared overlay step byte in main RAM; every overlay handler advances it by
  * one as its own step completes. */
@@ -49,21 +49,21 @@ void initializeRowCountsCursor(void) {
     u8 count;
     u8 step;
 
-    count = D_80145E44;
+    count = removalQueueCount;
     if (count != 0) {
         D_801D19F0 = (count - 1) / 7 + 1;
     } else {
         D_801D19F0 = 0;
     }
 
-    count = D_80145E5C;
+    count = COMMU00_PENDING_QUEUE_COUNT;
     if (count != 0) {
         D_801D19F1 = (count - 1) / 20 + 1;
     } else {
         D_801D19F1 = 0;
     }
 
-    count = D_80145E5D;
+    count = pendingQueueAppendIndex;
     if (count != 0) {
         D_801D19F2 = (count - 1) / 8 + 1;
     } else {

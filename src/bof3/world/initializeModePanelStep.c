@@ -44,7 +44,7 @@ void initializeModePanelStep(void) {
   } while (0);
 
   levelWork = AREA030_SCRATCH;
-  modeWord = (u32)D_801E320C;
+  modeWord = (u32)setupFrontScriptHooks;
   *(volatile u16*)(levelWork + 0x3Eu) = (u16)(level + 0x100);
 
   do {

@@ -14,7 +14,7 @@ void textPublishMaskedCount(void) {
 
   text_buffer = (char*)D_801490D8;
   value = D_80146867 & 0x7F;
-  sprintf(text_buffer, (const char*)D_801F2C14, value);
+  sprintf(text_buffer, (const char*)dispatchScratchMode, value);
   func_80150224(0x54);
   D_80143BB0 = 2;
 }

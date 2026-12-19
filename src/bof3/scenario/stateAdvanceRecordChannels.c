@@ -17,8 +17,8 @@ void stateAdvanceRecordChannels(void)
     u8* companions = D_80147AA8;
 
 #define UPDATE_CHANNEL(n) \
-    value = D_801FD030[i][n] + D_801FCA90[i][n]; \
-    D_801FD030[i][n] = value; \
+    value = route63LookupTable[i][n] + D_801FCA90[i][n]; \
+    route63LookupTable[i][n] = value; \
     output[(n) + 1] = value >> 16
 #define SUBTRACT_CHANNEL(n) \
     companion[(n) + 1] -= D_801FD5D0[i][n]

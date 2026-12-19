@@ -46,8 +46,8 @@ extern u8 D_80146312; /* @source 0x80146312 @kind unknown */
 
 /* Ranked-owner cursor byte the mode-3 cursor arms test against 4 and 6 and the
  * mode-0 arms test against 1 through 6, and the word it derives at 0x801463D0. */
-extern u8 D_80146322; /* @source 0x80146322 @kind unknown */
-extern u8 D_80146323; /* @source 0x80146323 @kind unknown */
+extern u8 rankingCursor; /* @source 0x80146322 @kind unknown */
+extern u8 rankingCount; /* @source 0x80146323 @kind unknown */
 extern u32 D_801463D0; /* @source 0x801463D0 @kind unknown */
 
 /* Shared battle state byte the mode-3 cursor arm stamps with 0xFF. */
@@ -139,7 +139,7 @@ s32 stateBattlePhaseHook(u8 mode) {
       D_80145FA9 = 1;
       D_80145F3C = 0x64;
       D_801EB725 = 2;
-      D_80146323 = 7;
+      rankingCount = 7;
       D_801EB730 |= 2;
       D_80145FA8 = 3;
       D_8014630D = 3;
@@ -172,7 +172,7 @@ s32 stateBattlePhaseHook(u8 mode) {
       *phase_flags |= 0x4;
       break;
     }
-    if (D_80146322 == 4) {
+    if (rankingCursor == 4) {
       if ((*(u32 *)(void *)D_80145E90 & 0xFFFF00u) == 0x10600u) {
         D_80145FAC = 0;
         D_80145FAE = 0;
@@ -184,43 +184,43 @@ s32 stateBattlePhaseHook(u8 mode) {
         break;
       }
     }
-    if (D_80146322 == 6) {
+    if (rankingCursor == 6) {
       if ((*(u32 *)(void *)D_80145E90 & 0xFFFF00u) == 0x200u) {
         D_801462E8 |= 0x40;
       }
     }
     break;
   case 0:
-    D_801463D0 = (D_80146322 >> 1) + 1;
-    if (D_80146322 == 1) {
+    D_801463D0 = (rankingCursor >> 1) + 1;
+    if (rankingCursor == 1) {
       D_8014864C = 2;
       func_80150224(0x1B);
       break;
     }
-    if (D_80146322 == 2) {
+    if (rankingCursor == 2) {
       D_8014864C = 2;
       D_80145FA9 = 1;
       func_80150224(0x1C);
       break;
     }
-    if (D_80146322 == 3) {
+    if (rankingCursor == 3) {
       D_8014864C = 2;
       func_80150224(0x1D);
       break;
     }
-    if (D_80146322 == 4) {
+    if (rankingCursor == 4) {
       if ((D_801462E8 & 0x40) == 0) {
         D_80145FA9 = 4;
         D_80145FAA = 0x46;
         break;
       }
     }
-    if (D_80146322 == 5) {
+    if (rankingCursor == 5) {
       D_8014864C = 2;
       func_80150224(0x1E);
       break;
     }
-    if (D_80146322 == 6) {
+    if (rankingCursor == 6) {
       if ((D_801462E8 & 0x40) == 0) {
         D_8014864C = 2;
         func_80150224(0x1F);

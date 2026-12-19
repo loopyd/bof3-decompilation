@@ -297,7 +297,7 @@ extern u8* D_80147AA8;
 extern u8* D_80147BD8;
 extern s8* volatile D_80147BDC;
 extern s32 D_801FCA90[][12];
-extern s32 D_801FD030[][12];
+extern s32 route63LookupTable[][12];
 extern s32 D_801FD5D0[][12];
 /* Local per-frame handler table whose entry is selected by the scratch work
  * object's state byte at offset 1; every entry is one of the overlay's own

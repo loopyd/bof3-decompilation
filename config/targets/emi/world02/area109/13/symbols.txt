@@ -1,4 +1,4 @@
 applyFlagTripleMap = 0x801F2C04;
 packFlagTripleOffset = 0x801F2D04;
 matchFlagGroupCue = 0x801F2D78;
-D_801F2E90 = 0x801F2E90;
+flagTripleState = 0x801F2E90;

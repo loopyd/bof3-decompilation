@@ -471,7 +471,7 @@ extern u8           D_801462E1[]; /* @source 0x801462E1 @kind unknown */
 extern const u8     rankThresholds[][6]; /* @source 0x801EAF88 @kind table */
 extern Battle03NineteenDispatchTable D_801D0CD0; /* @source 0x801D0CD0 @kind unknown */
 extern Battle03QueuedSlot* volatile D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
-extern Battle03FourDispatchTable    D_801D0CC0; /* @source 0x801D0CC0 @kind table */
+extern Battle03FourDispatchTable    advanceWorkExtentTick; /* @source 0x801D0CC0 @kind table */
 extern Battle03SlotStore            D_801EC330[]; /* @source 0x801EC330 @kind unknown */
 extern Battle03LocalWork            localWorkRecordsBf20[]; /* @source 0x801EBF20 @kind unknown */
 /* 0x140-stride battle status records paired with the local work records; bit 0
@@ -498,7 +498,7 @@ extern u8                            selectionEffectFactor; /* @source 0x8014630
  * non-volatile view: a volatile view forces a redundant `andi` on that load. */
 extern u8                            selectionEffectFalling; /* @source 0x80146304 @kind unknown */
 /* Ranked owner list: buildRankingList publishes the selected owner ids here and
- * advanceRankedLocalCounter walks entries [D_80146322 - 1, D_80146323). Kept as the plain
+ * advanceRankedLocalCounter walks entries [rankingCursor - 1, rankingCount). Kept as the plain
  * byte spelling because the exact callers index it through its address
  * (`(&D_8014630C)[index]`), which an array declaration would make a
  * pointer-to-incomplete-array use. */
@@ -522,7 +522,7 @@ extern Battle03SeventyDispatchTable D_801D0D1C; /* @source 0x801D0D1C @kind unkn
 
 void integrateMotionVector(void);
 extern Battle03EightDispatchTable   D_801D0F80; /* @source 0x801D0F80 @kind unknown */
-extern Battle03FiveDispatchTable   D_801D0F44; /* @source 0x801D0F44 @kind unknown */
+extern Battle03FiveDispatchTable   dimGreenPrimitivesZigzag; /* @source 0x801D0F44 @kind unknown */
 extern Battle03FiveDispatchTable    D_801D0F58; /* @source 0x801D0F58 @kind unknown */
 extern Battle03FiveDispatchTable    D_801D0F6C; /* @source 0x801D0F6C @kind table */
 extern Battle03DispatchTable        D_801D0F20; /* @source 0x801D0F20 @kind unknown */
@@ -533,8 +533,8 @@ s16 scalePercentClamp999(s32 arg0, s32 arg1);
 extern Battle03DispatchTable        D_801D0F2C; /* @source 0x801D0F2C @kind unknown */
 extern Battle03DispatchTable        D_801D0F38; /* @source 0x801D0F38 @kind table */
 extern Battle03DispatchTable        D_801D0FA0; /* @source 0x801D0FA0 @kind unknown */
-extern Battle03DispatchTable        D_801D0FAC; /* @source 0x801D0FAC @kind unknown */
-extern Battle03DispatchTable        D_801D0FB8; /* @source 0x801D0FB8 @kind unknown */
+extern Battle03DispatchTable        renderModeBands; /* @source 0x801D0FAC @kind unknown */
+extern Battle03DispatchTable        updatePrompt; /* @source 0x801D0FB8 @kind unknown */
 extern Battle03DispatchTable        D_801D0FC4; /* @source 0x801D0FC4 @kind unknown */
 extern Battle03FourDispatchTable    D_801D0FD0; /* @source 0x801D0FD0 @kind table */
 extern Battle03ForwardingTable      panelForwardingHandlers0fec; /* @source 0x801D0FEC @kind table */

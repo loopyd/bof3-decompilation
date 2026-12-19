@@ -31,7 +31,7 @@ segments:
     - '@source: src/bof3/world/dispatchCursorModes.c'
   - - 220
     - rodata
-    - T_801D0CDC
+    - slotPriceFormatStrings
   - - 1472
     - c
     - publishPanelTemplateSelect
@@ -162,7 +162,7 @@ segments:
     - c
     - slideTowardSlotTarget
     - '@source: src/bof3/world/slideTowardSlotTarget.c'
-    - '@behavior: entry 2 of the local handler table at 0x801E1D80, indexed by the work record step byte at +0x1: draws panel sprite 0x11 in draw mode (0, 2) at (0x87, 0xB4), then advances the work record halfword at +0x30 towards the signed byte the slot index D_801E3208 selects from D_80146892 (stride 0x98), arming a -1 or 1 direction word at +0x10 once the record byte at +0x9 has counted to 0xF outside the 4 * D_801E320C[3] + 0xC band and clamping the halfword into +-0x24 minus 4 * D_801E320C[3]; it draws a grey 0x10-byte line at x 0xB9 over y 0xC9..0xD5, the panel row through renderOptionalBlinkingHighlight and the panel cell through renderMirroredCellQuad, adds a red 0x10-byte line of length scaled from the D_80146916 halfword when the D_80146889 byte is 4, and requests sound cue 0x207 when D_80145E92 is 4 and the clamped cell origin leaves that row span on a clear frame-counter nibble.'
+    - '@behavior: entry 2 of the local handler table at 0x801E1D80, indexed by the work record step byte at +0x1: draws panel sprite 0x11 in draw mode (0, 2) at (0x87, 0xB4), then advances the work record halfword at +0x30 towards the signed byte the slot index D_801E3208 selects from D_80146892 (stride 0x98), arming a -1 or 1 direction word at +0x10 once the record byte at +0x9 has counted to 0xF outside the 4 * setupFrontScriptHooks[3] + 0xC band and clamping the halfword into +-0x24 minus 4 * setupFrontScriptHooks[3]; it draws a grey 0x10-byte line at x 0xB9 over y 0xC9..0xD5, the panel row through renderOptionalBlinkingHighlight and the panel cell through renderMirroredCellQuad, adds a red 0x10-byte line of length scaled from the D_80146916 halfword when the D_80146889 byte is 4, and requests sound cue 0x207 when D_80145E92 is 4 and the clamped cell origin leaves that row span on a clear frame-counter nibble.'
   - - 9796
     - c
     - renderOptionalBlinkingHighlight
@@ -448,7 +448,7 @@ segments:
     - c
     - renderEntryCounterRow
     - '@source: src/bof3/world/renderEntryCounterRow.c'
-    - '@behavior: draws the AREA030 entry-panel counter row at its fixed coordinates: selects draw mode 0/1 and stamps sprite 0x12 at (0xF0, 0x42), submits the two-character rodata label D_801D0C10 at (0x11C, 0x45) through the shared text drawer func_8014FF0C, then formats the signed halfword at offset 0x3E of the work counterWork published at the scratchpad cursor 0x1F800044 plus one through the "%2d" format into the shared 0x80145AD4 buffer, rewrites a leading space of that buffer to 0xFF and submits the two-token run at (0xFA, 0x45) through drawEncodedTextAt.'
+    - '@behavior: draws the AREA030 entry-panel counter row at its fixed coordinates: selects draw mode 0/1 and stamps sprite 0x12 at (0xF0, 0x42), submits the two-character rodata label callStageHandlers at (0x11C, 0x45) through the shared text drawer func_8014FF0C, then formats the signed halfword at offset 0x3E of the work counterWork published at the scratchpad cursor 0x1F800044 plus one through the "%2d" format into the shared 0x80145AD4 buffer, rewrites a leading space of that buffer to 0xFF and submits the two-token run at (0xFA, 0x45) through drawEncodedTextAt.'
   - - 28688
     - c
     - renderLabeledStatusCells
@@ -523,7 +523,7 @@ segments:
     - c
     - stateCounterMapHeight
     - '@source: src/bof3/world/stateCounterMapHeight.c'
-    - '@behavior: AREA030 work-byte-3 handler-table entry 0 at 0x801E2210: clears the three overlay flag bytes D_801E3200, D_801E3204 and D_801E3214, stores 5 in byte 0x29 of the scratch work record published at the scratchpad cursor 0x1F800044, publishes the map height sampled through sampleMapHeight at the record x at +0x34 and y at +0x38 into its signed counter at +0x3E, requests the resource 0xA with the second argument 2 through func_8014D6DC while byte 0x79 of the record at D_80146250 is clear and selects active-work sequence 0xB through selectActiveWorkSequence otherwise, and finally advances the record dispatch byte 3.'
+    - '@behavior: AREA030 work-byte-3 handler-table entry 0 at 0x801E2210: clears the three overlay flag bytes D_801E3200, retreatPanelXTo132 and D_801E3214, stores 5 in byte 0x29 of the scratch work record published at the scratchpad cursor 0x1F800044, publishes the map height sampled through sampleMapHeight at the record x at +0x34 and y at +0x38 into its signed counter at +0x3E, requests the resource 0xA with the second argument 2 through func_8014D6DC while byte 0x79 of the record at D_80146250 is clear and selects active-work sequence 0xB through selectActiveWorkSequence otherwise, and finally advances the record dispatch byte 3.'
   - - 36940
     - c
     - stateSharedCountersGate
@@ -553,7 +553,7 @@ segments:
     - c
     - selectPadMatchingLatch
     - '@source: src/bof3/world/selectPadMatchingLatch.c'
-    - '@behavior: Dispatches shared pad-state mask GAME_FRONT_PAD_STATE & 0xD4. The 0x04 and 0x80 arms select work modes 0x0A and 9; the 0x10 arm advances work step 3. The 0x40 arm selects mode 9 when either shared byte D_80145026 or D_80145028 is zero. Otherwise it tests the matching-slot count: a passing test with D_801E3204 zero sets that byte to 1 and selects work step 7. A failed test clears D_801E3204. The other count-test paths select work mode 2 and clear work step 3.'
+    - '@behavior: Dispatches shared pad-state mask GAME_FRONT_PAD_STATE & 0xD4. The 0x04 and 0x80 arms select work modes 0x0A and 9; the 0x10 arm advances work step 3. The 0x40 arm selects mode 9 when either shared byte D_80145026 or D_80145028 is zero. Otherwise it tests the matching-slot count: a passing test with retreatPanelXTo132 zero sets that byte to 1 and selects work step 7. A failed test clears retreatPanelXTo132. The other count-test paths select work mode 2 and clear work step 3.'
   - - 37864
     - c
     - stateStartPanelSlide
@@ -930,7 +930,7 @@ segments:
     - c
     - callActiveUpdateLevels
     - '@source: src/bof3/world/callActiveUpdateLevels.c'
-    - '@behavior: walks the 0x1E shared 0x98-byte work records at 0x80146888, publishes each active record as the scratchpad cursor at 0x1F800044 and as D_80146884, dispatches its handler byte 0x01 through the overlay handler table D_801E2314, and derives the record level byte 0x5D from flag 0x20 and the signed counter at 0x3E before mirroring it into 0x5E and 0x5F.'
+    - '@behavior: walks the 0x1E shared 0x98-byte work records at 0x80146888, publishes each active record as the scratchpad cursor at 0x1F800044 and as D_80146884, dispatches its handler byte 0x01 through the overlay handler table stateDeriveScriptFlag, and derives the record level byte 0x5D from flag 0x20 and the signed counter at 0x3E before mirroring it into 0x5E and 0x5F.'
   - - 55788
     - c
     - stateEntryPoseCounter
@@ -945,7 +945,7 @@ segments:
     - c
     - restoreSlotEntryRestart
     - '@source: src/bof3/world/restoreSlotEntryRestart.c'
-    - '@behavior: Handler 2 of D_801E2314. When func_8014D978 returns a nonzero byte, clears D_801E3200, loads the selected scale record''s entry_10, sets work flag 0x20, restores the route row''s trailing byte to work +0x2A, stores 2 at work +0x48 and selects the active-work sequence identified by that row''s leading byte. It then seeds work words +0x14/+0x0C/+0x10 with -2/0/0, stores 0x10 at work +0x09 and selects handler 1. A zero helper result skips these stores and further calls.'
+    - '@behavior: Handler 2 of stateDeriveScriptFlag. When func_8014D978 returns a nonzero byte, clears D_801E3200, loads the selected scale record''s entry_10, sets work flag 0x20, restores the route row''s trailing byte to work +0x2A, stores 2 at work +0x48 and selects the active-work sequence identified by that row''s leading byte. It then seeds work words +0x14/+0x0C/+0x10 with -2/0/0, stores 0x10 at work +0x09 and selects handler 1. A zero helper result skips these stores and further calls.'
   - - 57564
     - c
     - steerTowardReferenceTransition

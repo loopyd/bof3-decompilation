@@ -17,7 +17,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Global byte this handler decrements on its fire path. Its role is not
  * established here. */
-extern u8 D_80146322; /* @source 0x80146322 @kind unknown */
+extern u8 rankingCursor; /* @source 0x80146322 @kind unknown */
 
 /* Overlay step countdown byte this payload's own data run holds: the installer
  * publishHooksSeedCountdown seeds it from
@@ -59,9 +59,9 @@ void stateStepCountdownFire(void) {
     } else {
       D_80146375 = 1;
       D_80146384 = 4;
-      other = D_80146322;
+      other = rankingCursor;
       *flags = value | 0x1;
-      D_80146322 = other - 1;
+      rankingCursor = other - 1;
     }
   }
 }

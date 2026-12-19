@@ -62,26 +62,26 @@ extern const World00Area016MarkerEntry seedResourceTable[];
 /* @source 0x801F4DA0 @kind unknown */
 extern const u8 D_801F4DA0[][4];
 /* @source 0x801F4FC4 @kind unknown */
-extern u16 D_801F4FC4[];
+extern u16 cameraDrawSteps[];
 /* @source 0x801F50E4 @kind unknown */
 extern u8 D_801F50E4[];
 /* @source 0x801F50E5 @kind unknown */
 extern u8 D_801F50E5[];
 /* @source 0x801F50F4 @kind unknown */
-extern u8 D_801F50F4[];
+extern u8 stateResolvedAnimMatches[];
 /* @source 0x801F5194 @kind unknown — 4-byte marker layers (mask at 0x00,
  * code at 0x02) walked by drawMaskedMarkerLayers. Declared as an extern array so `as`
  * expands the indexed relocation with the original `addu $at,$at,$idx` operand
  * order, as for the other local record tables. */
-extern const World00Area016MarkerEntry D_801F5194[];
+extern const World00Area016MarkerEntry advanceCounter[];
 /* @source 0x801F5100 @kind unknown */
 extern World00Area016Handler D_801F5100[];
 /* @source 0x801F5114 @kind unknown */
-extern World00Area016Handler D_801F5114[];
+extern World00Area016Handler publishWorkBaseSeed[];
 /* @source 0x801F511C @kind unknown */
 extern World00Area016Handler D_801F511C[];
 /* @source 0x801F512C @kind unknown */
-extern World00Area016Handler D_801F512C[];
+extern World00Area016Handler callWorkStepTable3[];
 /* @source 0x801F51D0 @kind unknown */
 extern World00Area016Handler D_801F51D0[];
 /* @source 0x801F51AC @kind unknown */

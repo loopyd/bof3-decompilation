@@ -157,7 +157,7 @@ segments:
     - workInitHandlers
   - - 6812
     - textbin
-    - T_801F469C
+    - renderScrollingNearFocus
   - - 6876
     - textbin
     - T_801F46DC
@@ -166,5 +166,5 @@ segments:
     - T_801F49BC
   - - 7676
     - textbin
-    - T_801F49FC
+    - queueSharedUiElement
 - - 7832

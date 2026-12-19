@@ -24,15 +24,15 @@ extern u8  D_80146916[];   /* @source 0x80146916 @kind table */
  * (0x87, 0xB4), then advances the work record's halfword at +0x30 towards the
  * signed byte that the slot index D_801E3208 selects from D_80146892 (stride
  * 0x98). A zero direction word at +0x10 arms the approach: while the halfword
- * is farther from that byte than 4 * D_801E320C[3] + 0xC the record's byte at
+ * is farther from that byte than 4 * setupFrontScriptHooks[3] + 0xC the record's byte at
  * +0x9 counts up to 0xF and the direction word is then latched to -1 or 1 by
  * the sign of the gap, while a halfword already inside that band clears byte
  * +0x9. Every pass adds the direction word to the halfword, clamps the sum into
- * [4 * D_801E320C[3] - 0x24, 0x24 - 4 * D_801E320C[3]] and stores it back.
+ * [4 * setupFrontScriptHooks[3] - 0x24, 0x24 - 4 * setupFrontScriptHooks[3]] and stores it back.
  * It then emits a grey 0x10-byte line at x 0xB9 from y 0xC9 to y 0xD5, draws
  * the panel row through renderOptionalBlinkingHighlight (origin halfword 0xAD below the row, 0xCB,
- * (8 * D_801E320C[3] + 0x18) & 0xF8, work byte 0xA low three bits doubled, 2,
- * and a flag that is 1 when the row start falls outside the 8 * D_801E320C[3] +
+ * (8 * setupFrontScriptHooks[3] + 0x18) & 0xF8, work byte 0xA low three bits doubled, 2,
+ * and a flag that is 1 when the row start falls outside the 8 * setupFrontScriptHooks[3] +
  * 0x18 span above it), and draws the panel cell through
  * renderMirroredCellQuad (the D_80146892 byte plus
  * 0xB9 clamped to 0x90..0xE4, 0xCB, whether the D_80146898 word's top bit is
@@ -90,7 +90,7 @@ void slideTowardSlotTarget(void) {
       approachIndex = D_801E3208 * 19;
       cur = (s32)*(s16*)(approachWork + 0x30);
     } while (0);
-    approachMode = ((u8*)D_801E320C)[3];
+    approachMode = ((u8*)setupFrontScriptHooks)[3];
     approachTarget = (s8)D_80146892[approachIndex * 8];
     approachBand = approachMode * 4;
     approachValue = cur + approachBand;
@@ -120,7 +120,7 @@ void slideTowardSlotTarget(void) {
   work = sumWork;
   do {
     sum = (s32)((u32)sum << 16);
-    clampMode = (u8*)D_801E320C;
+    clampMode = (u8*)setupFrontScriptHooks;
     sum >>= 16;
   } while (0);
   clampScale = clampMode[3];
@@ -151,7 +151,7 @@ void slideTowardSlotTarget(void) {
 
   do {
     do {
-      rowMode = (u8*)D_801E320C;
+      rowMode = (u8*)setupFrontScriptHooks;
       rowIndex = D_801E3208;
     } while (0);
     rowWork = scratchpadWorkPointer;

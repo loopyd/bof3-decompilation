@@ -41,7 +41,7 @@ extern u16 D_801D4E0C; /* @source 0x801D4E0C @kind data */
 extern u8 D_801D4E18; /* @source 0x801D4E18 @kind data */
 
 /* Signed commu counter printed in the first caption field. */
-extern s8 D_801455C2; /* @source 0x801455C2 @kind unknown */
+extern s8 weightedTickCounter; /* @source 0x801455C2 @kind unknown */
 
 /* Village-expansion counter printed in the second caption field. */
 extern u8 D_801455C4; /* @source 0x801455C4 @kind unknown */
@@ -57,7 +57,7 @@ extern u8 D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
 extern u8 D_801457A8[][8]; /* @source 0x801457A8 @kind data */
 
 /* Two-digit field format "%2d" of this overlay's data run. */
-extern const char D_801D0C10[]; /* @source 0x801D0C10 @kind data */
+extern const char callStageHandlers[]; /* @source 0x801D0C10 @kind data */
 
 /* Plain-decimal field format "%d" of this overlay's data run. */
 extern const char D_801D0C14[]; /* @source 0x801D0C14 @kind data */
@@ -239,7 +239,7 @@ void renderEntryListScreen(void) {
   }
 
   drawWindowTilePiece(0x30, 0x4C, 2);
-  sprintf((char*)D_80145AD4, (const char*)D_801D0C10, D_801455C2);
+  sprintf((char*)D_80145AD4, (const char*)callStageHandlers, weightedTickCounter);
   func_8014FF0C(0x50, 0x4C, 0, D_80145AD4);
   drawEncodedTextAt(0x78, 0x4C, 0, 7, (u32)D_801D4C30);
   sprintf((char*)D_80145AD4, (const char*)D_801D0C14, D_801455C4);

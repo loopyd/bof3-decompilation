@@ -29,7 +29,7 @@ s32 checkDistanceChance(u32 referenceByte, u32 spanScale) {
   s32 chanceLevel;
   s32 chanceThreshold;
 
-  span = (((u8*)D_801E320C)[3] * 8 + 0x18);
+  span = (((u8*)setupFrontScriptHooks)[3] * 8 + 0x18);
   spanProduct = span * (spanScale & 0xFF);
   work = scratchpadWorkPointer;
   signedDifference = (s8)work[0xA] - (s32)(referenceByte & 0xFF);

@@ -9,4 +9,4 @@ dispatchWorkStep = 0x801F2D90;
 stateStoreCursorDistance = 0x801F2DD4;
 drawWorkCursorQuad = 0x801F2E20;
 renderCursorQuadAt = 0x801F2E68;
-D_801F3174 = 0x801F3174;
+stateClearFlag2B = 0x801F3174;

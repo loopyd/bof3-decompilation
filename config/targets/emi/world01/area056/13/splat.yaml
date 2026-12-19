@@ -107,5 +107,5 @@ segments:
     - '@source: src/bof3/world/stateFlag6SetSet.c'
   - - 2268
     - textbin
-    - D_801F34DC
+    - stateCoordinateGapSelect
 - - 3236

@@ -14,7 +14,7 @@ extern u16 D_80143B92;
 /* AREA120 scales this byte to set the width of the quad.
  * @source 0x80146308 @kind data
  */
-extern u8 D_80146308;
+extern u8 selectionEffectFactor;
 
 /* Scratchpad work-record pointer cell. The original materialises the cell
  * address with `lui` plus an offset load for every access and reloads it after
@@ -89,7 +89,7 @@ void redirectMaskedSceneQuad(
   }
   renderPassTexturedSpread(
       (*(u32*)*(u32*)(scratchpadWorkPointer + 0xC) & 0xFFFF00) == 0x10300
-          ? ((D_80146308 * 6) + 0x3F) & 0xF8
+          ? ((selectionEffectFactor * 6) + 0x3F) & 0xF8
           : 0x80,
       0x40, 1, 0);
 }

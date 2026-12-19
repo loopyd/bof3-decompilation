@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * name the same cell. The original reads it once before the effect lookup and
  * again after the event queue call, so the address stays in a register and
  * both uses are fresh loads. */
-extern u8 D_801463C9; /* @source 0x801463C9 @kind unknown */
+extern u8 dragonFormCode; /* @source 0x801463C9 @kind unknown */
 
 /* Shared battle effect mode byte in the main executable, outside this
  * overlay's image. The original stores the constant 1 here before the effect
@@ -78,7 +78,7 @@ void setupEffectQueueEvent(void) {
   u32 handle;
   u8 *form;
 
-  form = &D_801463C9;
+  form = &dragonFormCode;
   func_800A68A4();
   D_801483C3 = 1;
   handle = func_801502D0(D_800B4C90[*form]);

@@ -28,3 +28,4 @@ WEAK_SYMBOL_AT(initializeConsecutiveTrio, 0x801fdb80);
 WEAK_SYMBOL_AT(resetFrontendStates, 0x801fd35c);
 WEAK_SYMBOL_AT(seedClaimedRecord, 0x801f8478);
 WEAK_SYMBOL_AT(runWorkTableCallbacks, 0x801f85d8);
+WEAK_SYMBOL_AT(waitFlagRestartPrimary, 0x801fde34);

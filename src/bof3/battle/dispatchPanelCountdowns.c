@@ -11,6 +11,6 @@
 void dispatchPanelCountdowns(void) {
   Battle03DispatchTable handlers;
 
-  handlers = D_801D0FAC;
+  handlers = renderModeBands;
   handlers.handlers[((u8*)battlePanelRoot)[3]]();
 }

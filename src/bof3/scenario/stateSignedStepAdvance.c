@@ -17,7 +17,7 @@ extern u8 D_80149333;
 extern u16 D_8014932A;
 
 /* Four bytes 00 01 00 FF, that is 0, 1, 0 and -1 read as signed steps. The
- * row sits inside the reviewed data span T_801FDE34 (0x801FDE34 through
+ * row sits inside the reviewed data span waitFlagRestartPrimary (0x801FDE34 through
  * 0x801FDFCB), behind that span's three-word code-pointer run and its halfword
  * records, and no image word points at it: this handler is its only reader.
  * @source 0x801FDE88 @kind table

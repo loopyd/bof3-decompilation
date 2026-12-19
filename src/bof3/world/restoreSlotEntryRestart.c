@@ -2,7 +2,7 @@
 extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801DEBC4
- * @behavior Handler 2 of D_801E2314. When advanceFrontWorkSequence returns a nonzero byte, clears
+ * @behavior Handler 2 of stateDeriveScriptFlag. When advanceFrontWorkSequence returns a nonzero byte, clears
  * D_801E3200, loads the selected scale record's entry_10, sets work flag 0x20,
  * restores the route row's trailing byte to work +0x2A, stores 2 at work +0x48
  * and selects the active-work sequence identified by that row's leading byte.

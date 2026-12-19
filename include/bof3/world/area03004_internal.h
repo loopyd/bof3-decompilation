@@ -353,7 +353,7 @@ extern const char D_801D0C08[]; /* @source 0x801D0C08 @kind rodata */
 /* Two-character rodata label "23" (bytes 0x32 0x33 0x00 0x00) that the AREA030
  * entry-panel counter row renderEntryCounterRow submits as the text-pointer argument of
  * the shared text drawer func_8014FF0C. */
-extern const char D_801D0C10[]; /* @source 0x801D0C10 @kind rodata */
+extern const char callStageHandlers[]; /* @source 0x801D0C10 @kind rodata */
 /* NUL-terminated "*%2d" format for lure slot counts of two or more. */
 extern const char D_801D0C14[]; /* @source 0x801D0C14 @kind rodata */
 /* Twelve-byte rodata run "GearDataRule" that the AREA030 status-cell row
@@ -440,9 +440,9 @@ extern u8 D_801E2748[];    /* @source 0x801E2748 @kind unknown */
 extern u8  D_801E3200;     /* @source 0x801E3200 @kind unknown */
 /* Latch used by selectPadMatchingLatch after the checkMatchingSlotCount matching-slot test.
  * A passing test sets it only when zero; a failed test clears it. */
-extern u8  D_801E3204;      /* @source 0x801E3204 @kind unknown */
+extern u8  retreatPanelXTo132;      /* @source 0x801E3204 @kind unknown */
 extern u8  D_801E3208;      /* @source 0x801E3208 @kind unknown */
-extern s8* D_801E320C;     /* @source 0x801E320C @kind unknown */
+extern s8* setupFrontScriptHooks;     /* @source 0x801E320C @kind unknown */
 extern u8* D_801E3210;     /* @source 0x801E3210 @kind unknown */
 
 /* Global route/step table pair owned by the main executable: route entry `i`
@@ -465,7 +465,7 @@ extern Area030SlotState D_801468A4[]; /* @source 0x801468A4 @kind unknown */
  * through the overlay-local handler table. */
 typedef struct Area030WorkRecord {
   u8  flags_00;      /* +0x00: record flags; 0x20 gates the level update */
-  u8  handler_01;    /* +0x01: handler index into D_801E2314 */
+  u8  handler_01;    /* +0x01: handler index into stateDeriveScriptFlag */
   u8  unk_02[0x1A];  /* +0x02-0x1B */
   s32 unk_1C;        /* +0x1C: signed cell the 0x801DB140 cross-pad arm steps */
   u8  unk_20[0x14];  /* +0x20-0x33 */
@@ -487,7 +487,7 @@ ASSERT_SIZE(Area030WorkRecord, 0x98);
 extern Area030WorkRecord* D_80146884; /* @source 0x80146884 @kind unknown */
 
 extern Area030WorkRecord workRecordTable[]; /* @source 0x80146888 @kind unknown */
-extern void (*D_801E2314[])(void); /* @source 0x801E2314 @kind table */
+extern void (*stateDeriveScriptFlag[])(void); /* @source 0x801E2314 @kind table */
 /* Eight two-byte AREA030 step-mode rows at 0x801E2330, selected by the route
  * index byte 0x08 of the scratch work record: the leading byte is the id the
  * step at 0x801DE82C hands to the shared selector func_8014D8D4 and the
@@ -696,7 +696,7 @@ void publishActiveWorkRecord(void);
 void func_8014BA54(void);
 /* Target-local 0x1E-record dispatcher at 0x801DE4AC: publishes every active
  * shared work record at the scratchpad cursor 0x1F800044 and dispatches its
- * handler byte through the overlay handler table D_801E2314. */
+ * handler byte through the overlay handler table stateDeriveScriptFlag. */
 void callActiveUpdateLevels(void);
 /* Target-local per-record scroll updater loop at 0x801E09B4. */
 void stateScrollActiveRecords(void);

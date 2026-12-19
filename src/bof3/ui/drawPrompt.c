@@ -10,10 +10,10 @@
 void drawPrompt(void) {
   if (*(u8*)&D_80143BB0 == 5u && *(u16*)&D_80143B90 == 2u &&
       GAME_FRONT_EFFECT_BUSY == 0u) {
-    D_80143C30 = 0u;
+    GAME_FRONT_POPUP_STATE = 0u;
   }
 
-  if (D_8014832E != 0u && D_80143C30 != 0u) {
+  if (D_8014832E != 0u && GAME_FRONT_POPUP_STATE != 0u) {
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0,
                 GetGraphType() == 1 ? 557 : (GetGraphType() == 2 ? 557 : 157),
                 0);

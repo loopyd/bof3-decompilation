@@ -541,7 +541,7 @@ segments:
     - c
     - stateSeedRecordChannels
     - '@source: src/bof3/scenario/stateSeedRecordChannels.c'
-    - '@behavior: Seeds the twelve fixed-point channels of every active scenario record: each 0x28-byte record''s twelve s16 output channels at 0x02..0x18 go into the high half of the matching D_801FD030 row, the record''s three s16 axis words at 0x1A/0x1C/0x1E fill the D_801FCA90 row left-shifted by 11 - (rand() & 3), and the twelve D_801FD5D0 offsets of the row are all set to (rand() & 7) + 1.'
+    - '@behavior: Seeds the twelve fixed-point channels of every active scenario record: each 0x28-byte record''s twelve s16 output channels at 0x02..0x18 go into the high half of the matching route63LookupTable row, the record''s three s16 axis words at 0x1A/0x1C/0x1E fill the D_801FCA90 row left-shifted by 11 - (rand() & 3), and the twelve D_801FD5D0 offsets of the row are all set to (rand() & 7) + 1.'
   - - 22432
     - c
     - stateAdvanceRecordChannels

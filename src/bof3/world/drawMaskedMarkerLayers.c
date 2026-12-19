@@ -30,18 +30,18 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
       !(PSX_REF(u16, 0x8014625au) & 0x1000)) {
     emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)arg1, 1);
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (D_801F5194[i].mask)) {
+      if (D_80145AB4 & (advanceCounter[i].mask)) {
         emitSemiTransparentSprite(
             (s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
-            (u8)(D_801F5194[i].field_02 + 1));
+            (u8)(advanceCounter[i].field_02 + 1));
         break;
       }
     }
   } else {
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (D_801F5194[i].mask)) {
+      if (D_80145AB4 & (advanceCounter[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
-                                  D_801F5194[i].field_02);
+                                  advanceCounter[i].field_02);
         break;
       }
     }
@@ -50,18 +50,18 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
   if ((u32)((marker + 0x60) & 0xff) >= 2) {
     emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)(arg1 + 0x10), 2);
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (D_801F5194[i].mask)) {
+      if (D_80145AC0 & (advanceCounter[i].mask)) {
         emitSemiTransparentSprite(
             (s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
-            (u8)(D_801F5194[i].field_02 + 1));
+            (u8)(advanceCounter[i].field_02 + 1));
         break;
       }
     }
   } else {
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (D_801F5194[i].mask)) {
+      if (D_80145AC0 & (advanceCounter[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
-                                  D_801F5194[i].field_02);
+                                  advanceCounter[i].field_02);
         break;
       }
     }

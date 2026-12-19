@@ -135,7 +135,7 @@ extern u8 D_80145AD4[];
  * "   /%3d". */
 extern const char statDecimalFormat[];
 extern const char D_801D0C08[];
-extern const char D_801D0C10[];
+extern const char callStageHandlers[];
 /* @source 0x801D3F58 @kind unknown */
 /* Byte stream submitted as the sprite record table of drawSpriteRecordTable. */
 extern const u8 masterRowPanelTable[];

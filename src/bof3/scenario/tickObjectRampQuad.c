@@ -27,7 +27,7 @@ extern u8 D_801FDDA4[]; /* @source 0x801FDDA4 @kind data */
  * the sibling run member
  * stateEffectObjectDistance
  * publishes into it. The cell sits in the payload's final data span (the Splat
- * textbin block labelled T_801FDE34) and has no target map row; the generated
+ * textbin block labelled waitFlagRestartPrimary) and has no target map row; the generated
  * undefined_syms_auto.txt row binds it. */
 /* @source 0x801FDFBC @kind data */
 extern u8* D_801FDFBC;

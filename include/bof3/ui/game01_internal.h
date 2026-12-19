@@ -36,9 +36,9 @@ extern volatile u16 GAME_FRONT_WINDOW_ALPHA_SECONDARY;
  * resolve by their hex suffix (no map entry: the address-keyed map allows only
  * one name per address), and are bound in symbols.c for the full build. */
 /* @source 0x80143C26 @kind unknown */
-extern volatile u8  D_80143C26;
+extern volatile u8  GAME_FRONT_WINDOW_ALPHA_PRIMARY;
 /* @source 0x80143C28 @kind unknown */
-extern volatile u8  D_80143C28;
+extern volatile u8  GAME_FRONT_WINDOW_ALPHA_SECONDARY;
 /* @source 0x80143C31 @kind unknown */
 extern volatile u8  GAME_FRONT_FADE_PHASE;
 /* @source 0x80143C32 @kind unknown */
@@ -73,7 +73,7 @@ extern volatile u16 D_80143B90;
 extern volatile u8  D_80143BB0;
 #define D_80143BB0 g_GameState
 /* @source 0x80143C30 @kind unknown */
-extern volatile u8           D_80143C30;
+extern volatile u8           GAME_FRONT_POPUP_STATE;
 /* @source 0x80143C30 @kind unknown */
 extern volatile u32          GAME_FRONT_POPUP_STATE;
 /* @source 0x8014598C @kind unknown */

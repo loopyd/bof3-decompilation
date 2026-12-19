@@ -443,7 +443,7 @@ void advanceWeightedSlotProgress(void);
 void resolveSlotRecordStates(void);
 void resolveSlotBattleOutcomes(void);
 void advanceCountedSlotProgress(void);
-void func_801F00D4(void);
+void decrementRandomizedPositionTint(void);
 void removeRandomActiveRecord(void);
 u8   countActiveRecords(void);
 void accumulateKindWeightTotals(void);

@@ -8,7 +8,7 @@
  * @residual none
  */
 void runQueuedSlotHandlers(void) {
-  Battle03FourDispatchTable handlers = D_801D0CC0;
+  Battle03FourDispatchTable handlers = advanceWorkExtentTick;
   s32 i = 0;
   Battle03Handler* table = handlers.handlers;
   u8* slot = (u8*)D_801EC330;

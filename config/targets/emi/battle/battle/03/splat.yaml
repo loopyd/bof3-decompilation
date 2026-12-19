@@ -544,7 +544,7 @@ segments:
     - c
     - advanceRankedLocalCounter
     - '@source: src/bof3/battle/advanceRankedLocalCounter.c'
-    - '@behavior: Scans the ranked owner list from the D_80146322 cursor up to the volatile D_80146323 count for the local battler named by the low byte of arg0 and, when that battler''s D_80145E90 record sits in state 5 with a clear packed high byte, advances its counter through advanceCounterStorePacked.'
+    - '@behavior: Scans the ranked owner list from the rankingCursor cursor up to the volatile rankingCount count for the local battler named by the low byte of arg0 and, when that battler''s D_80145E90 record sits in state 5 with a clear packed high byte, advances its counter through advanceCounterStorePacked.'
   - - 54444
     - c
     - scalePercentClamp999

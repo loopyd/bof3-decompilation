@@ -19,7 +19,7 @@ void initSelectionStateSlot5(void) {
   BATTLE_ACTIVE_SELECTION_SLOT_PTR[1] = 5;
   D_801EBF08_PTR->unk_01 = 2;
   counter = selectionStepCounter;
-  tail = D_801EC328;
+  tail = uiRingTail;
   selectionStepCounter = counter + 1;
   D_801EB5B1[((tail - 1) & 0x0F) << 3] = 1;
   runSelectionPanelTasks();
