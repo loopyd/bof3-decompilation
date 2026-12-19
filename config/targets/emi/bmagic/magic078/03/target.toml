@@ -23,6 +23,7 @@ sources = [
     "src/bof3/bmagic/mathSetGlobalHelper.c",
     "src/bof3/bmagic/stateCountdownInvokeHelper.c",
     "src/bof3/bmagic/forwardBattleRaiseIs.c",
+    "src/bof3/bmagic/renderFadedQuadBands.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic078_03_symbols.c",

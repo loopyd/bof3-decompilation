@@ -17,6 +17,7 @@ sources = [
     "src/bof3/bmagic/stateStepPositionPair.c",
     "src/bof3/bmagic/stateMotionOffsetFields.c",
     "src/bof3/bmagic/stateBandsActingHead.c",
+    "src/bof3/bmagic/renderFullscreenVerticesMirrored2.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic067_03_symbols.c",

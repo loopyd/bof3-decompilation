@@ -6,7 +6,7 @@ extern void (*D_801F0704[])(void); /* @source 0x801F0704 @kind data */
 /* @source 0x801F0284 */
 extern void renderWorkObjectMatrix(void);
 /* @source 0x801F0334 */
-extern void func_801F0334(void);
+extern void renderFixedTintedQuad(void);
 
 /* @source 0x801EFFA4
  * @behavior Dispatches the handler indexed by unsigned work byte 2 from the
@@ -28,7 +28,7 @@ void dispatchDrawPop(void) {
     draw_record = g_battle_work;
     if (draw_record[0] != 0 && draw_record[2] != 0) {
         renderWorkObjectMatrix();
-        func_801F0334();
+        renderFixedTintedQuad();
         PopMatrix();
     }
 }

@@ -124,8 +124,10 @@ segments:
     - '@source: src/bof3/bmagic/stateRampQueueClear.c'
     - '@behavior: Advances the scratchpad work object byte at offset 0x0A: the pointer cell at 0x1F800044 is read once, the byte is loaded with lbu, incremented by one and stored back with sb, and when the new byte value equals 8 the shared helper at 0x801E5988 is called with no arguments. It reads no other state; the 0x18-byte frame only keeps $ra across that call. 0x801F02B4 is also the sixth word (index 5) of the in-image code pointer run based at 0x801F08C4.'
   - - 5884
-    - asm
-    - func_801F02FC
+    - c
+    - renderFadedQuadBands
+    - '@source: src/bof3/bmagic/renderFadedQuadBands.c'
+    - '@behavior: Semi-transparent flat-quad band mesh of this overlay draw group, reached only by the jal in dispatchBetweenModeCalls between renderWorkObjectMatrix and PopMatrix. It publishes work byte 9 shifted left two as the 0x1F800000 scale word and walks eight latitude bands of sixteen longitude steps, copying and rebuilding the second and fourth quad vertices from the 0x801782FC and 0x801783C8 samples, projecting them with RotTransPers4, and tinting the 0x18-byte flat quad from work byte 2 and the work byte 0xA fade countdown.'
   - - 7112
     - c
     - renderWorkObjectMatrix

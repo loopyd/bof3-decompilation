@@ -128,8 +128,10 @@ segments:
     - asm
     - renderWorkObjectMatrix
   - - 5940
-    - asm
-    - func_801F0334
+    - c
+    - renderFixedTintedQuad
+    - '@source: src/bof3/bmagic/renderFixedTintedQuad.c'
+    - '@behavior: Draws a fixed textured POLY_FT4 at the work projection pair 0x34 and 0x38, selecting draw-mode texture page 0xA5 for graphic types 1 and 2 and 0x35 otherwise, publishing 0x100 to 0x1F800000 and work byte 0xA times six to 0x1F80000A, building four 0x100 radius corners at angles 0x200, 0x600, 0xE00 and 0xA00 with texture page GetTPage(0, 1, 0x340, 0x100), clut GetClut(0, 0x1E2) and uv window 0x20 at (0, 0x80), projecting them with RotTransPers4, and linking the 0xC and 0x28 packets with func_80155A08 kind 2. Takes no arguments and returns nothing.'
   - - 6696
     - c
     - resourceReserveFreeRecord

@@ -7,7 +7,7 @@ extern u8 *D_1F800044;
 extern void (*stateAdvanceStepTable[])(void);
 
 /* @source 0x801F00C4 @kind function */
-extern void func_801F00C4(void);
+extern void renderFullscreenVerticesMirrored(void);
 
 /* @source 0x801EFF24
  * @behavior Calls the handler selected by unsigned work byte 2 from the
@@ -24,6 +24,6 @@ void callHandlerNonzero(void) {
   stateAdvanceStepTable[work[2]]();
   work = D_1F800044;
   if (work[0] != 0) {
-    func_801F00C4();
+    renderFullscreenVerticesMirrored();
   }
 }

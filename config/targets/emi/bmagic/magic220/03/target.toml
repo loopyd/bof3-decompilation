@@ -17,6 +17,7 @@ sources = [
     "src/bof3/bmagic/projectFrameParityHalved.c",
     "src/bof3/bmagic/renderUniformDiscFan.c",
     "src/bof3/bmagic/mathAngleRecordAccumulate.c",
+    "src/bof3/bmagic/renderFixedTintedQuad.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic220_03_symbols.c",

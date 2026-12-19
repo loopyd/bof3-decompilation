@@ -697,6 +697,11 @@ change reference weights without fencing that path's first instruction.
    volatile, or CSE forwards the stored word and no load remains to order. Scope the
    readback statement alone, with the store and the value's use left outside; a scope
    that also held the store grew the body four bytes over the original.
+   The scope also fences first CSE: when two adjacent stores carry the same computed
+   right-hand side and the original emits the computation at both, wrap one store
+   alone so the pass keeps them separate (unscoped the merged value measured 300 of
+   307 at four bytes under, and `volatile` over the stores left a delay-slot `nop`
+   at 301 of 307).
    A load group with no store of its
    own takes the same scope for the mirror residual: when the build is one
    instruction short and the first difference is a filled load delay slot,
@@ -1638,7 +1643,11 @@ For a field passed directly to a callee, an inline cell expression can keep the
 pointer base out of the argument register. One reused narrow local, two narrow
 locals and a wide local narrowed at the call each measured 21 of 27 instructions,
 with the first difference at the base's `lui`. The inline expression matched 27 of
-27.
+27. A loop that reads two adjacent halfwords through one base takes a neighbour
+pointer local derived beside it (`p2 = p + 1;`): spelling the neighbour at each
+access instead (`p[1]`, a cast on the named cell, the named cell or a byte cast)
+measured the same eight bytes over with the first difference at the neighbour's
+materialisation, and the derived local matched.
 
 A shared header that maps a cell name to a macro over a constant address
 (`#define D_X g_Cell`) folds the same way, once, because the macro hides the
