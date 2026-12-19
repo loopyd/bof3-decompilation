@@ -34,6 +34,9 @@ sources = [
     "src/bof3/scenario/requestPrimarySubstate32.c",
     "src/bof3/scenario/armEffect765Helper63.c",
     "src/bof3/scenario/armEffect765Helper5Plus63.c",
+    "src/bof3/scenario/stateAngleLineAdvance.c",
+    "src/bof3/scenario/renderTintedLineBetween.c",
+    "src/bof3/scenario/requestPrimaryWorldZone2.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena12_00_symbols.c",

@@ -58,11 +58,15 @@ segments:
     - '@source: src/bof3/world/findFreeWorkRecord4.c'
     - '@behavior: Work-record claim scan of the 0x20 records of the 0x2C-byte-stride table at 0x800E4800: returns the address of the first record whose occupancy byte at offset 3 reads zero, or zero when all 0x20 records are claimed. Reads one byte per record, writes nothing and calls nothing, so the 0x3C bytes carry no frame and no saved register; the unsigned halfword counter is masked to 0xFFFF and compared below 0x20 on the back edge. Both callers in this payload discard a zero result and otherwise pass the returned pointer to func_801F3378, which writes 1 to that record byte 3 and seeds the record from the scratch work object published at pointer slot 0x1F800044.'
   - - 708
-    - asm
-    - func_801F2EC4
+    - c
+    - stepClaimedWorkRecords
+    - '@source: src/bof3/world/stepClaimedWorkRecords.c'
+    - '@behavior: Per-frame pass over the 0x20 records of the 0x2C-byte-stride work table at 0x800E4800: primes the shared projection through 0x801AFE18 on a 0x20-byte stack scratch and walks the table with an unsigned halfword counter; for every record whose occupancy byte at +3 reads nonzero it reads the work object through the pointer cell 0x1F800044, adds the step triple at +0x1C/+0x20/+0x24 into the position triple at +0x0C/+0x10/+0x14, stores the answer of the heading helper 0x801F3320 into the halfword at +0x06, decrements the countdown byte at +5, clears occupancy +3 when that countdown reaches zero or the position word at +0x0C is not below the resident word 0x80147A8C minus 0x10000, and renders the record through 0x801F2FEC with its position pointer, size pair at +0x08/+0x0A, heading at +0x06 and shades 0x80 and 0; answers 1 when any record of the table read occupied during the pass and 0 when the whole table read free; takes no arguments, returns that flag, and its 0x50-byte frame holds the 0x20-byte scratch at 0x18 over $ra and $s0-$s3.'
   - - 1004
-    - asm
-    - func_801F2FEC
+    - c
+    - renderRotatedRecordFan
+    - '@source: src/bof3/world/renderRotatedRecordFan.c'
+    - '@behavior: Rotated fan emitter of one work record: installs GetTPage(0, 1, 0x3C0, 0) on the primitive cursor through SetDrawMode with dtd 1 and dfe 0, links that 0xC-byte draw-mode packet through 0x80155A08 with the position pair of the three-word point in $a0 and kind 0, projects that point through 0x801AFF04, converts the signed extent pair through 0x801AFFD8 and adds the low bit of the shared frame counter 0x80143E6C to both delta halfwords; then runs sixteen iterations of one semi-transparent POLY_G3 at g_PrimCursor seeded through 0x8017A97C whose vertex 0 is the projected point and whose vertices 1 and 2 are the delta pair scaled by the 0x801782FC/0x801783C8 cosine and sine of the 0x100-step running phase and rotated by the unsigned heading in $a3, with the first shade byte on vertex 0 and the second on vertices 1 and 2, linking each 0x1C-byte packet through 0x80155A08 with the same position pair, kind 0 and size 0x1C; takes the point pointer, two signed extents, the heading and two shades, and returns nothing.'
   - - 1824
     - asm
     - mathHeadingBetweenPoints

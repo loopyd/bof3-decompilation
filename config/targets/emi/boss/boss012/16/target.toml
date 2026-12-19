@@ -10,6 +10,9 @@ load_address = 0x800C1800
 sources = [
     "src/bof3/boss/renderCounterPairStep.c",
     "src/bof3/boss/stateSetWorkStep.c",
+    "src/bof3/boss/stateInitRecordSprite.c",
+    "src/bof3/boss/renderRecordSprite.c",
+    "src/bof3/boss/renderRecordQuad.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss012_16_symbols.c",

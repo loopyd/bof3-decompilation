@@ -42,6 +42,9 @@ sources = [
     "src/bof3/world/advanceScratchStateMode9.c",
     "src/bof3/world/retreatRowSetCountdown.c",
     "src/bof3/world/selectWorkState4.c",
+    "src/bof3/world/selectStatusWorkState.c",
+    "src/bof3/world/selectStatusWorkState2.c",
+    "src/bof3/world/stateGatedStepAdvance.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area134_13_symbols.c",

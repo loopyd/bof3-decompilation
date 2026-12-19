@@ -35,8 +35,10 @@ segments:
     - '@source: src/bof3/world/stateRearmRecordMode1.c'
     - '@behavior: Clears the work byte at offset 0x09 of the record published at scratchpad pointer cell 0x1F800044, arms that record state byte at offset 0x01 with 1 and clears its byte at offset 0x02, re-reading the pointer cell before every store. Takes no arguments and returns nothing.'
   - - 120
-    - asm
-    - func_801F2C78
+    - c
+    - selectStatusWorkState
+    - '@source: src/bof3/world/selectStatusWorkState.c'
+    - '@behavior: Overlay step handler, entry 1 of the byte-1 handler table at 0x801F5744 that the dispatcher 0x801F2C04 indexes: saves the scratchpad work pointer at 0x1F800044, publishes the work record 0x80146888 there and 0x80145E90 at 0x80146250, compares the signed word 0x801468BC against 0x80145EC4, restores the saved pointer with a brief 0x80145E90 republish, arms saved record state byte 1 with 0x16 when the word is not smaller, arms the published record state byte with 0x17 when mode byte 0x80146866 reads 0x80, and dispatches on area status byte 0x80146865: 3 to state 6, 4 to state 4, 5 to state 2, 0xFF to the shared reset helper stateClearWorkHead. Takes no arguments and returns nothing.'
   - - 404
     - c
     - advanceWorkMode3
@@ -146,8 +148,10 @@ segments:
     - c
     - stateRearmRecordMode12
   - - 2516
-    - asm
-    - func_801F35D4
+    - c
+    - selectStatusWorkState2
+    - '@source: src/bof3/world/selectStatusWorkState2.c'
+    - '@behavior: Overlay step handler, entry 1 of the byte-1 handler table at 0x801F57A4 that the dispatcher 0x801F3560 indexes: saves the scratchpad work pointer at 0x1F800044, publishes the work record 0x80146888 there and 0x80145E90 at 0x80146250, compares the signed word 0x801468BC against 0x80145EC4, restores the saved pointer with a brief 0x80145E90 republish, arms saved record state byte 1 with 0x16 when the word is not smaller, arms the published record state byte with 0x17 when mode byte 0x80146866 reads 0x80, and dispatches on area status byte 0x80146865: 3 to state 6, 4 to state 4, 5 to state 2, 0xFF to the shared reset helper stateClearWorkHead. The same 0x11C-byte body as the sibling selectStatusWorkState, differing only in its absolute jump words.'
   - - 2800
     - c
     - advanceScratchStateMode3
@@ -225,8 +229,10 @@ segments:
     - '@source: src/bof3/world/stateRowSetScratch.c'
     - '@behavior: Publishes the work record at 0x80146920, adds 0x4000 twice to its word at offset 0x38, sets the saved record state byte to mode 18 and restores the scratchpad work pointer.'
   - - 4248
-    - asm
-    - func_801F3C98
+    - c
+    - stateGatedStepAdvance
+    - '@source: src/bof3/world/stateGatedStepAdvance.c'
+    - '@behavior: Overlay step handler, entry 18 of the byte-1 handler table at 0x801F57A4 that the dispatcher 0x801F3560 indexes. It reads the work pointer published at the scratchpad pointer cell 0x1F800044, takes the record byte at offset 0x02, stores that byte plus one back to offset 0x02, and splits on the previous counter value: once it had reached 0x0F it arms the record state byte at offset 0x01 with 0x0D through a fresh read of the pointer cell; while it was below 0x0F it arms 0x17 when area status byte 0x80146865 reads 0xFF or mode byte 0x80146866 reads 0x80, otherwise clears the status byte and arms state 0, and either way clears the counter byte at offset 0x02 through one more fresh read of the pointer cell.'
   - - 4408
     - c
     - noopHandler2

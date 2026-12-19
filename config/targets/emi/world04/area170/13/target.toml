@@ -35,6 +35,9 @@ sources = [
     "src/bof3/world/stateGlyphPhasePointer.c",
     "src/bof3/world/stampGlyphCellCodes.c",
     "src/bof3/world/stateArmAdvanceFlag.c",
+    "src/bof3/world/inputGlyphPhaseSelect.c",
+    "src/bof3/world/stateRouteCellAdvance.c",
+    "src/bof3/world/stateProgressSequence.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area170_13_symbols.c",
@@ -43,6 +46,16 @@ support_sources = [
     "src/bof3/support/area170_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area170_13_psyq.c"
+
+# The switch in stateProgressSequence emits its jump table after .rdata, but
+# the original keeps the 61-entry table in this payload's leading table data at
+# 0x801F2C04; lowering only that section alignment lets the emitted table land
+# on the original words.
+[[matching.section_placements]]
+function = 0x801F4B58
+section = ".rodata"
+address = 0x801F2C04
+size = 0xF4
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD04/AREA170.EMI#13", payload_sha256 = "51f2d2f7fe3a129336457449f15a595ae5d98e821629703aabdcaa8cab143f17", load_address = 0x801f2c00, size = 14536 }

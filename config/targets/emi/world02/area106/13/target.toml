@@ -15,8 +15,17 @@ support_sources = [
     "src/bof3/world/area10613DispatchTables.c",
     "src/bof3/world/stateOverlayAdvanceStep.c",
     "src/bof3/world/stateEntry24SetProgress.c",
+    "src/bof3/world/renderRotatedTemplateQuads.c",
+    "src/bof3/world/stateResetEffectFlags.c",
+    "src/bof3/world/selectStateEntryProgress.c",
 ]
 psyq_source = "src/bof3/support/area106_13_psyq.c"
+
+[[matching.section_placements]]
+function = 0x801F3B4C
+section = ".rodata"
+address = 0x801F2C04
+size = 0x44
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA106.EMI#13", payload_sha256 = "f4f78812d5d7384c660dd83deaf5448b3a51d38d8cc7f2216118dc94c0c539ed", load_address = 0x801f2c00, size = 7256 }

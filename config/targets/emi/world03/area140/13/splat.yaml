@@ -77,8 +77,10 @@ segments:
     - '@source: src/bof3/world/stateRampRaiseDraw.c'
     - '@behavior: Adds 0x10 to work halfword +0x3E, and once its signed value reaches 0x80 steps the halfword pair +0x36/+0x3A and advances state byte +2 before drawing through 0x801F3950.'
   - - 2480
-    - asm
-    - func_801F35B0
+    - c
+    - stateCellTextureDraw
+    - '@source: src/bof3/world/stateCellTextureDraw.c'
+    - '@behavior: Entry 9 of the twelve-entry state-byte +0x02 handler table at 0x801F47C4 loops two cells derived from work halfwords +0x36/+0x3A and work byte +0x08, resolves the map cell texture through 0x801558F0 and selects cache table 0x8012D8C6 or 0x8012D8CE, attaches the texture through 0x80155560 when the cache cell is zero, then stores 2 into 0x80149333, increments work byte +0x02 and calls 0x801F3950.'
   - - 3012
     - asm
     - updatePositionPairCue
@@ -88,8 +90,10 @@ segments:
     - '@source: src/bof3/world/stateRampLowerDraw.c'
     - '@behavior: Subtracts 16 from work halfword +0x3E, advances state on expiry and calls 0x801F3950.'
   - - 3408
-    - asm
-    - func_801F3950
+    - c
+    - renderShapeQuadStrip
+    - '@source: src/bof3/world/renderShapeQuadStrip.c'
+    - '@behavior: Overlay draw routine selects one of the two six-entry descriptor halves at 0x801F4824 with the first argument and subtracts the second from each corner depth; it builds the four scratchpad vectors at 0x1F800014 from shape table 0x801F4800 and the work halfwords +0x36/+0x3A, projects them with RotTransPers4, fills texture state through 0x80155560 and links the 0xC-byte and 0x28-byte packets through 0x80155A08.'
   - - 4164
     - c
     - queryRecordIndexPosition
@@ -114,8 +118,10 @@ segments:
     - '@source: src/bof3/world/checkMoveProbeCode.c'
     - '@behavior: Returns 1 when the shared movement probe at 0x801A1AE4 accepts the work area read through 0x80146884 and the map cell at the supplied signed column and row holds a code other than 0x89, and 0 otherwise.'
   - - 5312
-    - asm
-    - func_801F40C0
+    - c
+    - dispatchEntryMode
+    - '@source: src/bof3/world/dispatchEntryMode4.c'
+    - '@behavior: Steps the shared front-end mode byte 0x801448EC through this overlay entry sequence using the twelve-word jump table at 0x801F2C04: mode 0 releases the front end, submits flag 0x66 and advances to 1; modes 1 and 6 step 0x8014932C by 0x40 toward 0x680 or zero and publish 0x80149333 as 2; mode 2 rotates the high nibble of 0x80145AA4 through 0x801F4A74; mode 5 advances to 6; mode 7 clears 0x80145ED8 and the state-entry bytes; mode 10 submits action 1 and latches 0x80143BB0 to 2; mode 11 releases and clears the state-entry bytes.'
   - - 5876
     - c
     - statePackedWindowMatch

@@ -48,8 +48,10 @@ segments:
     - '@source: src/bof3/world/stateTableCallsReset.c'
     - '@behavior: Advances work bytes +9 and +10 with table-indexed calls, then resets at 49.'
   - - 824
-    - asm
-    - func_801F2F38
+    - c
+    - renderRotatedTemplateQuads
+    - '@source: src/bof3/world/renderRotatedTemplateQuads.c'
+    - '@behavior: Rotated textured quad band renderer: opens the GetGraphType draw mode on g_PrimCursor, links the 0xC-byte draw-mode packet, pushes the fixed translation and -arg1 y rotation through RotTrans, RotMatrix, MulMatrix2 at 0x801492E8, SetRotMatrix and SetTransMatrix, then draws the four template quads of row D_801F3F18 + arg0*4 from the 0x801F3EE8 vertex table with RotTransPers4 and the 0x801F3F20/0x801F3F30 texture state and pops the matrix.'
   - - 1500
     - asm
     - renderTexturedQuadPrim
@@ -66,11 +68,15 @@ segments:
     - asm
     - chooseFlag82Position
   - - 3916
-    - asm
-    - func_801F3B4C
+    - c
+    - stateResetEffectFlags
+    - '@source: src/bof3/world/stateResetEffectFlags.c'
+    - '@behavior: Switch on signed progress byte D_801448EC: progress 0, 2, 0xA, 0xC, 0xE and 0x10 step the shared effect bank through func_801BE1B0 with ids 0 through 5, clear the state-entry byte D_801448EB and progress byte D_801448EC, and set or clear the main-RAM flag bank 0x80144F28 word pair 0x51/0x52/0x53 through the shared flag helpers.'
   - - 4308
-    - asm
-    - func_801F3CD4
+    - c
+    - selectStateEntryProgress
+    - '@source: src/bof3/world/selectStateEntryProgress.c'
+    - '@behavior: Returns 0 while shared byte D_80143F03 reads nonzero; otherwise probes flags 0x4F, 0x51, 0x52 and 0x53 of bank 0x80144F28 and matches the packed argument pair against the 0x248000, 0xA8000, 0x258000, 0x268000 and 0x188000 halfword ranges to call stateEntry24SetProgress with the selected progress and return 1, or return 0 on any mismatch.'
   - - 4692
     - c
     - stateEntry24SetProgress

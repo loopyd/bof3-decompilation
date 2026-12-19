@@ -10,6 +10,9 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/stateSeedColourRamp.c",
     "src/bof3/world/stateCounterWithinLimit.c",
+    "src/bof3/world/stateDrawColourRamp.c",
+    "src/bof3/world/renderCellOrientedQuad.c",
+    "src/bof3/world/renderRecordFlatLine.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area118_13_symbols.c",

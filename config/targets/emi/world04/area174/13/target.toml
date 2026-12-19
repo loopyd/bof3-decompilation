@@ -28,6 +28,8 @@ sources = [
     "src/bof3/world/callFrontEndPhase.c",
     "src/bof3/world/decrementEmiLoaderNot.c",
     "src/bof3/world/callEndPhaseLower.c",
+    "src/bof3/world/stepClaimedWorkRecords.c",
+    "src/bof3/world/renderRotatedRecordFan.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area174_13_symbols.c",
