@@ -87,8 +87,10 @@ segments:
     - '@source: src/bof3/world/clearUiSelectionState.c'
     - '@behavior: Calls the shared overlay release helper at 0x8015C058, then writes zero to the three consecutive shared front-end state bytes at 0x801448EB, 0x801448EC and 0x801448ED.'
   - - 852
-    - asm
-    - func_801F2F54
+    - c
+    - stateFrontendSelection
+    - '@source: src/bof3/world/stateFrontendSelection.c'
+    - '@behavior: Four-state front-end sequence of this overlay keyed by the shared state-entry progress byte at 0x801448EC: state 0 starts the shared front end and requests action 2 while latching the phase byte at 0x80143BB0 to 2, state 1 clears the UI selection state when that phase byte leaves 2, state 2 advances the progress byte to 3 when it leaves 2, and state 3 toggles mode bits 0x16 at 0x80146258, clears the UI selection state and 0x8014504A, sets flag 0x77 of the flag bank at 0x80144F28 and resolves the front selection context (0x79, 0x1A0000, 0x350000, 3).'
   - - 1140
     - textbin
     - D_801F3074

@@ -12,6 +12,7 @@ sources = [
     "src/bof3/world/retreatCounter2By22.c",
     "src/bof3/world/retreatCounter2By30.c",
     "src/bof3/world/clearUiSelectionState.c",
+    "src/bof3/world/stateFrontendSelection.c",
 ]
 support_sources = [
     "src/bof3/world/stateCounterAdvance0a2.c",

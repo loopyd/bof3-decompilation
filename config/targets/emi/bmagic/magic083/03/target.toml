@@ -17,6 +17,8 @@ sources = [
     "src/bof3/bmagic/stateGatedSubstepAdvance.c",
     "src/bof3/bmagic/resourceReserveFreeRecord5.c",
     "src/bof3/bmagic/renderTranslucentQuadRing.c",
+    "src/bof3/bmagic/decrementCountersSubmitBattler.c",
+    "src/bof3/bmagic/renderFansOppositeDepths2.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic083_03_symbols.c",

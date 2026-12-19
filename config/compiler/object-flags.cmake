@@ -128,3 +128,11 @@ set(BOF3_OBJFLAGS_bof3_world_seedWorkStepVector_c -O2 -Wa,--expand-div)
 # around all three divisions. The canonical maspsx pass omits those checks;
 # --expand-div restores them. /* @source 0x801F2E9C */
 set(BOF3_OBJFLAGS_bof3_world_armWorkMotionPhase_c -O2 -Wa,--expand-div)
+
+# computeWorkRampValues (emi/etc/shisu/00 0x801D1EE8) divides four scaled ratios and
+# closes with a /100 of their weighted sum; the original keeps the full MIPS
+# signed-division trap sequences (break 7 / break 6) around all six divisions.
+# The canonical maspsx pass omits those checks; --expand-div restores the exact
+# expansion used by the signed-division lifts above.
+# /* @source 0x801D1EE8 */
+set(BOF3_OBJFLAGS_bof3_ui_computeWorkRampValues_c -O2 -Wa,--expand-div)

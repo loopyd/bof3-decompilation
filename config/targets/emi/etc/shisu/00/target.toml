@@ -41,6 +41,7 @@ sources = [
     "src/bof3/ui/renderEquipCategoryList.c",
     "src/bof3/ui/renderEquipCategoryAvailability.c",
     "src/bof3/ui/renderTexturedWindowFrame.c",
+    "src/bof3/ui/computeWorkRampValues.c",
 ]
 support_sources = [
     "src/bof3/ui/stateResetPanelStates.c",

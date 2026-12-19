@@ -11,6 +11,7 @@ sources = [
     "src/bof3/bmagic/incrementCounterAdvanceClear.c",
     "src/bof3/bmagic/incrementAdvanceClear.c",
     "src/bof3/bmagic/stateCountdownOffsetInvoke.c",
+    "src/bof3/bmagic/stateInitWorkTables.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic114_03_symbols.c",

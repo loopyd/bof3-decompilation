@@ -59,8 +59,10 @@ segments:
     - stateGatedSubstepAdvance
     - '@source: src/bof3/bmagic/stateGatedSubstepAdvance.c'
   - - 2396
-    - asm
-    - func_801EF55C
+    - c
+    - decrementCountersSubmitBattler
+    - '@source: src/bof3/bmagic/decrementCountersSubmitBattler.c'
+    - '@behavior: Selects a battler record by the shared shape flag and work byte 3, decrements the selected 12-byte counter record triplet while its first counter is non-zero, and on work byte 9 reaching zero submits the record, forwards the index, calls the byte-pair helper and advances work bytes 0xB and 2.'
   - - 2884
     - c
     - checkCountdownGlobalStep
@@ -105,8 +107,10 @@ segments:
     - asm
     - stepExpandingOrbit
   - - 6412
-    - asm
-    - func_801F050C
+    - c
+    - renderFansOppositeDepths
+    - '@source: src/bof3/bmagic/renderFansOppositeDepths2.c'
+    - '@behavior: Draws two four-triangle Gouraud fans with radius 48 at depths 80 and -80, stepping the phase by eight modulo 32 from work byte 9 and tinting each fan from a work-byte-4 palette row, then submits the four 28-byte packets per fan through helper 0x800AF0F8.'
   - - 8104
     - asm
     - renderWithScale

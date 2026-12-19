@@ -29,8 +29,10 @@ segments:
     - asm
     - dispatchWorkState
   - - 92
-    - asm
-    - func_801EEC5C
+    - c
+    - stateInitWorkTable
+    - '@source: src/bof3/bmagic/stateInitWorkTable.c'
+    - '@behavior: Initial work setup handler selected by the overlay dispatcher at 0x801EEC04 while work-object byte 1 is zero. It copies the words at 0x34, 0x38 and 0x3C of the battle record pointed to by the main RAM cell 0x8014638C into the scratchpad work object pointed to by the cell at 0x1F800044, holds the word at 0x3C in a local so its load precedes the work byte 0xB clear and its store follows it, re-reads the work cell before the store and the byte 0x1 advance, clears work byte 0xB and advances work byte 1 by one so the dispatcher moves to its next handler. It claims one action slot through func_801E590C with class 1 and mode 0x58, truncates the returned index to a byte and scales it by the 0x78-byte slot stride as (slot << 4) - slot shifted left three, then stamps slot state byte 0, tint byte 8 and the scratchpad work pointer in the entry word at +0x74 while incrementing work byte 0xB through its own cell read. It then rewrites 256 halfwords from 0x80036C00 into 0x8003AC00 with bit 0x8000 set, raises the shared main-RAM flag byte at 0x80145988 to 1, calls func_800A9610 with the shared battle target byte 0x80146384 and 0x10, and calls func_8015D71C with selector 0x100. Takes no arguments, returns nothing, and its 0x18-byte frame keeps only $ra at 0x10.'
   - - 388
     - c
     - forwardBattleIdleFlag

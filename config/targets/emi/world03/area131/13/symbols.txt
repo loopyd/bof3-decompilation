@@ -18,5 +18,5 @@ retreatCounterBy800 = 0x801F2ED0;
 advanceCounterBy800 = 0x801F2EEC;
 stateSetSelector = 0x801F2F08;
 clearUiSelectionState = 0x801F2F1C;
-func_801F2F54 = 0x801F2F54;
+stateFrontendSelection = 0x801F2F54;
 D_801F3074 = 0x801F3074;

@@ -11,6 +11,7 @@ sources = [
     "src/bof3/bmagic/dispatchWorkStep42.c",
     "src/bof3/bmagic/stateSeedWorkBattle2.c",
     "src/bof3/bmagic/stateRaiseFlagGate.c",
+    "src/bof3/bmagic/stateRollChanceCue.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic216_00_symbols.c",

@@ -4,5 +4,5 @@ stateAdvanceOnscreenStep = 0x801F2DB8;
 decrementMinusFfDraw = 0x801F2EF8;
 advanceRecordCoordinateWindow = 0x801F2F54;
 incrementNonNegativeDraw = 0x801F3064;
-func_801F30D4 = 0x801F30D4;
+renderRecordTexturedQuad = 0x801F30D4;
 workStateHandlers = 0x801F3420;

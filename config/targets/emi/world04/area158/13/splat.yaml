@@ -47,8 +47,10 @@ segments:
     - asm
     - incrementNonNegativeDraw
   - - 1236
-    - asm
-    - func_801F30D4
+    - c
+    - renderRecordTexturedQuad
+    - '@source: src/bof3/world/renderRecordTexturedQuad2.c'
+    - '@behavior: Overlay record draw routine called by entries 2, 3 and 4 of the five-entry handler table based at 0x801F3420: chooses draw-mode depth 0x225 or 0x95 from GetGraphType, arms SetDrawMode on g_PrimCursor, links a 0xC-byte draw mode and a 0x28-byte POLY_FT4 quad through GpuAppendPrim, builds the four-vector scratchpad deck at 0x1F800014 from the work record halfwords 0x30, 0x36 and 0x3A under the route byte at 0x08, projects the corners with RotTransPers4 and fills the texture state through func_80155560 from (((route byte << 5) + route byte) << 16) | 0x0150010F.'
   - - 2080
     - textbin
     - workStateHandlers
